@@ -119,7 +119,7 @@ Props: `rules` (kết quả của `GET /backoffice/users/:pk/password-rules`, ho
 
 | Nơi | Hiện |
 |-----|------|
-| Trang user, tạo user (BoForm) | dưới ô Password (lỗi đầu) và đủ danh sách trong notice đầu form; chuỗi `password_rule_*` |
+| Trang user, tạo user (BoForm) | đủ danh sách trong notice đầu form, chuỗi `password_rule_*` (sửa lượt 3: lỗi của máy chủ không có `collection` nên BoForm không gắn vào ô, như lỗi regex của Settings ở Directus app; `FormField` vẫn dịch `password_*` khi lỗi có `collection`) |
 | `/change-password`, đặt lại qua liên kết, nhận lời mời | `BoNotice danger` với danh sách mỗi luật một dòng; không có lỗi theo luật thì như hiện nay |
 
 Lỗi regex của Settings (`type: regex`) hiện như hiện nay.
