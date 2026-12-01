@@ -6,8 +6,8 @@
 **Status**: Implemented 2026-12-01, hai lượt trên `main` (lượt 1 API 0d1b2262: migration `20261201A`,
 `GET`/`POST /backoffice/users/me/password`, parity `auth/temporary-password` 15 ca; lượt 2 web: store, guard,
 `/change-password`, toggle sau Password, E2E ba cấu hình, hướng dẫn vi/en); local xanh: unit API và web, browser (axe
-sáng/tối), parity Postgres, E2E `proxy-api`, `cors`, `proxy-directus`; CI chờ push (MySQL, SQLite, `bootstrap`, `sync`
-chỉ đo ở CI). D-217, D-217.2, D-217.3 duyệt 2026-12-01. Spec và clarify 2026-12-01, 5 câu; plan 2026-12-01: research R1–R10, D-217.1 bỏ; D-217, D-217.2,
+sáng/tối), parity Postgres, E2E `proxy-api`, `cors`, `proxy-directus`; CI 46636904766 xanh trên c2f3c330 (25 job: MySQL,
+SQLite, `bootstrap`, `sync`, E2E ba cấu hình; c2f3c330 thêm field mới vào test `bootstrap/cli.test.ts`). D-217, D-217.2, D-217.3 duyệt 2026-12-01. Spec và clarify 2026-12-01, 5 câu; plan 2026-12-01: research R1–R10, D-217.1 bỏ; D-217, D-217.2,
 D-217.3 và ba điểm của plan duyệt 2026-12-01; checklist security và api-compat 2026-12-01, 18 phát hiện đã sửa, bốn điểm
 phát sinh chủ dự án xác nhận 2026-12-01; tasks 2026-12-01: 38 task, hai lượt; analyze 2026-12-01: 19 phát hiện đã sửa)
 **Input**: User description: "Feature 034: admin đặt mật khẩu tạm cho user, user phải đổi mật khẩu ở lần đăng nhập

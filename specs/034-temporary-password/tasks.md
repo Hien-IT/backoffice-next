@@ -230,13 +230,13 @@ xanh nguyên.
       `web/docs/api/generated.test.ts` nếu test đếm (210 → 212). Không dùng chữ "Directus" (`check-brand`).
 - [X] T016 [P] [US4] `tests/parity/README.md`: thêm `auth/temporary-password` và D-217, D-217.2, D-217.3 vào danh sách
       suite và khác biệt.
-- [ ] T017 [US4] Chạy các suite đối chiếu có sẵn mà cột/dòng field mới lộ ra (contracts/tests.md #9, FR-032):
+- [X] T017 [US4] Chạy các suite đối chiếu có sẵn mà cột/dòng field mới lộ ra (contracts/tests.md #9, FR-032):
       chạy bộ `full` trên Postgres, hoặc ít nhất các file của `parity/suite.ts` cho GraphQL (`src/graphql/schema.test.ts`,
       `system.test.ts`), data model (`/fields`, schema snapshot), OAS và `/users`; tất cả xanh nguyên, không thêm
       normalizer. Chạy thêm profile `sync` của 032 (lệnh theo `tests/parity/README.md`): đồng bộ môi trường không báo
       khác biệt nào vì cột và dòng field mới (spec Edge Cases). Nếu có suite đỏ vì cột mới: dừng, ghi
       phát hiện vào `cl/research.md` "Điểm [Inference]" #4 và hỏi chủ dự án trước khi thêm normalizer hay mã D.
-- [ ] T018 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web`; `pnpm nx run api:test`;
+- [X] T018 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web`; `pnpm nx run api:test`;
       `pnpm nx run web:test:unit -- docs` (T015); `TEST_DB=postgres pnpm nx run parity-tests:parity --
       auth/temporary-password auth/login auth/refresh auth/logout auth/passkey`; bộ `reduced` trên MySQL và SQLite (cờ
       đọc ra `1`/`0`); MSSQL, Oracle, CockroachDB, MariaDB không đo ở 034 (`nightly.yml` đang tắt lịch, chỉ chạy tay;
@@ -392,7 +392,7 @@ R6).
 - [X] T037 Đóng spec: `cl/spec.md` Status "Implemented 2026-xx-xx, hai lượt trên main (commit ...), CI ..."; bảng D giữ
       "duyệt 2026-12-01"; `cl/research.md` ghi kết quả sáu điểm [Inference]; `cl/quickstart.md` lệnh test đúng tên
       target đã chạy; `cl/checklists/requirements.md` không đổi.
-- [ ] T038 Đóng lượt 2: đi qua `design-system/qa/handoff-checklist.md` cho trang `/change-password` và toggle trên form
+- [X] T038 Đóng lượt 2: đi qua `design-system/qa/handoff-checklist.md` cho trang `/change-password` và toggle trên form
       user (Components, Dark mode, Accessibility; không cặp màu mới ngoài bảng contrast) và ghi kết quả vào `cl/spec.md`;
       `pnpm nx run-many -t lint,typecheck -p web,web-e2e`; `pnpm nx run web:test:unit`; test project `browser` của
       web cho `ChangePasswordRoute` (lệnh theo `apps/web/package.json`); E2E ba cấu hình (T033); `pnpm nx run web:build`; `git add` theo đường

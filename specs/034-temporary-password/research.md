@@ -198,6 +198,16 @@ có mục [Unverified] cần thử trước khi viết code (không dependency m
 - Không dự tính trước: spec `users-tfa-token.spec.ts` tìm checkbox TFA bằng tên khớp `/...|Enabled/` rồi lấy cái đầu;
   toggle mới (interface `boolean`, nhãn phụ "Enabled") nay đứng trước field TFA nên spec bấm nhầm. Sửa locator chỉ tìm
   trong `[data-field="tfa_secret"]`.
+
+### Kết quả CI (2026-12-01, run 46636904766 trên c2f3c330: 25 job xanh)
+
+- #3 đúng trên MySQL và SQLite: `auth/temporary-password` xanh trong bộ `reduced` của hai vendor (cờ đọc ra `1`/`0`).
+- #4 đúng: bộ `full` trên Postgres (GraphQL, OAS, `/fields`, `/users`, schema snapshot) và profile `sync` của 032 xanh,
+  không thêm normalizer hay mã D (T017).
+- #5 đúng sau một sửa test: run 46626219302 (lượt 1) đỏ ở `bootstrap/cli.test.ts`, vì test liệt kê các field `bo_*`
+  trong `schema snapshot` của DB Backoffice chưa có `bo_password_change_required`; thêm field vào danh sách (c2f3c330),
+  so sánh phần còn lại với Directus không đổi. `deploy-k8s` của run đó đỏ vì `isolated-vm` không tải được bản dựng sẵn
+  lúc `pnpm install` (job khác cùng run tải được), run sau xanh.
 - Không dự tính trước: axe báo `color-contrast` khi chụp lúc thông báo lỗi đang hiện dần; tắt transition trước khi quét
   như `users-passkey.spec.ts`.
 - Ô bắt buộc không có dấu `*` nhìn thấy: `BoInput` không vẽ dấu này và form đăng nhập, đặt lại mật khẩu cũng không có;

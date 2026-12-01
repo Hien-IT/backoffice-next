@@ -3360,7 +3360,7 @@ dự án chọn sửa tất cả: Constitution Check XII viết lại sau khi đ
 trong bộ rút gọn, SC-007 đo trên ba vendor của CI); `/speckit.implement` lượt 1 (API) chạy 2026-12-01: migration,
 controller hai route, parity `auth/temporary-password` 15 ca xanh trên Postgres local, unit API xanh (commit 0d1b2262);
 lượt 2 (web) chạy 2026-12-01: store, guard, `/change-password`, toggle sau Password (bản sao field `system` vì `BoForm`
-tự sắp theo `sort`), E2E ba cấu hình xanh ở local, hướng dẫn vi/en, recipe Q-51; CI chờ push. Soạn 2026-12-01 từ câu hỏi của chủ dự án ("admin set temporary password cho user, khi user đăng
+tự sắp theo `sort`), E2E ba cấu hình xanh ở local, hướng dẫn vi/en, recipe Q-51 (commit a7deb0a8); CI 46636904766 xanh (25 job; c2f3c330 sửa test snapshot `bootstrap`). Soạn 2026-12-01 từ câu hỏi của chủ dự án ("admin set temporary password cho user, khi user đăng
 nhập thì vào trang đổi mật khẩu"); chủ dự án chốt 2026-12-01: chỉ chặn ở app như Directus làm với `enforce_tfa`, API
 không chặn (làm trước, chặn ở API để sau nếu cần); các câu còn lại ở bảng cuối mục là đề xuất, chưa duyệt; code đọc ngày
 2026-12-01 ở phần "Ghi chú" (bảng cuối mục đã cập nhật theo clarify). Thư mục: `specs/034-temporary-password/`. Làm trên: `main`, không tạo branch. Model: mục 8, cột "feature còn
