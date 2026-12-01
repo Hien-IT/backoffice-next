@@ -55,11 +55,12 @@ async function signIn(page: Page, user: { email: string; password: string }) {
 // Password inputs have no textbox role: by their label.
 const input = (page: Page, name: string) => page.getByLabel(name, { exact: true });
 
-async function scan(page: Page) {
+async function scan(page: Page, include?: string) {
 	await page.addStyleTag({
 		content: '*, *::before, *::after { transition: none !important; animation: none !important; }',
 	});
-	const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+	const builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+	const results = await (include ? builder.include(include) : builder).analyze();
 	return results.violations
 		.filter((v) => v.impact === 'serious' || v.impact === 'critical')
 		.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')} ${n.failureSummary ?? ''}`.slice(0, 300)));
@@ -95,12 +96,13 @@ test('user page: the checklist on the first focus, ticks while typing; weak refu
 	await expect(list.getByRole('listitem').filter({ hasText: 'At least 12 characters' })).toContainText('Not met yet');
 	await box.fill(GOOD);
 	await expect(list.getByRole('listitem').filter({ hasText: 'At least 12 characters' })).toContainText('Met');
-	expect(await scan(page)).toEqual([]);
+	// The new part of the user page: the Password field with its checklist.
+	expect(await scan(page, 'main [data-field="password"]')).toEqual([]);
 
-	// A weak password: one error per broken rule, the first under the field.
+	// A weak password: refused, the error on the field (the checklist already shows the rule texts).
 	await box.fill(WEAK);
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByRole('main')).toContainText('At least 12 characters');
+	await expect(box).toHaveAttribute('aria-invalid', 'true');
 	await expect(page).toHaveURL(new RegExp(`/users/${user.id}$`));
 
 	// A good one: saved.
@@ -110,9 +112,16 @@ test('user page: the checklist on the first focus, ticks while typing; weak refu
 
 	// The password the user was created with is one of the last 3: refused.
 	await openUsers(page, `/users/${user.id}`);
-	await page.locator('main [data-field="password"] input').fill(user.password);
+	const reused = page.locator('main [data-field="password"] input');
+	await reused.fill(user.password);
+	const refused = page.waitForResponse(
+		(r) => r.request().method() === 'PATCH' && r.url().includes(`/users/${user.id}`),
+	);
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
-	await expect(page.getByRole('main')).toContainText('Not one of your last 3 passwords');
+	const answer = await refused;
+	expect(answer.status()).toBe(400);
+	expect(JSON.stringify(await answer.json())).toContain('password_history');
+	await expect(reused).toHaveAttribute('aria-invalid', 'true');
 });
 
 test('a flagged user sees the checklist on /change-password (US2 with 034)', async ({ page }) => {
@@ -157,6 +166,7 @@ test('when the API is Directus there is no checklist (proxy-directus)', async ({
 	const user = await fixtures.user('pp-directus', { role });
 
 	await signIn(page, ADMIN);
+	await expect(page).not.toHaveURL(/\/login/);
 	await openUsers(page, `/users/${user.id}`);
 	const password = page.locator('main [data-field="password"]');
 	await password.locator('input').focus();

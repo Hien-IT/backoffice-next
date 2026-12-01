@@ -7,6 +7,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { AdminApi } from './helpers/api.js';
 import { ADMIN, CONTENT_URL, DATA_PREFIX, e2eConfig } from './helpers/config.js';
+import { moduleNavigation } from './helpers/layout.js';
 import { login, resetLastPage } from './helpers/login.js';
 import { expect, test } from './helpers/requests.js';
 
@@ -82,19 +83,20 @@ test('no entry, a not-found page and no selects when the API is Directus (proxy-
 	await expect(field(page, 'bo_password_policy').getByRole('combobox')).toHaveCount(0);
 
 	await page.goto('/admin/settings/password-policies');
-	await expect(page.getByRole('button', { name: 'Create Password Policy' })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Create Password Policy' })).toHaveCount(0);
 });
 
 test('create a policy with the fields of the mockup; server errors land under the right field', async ({ page }) => {
 	test.skip(!BACKOFFICE_API, 'the pages exist at Backoffice only');
 
 	await open(page, '/settings/project');
-	await expect(page.locator('a[href$="/settings/password-policies"]').first()).toBeAttached();
+	// The sub-menu row (below `xl` the navigation is a drawer to open first).
+	await expect((await moduleNavigation(page)).locator('a[href$="/settings/password-policies"]')).toBeVisible();
 	await page.goto('/admin/settings/password-policies');
 	await expect(page.getByRole('heading', { level: 1, name: 'Password Policies' })).toBeVisible();
 	expect(await scan(page)).toEqual([]);
 
-	await page.getByRole('button', { name: 'Create Password Policy' }).first().click();
+	await page.getByRole('link', { name: 'Create Password Policy' }).first().click();
 	await expect(page).toHaveURL(/\/settings\/password-policies\/\+$/);
 
 	// The ten fields in the order of the mockup.
@@ -143,7 +145,7 @@ test('create a policy with the fields of the mockup; server errors land under th
 	await expect(page.getByRole('main').getByText(NAME, { exact: true })).toBeVisible();
 
 	// The same name again: RECORD_NOT_UNIQUE under Name.
-	await page.getByRole('button', { name: 'Create Password Policy' }).first().click();
+	await page.getByRole('link', { name: 'Create Password Policy' }).first().click();
 	await field(page, 'name').getByRole('textbox').fill(NAME);
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(field(page, 'name').getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
