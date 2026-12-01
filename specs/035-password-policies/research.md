@@ -478,3 +478,12 @@ Số dòng theo báo cáo đọc code ngày 2026-12-02.
   không sửa `diff.test.ts`/`apply.test.ts` để các ca cũ không đổi kết quả.
 - Docs API: `/backoffice/password-policies` (5 operation) và `/backoffice/users/{id}/password-rules` vào supplement và
   bản tiếng Anh; `sync-docs-api.test.ts` bắt mọi route `/backoffice/` có tài liệu, nên lượt 1 và lượt 2 push cùng nhau.
+
+### Kết quả lượt 3 (2026-12-02)
+
+- **#10** sai: `apps/web-e2e/src/helpers/db-rows.ts` có `hostDb()` (knex tới Postgres của máy chủ, cổng 6100); phần lớn
+  dùng để đọc, nhưng `requests.spec.ts` dùng nó để ghi (`last_page: null`). 035 vẫn không sửa DB trong E2E: lùi
+  `date_created` của lịch sử gắn spec với một vendor và với cách so hash khi mở app; hết hạn thật đo ở parity
+  (`auth/password-policies.test.ts`), E2E giả câu trả lời `GET /backoffice/users/me/password` bằng `page.route` như
+  T075 đã ghi. Helper mới: `AdminApi.createPasswordPolicy`, `deletePasswordPolicy`, `assignPasswordPolicy`, tùy chọn
+  `passwordPolicy` của `Fixtures.role`.

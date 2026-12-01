@@ -130,4 +130,47 @@ describe('ResetPasswordRoute with ?token=', () => {
 		expect(wrapper.get('button[type="submit"]').text()).toBe('Reset');
 		wrapper.unmount();
 	});
+
+	// Backoffice (spec 035, T067, FR-042): one line per broken password rule under the error; other errors as before.
+	test('password rule errors: the notice lists one line per broken rule', async () => {
+		mockApi({
+			'POST /auth/password/reset': () =>
+				json(
+					{
+						errors: [
+							{
+								message: 'x',
+								extensions: { code: 'FAILED_VALIDATION', field: 'password', type: 'password_min_length', valid: 12 },
+							},
+							{ message: 'x', extensions: { code: 'FAILED_VALIDATION', field: 'password', type: 'password_number' } },
+						],
+					},
+					400,
+				),
+		});
+		const { wrapper } = await mountRoute(
+			`/reset-password?token=${jwt({ email: 'r@example.com', scope: 'password-reset' })}`,
+		);
+
+		await wrapper.get('input[name="password"]').setValue('pw');
+		await wrapper.get('form').trigger('submit');
+		await flushPromises();
+
+		const alert = wrapper.get('[role="alert"]');
+		expect(alert.text()).toContain(t('errors.FAILED_VALIDATION'));
+		expect(alert.findAll('ul li').map((li) => li.text())).toEqual(['At least 12 characters', 'A number']);
+		wrapper.unmount();
+	});
+
+	test('an error without rule types shows no list', async () => {
+		mockApi({ 'POST /auth/password/reset': apiError('INVALID_TOKEN', 403) });
+		const { wrapper } = await mountRoute('/reset-password?token=broken');
+
+		await wrapper.get('input[name="password"]').setValue('pw');
+		await wrapper.get('form').trigger('submit');
+		await flushPromises();
+
+		expect(wrapper.find('[role="alert"] ul').exists()).toBe(false);
+		wrapper.unmount();
+	});
 });

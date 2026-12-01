@@ -13,7 +13,10 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import registry from '../../../../../fixtures/interfaces/directus-registry.json';
 import { replaceQueue } from '../../../../api/sdk.ts';
 import BoForm from '../../../../components/form/BoForm.vue';
+import { _resetPasswordPolicies } from '../../../../composables/use-password-policies.ts';
 import { getInterfaces } from '../../../../interfaces/index.ts';
+import SelectDropdown from '../../../../interfaces/select-dropdown/SelectDropdown.vue';
+import { i18n } from '../../../../lang/index.ts';
 import { useCollectionsStore } from '../../../../stores/collections.ts';
 import { useFieldsStore } from '../../../../stores/fields.ts';
 import { useServerStore } from '../../../../stores/server.ts';
@@ -49,18 +52,25 @@ const SETTINGS_FIELDS = SETTINGS_YAML.map(({ field, ...meta }, sort) => ({
 
 const GROUPS = ['theming_group', 'ai_group', 'mcp_group'];
 
+type OpenOptions = { answers?: Record<string, unknown>; fields?: Field[]; settings?: Record<string, unknown> };
+
 beforeEach(async () => {
+	_resetPasswordPolicies();
 	await replaceQueue();
 });
 
 let fetch: ReturnType<typeof mockApi>;
 
-async function open(component: typeof ProjectRoute) {
+async function open(
+	component: typeof ProjectRoute,
+	{ answers = {}, fields = SETTINGS_FIELDS, settings = {} }: OpenOptions = {},
+) {
 	fetch = mockApi({
 		'PATCH /settings': ({ init }: { init: RequestInit }) =>
 			json({ data: { project_name: 'Old', ...JSON.parse(String(init.body)) } }),
 		'GET /server/info': { project: {}, websocket: false },
 		'GET /auth': [],
+		...answers,
 	});
 	const mounted = await mountLayout(component, {
 		beforeMount() {
@@ -68,8 +78,8 @@ async function open(component: typeof ProjectRoute) {
 			collections.collections = [
 				collections.prepareCollectionForApp({ collection: 'directus_settings', schema: {}, meta: null } as never),
 			];
-			useFieldsStore().fields = SETTINGS_FIELDS as never;
-			useSettingsStore().settings = { id: 1, project_name: 'Old', module_bar: null } as never;
+			useFieldsStore().fields = fields as never;
+			useSettingsStore().settings = { id: 1, project_name: 'Old', module_bar: null, ...settings } as never;
 			useServerStore().info.websocket = false;
 		},
 	});
@@ -117,6 +127,73 @@ describe('ProjectRoute', () => {
 		expect(calls(fetch)).toContain('GET /server/info');
 		expect(useSettingsStore().settings?.project_name).toBe('New name');
 		expect(wrapper.get('button[aria-label="Save"]').attributes('disabled')).toBeDefined();
+	});
+});
+
+// Backoffice (spec 035, T061, D-218.3, research [Inference] #6): the default password policy is the directus_fields row
+// `bo_password_policy` (interface input, half), shown as a select-dropdown of the password policies with allowNone
+// right after Auth Password Policy, on either side of the system divider; left out without the Password Policies pages.
+describe('ProjectRoute: default password policy (spec 035)', () => {
+	const ROW = {
+		collection: 'directus_settings',
+		field: 'bo_password_policy',
+		name: 'bo_password_policy',
+		type: 'uuid',
+		schema: null,
+		meta: {
+			collection: 'directus_settings',
+			field: 'bo_password_policy',
+			interface: 'input',
+			width: 'half',
+			sort: null,
+		},
+	} as unknown as Field;
+
+	const POLICIES = { 'GET /backoffice/password-policies': [{ id: 'pp-a', name: 'Admins' }] };
+
+	/** The settings fields as /fields answers them: the yaml ones flagged `system` or not, then the Backoffice row. */
+	const withRow = (system: boolean): Field[] => [
+		...SETTINGS_FIELDS.map((field) => ({ ...field, meta: { ...field.meta!, system } }) as Field),
+		ROW,
+	];
+
+	test.each([false, true])(
+		'system %s: a select-dropdown with the policies right after auth_password_policy',
+		async (system) => {
+			const { wrapper } = await open(ProjectRoute, { answers: POLICIES, fields: withRow(system) });
+
+			const order = [...document.querySelectorAll('[data-field]')].map((el) => el.getAttribute('data-field'));
+			expect(order[order.indexOf('auth_password_policy') + 1]).toBe('bo_password_policy');
+
+			const field = formFields(wrapper).find((f) => f.field === 'bo_password_policy')!;
+			expect(field.meta).toMatchObject({
+				interface: 'select-dropdown',
+				width: 'half',
+				options: { choices: [{ text: 'Admins', value: 'pp-a' }], allowNone: true },
+			});
+			// The interface reads its choices from the overridden meta.options.
+			const select = wrapper.findAllComponents(SelectDropdown).find((c) => c.props('choices')?.[0]?.value === 'pp-a');
+			expect(select?.props()).toMatchObject({ choices: [{ text: 'Admins', value: 'pp-a' }], allowNone: true });
+		},
+	);
+
+	test('a stored id of a deleted policy shows empty, not the uuid', async () => {
+		await open(ProjectRoute, { answers: POLICIES, fields: withRow(true), settings: { bo_password_policy: 'pp-gone' } });
+		const cell = () => document.querySelector('[data-field="bo_password_policy"]')!;
+		expect(cell().textContent).not.toContain('pp-gone');
+		expect(cell().textContent).toContain(i18n.global.t('select_an_item'));
+	});
+
+	test('a stored id of an existing policy shows its name', async () => {
+		await open(ProjectRoute, { answers: POLICIES, fields: withRow(true), settings: { bo_password_policy: 'pp-a' } });
+		expect(document.querySelector('[data-field="bo_password_policy"]')!.textContent).toContain('Admins');
+	});
+
+	test('without the Password Policies pages (probe 404) the field is left out', async () => {
+		const { wrapper } = await open(ProjectRoute, { fields: withRow(true) });
+
+		expect(formFields(wrapper).map((f) => f.field)).not.toContain('bo_password_policy');
+		expect(document.querySelector('[data-field="bo_password_policy"]')).toBeNull();
 	});
 });
 

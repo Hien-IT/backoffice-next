@@ -105,3 +105,13 @@ describe('BoInput', () => {
 		wrapper.unmount();
 	});
 });
+
+// Backoffice (spec 035): an aria-describedby given by the page (the password rules checklist of /change-password)
+// is kept next to the error id instead of being replaced by it.
+test('BoInput keeps an aria-describedby attr and adds the error id to it', () => {
+	const plain = mount(BoInput, { attrs: { 'aria-describedby': 'pw-rules' } }).get('input');
+	expect(plain.attributes('aria-describedby')).toBe('pw-rules');
+
+	const withError = mount(BoInput, { props: { error: 'Wrong', id: 'pw' }, attrs: { 'aria-describedby': 'pw-rules' } });
+	expect(withError.get('input').attributes('aria-describedby')).toBe('pw-rules pw-error');
+});

@@ -27,6 +27,8 @@ export interface PolicyOptions {
 	 * permissions of Directus 11.17.4 let a user read neither theme_*_overrides nor update its row.
 	 */
 	updateSelf?: string[];
+	/** Spec 035: the password policy the access policy picks (`bo_password_policy`, Backoffice only). */
+	passwordPolicy?: string;
 }
 
 export interface TestUser {
@@ -49,6 +51,7 @@ export class Fixtures {
 			admin_access: options.admin ?? false,
 			app_access: options.app ?? true,
 			enforce_tfa: options.enforceTfa ?? false,
+			...(options.passwordPolicy ? { bo_password_policy: options.passwordPolicy } : {}),
 		});
 		this.policies.push(policy.id);
 

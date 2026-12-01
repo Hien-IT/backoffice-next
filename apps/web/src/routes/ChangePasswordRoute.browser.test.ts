@@ -33,15 +33,37 @@ async function violations(): Promise<string[]> {
 		.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')} ${n.html.slice(0, 200)}`));
 }
 
-/** POST /backoffice/users/me/password answers `answer`; anything else 404. */
+const RULES = {
+	min_length: 12,
+	require_uppercase: true,
+	require_lowercase: false,
+	require_number: true,
+	require_special: false,
+	expiry_days: 90,
+	min_age_days: null,
+	history_count: 3,
+	patterns: [],
+};
+
+/**
+ * POST /backoffice/users/me/password answers `answer`; the rules of the checklist (spec 035) answer RULES; anything else
+ * 404.
+ */
 function stubApi(answer: () => Response | Promise<Response>) {
 	vi.stubGlobal(
 		'fetch',
-		vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
-			String(input).endsWith('/backoffice/users/me/password') && init?.method === 'POST'
-				? answer()
-				: new Response(JSON.stringify({ errors: [] }), { status: 404 }),
-		),
+		vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+			if (String(input).endsWith('/backoffice/users/me/password') && init?.method === 'POST') return answer();
+
+			if (String(input).endsWith('/backoffice/users/u1/password-rules')) {
+				return new Response(JSON.stringify({ data: { rules: RULES } }), {
+					status: 200,
+					headers: { 'Content-Type': 'application/json' },
+				});
+			}
+
+			return new Response(JSON.stringify({ errors: [] }), { status: 404 });
+		}),
 	);
 }
 
@@ -49,10 +71,22 @@ beforeEach(() => {
 	createSdk('http://api.test/');
 	stubApi(
 		() =>
-			new Response(JSON.stringify({ errors: [{ message: 'x', extensions: { code: 'FAILED_VALIDATION' } }] }), {
-				status: 400,
-				headers: { 'Content-Type': 'application/json' },
-			}),
+			// Spec 035: one error per broken rule, listed in the notice.
+			new Response(
+				JSON.stringify({
+					errors: [
+						{
+							message: 'x',
+							extensions: { code: 'FAILED_VALIDATION', field: 'password', type: 'password_min_length', valid: 12 },
+						},
+						{ message: 'x', extensions: { code: 'FAILED_VALIDATION', field: 'password', type: 'password_uppercase' } },
+					],
+				}),
+				{
+					status: 400,
+					headers: { 'Content-Type': 'application/json' },
+				},
+			),
 	);
 });
 
@@ -86,6 +120,8 @@ describe('ChangePasswordRoute', () => {
 		if (theme === 'dark') document.documentElement.classList.add('dark');
 		const wrapper = await mountPage();
 
+		// The rules checklist of spec 035 between the two inputs.
+		await vi.waitFor(() => expect(document.querySelector('[data-password-rules] li')).not.toBeNull());
 		expect(await violations()).toEqual([]);
 
 		// Mismatch on the second field.
@@ -100,6 +136,7 @@ describe('ChangePasswordRoute', () => {
 		await wrapper.get('form').trigger('submit');
 		await flushPromises();
 		expect(document.querySelector('[role="alert"]')?.textContent).toContain('password policy');
+		expect(document.querySelectorAll('[role="alert"] li')).toHaveLength(2);
 		expect(await violations()).toEqual([]);
 	});
 

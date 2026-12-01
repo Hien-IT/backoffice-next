@@ -2,6 +2,7 @@
 <script setup lang="ts">
 // Backoffice: fields have visible labels (FR-067) and the password autocomplete is new-password (DR: username);
 // a token that is not a JWT leaves the email empty instead of throwing while rendering, the API answers the error.
+// Spec 035 (FR-042): a password refused by the password policy lists one line per broken rule under the error.
 import { computed, ref } from 'vue';
 import { requestEndpoint, sdk } from '../../api/sdk.ts';
 import BoButton from '../../components/BoButton.vue';
@@ -9,6 +10,7 @@ import BoInput from '../../components/BoInput.vue';
 import BoNotice from '../../components/BoNotice.vue';
 import { type APIError, translateAPIError } from '../../lang/index.ts';
 import { jwtPayload } from '../../utils/jwt-payload.ts';
+import { passwordRuleErrors } from '../../utils/password-rule-errors.ts';
 
 const props = defineProps<{
 	token: string;
@@ -27,6 +29,8 @@ const errorFormatted = computed(() => {
 
 	return null;
 });
+
+const ruleErrors = computed(() => passwordRuleErrors(error.value));
 
 const signInLink = computed(() => `/login`);
 
@@ -77,6 +81,9 @@ async function onSubmit() {
 		<BoNotice v-if="done" type="success">{{ $t('password_reset_successful') }}</BoNotice>
 		<BoNotice v-if="error" type="danger">
 			{{ errorFormatted }}
+			<ul v-if="ruleErrors.length > 0" class="mt-2 list-disc space-y-1 ps-5 text-sm">
+				<li v-for="(text, index) in ruleErrors" :key="index">{{ text }}</li>
+			</ul>
 		</BoNotice>
 		<div>
 			<BoButton v-if="!done" type="submit" full-width :loading="resetting">{{ $t('reset') }}</BoButton>

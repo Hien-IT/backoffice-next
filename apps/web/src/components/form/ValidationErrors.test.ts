@@ -461,3 +461,38 @@ describe('Nested validation groups display', () => {
 		expect(taglineRuleText).toEqual('Tagline: Value has to contain "World"');
 	});
 });
+
+// Backoffice (spec 035, T066, FR-042): every password rule error of the API is listed with its checklist line
+// (use-validation-error-details.ts); `regex` keeps the DR text.
+describe('Password rule errors', () => {
+	const passwordField = { collection: 'directus_users', name: 'Password', field: 'password', type: 'hash' } as Field;
+	const error = (values: Record<string, unknown>) =>
+		({
+			field: 'password',
+			path: [],
+			code: 'FAILED_VALIDATION',
+			hidden: false,
+			group: null,
+			...values,
+		}) as unknown as ValidationError;
+
+	test('one entry per broken rule, in the password_rule_* strings with {valid}', () => {
+		const wrapper = mount(ValidationErrors, {
+			props: {
+				validationErrors: [
+					error({ type: 'password_min_length', valid: 12 }),
+					error({ type: 'password_uppercase' }),
+					error({ type: 'regex' }),
+				],
+				fields: [passwordField],
+			},
+			global,
+		});
+
+		const items = wrapper.findAll('li').map((li) => li.text());
+		expect(items).toHaveLength(3);
+		expect(items[0]).toContain('At least 12 characters');
+		expect(items[1]).toContain('An uppercase letter');
+		expect(items[2]).toContain("Value doesn't have the correct format");
+	});
+});

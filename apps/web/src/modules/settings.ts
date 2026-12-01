@@ -115,6 +115,23 @@ export default defineModule({
 				},
 			],
 		},
+		// Backoffice (spec 035, D-218.3): Password Policies; the pages show the not-found page when the API has none.
+		{
+			path: 'password-policies',
+			children: [
+				{
+					name: 'settings-password-policies',
+					path: '',
+					component: () => import('./settings/routes/password-policies/PasswordPoliciesRoute.vue'),
+				},
+				{
+					name: 'settings-password-policies-item',
+					path: ':primaryKey',
+					component: () => import('./settings/routes/password-policies/PasswordPolicyItemRoute.vue'),
+					props: true,
+				},
+			],
+		},
 		{
 			path: 'roles',
 			children: [

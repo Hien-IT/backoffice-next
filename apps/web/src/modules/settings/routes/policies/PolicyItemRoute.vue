@@ -14,6 +14,7 @@ import SaveOptions from '../../../../components/SaveOptions.vue';
 import RevisionsSidebarDetail from '../../../../components/sidebar/RevisionsSidebarDetail.vue';
 import { useEditsGuard } from '../../../../composables/use-edits-guard.ts';
 import { useItem } from '../../../../composables/use-item/index.ts';
+import { usePasswordPolicies } from '../../../../composables/use-password-policies.ts';
 import { useShortcut } from '../../../../composables/use-shortcut.ts';
 import { showUnexpectedError } from '../../../../composables/use-notices.ts';
 import {
@@ -21,8 +22,10 @@ import {
 	createBoPermissionsStaging,
 } from '../../../../interfaces/_system/system-permissions/use-bo-permissions.ts';
 import PrivateView from '../../../../layout/PrivateView.vue';
+import { useFieldsStore } from '../../../../stores/fields.ts';
 import { useUserStore } from '../../../../stores/user.ts';
 import SettingsNavigation from '../../components/SettingsNavigation.vue';
+import { withoutStalePolicy, withPasswordPolicyField } from '../password-policies/field.ts';
 import PolicyInfoSidebarDetail from './PolicyInfoSidebarDetail.vue';
 
 const props = defineProps<{
@@ -55,6 +58,20 @@ const boPermissions = createBoPermissionsStaging(primaryKey as unknown as Ref<st
 provide(BO_PERMISSIONS, boPermissions);
 
 const hasEdits = computed(() => hasItemEdits.value || boPermissions.hasEdits.value);
+
+// Backoffice (spec 035, D-218.3): the password policy select right after Enforce TFA (hidden without the pages), and
+// an assignment pointing to a deleted password policy shows empty.
+const fieldsStore = useFieldsStore();
+const { available: passwordPoliciesAvailable, items: passwordPolicies } = usePasswordPolicies();
+const formFields = computed(() =>
+	withPasswordPolicyField(
+		fieldsStore.getFieldsForCollection('directus_policies'),
+		'enforce_tfa',
+		passwordPolicies.value,
+		passwordPoliciesAvailable.value,
+	),
+);
+const formInitialValues = computed(() => withoutStalePolicy(item.value, passwordPolicies.value));
 
 async function save() {
 	if (hasItemEdits.value) await saveItem();
@@ -186,13 +203,14 @@ function discardAndStay() {
 		</template>
 
 		<div class="content flex max-w-5xl flex-col gap-6">
+			<!-- Backoffice (spec 035, D-218.3): the fields of directus_policies with the password policy select. -->
 			<BoForm
 				v-model="edits"
 				card
-				collection="directus_policies"
+				:fields="formFields"
 				:primary-key="primaryKey"
 				:loading="loading"
-				:initial-values="item"
+				:initial-values="formInitialValues"
 				:validation-errors="validationErrors"
 			/>
 		</div>

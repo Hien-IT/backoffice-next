@@ -200,6 +200,14 @@ export const ALLOWED_CALLS: AllowedCall[] = [
 	// the change of the password on /change-password.
 	{ id: 237, method: 'GET', path: /^\/backoffice\/users\/me\/password$/ },
 	{ id: 238, method: 'POST', path: /^\/backoffice\/users\/me\/password$/ },
+	// Spec 035 (specs/035-password-policies/contracts/web.md, D-218): the Password Policies pages (the list is also the
+	// probe of the Settings entry and of the two selects) and the rules of the checklist under a password input.
+	{ id: 239, method: 'GET', path: /^\/backoffice\/password-policies$/ },
+	{ id: 240, method: 'POST', path: /^\/backoffice\/password-policies$/ },
+	{ id: 241, method: 'GET', path: new RegExp(`^/backoffice/password-policies/${ID}$`) },
+	{ id: 242, method: 'PATCH', path: new RegExp(`^/backoffice/password-policies/${ID}$`) },
+	{ id: 243, method: 'DELETE', path: new RegExp(`^/backoffice/password-policies/${ID}$`) },
+	{ id: 244, method: 'GET', path: new RegExp(`^/backoffice/users/${ID}/password-rules$`) },
 ];
 
 export function isAllowedCall(method: string, path: string): boolean {

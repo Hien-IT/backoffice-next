@@ -10,12 +10,14 @@ import { RouterLink, useRoute } from 'vue-router';
 import BoIcon from '../../../components/BoIcon.vue';
 import BoTextOverflow from '../../../components/BoTextOverflow.vue';
 import { useEnvironmentSync } from '../../../composables/use-environment-sync.ts';
+import { usePasswordPolicies } from '../../../composables/use-password-policies.ts';
 
 type Link = { icon: string; name: string; to: string };
 
 const { t } = useI18n();
 const route = useRoute();
 const { available: syncAvailable } = useEnvironmentSync();
+const { available: passwordPoliciesAvailable } = usePasswordPolicies();
 
 const groups = computed<Link[][]>(() => [
 	[
@@ -26,6 +28,10 @@ const groups = computed<Link[][]>(() => [
 	[
 		{ icon: 'group', name: t('settings_roles'), to: '/settings/roles' },
 		{ icon: 'admin_panel_settings', name: t('settings_permissions'), to: '/settings/policies' },
+		// Backoffice (spec 035, D-218.3): Password Policies, only when the API has them (probe of usePasswordPolicies).
+		...(passwordPoliciesAvailable.value
+			? [{ icon: 'password', name: t('settings_password_policies'), to: '/settings/password-policies' }]
+			: []),
 	],
 	[
 		{ icon: 'tune', name: t('settings_project'), to: '/settings/project' },

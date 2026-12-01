@@ -87,4 +87,34 @@ describe('AcceptInviteRoute', () => {
 		expect(wrapper.get('button[type="submit"]').text()).toBe('Create');
 		wrapper.unmount();
 	});
+
+	// Backoffice (spec 035, T067, FR-042): one line per broken password rule; the new-link line does not apply then.
+	test('password rule errors: the notice lists one line per broken rule, without the contact-admin line', async () => {
+		mockApi({
+			'POST /users/invite/accept': () =>
+				json(
+					{
+						errors: [
+							{
+								message: 'x',
+								extensions: { code: 'FAILED_VALIDATION', field: 'password', type: 'password_min_length', valid: 12 },
+							},
+							{ message: 'x', extensions: { code: 'FAILED_VALIDATION', field: 'password', type: 'password_number' } },
+						],
+					},
+					400,
+				),
+		});
+		const { wrapper } = await mountRoute(`/accept-invite?token=${jwt({ email: 'a@example.com', scope: 'invite' })}`);
+
+		await wrapper.get('input[name="password"]').setValue('pw');
+		await wrapper.get('form').trigger('submit');
+		await flushPromises();
+
+		const alert = wrapper.get('[role="alert"]');
+		expect(alert.text()).toContain(t('errors.FAILED_VALIDATION'));
+		expect(alert.findAll('ul li').map((li) => li.text())).toEqual(['At least 12 characters', 'A number']);
+		expect(alert.text()).not.toContain(t('contact_admin_for_link'));
+		wrapper.unmount();
+	});
 });

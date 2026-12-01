@@ -3,7 +3,8 @@
 // Backoffice: fields have visible labels (FR-067) and the password autocomplete is new-password (DR: password);
 // a token that is not a JWT leaves the email empty instead of throwing while rendering, the form still posts and the
 // API error shows with a line telling to ask an administrator for a new link, as the system sends no email (FR-052,
-// D-42); requests go through the SDK.
+// D-42); requests go through the SDK. Spec 035 (FR-042): a password refused by the password policy lists one line per
+// broken rule instead of the new-link line, which does not apply to it.
 import { useHead } from '@unhead/vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -16,6 +17,7 @@ import BoNotice from '../components/BoNotice.vue';
 import { type APIError, translateAPIError } from '../lang/index.ts';
 import PublicView from '../layout/PublicView.vue';
 import { jwtPayload } from '../utils/jwt-payload.ts';
+import { passwordRuleErrors } from '../utils/password-rule-errors.ts';
 
 const { t } = useI18n();
 
@@ -36,6 +38,8 @@ const errorFormatted = computed(() => {
 
 	return null;
 });
+
+const ruleErrors = computed(() => passwordRuleErrors(error.value));
 
 const signInLink = computed(() => `/login`);
 
@@ -98,7 +102,10 @@ useHead({
 
 			<BoNotice v-if="error" type="danger">
 				<p>{{ errorFormatted }}</p>
-				<p class="mt-1">{{ $t('contact_admin_for_link') }}</p>
+				<ul v-if="ruleErrors.length > 0" class="mt-2 list-disc space-y-1 ps-5 text-sm">
+					<li v-for="(text, index) in ruleErrors" :key="index">{{ text }}</li>
+				</ul>
+				<p v-else class="mt-1">{{ $t('contact_admin_for_link') }}</p>
 			</BoNotice>
 
 			<div>

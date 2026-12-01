@@ -1,0 +1,216 @@
+// Spec 035 (US1, T074, D-218.3, recipe Q-53): Settings > Password Policies. At proxy-api and cors (the API is
+// Backoffice) an admin creates a policy with the fields of the mockup, gets the server errors under the right field,
+// picks it as the system default on Project and on an access policy (right after Enforce TFA), and deletes it while in
+// use (the dialog lists where; both selects are empty after). At proxy-directus (no /backoffice/password-policies) there
+// is no entry, the route is the Settings not-found page and neither select exists. Data is removed in afterAll.
+import { AxeBuilder } from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { AdminApi } from './helpers/api.js';
+import { ADMIN, CONTENT_URL, DATA_PREFIX, e2eConfig } from './helpers/config.js';
+import { login, resetLastPage } from './helpers/login.js';
+import { expect, test } from './helpers/requests.js';
+
+const BACKOFFICE_API = e2eConfig !== 'proxy-directus';
+const run = Date.now().toString(36);
+const NAME = `${DATA_PREFIX} pp ${run}`;
+
+let api: AdminApi;
+let originalDefault: string | null = null;
+let accessPolicy: string | undefined;
+const created: string[] = [];
+
+test.describe.configure({ mode: 'serial' });
+
+test.beforeAll(async ({ playwright }) => {
+	api = new AdminApi(await playwright.request.newContext());
+	if (!BACKOFFICE_API) return;
+
+	originalDefault =
+		(await api.call<{ bo_password_policy?: string | null }>('GET', '/settings?fields=bo_password_policy'))
+			.bo_password_policy ?? null;
+	accessPolicy = (await api.createPolicy({ name: `${DATA_PREFIX} pp-access ${run}`, icon: 'badge' })).id;
+});
+
+test.afterAll(async () => {
+	if (!BACKOFFICE_API) return;
+
+	await api.call('PATCH', '/settings', { data: { bo_password_policy: originalDefault } }).catch(() => undefined);
+	if (accessPolicy) await api.deletePolicy(accessPolicy).catch(() => undefined);
+
+	const left = await api
+		.call<{ id: string; name: string }[]>('GET', '/backoffice/password-policies?fields=id,name&limit=-1')
+		.catch(() => []);
+
+	for (const row of left.filter((r) => r.name.startsWith(`${DATA_PREFIX} pp`) || created.includes(r.id))) {
+		await api.deletePasswordPolicy(row.id).catch(() => undefined);
+	}
+});
+
+async function open(page: Page, path: string) {
+	await resetLastPage(api);
+	await page.goto('/admin/login');
+	await login(page, ADMIN);
+	await expect(page).toHaveURL(CONTENT_URL);
+	await page.goto(`/admin${path}`);
+}
+
+const field = (page: Page, name: string) => page.locator(`main [data-field="${name}"]`);
+
+async function scan(page: Page) {
+	await page.addStyleTag({
+		content: '*, *::before, *::after { transition: none !important; animation: none !important; }',
+	});
+	const results = await new AxeBuilder({ page })
+		.include('main')
+		.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+		.analyze();
+	return results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id);
+}
+
+async function pick(page: Page, name: string, option: string) {
+	await field(page, name).getByRole('combobox').click();
+	await page.getByRole('option', { name: option, exact: true }).click();
+}
+
+test('no entry, a not-found page and no selects when the API is Directus (proxy-directus)', async ({ page }) => {
+	test.skip(BACKOFFICE_API, 'the pages exist at Backoffice only');
+
+	await open(page, '/settings/project');
+	await expect(field(page, 'project_name')).toBeVisible();
+	await expect(page.locator('a[href$="/settings/password-policies"]')).toHaveCount(0);
+	// Directus has no select: the column shows as a plain field of its directus_fields row at the end of the form.
+	await expect(field(page, 'bo_password_policy').getByRole('combobox')).toHaveCount(0);
+
+	await page.goto('/admin/settings/password-policies');
+	await expect(page.getByRole('button', { name: 'Create Password Policy' })).toHaveCount(0);
+});
+
+test('create a policy with the fields of the mockup; server errors land under the right field', async ({ page }) => {
+	test.skip(!BACKOFFICE_API, 'the pages exist at Backoffice only');
+
+	await open(page, '/settings/project');
+	await expect(page.locator('a[href$="/settings/password-policies"]').first()).toBeAttached();
+	await page.goto('/admin/settings/password-policies');
+	await expect(page.getByRole('heading', { level: 1, name: 'Password Policies' })).toBeVisible();
+	expect(await scan(page)).toEqual([]);
+
+	await page.getByRole('button', { name: 'Create Password Policy' }).first().click();
+	await expect(page).toHaveURL(/\/settings\/password-policies\/\+$/);
+
+	// The ten fields in the order of the mockup.
+	const order = await page
+		.locator('main [data-field]')
+		.evaluateAll((els) => els.map((el) => el.getAttribute('data-field')));
+	expect(order).toEqual([
+		'name',
+		'min_length',
+		'require_uppercase',
+		'require_lowercase',
+		'require_number',
+		'require_special',
+		'expiry_days',
+		'min_age_days',
+		'history_count',
+		'regex',
+	]);
+
+	// History over 10 and a min age not below the expiry: refused, each error under its field.
+	await field(page, 'name').getByRole('textbox').fill(NAME);
+	await field(page, 'history_count').getByRole('spinbutton').fill('11');
+	await field(page, 'expiry_days').getByRole('spinbutton').fill('5');
+	await field(page, 'min_age_days').getByRole('spinbutton').fill('5');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(field(page, 'history_count').getByRole('spinbutton')).toHaveAttribute('aria-invalid', 'true');
+	await expect(field(page, 'min_age_days').getByRole('spinbutton')).toHaveAttribute('aria-invalid', 'true');
+	await expect(field(page, 'name').getByRole('textbox')).not.toHaveAttribute('aria-invalid', 'true');
+	expect(await scan(page)).toEqual([]);
+
+	await field(page, 'history_count').getByRole('spinbutton').fill('5');
+	await field(page, 'min_age_days').getByRole('spinbutton').fill('1');
+	await field(page, 'expiry_days').getByRole('spinbutton').fill('90');
+	await field(page, 'min_length').getByRole('spinbutton').fill('12');
+	// Booleans by their switch inside the field: "Enabled" is also the label of every other boolean (lesson of 034).
+	await field(page, 'require_uppercase').getByRole('checkbox').click();
+	await field(page, 'require_number').getByRole('checkbox').click();
+
+	const post = page.waitForResponse(
+		(r) => r.request().method() === 'POST' && r.url().endsWith('/backoffice/password-policies'),
+	);
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	const body = (await (await post).json()) as { data: { id: string } };
+	created.push(body.data.id);
+	await expect(page).toHaveURL(/\/settings\/password-policies$/);
+	await expect(page.getByRole('main').getByText(NAME, { exact: true })).toBeVisible();
+
+	// The same name again: RECORD_NOT_UNIQUE under Name.
+	await page.getByRole('button', { name: 'Create Password Policy' }).first().click();
+	await field(page, 'name').getByRole('textbox').fill(NAME);
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(field(page, 'name').getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
+	await expect(page).toHaveURL(/\/settings\/password-policies\/\+$/);
+});
+
+test('pick it as the system default and on an access policy right after Enforce TFA; delete it while in use', async ({
+	page,
+}) => {
+	test.skip(!BACKOFFICE_API, 'the pages exist at Backoffice only');
+	expect(created).toHaveLength(1);
+
+	// Project: the select right after Auth Password Policy.
+	await open(page, '/settings/project');
+	const select = field(page, 'bo_password_policy');
+	await expect(select).toBeVisible();
+	expect(
+		await page
+			.locator('main [data-field="auth_password_policy"]')
+			.evaluate((el) => el.nextElementSibling?.getAttribute('data-field')),
+	).toBe('bo_password_policy');
+	await pick(page, 'bo_password_policy', NAME);
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect
+		.poll(
+			async () =>
+				(await api.call<Record<string, unknown>>('GET', '/settings?fields=bo_password_policy'))['bo_password_policy'],
+		)
+		.toBe(created[0]);
+
+	// Access policy: right after Enforce TFA.
+	await page.goto(`/admin/settings/policies/${accessPolicy}`);
+	await expect(field(page, 'enforce_tfa')).toBeVisible();
+	expect(
+		await page
+			.locator('main [data-field="enforce_tfa"]')
+			.evaluate((el) => el.nextElementSibling?.getAttribute('data-field')),
+	).toBe('bo_password_policy');
+	await pick(page, 'bo_password_policy', NAME);
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect
+		.poll(
+			async () =>
+				(await api.call<Record<string, unknown>>('GET', `/policies/${accessPolicy}?fields=bo_password_policy`))[
+					'bo_password_policy'
+				],
+		)
+		.toBe(created[0]);
+
+	// Delete while in use: the dialog names the system default and the access policy.
+	await page.goto(`/admin/settings/password-policies/${created[0]}`);
+	await expect(field(page, 'name').getByRole('textbox')).toHaveValue(NAME);
+	await page.getByRole('button', { name: 'Delete', exact: true }).click();
+	const dialog = page.getByRole('dialog');
+	await expect(dialog).toContainText('System default');
+	await expect(dialog).toContainText(`${DATA_PREFIX} pp-access ${run}`);
+	expect(await scan(page)).toEqual([]);
+	await dialog.getByRole('button', { name: 'Delete' }).click();
+	await expect(page).toHaveURL(/\/settings\/password-policies$/);
+
+	expect(
+		(await api.call<Record<string, unknown>>('GET', '/settings?fields=bo_password_policy'))['bo_password_policy'],
+	).toBeNull();
+	expect(
+		(await api.call<Record<string, unknown>>('GET', `/policies/${accessPolicy}?fields=bo_password_policy`))[
+			'bo_password_policy'
+		],
+	).toBeNull();
+	created.splice(0);
+});

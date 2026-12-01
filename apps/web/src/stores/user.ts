@@ -14,16 +14,17 @@ import { useServerStore } from './server.ts';
 /**
  * Backoffice (spec 034, D-217.3, FR-012): whether the signed-in user must change a temporary password. DR has no such
  * route (404) and a share session has no user (401): every answer but a 200, and a network error, means "not asked", so
- * the app never locks a user out on a failed read.
+ * the app never locks a user out on a failed read. Spec 035 (FR-031): `expired` says the password expired
+ * (`change_required` already includes it), for the description of /change-password.
  */
-async function readPasswordChangeRequired(): Promise<boolean> {
+async function readPasswordChangeRequired(): Promise<{ required: boolean; expired: boolean }> {
 	try {
 		const res = await apiFetch('/backoffice/users/me/password', { method: 'GET' });
-		if (!res.ok) return false;
-		const body = (await res.json()) as { data?: { change_required?: unknown } };
-		return body.data?.change_required === true;
+		if (res.status !== 200) return { required: false, expired: false };
+		const body = (await res.json()) as { data?: { change_required?: unknown; expired?: unknown } };
+		return { required: body.data?.change_required === true, expired: body.data?.expired === true };
 	} catch {
-		return false;
+		return { required: false, expired: false };
 	}
 }
 
@@ -34,6 +35,7 @@ export const useUserStore = defineStore('userStore', () => {
 	const loading = ref(false);
 	const error = ref<unknown>(null);
 	const passwordChangeRequired = ref(false);
+	const passwordExpired = ref(false);
 
 	const fullName = computed(() => {
 		const user = unref(currentUser);
@@ -106,7 +108,8 @@ export const useUserStore = defineStore('userStore', () => {
 				roles: Array.isArray(roles) ? roles : [],
 			} as AppUser | ShareUser;
 
-			passwordChangeRequired.value = mustChange;
+			passwordChangeRequired.value = mustChange.required;
+			passwordExpired.value = mustChange.expired;
 		} catch (err: unknown) {
 			error.value = err;
 		} finally {
@@ -117,6 +120,7 @@ export const useUserStore = defineStore('userStore', () => {
 	const dehydrate = async () => {
 		currentUser.value = null;
 		passwordChangeRequired.value = false;
+		passwordExpired.value = false;
 		loading.value = false;
 		error.value = null;
 	};
@@ -156,6 +160,7 @@ export const useUserStore = defineStore('userStore', () => {
 		loading,
 		error,
 		passwordChangeRequired,
+		passwordExpired,
 		fullName,
 		isAdmin,
 		language,

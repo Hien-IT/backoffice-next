@@ -125,6 +125,54 @@ describe('hydrate', () => {
 		expect(store.passwordChangeRequired).toBe(false);
 	});
 
+	// Backoffice (spec 035, T071, FR-031, FR-035): `expired` of the same answer; any other answer means not expired.
+	test('passwordExpired follows `expired` of GET /backoffice/users/me/password; any failure is false', async () => {
+		const base = {
+			'GET /users/me': { id: 'u1' },
+			'GET /policies/me/globals': { app_access: true },
+			'GET /roles/me': [],
+		};
+
+		mockApi({ ...base, 'GET /backoffice/users/me/password': { change_required: true, expired: true } });
+		const store = useUserStore();
+		await store.hydrate();
+		expect(store.passwordChangeRequired).toBe(true);
+		expect(store.passwordExpired).toBe(true);
+
+		mockApi({ ...base, 'GET /backoffice/users/me/password': { change_required: true, expired: false } });
+		await store.hydrate();
+		expect(store.passwordChangeRequired).toBe(true);
+		expect(store.passwordExpired).toBe(false);
+
+		// A 034 API without the key.
+		mockApi({ ...base, 'GET /backoffice/users/me/password': { change_required: true } });
+		await store.hydrate();
+		expect(store.passwordExpired).toBe(false);
+
+		for (const status of [401, 403, 404, 500]) {
+			store.passwordExpired = true;
+			store.passwordChangeRequired = true;
+			mockApi({ ...base, 'GET /backoffice/users/me/password': () => json({ errors: [] }, status) });
+			await store.hydrate();
+			expect(store.passwordExpired, String(status)).toBe(false);
+			expect(store.passwordChangeRequired, String(status)).toBe(false);
+		}
+
+		store.passwordExpired = true;
+		mockApi({
+			...base,
+			'GET /backoffice/users/me/password': () => {
+				throw new TypeError('network');
+			},
+		});
+		await store.hydrate();
+		expect(store.passwordExpired).toBe(false);
+
+		store.passwordExpired = true;
+		await store.dehydrate();
+		expect(store.passwordExpired).toBe(false);
+	});
+
 	test('hydrateAdditionalFields merges extra fields and ignores errors', async () => {
 		mockApi({ 'GET /users/me': { department: 'x' } });
 		const store = useUserStore();

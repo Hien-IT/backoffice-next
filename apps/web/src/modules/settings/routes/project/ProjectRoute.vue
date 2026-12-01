@@ -12,11 +12,13 @@ import BoDialog from '../../../../components/BoDialog.vue';
 import BoForm from '../../../../components/form/BoForm.vue';
 import { useCollection } from '../../../../composables/use-collection.ts';
 import { useEditsGuard } from '../../../../composables/use-edits-guard.ts';
+import { usePasswordPolicies } from '../../../../composables/use-password-policies.ts';
 import { useShortcut } from '../../../../composables/use-shortcut.ts';
 import PrivateView from '../../../../layout/PrivateView.vue';
 import { useServerStore } from '../../../../stores/server.ts';
 import { useSettingsStore } from '../../../../stores/settings.ts';
 import SettingsNavigation from '../../components/SettingsNavigation.vue';
+import { withoutStalePolicy, withPasswordPolicyField } from '../password-policies/field.ts';
 
 const router = useRouter();
 
@@ -37,8 +39,11 @@ const HIDDEN_FIELDS = [
 	'collaborative_editing_enabled',
 ];
 
+// Backoffice (spec 035, D-218.3): the default password policy is a select right after Auth Password Policy.
+const { available: passwordPoliciesAvailable, items: passwordPolicies } = usePasswordPolicies();
+
 const fields = computed(() => {
-	return allFields.value.filter((field) => {
+	const shown = allFields.value.filter((field) => {
 		if (HIDDEN_FIELDS.includes(field.field)) return false;
 
 		if (field.meta?.group) {
@@ -47,9 +52,18 @@ const fields = computed(() => {
 
 		return (EXCLUDED_GROUPS as readonly string[]).includes(field.field) === false;
 	});
+
+	return withPasswordPolicyField(
+		shown,
+		'auth_password_policy',
+		passwordPolicies.value,
+		passwordPoliciesAvailable.value,
+	);
 });
 
 const initialValues = ref(clone(settingsStore.settings));
+// Backoffice (spec 035, D-218.3): a default pointing to a deleted password policy shows empty.
+const formInitialValues = computed(() => withoutStalePolicy(initialValues.value, passwordPolicies.value));
 
 const edits = ref<{ [key: string]: any } | null>(null);
 
@@ -109,7 +123,7 @@ function discardAndLeave() {
 				ref="form"
 				card
 				:model-value="edits ?? {}"
-				:initial-values="initialValues"
+				:initial-values="formInitialValues"
 				:fields="fields"
 				:primary-key="1"
 				@update:model-value="edits = $event"

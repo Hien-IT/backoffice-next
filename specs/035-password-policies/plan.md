@@ -100,7 +100,10 @@ kiểu); web 2 trang, 1 component, 2 composable, 2 util, 1 helper field, sửa k
   card, §12. Chưa đọc: recipe Tier 3 của component 035 không dùng và các phần khung app 035 không đổi (§1–§4, Drawer,
   §9–§11, §13–§15), như 034. Trang ghép từ recipe có sẵn (contracts/web.md, mục "Theo recipe có sẵn"); mẫu mới duy nhất
   là checklist (Q-52, duyệt 2026-12-02); không token hay màu mới. T052 đọc bảng contrast của `migration-guide.md` và
-  đọc lại nguyên văn các recipe ngay trước khi viết component.
+  đọc lại nguyên văn các recipe ngay trước khi viết component. Kết quả T052 (lượt 3): không recipe nào mâu thuẫn với
+  contracts/web.md; mọi cặp màu của checklist có trong bảng, trừ chữ `success-400` trên nền card tối `white/0.03`
+  (8.63:1, đạt), thêm một dòng vào bảng; icon dòng đạt theo màu chữ của dòng (`success-700`), không theo
+  `success-600` của "State icon" (axe báo thiếu contrast ở chế độ sáng khi icon là chữ của font icon).
 
 **Re-check sau Phase 1** (và sau analyze 2026-12-02): không vi phạm. D-218..D-218.5 và 15 điểm ở bảng dưới: chủ dự án
 duyệt 2026-12-02.

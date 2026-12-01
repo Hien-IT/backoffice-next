@@ -9,6 +9,7 @@ import { isEqual } from 'lodash-es';
 import { computed, provide, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { md } from '../../utils/markdown.ts';
+import { passwordRuleText } from '../../utils/password-rule-errors.ts';
 import BoIcon from '../BoIcon.vue';
 import BoTooltip from '../BoTooltip.vue';
 import { useClipboard } from './composables/use-clipboard.ts';
@@ -88,7 +89,11 @@ const validationMessage = computed(() => {
 	if (props.validationError.code === 'RECORD_NOT_UNIQUE') {
 		return t('validationError.unique');
 	} else {
-		return t(`validationError.${props.validationError.type}`, props.validationError);
+		// Backoffice (spec 035, FR-042): a password rule error reads as its checklist line.
+		return (
+			passwordRuleText(props.validationError) ??
+			t(`validationError.${props.validationError.type}`, props.validationError)
+		);
 	}
 });
 

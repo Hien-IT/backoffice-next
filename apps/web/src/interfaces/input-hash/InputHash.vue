@@ -3,9 +3,12 @@
 // Backoffice: VInput is ../input/InputField.vue (port of v-input.vue); the stored hash never reaches the input
 // (FR-066): the input starts empty and shows `value_securely_stored` with a lock icon while a hash is stored.
 // Monospace font and the primary (hashed) / warning (open) lock colors as in DR, from the theme.
-import { computed, ref, watch } from 'vue';
+import { computed, inject, provide, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BoIcon from '../../components/BoIcon.vue';
+import { FORM_FIELD_A11Y } from '../../components/form/types.ts';
+import PasswordRules from '../../components/PasswordRules.vue';
+import { usePasswordRules } from '../../composables/use-password-rules.ts';
 import InputField from '../input/InputField.vue';
 
 const props = defineProps<{
@@ -15,6 +18,9 @@ const props = defineProps<{
 	placeholder?: string | undefined;
 	masked?: boolean | undefined;
 	autocomplete?: string | undefined;
+	collection?: string | undefined;
+	field?: string | undefined;
+	primaryKey?: string | number | null | undefined;
 }>();
 
 const emit = defineEmits(['input']);
@@ -54,6 +60,41 @@ function emitValue(newValue: string) {
 }
 
 const hashed = computed(() => isHashed.value && !localValue.value);
+
+// Backoffice (spec 035, FR-040): the password rules checklist (recipe Q-52) under the password of an existing user.
+// The rules are read on the first focus, so the user page sends no extra request while it loads; the input lists the
+// checklist in aria-describedby next to the note and error of the form field.
+const showRules = computed(
+	() =>
+		props.collection === 'directus_users' &&
+		props.field === 'password' &&
+		props.primaryKey != null &&
+		props.primaryKey !== '+',
+);
+
+// One reader per user: the user page keeps this component when it opens another user.
+const passwordRules = computed(() => {
+	const key = props.primaryKey;
+	return usePasswordRules(() => String(key));
+});
+const rules = computed(() => passwordRules.value.rules.value);
+const rulesId = useId();
+const a11y = inject(FORM_FIELD_A11Y, null);
+
+if (a11y) {
+	provide(
+		FORM_FIELD_A11Y,
+		computed(() => ({
+			...a11y.value,
+			describedBy:
+				[a11y.value.describedBy, showRules.value && rules.value && rulesId].filter(Boolean).join(' ') || undefined,
+		})),
+	);
+}
+
+function onFocus() {
+	if (showRules.value) passwordRules.value.load();
+}
 </script>
 
 <template>
@@ -71,6 +112,7 @@ const hashed = computed(() => isHashed.value && !localValue.value);
 		}"
 		:data-hashed="hashed || undefined"
 		@update:model-value="emitValue"
+		@focus="onFocus"
 	>
 		<template #append>
 			<BoIcon
@@ -86,4 +128,5 @@ const hashed = computed(() => isHashed.value && !localValue.value);
 			/>
 		</template>
 	</InputField>
+	<PasswordRules v-if="showRules" :id="rulesId" :rules :password="localValue" />
 </template>

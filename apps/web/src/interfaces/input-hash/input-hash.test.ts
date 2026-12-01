@@ -2,11 +2,13 @@
 // Backoffice: no stubs (InputField is the real v-input port); the second half adds the fixture, FR-066 and option
 // tests of contracts/tests.md §5.
 import type { FieldRaw } from '@directus/types';
-import { mount } from '@vue/test-utils';
-import { describe, expect, it, test } from 'vitest';
+import { flushPromises, mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
+import { afterEach, beforeEach, describe, expect, it, test, vi } from 'vitest';
 import { computed } from 'vue';
 import { FORM_FIELD_A11Y } from '../../components/form/types.ts';
 import { i18n } from '../../lang/index.ts';
+import { calls, json, mockApi } from '../../test-utils/fetch.ts';
 import { fieldsOf, itemOf } from '../../test-utils/fixtures.ts';
 import config from './index.ts';
 import InputHash from './InputHash.vue';
@@ -124,5 +126,114 @@ describe('input-hash', () => {
 		expect(input.attributes('id')).toBe('f-input');
 		expect(input.attributes('aria-describedby')).toBe('f-error');
 		expect(input.attributes('aria-invalid')).toBe('true');
+	});
+});
+
+/* ------------------------------------------------- password rules checklist (spec 035, T065, FR-040, recipe Q-52) */
+
+describe('password rules checklist', () => {
+	const RULES_PATH = 'GET /backoffice/users/u-1/password-rules';
+	const rules = { ...emptyRules(), min_length: 12, require_number: true };
+	const a11y = computed(() => ({ inputId: 'f-input', labelId: 'f-label', describedBy: 'f-note', invalid: false }));
+
+	function emptyRules() {
+		return {
+			min_length: null,
+			require_uppercase: false,
+			require_lowercase: false,
+			require_number: false,
+			require_special: false,
+			expiry_days: null,
+			min_age_days: null,
+			history_count: null,
+			patterns: [],
+		};
+	}
+
+	function mountPassword(props: Record<string, unknown> = {}) {
+		return mount(InputHash, {
+			props: {
+				value: stored,
+				masked: true,
+				collection: 'directus_users',
+				field: 'password',
+				primaryKey: 'u-1',
+				...props,
+			},
+			global: { ...global, provide: { [FORM_FIELD_A11Y as symbol]: a11y } },
+		});
+	}
+
+	beforeEach(() => setActivePinia(createPinia()));
+	afterEach(() => vi.unstubAllGlobals());
+
+	test('existing user password: rules read on the first focus only, the checklist ticks while typing', async () => {
+		const fetch = mockApi({ [RULES_PATH]: { rules } });
+		const wrapper = mountPassword();
+		await flushPromises();
+
+		// No request while the page loads (perf request counts unchanged), nothing drawn yet.
+		expect(calls(fetch)).toEqual([]);
+		expect(wrapper.find('[data-password-rules]').exists()).toBe(false);
+
+		await wrapper.get('input').trigger('focus');
+		await flushPromises();
+		await wrapper.get('input').trigger('blur');
+		await wrapper.get('input').trigger('focus');
+		await flushPromises();
+		expect(calls(fetch)).toEqual([RULES_PATH]);
+
+		const list = wrapper.get('[data-password-rules] ul');
+		const input = wrapper.get('input');
+		expect(input.attributes('aria-describedby')).toBe(`f-note ${list.attributes('id')}`);
+		expect(wrapper.findAll('li').map((li) => li.attributes('data-state'))).toEqual(['unmet', 'unmet']);
+
+		await input.setValue('abcdefghijk1');
+		expect(wrapper.findAll('li').map((li) => li.attributes('data-state'))).toEqual(['met', 'met']);
+	});
+
+	test('another user on the same page: the rules of that user, read on its first focus', async () => {
+		const fetch = mockApi({ [RULES_PATH]: { rules }, 'GET /backoffice/users/u-2/password-rules': { rules: null } });
+		const wrapper = mountPassword();
+		await wrapper.get('input').trigger('focus');
+		await flushPromises();
+		expect(wrapper.find('[data-password-rules]').exists()).toBe(true);
+
+		await wrapper.setProps({ primaryKey: 'u-2' });
+		expect(wrapper.find('[data-password-rules]').exists()).toBe(false);
+		await wrapper.get('input').trigger('focus');
+		await flushPromises();
+		expect(calls(fetch)).toEqual([RULES_PATH, 'GET /backoffice/users/u-2/password-rules']);
+		expect(wrapper.find('[data-password-rules]').exists()).toBe(false);
+	});
+
+	test('no rules (DR 404, other answers, a user without rules): nothing drawn, aria-describedby unchanged', async () => {
+		for (const answer of [() => json({ errors: [] }, 404), { rules: null }]) {
+			mockApi({ [RULES_PATH]: answer });
+			const wrapper = mountPassword();
+			await wrapper.get('input').trigger('focus');
+			await flushPromises();
+
+			expect(wrapper.find('[data-password-rules]').exists()).toBe(false);
+			expect(wrapper.get('input').attributes('aria-describedby')).toBe('f-note');
+		}
+	});
+
+	test('the create page (+), other hash fields and other collections: no checklist and no request', async () => {
+		for (const props of [
+			{ primaryKey: '+' },
+			{ primaryKey: null },
+			{ field: 'token' },
+			{ collection: 'bo_std', field: 'input_hash', primaryKey: 1 },
+		]) {
+			const fetch = mockApi({ [RULES_PATH]: { rules } });
+			const wrapper = mountPassword(props);
+			await wrapper.get('input').trigger('focus');
+			await flushPromises();
+
+			expect(calls(fetch), JSON.stringify(props)).toEqual([]);
+			expect(wrapper.find('[data-password-rules]').exists()).toBe(false);
+			expect(wrapper.get('input').attributes('aria-describedby')).toBe('f-note');
+		}
 	});
 });

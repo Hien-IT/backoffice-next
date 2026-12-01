@@ -461,31 +461,31 @@ sử không bao giờ vào state (research R8).
 
 **⚠️ CRITICAL**: T052 trước mọi component (Constitution Check XII của plan đang "có điều kiện").
 
-- [ ] T052 Ngay trước khi viết component: đọc bảng contrast của `design-system/docs/migration-guide.md`; đọc lại nguyên
+- [X] T052 Ngay trước khi viết component: đọc bảng contrast của `design-system/docs/migration-guide.md`; đọc lại nguyên
       văn các recipe ở mục "Theo recipe có sẵn" và "Theo design-system" của `cl/contracts/web.md` (Shared form classes,
       Input "State icon", Table simple, Field label row, ValidationErrors notice, Modal, Card, Q-8, Q-26, Q-47, Q-51;
       `layout-patterns.md` §5, §8, §12); ghi vào `cl/plan.md` (Constitution Check XII) nếu đọc thêm phần nào. Nếu một
       recipe mâu thuẫn với `cl/contracts/web.md`, hoặc việc đọc làm đổi đề xuất Q-52 đã duyệt (lớp, icon, màu): dừng, hỏi
       chủ dự án kiêm design owner.
-- [ ] T053 `design-system/docs/component-specs.md`: thêm recipe Q-52 "Password rules checklist" (theo đề xuất đã duyệt
+- [X] T053 `design-system/docs/component-specs.md`: thêm recipe Q-52 "Password rules checklist" (theo đề xuất đã duyệt
       2026-12-02: lớp "Hint" cho dòng chưa đạt và dòng "kiểm khi lưu", lớp "Success message" cho dòng đạt, icon
       `radio_button_unchecked` / `check_circle` / `schedule`, chữ `sr-only` cho trạng thái, `aria-describedby` từ ô mật
       khẩu, không live region, không cặp màu mới) và Q-53 "Password policies pages" (danh sách BoTable + trang item
       BoForm card, mục menu icon `password`, ô chọn trên Project và form access policy); sửa Q-51 (mô tả khi hết hạn,
       vị trí checklist). Kiểm từng cặp màu dùng có trong bảng contrast của `design-system/docs/migration-guide.md`.
-- [ ] T054 [P] `web/lang/overlay/en-US.ts`, `vi-VN.ts`: mọi chuỗi của bảng "Chuỗi" trong `cl/contracts/web.md` (trừ
+- [X] T054 [P] `web/lang/overlay/en-US.ts`, `vi-VN.ts`: mọi chuỗi của bảng "Chuỗi" trong `cl/contracts/web.md` (trừ
       `sync_kind_password_policy`, `sync_duplicate_name` đã có ở T049); `web/lang/overlay.test.ts` xanh (hai bên đủ key, không trùng key gốc).
-- [ ] T055 [P] `web/test-utils/fetch.ts` (`KNOWN_REQUESTS`) và `e2e/helpers/allowed-paths.ts`: thêm `GET/POST
+- [X] T055 [P] `web/test-utils/fetch.ts` (`KNOWN_REQUESTS`) và `e2e/helpers/allowed-paths.ts`: thêm `GET/POST
       /backoffice/password-policies`, `GET/PATCH/DELETE /backoffice/password-policies/:pk`, `GET
       /backoffice/users/:pk/password-rules`.
-- [ ] T056 [P] Viết `web/utils/password-rules.test.ts` đọc `tests/fixtures/password-rules/cases.json` của T004 (đường
+- [X] T056 [P] Viết `web/utils/password-rules.test.ts` đọc `tests/fixtures/password-rules/cases.json` của T004 (đường
       dẫn tương đối; nếu Vitest của web không cho đọc ngoài `apps/web` thì chép file vào `web/utils/__fixtures__/` kèm
       một test so nội dung với bản gốc) rồi viết `web/utils/password-rules.ts` (`checkPassword(password, rules)` cùng
       luật với `pp/check.ts`; regex không dựng được → trạng thái "kiểm khi lưu"). Xanh.
-- [ ] T057 [P] Viết `web/composables/use-password-policies.test.ts` rồi `use-password-policies.ts` theo mẫu
+- [X] T057 [P] Viết `web/composables/use-password-policies.test.ts` rồi `use-password-policies.ts` theo mẫu
       `use-environment-sync.ts`: một lần mỗi API URL; 200 → `available` true và `items`; 403, 404, lỗi mạng → false;
       `refresh()`; `_reset` cho test. Xanh.
-- [ ] T058 [P] Viết `web/composables/use-password-rules.test.ts` rồi `use-password-rules.ts`: `apiFetch` thô tới
+- [X] T058 [P] Viết `web/composables/use-password-rules.test.ts` rồi `use-password-rules.ts`: `apiFetch` thô tới
       `/backoffice/users/:pk/password-rules`; khác 200 → null; không gọi khi id rỗng hoặc `+`. Xanh.
 
 ---
@@ -499,27 +499,27 @@ form access policy (contracts/web.md).
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T059 [P] [US1] Viết `web/modules/settings/routes/password-policies/PasswordPoliciesRoute.test.ts` và
+- [X] T059 [P] [US1] Viết `web/modules/settings/routes/password-policies/PasswordPoliciesRoute.test.ts` và
       `PasswordPolicyItemRoute.test.ts`, chạy đỏ: danh sách (cột, sắp theo Name, `ValueNull` cho luật tắt), rỗng, lỗi
       tải; not-found khi `available` false; form có mười field theo thứ tự mockup (Min Age Days sau Expiry Days); `POST`
       khi tạo, `PATCH` khi sửa; lỗi `FAILED_VALIDATION` và `RECORD_NOT_UNIQUE` vào đúng ô; hộp thoại xóa liệt kê "Mặc
       định của hệ thống" và tên access policy đang gán, hoặc câu "chưa được gán"; sau xóa gọi `refresh()` và nạp lại
       settings store.
-- [ ] T060 [P] [US1] Viết `PasswordPoliciesRoute.browser.test.ts`, `PasswordPolicyItemRoute.browser.test.ts`, chạy đỏ:
+- [X] T060 [P] [US1] Viết `PasswordPoliciesRoute.browser.test.ts`, `PasswordPolicyItemRoute.browser.test.ts`, chạy đỏ:
       axe không vi phạm serious ở chế độ sáng và tối; thứ tự Tab theo thứ tự nhìn thấy; nhãn và lỗi nối với ô
       (`aria-describedby`, `aria-invalid`); hộp thoại giữ focus, Esc đóng, focus về nút mở.
-- [ ] T061 [P] [US1] Thêm vào `web/modules/settings/routes/project/ProjectRoute.test.ts` và
+- [X] T061 [P] [US1] Thêm vào `web/modules/settings/routes/project/ProjectRoute.test.ts` và
       `web/modules/settings/routes/policies/policies.test.ts`, chạy đỏ: field `bo_password_policy` đứng ngay sau
       `auth_password_policy` / `enforce_tfa`; interface `select-dropdown` với `choices` từ `items` và `allowNone`; giá
       trị trỏ tới policy không còn hiện trống; field bị bỏ khi `available` false (điểm [Inference] #6).
 
 ### Implementation for User Story 1
 
-- [ ] T062 [US1] Viết `web/modules/settings/routes/password-policies/PasswordPoliciesRoute.vue` và
+- [X] T062 [US1] Viết `web/modules/settings/routes/password-policies/PasswordPoliciesRoute.vue` và
       `PasswordPolicyItemRoute.vue` (recipe Q-53; field tự khai như `PresetItemRoute.vue:332`); route
       `settings-password-policies` và `…-item` trong `web/modules/settings.ts`; mục menu trong
       `web/modules/settings/components/SettingsNavigation.vue` sau Access Policies, chỉ khi `available`. T059, T060 xanh.
-- [ ] T063 [US1] Viết helper `withPasswordPolicyField(fields, after, choices, available)` trong
+- [X] T063 [US1] Viết helper `withPasswordPolicyField(fields, after, choices, available)` trong
       `web/modules/settings/routes/password-policies/field.ts` (bản sao field với `system: true`, `group` và `sort` + 0.5
       của field mốc, như `UserItemRoute.vue:169`); dùng trong computed `fields` của `ProjectRoute.vue` và truyền prop
       `fields` cho `BoForm` của `PolicyItemRoute.vue` (comment `Backoffice (spec 035, D-218.3)`). T061 xanh. **Nếu**
@@ -537,26 +537,26 @@ form access policy (contracts/web.md).
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T064 [P] [US2] Viết `web/components/PasswordRules.test.ts` và `.browser.test.ts`, chạy đỏ: `rules` null không vẽ
+- [X] T064 [P] [US2] Viết `web/components/PasswordRules.test.ts` và `.browser.test.ts`, chạy đỏ: `rules` null không vẽ
       gì; từng dòng hiện theo luật; tick khi gõ; ô rỗng thì mọi dòng "chưa đạt" không màu lỗi; lịch sử "kiểm khi lưu";
       hết hạn và Min Age là dòng thông tin; chữ `sr-only` cho trạng thái; `id` để `aria-describedby` trỏ tới; axe sáng và
       tối.
-- [ ] T065 [P] [US2] Thêm vào `web/interfaces/input-hash/input-hash.test.ts`, chạy đỏ: checklist chỉ vẽ khi
+- [X] T065 [P] [US2] Thêm vào `web/interfaces/input-hash/input-hash.test.ts`, chạy đỏ: checklist chỉ vẽ khi
       `collection === 'directus_users'`, `field === 'password'` và `primaryKey` là user có sẵn; luật được đọc ở lần focus
       đầu (không request lúc mount); ô có `aria-describedby` tới checklist; field hash khác và trang tạo user không đổi
       (điểm [Inference] #7).
-- [ ] T066 [P] [US2] Thêm vào test của `web/components/form/FormField.vue` và `web/components/form/composables/use-validation-error-details.ts`, chạy
+- [X] T066 [P] [US2] Thêm vào test của `web/components/form/FormField.vue` và `web/components/form/composables/use-validation-error-details.ts`, chạy
       đỏ: lỗi `type` bắt đầu bằng `password_` dịch bằng chuỗi `password_rule_*` với `{valid}`; `type: regex` như cũ.
-- [ ] T067 [P] [US2] Thêm vào `web/routes/ChangePasswordRoute.test.ts` và test của `reset-password/ResetForm.vue`,
+- [X] T067 [P] [US2] Thêm vào `web/routes/ChangePasswordRoute.test.ts` và test của `reset-password/ResetForm.vue`,
       `AcceptInviteRoute.vue`, chạy đỏ: `passwordRuleErrors(error)` trả một chuỗi cho mỗi lỗi theo luật; notice hiện
       danh sách; không có lỗi theo luật thì như cũ; trang đổi mật khẩu có checklist giữa hai ô, luật đọc lúc mount.
 
 ### Implementation for User Story 2
 
-- [ ] T068 [US2] Viết `web/components/PasswordRules.vue` (recipe Q-52). T064 xanh.
-- [ ] T069 [US2] `web/interfaces/input-hash/InputHash.vue`: vẽ `PasswordRules` dưới `InputField` theo điều kiện của
+- [X] T068 [US2] Viết `web/components/PasswordRules.vue` (recipe Q-52). T064 xanh.
+- [X] T069 [US2] `web/interfaces/input-hash/InputHash.vue`: vẽ `PasswordRules` dưới `InputField` theo điều kiện của
       T065, dùng `usePasswordRules` (comment `Backoffice (spec 035, FR-040)`). T065 xanh.
-- [ ] T070 [US2] Viết `web/utils/password-rule-errors.ts` (`passwordRuleText(extensions)`, `passwordRuleErrors(error)`);
+- [X] T070 [US2] Viết `web/utils/password-rule-errors.ts` (`passwordRuleText(extensions)`, `passwordRuleErrors(error)`);
       dùng trong `web/components/form/FormField.vue`, `web/components/form/composables/use-validation-error-details.ts`, `web/routes/ChangePasswordRoute.vue`,
       `web/routes/reset-password/ResetForm.vue`, `web/routes/AcceptInviteRoute.vue`; `ChangePasswordRoute.vue` thêm
       `PasswordRules` giữa hai `BoInput`. T066, T067 xanh.
@@ -571,11 +571,11 @@ form access policy (contracts/web.md).
 
 **Independent Test**: unit `stores/user`, `ChangePasswordRoute` xanh; tay: quickstart mục 4.
 
-- [ ] T071 [P] [US4] Thêm vào `web/stores/user.test.ts` và `web/routes/ChangePasswordRoute.test.ts`, chạy đỏ:
+- [X] T071 [P] [US4] Thêm vào `web/stores/user.test.ts` và `web/routes/ChangePasswordRoute.test.ts`, chạy đỏ:
       `passwordExpired` đọc từ `expired` của GET, mọi câu trả lời khác 200 → false, `dehydrate` về false; mô tả là
       `change_password_expired_description` khi `passwordExpired`, ngược lại chuỗi của 034; sau 204 cả hai ref về false;
       `web/router/guard.test.ts` xanh nguyên (guard không đổi).
-- [ ] T072 [US4] `web/stores/user.ts` (ref `passwordExpired`, đọc trong `readPasswordChangeRequired`) và
+- [X] T072 [US4] `web/stores/user.ts` (ref `passwordExpired`, đọc trong `readPasswordChangeRequired`) và
       `web/routes/ChangePasswordRoute.vue` (mô tả theo `passwordExpired`). T071 xanh.
 
 ---
@@ -584,14 +584,14 @@ form access policy (contracts/web.md).
 
 **Goal**: luồng thật trong trình duyệt ở `proxy-api`, `proxy-directus`, `cors` (contracts/tests.md, research R10).
 
-- [ ] T073 Đọc `e2e/helpers/` (`api.ts`, `fixtures.ts`, `config.ts`): xác nhận harness E2E có hay không có đường sửa DB
+- [X] T073 Đọc `e2e/helpers/` (`api.ts`, `fixtures.ts`, `config.ts`): xác nhận harness E2E có hay không có đường sửa DB
       (điểm [Inference] #10); thêm vào `e2e/helpers/api.ts` các hàm `createPasswordPolicy`, `deletePasswordPolicy`,
       `assignPasswordPolicy(policyId, passwordPolicyId)`; ghi kết quả vào `cl/research.md`.
-- [ ] T074 [US1] Viết `e2e/settings-password-policies.spec.ts`: `proxy-api`: tạo policy theo mockup; tên trùng, History
+- [X] T074 [US1] Viết `e2e/settings-password-policies.spec.ts`: `proxy-api`: tạo policy theo mockup; tên trùng, History
       11, Min Age không nhỏ hơn Expiry báo lỗi dưới đúng ô; sửa; chọn làm mặc định ở Project; gán ở form access policy
       (ô đứng sau Enforce TFA); xóa policy đang dùng (hộp thoại nêu nơi dùng, hai ô về trống); axe; `proxy-directus`:
       không mục menu, trang not-found, không ô chọn; `cors`: luồng chính. Dọn dữ liệu ở `afterAll`.
-- [ ] T075 [US2] Viết `e2e/users-password-policy.spec.ts`: `proxy-api`: user test thuộc role có password policy; trang
+- [X] T075 [US2] Viết `e2e/users-password-policy.spec.ts`: `proxy-api`: user test thuộc role có password policy; trang
       user: focus ô Password thì checklist hiện, tick dần khi gõ; Save mật khẩu yếu → lỗi dưới ô; đạt → lưu; dùng lại →
       lỗi lịch sử; user có cờ của 034 thấy checklist ở `/change-password`; hết hạn bằng `page.route` trả
       `{ change_required: true, expired: true }` → trang đổi với lời giải thích hết hạn (hết hạn thật đo ở parity #7);
@@ -608,10 +608,10 @@ form access policy (contracts/web.md).
 
 ## Phase 15: Polish & Cross-Cutting (lượt 3)
 
-- [ ] T077 [P] Hướng dẫn trong app (033): mục "Password policy" trong `web/docs/content/guides/users.md` và
+- [X] T077 [P] Hướng dẫn trong app (033): mục "Password policy" trong `web/docs/content/guides/users.md` và
       `web/docs/content/en/guides/users.md` (tạo policy, gán, checklist, lịch sử và tuổi tối thiểu, hết hạn, giới hạn:
       gọi thẳng API không bị chặn khi hết hạn); `web/docs/content.test.ts` và `check-brand` xanh; không ảnh mới.
-- [ ] T078 [P] Ghi chú "(035: ...)" ở `specs/015-files-users-modules/spec.md` (ô Password có checklist),
+- [X] T078 [P] Ghi chú "(035: ...)" ở `specs/015-files-users-modules/spec.md` (ô Password có checklist),
       `specs/016-settings-module/spec.md` (trang Password Policies, ô chọn ở Project và access policy),
       `specs/034-temporary-password/spec.md` (route của 034 tính thêm hết hạn; trang đổi có checklist);
       `CLAUDE.md`: sửa dòng 035 của Active Technologies thành "implemented" và thêm mục Recent Changes với bài học.

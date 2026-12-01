@@ -145,3 +145,29 @@ describe('FormField', () => {
 		});
 	});
 });
+
+// Backoffice (spec 035, T066, FR-042): a password rule error of the API reads as its checklist line; `regex` (the DR
+// settings regex) keeps the DR text.
+describe('password rule errors', () => {
+	const passwordField = { ...baseField, field: 'password', name: 'Password' };
+	const errorText = (validationError: Record<string, unknown>) =>
+		mount(FormField, {
+			props: {
+				field: passwordField,
+				validationError: { field: 'password', path: [], code: 'FAILED_VALIDATION', ...validationError } as any,
+			},
+			global,
+		})
+			.get('small[id$="-error"]')
+			.text();
+
+	it('translates password_* types with the password_rule_* strings and {valid}', () => {
+		expect(errorText({ type: 'password_min_length', valid: 12 })).toBe('At least 12 characters');
+		expect(errorText({ type: 'password_special' })).toBe('A special character');
+		expect(errorText({ type: 'password_history', valid: 3 })).toBe('Not one of your last 3 passwords');
+	});
+
+	it('keeps the DR text of a regex error', () => {
+		expect(errorText({ type: 'regex' })).toBe("Value doesn't have the correct format");
+	});
+});

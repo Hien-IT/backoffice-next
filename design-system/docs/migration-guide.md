@@ -172,6 +172,7 @@ points of feature 013 for the design owner, and the control border rows marked "
 | dark  | `brand-400`      | `gray-800`            | Focus outline on gray-800                                                                                 | 5.12:1  | 3:1    | pass   |
 | dark  | `error-400`      | `gray-900`            | Invalid input border, error focus outline                                                                 | 6.37:1  | 3:1    | pass   |
 | dark  | `success-400`    | `gray-900`            | Valid input border                                                                                        | 9.28:1  | 3:1    | pass   |
+| dark  | `success-400`    | `white/0.03`          | Password rules checklist, met line and icon in a form card (035, Q-52)                                    | 8.63:1  | 4.5:1  | pass   |
 | dark  | `white/0.9`      | `gray-dark`           | Popover titles: calendar heading, user popover name (013)                                                 | 13.11:1 | 4.5:1  | pass   |
 | dark  | `gray-300`       | `gray-dark`           | Calendar day (013)                                                                                        | 10.81:1 | 4.5:1  | pass   |
 | dark  | `brand-400`      | `gray-dark`           | Calendar today, user popover link (013)                                                                   | 5.55:1  | 4.5:1  | pass   |

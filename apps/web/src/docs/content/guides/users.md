@@ -43,9 +43,51 @@ Lưu ý:
   khoản LDAP hay SSO không bị hỏi.
 - Chỉ ứng dụng chặn: một chương trình gọi thẳng API bằng tài khoản đó vẫn chạy cho tới khi mật khẩu được đổi.
 
+## Password policy
+
+Password policy là bộ luật có tên cho mật khẩu: độ dài tối thiểu, bắt buộc chữ hoa, chữ thường, chữ số, ký tự đặc biệt,
+số ngày hết hạn, số ngày tối thiểu giữa hai lần đổi, số mật khẩu cũ không được dùng lại (tối đa 10) và một regex. Ô số để
+trống hoặc 0 là tắt luật đó.
+
+1. Mở **Cài đặt**, chọn **Password policy** ở thanh bên (chỉ admin thấy), bấm nút **+**, đặt tên và bật các luật cần
+   có, rồi bấm lưu.
+2. Gán cho cả hệ thống: ở trang **Cài đặt** của dự án, chọn policy ở ô **Password policy mặc định** ngay sau ô
+   **Quy định về mật khẩu**.
+3. Gán theo chính sách truy cập: mở chính sách ở **Access Policies**, chọn policy ở ô **Password policy** ngay sau ô bắt
+   buộc xác thực hai bước.
+
+Luật của một người dùng:
+
+- Nếu một hay nhiều chính sách truy cập của người đó (gán trực tiếp hoặc qua vai trò) có password policy, các policy đó
+  gộp lại và lấy luật chặt nhất của từng mục; policy mặc định chỉ dùng khi không chính sách nào có.
+- Quy định về mật khẩu có sẵn của Cài đặt vẫn được kiểm như trước, password policy là lớp kiểm thêm.
+- Luật áp từ lần đặt mật khẩu kế tiếp; mật khẩu đang dùng không bị kiểm lại khi policy được gán hay siết.
+- Chỉ áp cho tài khoản đăng nhập bằng email và mật khẩu của Backoffice; tài khoản LDAP hay SSO không bị kiểm.
+
+Khi đặt mật khẩu:
+
+- Ở trang người dùng và trang **Đổi mật khẩu**, dưới ô mật khẩu có danh sách luật đang áp, mỗi luật được đánh dấu đạt
+  khi bạn gõ. Luật không dùng lại mật khẩu cũ được kiểm khi lưu.
+- Mật khẩu không đạt bị từ chối khi lưu, với một lỗi cho mỗi luật vi phạm.
+- Số ngày tối thiểu chỉ chặn người dùng tự đổi mật khẩu của mình; admin đặt mật khẩu cho người khác, đặt lại qua liên
+  kết, nhận lời mời và trang đổi mật khẩu bắt buộc không bị chặn.
+
+Hết hạn:
+
+- Quá số ngày hết hạn kể từ lần đổi gần nhất, ứng dụng mở trang **Đổi mật khẩu** với lời báo mật khẩu đã hết hạn, như
+  khi có mật khẩu tạm.
+- Mật khẩu đổi ngoài Backoffice (qua lệnh CLI hoặc một ứng dụng khác trên cùng cơ sở dữ liệu) được ghi nhận ở lần mở
+  ứng dụng kế tiếp và hạn tính lại từ lúc đó; độ mạnh của lần đổi đó không kiểm được.
+- Chỉ ứng dụng chặn: một chương trình gọi thẳng API bằng tài khoản đã hết hạn vẫn chạy.
+
+Xóa một password policy đang được gán sẽ gỡ nó khỏi Cài đặt và khỏi mọi chính sách truy cập; hộp thoại xóa liệt kê nơi
+đang dùng.
+
 ## Liên quan
 
 - Quyền của người dùng đến từ vai trò và chính sách truy cập: xem [Vai trò và chính sách](/docs/guides/roles-policies).
 - API: [liệt kê người dùng](/docs/api/users#list-users), [mời người dùng](/docs/api/users#invite-user-s).
 - API: [đổi mật khẩu tạm](/docs/api/backoffice#doi-mat-khau-tam-cua-user-hien-tai).
+- API: [password policy](/docs/api/backoffice#liet-ke-chinh-sach-mat-khau),
+  [luật mật khẩu của một user](/docs/api/backoffice#xem-luat-mat-khau-dang-ap-cho-mot-user).
 - Cấu hình: [link mời và đặt lại mật khẩu](/docs/configuration/auth#link-moi-dat-lai-mat-khau-va-dang-ky).

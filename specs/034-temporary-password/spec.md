@@ -244,7 +244,10 @@ không nằm trong bảng khác biệt.
   mật khẩu như field Password hiện nay; 034 không thêm dòng log hay phản hồi nào chứa mật khẩu, phần còn lại (phản hồi
   lỗi, log của đường cập nhật user) như `PATCH /users` của Directus (sửa khi checklist 2026-12-01).
 - **FR-023**: Yêu cầu đổi mật khẩu của 034 PHẢI bị từ chối với người chưa đăng nhập, phiên chia sẻ, user không phải
-  tài khoản local và user có cờ không bật (plan R4: đường này chỉ dùng được khi đang bị bắt đổi).
+  tài khoản local và user có cờ không bật (plan R4: đường này chỉ dùng được khi đang bị bắt đổi). (035: `GET` trả thêm
+  `expired`, `change_required` gồm cả mật khẩu hết hạn theo password policy, `POST` cũng chạy khi hết hạn; trang đổi
+  có checklist luật giữa hai ô và lời giải thích hết hạn; mật khẩu mới kiểm thêm password policy và lịch sử; spec 035
+  D-218, D-218.4.)
 - **FR-024**: Trang PHẢI dùng được hoàn toàn bằng bàn phím, có nhãn cho từng ô, lỗi gắn với ô, không vi phạm a11y mức
   serious trở lên ở chế độ sáng và tối; ô lỗi và ô bắt buộc được đánh dấu cho công nghệ hỗ trợ (design-system); chuỗi có ở en-US và vi-VN.
 

@@ -15,7 +15,19 @@ import ChangePasswordRoute from './ChangePasswordRoute.vue';
 vi.mock('../lang/set-language.ts', () => ({ setLanguage: vi.fn() }));
 
 const PATH = '/backoffice/users/me/password';
+const RULES_GET = 'GET /backoffice/users/u1/password-rules';
 const user = (values: Partial<AppUser> = {}) => ({ id: 'u1', provider: 'default', last_page: '/files', ...values }) as AppUser;
+const NO_RULES = {
+	min_length: null,
+	require_uppercase: false,
+	require_lowercase: false,
+	require_number: false,
+	require_special: false,
+	expiry_days: null,
+	min_age_days: null,
+	history_count: null,
+	patterns: [],
+};
 const noContent = () => new Response(null, { status: 204 });
 const apiError = (code: string, status: number) => () =>
 	json({ errors: [{ message: code, extensions: { code } }] }, status);
@@ -96,7 +108,8 @@ describe('ChangePasswordRoute', () => {
 		expect(second.attributes('aria-invalid')).toBe('true');
 		const describedBy = second.attributes('aria-describedby')!;
 		expect(document.getElementById(describedBy)!.textContent).toContain('Passwords do not match');
-		expect(calls(fetch)).toEqual([]);
+		// Only the rules of the checklist, read on mount (spec 035).
+		expect(calls(fetch)).toEqual([RULES_GET]);
 	});
 
 	test('204: the flag is off and the page opens last_page', async () => {
@@ -107,6 +120,7 @@ describe('ChangePasswordRoute', () => {
 
 		expect(body(fetch)).toEqual({ password: 'New-password-1' });
 		expect(useUserStore().passwordChangeRequired).toBe(false);
+		expect(useUserStore().passwordExpired).toBe(false);
 		expect(router.currentRoute.value.fullPath).toBe('/files');
 	});
 
@@ -181,5 +195,114 @@ describe('ChangePasswordRoute', () => {
 
 		expect(wrapper.get('a[href="/logout"]').text()).toBe('Sign Out');
 		expect(document.title).toContain('Change Password');
+	});
+
+	// Backoffice (spec 035, T067, FR-040, FR-042): the rules checklist between the two inputs, read on mount for the
+	// signed-in user; one notice line per broken rule.
+	test('the rules checklist sits between the two inputs, read on mount, and describes the first input', async () => {
+		const rules = { ...NO_RULES, min_length: 12, history_count: 3 };
+		const fetch = mockApi({ [RULES_GET]: { rules } });
+		const { wrapper } = await mountRoute();
+
+		expect(calls(fetch)).toEqual([RULES_GET]);
+		const first = wrapper.get('input[name="new-password"]');
+		const list = wrapper.get('[data-password-rules] ul');
+		expect(first.attributes('aria-describedby')).toBe(list.attributes('id'));
+		const order = [
+			...wrapper.element.querySelectorAll(
+				'input[name="new-password"], [data-password-rules], input[name="confirm-password"]',
+			),
+		];
+		expect(order.map((el) => el.getAttribute('name') ?? 'rules')).toEqual([
+			'new-password',
+			'rules',
+			'confirm-password',
+		]);
+		expect(wrapper.findAll('[data-password-rules] li').map((li) => li.attributes('data-state'))).toEqual([
+			'unmet',
+			'on_save',
+		]);
+
+		await first.setValue('abcdefghijkl');
+		expect(wrapper.get('[data-password-rules] li').attributes('data-state')).toBe('met');
+	});
+
+	test('no rules (DR 404, or none apply): no checklist, the first input keeps no description', async () => {
+		for (const answer of [() => json({ errors: [] }, 404), { rules: null }]) {
+			mockApi({ [RULES_GET]: answer });
+			const { wrapper } = await mountRoute();
+
+			expect(wrapper.find('[data-password-rules]').exists()).toBe(false);
+			expect(wrapper.get('input[name="new-password"]').attributes('aria-describedby')).toBeUndefined();
+			wrapper.unmount();
+		}
+	});
+
+	test('password rule errors: the notice lists one line per broken rule, the flag still on', async () => {
+		mockApi({
+			[`POST ${PATH}`]: () =>
+				json(
+					{
+						errors: [
+							{
+								message: 'x',
+								extensions: { code: 'FAILED_VALIDATION', field: 'password', type: 'password_min_length', valid: 12 },
+							},
+							{
+								message: 'x',
+								extensions: { code: 'FAILED_VALIDATION', field: 'password', type: 'password_history', valid: 3 },
+							},
+						],
+					},
+					400,
+				),
+		});
+		const { wrapper } = await mountRoute();
+
+		await fill(wrapper, 'short', 'short');
+
+		const alert = wrapper.get('[role="alert"]');
+		expect(alert.text()).toContain('The password does not meet the password policy.');
+		expect(alert.findAll('ul li').map((li) => li.text())).toEqual([
+			'At least 12 characters',
+			'Not one of your last 3 passwords',
+		]);
+		expect(useUserStore().passwordChangeRequired).toBe(true);
+	});
+
+	test('a FAILED_VALIDATION without rule types (the settings regex) shows no list', async () => {
+		mockApi({
+			[`POST ${PATH}`]: () =>
+				json({ errors: [{ message: 'x', extensions: { code: 'FAILED_VALIDATION', type: 'regex' } }] }, 400),
+		});
+		const { wrapper } = await mountRoute();
+
+		await fill(wrapper, 'short', 'short');
+
+		expect(wrapper.get('[role="alert"]').text()).toContain('The password does not meet the password policy.');
+		expect(wrapper.find('[role="alert"] ul').exists()).toBe(false);
+	});
+
+	// Backoffice (spec 035, T071, FR-031): an expired password gets its own description; after the 204 both flags are off.
+	test('expired: the expired description, then both flags off after the 204', async () => {
+		mockApi({ [`POST ${PATH}`]: noContent });
+		useUserStore().passwordExpired = true;
+		const { wrapper } = await mountRoute();
+
+		expect(wrapper.get('form p').text()).toBe('Your password has expired. Set a new one to continue.');
+
+		await fill(wrapper, 'New-password-1', 'New-password-1');
+
+		expect(useUserStore().passwordChangeRequired).toBe(false);
+		expect(useUserStore().passwordExpired).toBe(false);
+	});
+
+	test('not expired: the temporary password description of 034', async () => {
+		mockApi({});
+		const { wrapper } = await mountRoute();
+
+		expect(wrapper.get('form p').text()).toBe(
+			'An administrator set a temporary password for you. Set a new password to continue.',
+		);
 	});
 });

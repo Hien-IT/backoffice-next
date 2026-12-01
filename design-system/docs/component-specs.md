@@ -2184,8 +2184,10 @@ for both themes; menu item "Documentation" / "Tài liệu" with the `menu_book` 
 ### Change password page (Q-51; spec 034, D-217.3, no Directus counterpart)
 
 - Route `/change-password`, the public layout of §6 of `layout-patterns.md` (`PublicView`) like the TFA setup page: h1
-  `change_password`, a description paragraph (`text-gray-700 dark:text-gray-400`), two `BoInput type="password"`
+  `change_password`, a description paragraph (`text-gray-700 dark:text-gray-400`; `change_password_expired_description`
+  when the password expired, spec 035), two `BoInput type="password"`
   (`new-password` autocomplete, `required`, labels `new_password` / `confirm_new_password`, the first autofocused), the
+  password rules checklist of Q-52 between the two inputs (spec 035, only when the API answers the rules), the
   error notice, then one row: a sign-out link to `/logout` on the start side (the cancel-link classes of the TFA page)
   and the primary `BoButton type="submit"` `save` on the end side (`ms-auto`), disabled while a field is empty, `loading`
   while saving. The footer band shows `lock_open` + `authenticated`, like the login page of a signed-in session.
@@ -2196,6 +2198,57 @@ for both themes; menu item "Documentation" / "Tài liệu" with the `menu_book` 
 - Focus order follows the visual order: new password, (show button), confirm, (show button), sign out, save.
 - User form: the toggle `bo_password_change_required` is the `boolean` interface, half width, placed right after
   Password by the user page (a copy among the system fields, so no divider); DR shows it at the end of the form.
+- Password rule errors (spec 035): one API error per broken rule (`password_*` types); the danger BoNotice lists each
+  one on its own line with the list classes of the ValidationErrors notice; other errors as above.
+
+### Password rules checklist (Q-52; spec 035, FR-040..FR-045, no Directus counterpart)
+
+Approved by the owner and design owner on 2026-12-02.
+
+- Component `components/PasswordRules.vue`, props `rules` (the answer of `GET /backoffice/users/:pk/password-rules`, or
+  null), `password`, `id`. Null rules draw nothing (the API is Directus, the user is not local, or no rule applies).
+- Place: right under the password input, inside the field (user page: `input-hash` of `directus_users.password` on an
+  existing user, rules read on the first focus; `/change-password`: between the two inputs, rules read on mount). Not on
+  user create, reset or invite pages.
+- Markup: a title `password_rules` (the "Hint" classes plus `font-medium`) and a `ul`
+  with the `id` (the input lists it in `aria-describedby` with its note and error); one `li` per rule,
+  `flex items-start gap-1.5 text-theme-xs` with a 16 px BoIcon (`aria-hidden`) and the text, then the state in a
+  `sr-only` span (`password_rule_met`, `password_rule_unmet`, `password_rule_on_save`).
+- States (the classes of Shared form classes, no new color pair):
+  - met: the "Success message" colors `text-success-700 dark:text-success-400`, icon `check_circle`;
+  - not met (also every line while the input is empty, never the error color): the "Hint" colors
+    `text-gray-500 dark:text-gray-400`, icon `radio_button_unchecked`;
+  - checked on save (password history, and a pattern the browser cannot build): "Hint" colors, icon `schedule`;
+  - information (expiry, min age): a plain "Hint" line with no icon (a 16 px spacer keeps the text aligned) and no
+    state text.
+- Lines in this order: `password_rule_min_length`, `_uppercase`, `_lowercase`, `_number`, `_special`, one
+  `password_rule_regex` per pattern, `password_rule_history`, `password_rule_expiry`, `password_rule_min_age`.
+- Not a live region (no reading on every key); the shape of the icon and the `sr-only` text carry the state, never the
+  color alone. The browser check (`utils/password-rules.ts`) follows the API rules; the server decides on save.
+
+### Password policies pages (Q-53; spec 035, D-218, no Directus counterpart)
+
+- Routes `/settings/password-policies`, `/settings/password-policies/+` and `/:primaryKey` in the Settings wrapper
+  (`max-w-5xl`, layout-patterns §5, §8); the sub-menu row `settings_password_policies` (icon `password`) comes right
+  after Access Policies in the second group, only when `GET /backoffice/password-policies` answers (hidden at Directus,
+  404, or for a non-admin, 403; the routes then show the Settings not-found page).
+- List: BoTable with clickable rows (Table, simple) and the columns Name, Min Length, Expiry Days, Password History
+  Count; an off rule (null or 0) is `ValueNull`; sorted by Name; loading `aria-busy`; empty: the blank state of Q-26
+  (icon `password`, `no_password_policies`, primary `create_password_policy`); a load error is a danger BoNotice. Page
+  header: primary `add` button `create_password_policy`.
+- Item: `BoForm card` with its own field list in the order Name, Min Length, Require Uppercase, Require Lowercase,
+  Require Number, Require Special, Expiry Days, Min Age Days, Password History Count, Regex (`input` for text, integer
+  `input` with min/max for numbers, `boolean` for the four Require toggles, Regex in `font-mono`); page header: icon
+  `check` save (primary) and icon `delete` (hover danger) on an existing row (Q-8); API validation errors under the
+  field and in the ValidationErrors notice; leaving with edits asks first like the other item pages.
+- Delete dialog: BoDialog `password_policy_delete_confirm` with `password_policy_in_use` and the list (System default,
+  then each access policy name) or `password_policy_not_in_use`; Cancel then danger Delete (D-76); API errors in a danger
+  BoNotice inside the dialog; focus back on the trigger (D-197). Saved and deleted notices are toasts (D-172).
+- Selects: the field `bo_password_policy` of Settings > Project (right after Auth Password Policy) and of the access
+  policy form (right after Enforce TFA) is a `select-dropdown` with the policy names and `allowNone`, half width; hidden
+  when the pages are hidden. A value pointing to a deleted policy shows empty.
+- Built: `modules/settings/routes/password-policies/{PasswordPoliciesRoute,PasswordPolicyItemRoute}.vue`, `field.ts`,
+  `composables/use-password-policies.ts`. No new component, no new color pair.
 
 ## Acceptance criteria
 

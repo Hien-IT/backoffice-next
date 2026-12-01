@@ -45,10 +45,53 @@ Notes:
 - Only the app blocks: a program that calls the API directly with that account keeps working until the password is
   changed.
 
+## Password policies
+
+A password policy is a named set of password rules: minimum length, required uppercase, lowercase, number and special
+character, expiry days, minimum days between two changes, how many old passwords cannot be reused (at most 10) and a
+regex. An empty or 0 number turns that rule off.
+
+1. Open **Settings**, choose **Password Policies** in the sidebar (admins only), click the **+** button, give it a name,
+   turn on the rules you need and click save.
+2. For the whole system: on the project **Settings** page, choose the policy in **Default Password Policy**, right after
+   **Auth Password Policy**.
+3. For an access policy: open the policy under **Access Policies** and choose it in **Password Policy**, right after
+   **Require 2FA**.
+
+The rules of a user:
+
+- When one or more of the user's access policies (direct or through the role) has a password policy, those policies are
+  merged and the strictest value of each rule wins; the default policy is used only when none has one.
+- The existing Auth Password Policy of the settings is still checked as before; password policies are an extra check.
+- Rules apply from the next time a password is set; the current password is not checked again when a policy is
+  assigned or made stricter.
+- Only accounts that sign in with a Backoffice email and password are checked; LDAP and SSO accounts are not.
+
+When a password is set:
+
+- On the user page and on the **Change Password** page, a list of the rules in force sits under the password field, and
+  each rule is marked as met while you type. The rule on old passwords is checked when you save.
+- A password that breaks rules is refused on save, with one error per broken rule.
+- The minimum days only stop users changing their own password; an admin setting someone's password, a reset link, an
+  invitation and the required change page are not stopped.
+
+Expiry:
+
+- After the expiry days since the last change, the app opens the **Change Password** page saying the password expired,
+  as it does for a temporary password.
+- A password changed outside Backoffice (the CLI command, or another app on the same database) is noticed the next time
+  the app opens and the expiry counts from then; its strength cannot be checked.
+- Only the app blocks: a program that calls the API directly with an expired account keeps working.
+
+Deleting a password policy that is in use removes it from the settings and from every access policy; the delete dialog
+lists where it is used.
+
 ## Related
 
 - A user's permissions come from their role and access policies: see [Roles and Policies](/docs/guides/roles-policies).
 - API: [list users](/docs/api/users#list-users), [invite users](/docs/api/users#invite-user-s).
 - API: [change the temporary password](/docs/api/backoffice#change-the-temporary-password-of-the-current-user).
+- API: [password policies](/docs/api/backoffice#list-password-policies),
+  [the password rules of a user](/docs/api/backoffice#get-the-password-rules-of-a-user).
 - Configuration:
   [invite and password reset links](/docs/configuration/auth#invite-password-reset-and-registration-links).

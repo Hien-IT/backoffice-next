@@ -2,6 +2,7 @@
 import type { Field, ValidationError } from '@directus/types';
 import { computed, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { passwordRuleText } from '../../../utils/password-rule-errors.ts';
 import { extractFieldFromFunction } from '../utils/extract-field-from-function.ts';
 import { formatFieldFunction } from '../utils/format-field-function.ts';
 import { hasNestedGroups, parseValidationStructure } from '../utils/format-validation-structure.ts';
@@ -78,7 +79,8 @@ export function useValidationErrorDetails(validationErrors: Ref<ValidationError[
 	});
 
 	function getDefaultValidationMessage(validationError: ValidationErrorWithDetails) {
-		return t(`validationError.${validationError.type}`, validationError);
+		// Backoffice (spec 035, FR-042): a password rule error reads as its checklist line.
+		return passwordRuleText(validationError) ?? t(`validationError.${validationError.type}`, validationError);
 	}
 
 	return {

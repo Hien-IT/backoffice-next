@@ -79,6 +79,20 @@ export class AdminApi {
 		return this.call('DELETE', `/policies/${id}`);
 	}
 
+	/** Spec 035 (D-218): Backoffice only, 404 at Directus. */
+	createPasswordPolicy(policy: Record<string, unknown>) {
+		return this.call<Item>('POST', '/backoffice/password-policies', { data: policy });
+	}
+
+	deletePasswordPolicy(id: string) {
+		return this.call('DELETE', `/backoffice/password-policies/${id}`);
+	}
+
+	/** Pick a password policy (or none) for an access policy. */
+	assignPasswordPolicy(policyId: string, passwordPolicyId: string | null) {
+		return this.call('PATCH', `/policies/${policyId}`, { data: { bo_password_policy: passwordPolicyId } });
+	}
+
 	createShare(share: Record<string, unknown>) {
 		return this.call<Item>('POST', '/shares', { data: share });
 	}

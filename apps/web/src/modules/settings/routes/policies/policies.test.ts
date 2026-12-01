@@ -12,6 +12,7 @@ import { RouterView, type RouteRecordRaw } from 'vue-router';
 import { replaceQueue } from '../../../../api/sdk.ts';
 import BoForm from '../../../../components/form/BoForm.vue';
 import { resetNotices } from '../../../../composables/use-notices.ts';
+import { _resetPasswordPolicies } from '../../../../composables/use-password-policies.ts';
 import { i18n } from '../../../../lang/index.ts';
 import appPermissions from '../../../../permissions/app-permissions-data.json';
 import { useCollectionsStore } from '../../../../stores/collections.ts';
@@ -45,6 +46,7 @@ let fetch: ReturnType<typeof mockFixtureApi>;
 
 beforeEach(async () => {
 	resetNotices();
+	_resetPasswordPolicies();
 	await replaceQueue();
 });
 
@@ -487,4 +489,74 @@ describe('PolicyItemRoute', () => {
 			SLOW,
 		);
 	});
+});
+
+// Backoffice (spec 035, T061, D-218.3, research [Inference] #6): the access policy form passes its own field list to
+// BoForm, where `bo_password_policy` (directus_fields row, interface input) is a select-dropdown of the password
+// policies with allowNone right after Enforce TFA; left out without the Password Policies pages.
+describe('PolicyItemRoute: password policy (spec 035)', () => {
+	// `group: null` as /fields answers it (BoForm sorts by group first).
+	const EXTRA = [
+		policyField('enforce_tfa', { interface: 'boolean', width: 'half', sort: 2, system: true, group: null }, 'boolean'),
+		policyField('description', { interface: 'input', sort: 3, system: true, group: null }),
+		policyField('bo_password_policy', { interface: 'input', width: 'half', sort: null, group: null }, 'uuid'),
+	];
+
+	const policy = { id: 'p-editor', name: 'Editor', enforce_tfa: false, bo_password_policy: 'pp-a', permissions: [] };
+
+	async function open(answers: Record<string, unknown>) {
+		const mounted = await setup('/settings/policies/p-editor', {
+			'GET /policies/p-editor': policy,
+			'GET /policies': POLICIES,
+			...answers,
+		});
+		useFieldsStore().fields.push(...EXTRA);
+		await flushPromises();
+		return mounted;
+	}
+
+	const POLICIES_OF_PP = { 'GET /backoffice/password-policies': [{ id: 'pp-a', name: 'Admins' }] };
+
+	test(
+		'a select-dropdown with the policies and allowNone right after enforce_tfa; the stored one shows its name',
+		async () => {
+			const { wrapper } = await open(POLICIES_OF_PP);
+
+			const fields = wrapper.findComponent(BoForm).props('fields') as Field[];
+			expect(fields.find((f) => f.field === 'bo_password_policy')!.meta).toMatchObject({
+				interface: 'select-dropdown',
+				width: 'half',
+				system: true,
+				options: { choices: [{ text: 'Admins', value: 'pp-a' }], allowNone: true },
+			});
+			const order = [...document.querySelectorAll('[data-field]')].map((el) => el.getAttribute('data-field'));
+			expect(order[order.indexOf('enforce_tfa') + 1]).toBe('bo_password_policy');
+			expect(document.querySelector('[data-field="bo_password_policy"]')!.textContent).toContain('Admins');
+		},
+		SLOW,
+	);
+
+	test(
+		'a stored id of a deleted policy shows empty, not the uuid',
+		async () => {
+			await open({ 'GET /backoffice/password-policies': [{ id: 'pp-b', name: 'Basic' }] });
+
+			const cell = document.querySelector('[data-field="bo_password_policy"]')!;
+			expect(cell.textContent).not.toContain('pp-a');
+			expect(cell.textContent).toContain(t('select_an_item'));
+		},
+		SLOW,
+	);
+
+	test(
+		'without the Password Policies pages (probe 404) the field is left out',
+		async () => {
+			const { wrapper } = await open({});
+
+			const fields = wrapper.findComponent(BoForm).props('fields') as Field[];
+			expect(fields.map((f) => f.field)).toContain('enforce_tfa');
+			expect(fields.map((f) => f.field)).not.toContain('bo_password_policy');
+		},
+		SLOW,
+	);
 });
