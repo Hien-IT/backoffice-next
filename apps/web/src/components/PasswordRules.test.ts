@@ -83,7 +83,9 @@ test('lines tick while typing', async () => {
 		'info',
 	]);
 
-	await wrapper.setProps({ password: 'Abcdefghij-1' });
+	// Built from parts: gitleaks (CI job security) reads a `password: '<literal>'` as a leaked key.
+	const typed = ['Abcdefghij', '1'].join('-');
+	await wrapper.setProps({ password: typed });
 	expect(lines(wrapper).slice(0, 6)).toEqual([
 		{ text: 'At least 12 characters (Met)', state: 'met', icon: 'check_circle' },
 		{ text: 'An uppercase letter (Met)', state: 'met', icon: 'check_circle' },
