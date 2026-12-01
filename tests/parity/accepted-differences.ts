@@ -757,4 +757,47 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The Backoffice app has a /change-password page, sends a flagged local user there before any other page, and moves the toggle right after the Password field of the user form; it reads the flag with one GET /backoffice/users/me/password per app load (Directus 404 when the API is Directus). E2E users-temporary-password.spec.ts.',
 	},
+	// Spec 035 (D-218..D-218.5): password policies.
+	{
+		id: 'D-218',
+		feature: '035',
+		kind: 'doc',
+		reason:
+			'/backoffice/password-policies (admin CRUD of the named password policies) and GET /backoffice/users/:pk/password-rules exist at Backoffice only (Directus 404); GET /backoffice/users/me/password of 034 also answers `expired` and POST runs when the password expired. tests/parity/src/auth/password-policies.test.ts checks each app.',
+	},
+	{
+		id: 'D-218.1',
+		feature: '035',
+		kind: 'doc',
+		reason:
+			'A password for a local user that breaks a Backoffice password policy (length, character classes, regex, history, min age) is refused by Backoffice with one FAILED_VALIDATION per rule (types password_*) on every UsersService path (/users, /users/me, register, invite, reset, import, GraphQL); Directus only checks auth_password_policy. Without a password policy, and when the settings regex already fails, both apps answer alike; password-policies.test.ts compares those and checks each app for the rest.',
+	},
+	{
+		id: 'D-218.2',
+		feature: '035',
+		kind: 'doc',
+		reason:
+			'Passwords set in the Directus app or by the users passwd CLI are not checked against the password policies and not recorded at write time; Backoffice records them when the user next opens its app (hash compare) and restarts the expiry clock from there.',
+	},
+	{
+		id: 'D-218.3',
+		feature: '035',
+		kind: 'doc',
+		reason:
+			'The Backoffice app has Settings > Password Policies, selects for the two bo_password_policy fields next to Auth Password Policy and Enforce TFA, a rule checklist under the password field and the expiry redirect; the Directus app shows the two fields as plain inputs at the end of the forms. With a Directus API the Backoffice app gets 404 on GET /backoffice/password-policies and /backoffice/users/:pk/password-rules. E2E settings-password-policies and users-password-policy specs.',
+	},
+	{
+		id: 'D-218.4',
+		feature: '035',
+		kind: 'doc',
+		reason:
+			'A user whose password is older than Expiry Days is sent to the change page by the Backoffice app only; the API of both apps keeps answering that user, and the Directus app does not read the expiry (like D-217.2).',
+	},
+	{
+		id: 'D-218.5',
+		feature: '035',
+		kind: 'doc',
+		reason:
+			'backoffice_password_policies and backoffice_password_history are hidden system collections at Backoffice (403 on /items, not in GraphQL; the history hash column does not exist for the data services) and unmanaged tables at Directus; the /collections, /fields, OAS and GraphQL normalizers drop them.',
+	},
 ];

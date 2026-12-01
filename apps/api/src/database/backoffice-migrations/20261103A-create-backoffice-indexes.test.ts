@@ -32,7 +32,7 @@ const row = (over: Record<string, unknown> = {}) => ({
 test('version and name; listed after 20261101A', () => {
 	expect(version).toBe('20261103A');
 	expect(name).toBe('Create Backoffice Indexes');
-	expect(BACKOFFICE_MIGRATIONS.map((m) => m.version)).toEqual(['20261026A', '20261028A', '20261101A', '20261103A', '20261201A']);
+	expect(BACKOFFICE_MIGRATIONS.map((m) => m.version)).toEqual(['20261026A', '20261028A', '20261101A', '20261103A', '20261201A', '20261202A']);
 });
 
 test('creates backoffice_indexes with the columns and nullability of the data model', async () => {

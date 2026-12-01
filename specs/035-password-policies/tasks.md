@@ -57,7 +57,7 @@ lượt" (lint, typecheck, test, build, parity/E2E liên quan xanh, commit, push
 
 **Purpose**: tài liệu của 035 ở `main` trước khi viết code.
 
-- [ ] T001 Kiểm `git status --short`: ngoài hai `project.json` của phiên khác chỉ có `CLAUDE.md`, `SPECKIT-GUIDE.md`,
+- [X] T001 Kiểm `git status --short`: ngoài hai `project.json` của phiên khác chỉ có `CLAUDE.md`, `SPECKIT-GUIDE.md`,
       `specs/035-password-policies/` chưa commit; `git add CLAUDE.md SPECKIT-GUIDE.md specs/035-password-policies`;
       commit `docs(035): spec, plan, checklists and tasks for password policies` với trailer Co-Authored-By; push khi
       `main` không có run CI đang chạy. Nếu đã commit thì bỏ qua.
@@ -72,7 +72,7 @@ lượt" (lint, typecheck, test, build, parity/E2E liên quan xanh, commit, push
 
 ### Kiểm cách gắn dấu che (research R13, điểm [Inference] #12)
 
-- [ ] T002 Đọc `apps/api/src/schema/get-database-schema.ts` (dòng 127, 197), `apps/api/src/schema/get-field-system-rows.ts`,
+- [X] T002 Đọc `apps/api/src/schema/get-database-schema.ts` (dòng 127, 197), `apps/api/src/schema/get-field-system-rows.ts`,
       `libs/system-data/src/fields/index.ts` và cách `api/services/payload.service.ts:123` che cột có `special: conceal`.
       Viết test nháp trong `api/auth/password-policy/conceal.test.ts`: DB SQLite có bảng `backoffice_password_history` với
       một dòng; schema dựng bằng `getSchema`; `new ItemsService('backoffice_password_history', { schema, accountability:
@@ -83,7 +83,7 @@ lượt" (lint, typecheck, test, build, parity/E2E liên quan xanh, commit, push
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T003 [P] Viết `mig/20261202A-create-password-policies.test.ts` theo mẫu
+- [X] T003 [P] Viết `mig/20261202A-create-password-policies.test.ts` theo mẫu
       `mig/20261101A-create-backoffice-passkeys.test.ts`, chạy đỏ: (1) sau `up` có `backoffice_password_policies` với
       các cột của `cl/data-model.md` (kể cả `min_age_days`, `name` unique, không cột ngày) và
       `backoffice_password_history` (`id` tự tăng, `user` có index, `password`, `date_created` not null có mặc định); (2)
@@ -92,13 +92,13 @@ lượt" (lint, typecheck, test, build, parity/E2E liên quan xanh, commit, push
       với nhãn en-US/vi-VN của data-model); (4) chạy `up` lần hai không lỗi, không thêm dòng; (5) dừng giữa chừng (chỉ
       có bảng một) rồi chạy lại thì đủ; (6) hai dòng field trùng còn dòng id nhỏ nhất; (7) `version === '20261202A'`,
       `name` không rỗng.
-- [ ] T004 [P] Viết bảng ca dùng chung `tests/fixtures/password-rules/cases.json`: mỗi ca `{ name, rules, password,
+- [X] T004 [P] Viết bảng ca dùng chung `tests/fixtures/password-rules/cases.json`: mỗi ca `{ name, rules, password,
       violations }` cho từng luật đạt/không đạt, chữ có dấu (`Ă`, `ờ`), emoji đếm một ký tự, ký tự đặc biệt, khoảng
       trắng không là ký tự đặc biệt, regex có và không có `/` bao quanh, regex không dựng được (không sinh vi phạm),
       hai regex cùng sai (một lỗi `password_regex`), nhiều vi phạm cùng lúc, mọi luật tắt. Viết `pp/check.test.ts` đọc
       file này và kiểm `violations(password, rules)`; thêm ca: regex hỏng gọi logger `warn` một lần với chuỗi regex và
       không có mật khẩu trong thông điệp. Chạy đỏ.
-- [ ] T005 [P] Viết `pp/rules.test.ts` (SQLite trong bộ nhớ, bảng tạo bằng migration của T008; viết test trước, chạy
+- [X] T005 [P] Viết `pp/rules.test.ts` (SQLite trong bộ nhớ, bảng tạo bằng migration của T008; viết test trước, chạy
       sau T008), chạy đỏ. `mergeRules`:
       một dòng; hai dòng khác nhau từng luật (min length lớn nhất, require OR, expiry nhỏ nhất trong các giá trị > 0,
       min age lớn nhất, history lớn nhất, mọi regex); 0 và null là tắt; boolean `1`/`0`. `fetchPasswordRules`: policy gán
@@ -107,14 +107,14 @@ lượt" (lint, typecheck, test, build, parity/E2E liên quan xanh, commit, push
       `provider` khác `default` → null; `provider` trong target quyết định (R13); `status` không ảnh hưởng; id trỏ tới
       dòng không tồn tại → bỏ qua; schema không có bảng hoặc cột → null; target tạo mới với `role` và `policies`;
       `patterns` có regex `auth_password_policy` ở đầu chỉ khi kết quả khác null.
-- [ ] T006 [P] Viết `pp/history.test.ts` (SQLite; bảng của T008), chạy đỏ. `recordPasswords(users, { previous? })`:
+- [X] T006 [P] Viết `pp/history.test.ts` (SQLite; bảng của T008), chạy đỏ. `recordPasswords(users, { previous? })`:
       chèn khi chưa có dòng; chèn khi hash khác dòng mới nhất; không chèn khi bằng; không chèn khi hash null; không chèn
       cho user `provider` khác `default`; với `previous`: chèn hash cũ (nếu khác null và chưa là dòng mới nhất) rồi hash
       mới; nhiều user một lần; sau 15 lần còn đúng 10 dòng mới nhất của user đó và không đụng dòng của user khác; không
       ghi `directus_activity`, `directus_revisions`. `reusedPassword(user, password, count)`: hash hiện tại luôn là phần
       tử đầu dù chưa có dòng nào; trùng trong `count` phần tử; ngoài thì không; dừng ở lần khớp đầu (đếm số lần gọi
       `argon2.verify`); không ghi gì. `lastRecorded`. `deleteHistory(users)`.
-- [ ] T007 [P] Viết `pp/status.test.ts` (SQLite; bảng của T008), chạy đỏ: `passwordStatus(user)` trả `{ local, flag,
+- [X] T007 [P] Viết `pp/status.test.ts` (SQLite; bảng của T008), chạy đỏ: `passwordStatus(user)` trả `{ local, flag,
       expired, required, tooYoung }`; cờ `bo_password_change_required` đọc ra `true`/`1` là bật; `expired` false khi
       không luật, không mật khẩu, chưa có dòng lịch sử, còn hạn; true khi `date_created` + `expiry_days` < bây giờ;
       `tooYoung` chỉ khi dòng mới nhất khớp chuỗi hash hiện tại và chưa đủ `min_age_days`; dòng mới nhất là hash khác
@@ -123,39 +123,39 @@ lượt" (lint, typecheck, test, build, parity/E2E liên quan xanh, commit, push
 
 ### Implementation
 
-- [ ] T008 Viết `mig/20261202A-create-password-policies.ts` (research R1, R13, data-model): `version = '20261202A'`,
+- [X] T008 Viết `mig/20261202A-create-password-policies.ts` (research R1, R13, data-model): `version = '20261202A'`,
       `name = 'Create Password Policies'`; từng bước `hasTable`/`hasColumn` riêng, `createTable`/`alterTable` trong
       try/catch chỉ nuốt lỗi khi đối tượng đã có (race không khóa); `date_created` là
       `table.timestamp('date_created').notNullable().defaultTo(knex.fn.now())`; hai dòng `directus_fields` chèn khi chưa
       có, xóa dòng trùng giữ id nhỏ nhất. T003 xanh.
-- [ ] T009 Đăng ký: `mig/index.ts` thêm migration vào cuối `BACKOFFICE_MIGRATIONS`; `grep -rn "20261201A" apps/api/src
+- [X] T009 Đăng ký: `mig/index.ts` thêm migration vào cuối `BACKOFFICE_MIGRATIONS`; `grep -rn "20261201A" apps/api/src
       tests/parity` và thêm `20261202A` vào mọi danh sách version tìm được (đã biết: các `mig/*.test.ts` liệt kê
       version, `api/database/validate-migrations.test.ts`, `parity/bootstrap/cross.test.ts`,
       `parity/deploy/backoffice-migrations.test.ts`). `pnpm nx run api:test -- backoffice-migrations validate-migrations`
       xanh.
-- [ ] T010 `libs/system-data/src/collections/collections.yaml`: thêm `backoffice_password_policies` và
+- [X] T010 `libs/system-data/src/collections/collections.yaml`: thêm `backoffice_password_policies` và
       `backoffice_password_history` (`hidden: true`) cạnh `backoffice_passkeys`. `libs/system-data/src/fields/`: file
       mới `backoffice-password-history.yaml` (field `password` với `special: [conceal]`, `hidden: true`, theo cách T002
       đã xác nhận) và đăng ký trong `fields/index.ts`; cập nhật `fields/index.test.ts` nếu test đếm. `api/services/graphql/schema/index.ts`:
       thêm hai bảng vào `SYSTEM_DENY_LIST`. T002 xanh; `pnpm nx run system-data:test` xanh.
-- [ ] T011 [P] `libs/types/src/items.ts`: `preMutationError` thành `BackofficeError<unknown> | BackofficeError<unknown>[]
+- [X] T011 [P] `libs/types/src/items.ts`: `preMutationError` thành `BackofficeError<unknown> | BackofficeError<unknown>[]
       | undefined` và thêm field tùy chọn `bypassPasswordMinAge?: boolean` vào `MutationOptions` (comment 035, R3, R13).
       `libs/validation/src/errors/failed-validation.ts`: thêm tám giá trị `password_*` vào hợp của `type` (comment 035).
       `pnpm nx run-many -t typecheck -p api,types,validation` xanh; test có sẵn của `items.service` xanh nguyên (điểm
       [Inference] R13 về `preMutationError`).
-- [ ] T012 [P] Viết `pp/check.ts`: `violations(password, rules, log)` thuần (độ dài `[...password].length`; `\p{Lu}`,
+- [X] T012 [P] Viết `pp/check.ts`: `violations(password, rules, log)` thuần (độ dài `[...password].length`; `\p{Lu}`,
       `\p{Ll}`, `\p{Nd}`, `[^\p{L}\p{N}\s]` với cờ `u`; regex bỏ `/` bao quanh rồi `new RegExp`, ném lỗi thì bỏ qua và
       `log.warn` kèm chuỗi regex, FR-060; nhiều regex sai gộp một lỗi) trả danh sách `{ type, valid? }`; `toErrors(violations)` dựng mảng
       `FailedValidationError`. T004 xanh.
-- [ ] T013 [P] Viết `pp/rules.ts`: `mergeRules(rows)` và `fetchPasswordRules(target, { knex, schema })` theo research R2
+- [X] T013 [P] Viết `pp/rules.ts`: `mergeRules(rows)` và `fetchPasswordRules(target, { knex, schema })` theo research R2
       (không gọi `fetchPolicies`; `fetchRolesTree` cho role và role cha; một câu Knex `directus_access` join
       `directus_policies`; rơi về `directus_settings.bo_password_policy`; kiểm bảng và cột bằng `schema.collections`).
       T005 xanh.
-- [ ] T014 [P] Viết `pp/history.ts` (research R4, R14): `recordPasswords` (chỉ user local, nhận `previous`),
+- [X] T014 [P] Viết `pp/history.ts` (research R4, R14): `recordPasswords` (chỉ user local, nhận `previous`),
       `reusedPassword` (chỉ đọc, hash hiện tại đầu, lần lượt, dừng sớm), `lastRecorded`, `deleteHistory`, tất cả bằng Knex nhận `{ knex, schema }`; không có bảng trong schema thì không làm gì. T006 xanh.
-- [ ] T015 Viết `pp/status.ts`: `passwordStatus(user, ctx)` dùng `rules.ts` và `history.ts` (data-model "Giá trị tính
+- [X] T015 Viết `pp/status.ts`: `passwordStatus(user, ctx)` dùng `rules.ts` và `history.ts` (data-model "Giá trị tính
       ra"). T007 xanh.
-- [ ] T016 Viết `assertPasswordRules(targets, { knex, schema, caller, bypassMinAge })` trong `pp/check.ts` (research R3,
+- [X] T016 Viết `assertPasswordRules(targets, { knex, schema, caller, bypassMinAge })` trong `pp/check.ts` (research R3,
       R13, R14), **chỉ đọc**: với mỗi target `fetchPasswordRules`; `violations`; target có `user` và `history_count > 0`
       thì `reusedPassword`; `user === caller`, không `bypassMinAge`, `passwordStatus.required` false và `tooYoung` thì
       thêm `password_min_age`. Gom lỗi của mọi target rồi ném mảng (không ném khi rỗng). Thêm ca vào `pp/check.test.ts`:
@@ -177,7 +177,7 @@ gì; đọc bảng lịch sử qua `ItemsService` ra dấu che.
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T017 [P] [US1] Viết `api/services/backoffice-password-policies.service.test.ts` (SQLite), chạy đỏ: tạo, đọc, sửa;
+- [X] T017 [P] [US1] Viết `api/services/backoffice-password-policies.service.test.ts` (SQLite), chạy đỏ: tạo, đọc, sửa;
       `id` là UUID v4; boolean ra `true`/`false`; `name` thiếu hoặc rỗng sau trim → `FAILED_VALIDATION` `type:
       required`; trùng tên (cả khi khác khoảng trắng đầu cuối) → `RECORD_NOT_UNIQUE`; `min_length` ngoài 0–128,
       `expiry_days` ngoài 0–3650, `min_age_days` ngoài 0–365, `history_count` ngoài 0–10, số không nguyên; `min_age_days`
@@ -185,11 +185,11 @@ gì; đọc bảng lịch sử qua `ItemsService` ra dấu che.
       được; field lạ → `INVALID_PAYLOAD`; xóa đặt null `directus_settings.bo_password_policy` và mọi
       `directus_policies.bo_password_policy` đang trỏ tới, trong cùng transaction (giả lập lỗi ở `super.deleteMany` thì
       hai cột giữ nguyên); activity `create`/`update`/`delete` được ghi (FR-006, điểm [Inference] #5).
-- [ ] T018 [P] [US1] Viết `api/controllers/backoffice-password-policies.controller.test.ts` (supertest), chạy đỏ: không
+- [X] T018 [P] [US1] Viết `api/controllers/backoffice-password-policies.controller.test.ts` (supertest), chạy đỏ: không
       đăng nhập và phiên share → 401/403 như `/backoffice/permissions`; user không admin → 403 ở cả năm route; admin:
       `GET` danh sách sắp theo `name`, nhận `fields`, `filter`, `limit`; `POST`, `GET :pk`, `PATCH :pk`, `DELETE :pk`
       (204); `res.locals.cache === false`.
-- [ ] T019 [US1] Tạo `parity/auth/password-policies.test.ts` với phần dựng chung (user, role, access policy test tạo
+- [X] T019 [US1] Tạo `parity/auth/password-policies.test.ts` với phần dựng chung (user, role, access policy test tạo
       qua API, dọn ở `afterAll`) và các ca US1 (contracts/tests.md), chạy đỏ: user không admin có quyền update
       `directus_policies` gán được `bo_password_policy` ở cả hai app (FR-009); #1 Directus trả 404 ở
       `/backoffice/password-policies` và `/backoffice/users/:pk/password-rules`; #3 `parity()` cho `GET
@@ -200,11 +200,11 @@ gì; đọc bảng lịch sử qua `ItemsService` ra dấu che.
 
 ### Implementation for User Story 1
 
-- [ ] T020 [US1] Viết `api/services/backoffice-password-policies.service.ts` (research R6): `extends ItemsService` trên
+- [X] T020 [US1] Viết `api/services/backoffice-password-policies.service.ts` (research R6): `extends ItemsService` trên
       `backoffice_password_policies`, accountability sao chép với `admin: true`, schema là bản sao có `special` (`id` →
       `uuid`, bốn boolean → `cast-boolean`) theo mẫu `withCasts` của `backoffice-permissions.service.ts:102`; kiểm Joi
       trong `createOne` và `updateMany`; `deleteMany` gỡ gán rồi `super.deleteMany` trong một transaction. T017 xanh.
-- [ ] T021 [US1] Viết `api/controllers/backoffice-password-policies.controller.ts` (`@Controller('backoffice/password-policies')`,
+- [X] T021 [US1] Viết `api/controllers/backoffice-password-policies.controller.ts` (`@Controller('backoffice/password-policies')`,
       guard admin như `backoffice-passkeys.controller.ts:58`); đăng ký ở `api/app.module.ts` và `api/providers.ts`.
       T018 và T019 xanh trên Postgres.
 
@@ -222,7 +222,7 @@ xanh.
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T022 [US2] Thêm vào `api/services/users.service.test.ts`, chạy đỏ: `createOne`, `createMany`, `updateMany` với
+- [X] T022 [US2] Thêm vào `api/services/users.service.test.ts`, chạy đỏ: `createOne`, `createMany`, `updateMany` với
       policy: mật khẩu vi phạm → `preMutationError` là mảng đủ phần tử, không ghi gì; regex Settings sai → đúng lỗi cũ
       (một lỗi, `type: regex`), không kiểm tiếp; đạt → ghi; một mật khẩu cho nhiều key, một key không đạt → từ chối cả;
       `role` trong payload sửa được dùng thay role đang lưu; access policy lồng trong payload không tính; user LDAP
@@ -232,11 +232,11 @@ xanh.
       activity và revision không chứa mật khẩu (FR-020); lần lưu bị từ chối không ghi gì, kể cả bảng lịch sử (FR-019);
       gán password policy cho access policy của user không bật cờ của 034 và không làm mật khẩu đang có bị từ chối khi
       đăng nhập (FR-036); test có sẵn của file xanh nguyên khi không có policy.
-- [ ] T023 [P] [US2] Viết `api/controllers/backoffice-password-rules.controller.test.ts`, chạy đỏ: chính mình 200; admin
+- [X] T023 [P] [US2] Viết `api/controllers/backoffice-password-rules.controller.test.ts`, chạy đỏ: chính mình 200; admin
       200; người có quyền `update` trên dòng user đó 200; người khác 403; user không tồn tại 403; không đăng nhập 401;
       `rules` null khi không luật hoặc user LDAP; `patterns` có regex Settings ở đầu; có `min_age_days`; không có tên
       hay id policy; `cache === false`.
-- [ ] T024 [US2] Thêm vào `parity/auth/password-policies.test.ts`, chạy đỏ: #2 `parity()` khi chưa có password policy:
+- [X] T024 [US2] Thêm vào `parity/auth/password-policies.test.ts`, chạy đỏ: #2 `parity()` khi chưa có password policy:
       `POST /users`, `PATCH /users/:pk` với `password` đạt và không đạt regex Settings giống nhau; #4 có policy: cùng
       mật khẩu yếu → Backoffice 400 với đúng danh sách `type`, Directus 2xx; mật khẩu đạt → cả hai 2xx; mật khẩu sai
       regex Settings → `parity()` giống nhau; #5 gộp: hai access policy, qua role cha, chỉ mặc định, access policy thắng
@@ -248,13 +248,13 @@ xanh.
 
 ### Implementation for User Story 2
 
-- [ ] T025 [US2] `api/services/users.service.ts`: ngay sau lời gọi `checkPasswordPolicy` ở `createOne`, `createMany`,
+- [X] T025 [US2] `api/services/users.service.ts`: ngay sau lời gọi `checkPasswordPolicy` ở `createOne`, `createMany`,
       `updateMany` (cùng khối `try`) thêm `await assertPasswordRules(targets, { knex: this.knex, schema: this.schema,
       caller: this.accountability?.user ?? null, bypassMinAge: opts.bypassPasswordMinAge })`, mỗi chỗ có comment
       `Backoffice (spec 035, D-218.1)`; `createMany` duyệt `data` để giữ `role`/`policies`/`provider` của từng payload;
       `updateMany` một target cho mỗi key với `role`/`provider` của payload nếu có. Không sửa `checkPasswordPolicy`.
       T022 xanh.
-- [ ] T026 [US2] Viết `api/controllers/backoffice-password-rules.controller.ts` (`GET
+- [X] T026 [US2] Viết `api/controllers/backoffice-password-rules.controller.ts` (`GET
       backoffice/users/:pk/password-rules`): kiểm quyền bằng module `permissions/modules/validate-access` (action
       `update`, collection `directus_users`, khóa `:pk`) trừ khi là chính mình hoặc admin; lỗi quyền và user không tồn
       tại đều 403; `res.locals.cache = false`; đăng ký ở `api/app.module.ts`. T023 và T024 xanh trên Postgres.
@@ -271,7 +271,7 @@ xanh.
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T027 [US3] Thêm vào `api/services/users.service.test.ts`, chạy đỏ: sau `createOne`/`createMany`/`updateMany` có
+- [X] T027 [US3] Thêm vào `api/services/users.service.test.ts`, chạy đỏ: sau `createOne`/`createMany`/`updateMany` có
       `password`, dòng lịch sử mới nhất bằng hash đang lưu, kể cả user không có policy; user không local không có dòng;
       `updateMany` lần đầu sau khi cài 035 chèn cả hash cũ rồi hash mới (R14); chạy trong transaction của người gọi thì
       dòng lịch sử thấy hash mới (điểm [Inference] #3); `password_history` khi trùng trong N (kể cả mật khẩu hiện tại
@@ -280,10 +280,10 @@ xanh.
       chặn; lùi `date_created` của dòng mới nhất → tự đổi được; tự đổi lần nữa ngay → bị chặn; người khác đặt hộ không bị
       chặn; `acceptInvite` không; `resetPassword` không, kể cả khi `this.accountability.user` là chính user đó (điểm
       [Inference] #13); đang bị bắt đổi (cờ, hết hạn) không.
-- [ ] T028 [P] [US3] Mở rộng `pp/conceal.test.ts` của T002 thành test thật: `ItemsService` với admin trả dấu che;
+- [X] T028 [P] [US3] Mở rộng `pp/conceal.test.ts` của T002 thành test thật: `ItemsService` với admin trả dấu che;
       `ExportService.exportToFile('backoffice_password_history', …)` của admin không chứa hash; thao tác `item-read`
       của flow trên bảng này không chứa hash (FR-026, research R13).
-- [ ] T029 [US3] Thêm vào `parity/auth/password-policies.test.ts`, chạy đỏ: #6 lịch sử: dùng lại trong N →
+- [X] T029 [US3] Thêm vào `parity/auth/password-policies.test.ts`, chạy đỏ: #6 lịch sử: dùng lại trong N →
       `password_history`; ngoài N → được; 15 lần đổi → 10 dòng (đếm bằng Knex của harness); admin đặt cho user khác cũng
       bị kiểm; Min Age (user có quyền sửa `password` của chính mình): ngay sau khi admin đặt → 400 `password_min_age`; lùi
       mốc bằng Knex → 2xx; tự đổi lần nữa → 400; admin đặt hộ → 2xx; `POST /utils/export/backoffice_password_history` của
@@ -292,7 +292,7 @@ xanh.
 
 ### Implementation for User Story 3
 
-- [ ] T030 [US3] `api/services/users.service.ts` (research R14): trong `updateMany`, khi payload có `password`, đọc
+- [X] T030 [US3] `api/services/users.service.ts` (research R14): trong `updateMany`, khi payload có `password`, đọc
       hash hiện tại của các key trước `super.updateMany` rồi sau khi ghi thành công gọi `await recordPasswords(keys, {
       knex: this.knex, schema: this.schema, previous })`; sau `super.createOne`, `itemsService.createMany` gọi
       `recordPasswords` với key mới; trong `deleteMany`, cạnh đoạn xóa passkey, `await deleteHistory(keys, …)`;
@@ -312,7 +312,7 @@ R5).
 
 ### Tests for User Story 4 (MANDATORY) ⚠️
 
-- [ ] T031 [US4] Thêm vào `api/controllers/backoffice-users-password.controller.test.ts`, chạy đỏ: GET trả
+- [X] T031 [US4] Thêm vào `api/controllers/backoffice-users-password.controller.test.ts`, chạy đỏ: GET trả
       `{ change_required, expired }`; `expired` false khi không luật, không mật khẩu, chưa có dòng (và chèn dòng đầu),
       còn hạn; true khi quá hạn; cờ tắt + hết hạn → `change_required` true; lỗi ghi nhận (giả lập Knex ném) không làm
       hỏng câu trả lời và log `warn` không chứa hash; LDAP luôn false; gọi lặp không thêm dòng; phiên passkey
@@ -320,14 +320,14 @@ R5).
       hash bị sửa thẳng bằng Knex như lệnh `users passwd` làm → `GET` ghi nhận đúng một dòng, `expired` false (FR-022). POST: 204 khi hết hạn và
       cờ tắt; 403 khi cả hai tắt; vi phạm luật → mảng lỗi; Min Age không chặn; sau 204 `expired` false và cờ tắt; ca có
       sẵn của 034 xanh nguyên.
-- [ ] T032 [US4] Thêm vào `parity/auth/password-policies.test.ts`, chạy đỏ: #7 lùi `date_created` của dòng mới nhất
+- [X] T032 [US4] Thêm vào `parity/auth/password-policies.test.ts`, chạy đỏ: #7 lùi `date_created` của dòng mới nhất
       bằng Knex của harness → `GET` trả `expired: true`, `change_required: true`; request khác của user đó (`GET
       /users/me`, `GET /items/…`) vẫn 200 ở cả hai app (FR-033); `POST` đổi → `expired: false`; mốc khứ hồi đúng trên
       vendor đang chạy (điểm [Inference] #4).
 
 ### Implementation for User Story 4
 
-- [ ] T033 [US4] Sửa `api/controllers/backoffice-users-password.controller.ts`: `caller()` dùng `passwordStatus` của
+- [X] T033 [US4] Sửa `api/controllers/backoffice-users-password.controller.ts`: `caller()` dùng `passwordStatus` của
       `pp/status.ts` sau bước `recordPasswords([user])` trong try/catch (log `warn`, đi tiếp); `GET` trả thêm `expired`;
       `POST` giữ nguyên ngoài nghĩa mới của `required`; sửa comment đầu file (`spec 034, D-217; spec 035, D-218`).
       T031, T032 xanh.
@@ -345,7 +345,7 @@ Không code mới ngoài các phase trước.
 
 ### Tests for User Story 5 (MANDATORY) ⚠️
 
-- [ ] T034 [US5] Thêm vào `parity/auth/password-policies.test.ts`: #8 lùi mốc cho quá hạn, đổi mật khẩu của user ở
+- [X] T034 [US5] Thêm vào `parity/auth/password-policies.test.ts`: #8 lùi mốc cho quá hạn, đổi mật khẩu của user ở
       **Directus** (`PATCH /users/:pk` của Directus, mật khẩu yếu được nhận: D-218.2) → `GET` ở Backoffice: thêm đúng
       một dòng lịch sử, `expired: false`; user giả LDAP (provider khác `default`) thuộc access policy có Expiry Days:
       `GET` `expired: false`, `POST` 403, `password-rules` trả `rules: null`; phiên share và không đăng nhập bị từ chối
@@ -361,19 +361,19 @@ Không code mới ngoài các phase trước.
 
 **Independent Test**: `accepted-differences.test.ts` xanh; profile `bootstrap` xanh; suite GraphQL/OAS/schema có sẵn xanh.
 
-- [ ] T035 [P] [US6] `tests/parity/accepted-differences.ts`: sáu entry `kind: 'doc'`, `feature: '035'`: `D-218`,
+- [X] T035 [P] [US6] `tests/parity/accepted-differences.ts`: sáu entry `kind: 'doc'`, `feature: '035'`: `D-218`,
       `D-218.1`, `D-218.2`, `D-218.3`, `D-218.4`, `D-218.5` với `reason` theo bảng của `cl/spec.md` (mẫu `D-217`).
       Test unit của parity-tests đọc bảng "Khác biệt so với Directus" xanh.
-- [ ] T036 [P] [US6] `parity/normalizers.ts`: thêm `password_policies` và `password_history` vào regex `BACKOFFICE_TABLE`
+- [X] T036 [P] [US6] `parity/normalizers.ts`: thêm `password_policies` và `password_history` vào regex `BACKOFFICE_TABLE`
       (dòng 117) và hai regex SDL (dòng 284, 287); test của normalizer xanh.
-- [ ] T037 [US6] Profile `bootstrap`: `parity/bootstrap/cli.test.ts` thêm `bo_password_policy` vào danh sách field `bo_*`
+- [X] T037 [US6] Profile `bootstrap`: `parity/bootstrap/cli.test.ts` thêm `bo_password_policy` vào danh sách field `bo_*`
       (dòng 204; kiểm danh sách là theo tên field hay theo cặp collection và field); `parity/bootstrap/cross.test.ts`
       thêm kiểm `hasTable` cho hai bảng (dòng 273–278; version đã thêm ở T009); xem `parity/bootstrap/dump.ts` có phải bỏ dòng field hệ thống mới của
       T010 không. `pnpm nx run parity-tests:bootstrap` xanh.
-- [ ] T038 [P] [US6] Web, để không lệch giữa các lượt: `web/stores/collections.ts` (`COLLECTIONS_DENY_LIST`) và
+- [X] T038 [P] [US6] Web, để không lệch giữa các lượt: `web/stores/collections.ts` (`COLLECTIONS_DENY_LIST`) và
       `web/modules/settings/routes/data-model/CollectionsRoute.vue` (dòng 90, 98) thêm hai bảng; test có sẵn của hai
       file thêm ca. `pnpm nx run web:test:unit -- collections CollectionsRoute` xanh.
-- [ ] T039 [P] [US6] `tests/parity/README.md`: thêm `auth/password-policies` và D-218..D-218.5.
+- [X] T039 [P] [US6] `tests/parity/README.md`: thêm `auth/password-policies` và D-218..D-218.5.
 - [ ] T040 [US6] Chạy bộ `full` trên Postgres (hoặc ít nhất các file GraphQL, `/collections`, `/fields`, schema
       snapshot, OAS, `/users`, `/settings`, `/policies` của `parity/suite.ts`) và profile `sync` của 032 (chưa có loại
       dòng mới: hai cột `bo_*` đi theo dòng, không được báo lỗi). Tất cả xanh nguyên. Nếu có suite đỏ vì bảng, cột hay
@@ -389,6 +389,12 @@ Không code mới ngoài các phase trước.
       `parity` Postgres/MySQL/SQLite, `bootstrap`, `deploy`) xanh, sửa đỏ; chạy scenario `auth` của `benchmark.yml` như
       029 và so với lần chạy gần nhất trên `main` (p95 hay throughput tệ hơn 10 % thì dừng và báo chủ dự án, research
       R14); `graphify update .`.
+
+**Kết quả lượt 1 (2026-12-02)**: T002 dừng và hỏi (cách field hệ thống làm schema hai app khác nhau), chủ dự án chốt A2
+(ẩn cột hash ở `ItemsService`); T010 không có file field hệ thống; T024 bỏ ca flow (thao tác flow không qua `UsersService`,
+như Directus); T022, T023, T027 viết thành test đầu-cuối `controllers/backoffice-password-policies.controller.test.ts`
+(qua route `/users`), không thêm vào `users.service.test.ts`; T028 nằm trong `services/backoffice-password-policies.service.test.ts`.
+T040 (bộ `full` và profile `sync`) chạy ở CI, không chạy local.
 
 **Checkpoint lượt 1**: API đầy đủ trên `main`, CI xanh. Form Settings và form access policy của cả hai app hiện ô uuid
 `bo_password_policy` ở cuối form (chưa có ô chọn); gán bằng API có hiệu lực.

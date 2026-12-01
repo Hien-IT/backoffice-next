@@ -28,6 +28,7 @@ import { DashboardsService } from './services/dashboards.service.js';
 import { OperationsService } from './services/operations.service.js';
 import { BackofficeIndexesService } from './services/backoffice-indexes.service.js';
 import { BackofficePermissionsService } from './services/backoffice-permissions.service.js';
+import { BackofficePasswordPoliciesService } from './services/backoffice-password-policies.service.js';
 import { BackofficeSyncService } from './services/backoffice-sync.service.js';
 import { PasskeyService } from './services/passkey.service.js';
 import { PermissionsService } from './services/permissions.service.js';
@@ -205,6 +206,13 @@ export const serviceProviders: Provider[] = [
 		provide: BackofficePermissionsService,
 		useFactory: (db: typeof getDatabase) => (options: any) =>
 			new BackofficePermissionsService({ knex: db(), ...options }),
+		inject: [DATABASE],
+	},
+	// Backoffice (spec 035, D-218): the named password policies.
+	{
+		provide: BackofficePasswordPoliciesService,
+		useFactory: (db: typeof getDatabase) => (options: any) =>
+			new BackofficePasswordPoliciesService({ knex: db(), ...options }),
 		inject: [DATABASE],
 	},
 	// Backoffice (spec 030, D-210): the indexes of user collections.

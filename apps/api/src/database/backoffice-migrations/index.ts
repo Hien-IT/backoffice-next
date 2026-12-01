@@ -10,6 +10,7 @@ import * as createBackofficePermissions from './20261028A-create-backoffice-perm
 import * as createBackofficePasskeys from './20261101A-create-backoffice-passkeys.js';
 import * as createBackofficeIndexes from './20261103A-create-backoffice-indexes.js';
 import * as addPasswordChangeRequired from './20261201A-add-password-change-required.js';
+import * as createPasswordPolicies from './20261202A-create-password-policies.js';
 
 export interface BackofficeMigration {
 	/** `YYYYMMDD` + a letter, like the DR migrations; the primary key of backoffice_migrations. */
@@ -24,6 +25,7 @@ export const BACKOFFICE_MIGRATIONS: readonly BackofficeMigration[] = [
 	createBackofficePasskeys,
 	createBackofficeIndexes,
 	addPasswordChangeRequired,
+	createPasswordPolicies,
 ];
 
 export const TABLE = 'backoffice_migrations';

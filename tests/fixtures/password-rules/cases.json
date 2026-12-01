@@ -1,0 +1,131 @@
+{
+	"$comment": "Spec 035 (T004, research R3, R7): the password rule cases shared by apps/api/src/auth/password-policy/check.test.ts and apps/web/src/utils/password-rules.test.ts, so the server check and the live checklist cannot drift apart. `violations` lists the expected types in rule order; a broken regex gives no violation (FR-060).",
+	"base": {
+		"min_length": null,
+		"require_uppercase": false,
+		"require_lowercase": false,
+		"require_number": false,
+		"require_special": false,
+		"expiry_days": null,
+		"min_age_days": null,
+		"history_count": null,
+		"patterns": []
+	},
+	"cases": [
+		{ "name": "every rule off", "rules": {}, "password": "a", "violations": [] },
+		{ "name": "min length met", "rules": { "min_length": 8 }, "password": "abcdefgh", "violations": [] },
+		{
+			"name": "min length broken",
+			"rules": { "min_length": 8 },
+			"password": "abcdefg",
+			"violations": [{ "type": "password_min_length", "valid": 8 }]
+		},
+		{
+			"name": "an emoji counts as one character",
+			"rules": { "min_length": 8 },
+			"password": "abcdef😀",
+			"violations": [{ "type": "password_min_length", "valid": 8 }]
+		},
+		{ "name": "uppercase met", "rules": { "require_uppercase": true }, "password": "aB", "violations": [] },
+		{
+			"name": "uppercase broken",
+			"rules": { "require_uppercase": true },
+			"password": "ab1!",
+			"violations": [{ "type": "password_uppercase" }]
+		},
+		{
+			"name": "a Vietnamese capital counts as uppercase",
+			"rules": { "require_uppercase": true },
+			"password": "Ăn",
+			"violations": []
+		},
+		{ "name": "lowercase met", "rules": { "require_lowercase": true }, "password": "Ab", "violations": [] },
+		{
+			"name": "a Vietnamese small letter counts as lowercase",
+			"rules": { "require_lowercase": true },
+			"password": "ABờ",
+			"violations": []
+		},
+		{
+			"name": "lowercase broken",
+			"rules": { "require_lowercase": true },
+			"password": "AB1!",
+			"violations": [{ "type": "password_lowercase" }]
+		},
+		{ "name": "number met", "rules": { "require_number": true }, "password": "a1", "violations": [] },
+		{
+			"name": "number broken",
+			"rules": { "require_number": true },
+			"password": "ab!",
+			"violations": [{ "type": "password_number" }]
+		},
+		{ "name": "special met", "rules": { "require_special": true }, "password": "ab!", "violations": [] },
+		{
+			"name": "a space is not a special character",
+			"rules": { "require_special": true },
+			"password": "ab cd",
+			"violations": [{ "type": "password_special" }]
+		},
+		{
+			"name": "letters and digits only break the special rule",
+			"rules": { "require_special": true },
+			"password": "Ăb12",
+			"violations": [{ "type": "password_special" }]
+		},
+		{ "name": "regex without slashes met", "rules": { "patterns": ["^\\S+$"] }, "password": "abc", "violations": [] },
+		{
+			"name": "regex with slashes broken",
+			"rules": { "patterns": ["/^(?!.*password).*$/"] },
+			"password": "mypassword",
+			"violations": [{ "type": "password_regex" }]
+		},
+		{
+			"name": "two regexes broken give one error",
+			"rules": { "patterns": ["^a", "b$"] },
+			"password": "xyz",
+			"violations": [{ "type": "password_regex" }]
+		},
+		{
+			"name": "a broken regex is skipped, the others still apply",
+			"rules": { "patterns": ["(", "^a"] },
+			"password": "xyz",
+			"violations": [{ "type": "password_regex" }]
+		},
+		{
+			"name": "only a broken regex: no violation",
+			"rules": { "patterns": ["["] },
+			"password": "xyz",
+			"violations": []
+		},
+		{
+			"name": "several rules broken at once, in rule order",
+			"rules": {
+				"min_length": 12,
+				"require_uppercase": true,
+				"require_lowercase": true,
+				"require_number": true,
+				"require_special": true
+			},
+			"password": "abc",
+			"violations": [
+				{ "type": "password_min_length", "valid": 12 },
+				{ "type": "password_uppercase" },
+				{ "type": "password_number" },
+				{ "type": "password_special" }
+			]
+		},
+		{
+			"name": "every rule met",
+			"rules": {
+				"min_length": 12,
+				"require_uppercase": true,
+				"require_lowercase": true,
+				"require_number": true,
+				"require_special": true,
+				"patterns": ["^\\S+$"]
+			},
+			"password": "Mật-Khẩu-2026",
+			"violations": []
+		}
+	]
+}

@@ -448,3 +448,24 @@ Số dòng theo báo cáo đọc code ngày 2026-12-02.
   gần nhất trên `main`; p95 hay throughput tệ hơn 10 % thì dừng và báo.
 - **Vendor** (analyze C2): bốn vendor không đo ở 035, ghi ở Constitution Check II của plan.
 - **Design-system** (analyze C1): đọc nốt khi analyze; danh sách ở Constitution Check XII của plan và contracts/web.md.
+
+### Kết quả lượt 1 (2026-12-02, local: unit API 408 file xanh, typecheck, lint; parity chờ CI)
+
+- **T002 (#12) sai**: field hệ thống `special: conceal` cho một bảng `backoffice_*` vào được schema
+  (`get-database-schema.ts:127`, `:197`), nhưng làm SchemaOverview do Backoffice dựng khác bản Directus dựng; parity
+  `schema/overview.test.ts` bắt hai bản bằng nhau, và schema được chia sẻ qua Redis nên việc che sẽ tùy app nào dựng
+  cache. Dừng và hỏi; chủ dự án chốt **A2**: `ItemsService` của bảng lịch sử dùng bản sao schema không có cột hash
+  (`withoutHashColumn`). Unit `backoffice-password-policies.service.test.ts` đo: đọc `*` không có cột, hỏi/filter/
+  group/aggregate trên hash lỗi, đối tượng schema dùng chung vẫn còn cột.
+- **[Inference] mới, đã đọc code**: thao tác `item-create`/`item-update` của flow dùng `ItemsService` trực tiếp
+  (`operations/item-update/index.ts:38`), không qua `UsersService`, nên cả regex của Settings (ở Directus) lẫn password
+  policy đều không kiểm ở đó. Spec sửa FR-017, D-218.1, thêm giới hạn 12; ca parity flow bỏ.
+- **[Inference] mới**: admin Directus đọc được bảng lịch sử qua `/items` của Directus mà không cần đưa vào quản lý
+  (Directus dựng schema từ mọi bảng có khóa chính). Giới hạn 10 sửa câu.
+- **#1** đúng (unit): `registerUser` đi qua `createOne`; parity thêm ca reset bằng token và nhận lời mời.
+- **#3** đúng trên SQLite: lịch sử ghi sau `super.updateMany` thấy hash mới.
+- **#5** đúng: activity `create`, `update`, `delete` của `backoffice_password_policies` (unit service).
+- **#13** đúng (unit check + controller): reset có `bypassPasswordMinAge`.
+- **#14** chưa đo ở unit; parity có ca `POST /utils/import/directus_users`.
+- Một lỗi thật bắt được nhờ test: `pick` của `mergeRules` dùng `reduce(Math.max)` nên nhận cả chỉ số và mảng, ra `NaN`.
+- Chưa đo (chờ CI): #2 (GraphQL trả lỗi đầu), #4 (mốc thời gian khứ hồi trên Postgres, MySQL), #11 (thời gian trên runner).

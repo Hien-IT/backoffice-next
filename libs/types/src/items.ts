@@ -92,7 +92,15 @@ export type MutationOptions = {
 	/*
 	 * The validation error to throw right before the mutation takes place
 	 */
-	preMutationError?: BackofficeError<unknown> | undefined;
+	// Backoffice (spec 035, D-218.1, research R3): a list when a password breaks several password policy rules (one error
+	// per rule); the error handler answers every element in `errors`.
+	preMutationError?: BackofficeError<unknown> | BackofficeError<unknown>[] | undefined;
+
+	/**
+	 * Backoffice (spec 035, FR-058, research R13): set by the password reset, so the user of the token is not held by the
+	 * Min Age Days rule of the password policies even when the request carries that user's own session.
+	 */
+	bypassPasswordMinAge?: boolean | undefined;
 
 	bypassAutoIncrementSequenceReset?: boolean;
 

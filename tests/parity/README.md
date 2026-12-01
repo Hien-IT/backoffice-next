@@ -144,6 +144,12 @@ pnpm nx run parity-tests:env-down --vendor=postgres
   `GET`/`POST /backoffice/users/me/password` chỉ có ở Backoffice (D-217, Directus 404), gọi từng app: đổi mật khẩu khi cờ
   bật, giữ phiên đang dùng, phiên khác kết thúc, mật khẩu cũ bị từ chối ở cả hai app. API của hai app không chặn user có
   cờ bật (D-217.2); trang đổi mật khẩu chỉ ở app Backoffice (D-217.3).
+- `src/auth/password-policies.test.ts` (spec 035, cả bộ `full` lẫn `reduced`): password policy. Route
+  `/backoffice/password-policies`, `/backoffice/users/:pk/password-rules` chỉ có ở Backoffice (D-218, Directus 404); hai field
+  `bo_password_policy` đọc ghi như nhau ở hai app; không có password policy thì đặt mật khẩu như nhau, có thì Backoffice từ
+  chối theo từng luật trên mọi đường của `UsersService` còn Directus nhận (D-218.1); lịch sử 10 dòng, cột hash không có
+  trong export (D-218.5); hết hạn và tuổi tối thiểu (các ca lùi ngày chỉ chạy trên vendor máy chủ: SQLite không ghi được từ
+  máy test trên CI); mật khẩu đổi ở Directus được ghi nhận ở lần đọc trạng thái kế tiếp (D-218.2).
 
 ### Test items (feature 005)
 

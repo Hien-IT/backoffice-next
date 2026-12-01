@@ -12,6 +12,9 @@ import { type App, createApp } from '../app.js';
 import { registerAuthProviders } from '../auth.js';
 import { clearSystemCache } from '../cache.js';
 import { up as upPasswordChangeRequired } from '../database/backoffice-migrations/20261201A-add-password-change-required.js';
+import { up as upPasskeys } from '../database/backoffice-migrations/20261101A-create-backoffice-passkeys.js';
+import { up as upPasswordPolicies } from '../database/backoffice-migrations/20261202A-create-password-policies.js';
+import { ageHistory } from '../test-utils/password-policy-db.js';
 
 const state = vi.hoisted(() => ({ db: undefined as unknown as Knex }));
 
@@ -122,7 +125,7 @@ describe('GET /backoffice/users/me/password', () => {
 		const res = await agent.get(PATH).set('Authorization', sessionToken());
 
 		expect(res.status).toBe(200);
-		expect(res.body).toEqual({ data: { change_required: true } });
+		expect(res.body).toEqual({ data: { change_required: true, expired: false } });
 	});
 
 	test('false when the flag is off, null, or the user is not local', async () => {
@@ -245,7 +248,7 @@ describe('POST /backoffice/users/me/password', () => {
 
 		// The session still works and now reads the flag as off.
 		const after = await agent.get(PATH).set('Authorization', sessionToken());
-		expect(after.body).toEqual({ data: { change_required: false } });
+		expect(after.body).toEqual({ data: { change_required: false, expired: false } });
 	});
 
 	test('204 for a user with only the minimal app permissions; one update activity by the user, no clear password', async () => {
@@ -289,5 +292,113 @@ describe('POST /backoffice/users/me/password', () => {
 
 		expect(second.status).toBe(403);
 		expect(await argon2.verify(await hashOf(), NEW)).toBe(true);
+	});
+});
+
+// Backoffice (spec 035, T031, FR-030..FR-037, D-218): expiry of the password policies on the same two routes.
+describe('password expiry (spec 035)', () => {
+	const PP = 'e0000000-0000-4000-8000-000000000001';
+	const historyOf = async (user = USER) =>
+		(await state.db('backoffice_password_history').where({ user }).orderBy('id')).map((r) => r.password as string);
+
+	beforeEach(async () => {
+		await upPasskeys(state.db);
+		await upPasswordPolicies(state.db);
+		await state.db('directus_users').update({ bo_password_change_required: false }).where({ id: USER });
+		await state
+			.db('backoffice_password_policies')
+			.insert({ id: PP, name: 'Expiring', expiry_days: 30, min_age_days: 2, min_length: 8 });
+		await state.db('directus_settings').insert({ id: 1, bo_password_policy: PP });
+	});
+
+	test('the first read records the current hash: not expired, nothing required', async () => {
+		const agent = await start();
+		const res = await agent.get(PATH).set('Authorization', userToken());
+
+		expect(res.body).toEqual({ data: { change_required: false, expired: false } });
+		expect(await historyOf()).toEqual([await hashOf()]);
+
+		await agent.get(PATH).set('Authorization', userToken());
+		expect(await historyOf()).toHaveLength(1);
+	});
+
+	test('older than Expiry Days: expired and required, with the flag off', async () => {
+		const agent = await start();
+		await agent.get(PATH).set('Authorization', userToken());
+		await ageHistory(state.db, USER, 31);
+
+		expect((await agent.get(PATH).set('Authorization', userToken())).body).toEqual({
+			data: { change_required: true, expired: true },
+		});
+	});
+
+	test('a passkey session gets the same answer (FR-031)', async () => {
+		const agent = await start();
+		await agent.get(PATH).set('Authorization', userToken());
+		await ageHistory(state.db, USER, 31);
+		await state.db('directus_sessions').update({ bo_passkey: true }).where({ token: 'sess-a' });
+
+		expect((await agent.get(PATH).set('Authorization', sessionToken())).body.data).toEqual({
+			change_required: true,
+			expired: true,
+		});
+	});
+
+	test('a hash changed outside the API (DR app, CLI) is recorded once and restarts the clock (FR-022, FR-037)', async () => {
+		const agent = await start();
+		await agent.get(PATH).set('Authorization', userToken());
+		await ageHistory(state.db, USER, 31);
+		await state
+			.db('directus_users')
+			.update({ password: await argon2.hash('Set-elsewhere-9') })
+			.where({ id: USER });
+
+		expect((await agent.get(PATH).set('Authorization', userToken())).body.data).toEqual({
+			change_required: false,
+			expired: false,
+		});
+		expect(await historyOf()).toHaveLength(2);
+	});
+
+	test('not a local user: never expired', async () => {
+		const agent = await start();
+		await agent.get(PATH).set('Authorization', userToken());
+		await ageHistory(state.db, USER, 31);
+		await state.db('directus_users').update({ provider: 'ldap' }).where({ id: USER });
+
+		expect((await agent.get(PATH).set('Authorization', userToken())).body.data).toEqual({
+			change_required: false,
+			expired: false,
+		});
+	});
+
+	test('POST: 403 while not expired; 204 once expired (Min Age does not hold it), then no longer expired', async () => {
+		const agent = await start();
+		await agent.get(PATH).set('Authorization', userToken());
+
+		expect((await agent.post(PATH).set('Authorization', sessionToken()).send({ password: NEW })).status).toBe(403);
+
+		await ageHistory(state.db, USER, 31);
+		expect((await agent.post(PATH).set('Authorization', sessionToken()).send({ password: NEW })).status).toBe(204);
+
+		expect((await agent.get(PATH).set('Authorization', sessionToken())).body.data).toEqual({
+			change_required: false,
+			expired: false,
+		});
+		expect(await historyOf()).toHaveLength(2);
+		expect(await argon2.verify(await hashOf(), NEW)).toBe(true);
+	});
+
+	test('POST: a password that breaks the policy is refused with one error per rule', async () => {
+		const agent = await start();
+		await agent.get(PATH).set('Authorization', userToken());
+		await ageHistory(state.db, USER, 31);
+
+		const res = await agent.post(PATH).set('Authorization', sessionToken()).send({ password: 'short' });
+		expect(res.status).toBe(400);
+		expect(res.body.errors.map((e: any) => e.extensions)).toEqual([
+			{ code: 'FAILED_VALIDATION', field: 'password', path: [], type: 'password_min_length', valid: 8 },
+		]);
+		expect(await historyOf()).toHaveLength(1);
 	});
 });

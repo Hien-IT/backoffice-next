@@ -143,3 +143,13 @@ data:
   # like backoffice_passkeys (403 on /items, not in GraphQL); written through /backoffice/collections/:c/indexes only.
   - collection: backoffice_indexes
     hidden: true
+
+  # Backoffice (spec 035, D-218.5): the named password policies, a hidden system collection like backoffice_indexes
+  # (403 on /items, not in GraphQL); written through /backoffice/password-policies only.
+  - collection: backoffice_password_policies
+    hidden: true
+
+  # Backoffice (spec 035, D-218.5): the argon2 hash copies of local users' passwords, a hidden system collection (403 on
+  # /items, not in GraphQL); read and written with Knex by apps/api/src/auth/password-policy/history.ts only.
+  - collection: backoffice_password_history
+    hidden: true

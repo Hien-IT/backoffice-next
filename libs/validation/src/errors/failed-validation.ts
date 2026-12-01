@@ -14,10 +14,21 @@ export type ImportRowRange = {
 	end: number;
 };
 
+export type PasswordRuleType =
+	| 'password_min_length'
+	| 'password_uppercase'
+	| 'password_lowercase'
+	| 'password_number'
+	| 'password_special'
+	| 'password_regex'
+	| 'password_history'
+	| 'password_min_age';
+
 export interface FailedValidationErrorExtensions {
 	field: string;
 	path: (string | number)[];
-	type: ClientFilterOperator | 'required' | 'email';
+	// Backoffice (spec 035, D-218.1, contracts/api.md): one type per password policy rule a password breaks.
+	type: ClientFilterOperator | 'required' | 'email' | PasswordRuleType;
 	valid?: number | string | (number | string)[];
 	invalid?: number | string | (number | string)[];
 	substring?: string;

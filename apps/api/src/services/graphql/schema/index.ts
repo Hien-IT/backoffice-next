@@ -54,6 +54,9 @@ export const SYSTEM_DENY_LIST = [
 	'backoffice_passkeys',
 	// Backoffice (spec 030, D-210.2): written through /backoffice/collections/:collection/indexes only.
 	'backoffice_indexes',
+	// Backoffice (spec 035, D-218.5): written through /backoffice/password-policies and the password paths only.
+	'backoffice_password_policies',
+	'backoffice_password_history',
 ];
 
 export const READ_ONLY = ['directus_activity', 'directus_revisions'];

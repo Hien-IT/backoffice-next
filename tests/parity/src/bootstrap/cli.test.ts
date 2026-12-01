@@ -195,13 +195,22 @@ describe.skipIf(!pair)('profile bootstrap: the CLI of both apps (US3)', { timeou
 				expect(results.backoffice.code).toBe(0);
 				// D-180: the Backoffice database also has the three bo_* fields of migration 20261026A and, spec 029
 				// (D-207.5), directus_sessions.bo_passkey of migration 20261101A, spec 034 (D-217)
-				// directus_users.bo_password_change_required of migration 20261201A.
+				// directus_users.bo_password_change_required of migration 20261201A, spec 035 (D-218.5) the two
+				// bo_password_policy fields (directus_settings, directus_policies) of migration 20261202A.
 				expect(
 					backoffice.fields
 						.filter(isBackofficeField)
 						.map((f) => f.field)
 						.sort(),
-				).toEqual(['bo_passkey', 'bo_password_change_required', 'bo_show_export', 'bo_show_import', 'bo_show_search']);
+				).toEqual([
+					'bo_passkey',
+					'bo_password_change_required',
+					'bo_password_policy',
+					'bo_password_policy',
+					'bo_show_export',
+					'bo_show_import',
+					'bo_show_search',
+				]);
 				expect(withoutBackofficeFields(backoffice)).toEqual(snapshotOf(results.directus, format));
 				expect(comparable(results.backoffice, new UuidMap()).logs).toEqual(
 					comparable(results.directus, new UuidMap()).logs,

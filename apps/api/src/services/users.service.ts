@@ -17,6 +17,8 @@ import { getSimpleHash, toArray, validatePayload } from '@backoffice/utils';
 import { FailedValidationError, joiValidationErrorItemToErrorExtensions } from '@backoffice/validation';
 import Joi from 'joi';
 import { isEmpty } from 'lodash-es';
+import { assertPasswordRules, type CheckTarget } from '../auth/password-policy/check.js';
+import { deleteHistory, readPasswords, recordPasswords } from '../auth/password-policy/history.js';
 import { clearSystemCache } from '../cache.js';
 import { DEFAULT_AUTH_PROVIDER } from '../constants.js';
 import getDatabase from '../database/index.js';
@@ -125,6 +127,16 @@ export class UsersService extends ItemsService {
 		}
 	}
 
+	/** Backoffice (spec 035, D-218.1, research R3): the password policies, run once the DR regex check passed. */
+	private async checkPasswordRules(targets: CheckTarget[], opts: MutationOptions): Promise<void> {
+		await assertPasswordRules(targets, {
+			knex: this.knex,
+			schema: this.schema,
+			caller: this.accountability?.user ?? null,
+			bypassMinAge: opts.bypassPasswordMinAge,
+		});
+	}
+
 	/**
 	 * Clear users' sessions to log them out
 	 */
@@ -173,6 +185,8 @@ export class UsersService extends ItemsService {
 
 			if ('password' in data) {
 				await this.checkPasswordPolicy([data['password']]);
+				// Backoffice (spec 035, D-218.1): the password policies of the user being created, after the DR regex.
+				await this.checkPasswordRules([createTarget(data)], opts);
 			}
 		} catch (err: any) {
 			opts.preMutationError = err;
@@ -186,7 +200,12 @@ export class UsersService extends ItemsService {
 			opts.onRequireUserIntegrityCheck?.(opts.userIntegrityCheckFlags);
 		}
 
-		return await super.createOne(data, opts);
+		const key = await super.createOne(data, opts);
+
+		// Backoffice (spec 035, FR-025): the history of local users, written once the user is saved.
+		if (data['password']) await recordPasswords([key], { knex: this.knex, schema: this.schema });
+
+		return key;
 	}
 
 	/**
@@ -205,6 +224,8 @@ export class UsersService extends ItemsService {
 
 			if (passwords.length) {
 				await this.checkPasswordPolicy(passwords);
+				// Backoffice (spec 035, D-218.1): each payload with the role and policies it gives.
+				await this.checkPasswordRules(data.filter((payload) => payload['password']).map(createTarget), opts);
 			}
 		} catch (err: any) {
 			opts.preMutationError = err;
@@ -226,7 +247,13 @@ export class UsersService extends ItemsService {
 			knex: this.knex,
 		});
 
-		return await itemsService.createMany(data, opts);
+		const keys = await itemsService.createMany(data, opts);
+
+		// Backoffice (spec 035, FR-025): keys come in payload order.
+		const withPassword = keys.filter((_key, index) => data[index]?.['password']);
+		if (withPassword.length) await recordPasswords(withPassword, { knex: this.knex, schema: this.schema });
+
+		return keys;
 	}
 
 	/**
@@ -253,6 +280,16 @@ export class UsersService extends ItemsService {
 
 			if (data['password']) {
 				await this.checkPasswordPolicy([data['password']]);
+				// Backoffice (spec 035, D-218.1): the rules of each user being changed, with the role of this save.
+				await this.checkPasswordRules(
+					keys.map((key) => ({
+						password: data['password'],
+						user: String(key),
+						role: payloadRole(data['role']),
+						provider: typeof data['provider'] === 'string' ? data['provider'] : undefined,
+					})),
+					opts,
+				);
 			}
 
 			if (data['tfa_secret'] !== undefined) {
@@ -296,7 +333,12 @@ export class UsersService extends ItemsService {
 			opts.onRequireUserIntegrityCheck?.(opts.userIntegrityCheckFlags);
 		}
 
+		// Backoffice (spec 035, FR-028, research R14): the hashes being replaced, recorded after the save.
+		const previous = data['password'] ? await readPasswords(keys, this.knex) : undefined;
+
 		const result = await super.updateMany(keys, data, opts);
+
+		if (previous) await recordPasswords(keys, { knex: this.knex, schema: this.schema, previous });
 
 		if (data['status'] !== undefined && data['status'] !== 'active') {
 			await this.clearUserSessions(keys);
@@ -339,6 +381,9 @@ export class UsersService extends ItemsService {
 		if (await this.knex.schema.hasTable('backoffice_passkeys')) {
 			await this.knex('backoffice_passkeys').whereIn('user', keys).delete();
 		}
+
+		// Backoffice (spec 035, FR-027): same for the password history.
+		await deleteHistory(keys, { knex: this.knex, schema: this.schema });
 
 		return keys;
 	}
@@ -543,7 +588,8 @@ export class UsersService extends ItemsService {
 
 		if (scope !== 'password-reset' || !hash) throw new ForbiddenError();
 
-		const opts: MutationOptions = {};
+		// Backoffice (spec 035, FR-058): the reset is never held by Min Age Days, even with the user's own session.
+		const opts: MutationOptions = { bypassPasswordMinAge: true };
 
 		try {
 			await this.checkPasswordPolicy([password]);
@@ -569,4 +615,33 @@ export class UsersService extends ItemsService {
 
 		await service.updateOne(user.id, { password, status: 'active' }, opts);
 	}
+}
+
+// Backoffice (spec 035, research R2): what a payload says about the user its password is for. A role or access policy
+// created nested in the same payload has no id yet and does not count.
+function payloadRole(value: unknown): string | null | undefined {
+	if (typeof value === 'string' || value === null) return value;
+	return undefined;
+}
+
+function payloadPolicies(value: unknown): string[] {
+	const items: unknown[] = Array.isArray(value) ? value : ((value as { create?: unknown[] } | null)?.create ?? []);
+
+	return items
+		.map((item) => {
+			const policy = (item as { policy?: unknown } | null)?.policy;
+			if (typeof policy === 'string') return policy;
+			const id = (policy as { id?: unknown } | null)?.id;
+			return typeof id === 'string' ? id : null;
+		})
+		.filter((id): id is string => id !== null);
+}
+
+function createTarget(data: Partial<Item>): CheckTarget {
+	return {
+		password: data['password'],
+		role: payloadRole(data['role']) ?? null,
+		policies: payloadPolicies(data['policies']),
+		provider: typeof data['provider'] === 'string' ? data['provider'] : undefined,
+	};
 }

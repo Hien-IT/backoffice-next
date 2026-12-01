@@ -257,6 +257,9 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 			'20261103A Create Backoffice Indexes',
 			// Spec 034 (D-217): 20261201A adds directus_users.bo_password_change_required and its directus_fields row.
 			'20261201A Add Password Change Required',
+			// Spec 035 (D-218.5): 20261202A creates backoffice_password_policies, backoffice_password_history and the two
+			// bo_password_policy columns with their directus_fields rows.
+			'20261202A Create Password Policies',
 		];
 		const boVersions = async (db: Knex) =>
 			(await db.select('version', 'name').from('backoffice_migrations').orderBy('version')).map(
@@ -276,6 +279,11 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 			expect(await createInspector(dbs.backoffice).hasTable('backoffice_passkeys')).toBe(true);
 			expect(await createInspector(dbs.directus).hasTable('backoffice_indexes')).toBe(false);
 			expect(await createInspector(dbs.backoffice).hasTable('backoffice_indexes')).toBe(true);
+			// Spec 035 (D-218.5): the password policies and the password history.
+			for (const table of ['backoffice_password_policies', 'backoffice_password_history']) {
+				expect(await createInspector(dbs.directus).hasTable(table)).toBe(false);
+				expect(await createInspector(dbs.backoffice).hasTable(table)).toBe(true);
+			}
 			const sessionColumns = async (db: Knex) =>
 				(await createInspector(db).columnInfo('directus_sessions')).map((c) => c.name);
 			expect(await sessionColumns(dbs.backoffice)).toContain('bo_passkey');

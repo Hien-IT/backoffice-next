@@ -21,6 +21,7 @@ import { getRelationsForCollection } from '@backoffice/utils';
 import type Keyv from 'keyv';
 import type { Knex } from 'knex';
 import { assign, clone, cloneDeep, difference, omit, pick, without } from 'lodash-es';
+import { HISTORY_TABLE, withoutHashColumn } from '../auth/password-policy/history.js';
 import { getCache } from '../cache.js';
 import { translateDatabaseError } from '../database/errors/translate.js';
 import { getAstFromQuery } from '../database/get-ast-from-query/get-ast-from-query.js';
@@ -56,7 +57,8 @@ export class ItemsService<Item extends AnyItem = AnyItem, Collection extends str
 		this.knex = options.knex || getDatabase();
 		this.accountability = options.accountability || null;
 		this.eventScope = isSystemCollection(this.collection) ? this.collection.substring(9) : 'items';
-		this.schema = options.schema;
+		// Backoffice (spec 035, FR-026, T002): the password history hash column does not exist for the data services.
+		this.schema = collection === HISTORY_TABLE ? withoutHashColumn(options.schema) : options.schema;
 		this.cache = getCache().cache;
 		this.nested = options.nested ?? [];
 

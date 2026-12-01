@@ -58,11 +58,11 @@ gì: nó đọc hash hiện tại và các dòng lịch sử, và luôn tính m�
 | Sau khi Backoffice ghi mật khẩu thành công (tạo, sửa, reset, invite, đổi của 034) | chèn mật khẩu vừa bỏ nếu chưa ghi nhận, rồi mật khẩu mới; hạn và tuổi tối thiểu tính lại |
 | `GET /backoffice/users/me/password` (mỗi lần app tải) | phát hiện đổi bên ngoài (FR-037); mốc đầu tiên của user cũ |
 
-**Dấu che** (FR-026, chốt 2026-12-02): bảng không có dòng `directus_fields`, nên cột `password` được khai là field hệ
-thống trong `libs/system-data` (`collection: backoffice_password_history`, `field: password`, `special: conceal`,
-`hidden: true`). Danh sách field hệ thống được ghép vào schema, nên mọi `ItemsService` của Backoffice trả dấu che cho
-cột này (export ra file, flow đọc item, extension). `history.ts` đọc và ghi bằng Knex nên vẫn thấy hash thật.
-[Inference: cơ chế đọc từ `get-database-schema.ts:127`, `:197`; chưa thử với bảng `backoffice_*`.]
+**Ẩn cột hash** (FR-026, T002 cách A2, chủ dự án chốt 2026-12-02): `ItemsService` của `backoffice_password_history`
+làm việc trên một bản sao schema đã bỏ cột `password` (`withoutHashColumn` trong `history.ts`), nên với mọi dịch vụ dữ
+liệu của Backoffice cột này không tồn tại (đọc, filter, group, aggregate, export ra file, flow, extension dùng dịch vụ).
+Bản sao không được lưu hay gửi đi: SchemaOverview dùng chung với Directus qua Redis không đổi. `history.ts` đọc và ghi
+bằng Knex nên vẫn thấy hash. Không có field hệ thống cho bảng này (cách đó làm schema của hai app khác nhau).
 
 **Tuổi tối thiểu** (FR-057, R14): `too_young` = luật hiệu lực có `min_age_days` **và** dòng mới nhất của user **khớp hash
 hiện tại** **và** `date_created` của dòng đó + `min_age_days` ngày > bây giờ. Hash hiện tại chưa được ghi nhận (không

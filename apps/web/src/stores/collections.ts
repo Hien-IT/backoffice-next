@@ -36,6 +36,9 @@ const COLLECTIONS_DENY_LIST = [
 	'backoffice_passkeys',
 	// Backoffice (spec 030, D-210.2): the index rows, written through /backoffice/collections/:c/indexes only.
 	'backoffice_indexes',
+	// Backoffice (spec 035, D-218.5): the password policies and the password history.
+	'backoffice_password_policies',
+	'backoffice_password_history',
 	'directus_relations',
 	'directus_revisions',
 	'directus_sessions',

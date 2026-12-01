@@ -16,6 +16,8 @@ import { OperationsController } from './controllers/operations.controller.js';
 import { BackofficeExtensionsController } from './controllers/backoffice-extensions.controller.js';
 import { BackofficeIndexesController } from './controllers/backoffice-indexes.controller.js';
 import { BackofficePasskeysController } from './controllers/backoffice-passkeys.controller.js';
+import { BackofficePasswordPoliciesController } from './controllers/backoffice-password-policies.controller.js';
+import { BackofficePasswordRulesController } from './controllers/backoffice-password-rules.controller.js';
 import { BackofficePermissionsController } from './controllers/backoffice-permissions.controller.js';
 import { BackofficeSyncController } from './controllers/backoffice-sync.controller.js';
 import { BackofficeUsersPasswordController } from './controllers/backoffice-users-password.controller.js';
@@ -74,6 +76,9 @@ export class TusModule implements NestModule {
 		BackofficePasskeysController,
 		// Backoffice (spec 034, D-217): the caller's temporary password flag and its change.
 		BackofficeUsersPasswordController,
+		// Backoffice (spec 035, D-218): the named password policies and the effective rules of a user.
+		BackofficePasswordPoliciesController,
+		BackofficePasswordRulesController,
 		// Backoffice (spec 030, D-210): the indexes of a user collection.
 		BackofficeIndexesController,
 		// Backoffice (spec 031, D-212)
@@ -119,6 +124,7 @@ export class AppModule implements NestModule {
 		consumer.apply(useCollection('directus_permissions')).forRoutes(PermissionsController);
 		consumer.apply(useCollection('backoffice_permissions')).forRoutes(BackofficePermissionsController);
 		consumer.apply(useCollection('backoffice_indexes')).forRoutes(BackofficeIndexesController);
+		consumer.apply(useCollection('backoffice_password_policies')).forRoutes(BackofficePasswordPoliciesController);
 		consumer.apply(useCollection('directus_policies')).forRoutes(PoliciesController);
 		consumer.apply(useCollection('directus_relations')).forRoutes(RelationsController);
 		consumer.apply(useCollection('directus_revisions')).forRoutes(RevisionsController);
