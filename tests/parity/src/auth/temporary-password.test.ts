@@ -274,7 +274,7 @@ describe('the flagged user changes its password at Backoffice (US2)', () => {
 		const cookie = await sessionCookie('backoffice', user.email, TEMPORARY);
 		const otherCookie = await sessionCookie('directus', user.email, TEMPORARY);
 
-		expect(data(await call('backoffice', 'GET', PATH, { cookie }))).toEqual({ change_required: true });
+		expect(data(await call('backoffice', 'GET', PATH, { cookie }))).toEqual({ change_required: true, expired: false });
 
 		const sameAsCurrent = await call('backoffice', 'POST', PATH, { cookie, body: { password: TEMPORARY } });
 		expect(sameAsCurrent.status).toBe(400);
@@ -283,7 +283,7 @@ describe('the flagged user changes its password at Backoffice (US2)', () => {
 		const changed = await call('backoffice', 'POST', PATH, { cookie, body: { password: NEW } });
 		expect(changed.status, changed.text).toBe(204);
 
-		expect(data(await call('backoffice', 'GET', PATH, { cookie }))).toEqual({ change_required: false });
+		expect(data(await call('backoffice', 'GET', PATH, { cookie }))).toEqual({ change_required: false, expired: false });
 		expect((await call('backoffice', 'GET', '/users/me', { cookie })).status).toBe(200);
 		// The other session of the user (made at Directus, same table) has ended.
 		expect((await call('directus', 'GET', '/users/me', { cookie: otherCookie })).status).toBe(401);
@@ -324,7 +324,10 @@ describe('where the flag does not apply (US3)', () => {
 		const ldap = await appUser('ldap', { provider: 'ldap', password: null, external_identifier: 'ldap-temp-password' });
 		await directusRequest('PATCH', `/users/${ldap.id}`, { [COLUMN]: true });
 
-		expect(data(await call('backoffice', 'GET', PATH, { token: ldap.token }))).toEqual({ change_required: false });
+		expect(data(await call('backoffice', 'GET', PATH, { token: ldap.token }))).toEqual({
+			change_required: false,
+			expired: false,
+		});
 
 		const res = await call('backoffice', 'POST', PATH, { token: ldap.token, body: { password: NEW } });
 		expect(res.status).toBe(403);
