@@ -67,7 +67,7 @@ const routes: RouteRecordRaw[] = [
 	{ path: '/:p(.*)*', component: { render: () => null } },
 ];
 
-async function setup(props: Record<string, unknown>) {
+async function setup(props: Record<string, unknown>, afterHydrate?: () => void) {
 	const mounted = await mountLayout(UserItemRoute, {
 		props,
 		routes,
@@ -81,6 +81,7 @@ async function setup(props: Record<string, unknown>) {
 				useCollectionsStore().hydrate(),
 				usePermissionsStore().hydrate(),
 			]);
+			afterHydrate?.();
 			useServerStore().info.queryLimit = { default: 100, max: -1 };
 		},
 	});
@@ -120,6 +121,50 @@ describe('UserItemRoute', () => {
 		expect(labels()).toContain('Email');
 		expect(labels()).not.toContain('Last Page');
 		expect(labels()).not.toContain('Last Access');
+	});
+
+	// Backoffice (spec 034, D-217.3, FR-001): the toggle of migration 20261201A is a directus_fields row, so the fields
+	// store puts it after every system field; the page moves it right after Password.
+	const addPasswordFlagField = () =>
+		useFieldsStore().fields.push({
+			collection: 'directus_users',
+			field: 'bo_password_change_required',
+			type: 'boolean',
+			name: 'Require Password Change at Login',
+			schema: { is_nullable: true, default_value: false } as never,
+			meta: {
+				collection: 'directus_users',
+				field: 'bo_password_change_required',
+				special: ['cast-boolean'],
+				interface: 'boolean',
+				width: 'half',
+				hidden: false,
+				readonly: false,
+				sort: null,
+				group: null,
+				system: false,
+				translations: [{ language: 'en-US', translation: 'Require Password Change at Login' }],
+			} as never,
+		});
+	const formFields = () => [...document.querySelectorAll('main [data-field]')].map((el) => el.getAttribute('data-field'));
+
+	test.each([
+		['an existing user', () => userOf('bo-draft@example.com')['id']],
+		['a new user', () => '+'],
+	])('the temporary password toggle comes right after Password (%s)', async (_name, key) => {
+		await setup({ primaryKey: key() }, addPasswordFlagField);
+
+		const order = formFields();
+		expect(order).toContain('bo_password_change_required');
+		expect(order[order.indexOf('password') + 1]).toBe('bo_password_change_required');
+	});
+
+	test('without the field (the API is Directus, or no migration) the form keeps its order', async () => {
+		await setup({ primaryKey: userOf('bo-draft@example.com')['id'] });
+
+		const order = formFields();
+		expect(order).not.toContain('bo_password_change_required');
+		expect(order[order.indexOf('password') + 1]).toBe('avatar');
 	});
 
 	test('save sends only the edited fields and goes to the directory', async () => {

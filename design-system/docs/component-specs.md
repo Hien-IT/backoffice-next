@@ -2181,6 +2181,22 @@ for both themes; menu item "Documentation" / "Tài liệu" with the `menu_book` 
   DocsArticle,DocsApiResource,DocsEndpoint,DocsConfigGroup,DocsCodeBlock,DocsPager}.vue`, `docs/docs.css`. New color
   pairs: the code block rows of the contrast table in `migration-guide.md`.
 
+### Change password page (Q-51; spec 034, D-217.3, no Directus counterpart)
+
+- Route `/change-password`, the public layout of §6 of `layout-patterns.md` (`PublicView`) like the TFA setup page: h1
+  `change_password`, a description paragraph (`text-gray-700 dark:text-gray-400`), two `BoInput type="password"`
+  (`new-password` autocomplete, `required`, labels `new_password` / `confirm_new_password`, the first autofocused), the
+  error notice, then one row: a sign-out link to `/logout` on the start side (the cancel-link classes of the TFA page)
+  and the primary `BoButton type="submit"` `save` on the end side (`ms-auto`), disabled while a field is empty, `loading`
+  while saving. The footer band shows `lock_open` + `authenticated`, like the login page of a signed-in session.
+- Errors: two different passwords put the BoInput `error` (`passwords_do_not_match`) on the second field
+  (`aria-invalid`, `aria-describedby`), nothing is sent; an API refusal is a danger `BoNotice` (`role="alert"`) with
+  `password_policy_not_met` (FAILED_VALIDATION), `password_same_as_current` (INVALID_PAYLOAD) or the translated error.
+  No visible `*` on the two fields: like the login and reset forms, `required` is on the input only.
+- Focus order follows the visual order: new password, (show button), confirm, (show button), sign out, save.
+- User form: the toggle `bo_password_change_required` is the `boolean` interface, half width, placed right after
+  Password by the user page (a copy among the system fields, so no divider); DR shows it at the end of the form.
+
 ## Acceptance criteria
 
 - Recipes above copied as they are; only theme classes; `dark:` classes present.

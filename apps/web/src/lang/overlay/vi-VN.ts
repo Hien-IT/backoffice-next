@@ -297,4 +297,12 @@ export default {
 	docs_type: 'Kiểu',
 	docs_examples: 'Ví dụ',
 	docs_response_structure: 'Cấu trúc của trả lời',
+	// Spec 034 (D-217.3): trang đổi mật khẩu của user có mật khẩu tạm.
+	change_password: 'Đổi mật khẩu',
+	change_password_description: 'Quản trị viên đã đặt mật khẩu tạm cho bạn. Hãy đặt mật khẩu mới để tiếp tục.',
+	new_password: 'Mật khẩu mới',
+	confirm_new_password: 'Nhập lại mật khẩu mới',
+	passwords_do_not_match: 'Hai mật khẩu không khớp',
+	password_same_as_current: 'Mật khẩu mới phải khác mật khẩu hiện tại.',
+	password_policy_not_met: 'Mật khẩu không theo chính sách mật khẩu.',
 };

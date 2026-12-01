@@ -3,7 +3,7 @@ import { merge } from 'lodash-es';
 import { defineStore } from 'pinia';
 import { computed, ref, unref, watch } from 'vue';
 import type { RouteLocationNormalized } from 'vue-router';
-import { requestEndpoint, sdk } from '../api/sdk.ts';
+import { apiFetch, requestEndpoint, sdk } from '../api/sdk.ts';
 import { RTL_LANGUAGES } from '../constants.ts';
 import { i18n } from '../lang/index.ts';
 import { setLanguage } from '../lang/set-language.ts';
@@ -11,12 +11,29 @@ import type { AppUser, ShareUser } from '../types/user.ts';
 import { userName } from '../utils/user-name.ts';
 import { useServerStore } from './server.ts';
 
+/**
+ * Backoffice (spec 034, D-217.3, FR-012): whether the signed-in user must change a temporary password. DR has no such
+ * route (404) and a share session has no user (401): every answer but a 200, and a network error, means "not asked", so
+ * the app never locks a user out on a failed read.
+ */
+async function readPasswordChangeRequired(): Promise<boolean> {
+	try {
+		const res = await apiFetch('/backoffice/users/me/password', { method: 'GET' });
+		if (!res.ok) return false;
+		const body = (await res.json()) as { data?: { change_required?: unknown } };
+		return body.data?.change_required === true;
+	} catch {
+		return false;
+	}
+}
+
 export const useUserStore = defineStore('userStore', () => {
 	const serverStore = useServerStore();
 
 	const currentUser = ref<AppUser | ShareUser | null>(null);
 	const loading = ref(false);
 	const error = ref<unknown>(null);
+	const passwordChangeRequired = ref(false);
 
 	const fullName = computed(() => {
 		const user = unref(currentUser);
@@ -70,13 +87,14 @@ export const useUserStore = defineStore('userStore', () => {
 		try {
 			const fields = ['*', 'role.id'];
 
-			const [user, globals, roles] = await Promise.all([
+			const [user, globals, roles, mustChange] = await Promise.all([
 				sdk.request(requestEndpoint<Record<string, any>>('/users/me', { method: 'GET', params: { fields } })),
 				sdk.request(requestEndpoint<Record<string, any>>('/policies/me/globals', { method: 'GET' })),
 				// Backoffice: a share session gets 403 here and has no roles; its store must still load (FR-084).
 				sdk
 					.request(requestEndpoint<{ id: string }[]>('/roles/me', { method: 'GET', params: { fields: ['id'] } }))
 					.catch((err: unknown) => err),
+				readPasswordChangeRequired(),
 			]);
 
 			if (!Array.isArray(roles) && !(user && 'share' in user)) throw roles;
@@ -87,6 +105,8 @@ export const useUserStore = defineStore('userStore', () => {
 				...globals,
 				roles: Array.isArray(roles) ? roles : [],
 			} as AppUser | ShareUser;
+
+			passwordChangeRequired.value = mustChange;
 		} catch (err: unknown) {
 			error.value = err;
 		} finally {
@@ -96,6 +116,7 @@ export const useUserStore = defineStore('userStore', () => {
 
 	const dehydrate = async () => {
 		currentUser.value = null;
+		passwordChangeRequired.value = false;
 		loading.value = false;
 		error.value = null;
 	};
@@ -134,6 +155,7 @@ export const useUserStore = defineStore('userStore', () => {
 		currentUser,
 		loading,
 		error,
+		passwordChangeRequired,
 		fullName,
 		isAdmin,
 		language,

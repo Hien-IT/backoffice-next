@@ -253,6 +253,8 @@ với Directus app.
    khóa khi user đó chưa bật.
    (029: card "Passkeys" sau form của trang user local: của mình thêm, đổi tên, xóa; admin xóa passkey của user khác;
    D-207.4, specs/029-passkey-login.)
+   (034: toggle "Bắt đổi mật khẩu khi đăng nhập" (`bo_password_change_required`) ngay sau ô Password của trang user;
+   D-217.3, specs/034-temporary-password.)
 4. **Given** field `token` (`system-token`) của user đã có, **When** bấm tạo, **Then** `GET /utils/random/string` rồi
    `PATCH /users/:id` `{ token }` ngay (không chờ lưu form), ô hiện token dạng text với nút chép và notice "đã lưu, chép
    ngay"; đã có token (`value` là `****`) thì nút "tạo lại" có hộp xác nhận, nút xóa có hộp xác nhận (`PATCH` `token:

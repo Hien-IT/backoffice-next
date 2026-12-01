@@ -47,9 +47,15 @@ test('loads the user first, then permissions and fields, then the other stores (
 	const order = calls(fetch).map(path);
 	const index = (p: string) => order.indexOf(p);
 
-	expect(order.slice(0, 3).sort()).toEqual(['GET /policies/me/globals', 'GET /roles/me', 'GET /users/me']);
-	expect(index('GET /permissions/me')).toBeGreaterThan(2);
-	expect(index('GET /fields')).toBeGreaterThan(2);
+	// Backoffice (spec 034): the temporary password flag is read with the user.
+	expect(order.slice(0, 4).sort()).toEqual([
+		'GET /backoffice/users/me/password',
+		'GET /policies/me/globals',
+		'GET /roles/me',
+		'GET /users/me',
+	]);
+	expect(index('GET /permissions/me')).toBeGreaterThan(3);
+	expect(index('GET /fields')).toBeGreaterThan(3);
 
 	for (const later of ['GET /settings', 'GET /collections', 'GET /relations', 'GET /presets', 'GET /notifications']) {
 		expect(index(later)).toBeGreaterThan(Math.max(index('GET /permissions/me'), index('GET /fields')));
@@ -105,7 +111,12 @@ test('a user without app_access loads nothing else (no-app-access screen)', asyn
 
 	await hydrate();
 
-	expect(calls(fetch).map(path).sort()).toEqual(['GET /policies/me/globals', 'GET /roles/me', 'GET /users/me']);
+	expect(calls(fetch).map(path).sort()).toEqual([
+		'GET /backoffice/users/me/password',
+		'GET /policies/me/globals',
+		'GET /roles/me',
+		'GET /users/me',
+	]);
 	expect(onHydrateModules).not.toHaveBeenCalled();
 	expect(setLanguage).toHaveBeenCalled();
 });
@@ -116,6 +127,8 @@ test('a share session loads the stores of shared.vue and the modules (FR-084)', 
 	await hydrate();
 
 	expect(calls(fetch).map(path)).toEqual([
+		// A share session has no user: 401, read as "not asked" (spec 034). Sent first: no SDK step before its fetch.
+		'GET /backoffice/users/me/password',
 		'GET /users/me',
 		'GET /policies/me/globals',
 		'GET /roles/me',

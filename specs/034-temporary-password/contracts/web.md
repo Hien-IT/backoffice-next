@@ -64,7 +64,9 @@ Hành vi:
 ## Form user `modules/users/routes/UserItemRoute.vue`
 
 - Toggle là field `bo_password_change_required` (interface `boolean` có sẵn, nhãn và ghi chú từ dòng `directus_fields`).
-- `fieldsFiltered` chuyển field này tới ngay sau `password` (chỉ ở web; Directus app hiện ở cuối form). Không đổi gì
+- `fieldsFiltered` đưa cho `BoForm` một bản sao của field này với `system: true`, `group` và `sort` (+0.5) của
+  `password`, vì `BoForm` tự sắp theo `sort` và tách field hệ thống (research, kết quả lượt 2 #1); Directus app hiện ở
+  cuối form. Không đổi gì
   khác: lưu, quyền, trạng thái readonly theo `BoForm` như mọi field.
 
 ## Chuỗi (overlay `lang/overlay/en-US.ts`, `vi-VN.ts`)
@@ -76,6 +78,11 @@ Hành vi:
 | `new_password` | New Password | Mật khẩu mới |
 | `confirm_new_password` | Confirm New Password | Nhập lại mật khẩu mới |
 | `password_same_as_current` | The new password must be different from the current one. | Mật khẩu mới phải khác mật khẩu hiện tại. |
+| `passwords_do_not_match` | Passwords do not match | Hai mật khẩu không khớp |
+| `password_policy_not_met` | The password does not meet the password policy. | Mật khẩu không theo chính sách mật khẩu. |
+
+Đã làm (T024): bảy key trên ở overlay; nút lưu dùng `save`, liên kết đăng xuất `sign_out`, dải chân trang `authenticated`
+(key có sẵn). Không dùng `validationError.confirm_password`: overlay chỉ gộp nông và bản vi-VN không có key đó.
 
 Key có sẵn trong `lang/translations/en-US.json` (dò ngày 2026-12-01): `confirm_password` cấp trên cùng là nhãn "Confirm
 Password" (dùng lại được cho ô nhập lại nếu không cần chữ "mới"; khi đó bỏ `confirm_new_password`); lỗi "Passwords do not
@@ -86,8 +93,8 @@ match" là key `confirm_password` **lồng trong nhóm lỗi validation** (dòng
 
 - Bố cục: trang công khai của Backoffice là một card giữa trang trên nền toàn trang (`layout-patterns.md` §6);
   `PublicView` đã làm việc này, mọi chữ nằm trong card.
-- Ô nhập (`component-specs.md` Conventions, Input): mỗi ô có `<label for>` nhìn thấy; hai ô đều bắt buộc (`required`,
-  dấu `*` `aria-hidden`); ô lỗi có `aria-invalid="true"` và thông báo lỗi nối bằng `aria-describedby`; nút hiện mật khẩu
+- Ô nhập (`component-specs.md` Conventions, Input): mỗi ô có `<label for>` nhìn thấy; hai ô đều bắt buộc (`required`
+  trên input; không dấu `*` nhìn thấy, như form đăng nhập và đặt lại mật khẩu: `BoInput` không vẽ dấu này); ô lỗi có `aria-invalid="true"` và thông báo lỗi nối bằng `aria-describedby`; nút hiện mật khẩu
   của ô password theo recipe có sẵn của `BoInput`.
 - Nút (Button): đang gửi = `disabled` + `aria-busy="true"` + spinner, giữ nhãn; `type="submit"`.
 - Thông báo lỗi API (Alert): biến thể error, `role="alert"` vì lỗi do thao tác gây ra; trạng thái không truyền đạt chỉ

@@ -3,9 +3,11 @@
 **Feature Branch**: `034-temporary-password` (làm trên `main` như 012–033, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE=034-temporary-password`)
 **Created**: 2026-12-01
-**Status**: Implementing (lượt 1 API 2026-12-01: migration `20261201A`, `GET`/`POST /backoffice/users/me/password`,
-parity `auth/temporary-password` xanh trên Postgres local, unit API 401 file xanh; MySQL, SQLite, `bootstrap`, `sync` ở
-CI; lượt 2 web chưa làm. Spec và clarify 2026-12-01, 5 câu; plan 2026-12-01: research R1–R10, D-217.1 bỏ; D-217, D-217.2,
+**Status**: Implemented 2026-12-01, hai lượt trên `main` (lượt 1 API 0d1b2262: migration `20261201A`,
+`GET`/`POST /backoffice/users/me/password`, parity `auth/temporary-password` 15 ca; lượt 2 web: store, guard,
+`/change-password`, toggle sau Password, E2E ba cấu hình, hướng dẫn vi/en); local xanh: unit API và web, browser (axe
+sáng/tối), parity Postgres, E2E `proxy-api`, `cors`, `proxy-directus`; CI chờ push (MySQL, SQLite, `bootstrap`, `sync`
+chỉ đo ở CI). D-217, D-217.2, D-217.3 duyệt 2026-12-01. Spec và clarify 2026-12-01, 5 câu; plan 2026-12-01: research R1–R10, D-217.1 bỏ; D-217, D-217.2,
 D-217.3 và ba điểm của plan duyệt 2026-12-01; checklist security và api-compat 2026-12-01, 18 phát hiện đã sửa, bốn điểm
 phát sinh chủ dự án xác nhận 2026-12-01; tasks 2026-12-01: 38 task, hai lượt; analyze 2026-12-01: 19 phát hiện đã sửa)
 **Input**: User description: "Feature 034: admin đặt mật khẩu tạm cho user, user phải đổi mật khẩu ở lần đăng nhập
@@ -408,6 +410,17 @@ Không hỏi (hết 5 câu, tác động thấp): cờ và yêu cầu cài TFA c
 - US1: toggle "ngay sau" ô Password (không phải "ngay cạnh").
 - tasks.md: thêm ca kiểm quyền sửa cờ (FR-005), cờ giữ nguyên (FR-026), activity (FR-002), `meta` của field (FR-030);
   file parity luôn nằm trong bộ rút gọn.
+
+### Handoff checklist (design-system `qa/handoff-checklist.md`, lượt 2, 2026-12-01)
+
+- Theme: chỉ component có sẵn (`PublicView`, `BoInput`, `BoButton`, `BoNotice`, `BoIcon`) và class của liên kết hủy ở trang
+  cài TFA; không hex, không màu ngoài theme, không cặp màu mới ngoài bảng contrast.
+- Layout: trang công khai §6 (card giữa trang); toggle trên form user nửa hàng, cột trái của hàng sau Password.
+- Components: state disabled (nút lưu khi ô trống), loading (`aria-busy`), invalid (ô nhập lại), lỗi API (`role="alert"`).
+- Dark mode: axe không vi phạm serious ở chế độ sáng và tối (browser test); E2E chụp ở chế độ sáng.
+- Accessibility: nhãn nhìn thấy, lỗi nối bằng `aria-describedby`, `aria-invalid`; thứ tự Tab theo thứ tự nhìn thấy (mật
+  khẩu mới, nhập lại, đăng xuất, lưu); Enter gửi form; không truyền đạt trạng thái chỉ bằng màu (chữ lỗi và icon).
+- Câu hỏi mở: không còn (nhãn và vị trí toggle duyệt 2026-12-01).
 
 ## Assumptions
 

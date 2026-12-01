@@ -22,7 +22,9 @@ và FR-012 (`unexpected_error` như Directus) ngày 2026-10-15.
   `/tfa-setup` (`track: false`); `private-404` cho path lạ; guard `onBeforeEach`: lần tải đầu gọi `refresh`, nạp
   `serverStore` khi `info.project` null, chưa `setupCompleted` thì về `/setup`, route private chưa đăng nhập thì về
   `/login?redirect=<fullPath>`, đã đăng nhập thì `hydrate`; ép `/tfa-setup` khi `enforce_tfa` mà `tfa_secret` null
-  hoặc khi localStorage `directus-require_tfa_setup` trùng id user; `onAfterEach`: `trackPage` sau 500 ms cho route
+  hoặc khi localStorage `directus-require_tfa_setup` trùng id user (034: trước đó, user local có cờ
+  `bo_password_change_required` bị ép sang `/change-password` (`track: false`), D-217.3, specs/034-temporary-password);
+  `onAfterEach`: `trackPage` sau 500 ms cho route
   private không `track: false`), `hydrate.ts` (`hydrate`: user trước, rồi `permissions` + `fields`, rồi các store còn
   lại, rồi `setLanguage(userStore.language)`; `dehydrate`), `modules/index.ts` (đăng ký route `/<module.id>` cho
   module qua `preRegisterCheck(user, permissions)`), `constants.ts` (`MODULE_BAR_DEFAULT`: `content`, `visual`

@@ -26,9 +26,29 @@ changes their role or suspends accounts; everyone can edit their own page.
 
 ![User page of Lan Nguyen: name card with the email and the Editor role, and the form with First Name, Last Name, Email and Password](./images/users-2.png)
 
+## Setting a temporary password
+
+When someone forgets their password or has just been given an account, an administrator sets a temporary password and
+makes them change it at the next sign-in.
+
+1. Open that user's page and type the password in the **Password** field.
+2. Turn on **Require Password Change at Login** right below it and click the save button. The user's open sessions end.
+3. Backoffice sends no email: give the temporary password to the user yourself.
+4. When the user signs in, the app opens the **Change Password** page before any other page. They type a new password
+   twice; it must follow the password policy and differ from the temporary one. Once saved, they use the app as usual and
+   the temporary password no longer works.
+
+Notes:
+
+- This applies to accounts that sign in with a Backoffice email and password, also when they sign in with a passkey;
+  LDAP and SSO accounts are not asked.
+- Only the app blocks: a program that calls the API directly with that account keeps working until the password is
+  changed.
+
 ## Related
 
 - A user's permissions come from their role and access policies: see [Roles and Policies](/docs/guides/roles-policies).
 - API: [list users](/docs/api/users#list-users), [invite users](/docs/api/users#invite-user-s).
+- API: [change the temporary password](/docs/api/backoffice#change-the-temporary-password-of-the-current-user).
 - Configuration:
   [invite and password reset links](/docs/configuration/auth#invite-password-reset-and-registration-links).

@@ -186,3 +186,19 @@ có mục [Unverified] cần thử trước khi viết code (không dependency m
   của user vẫn gọi được `GET /users/me`.
 - Không dự tính trước: mọi ca của T005, T008, T012 xanh ngay ở lần chạy thứ hai; lần đầu đỏ một ca vì test lấy dòng
   activity mới nhất (là `login` của bước đăng nhập lại), sửa để lấy dòng `update`.
+
+### Kết quả lượt 2 (2026-12-01, local: unit, browser, E2E ba cấu hình trên Postgres)
+
+- #1 sai: `BoForm` không giữ thứ tự prop `fields`. `getFormFields` (bản port của DR) sắp theo `meta.group`, `meta.sort`
+  rồi tách field hệ thống với field thường bằng một đường phân cách, nên đổi thứ tự mảng không có tác dụng. Cách làm
+  (không sửa `BoForm`, vẫn đúng điều đã duyệt): trang user đưa cho `BoForm` một bản sao của toggle với `system: true`,
+  `group` của Password và `sort` = sort của Password + 0.5. Thứ tự đo ở unit `UserItemRoute` và E2E `proxy-api`.
+- #6 đúng: lỗi console của câu trả lời 4xx đã được bỏ qua (`NETWORK_ERROR` của `helpers/requests.ts`); E2E
+  `proxy-directus` xanh với GET trạng thái nhận 404.
+- Không dự tính trước: spec `users-tfa-token.spec.ts` tìm checkbox TFA bằng tên khớp `/...|Enabled/` rồi lấy cái đầu;
+  toggle mới (interface `boolean`, nhãn phụ "Enabled") nay đứng trước field TFA nên spec bấm nhầm. Sửa locator chỉ tìm
+  trong `[data-field="tfa_secret"]`.
+- Không dự tính trước: axe báo `color-contrast` khi chụp lúc thông báo lỗi đang hiện dần; tắt transition trước khi quét
+  như `users-passkey.spec.ts`.
+- Ô bắt buộc không có dấu `*` nhìn thấy: `BoInput` không vẽ dấu này và form đăng nhập, đặt lại mật khẩu cũng không có;
+  `required` nằm trên input (contracts/web.md, recipe Q-51 ghi theo).

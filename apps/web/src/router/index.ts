@@ -79,6 +79,15 @@ export const defaultRoutes: RouteRecordRaw[] = [
 			track: false,
 		},
 	},
+	// Backoffice (spec 034, D-217.3): the page a user with a temporary password must pass first (guard.ts).
+	{
+		name: 'change-password',
+		path: '/change-password',
+		component: () => import('../routes/ChangePasswordRoute.vue'),
+		meta: {
+			track: false,
+		},
+	},
 	{
 		name: 'logout',
 		path: '/logout',

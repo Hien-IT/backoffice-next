@@ -196,6 +196,10 @@ export const ALLOWED_CALLS: AllowedCall[] = [
 	{ id: 234, method: 'GET', path: /^\/backoffice\/sync$/ },
 	{ id: 235, method: 'POST', path: /^\/backoffice\/sync\/diff$/ },
 	{ id: 236, method: 'POST', path: /^\/backoffice\/sync\/apply$/ },
+	// Spec 034 (specs/034-temporary-password/contracts/web.md, D-217): the temporary password flag (every app load) and
+	// the change of the password on /change-password.
+	{ id: 237, method: 'GET', path: /^\/backoffice\/users\/me\/password$/ },
+	{ id: 238, method: 'POST', path: /^\/backoffice\/users\/me\/password$/ },
 ];
 
 export function isAllowedCall(method: string, path: string): boolean {

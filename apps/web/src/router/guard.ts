@@ -80,6 +80,20 @@ export const onBeforeEach: NavigationGuard = async (to) => {
 		}
 
 		if (userStore.currentUser && !('share' in userStore.currentUser)) {
+			// Backoffice (spec 034, D-217.3, FR-007..FR-010): a user who must change a temporary password sees only
+			// /change-password (public routes such as /logout stay open), before the TFA setup.
+			if (userStore.passwordChangeRequired) {
+				if (to.path === '/change-password') return;
+
+				if (userStore.currentUser.last_page === to.fullPath) {
+					return '/change-password';
+				} else {
+					return '/change-password?redirect=' + encodeURIComponent(to.fullPath);
+				}
+			} else if (to.path === '/change-password') {
+				return userStore.currentUser.last_page || '/login';
+			}
+
 			if (to.path !== '/tfa-setup') {
 				// Check for role-based enforcement
 				if (userStore.currentUser.enforce_tfa && userStore.currentUser.tfa_secret === null) {

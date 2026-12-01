@@ -302,4 +302,12 @@ export default {
 	docs_type: 'Type',
 	docs_examples: 'Examples',
 	docs_response_structure: 'Structure of the answer',
+	// Spec 034 (D-217.3): the change-password page of a user with a temporary password.
+	change_password: 'Change Password',
+	change_password_description: 'An administrator set a temporary password for you. Set a new password to continue.',
+	new_password: 'New Password',
+	confirm_new_password: 'Confirm New Password',
+	passwords_do_not_match: 'Passwords do not match',
+	password_same_as_current: 'The new password must be different from the current one.',
+	password_policy_not_met: 'The password does not meet the password policy.',
 };

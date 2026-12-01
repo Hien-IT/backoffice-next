@@ -148,7 +148,7 @@ const fieldsDenyList = [
 ];
 
 const fieldsFiltered = computed(() => {
-	return fields.value
+	const list = fields.value
 		.filter((field: Field) => !fieldsDenyList.includes(field.field))
 		.map((field: Field) => {
 			// These fields should only be editable when creating new users or by administrators
@@ -159,7 +159,31 @@ const fieldsFiltered = computed(() => {
 
 			return field;
 		});
+
+	return passwordFlagAfterPassword(list);
 });
+
+// Backoffice (spec 034, D-217.3, FR-001): the temporary password toggle is a directus_fields row (not system), so
+// BoForm (DR get-form-fields: system fields by sort, a divider, then the others) would show it last. A copy placed among
+// the system fields right after Password puts it there; DR shows it at the end of the form.
+function passwordFlagAfterPassword(list: Field[]): Field[] {
+	const password = list.find((field) => field.field === 'password');
+	if (!password) return list;
+
+	return list.map((field) =>
+		field.field === 'bo_password_change_required' && field.meta
+			? {
+					...field,
+					meta: {
+						...field.meta,
+						system: true,
+						group: password.meta?.group ?? null,
+						sort: Number(password.meta?.sort ?? 0) + 0.5,
+					},
+				}
+			: field,
+	);
+}
 
 // Backoffice (owner 2026-10-18): the body is centred, the page header keeps the full width (layout-patterns §5).
 const formColumn = computed(() => formColumnClass(fieldsFiltered.value));

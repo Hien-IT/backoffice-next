@@ -581,6 +581,22 @@ Migration `20261103A` tạo bảng `backoffice_indexes`: một dòng cho mỗi i
   DELETE FROM backoffice_migrations WHERE version = '20261103A';
   ```
 
+### Mật khẩu tạm (spec 034)
+
+Migration `20261201A` thêm cột boolean `bo_password_change_required` (mặc định false, null là tắt) vào `directus_users`
+cùng dòng `directus_fields` của nó (toggle "Bắt đổi mật khẩu khi đăng nhập", hiện ở form user của cả hai app). Người sửa
+được user đặt mật khẩu và bật toggle; app Backoffice đưa user local có cờ sang `/admin/change-password` cho tới khi đổi
+(`POST /backoffice/users/me/password`). Chỉ app Backoffice chặn: API của cả hai app và Directus app vẫn phục vụ user có
+cờ (D-217.2).
+
+- **Gỡ tay** (Postgres), rồi `node cli.js cache clear --system`:
+
+  ```sql
+  ALTER TABLE directus_users DROP COLUMN bo_password_change_required;
+  DELETE FROM directus_fields WHERE collection = 'directus_users' AND field = 'bo_password_change_required';
+  DELETE FROM backoffice_migrations WHERE version = '20261201A';
+  ```
+
 ## Lệnh CLI
 
 Image Backoffice có CLI của Directus 11.17.4 (021): cùng lệnh, option, log và mã thoát, tên chương trình `backoffice`

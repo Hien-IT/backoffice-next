@@ -77,7 +77,8 @@ test('TFA: a password user turns it on with the OTP of the shown secret, then of
 	// The user page loads its form and interfaces after the title (as a11y.spec.ts).
 	await page.waitForLoadState('networkidle');
 
-	const checkbox = page.getByRole('checkbox', { name: /Two-Factor Authentication|Disabled|Enabled/ }).first();
+	// In the TFA field: the spec 034 toggle after Password is also a checkbox named "... Enabled".
+	const checkbox = page.locator('[data-field="tfa_secret"]').getByRole('checkbox');
 	await checkbox.click();
 	const dialog = page.getByRole('dialog');
 	await dialog.getByLabel('Password', { exact: true }).fill(user.password);
@@ -106,7 +107,8 @@ test('TFA: an admin turns it off for another user without an OTP (FR-082, CHK022
 	await signIn(page, ADMIN);
 	await openUsers(page, `/users/${user.id}`);
 
-	const checkbox = page.getByRole('checkbox', { name: /Two-Factor Authentication|Enabled/ }).first();
+	// In the TFA field: the spec 034 toggle after Password is also a checkbox named "... Enabled".
+	const checkbox = page.locator('[data-field="tfa_secret"]').getByRole('checkbox');
 	await expect(checkbox).toBeChecked();
 	await checkbox.click();
 	const disable = page.getByRole('dialog', { name: 'Disable 2FA' });

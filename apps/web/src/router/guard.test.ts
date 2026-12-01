@@ -39,11 +39,15 @@ afterEach(() => vi.useRealTimers());
 const user = (fields: Partial<AppUser>) =>
 	({ id: 'u1', tfa_secret: null, enforce_tfa: false, last_page: '/content/last', ...fields }) as AppUser;
 
-function signIn(currentUser: AppUser | { share: string; app_access: boolean; admin_access: boolean }) {
+function signIn(
+	currentUser: AppUser | { share: string; app_access: boolean; admin_access: boolean },
+	passwordChangeRequired = false,
+) {
 	const appStore = useAppStore();
 	appStore.authenticated = true;
 	hydrate.mockImplementation(async () => {
 		useUserStore().currentUser = currentUser;
+		useUserStore().passwordChangeRequired = passwordChangeRequired;
 		appStore.hydrated = true;
 	});
 }
@@ -152,6 +156,49 @@ describe('onBeforeEach', () => {
 
 		useUserStore().currentUser = user({ tfa_secret: 'x', last_page: null });
 		expect(await go('/tfa-setup')).toBe('/login');
+	});
+
+	// Backoffice (spec 034, D-217.3, FR-007..FR-011): the temporary password flag sends the user to /change-password.
+	test('the flag forces /change-password with the redirect, before any other page', async () => {
+		signIn(user({}), true);
+
+		expect(await go('/content/a')).toBe('/change-password?redirect=/content/a');
+		expect(await go('/content/last')).toBe('/change-password');
+		expect(await go('/users/u1')).toBe('/change-password?redirect=/users/u1');
+	});
+
+	test('the flag lets /change-password open, also when TFA setup is due (password first, FR-010)', async () => {
+		signIn(user({ enforce_tfa: true }), true);
+
+		expect(await go('/content/a')).toBe('/change-password?redirect=/content/a');
+		expect(await go('/change-password')).toBe('/change-password');
+
+		// Once changed, the next navigation goes on to the TFA setup.
+		useUserStore().passwordChangeRequired = false;
+		expect(await go('/content/a')).toBe('/tfa-setup?redirect=/content/a');
+	});
+
+	test('without the flag /change-password goes back to last_page (on first hydrate and after)', async () => {
+		signIn(user({}));
+		expect(await go('/change-password')).toBe('/content/last');
+
+		expect(await go('/change-password')).toBe('/content/last');
+
+		useUserStore().currentUser = user({ last_page: null });
+		expect(await go('/change-password')).toBe('/login');
+	});
+
+	test('public routes stay open with the flag (sign out, login)', async () => {
+		signIn(user({}), true);
+		await go('/content/a');
+
+		expect(await go('/login')).toBe('/login');
+	});
+
+	test('share users are never sent to /change-password', async () => {
+		signIn({ share: 's1', app_access: false, admin_access: false }, true);
+
+		expect(await go('/content/a')).toBe('/content/a');
 	});
 
 	test('share users are never forced to TFA', async () => {

@@ -481,7 +481,8 @@ describe('PolicyItemRoute', () => {
 				dialogButton(t('discard_changes')).click();
 				await flushPromises();
 				expect(router.currentRoute.value.name).toBe('settings-policies-collection');
-				expect(calls(fetch).filter((c) => c.includes('/backoffice/'))).toEqual([]);
+				// Nothing written to backoffice_permissions (the app's other /backoffice/ reads, spec 034's flag, do not count).
+				expect(calls(fetch).filter((c) => c.includes('/backoffice/permissions'))).toEqual([]);
 			},
 			SLOW,
 		);

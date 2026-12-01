@@ -261,32 +261,32 @@ R6).
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T019 [P] [US2] `web/test-utils/fetch.ts`: thêm vào `KNOWN_REQUESTS` hai dòng (id kế tiếp) `GET` và `POST`
+- [X] T019 [P] [US2] `web/test-utils/fetch.ts`: thêm vào `KNOWN_REQUESTS` hai dòng (id kế tiếp) `GET` và `POST`
       `/^\/backoffice\/users\/me\/password$/`; mock API của test-utils trả `{ data: { change_required: false } }` cho GET
       theo mặc định. Thêm request mới vào danh sách mong đợi của mọi test web so đúng danh sách request lúc hydrate
       (`grep -rn "GET /policies/me/globals" apps/web/src --include="*.test.ts"`; đã biết `web/stores/user.test.ts:31`).
-- [ ] T020 [P] [US2] `web/stores/user.test.ts`: thêm ca (chạy đỏ): hydrate đặt `passwordChangeRequired` thành `true`
+- [X] T020 [P] [US2] `web/stores/user.test.ts`: thêm ca (chạy đỏ): hydrate đặt `passwordChangeRequired` thành `true`
       khi GET trả 200 `true`; `false` khi 200 `false`, 404, 401, 500, lỗi mạng; không báo lỗi (`error` của store vẫn
       null) khi GET lỗi; `dehydrate()` đặt lại `false`; user store của phiên share không vỡ khi GET 401.
-- [ ] T021 [P] [US2] `web/router/guard.test.ts`: thêm ca (chạy đỏ) theo bảng guard của contracts/web.md: cờ bật + đích
+- [X] T021 [P] [US2] `web/router/guard.test.ts`: thêm ca (chạy đỏ) theo bảng guard của contracts/web.md: cờ bật + đích
       `/content` → `/change-password?redirect=%2Fcontent`; cờ bật + đích bằng `last_page` → `/change-password` không
       query; cờ bật + đích `/change-password` → cho qua; cờ tắt + đích `/change-password` → `last_page` (hoặc `/login`
       khi không có); cờ bật + `enforce_tfa` và `tfa_secret === null` → `/change-password`, không `/tfa-setup` (FR-010);
       cờ bật + đang ở `/change-password` với `enforce_tfa` → vẫn cho qua; phiên share không chuyển; route public
       (`/login`, `/logout`) không bị chặn.
-- [ ] T022 [P] [US2] Viết `web/routes/ChangePasswordRoute.test.ts` (mẫu `web/routes/TfaSetupRoute.test.ts`), chạy đỏ:
+- [X] T022 [P] [US2] Viết `web/routes/ChangePasswordRoute.test.ts` (mẫu `web/routes/TfaSetupRoute.test.ts`), chạy đỏ:
       hai ô không khớp → lỗi ở ô nhập lại, không có request POST; nút lưu vô hiệu khi ô trống; 204 → store
       `passwordChangeRequired` về `false`, điều hướng tới `redirect` hợp lệ, không thì `last_page`, không thì trang mặc
       định như `TfaSetupRoute`; `redirect` ra ngoài app bị bỏ qua; 400 `FAILED_VALIDATION` và 400 `INVALID_PAYLOAD` →
       `BoNotice` hiện, hai ô giữ nguyên; 403 → gọi lại `userStore.hydrate()` rồi rời trang; liên kết đăng xuất trỏ
       `/logout`; `useHead` đặt title.
-- [ ] T023 [P] [US2] Viết `web/routes/ChangePasswordRoute.browser.test.ts` (project `browser`, mẫu một
+- [X] T023 [P] [US2] Viết `web/routes/ChangePasswordRoute.browser.test.ts` (project `browser`, mẫu một
       `*.browser.test.ts` có sẵn có axe): không vi phạm axe mức serious trở lên ở trạng thái đầu và trạng thái lỗi, ở chế
       độ sáng và chế độ tối (`dark` trên `html`, handoff-checklist); ô lỗi có `aria-invalid="true"`; hai ô có `required`
       và dấu `*` `aria-hidden`; thông báo lỗi API có `role="alert"`; nút đang gửi có `aria-busy="true"`; Tab đi
       qua ô mới → ô nhập lại → nút lưu → liên kết đăng xuất; mỗi ô có nhãn; lỗi không khớp gắn với ô bằng
       `aria-describedby` (FR-024).
-- [ ] T024 [P] [US2] Chuỗi: `web/lang/overlay/en-US.ts` và `vi-VN.ts` thêm `change_password`,
+- [X] T024 [P] [US2] Chuỗi: `web/lang/overlay/en-US.ts` và `vi-VN.ts` thêm `change_password`,
       `change_password_description`, `new_password`, `confirm_new_password`, `password_same_as_current` (giá trị ở
       contracts/web.md). Trước khi thêm, dò `web/lang/translations/en-US.json`: key nào đã có cùng nghĩa thì dùng lại và
       không thêm trùng; cập nhật bảng ở `cl/contracts/web.md` theo tên key thật. Test overlay có sẵn xanh (key có ở cả
@@ -294,19 +294,19 @@ R6).
 
 ### Implementation for User Story 2
 
-- [ ] T025 [US2] `web/stores/user.ts`: thêm `const passwordChangeRequired = ref(false)`; trong `hydrate()` thêm vào
+- [X] T025 [US2] `web/stores/user.ts`: thêm `const passwordChangeRequired = ref(false)`; trong `hydrate()` thêm vào
       `Promise.all` một lời gọi `apiFetch('/backoffice/users/me/password', { method: 'GET' })` (import từ `../api/sdk.ts`
       như `use-passkey-support.ts`) bọc để mọi lỗi và mọi mã khác 200 cho `false`; gán sau khi `Promise.all` xong;
       `dehydrate()` gán `false`; export trong object trả về. Comment `// Backoffice (spec 034, D-217, FR-012): ...`. T020
       xanh; test hiện có của store xanh sau khi danh sách request mong đợi được cập nhật ở T019 (sửa khi analyze
       2026-12-01).
-- [ ] T026 [US2] `web/router/guard.ts`: trong khối `if (userStore.currentUser && !('share' in userStore.currentUser))`,
+- [X] T026 [US2] `web/router/guard.ts`: trong khối `if (userStore.currentUser && !('share' in userStore.currentUser))`,
       trước `if (to.path !== '/tfa-setup')`, thêm nhánh theo bảng của contracts/web.md (dùng `userStore
       .passwordChangeRequired`; cờ bật và đang ở `/change-password` thì `return` ngay để không rơi xuống nhánh TFA).
       Comment `// Backoffice (spec 034, D-217.3, FR-007..FR-010): ...`. T021 xanh; test guard hiện có xanh nguyên.
-- [ ] T027 [US2] `web/router/index.ts`: thêm route `{ name: 'change-password', path: '/change-password', component: ()
+- [X] T027 [US2] `web/router/index.ts`: thêm route `{ name: 'change-password', path: '/change-password', component: ()
       => import('../routes/ChangePasswordRoute.vue'), meta: { track: false } }` ngay sau route `tfa-setup`.
-- [ ] T028 [US2] Viết `web/routes/ChangePasswordRoute.vue` (`<script setup lang="ts">`, header `<!-- Backoffice (spec
+- [X] T028 [US2] Viết `web/routes/ChangePasswordRoute.vue` (`<script setup lang="ts">`, header `<!-- Backoffice (spec
       034): ... -->`) theo contracts/web.md và cấu trúc của `web/routes/TfaSetupRoute.vue`: `PublicView`, tiêu đề, mô tả,
       form với hai `BoInput type="password"` (`autocomplete="new-password"`, ô đầu focus khi mở), `BoNotice type="danger"`
       + `translateAPIError` cho lỗi API, `BoButton type="submit"` (`loading`), liên kết `/logout` (`sign_out`);
@@ -327,18 +327,19 @@ R6).
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T029 [US1] `web/modules/users/routes/UserItemRoute.test.ts`: thêm ca (chạy đỏ): với store fields có field
+- [X] T029 [US1] `web/modules/users/routes/UserItemRoute.test.ts`: thêm ca (chạy đỏ): với store fields có field
       `bo_password_change_required` (không `meta.system`, đứng cuối) thì danh sách field hiển thị của form có nó ngay sau
       `password`, ở trang sửa và trang tạo mới (`/users/+`); field vắng mặt (API là Directus chưa có cột) thì thứ tự
       không đổi và không lỗi.
 
 ### Implementation for User Story 1
 
-- [ ] T030 [US1] `web/modules/users/routes/UserItemRoute.vue`: trong `fieldsFiltered`, sau bước `filter`/`map` hiện có,
+- [X] T030 [US1] `web/modules/users/routes/UserItemRoute.vue`: trong `fieldsFiltered`, sau bước `filter`/`map` hiện có,
       chuyển phần tử có `field === 'bo_password_change_required'` tới ngay sau phần tử `password` (không sửa object của
       store). Comment `// Backoffice (spec 034, D-217.3): ...`. T029 xanh. **Nếu `BoForm` xếp lại prop `fields` nên thứ
       tự trên màn hình không đổi (research R2, điểm [Inference] #1): dừng, không sửa `BoForm`, hỏi chủ dự án (spec, mục
-      "Duyệt 2026-12-01").**
+      "Duyệt 2026-12-01").** Kết quả: `BoForm` có sắp lại; giải bằng bản sao field `system: true` với `sort` sau
+      Password (không sửa `BoForm`, toggle vẫn ngay sau Password như đã duyệt; research, kết quả lượt 2).
 
 **Checkpoint**: admin gõ mật khẩu, bật toggle ngay bên dưới, Save một lần.
 
@@ -348,11 +349,11 @@ R6).
 
 **Goal**: luồng thật trong trình duyệt ở `proxy-api`, `proxy-directus`, `cors` (contracts/tests.md, research R8).
 
-- [ ] T031 [P] `e2e/helpers/allowed-paths.ts`: thêm hai dòng (id 237, 238 hoặc id kế tiếp) `GET` và `POST`
+- [X] T031 [P] `e2e/helpers/allowed-paths.ts`: thêm hai dòng (id 237, 238 hoặc id kế tiếp) `GET` và `POST`
       `/^\/backoffice\/users\/me\/password$/` với comment "Spec 034 (contracts/web.md, D-217)". Chạy `grep -rn
       "backoffice/auth/passkey" apps/web-e2e/src` để tìm mọi spec liệt kê request lúc tải app (bài học 029: spec perf của
       users liệt kê probe passkey) và thêm request GET mới vào đúng các danh sách đó.
-- [ ] T032 [US2] Viết `e2e/users-temporary-password.spec.ts` (mẫu `e2e/users-passkey.spec.ts` cho cấu trúc theo
+- [X] T032 [US2] Viết `e2e/users-temporary-password.spec.ts` (mẫu `e2e/users-passkey.spec.ts` cho cấu trúc theo
       `E2E_CONFIG`, `e2e/login.spec.ts` cho đăng nhập). `beforeAll` tạo user test local (app access) qua API admin,
       `afterAll` xóa; không đổi mật khẩu admin dùng chung; đăng nhập user test bằng context trình duyệt riêng.
       `proxy-api`: admin mở trang user test → toggle đứng ngay sau ô Password → gõ mật khẩu, bật toggle, Save; user đăng
@@ -365,7 +366,7 @@ R6).
       app). `proxy-directus`: bật cờ qua API; user đăng nhập → vào app, không tới `/change-password`; yêu cầu GET trạng
       thái nhận 404 không làm test đỏ (điểm [Inference] #6: nếu một spec bắt console error vì 404 này, xử lý như probe
       passkey đang được xử lý, không tắt kiểm console chung).
-- [ ] T033 [US3] Chạy `E2E_CONFIG=proxy-api`, `proxy-directus`, `cors` `pnpm nx run web-e2e:e2e -- --project
+- [X] T033 [US3] Chạy `E2E_CONFIG=proxy-api`, `proxy-directus`, `cors` `pnpm nx run web-e2e:e2e -- --project
       chromium-1280 temporary-password` xanh; chạy thêm các spec dễ bị ảnh hưởng bởi request mới và nhánh guard:
       `login`, `users-tfa-token`, `users-passkey`, `login-passkey`, `perf` ở `proxy-api` xanh nguyên.
 
@@ -375,20 +376,20 @@ R6).
 
 ## Phase 10: Polish & Cross-Cutting (lượt 2)
 
-- [ ] T034 [P] Hướng dẫn trong app (033): `web/docs/content/guides/users.md` thêm mục "Mật khẩu tạm" (người quản trị
+- [X] T034 [P] Hướng dẫn trong app (033): `web/docs/content/guides/users.md` thêm mục "Mật khẩu tạm" (người quản trị
       đặt thế nào; user thấy gì khi đăng nhập; đổi xong thì sao; giới hạn: gọi thẳng API không bị chặn, tài khoản
       LDAP/SSO không áp dụng) và `web/docs/content/en/guides/users.md` mục "Temporary password" cùng nội dung; anchor
       theo tiêu đề từng ngôn ngữ; cập nhật `web/docs/nav.ts` nếu nav liệt kê anchor; không ảnh mới; không chữ
       "Directus". `pnpm nx run web:test:unit -- content check-brand` xanh.
-- [ ] T035 [P] `design-system/docs/component-specs.md`: thêm recipe ngắn "Change password page (Q-51; spec 034, D-217.3,
+- [X] T035 [P] `design-system/docs/component-specs.md`: thêm recipe ngắn "Change password page (Q-51; spec 034, D-217.3,
       no Directus counterpart)" sau recipe Q-50: `PublicView`, hai Input password, Notice danger, Button submit, liên
       kết đăng xuất; trỏ về recipe trang cài TFA; ghi vị trí toggle trên form user. Không token mới.
-- [ ] T036 [P] Ghi chú "(034: ...)" ở `specs/012-backoffice-web-shell/spec.md` (luồng sau đăng nhập, guard) và
+- [X] T036 [P] Ghi chú "(034: ...)" ở `specs/012-backoffice-web-shell/spec.md` (luồng sau đăng nhập, guard) và
       `specs/015-files-users-modules/spec.md` (trang user: toggle sau Password); `CLAUDE.md` dòng 034 ở "Active
       Technologies" cập nhật (implemented, ngày, CI) và thêm mục 034 ở đầu "Recent Changes"; `SPECKIT-GUIDE.md` mục 034
       trạng thái và lệnh implement đã chạy; `deploy/README.md` mục "Migration riêng của Backoffice" thêm `20261201A` và
       cách gỡ tay (data-model).
-- [ ] T037 Đóng spec: `cl/spec.md` Status "Implemented 2026-xx-xx, hai lượt trên main (commit ...), CI ..."; bảng D giữ
+- [X] T037 Đóng spec: `cl/spec.md` Status "Implemented 2026-xx-xx, hai lượt trên main (commit ...), CI ..."; bảng D giữ
       "duyệt 2026-12-01"; `cl/research.md` ghi kết quả sáu điểm [Inference]; `cl/quickstart.md` lệnh test đúng tên
       target đã chạy; `cl/checklists/requirements.md` không đổi.
 - [ ] T038 Đóng lượt 2: đi qua `design-system/qa/handoff-checklist.md` cho trang `/change-password` và toggle trên form

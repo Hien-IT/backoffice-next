@@ -29,6 +29,8 @@ describe('hydrate', () => {
 		await store.hydrate();
 
 		expect(calls(fetch).sort()).toEqual([
+			// Backoffice (spec 034, D-217.3): the temporary password flag, read with the user.
+			'GET /backoffice/users/me/password',
 			'GET /policies/me/globals',
 			'GET /roles/me?fields=id',
 			'GET /users/me?fields=*,role.id',
@@ -77,6 +79,50 @@ describe('hydrate', () => {
 		await user.hydrate();
 		expect(user.currentUser).toBeNull();
 		expect(user.error).toMatchObject({ errors: [{ extensions: { code: 'FORBIDDEN' } }] });
+	});
+
+	// Backoffice (spec 034, FR-012): the flag of GET /backoffice/users/me/password; any other answer means "not asked"
+	// (DR has no such route: 404; a share session: 401), never an error of the store.
+	test('passwordChangeRequired follows GET /backoffice/users/me/password; any failure is false, not an error', async () => {
+		const base = {
+			'GET /users/me': { id: 'u1' },
+			'GET /policies/me/globals': { app_access: true },
+			'GET /roles/me': [],
+		};
+
+		mockApi({ ...base, 'GET /backoffice/users/me/password': { change_required: true } });
+		const store = useUserStore();
+		await store.hydrate();
+		expect(store.passwordChangeRequired).toBe(true);
+		expect(store.error).toBeNull();
+
+		mockApi({ ...base, 'GET /backoffice/users/me/password': { change_required: false } });
+		await store.hydrate();
+		expect(store.passwordChangeRequired).toBe(false);
+
+		for (const status of [401, 404, 500]) {
+			store.passwordChangeRequired = true;
+			mockApi({ ...base, 'GET /backoffice/users/me/password': () => json({ errors: [] }, status) });
+			await store.hydrate();
+			expect(store.passwordChangeRequired, String(status)).toBe(false);
+			expect(store.error).toBeNull();
+			expect(store.currentUser).toMatchObject({ id: 'u1' });
+		}
+
+		store.passwordChangeRequired = true;
+		mockApi({
+			...base,
+			'GET /backoffice/users/me/password': () => {
+				throw new TypeError('network');
+			},
+		});
+		await store.hydrate();
+		expect(store.passwordChangeRequired).toBe(false);
+		expect(store.error).toBeNull();
+
+		store.passwordChangeRequired = true;
+		await store.dehydrate();
+		expect(store.passwordChangeRequired).toBe(false);
 	});
 
 	test('hydrateAdditionalFields merges extra fields and ignores errors', async () => {
