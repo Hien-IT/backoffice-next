@@ -2,7 +2,7 @@
 # database (it answers 404).
 tags:
   - name: Backoffice
-    description: Các endpoint chỉ có ở Backoffice, dưới tiền tố `/backoffice/`. Hệ thống dùng chung cơ sở dữ liệu trả 404 cho các đường dẫn này. Gồm quyền import, export theo chính sách, passkey, index của collection, tải extension lên và đồng bộ môi trường.
+    description: Các endpoint chỉ có ở Backoffice, dưới tiền tố `/backoffice/`. Hệ thống dùng chung cơ sở dữ liệu trả 404 cho các đường dẫn này. Gồm quyền import, export theo chính sách, passkey, mật khẩu tạm, index của collection, tải extension lên và đồng bộ môi trường.
     x-backoffice-only: true
     x-crud:
       path: /backoffice/permissions
@@ -197,6 +197,46 @@ paths:
                     properties:
                       expires: { type: integer, example: 900000 }
         '401': { description: 'Passkey không hợp lệ hoặc user không đăng nhập được' }
+  /backoffice/users/me/password:
+    get:
+      operationId: getMyPasswordChangeRequired
+      summary: Xem user hiện tại có phải đổi mật khẩu không
+      description: 'Trả `true` khi người quản trị đã bật "Bắt đổi mật khẩu khi đăng nhập" cho user và user đăng nhập bằng tài khoản cục bộ. Ứng dụng đọc giá trị này mỗi lần tải để đưa user sang trang đổi mật khẩu.'
+      tags: [Backoffice]
+      x-access: authenticated
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      change_required: { type: boolean, example: true }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+    post:
+      operationId: changeMyTemporaryPassword
+      summary: Đổi mật khẩu tạm của user hiện tại
+      description: Chỉ dùng được khi user đang phải đổi mật khẩu; không cần quyền sửa user và không hỏi mật khẩu hiện tại. Mật khẩu mới phải theo chính sách mật khẩu và khác mật khẩu hiện tại. Phiên đang dùng được giữ, các phiên khác của user kết thúc.
+      tags: [Backoffice]
+      x-access: authenticated
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: { type: string, description: 'Mật khẩu mới.', example: '<password>' }
+      responses:
+        '204': { description: 'Đã đổi mật khẩu' }
+        '400': { description: 'Thiếu mật khẩu, mật khẩu trùng mật khẩu hiện tại hoặc không theo chính sách mật khẩu' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'User không phải đổi mật khẩu hoặc không dùng tài khoản cục bộ' }
   /backoffice/users/me/passkeys:
     get:
       operationId: listMyPasskeys

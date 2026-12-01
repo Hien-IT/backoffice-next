@@ -3357,7 +3357,9 @@ access token JSON không bị thu hồi; không đọc được trạng thái th
 bị thu hồi, không đọc được trạng thái thì cho qua, hook nhận dữ liệu cập nhật); `/speckit.tasks` chạy 2026-12-01 (38
 task, hai lượt: lượt 1 API T001–T018, lượt 2 web T019–T038); `/speckit.analyze` chạy 2026-12-01 (1 CRITICAL, 2 HIGH, 6 MEDIUM, 10 LOW; chủ
 dự án chọn sửa tất cả: Constitution Check XII viết lại sau khi đọc design-system, ca kiểm quyền sửa cờ, file parity luôn
-trong bộ rút gọn, SC-007 đo trên ba vendor của CI); `/speckit.implement` chưa chạy. Soạn 2026-12-01 từ câu hỏi của chủ dự án ("admin set temporary password cho user, khi user đăng
+trong bộ rút gọn, SC-007 đo trên ba vendor của CI); `/speckit.implement` lượt 1 (API) chạy 2026-12-01: migration,
+controller hai route, parity `auth/temporary-password` 15 ca xanh trên Postgres local, unit API xanh; lượt 2 (web) chưa
+chạy. Soạn 2026-12-01 từ câu hỏi của chủ dự án ("admin set temporary password cho user, khi user đăng
 nhập thì vào trang đổi mật khẩu"); chủ dự án chốt 2026-12-01: chỉ chặn ở app như Directus làm với `enforce_tfa`, API
 không chặn (làm trước, chặn ở API để sau nếu cần); các câu còn lại ở bảng cuối mục là đề xuất, chưa duyệt; code đọc ngày
 2026-12-01 ở phần "Ghi chú" (bảng cuối mục đã cập nhật theo clarify). Thư mục: `specs/034-temporary-password/`. Làm trên: `main`, không tạo branch. Model: mục 8, cột "feature còn

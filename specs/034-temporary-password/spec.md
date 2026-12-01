@@ -3,9 +3,11 @@
 **Feature Branch**: `034-temporary-password` (làm trên `main` như 012–033, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE=034-temporary-password`)
 **Created**: 2026-12-01
-**Status**: Draft (spec và clarify 2026-12-01, 5 câu; plan 2026-12-01: research R1–R10, D-217.1 bỏ; D-217, D-217.2,
+**Status**: Implementing (lượt 1 API 2026-12-01: migration `20261201A`, `GET`/`POST /backoffice/users/me/password`,
+parity `auth/temporary-password` xanh trên Postgres local, unit API 401 file xanh; MySQL, SQLite, `bootstrap`, `sync` ở
+CI; lượt 2 web chưa làm. Spec và clarify 2026-12-01, 5 câu; plan 2026-12-01: research R1–R10, D-217.1 bỏ; D-217, D-217.2,
 D-217.3 và ba điểm của plan duyệt 2026-12-01; checklist security và api-compat 2026-12-01, 18 phát hiện đã sửa, bốn điểm
-phát sinh chủ dự án xác nhận 2026-12-01; tasks 2026-12-01: 38 task, hai lượt; analyze 2026-12-01: 19 phát hiện đã sửa; chưa implement)
+phát sinh chủ dự án xác nhận 2026-12-01; tasks 2026-12-01: 38 task, hai lượt; analyze 2026-12-01: 19 phát hiện đã sửa)
 **Input**: User description: "Feature 034: admin đặt mật khẩu tạm cho user, user phải đổi mật khẩu ở lần đăng nhập
 Backoffice kế tiếp. Bối cảnh: Directus 11.17.4 không có tính năng này; gần nhất là enforce_tfa của policy, Directus chỉ
 chặn ở app [...], API không chặn; đây là tính năng chỉ của Backoffice (như 022, 029). Mục tiêu: 1. Admin mở trang user,

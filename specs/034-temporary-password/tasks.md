@@ -51,7 +51,7 @@ parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `graphify u
 
 **Purpose**: bảo đảm tài liệu của 034 đã ở `main` trước khi viết code.
 
-- [ ] T001 Kiểm `git status --short`: ngoài hai `project.json` của phiên khác chỉ có `CLAUDE.md`, `SPECKIT-GUIDE.md`,
+- [X] T001 Kiểm `git status --short`: ngoài hai `project.json` của phiên khác chỉ có `CLAUDE.md`, `SPECKIT-GUIDE.md`,
       `specs/034-temporary-password/` chưa commit; `git add CLAUDE.md SPECKIT-GUIDE.md specs/034-temporary-password`;
       commit `docs(034): spec, plan, checklists and tasks for temporary passwords` với trailer Co-Authored-By; push khi
       `main` không có run CI đang chạy. Nếu đã commit thì bỏ qua.
@@ -66,7 +66,7 @@ parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `graphify u
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T002 [P] Viết `mig/20261201A-add-password-change-required.test.ts` theo mẫu
+- [X] T002 [P] Viết `mig/20261201A-add-password-change-required.test.ts` theo mẫu
       `mig/20261026A-add-collection-ui-toggles.test.ts` (SQLite trong bộ nhớ hoặc cách test đó dùng), chạy đỏ: (1) DB có
       `directus_users` và `directus_fields` chưa có cột → sau `up` cột `bo_password_change_required` có, mặc định false,
       và đúng một dòng `directus_fields` với `collection: directus_users`, `special: cast-boolean`, `interface: boolean`,
@@ -78,13 +78,13 @@ parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `graphify u
 
 ### Implementation
 
-- [ ] T003 Viết `mig/20261201A-add-password-change-required.ts` (research R1, data-model): header `// Backoffice (spec
+- [X] T003 Viết `mig/20261201A-add-password-change-required.ts` (research R1, data-model): header `// Backoffice (spec
       034, D-217): ...`; `export const version = '20261201A'`, `name = 'Add Password Change Required'`; `up(knex)`:
       `hasColumn('directus_users', 'bo_password_change_required')` → nếu chưa có thì `alterTable` thêm
       `table.boolean('bo_password_change_required').defaultTo(false)` trong try/catch, catch chỉ nuốt lỗi khi `hasColumn`
       đã thành true (race không khóa, như `20261026A`); chèn dòng `directus_fields` khi chưa có (giá trị ở T002,
       `translations` là `JSON.stringify([...])`); xóa dòng trùng giữ id nhỏ nhất. T002 xanh.
-- [ ] T004 Đăng ký migration: `mig/index.ts` thêm `import * as addPasswordChangeRequired from
+- [X] T004 Đăng ký migration: `mig/index.ts` thêm `import * as addPasswordChangeRequired from
       './20261201A-add-password-change-required.js'` và phần tử cuối của `BACKOFFICE_MIGRATIONS`. Chạy `grep -rn
       "20261103A" apps/api/src tests/parity` và thêm `20261201A` vào mọi danh sách version tìm được (đã biết:
       `api/database/validate-migrations.test.ts`, `mig/20261101A-create-backoffice-passkeys.test.ts`,
@@ -106,7 +106,7 @@ phase này xanh.
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T005 [US1] Tạo `parity/auth/temporary-password.test.ts` (mẫu: `parity/auth/passkey.test.ts` cho `appRequest`,
+- [X] T005 [US1] Tạo `parity/auth/temporary-password.test.ts` (mẫu: `parity/auth/passkey.test.ts` cho `appRequest`,
       một suite `parity()` có sẵn cho so sánh hai app; header comment nêu spec 034, D-217). `beforeAll` tạo một user test
       local có mật khẩu qua admin, `afterAll` xóa. Ca của US1 (contracts/tests.md #2, #3, #8): (a) `parity()` admin
       `PATCH /users/:pk` `{ password, bo_password_change_required: true }` giống nhau ở hai app; (b) `parity()`
@@ -127,7 +127,7 @@ phase này xanh.
 
 ### Implementation for User Story 1
 
-- [ ] T006 [US1] Thêm `'src/auth/temporary-password.test.ts'` vào `FULL_FILES` của `tests/parity/src/suite.ts` (cạnh
+- [X] T006 [US1] Thêm `'src/auth/temporary-password.test.ts'` vào `FULL_FILES` của `tests/parity/src/suite.ts` (cạnh
       `src/auth/passkey.test.ts`, comment "Spec 034: ...") **và** vào `REDUCED_FILES` (không điều kiện: MySQL và SQLite
       trả cờ dạng `1`/`0`, Nguyên tắc V yêu cầu bộ rút gọn ở mọi PR; sửa khi analyze 2026-12-01). Chạy T005 xanh trên
       Postgres.
@@ -145,7 +145,7 @@ phase này xanh.
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T007 [P] [US2] Viết `api/controllers/backoffice-users-password.controller.test.ts` theo mẫu
+- [X] T007 [P] [US2] Viết `api/controllers/backoffice-users-password.controller.test.ts` theo mẫu
       `api/controllers/backoffice-passkeys.controller.test.ts` (supertest + DB SQLite của `createAuthDb`; trong phần dựng
       DB chạy `up` của `20261201A` như test đó chạy migration của nó), chạy đỏ. GET: 401 khi không có user;
       `{ data: { change_required: false } }` mặc định; `false` khi cột null; `true` khi cờ bật và `provider = default`;
@@ -159,7 +159,7 @@ phase này xanh.
       `directus_users` với `user` là người gọi, revision của lần đó không chứa mật khẩu dạng rõ; user chỉ có quyền tối
       thiểu của app (không update `directus_users`) vẫn 204; user chưa có mật khẩu (hash null) có cờ bật → 204; token
       không gắn phiên (JSON) → 204 và mọi phiên của user bị xóa.
-- [ ] T008 [US2] Thêm vào `parity/auth/temporary-password.test.ts` (contracts/tests.md #1, #5, #6): `appRequest`
+- [X] T008 [US2] Thêm vào `parity/auth/temporary-password.test.ts` (contracts/tests.md #1, #5, #6): `appRequest`
       Directus `GET` và `POST /backoffice/users/me/password` → 404 `ROUTE_NOT_FOUND`; `appRequest` Backoffice với cookie
       của user có cờ bật: GET `true` → POST mật khẩu trùng 400 → POST mật khẩu hợp lệ 204 → GET `false`, cookie đang dùng
       còn gọi được `GET /users/me`; đăng nhập bằng mật khẩu cũ 401 ở cả hai app; `appRequest` Directus đọc
@@ -167,7 +167,7 @@ phase này xanh.
 
 ### Implementation for User Story 2
 
-- [ ] T009 [US2] Viết `api/controllers/backoffice-users-password.controller.ts` (`@Controller('backoffice')`, inject
+- [X] T009 [US2] Viết `api/controllers/backoffice-users-password.controller.ts` (`@Controller('backoffice')`, inject
       `UsersService` như `users.controller.ts:53`): hàm riêng đọc `provider`, `password`, `bo_password_change_required`
       của `req.accountability.user` bằng Knex (`getDatabase()`); `const on = flag === true || Number(flag) === 1;`
       `const required = on && provider === 'default';` (null, `false`, `0` là tắt). `@Get('users/me/password')`: không user → `InvalidCredentialsError`;
@@ -177,7 +177,7 @@ phase này xanh.
       `InvalidPayloadError({ reason: 'New password must be different from the current password' })`;
       `this.usersService({ accountability: { ...req.accountability, admin: true }, schema: req.schema })
       .updateOne(user, { password, bo_password_change_required: false })`; `respond`. Không log mật khẩu. T007 xanh.
-- [ ] T010 [US2] Đăng ký controller trong `api/app.module.ts` (import và mảng `controllers`, cạnh
+- [X] T010 [US2] Đăng ký controller trong `api/app.module.ts` (import và mảng `controllers`, cạnh
       `BackofficePasskeysController`). Kiểm route `users/me/password` không bị route `users/:pk/...` nào của controller
       khác bắt trước. T008 xanh trên Postgres.
 
@@ -193,12 +193,13 @@ phase này xanh.
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T011 [US3] Thêm vào `api/controllers/backoffice-users-password.controller.test.ts`: user có `provider` khác
+- [X] T011 [US3] Thêm vào `api/controllers/backoffice-users-password.controller.test.ts`: user có `provider` khác
       `default` và cờ bật → GET `false`, POST 403; phiên share (accountability có `share`, không `user`) → GET 401, POST
       401. Xanh với T009 (sửa T009 nếu đỏ).
-- [ ] T012 [US3] Thêm vào `parity/auth/temporary-password.test.ts` (contracts/tests.md #4, #7): `parity()` user có cờ bật
+- [X] T012 [US3] Thêm vào `parity/auth/temporary-password.test.ts` (contracts/tests.md #4, #7): `parity()` user có cờ bật
       gọi `GET /users/me` và `GET /items/<collection test có sẵn của suite>` → giống nhau và 200 ở hai app (FR-028: API
-      không chặn); `appRequest` Backoffice: user có `provider` giả khác `default` (admin `PATCH` provider) và cờ bật →
+      không chặn; làm bằng `GET /users/me`, `/roles/me`, `/policies/me/globals` vì user chỉ có quyền tối thiểu, không có
+      collection nào đọc được); `appRequest` Backoffice: user có `provider` giả khác `default` (admin `PATCH` provider) và cờ bật →
       GET `false`, POST 403.
 
 **Checkpoint**: không loại user nào bị API từ chối vì cờ; không ai ngoài user local có cờ bật dùng được POST.
@@ -212,22 +213,22 @@ phase này xanh.
 **Independent Test**: `accepted-differences.test.ts` xanh; profile `bootstrap` xanh; suite GraphQL/OAS/schema có sẵn
 xanh nguyên.
 
-- [ ] T013 [P] [US4] `tests/parity/accepted-differences.ts`: thêm ba entry `kind: 'doc'`, `feature: '034'`: `D-217`
+- [X] T013 [P] [US4] `tests/parity/accepted-differences.ts`: thêm ba entry `kind: 'doc'`, `feature: '034'`: `D-217`
       (hai route dưới `/backoffice/users/me/password` chỉ ở Backoffice, Directus 404, kiểm từng app trong
       `src/auth/temporary-password.test.ts`), `D-217.2` (Directus app không đọc cờ; API của cả hai app không chặn),
       `D-217.3` (trang đổi mật khẩu, nhánh chuyển trang và vị trí toggle chỉ ở app Backoffice; app gửi một GET trạng thái
       mỗi lần tải, Directus 404). `pnpm nx run parity-tests:test -- accepted-differences` (hoặc target unit của
       parity-tests) xanh: test đọc bảng "Khác biệt so với Directus" của `cl/spec.md`.
-- [ ] T014 [US4] Profile `bootstrap`: xem `parity/bootstrap/cross.test.ts` và `parity/bootstrap/dump.ts` xử lý dòng
+- [X] T014 [US4] Profile `bootstrap`: xem `parity/bootstrap/cross.test.ts` và `parity/bootstrap/dump.ts` xử lý dòng
       `directus_fields` của `bo_show_*` (022) và `bo_passkey` (029) thế nào và làm đúng như vậy cho dòng mới (research
       R7, điểm [Inference] #5); `pnpm nx run parity-tests:bootstrap` xanh (migration chạy, chạy lại, dump hai DB khớp).
-- [ ] T015 [P] [US4] Tài liệu API trong app (033): `web/docs/api/supplement/backoffice.yaml` thêm path
+- [X] T015 [P] [US4] Tài liệu API trong app (033): `web/docs/api/supplement/backoffice.yaml` thêm path
       `/backoffice/users/me/password` với `get` (trả `change_required`, ai gọi được: mọi user đã đăng nhập) và `post`
       (body `password`, 204, các lỗi 400/401/403 của contracts/api.md), cạnh các path `/backoffice/users/me/passkeys`;
       `web/docs/api/supplement/en.json` thêm bản tiếng Anh của các chuỗi mới; chạy `node apps/web/scripts/sync-docs-api.mjs`
       và `--missing` (không thiếu); commit file sinh ra dưới `web/docs/api/generated/`; sửa số operation trong
       `web/docs/api/generated.test.ts` nếu test đếm (210 → 212). Không dùng chữ "Directus" (`check-brand`).
-- [ ] T016 [P] [US4] `tests/parity/README.md`: thêm `auth/temporary-password` và D-217, D-217.2, D-217.3 vào danh sách
+- [X] T016 [P] [US4] `tests/parity/README.md`: thêm `auth/temporary-password` và D-217, D-217.2, D-217.3 vào danh sách
       suite và khác biệt.
 - [ ] T017 [US4] Chạy các suite đối chiếu có sẵn mà cột/dòng field mới lộ ra (contracts/tests.md #9, FR-032):
       chạy bộ `full` trên Postgres, hoặc ít nhất các file của `parity/suite.ts` cho GraphQL (`src/graphql/schema.test.ts`,

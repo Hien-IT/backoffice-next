@@ -170,3 +170,19 @@ có mục [Unverified] cần thử trước khi viết code (không dependency m
 | 4 | `/fields`, `/users` của admin giống nhau ở hai app (spec bảng hiện trạng #14) | parity |
 | 5 | Dòng `directus_fields` mới trong dump `bootstrap` xử lý như 022/029 (R7) | parity `bootstrap` |
 | 6 | 404 của probe không làm đỏ E2E `proxy-directus` (R8) | E2E |
+
+### Kết quả lượt 1 (2026-12-01, local Postgres; MySQL, SQLite, `bootstrap` ở CI)
+
+- #2 đúng: test controller (SQLite) thấy một activity `update` với `user` là người gọi và revision không chứa mật khẩu
+  mới dạng rõ; parity Postgres thấy dòng `update` mới nhất của user do chính user ghi.
+- #3 đúng trên SQLite: cờ null và `0` đọc là tắt, `1` là bật (test migration, test controller). MySQL chờ CI (bộ
+  `reduced`).
+- #4 đúng trên Postgres cho `GET /users/:pk?fields=bo_password_change_required` và
+  `GET /fields/directus_users/bo_password_change_required` (parity, cùng `meta` với `interface: boolean`). Các suite có
+  sẵn (OAS, GraphQL, schema snapshot, `/fields`): xem T017.
+- #5: `bootstrap/dump.ts` đã bỏ mọi cột `bo_*` và dòng `directus_fields` của chúng (D-180) nên dòng mới được xử lý tự
+  động; `bootstrap/cross.test.ts` thêm assert cột và dòng field chỉ có ở DB Backoffice khởi tạo. Chạy ở job CI.
+- Giới hạn 5 của spec đo được ở cả hai app: sau khi người sửa user đặt mật khẩu, cookie phiên cũ bị 401, static token
+  của user vẫn gọi được `GET /users/me`.
+- Không dự tính trước: mọi ca của T005, T008, T012 xanh ngay ở lần chạy thứ hai; lần đầu đỏ một ca vì test lấy dòng
+  activity mới nhất (là `login` của bước đăng nhập lại), sửa để lấy dòng `update`.

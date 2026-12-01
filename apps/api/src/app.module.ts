@@ -18,6 +18,7 @@ import { BackofficeIndexesController } from './controllers/backoffice-indexes.co
 import { BackofficePasskeysController } from './controllers/backoffice-passkeys.controller.js';
 import { BackofficePermissionsController } from './controllers/backoffice-permissions.controller.js';
 import { BackofficeSyncController } from './controllers/backoffice-sync.controller.js';
+import { BackofficeUsersPasswordController } from './controllers/backoffice-users-password.controller.js';
 import { PermissionsController } from './controllers/permissions.controller.js';
 import { PoliciesController } from './controllers/policies.controller.js';
 import { RelationsController } from './controllers/relations.controller.js';
@@ -71,6 +72,8 @@ export class TusModule implements NestModule {
 		BackofficePermissionsController,
 		// Backoffice (spec 029, D-207): passkey login and management.
 		BackofficePasskeysController,
+		// Backoffice (spec 034, D-217): the caller's temporary password flag and its change.
+		BackofficeUsersPasswordController,
 		// Backoffice (spec 030, D-210): the indexes of a user collection.
 		BackofficeIndexesController,
 		// Backoffice (spec 031, D-212)

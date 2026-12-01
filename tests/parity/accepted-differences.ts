@@ -735,4 +735,26 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'ROBOTS_TXT has no default at Backoffice (Directus "User-agent: *\\nDisallow: /"): /robots.txt answers 404 ROUTE_NOT_FOUND until it is set. The vendor env files of the parity environment set it, so the pairs answer the same; the default is checked by apps/api and libs/env unit tests.',
 	},
+	// Spec 034 (D-217, D-217.2, D-217.3): temporary passwords.
+	{
+		id: 'D-217',
+		feature: '034',
+		kind: 'doc',
+		reason:
+			'GET and POST /backoffice/users/me/password exist at Backoffice only (Directus 404): the caller reads its "must change the password" flag, and changes its own password while the flag is on without the update permission on directus_users. tests/parity/src/auth/temporary-password.test.ts checks each app.',
+	},
+	{
+		id: 'D-217.2',
+		feature: '034',
+		kind: 'doc',
+		reason:
+			'The Directus app does not read directus_users.bo_password_change_required: a flagged user signs in there as usual and the flag stays. The API of both apps answers a flagged user like any other (only the Backoffice app blocks, like enforce_tfa); temporary-password.test.ts compares them.',
+	},
+	{
+		id: 'D-217.3',
+		feature: '034',
+		kind: 'doc',
+		reason:
+			'The Backoffice app has a /change-password page, sends a flagged local user there before any other page, and moves the toggle right after the Password field of the user form; it reads the flag with one GET /backoffice/users/me/password per app load (Directus 404 when the API is Directus). E2E users-temporary-password.spec.ts.',
+	},
 ];

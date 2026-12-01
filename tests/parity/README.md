@@ -138,6 +138,12 @@ pnpm nx run parity-tests:env-down --vendor=postgres
   `PUBLIC_URL` của `env/<vendor>.env`. Phiên passkey được Directus làm mới, dùng, đăng xuất; `/policies/me/globals` trả
   `enforce_tfa: false` ở Backoffice, `true` ở Directus với cookie phiên passkey (D-207.5, kiểm từng app); xóa user ở
   Backoffice xóa passkey (D-207.2). Deploy: `src/deploy/passkey.test.ts` (challenge lấy ở replica A, xác minh ở B).
+- `src/auth/temporary-password.test.ts` (spec 034, cả bộ `full` lẫn `reduced`): người sửa được user đặt mật khẩu và cờ
+  `bo_password_change_required` qua `PATCH /users/:pk`, đọc lại user và field: hai app trả như nhau; user chỉ có quyền tối
+  thiểu không sửa được cờ; đặt mật khẩu kết thúc phiên, static token vẫn dùng được (giới hạn đã chấp nhận). Route
+  `GET`/`POST /backoffice/users/me/password` chỉ có ở Backoffice (D-217, Directus 404), gọi từng app: đổi mật khẩu khi cờ
+  bật, giữ phiên đang dùng, phiên khác kết thúc, mật khẩu cũ bị từ chối ở cả hai app. API của hai app không chặn user có
+  cờ bật (D-217.2); trang đổi mật khẩu chỉ ở app Backoffice (D-217.3).
 
 ### Test items (feature 005)
 

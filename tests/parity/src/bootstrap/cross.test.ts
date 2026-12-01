@@ -255,6 +255,8 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 			'20261101A Create Backoffice Passkeys',
 			// Spec 030 (D-210.2): 20261103A creates backoffice_indexes.
 			'20261103A Create Backoffice Indexes',
+			// Spec 034 (D-217): 20261201A adds directus_users.bo_password_change_required and its directus_fields row.
+			'20261201A Add Password Change Required',
 		];
 		const boVersions = async (db: Knex) =>
 			(await db.select('version', 'name').from('backoffice_migrations').orderBy('version')).map(
@@ -278,6 +280,16 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 				(await createInspector(db).columnInfo('directus_sessions')).map((c) => c.name);
 			expect(await sessionColumns(dbs.backoffice)).toContain('bo_passkey');
 			expect(await sessionColumns(dbs.directus)).not.toContain('bo_passkey');
+			// Spec 034 (D-217): the temporary password flag and its field row, at Backoffice only.
+			const userColumns = async (db: Knex) =>
+				(await createInspector(db).columnInfo('directus_users')).map((c) => c.name);
+			expect(await userColumns(dbs.backoffice)).toContain('bo_password_change_required');
+			expect(await userColumns(dbs.directus)).not.toContain('bo_password_change_required');
+			expect(
+				await dbs
+					.backoffice('directus_fields')
+					.where({ collection: 'directus_users', field: 'bo_password_change_required' }),
+			).toHaveLength(1);
 			const directusColumns = (await createInspector(dbs.directus).columnInfo('directus_collections')).map(
 				(c) => c.name,
 			);
