@@ -294,7 +294,9 @@ Directus trên cùng DB: thấy flow và collection đó, sửa được như b�
      index trên field hệ thống (sửa khi plan 2026-11-14).
   2. Flows: flow kèm operations.
   3. Roles, Policies, Permissions: role, policy, liên kết role với policy, permission, và quyền import/export của
-     Backoffice (025). Không gồm liên kết user với policy.
+     Backoffice (025). Không gồm liên kết user với policy. (035: thêm password policy, loại dòng `password_policy`
+     khớp theo id, ghi trước policy; access policy và field `bo_password_policy` của Settings phụ thuộc nó; lịch sử
+     mật khẩu không bao giờ vào state.)
   4. Settings: mỗi field là một dòng.
   5. Translations.
   6. Presets: chỉ preset global (không gắn user, không gắn role).

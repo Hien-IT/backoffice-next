@@ -48,6 +48,12 @@ const schema = {
 			f('user'),
 			f('role'),
 		]),
+		backoffice_password_policies: table('backoffice_password_policies', [
+			f('id'),
+			f('name'),
+			f('require_uppercase', 'boolean'),
+			f('require_number', 'boolean'),
+		]),
 		directus_settings: table('directus_settings', [
 			f('id'),
 			f('project_name'),
@@ -118,4 +124,24 @@ test('settings without the encrypted fields; schema without systemFields; extens
 		{ id: 'b1', name: 'tools', bundle: null, enabled: true },
 		{ id: 'e1', name: 'tools/hook', bundle: 'tools', enabled: false },
 	]);
+});
+
+// Spec 035 (FR-055, FR-056, research R8): password policies read with true/false whatever the vendor gives; the history
+// table is never read.
+test('password policies come with the access group, booleans cast; the password history is never read', async () => {
+	vi.mocked(ItemsService.prototype.readByQuery).mockImplementation(async function (this: ItemsService) {
+		if (this.collection === 'backoffice_password_policies')
+			return [{ id: 'pp1', name: 'P', require_uppercase: 1, require_number: 0 }];
+		return [];
+	});
+
+	const state = await readState(['access'], ctx);
+
+	expect(state.access?.password_policies).toEqual([
+		{ id: 'pp1', name: 'P', require_uppercase: true, require_number: false },
+	]);
+
+	const read = vi.mocked(ItemsService).mock.instances.map((i) => i.collection);
+	expect(read).not.toContain('backoffice_password_history');
+	expect(JSON.stringify(state)).not.toContain('password_history');
 });

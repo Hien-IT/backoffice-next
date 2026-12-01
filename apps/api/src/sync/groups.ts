@@ -23,12 +23,27 @@ export interface TableKind {
 	/** Rows of the table that belong to the group. */
 	filter?: Filter;
 	nested?: NestedKind;
+	/**
+	 * Backoffice (spec 035, research R8): boolean columns of a backoffice_* table, read as 1/0 on MySQL and SQLite (no
+	 * directus_fields row gives them cast-boolean), so two vendors would always differ.
+	 */
+	booleans?: string[];
 }
 
 const CREATED = ['date_created', 'user_created'];
 
 export const TABLE_KINDS: readonly TableKind[] = [
 	{ group: 'folders', kind: 'folder', table: 'directus_folders', key: ['id'], ignore: [] },
+	// Spec 035 (D-218, FR-055): the named password policies, matched by id because the two bo_password_policy columns
+	// hold ids; the password history never syncs (FR-056).
+	{
+		group: 'access',
+		kind: 'password_policy',
+		table: 'backoffice_password_policies',
+		key: ['id'],
+		ignore: [],
+		booleans: ['require_uppercase', 'require_lowercase', 'require_number', 'require_special'],
+	},
 	{ group: 'access', kind: 'role', table: 'directus_roles', key: ['id'], ignore: [] },
 	{ group: 'access', kind: 'policy', table: 'directus_policies', key: ['id'], ignore: [] },
 	// Only the role links: the user links are out of scope (FR-007 group 3).
@@ -102,6 +117,8 @@ export const TABLE_KINDS: readonly TableKind[] = [
 export const WRITE_ORDER = [
 	'folder',
 	'role',
+	// Before the access policies that point at it (spec 035).
+	'password_policy',
 	'policy',
 	'link',
 	'permission',

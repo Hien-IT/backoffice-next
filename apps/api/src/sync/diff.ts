@@ -12,7 +12,13 @@ export interface DiffContext {
 	/** Target schema (both sides run the same version, so the field lists are the same). */
 	schema: SchemaOverview;
 	/** Ids that exist at the target, for settings fields pointing at a file, folder or role (clarify 2). */
-	targetRefs?: { files: Set<string>; folders: Set<string>; roles: Set<string> };
+	targetRefs?: {
+		files: Set<string>;
+		folders: Set<string>;
+		roles: Set<string>;
+		/** Spec 035 (FR-055): password policies at the target, for the settings default. */
+		passwordPolicies?: Set<string>;
+	};
 }
 
 /** Deterministic JSON for deep comparisons (object keys sorted). */
@@ -256,6 +262,14 @@ function diffSettings(source: Row | null | undefined, target: Row | null | undef
 				if (ctx.targetRefs && !ctx.targetRefs.folders.has(value)) row.depends.push(`?folders/folder:${value}`);
 			}
 
+			// Spec 035 (FR-055): the system default password policy has no relation row.
+			if (typeof value === 'string' && field === 'bo_password_policy') {
+				row.depends.push(rowId('access', 'password_policy', value));
+				if (ctx.targetRefs && !ctx.targetRefs.passwordPolicies?.has(value)) {
+					row.depends.push(`?access/password_policy:${value}`);
+				}
+			}
+
 			if (typeof value === 'string' && related === 'directus_roles') {
 				row.depends.push(rowId('access', 'role', value));
 				if (ctx.targetRefs && !ctx.targetRefs.roles.has(value)) row.depends.push(`?access/role:${value}`);
@@ -311,6 +325,8 @@ const tableState = (state: SyncState, kind: string): Row[] => {
 			return state.access?.permissions ?? [];
 		case 'bo_permission':
 			return state.access?.bo_permissions ?? [];
+		case 'password_policy':
+			return state.access?.password_policies ?? [];
 		case 'flow':
 			return state.flows ?? [];
 		case 'dashboard':
@@ -355,6 +371,7 @@ export function diffStates(
 		link: (r) => `${name(r['role'])} · ${name(r['policy'])}`,
 		permission: (r) => `${name(r['policy'])} · ${r['collection']} · ${r['action']}`,
 		bo_permission: (r) => `${name(r['policy'])} · ${r['collection']} · ${r['action']}`,
+		password_policy: (r) => String(r['name']),
 		translation: (r) => `${r['language']} · ${r['key']}`,
 		preset: (r) => `${r['collection']} · ${r['bookmark'] ?? '—'}`,
 		flow: (r) => String(r['name']),
@@ -377,6 +394,7 @@ export function diffStates(
 	if (groups.includes('extensions')) rows.push(...diffExtensions(source.extensions, target.extensions));
 
 	rows = link(rows, target, groups, ctx);
+	markDuplicateNames(rows, target);
 
 	const order = (row: SyncRow) => `${GROUP_ORDER.indexOf(row.group)}`.padStart(2, '0');
 	return rows.sort(
@@ -398,6 +416,24 @@ const GROUP_ORDER: GroupKey[] = [
 ];
 
 const isAdminPolicy = (row: Row | undefined) => row?.['admin_access'] === true;
+
+/**
+ * Spec 035 (FR-055, owner 2026-12-02): a password policy whose name another row already has at the target (another id)
+ * cannot be ticked: the name is unique and the write would be refused.
+ */
+function markDuplicateNames(rows: SyncRow[], target: SyncState): void {
+	const owners = new Map((target.access?.password_policies ?? []).map((p) => [String(p['name']), String(p['id'])]));
+
+	for (const r of rows) {
+		if (r.kind !== 'password_policy' || (r.state !== 'source_only' && r.state !== 'changed') || !r.source) continue;
+		const owner = owners.get(String(r.source['name']));
+
+		if (owner !== undefined && owner !== String(r.source['id'])) {
+			r.selectable = false;
+			r.reason = 'sync_duplicate_name';
+		}
+	}
+}
 
 /** Fills `depends`, `cascade`, admin protection and the reasons that follow from them (FR-018, FR-020, FR-027). */
 function link(rows: SyncRow[], target: SyncState, groups: readonly GroupKey[], ctx: DiffContext): SyncRow[] {
@@ -423,6 +459,13 @@ function link(rows: SyncRow[], target: SyncState, groups: readonly GroupKey[], c
 				break;
 			case 'role':
 				if (data['parent']) r.depends.push(rowId('access', 'role', String(data['parent'])));
+				break;
+			case 'policy':
+				// Spec 035 (FR-055): the password policy an access policy picks.
+				if (data['bo_password_policy']) {
+					r.depends.push(rowId('access', 'password_policy', String(data['bo_password_policy'])));
+				}
+
 				break;
 			case 'link':
 				if (data['role']) r.depends.push(rowId('access', 'role', String(data['role'])));

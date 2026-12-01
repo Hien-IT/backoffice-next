@@ -47,6 +47,9 @@ vi.mock('../services/permissions.service.js', () => ({ PermissionsService: fake(
 vi.mock('../services/backoffice-permissions.service.js', () => ({
 	BackofficePermissionsService: fake('bo_permissions'),
 }));
+vi.mock('../services/backoffice-password-policies.service.js', () => ({
+	BackofficePasswordPoliciesService: fake('password_policies'),
+}));
 vi.mock('../services/translations.service.js', () => ({ TranslationsService: fake('translations') }));
 vi.mock('../services/presets.service.js', () => ({ PresetsService: fake('presets') }));
 vi.mock('../services/dashboards.service.js', () => ({ DashboardsService: fake('dashboards') }));
@@ -180,6 +183,48 @@ describe('writeRows', () => {
 		expect(log.calls[2]).toContain('old-parent');
 		expect(log.calls[3]).toContain('"root"');
 		expect(log.calls[4]).toContain('"child"');
+	});
+
+	// Spec 035 (FR-055): the password policy goes through its service, before the access policy that picks it.
+	test('a new password policy is created before the access policy that points at it, through its service', async () => {
+		present.add('backoffice_password_policies:pp-old');
+
+		await writeRows(
+			[
+				row({
+					id: 'access/policy:p1',
+					group: 'access',
+					kind: 'policy',
+					key: 'p1',
+					state: 'source_only',
+					source: { id: 'p1', name: 'Staff', bo_password_policy: 'pp1' },
+				}),
+				row({
+					id: 'access/password_policy:pp1',
+					group: 'access',
+					kind: 'password_policy',
+					key: 'pp1',
+					state: 'source_only',
+					source: { id: 'pp1', name: 'PCI-DSS', min_age_days: 1 },
+				}),
+				row({
+					id: 'access/password_policy:pp-old',
+					group: 'access',
+					kind: 'password_policy',
+					key: 'pp-old',
+					state: 'target_only',
+					target: { id: 'pp-old', name: 'Old' },
+				}),
+			],
+			ctx,
+		);
+
+		expect(log.calls.map((c) => c.replace(/\(.*/, ''))).toEqual([
+			'password_policies.deleteOne',
+			'password_policies.createOne',
+			'policies.createOne',
+		]);
+		expect(log.calls[1]).toContain('"min_age_days":1');
 	});
 
 	test('a new flow: flow without entry operation, operations without links, then the links, then the entry', async () => {

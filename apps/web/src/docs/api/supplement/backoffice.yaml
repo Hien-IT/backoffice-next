@@ -1,8 +1,8 @@
-# The routes under /backoffice/ (specs 025, 029, 030, 031, 032). None of them exists at the system that shares the
+# The routes under /backoffice/ (specs 025, 029, 030, 031, 032, 034, 035). None of them exists at the system that shares the
 # database (it answers 404).
 tags:
   - name: Backoffice
-    description: Các endpoint chỉ có ở Backoffice, dưới tiền tố `/backoffice/`. Hệ thống dùng chung cơ sở dữ liệu trả 404 cho các đường dẫn này. Gồm quyền import, export theo chính sách, passkey, mật khẩu tạm, index của collection, tải extension lên và đồng bộ môi trường.
+    description: Các endpoint chỉ có ở Backoffice, dưới tiền tố `/backoffice/`. Hệ thống dùng chung cơ sở dữ liệu trả 404 cho các đường dẫn này. Gồm quyền import, export theo chính sách, passkey, mật khẩu tạm, chính sách mật khẩu, index của collection, tải extension lên và đồng bộ môi trường.
     x-backoffice-only: true
     x-crud:
       path: /backoffice/permissions
@@ -201,7 +201,7 @@ paths:
     get:
       operationId: getMyPasswordChangeRequired
       summary: Xem user hiện tại có phải đổi mật khẩu không
-      description: 'Trả `true` khi người quản trị đã bật "Bắt đổi mật khẩu khi đăng nhập" cho user và user đăng nhập bằng tài khoản cục bộ. Ứng dụng đọc giá trị này mỗi lần tải để đưa user sang trang đổi mật khẩu.'
+      description: '`change_required` là `true` khi user đăng nhập bằng tài khoản cục bộ và người quản trị đã bật "Bắt đổi mật khẩu khi đăng nhập", hoặc mật khẩu đã quá số ngày hết hạn của chính sách mật khẩu (`expired`). Ứng dụng đọc giá trị này mỗi lần tải để đưa user sang trang đổi mật khẩu. Lần đọc này cũng ghi nhận mật khẩu hiện tại vào lịch sử khi mật khẩu được đổi ở nơi khác.'
       tags: [Backoffice]
       x-access: authenticated
       responses:
@@ -216,11 +216,12 @@ paths:
                     type: object
                     properties:
                       change_required: { type: boolean, example: true }
+                      expired: { type: boolean, example: false }
         '401': { $ref: '#/components/responses/UnauthorizedError' }
     post:
       operationId: changeMyTemporaryPassword
       summary: Đổi mật khẩu tạm của user hiện tại
-      description: Chỉ dùng được khi user đang phải đổi mật khẩu; không cần quyền sửa user và không hỏi mật khẩu hiện tại. Mật khẩu mới phải theo chính sách mật khẩu và khác mật khẩu hiện tại. Phiên đang dùng được giữ, các phiên khác của user kết thúc.
+      description: Chỉ dùng được khi user đang phải đổi mật khẩu (mật khẩu tạm hoặc mật khẩu hết hạn); không cần quyền sửa user và không hỏi mật khẩu hiện tại. Mật khẩu mới phải theo chính sách mật khẩu và khác mật khẩu hiện tại. Phiên đang dùng được giữ, các phiên khác của user kết thúc.
       tags: [Backoffice]
       x-access: authenticated
       requestBody:
@@ -237,6 +238,138 @@ paths:
         '400': { description: 'Thiếu mật khẩu, mật khẩu trùng mật khẩu hiện tại hoặc không theo chính sách mật khẩu' }
         '401': { $ref: '#/components/responses/UnauthorizedError' }
         '403': { description: 'User không phải đổi mật khẩu hoặc không dùng tài khoản cục bộ' }
+  /backoffice/password-policies:
+    get:
+      operationId: listPasswordPolicies
+      summary: Liệt kê chính sách mật khẩu
+      description: Các chính sách mật khẩu có tên, sắp theo tên. Nhận `fields`, `filter`, `sort`, `limit`, `search` như một collection.
+      tags: [Backoffice]
+      x-access: admin
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/PasswordPolicy' } }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không phải quản trị viên' }
+    post:
+      operationId: createPasswordPolicy
+      summary: Tạo chính sách mật khẩu
+      description: Tên bắt buộc và không trùng. Số để trống hoặc 0 là tắt luật đó; số mật khẩu cũ không dùng lại tối đa 10; số ngày tối thiểu phải nhỏ hơn số ngày hết hạn khi cả hai bật. Mỗi field sai trả một lỗi.
+      tags: [Backoffice]
+      x-access: admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordPolicy' }
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/PasswordPolicy' }
+        '400': { description: 'Field sai (một lỗi cho mỗi field) hoặc tên đã dùng' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không phải quản trị viên' }
+  /backoffice/password-policies/{id}:
+    get:
+      operationId: getPasswordPolicy
+      summary: Xem một chính sách mật khẩu
+      tags: [Backoffice]
+      x-access: admin
+      parameters:
+        - { name: id, in: path, required: true, description: 'Mã của chính sách mật khẩu.', schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/PasswordPolicy' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không phải quản trị viên' }
+    patch:
+      operationId: updatePasswordPolicy
+      summary: Sửa một chính sách mật khẩu
+      description: Luật mới áp từ lần đặt mật khẩu kế tiếp của các user liên quan; mật khẩu đang có không bị kiểm lại.
+      tags: [Backoffice]
+      x-access: admin
+      parameters:
+        - { name: id, in: path, required: true, description: 'Mã của chính sách mật khẩu.', schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordPolicy' }
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/PasswordPolicy' }
+        '400': { description: 'Field sai (một lỗi cho mỗi field) hoặc tên đã dùng' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không phải quản trị viên' }
+    delete:
+      operationId: deletePasswordPolicy
+      summary: Xóa một chính sách mật khẩu
+      description: Xóa chính sách và bỏ gán nó ở cài đặt chung và ở mọi chính sách truy cập trong cùng một thao tác.
+      tags: [Backoffice]
+      x-access: admin
+      parameters:
+        - { name: id, in: path, required: true, description: 'Mã của chính sách mật khẩu.', schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: 'Đã xóa' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không phải quản trị viên' }
+  /backoffice/users/{user}/password-rules:
+    get:
+      operationId: getPasswordRules
+      summary: Xem luật mật khẩu đang áp cho một user
+      description: Luật gộp từ các chính sách mật khẩu của user (chặt nhất theo từng luật), kèm biểu thức chính quy của cài đặt chung ở đầu `patterns`. `rules` là `null` khi không chính sách nào áp hoặc user không dùng tài khoản cục bộ. Chính user đó, quản trị viên, hoặc người có quyền sửa user đó gọi được.
+      tags: [Backoffice]
+      x-access: authenticated
+      parameters:
+        - { name: user, in: path, required: true, description: 'Mã của user.', schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      rules:
+                        type: object
+                        nullable: true
+                        properties:
+                          min_length: { type: integer, nullable: true, example: 12 }
+                          require_uppercase: { type: boolean, example: true }
+                          require_lowercase: { type: boolean, example: true }
+                          require_number: { type: boolean, example: true }
+                          require_special: { type: boolean, example: false }
+                          expiry_days: { type: integer, nullable: true, example: 90 }
+                          min_age_days: { type: integer, nullable: true, example: 1 }
+                          history_count: { type: integer, nullable: true, example: 4 }
+                          patterns: { type: array, items: { type: string }, example: [] }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không được xem luật của user này, hoặc user không tồn tại' }
   /backoffice/users/me/passkeys:
     get:
       operationId: listMyPasskeys
@@ -505,6 +638,20 @@ components:
         status: { type: string, description: '`creating`, `ready` hoặc `failed`.', example: ready }
         error: { type: string, nullable: true, description: 'Lỗi khi dựng index.', example: null }
         missing: { type: boolean, nullable: true, description: 'Dòng `ready` mà index không còn ở cơ sở dữ liệu.', example: false }
+    PasswordPolicy:
+      type: object
+      properties:
+        id: { type: string, format: uuid, description: 'Mã định danh.', example: 0d4f7e0a-6c1b-4c57-9b0e-1f2a3b4c5d6e }
+        name: { type: string, description: 'Tên, không trùng.', example: PCI-DSS }
+        min_length: { type: integer, nullable: true, description: 'Số ký tự tối thiểu (0 đến 128; trống hoặc 0 là tắt).', example: 12 }
+        require_uppercase: { type: boolean, description: 'Bắt buộc có chữ hoa.', example: true }
+        require_lowercase: { type: boolean, description: 'Bắt buộc có chữ thường.', example: true }
+        require_number: { type: boolean, description: 'Bắt buộc có chữ số.', example: true }
+        require_special: { type: boolean, description: 'Bắt buộc có ký tự đặc biệt (không phải chữ, số, khoảng trắng).', example: true }
+        expiry_days: { type: integer, nullable: true, description: 'Số ngày hết hạn (0 đến 3650; trống hoặc 0 là tắt).', example: 90 }
+        min_age_days: { type: integer, nullable: true, description: 'Số ngày tối thiểu giữa hai lần tự đổi (0 đến 365, nhỏ hơn số ngày hết hạn).', example: 1 }
+        history_count: { type: integer, nullable: true, description: 'Số mật khẩu gần nhất không được dùng lại (0 đến 10).', example: 4 }
+        regex: { type: string, nullable: true, description: 'Biểu thức chính quy mật khẩu phải khớp.', example: null }
     BackofficePasskeys:
       type: object
       properties:

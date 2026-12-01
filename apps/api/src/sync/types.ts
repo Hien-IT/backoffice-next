@@ -38,7 +38,15 @@ export interface SyncExtension {
 export interface SyncState {
 	schema?: Omit<Snapshot, 'systemFields'>;
 	flows?: Row[];
-	access?: { roles: Row[]; policies: Row[]; links: Row[]; permissions: Row[]; bo_permissions: Row[] };
+	access?: {
+		roles: Row[];
+		policies: Row[];
+		links: Row[];
+		permissions: Row[];
+		bo_permissions: Row[];
+		/** Spec 035 (D-218, FR-055). */
+		password_policies?: Row[];
+	};
 	settings?: Row | null;
 	translations?: Row[];
 	presets?: Row[];

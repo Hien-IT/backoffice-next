@@ -41,7 +41,15 @@ const schema = {
 	],
 } as unknown as SchemaOverview;
 
-const ctx = { schema, targetRefs: { files: new Set<string>(), folders: new Set<string>(), roles: new Set<string>() } };
+const ctx = {
+	schema,
+	targetRefs: {
+		files: new Set<string>(),
+		folders: new Set<string>(),
+		roles: new Set<string>(),
+		passwordPolicies: new Set<string>(),
+	},
+};
 const find = (rows: SyncRow[], id: string) => rows.find((r) => r.id === id)!;
 
 const access = (over: Partial<NonNullable<SyncState['access']>> = {}): NonNullable<SyncState['access']> => ({
@@ -210,6 +218,67 @@ describe('table groups', () => {
 		const parent = find(diffStates(source, target, ['folders'], ctx), 'folders/folder:p');
 		expect(parent.cascade.sort()).toEqual(['folders/folder:c1', 'folders/folder:g1']);
 		expect(parent.depends).toEqual(['folders/folder:c2']);
+	});
+});
+
+describe('password policies (spec 035, FR-055)', () => {
+	test('rows of their own, labelled by name; an access policy picking a new one depends on it', () => {
+		const source: SyncState = {
+			access: access({
+				password_policies: [{ id: 'pp1', name: 'PCI-DSS', min_length: 12 }],
+				policies: [{ id: 'p1', name: 'Staff', admin_access: false, bo_password_policy: 'pp1' }],
+			}),
+		};
+		const target: SyncState = {
+			access: access({ policies: [{ id: 'p1', name: 'Staff', admin_access: false, bo_password_policy: null }] }),
+		};
+
+		const rows = diffStates(source, target, ['access'], ctx);
+
+		expect(find(rows, 'access/password_policy:pp1')).toMatchObject({
+			state: 'source_only',
+			label: 'PCI-DSS',
+			selectable: true,
+		});
+		expect(find(rows, 'access/policy:p1').depends).toEqual(['access/password_policy:pp1']);
+	});
+
+	test('a name another password policy has at the target cannot be ticked', () => {
+		const source: SyncState = { access: access({ password_policies: [{ id: 'pp1', name: 'PCI-DSS' }] }) };
+		const target: SyncState = { access: access({ password_policies: [{ id: 'pp9', name: 'PCI-DSS' }] }) };
+
+		expect(find(diffStates(source, target, ['access'], ctx), 'access/password_policy:pp1')).toMatchObject({
+			selectable: false,
+			reason: 'sync_duplicate_name',
+		});
+	});
+
+	test('the settings default needs that password policy at the target or ticked along', () => {
+		const rows = diffStates(
+			{ settings: { id: 1, project_name: 'x', bo_password_policy: 'pp1' } },
+			{ settings: { id: 1, project_name: 'x', bo_password_policy: null } },
+			['settings'],
+			ctx,
+		);
+		expect(find(rows, 'settings/field:bo_password_policy')).toMatchObject({
+			selectable: false,
+			reason: 'sync_needs_row',
+		});
+
+		const known = { ...ctx, targetRefs: { ...ctx.targetRefs, passwordPolicies: new Set(['pp1']) } };
+		const ok = diffStates(
+			{ settings: { id: 1, bo_password_policy: 'pp1' } },
+			{ settings: { id: 1, bo_password_policy: null } },
+			['settings'],
+			known,
+		);
+		expect(find(ok, 'settings/field:bo_password_policy')).toMatchObject({ selectable: true });
+	});
+
+	test('a changed rule changes the hash', () => {
+		const a: SyncState = { access: access({ password_policies: [{ id: 'pp1', name: 'P', min_length: 8 }] }) };
+		const b: SyncState = { access: access({ password_policies: [{ id: 'pp1', name: 'P', min_length: 12 }] }) };
+		expect(hashStates(a, a, ['access'])).not.toBe(hashStates(b, a, ['access']));
 	});
 });
 

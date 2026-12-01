@@ -469,3 +469,12 @@ Số dòng theo báo cáo đọc code ngày 2026-12-02.
 - **#14** chưa đo ở unit; parity có ca `POST /utils/import/directus_users`.
 - Một lỗi thật bắt được nhờ test: `pick` của `mergeRules` dùng `reduce(Math.max)` nên nhận cả chỉ số và mảng, ra `NaN`.
 - Chưa đo (chờ CI): #2 (GraphQL trả lỗi đầu), #4 (mốc thời gian khứ hồi trên Postgres, MySQL), #11 (thời gian trên runner).
+
+### Kết quả lượt 2 (2026-12-02, local: unit sync 120 xanh, unit web 509 file xanh, lint, typecheck; profile `sync` chờ CI)
+
+- **#8** đúng (unit `sync/state.test.ts`): DB trả `1`/`0` cho bốn boolean, state ra `true`/`false` sau `booleans` của
+  `TableKind`, nên nguồn Postgres (`true`) và đích SQLite (`1`) so khớp được; khác vendor thật chỉ đo ở CI.
+- Parity profile `sync` là file riêng `tests/parity/src/sync/password-policies.test.ts` (glob `src/sync/**` của suite),
+  không sửa `diff.test.ts`/`apply.test.ts` để các ca cũ không đổi kết quả.
+- Docs API: `/backoffice/password-policies` (5 operation) và `/backoffice/users/{id}/password-rules` vào supplement và
+  bản tiếng Anh; `sync-docs-api.test.ts` bắt mọi route `/backoffice/` có tài liệu, nên lượt 1 và lượt 2 push cùng nhau.

@@ -212,6 +212,8 @@ export default {
 	sync_kind_link: 'Role policy',
 	sync_kind_permission: 'Permission',
 	sync_kind_bo_permission: 'Import/export permission',
+	// Spec 035 (FR-055).
+	sync_kind_password_policy: 'Password policy',
 	sync_kind_translation: 'Translation',
 	sync_kind_preset: 'Preset',
 	sync_kind_dashboard: 'Dashboard',
@@ -248,6 +250,7 @@ export default {
 	sync_index_failed: 'failed',
 	sync_post_commit_warning: 'The changes are saved, but the step "{step}" after saving failed. Reload the app to see them.',
 	sync_duplicate_key: 'Two rows share this key on one side',
+	sync_duplicate_name: 'A password policy with this name already exists here',
 	sync_extension_missing: 'The extension is installed on one side only',
 	sync_file_missing: 'The file is not in this environment',
 	sync_value_hidden: 'Encrypted value, never compared or copied',

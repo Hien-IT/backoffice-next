@@ -13,6 +13,7 @@ import { fetchRolesTree } from '../permissions/lib/fetch-roles-tree.js';
 import { AccessService } from '../services/access.service.js';
 import { BackofficeIndexesService } from '../services/backoffice-indexes.service.js';
 import { BackofficePermissionsService } from '../services/backoffice-permissions.service.js';
+import { BackofficePasswordPoliciesService } from '../services/backoffice-password-policies.service.js';
 import { DashboardsService } from '../services/dashboards.service.js';
 import { ExtensionsService } from '../services/extensions.service.js';
 import { FoldersService } from '../services/folders.service.js';
@@ -93,6 +94,8 @@ function services(ctx: ApplyContext) {
 		link: new AccessService(o),
 		permission: new PermissionsService(o),
 		bo_permission: new BackofficePermissionsService(o),
+		// Spec 035 (FR-055): validation and the cleanup of assignments on delete come with the service.
+		password_policy: new BackofficePasswordPoliciesService(o),
 		translation: new TranslationsService(o),
 		preset: new PresetsService(o),
 		// Not FlowsService/OperationsService: they reload the flows after every write, before the commit (research R5).

@@ -121,6 +121,8 @@ const stateSchema = Joi.object({
 		links: rows.required(),
 		permissions: rows.required(),
 		bo_permissions: rows.required(),
+		// Spec 035 (FR-055).
+		password_policies: rows,
 	}),
 	settings: Joi.object().unknown(true).allow(null),
 	translations: rows,
@@ -186,6 +188,7 @@ export function filterState(state: SyncState, groups: readonly GroupKey[], schem
 				links: table('link', state.access?.links),
 				permissions: table('permission', state.access?.permissions),
 				bo_permissions: table('bo_permission', state.access?.bo_permissions),
+				password_policies: table('password_policy', state.access?.password_policies),
 			};
 		}
 	}

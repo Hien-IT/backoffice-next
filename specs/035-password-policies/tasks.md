@@ -410,42 +410,42 @@ sử không bao giờ vào state (research R8).
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T042 [P] [US1] Thêm vào `api/sync/groups.test.ts`, `api/sync/state.test.ts`, chạy đỏ: `password_policy` có trong
+- [X] T042 [P] [US1] Thêm vào `api/sync/groups.test.ts`, `api/sync/state.test.ts`, chạy đỏ: `password_policy` có trong
       danh sách loại dòng (nhóm `access`, bảng `backoffice_password_policies`, `key: ['id']`), đứng trước `policy` trong
       `WRITE_ORDER`; state có `access.password_policies`; bốn boolean ra `true`/`false` dù DB trả `1`/`0` (điểm
       [Inference] #8); state không có bất kỳ khóa hay dòng nào của `backoffice_password_history` (FR-056).
-- [ ] T043 [P] [US1] Thêm vào `api/sync/diff.test.ts`, chạy đỏ: dòng tạo/sửa/xóa của `password_policy`, nhãn là `name`;
+- [X] T043 [P] [US1] Thêm vào `api/sync/diff.test.ts`, chạy đỏ: dòng tạo/sửa/xóa của `password_policy`, nhãn là `name`;
       access policy có `bo_password_policy` phụ thuộc `access/password_policy:<id>` và bị chặn `sync_needs_row` khi đích
       chưa có mà không tick; key `bo_password_policy` của Settings cũng vậy (cần `targetRefs.passwordPolicies`); hai
       phía trùng `name` khác `id` → dòng không tick được, lý do `sync_duplicate_name`; hash của state đổi khi policy đổi.
-- [ ] T044 [P] [US1] Thêm vào `api/sync/apply.test.ts`, chạy đỏ: tạo password policy trước access policy trỏ tới nó;
+- [X] T044 [P] [US1] Thêm vào `api/sync/apply.test.ts`, chạy đỏ: tạo password policy trước access policy trỏ tới nó;
       xóa password policy ở đích gỡ gán (service của T020); `min_age_days` đi theo dòng; ghi qua
       `BackofficePasswordPoliciesService` nên kiểm hợp lệ vẫn chạy.
-- [ ] T045 [US6] Thêm vào `parity/sync/diff.test.ts` và `parity/sync/apply.test.ts` (profile `sync`), chạy đỏ: tạo
+- [X] T045 [US6] Thêm vào `parity/sync/diff.test.ts` và `parity/sync/apply.test.ts` (profile `sync`), chạy đỏ: tạo
       password policy ở nguồn và gán cho một access policy và Settings; diff có ba dòng với phụ thuộc đúng; apply với
       chỉ access policy được tick kéo theo password policy; apply xóa; phản hồi `state`, `diff`, `apply` không chứa hash
       hay tên bảng lịch sử.
 
 ### Implementation
 
-- [ ] T046 [US1] `api/sync/groups.ts`: loại dòng mới trong `TABLE_KINDS` và `WRITE_ORDER`, thêm trường tùy chọn
+- [X] T046 [US1] `api/sync/groups.ts`: loại dòng mới trong `TABLE_KINDS` và `WRITE_ORDER`, thêm trường tùy chọn
       `booleans` vào `TableKind`; `api/sync/state.ts`: ép kiểu `booleans` trong `readKind`, thêm
       `password_policies: await byKind('password_policy')`; `api/sync/types.ts`: `SyncState.access.password_policies`;
       `api/sync/source.ts`: Joi `stateSchema` và `filterState`. T042 xanh.
-- [ ] T047 [US1] `api/sync/diff.ts`: `tableState`, `labels`, `case 'policy'` trong `link()`, nhánh `bo_password_policy`
+- [X] T047 [US1] `api/sync/diff.ts`: `tableState`, `labels`, `case 'policy'` trong `link()`, nhánh `bo_password_policy`
       trong `diffSettings`, kiểm trùng tên; `api/services/backoffice-sync.service.ts`: `targetRefs.passwordPolicies`
       (dòng 298–327). T043 xanh.
-- [ ] T048 [US1] `api/sync/apply.ts`: `services()` thêm `password_policy: new BackofficePasswordPoliciesService(...)`.
+- [X] T048 [US1] `api/sync/apply.ts`: `services()` thêm `password_policy: new BackofficePasswordPoliciesService(...)`.
       T044 và T045 xanh.
-- [ ] T049 [P] [US1] `web/lang/overlay/en-US.ts`, `vi-VN.ts`: `sync_kind_password_policy` và `sync_duplicate_name` (bảng
+- [X] T049 [P] [US1] `web/lang/overlay/en-US.ts`, `vi-VN.ts`: `sync_kind_password_policy` và `sync_duplicate_name` (bảng
       chuỗi của `cl/contracts/web.md`; lý do duyệt 2026-12-02); `web/lang/overlay.test.ts` xanh; test của trang đồng bộ thêm ca hiện nhãn loại
       dòng mới.
-- [ ] T050 [P] [US6] Tài liệu API trong app (033): `web/docs/api/supplement/backoffice.yaml` thêm
+- [X] T050 [P] [US6] Tài liệu API trong app (033): `web/docs/api/supplement/backoffice.yaml` thêm
       `/backoffice/password-policies` (5 operation, chỉ admin) và `/backoffice/users/{id}/password-rules`; sửa mô tả hai
       operation của `/backoffice/users/me/password` (thêm `expired`, dùng được khi hết hạn);
       `web/docs/api/supplement/en.json` bản tiếng Anh; chạy `node apps/web/scripts/sync-docs-api.mjs` và `--missing`
       (không thiếu); commit file sinh ra; sửa số operation nếu test đếm (212 → 218). Không dùng chữ "Directus".
-- [ ] T051 Đóng lượt 2: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web`; `pnpm nx run api:test -- sync`;
+- [X] T051 Đóng lượt 2: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web`; `pnpm nx run api:test -- sync`;
       `pnpm nx run web:test:unit -- docs sync overlay`; profile `sync` của parity (lệnh theo `tests/parity/README.md`);
       `pnpm nx run api:build`; ghi kết quả điểm [Inference] #8 vào `cl/research.md`; ghi chú "(035: ...)" ở
       `specs/032-environment-sync/spec.md` (nhóm Access có thêm password policy); commit `feat(api): password policies

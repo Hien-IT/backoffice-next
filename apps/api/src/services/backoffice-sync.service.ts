@@ -297,7 +297,12 @@ export class BackofficeSyncService {
 
 	/** Files, folders and roles at the target that settings fields and field options of the source point at (clarify 2). */
 	private async targetRefs({ settings, schema }: SyncState) {
-		const refs = { files: new Set<string>(), folders: new Set<string>(), roles: new Set<string>() };
+		const refs = {
+			files: new Set<string>(),
+			folders: new Set<string>(),
+			roles: new Set<string>(),
+			passwordPolicies: new Set<string>(),
+		};
 
 		// Upload folders in the field options of the source schema (FR-020).
 		const folders = [...new Set(((schema as Snapshot | undefined)?.fields ?? []).map(optionFolder))].filter(
@@ -311,6 +316,18 @@ export class BackofficeSyncService {
 		}
 
 		if (!settings) return refs;
+
+		// Spec 035 (FR-055): the system default password policy (no relation row).
+		const passwordPolicy = settings['bo_password_policy'];
+
+		if (typeof passwordPolicy === 'string' && this.schema.collections['backoffice_password_policies']) {
+			const found = await this.knex
+				.select('id')
+				.from('backoffice_password_policies')
+				.where('id', passwordPolicy)
+				.first();
+			if (found) refs.passwordPolicies.add(passwordPolicy);
+		}
 
 		const tables = { directus_files: refs.files, directus_folders: refs.folders, directus_roles: refs.roles } as const;
 

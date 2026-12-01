@@ -49,7 +49,21 @@ async function readTable(table: string, filter: Filter | undefined, ctx: StateCo
 }
 
 async function readKind(kind: TableKind, ctx: StateContext): Promise<Row[]> {
-	const rows = await readTable(kind.table, kind.filter, ctx);
+	let rows = await readTable(kind.table, kind.filter, ctx);
+
+	// Spec 035 (research R8): the same booleans on every vendor.
+	if (kind.booleans) {
+		const names = kind.booleans;
+		rows = rows.map((row) =>
+			Object.fromEntries(
+				Object.entries(row).map(([column, value]) => [
+					column,
+					names.includes(column) && value !== null ? value === true || Number(value) === 1 : value,
+				]),
+			),
+		);
+	}
+
 	if (!kind.nested) return rows;
 
 	const { name, table, parent } = kind.nested;
@@ -95,6 +109,7 @@ export async function readState(groups: readonly GroupKey[], ctx: StateContext):
 			links: await byKind('link'),
 			permissions: await byKind('permission'),
 			bo_permissions: await byKind('bo_permission'),
+			password_policies: await byKind('password_policy'),
 		};
 	}
 

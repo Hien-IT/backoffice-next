@@ -207,6 +207,8 @@ export default {
 	sync_kind_link: 'Policy của role',
 	sync_kind_permission: 'Quyền',
 	sync_kind_bo_permission: 'Quyền import/export',
+	// Spec 035 (FR-055).
+	sync_kind_password_policy: 'Password policy',
 	sync_kind_translation: 'Bản dịch',
 	sync_kind_preset: 'Preset',
 	sync_kind_dashboard: 'Dashboard',
@@ -243,6 +245,7 @@ export default {
 	sync_index_failed: 'thất bại',
 	sync_post_commit_warning: 'Thay đổi đã lưu, nhưng bước "{step}" sau khi lưu bị lỗi. Tải lại app để thấy thay đổi.',
 	sync_duplicate_key: 'Hai dòng cùng khóa ở một bên',
+	sync_duplicate_name: 'Ở đây đã có password policy trùng tên',
 	sync_extension_missing: 'Extension chỉ được cài ở một bên',
 	sync_file_missing: 'File không có ở môi trường này',
 	sync_value_hidden: 'Giá trị mã hóa, không bao giờ được so hay chép',
