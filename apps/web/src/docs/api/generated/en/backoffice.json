@@ -2496,7 +2496,7 @@
 			"method": "GET",
 			"path": "/backoffice/sync/state",
 			"summary": "Read the Configuration State",
-			"description": "The configuration of the chosen groups (data model, flows, access, settings...). The target environment calls this operation on the source environment when comparing.",
+			"description": "The configuration of the chosen groups (data model, flows, access, settings...). The target environment calls this operation on the source environment when comparing. Save the answer as a file to use it as the source when the target environment cannot reach the source.",
 			"lang": "en",
 			"query": [
 				{
@@ -2577,10 +2577,6 @@
 				"required": true,
 				"schema": {
 					"type": "object",
-					"required": [
-						"url",
-						"token"
-					],
 					"properties": {
 						"url": {
 							"type": "string",
@@ -2591,6 +2587,18 @@
 							"type": "string",
 							"description": "Static token of an admin at the source.",
 							"example": "<token>"
+						},
+						"file": {
+							"type": "object",
+							"description": "The answer of `GET /backoffice/sync/state` at the source, instead of `url` and `token` when the server cannot reach the source. Send a request body larger than `MAX_PAYLOAD_SIZE` with the `Content-Type` `application/vnd.backoffice.sync+json`.",
+							"example": {
+								"data": {
+									"info": {
+										"backoffice": "1.0.0"
+									},
+									"state": {}
+								}
+							}
 						},
 						"groups": {
 							"type": "array",
@@ -2674,7 +2682,7 @@
 					}
 				}
 			],
-			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/sync/diff\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\":\"https://staging.example.com\",\"token\":\"<token>\",\"groups\":[\"flows\",\"access\"]}'",
+			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/sync/diff\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\":\"https://staging.example.com\",\"token\":\"<token>\",\"file\":{\"data\":{\"info\":{\"backoffice\":\"1.0.0\"},\"state\":{}}},\"groups\":[\"flows\",\"access\"]}'",
 			"graphql": false,
 			"responseExample": {
 				"data": {
@@ -2711,8 +2719,6 @@
 				"schema": {
 					"type": "object",
 					"required": [
-						"url",
-						"token",
 						"hash",
 						"selected"
 					],
@@ -2726,6 +2732,18 @@
 							"type": "string",
 							"description": "Static token of an admin at the source.",
 							"example": "<token>"
+						},
+						"file": {
+							"type": "object",
+							"description": "The answer of `GET /backoffice/sync/state` at the source, instead of `url` and `token` when the server cannot reach the source. Send a request body larger than `MAX_PAYLOAD_SIZE` with the `Content-Type` `application/vnd.backoffice.sync+json`.",
+							"example": {
+								"data": {
+									"info": {
+										"backoffice": "1.0.0"
+									},
+									"state": {}
+								}
+							}
 						},
 						"hash": {
 							"type": "string",
@@ -2793,7 +2811,7 @@
 					"description": "Another apply is running"
 				}
 			],
-			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/sync/apply\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\":\"https://staging.example.com\",\"token\":\"<token>\",\"hash\":\"3f9a1c...\",\"selected\":[\"flows/flow:Nightly\"]}'",
+			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/sync/apply\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\":\"https://staging.example.com\",\"token\":\"<token>\",\"file\":{\"data\":{\"info\":{\"backoffice\":\"1.0.0\"},\"state\":{}}},\"hash\":\"3f9a1c...\",\"selected\":[\"flows/flow:Nightly\"]}'",
 			"graphql": false,
 			"responseExample": {
 				"data": {

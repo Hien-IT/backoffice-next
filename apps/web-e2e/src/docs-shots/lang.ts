@@ -66,6 +66,7 @@ const EN: Record<string, string> = {
 	'URL nguồn': 'Source URL',
 	'Static token admin của nguồn': 'Static admin token of the source',
 	'So sánh': 'Compare',
+	Xuất: 'Export',
 	'Content: tìm kiếm, Import, Export': 'Content: Search, Import, Export',
 	Index: 'Indexes',
 	'Tải extension lên': 'Upload extension',

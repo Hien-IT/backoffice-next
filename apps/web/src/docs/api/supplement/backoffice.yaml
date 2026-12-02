@@ -534,7 +534,7 @@ paths:
     get:
       operationId: getSyncState
       summary: Đọc trạng thái cấu hình
-      description: Cấu hình của các nhóm được chọn (data model, flow, quyền, settings...). Môi trường đích gọi thao tác này ở môi trường nguồn khi so sánh.
+      description: Cấu hình của các nhóm được chọn (data model, flow, quyền, settings...). Môi trường đích gọi thao tác này ở môi trường nguồn khi so sánh. Lưu câu trả lời thành file để làm nguồn khi môi trường đích không gọi được tới nguồn.
       tags: [Backoffice]
       x-access: admin
       parameters:
@@ -562,10 +562,10 @@ paths:
           application/json:
             schema:
               type: object
-              required: [url, token]
               properties:
                 url: { type: string, description: 'URL của môi trường nguồn.', example: 'https://staging.example.com' }
                 token: { type: string, description: 'Static token của một admin ở nguồn.', example: '<token>' }
+                file: { type: object, description: 'Câu trả lời của `GET /backoffice/sync/state` ở nguồn, thay cho `url` và `token` khi máy chủ không gọi được tới nguồn. Thân request lớn hơn `MAX_PAYLOAD_SIZE` thì gửi với `Content-Type` là `application/vnd.backoffice.sync+json`.', example: { data: { info: { backoffice: 1.0.0 }, state: {} } } }
                 groups: { type: array, items: { type: string }, description: 'Các nhóm cần so; trống là mọi nhóm.', example: [flows, access] }
       responses:
         '200':
@@ -596,10 +596,11 @@ paths:
           application/json:
             schema:
               type: object
-              required: [url, token, hash, selected]
+              required: [hash, selected]
               properties:
                 url: { type: string, description: 'URL của môi trường nguồn.', example: 'https://staging.example.com' }
                 token: { type: string, description: 'Static token của một admin ở nguồn.', example: '<token>' }
+                file: { type: object, description: 'Câu trả lời của `GET /backoffice/sync/state` ở nguồn, thay cho `url` và `token` khi máy chủ không gọi được tới nguồn. Thân request lớn hơn `MAX_PAYLOAD_SIZE` thì gửi với `Content-Type` là `application/vnd.backoffice.sync+json`.', example: { data: { info: { backoffice: 1.0.0 }, state: {} } } }
                 hash: { type: string, description: 'Mã hash của lần so sánh.', example: 3f9a1c... }
                 selected: { type: array, items: { type: string }, description: 'Mã các dòng cần áp dụng.', example: ['flows/flow:Nightly'] }
       responses:

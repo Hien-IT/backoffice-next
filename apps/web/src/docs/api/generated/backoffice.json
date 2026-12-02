@@ -2496,7 +2496,7 @@
 			"method": "GET",
 			"path": "/backoffice/sync/state",
 			"summary": "Đọc trạng thái cấu hình",
-			"description": "Cấu hình của các nhóm được chọn (data model, flow, quyền, settings...). Môi trường đích gọi thao tác này ở môi trường nguồn khi so sánh.",
+			"description": "Cấu hình của các nhóm được chọn (data model, flow, quyền, settings...). Môi trường đích gọi thao tác này ở môi trường nguồn khi so sánh. Lưu câu trả lời thành file để làm nguồn khi môi trường đích không gọi được tới nguồn.",
 			"lang": "vi",
 			"query": [
 				{
@@ -2577,10 +2577,6 @@
 				"required": true,
 				"schema": {
 					"type": "object",
-					"required": [
-						"url",
-						"token"
-					],
 					"properties": {
 						"url": {
 							"type": "string",
@@ -2591,6 +2587,18 @@
 							"type": "string",
 							"description": "Static token của một admin ở nguồn.",
 							"example": "<token>"
+						},
+						"file": {
+							"type": "object",
+							"description": "Câu trả lời của `GET /backoffice/sync/state` ở nguồn, thay cho `url` và `token` khi máy chủ không gọi được tới nguồn. Thân request lớn hơn `MAX_PAYLOAD_SIZE` thì gửi với `Content-Type` là `application/vnd.backoffice.sync+json`.",
+							"example": {
+								"data": {
+									"info": {
+										"backoffice": "1.0.0"
+									},
+									"state": {}
+								}
+							}
 						},
 						"groups": {
 							"type": "array",
@@ -2674,7 +2682,7 @@
 					}
 				}
 			],
-			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/sync/diff\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\":\"https://staging.example.com\",\"token\":\"<token>\",\"groups\":[\"flows\",\"access\"]}'",
+			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/sync/diff\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\":\"https://staging.example.com\",\"token\":\"<token>\",\"file\":{\"data\":{\"info\":{\"backoffice\":\"1.0.0\"},\"state\":{}}},\"groups\":[\"flows\",\"access\"]}'",
 			"graphql": false,
 			"responseExample": {
 				"data": {
@@ -2711,8 +2719,6 @@
 				"schema": {
 					"type": "object",
 					"required": [
-						"url",
-						"token",
 						"hash",
 						"selected"
 					],
@@ -2726,6 +2732,18 @@
 							"type": "string",
 							"description": "Static token của một admin ở nguồn.",
 							"example": "<token>"
+						},
+						"file": {
+							"type": "object",
+							"description": "Câu trả lời của `GET /backoffice/sync/state` ở nguồn, thay cho `url` và `token` khi máy chủ không gọi được tới nguồn. Thân request lớn hơn `MAX_PAYLOAD_SIZE` thì gửi với `Content-Type` là `application/vnd.backoffice.sync+json`.",
+							"example": {
+								"data": {
+									"info": {
+										"backoffice": "1.0.0"
+									},
+									"state": {}
+								}
+							}
 						},
 						"hash": {
 							"type": "string",
@@ -2793,7 +2811,7 @@
 					"description": "Một lượt áp dụng khác đang chạy"
 				}
 			],
-			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/sync/apply\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\":\"https://staging.example.com\",\"token\":\"<token>\",\"hash\":\"3f9a1c...\",\"selected\":[\"flows/flow:Nightly\"]}'",
+			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/sync/apply\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"url\":\"https://staging.example.com\",\"token\":\"<token>\",\"file\":{\"data\":{\"info\":{\"backoffice\":\"1.0.0\"},\"state\":{}}},\"hash\":\"3f9a1c...\",\"selected\":[\"flows/flow:Nightly\"]}'",
 			"graphql": false,
 			"responseExample": {
 				"data": {

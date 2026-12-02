@@ -14,3 +14,10 @@ test('environment sync', async ({ signedIn: page }) => {
 	// The URL of the source and its version line name a machine: masked (FR-037); the token field shows dots only.
 	await shot(page, 'environment-sync-1', { mask: [url] });
 });
+
+// Spec 032 (D-214.2): the export page, for a target that cannot call the source.
+test('environment export', async ({ signedIn: page }) => {
+	await ready(page, '/settings/sync/export');
+	await expect(page.getByRole('button', { name: L('Xuất'), exact: true })).toBeVisible();
+	await shot(page, 'environment-sync-2');
+});
