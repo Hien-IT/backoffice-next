@@ -1,0 +1,43 @@
+# Housekeeping of the self-hosted runner (owner 2026-12-02): a GitHub-hosted runner starts clean, the self-hosted
+# machine keeps what the jobs leave. Removes what a cancelled or killed job left behind before its env-down (compose
+# projects parity-<vendor> and benchmark, the kind cluster bo-deploy), the untagged images (every run replaces
+# hiennd23/backoffice-{api,web}:ci) and the build cache unused for 7 days. Tagged images stay, otherwise the jobs pull
+# them from Docker Hub again. The compose project bo-deploy is left alone: it is also the name of a real deployment
+# (deploy/compose), and the deploy job takes it down itself. Runs between two jobs: one runner per machine.
+name: Cleanup
+
+on:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
+    timeout-minutes: 15
+    steps:
+      - name: disk use before
+        run: df -h / && docker system df
+      - name: environments left by the CI jobs
+        run: |
+          projects=$({
+            docker ps -a --format '{{.Label "com.docker.compose.project"}}'
+            docker volume ls --format '{{.Label "com.docker.compose.project"}}'
+            docker network ls --format '{{.Label "com.docker.compose.project"}}'
+          } | grep -E '^(parity-[a-z0-9]+|benchmark)$' | sort -u || true)
+          for p in $projects; do
+            echo "compose project $p"
+            docker ps -aq --filter "label=com.docker.compose.project=$p" | xargs -r docker rm -fv
+            docker volume ls -q --filter "label=com.docker.compose.project=$p" | xargs -r docker volume rm
+            docker network ls -q --filter "label=com.docker.compose.project=$p" | xargs -r docker network rm
+          done
+          docker ps -aq --filter label=io.x-k8s.kind.cluster=bo-deploy | xargs -r docker rm -fv
+      - name: untagged images and old build cache
+        run: |
+          docker image prune -f
+          docker builder prune -af --filter until=168h
+      - name: disk use after
+        run: df -h / && docker system df
