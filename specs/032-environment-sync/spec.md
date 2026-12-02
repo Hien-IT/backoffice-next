@@ -4,6 +4,9 @@
 `SPECIFY_FEATURE=032-environment-sync`)
 **Created**: 2026-11-14
 **Status**: Done 2026-11-14. Implemented in three waves on `main`. Tài liệu 99e69f06 (CI 43494134317 xanh); lượt 1 (API chỉ đọc) 268381f9, lượt 2 (API áp dụng) 6371148b, lượt 3 (web) 4866bc05, đẩy cùng lúc (CI 43503745533 đỏ: browser test xóa `body` khi component còn mount, E2E proxy-directus tìm link Flows dưới `xl`, `settings-parity-ui` so menu ở proxy-api); sửa fe0fd556 (CI 43513301806 đỏ: ca proxy-directus mở Settings trước khi đăng nhập xong; `users-item` US4-6 flaky ở proxy-directus); sửa 237dd5d9 (CI 43521582809: E2E ba cấu hình xanh; parity Postgres full 2 đỏ hai lần vì hết giờ trên runner chậm: `schema/indexes.test.ts` của 030 quá 240 s, lần chạy lại `bootstrap/partial.test.ts` của 021 quá 30 s mặc định); sửa c005b150 (300 s cho ca đó) với CI 43534892284 xanh (parity MySQL reduced: `schema/indexes.test.ts` của 030 lệch thứ tự `/fields` ở Directus một lần, xanh khi chạy lại). Local: unit API 399 file xanh với ngưỡng coverage, unit web xanh, parity `sync/*` 6 file / 26 test trên Postgres (hoàn tác DDL cùng dòng khi lỗi SC-004, Directus cùng DB, chặn tự khóa admin, so sánh cũ, hai lượt áp dụng cùng lúc, token bị thu hồi, không để lại dấu vết nguồn); SC-006 đo 440 ms cho 2.184 dòng. E2E và browser test chỉ chạy ở CI (máy local không có trình duyệt Playwright). Spec, clarify 5 câu, plan, checklist api-compat/security/data-safety, tasks 70, analyze 2026-11-14; D-214, D-214.1 và Q-49 duyệt 2026-11-14 bởi chủ dự án kiêm tech lead.
+**Bổ sung 2026-12-02** (chủ dự án, D-214.2): nguồn là file xuất cho đích không gọi được tới nguồn, và màn hình xuất
+riêng `/settings/sync/export`; FR-041..FR-045 ở mục Clarifications "Bổ sung 2026-12-02", task T070–T084. Unit API, unit
+web, typecheck, lint xanh ở máy local; browser test, parity `sync/diff.test.ts` và E2E chờ CI; chưa commit.
 **Input**: User description: "Feature 032: admin kéo cấu hình từ một môi trường Backoffice khác vào môi trường đang đứng
 (ví dụ đứng ở uat kéo từ stg, đứng ở prod kéo từ uat) qua một trang trong Settings: nhập URL và static token admin của
 môi trường nguồn, xem bảng so sánh hai bên, tick theo nhóm hoặc từng dòng, xác nhận và áp dụng. [...] Đây là tính năng
@@ -468,6 +471,7 @@ Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đ
 |----|----------|------------------|---------|-------|-----------------------------------------------|-------|
 | D-214 | Các thao tác đồng bộ dưới `/backoffice/sync` (báo phiên bản, đọc trạng thái cấu hình, so sánh, áp dụng), admin only | 404 | Có; so sánh và kéo cấu hình từ một Backoffice khác qua URL và static token; không lưu gì; entry `doc`, test từng app (Directus 404) | Yêu cầu chủ dự án 2026-11-14: đồng bộ cấu hình giữa stg, uat, prod | khác (duyệt 2026-11-14) | — |
 | D-214.1 | Trang đồng bộ trong Settings và mục menu của nó | Không có | Có ở app Backoffice khi API là Backoffice; ẩn khi API là Directus; entry `doc` | Giao diện của D-214 | khác (duyệt 2026-11-14) | — |
+| D-214.2 | Nguồn của `POST /backoffice/sync/diff` và `apply` là file xuất (`file` trong thân request, câu trả lời của `GET /backoffice/sync/state` lưu lại) thay cho `url` + `token`; nút "Xuất môi trường này" và lựa chọn nguồn "File xuất" trên trang | 404 (route của D-214) | Có; cho môi trường đích không gọi được tới nguồn; thân request kiểu `application/vnd.backoffice.sync+json` được đọc sau bước kiểm admin, tới 100 MB (ngoài `MAX_PAYLOAD_SIZE`); file không được lưu; entry `doc` | Yêu cầu chủ dự án 2026-12-02: stg không ra được internet để môi trường mới gọi vào | khác (chủ dự án yêu cầu 2026-12-02) | — |
 
 **Đã xác nhận 2026-11-14** (chủ dự án kiêm tech lead và design owner, cùng lượt duyệt D-214; cả ba mục theo đề xuất
 của plan):
@@ -554,6 +558,51 @@ của plan):
   token. U1: target `test` đã chặn ngưỡng coverage (`vitest.shared.ts:26-32`), ghi vào T026, T042, T068.
 - LOW: FR-020 tách bốn ý (A1); Key Entities thêm danh sách xóa kèm (I2); data-model bỏ dòng folder lặp (D1); T047 kiểm ô
   token (E4); T021 kiểm OAS (E5).
+
+### Bổ sung 2026-12-02 (chủ dự án): nguồn là file xuất (D-214.2)
+
+Yêu cầu: "thêm 1 option export Environment hiện tại ra file json để qua môi trường mới import vào, có thể môi trường stg
+không ra được internet để môi trường mới gọi vào". Không bảng, cột, migration, dependency hay biến môi trường mới.
+
+- **FR-041**: Việc xuất nằm ở một màn hình riêng `/settings/sync/export` (chủ dự án chọn 2026-12-02, thay cho nút tải
+  ngay và cho hộp thoại), mở bằng link "Xuất môi trường này" ở header của trang đồng bộ; không mục menu riêng (mục
+  "Đồng bộ môi trường" vẫn sáng). Trang cho tick các nhóm cần xuất (mặc định cả mười), nhắc giữ file như bí mật, rồi
+  lưu câu trả lời của `GET /backoffice/sync/state?groups=` (kèm `SyncInfo`) thành một file JSON ở máy người dùng. Không
+  route API mới; file không có các field `encrypt`, `conceal`, `hash` (như FR-013). Cùng file đó lấy được bằng `curl`.
+  Khi chọn một file ở đích, các nhóm cần so sánh tự tick theo những nhóm có trong file.
+- **FR-042**: Form kết nối PHẢI cho chọn nguồn: "Backoffice khác qua URL" (mặc định, như trước) hoặc "File xuất" (chọn
+  một file JSON). `diff` và `apply` nhận đúng một trong hai: `url` + `token`, hoặc `file`; cả hai hoặc thiếu cả hai là
+  400.
+- **FR-043**: Với nguồn là file, máy chủ đích KHÔNG gọi ra ngoài; mọi bước còn lại giữ nguyên: kiểm phiên bản và
+  migration (FR-005) theo `info` trong file, lọc bảng và cột lạ (FR-006), phụ thuộc, hash, khóa, một transaction, việc
+  sau commit. `apply` gửi lại file và so lại hash (FR-022), nên đích đổi sau khi so sánh vẫn bị từ chối.
+- **FR-044**: File sai hình dạng là 400 `The file is not an environment export`. Nhóm được chọn mà file không có là 400
+  `The file has no "<group>" group` (không coi là nhóm rỗng: nếu coi là rỗng, mọi dòng của đích sẽ hiện là "chỉ ở
+  đây" và tick xóa được).
+- **FR-045**: File không được lưu (FR-003): chỉ nằm trong `ref` của trang và trong thân request; rời trang là mất.
+  Thân request mang file dùng kiểu `application/vnd.backoffice.sync+json`: bộ đọc JSON chung (`MAX_PAYLOAD_SIZE`, chạy
+  trước xác thực) bỏ qua kiểu này, controller đọc nó sau bước kiểm admin với giới hạn 100 MB (bằng giới hạn câu trả lời
+  của một nguồn gọi qua URL). Thân `application/json` nhỏ hơn `MAX_PAYLOAD_SIZE` cũng nhận `file`.
+- Kịch bản nghiệm thu:
+  1. **Given** admin ở nguồn mở trang đồng bộ, **When** bấm "Xuất môi trường này", bỏ tick vài nhóm rồi bấm "Xuất",
+     **Then** trình duyệt lưu một file JSON chỉ có các nhóm còn tick, kèm `SyncInfo`.
+  2. **Given** admin ở đích chọn nguồn "File xuất" và chọn file đó, **When** bấm "So sánh", **Then** các nhóm cần so
+     sánh đã tick theo file, bảng so sánh giống hệt bảng khi nguồn được gọi qua URL, và máy chủ đích không gọi ra ngoài.
+  3. **Given** bảng so sánh từ file, **When** tick dòng và áp dụng, **Then** các dòng được ghi như với nguồn qua URL;
+     nếu đích đổi sau khi so sánh thì lượt áp dụng bị từ chối (FR-022).
+  4. **Given** một file JSON khác, một file lệch phiên bản, hoặc một nhóm được hỏi mà file không có, **When** so sánh,
+     **Then** 400 với lý do đọc được và không gì đổi.
+  5. **Given** API là Directus, **Then** `/settings/sync/export` hiện trang not-found như trang đồng bộ.
+- Các yêu cầu cũ đọc cùng bổ sung này: FR-002 và FR-004 (URL, token) chỉ áp dụng cho nguồn gọi qua URL; FR-003 và
+  SC-005 ("không lưu gì") gồm cả file; FR-040 ("đích phải gọi được tới URL của nguồn") có ngoại lệ là nguồn file; tài
+  liệu vận hành (hướng dẫn trong app) nêu thêm việc giữ file như bí mật.
+- Hướng vẫn là kéo (đích chọn và áp dụng); không có "đẩy". File là ảnh chụp tại lúc xuất: nguồn đổi sau đó thì xuất
+  lại. Người giữ file đọc được quyền, flow và settings của nguồn: hướng dẫn trong app nêu giữ file như bí mật.
+- Kiểm thử: unit API (`source.test.ts`, `backoffice-sync.service.test.ts`, `backoffice-sync.controller.test.ts`), unit
+  web (`use-sync.test.ts`, `SyncRoute.test.ts`, browser test của form), parity `sync/diff.test.ts` (file cho cùng kết
+  quả với URL, áp dụng một dòng), E2E `settings-sync.spec.ts` (xuất, so sánh bằng file, file sai).
+- Giao diện (bổ sung recipe Q-49, chỉ dùng thành phần có sẵn: `BoRadio`, `BoButton`, ô chọn file ẩn như hộp tải
+  extension của 031): chủ dự án kiêm design owner xem lại khi nghiệm thu.
 
 ## Assumptions
 

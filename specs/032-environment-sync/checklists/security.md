@@ -66,3 +66,8 @@ Mỗi mục được kiểm ngày 2026-11-14; phát hiện ghi ngay sau mục v�
 ## Notes
 
 - 14 mục, 8 phát hiện (CHK015, CHK017, CHK018, CHK019, CHK020, CHK021, CHK024, CHK025) sửa cùng lượt vào spec.md.
+
+- Bổ sung 2026-12-02 (D-214.2, nguồn là file xuất): chưa chạy lại `/speckit.checklist`. Các điểm đã xét khi thiết kế
+  ghi ở research R15 và spec FR-041..FR-045: thân 100 MB chỉ được đọc sau bước kiểm admin; file qua cùng kiểm hình dạng,
+  phiên bản, lọc cột như câu trả lời của nguồn; nhóm thiếu bị từ chối; file không được lưu; route và mã lỗi có sẵn,
+  Directus vẫn 404.

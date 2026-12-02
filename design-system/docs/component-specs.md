@@ -2113,7 +2113,20 @@ approved by the owner and design owner on 2026-10-21 (SC-008, T201). Tokens and 
   something is deleted, primary otherwise.
 - Result: a bordered section `role="status"` with the counts per group, the deleted names, the index jobs, a warning
   BoNotice per step after the commit that failed; a secondary `sync_compare_again` button below.
-- Built: `modules/settings/routes/sync/SyncRoute.vue`, `use-sync.ts`, `components/{SyncConnectForm,SyncGroup,
+- Export page (D-214.2, owner 2026-12-02: a screen of its own): route `/settings/sync/export`, no sub-menu row of its
+  own (the Environment Sync row stays active), reached by a secondary BoButton link `download` `sync_export` in the
+  header of the sync page, before Apply. PrivateView with the breadcrumb Settings / Environment Sync; body `max-w-6xl`,
+  top to bottom: the copy `sync_export_copy` (`text-sm text-gray-500`), a fieldset `sync_export_groups` of ten
+  BoCheckbox (all ticked; the same `SyncGroupPicker` as the groups to compare), a warning BoNotice
+  `sync_export_warning`, a danger BoNotice for an error, a primary BoButton `download` `sync_export_download` with
+  `loading`, disabled with no group ticked.
+- Export file as the source (D-214.2, owner request 2026-12-02). The connect form starts with a BoRadio `sync_source`
+  (`sync_source_by_url`, the default, and `sync_source_by_file`, two columns); with the file choice the two inputs give
+  way to a secondary BoButton `folder_open` `sync_file_browse` that opens a hidden file input (as the 031 upload
+  dialog), followed by the picked file name (`text-theme-sm font-medium`) or the hint `sync_file_hint`
+  (`text-sm text-gray-500`). Compare stays disabled until a file is picked.
+- Built: `modules/settings/routes/sync/SyncRoute.vue`, `SyncExportRoute.vue`, `use-sync.ts`,
+  `components/SyncGroupPicker.vue`, `components/{SyncConnectForm,SyncGroup,
   SyncRowDetail,SyncConfirmDialog,SyncResult}.vue`, `composables/use-environment-sync.ts`. No new component, no new
   color pair.
 

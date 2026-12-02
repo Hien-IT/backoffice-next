@@ -66,3 +66,23 @@ E2E_CONFIG=proxy-api pnpm nx run web-e2e:e2e -- settings-sync.spec.ts
 ```
 
 Cú pháp ba lệnh trên theo các feature trước; kiểm lại với `tests/parity/README.md` khi chạy.
+
+## Khi đích không gọi được tới nguồn (bổ sung 2026-12-02, D-214.2)
+
+1. Ở môi trường **nguồn**: Settings > Đồng bộ môi trường > "Xuất môi trường này", tick các nhóm cần xuất, bấm "Xuất".
+2. Chuyển file JSON sang máy dùng để mở môi trường đích.
+3. Ở môi trường **đích**: Settings > Đồng bộ môi trường, chọn nguồn "File xuất", chọn file, So sánh, tick, Áp dụng.
+
+Bằng API (file là câu trả lời của `GET /backoffice/sync/state`, nguyên dạng):
+
+```bash
+curl -s "$SOURCE/backoffice/sync/state?groups=flows,access" -H "Authorization: Bearer $SOURCE_ADMIN_TOKEN" -o environment.json
+```
+
+```bash
+jq '{file: ., groups: ["flows","access"]}' environment.json | curl -s -X POST "$TARGET/backoffice/sync/diff" \
+  -H "Authorization: Bearer $TARGET_ADMIN_TOKEN" -H 'Content-Type: application/vnd.backoffice.sync+json' --data-binary @-
+```
+
+`apply` gửi cùng `file` kèm `hash`, `groups`, `selected`. File chứa quyền, flow và settings của nguồn: giữ như bí mật,
+xóa sau khi dùng. Nhóm không có trong file thì không so sánh được (400).

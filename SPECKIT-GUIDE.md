@@ -2963,6 +2963,11 @@ Dự kiến không sửa constitution: không bảng mới, không cột mới, 
 và giao diện ghi theo Nguyên tắc X từ D-214 (D-213 đã dùng 2026-11-12). Dự kiến không dependency mới (gọi nguồn bằng
 `getAxios()` có sẵn) và không biến môi trường mới; plan xác nhận cả hai.
 
+Bổ sung 2026-12-02 (chủ dự án, D-214.2, không chạy lại các lệnh speckit): nguồn của `diff`/`apply` là file xuất
+(`file` = câu trả lời của `GET /backoffice/sync/state`) cho đích không gọi được tới nguồn; màn hình xuất riêng
+`/settings/sync/export` (chủ dự án chọn màn hình riêng, không mục menu); FR-041..FR-045, research R15, task T070–T084
+(T083 CI và T084 ảnh hướng dẫn còn mở).
+
 Lưu ý: không stage `apps/api/project.json`, `apps/web/project.json` (thay đổi của session khác).
 
 **Cách dùng mục này:** chạy 7 lệnh dưới theo thứ tự, mỗi lệnh một lượt, chép nguyên khối `text`. Sau `/speckit.clarify`

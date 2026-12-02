@@ -41,7 +41,8 @@ Route giả thêm vào `tests/parity/registry/server.mjs`: `/sync-fake/mismatch/
 
 ### 2c. `tests/parity/accepted-differences.ts`
 
-Hai entry `doc`, `feature: '032'`: D-214 (bốn route chỉ có ở Backoffice), D-214.1 (trang Settings). Không entry `http`.
+Ba entry `doc`, `feature: '032'`: D-214 (bốn route chỉ có ở Backoffice), D-214.1 (trang Settings), D-214.2 (nguồn là file
+xuất, bổ sung 2026-12-02; ca trong `sync/diff.test.ts`). Không entry `http`.
 
 ## 3. Unit và browser `apps/web`
 
@@ -70,3 +71,21 @@ Nguồn: `backoffice-api-sync` (`http://backoffice-api-sync:8055` từ API, `htt
 
 T-đo: với 200 collection, 100 flow, 2.000 permission ở nguồn (seed bằng script), thời gian `POST /backoffice/sync/diff`
 và thời gian hiện bảng; ghi vào research "Kết quả lượt 1" và chỉnh SC-006 nếu cần.
+
+## 6. Bổ sung 2026-12-02: nguồn là file xuất (D-214.2)
+
+| File | Kiểm |
+|------|------|
+| `apps/api/src/sync/source.test.ts` | `parseFile`: câu trả lời của `GET state` nguyên dạng → `{ info, state }`; sáu dạng sai → 400 `The file is not an environment export` (không 503) |
+| `apps/api/src/services/backoffice-sync.service.test.ts` | nguồn file: không gọi `fetchInfo`/`fetchState`; cột lạ bị lọc (FR-006); lệch phiên bản 400; nhóm thiếu trong file 400; file sai 400; đích chỉ được đọc một lần |
+| `apps/api/src/controllers/backoffice-sync.controller.test.ts` | thân 2 MB kiểu `application/vnd.backoffice.sync+json` qua `MAX_PAYLOAD_SIZE` với admin; `file` + `url`, `file` + `token`, thiếu cả hai → 400; user thường 403 trước khi thân được đọc; JSON hỏng → 400; `apply` với file; `file` trong thân `application/json` nhỏ |
+| `tests/parity/src/sync/diff.test.ts` (profile `sync`) | file là `GET /backoffice/sync/state` của nguồn: `diff` bằng file trả đúng dữ liệu của `diff` bằng URL (cùng `hash`); file thiếu nhóm 400; file sai 400; `file` + `url` 400; `apply` bằng file tạo thư mục seed ở đích |
+| `apps/web/.../sync/use-sync.test.ts` | chọn file không phải JSON → `sync_error_file`; file hợp lệ: `groups` theo các nhóm trong file; `compare` và `apply` gửi `{ file }` với kiểu media riêng; không gì vào storage; rời trang xóa file |
+| `apps/web/.../sync/SyncRoute.test.ts` | chọn nguồn "Export file": ô URL và token biến mất, So sánh disabled tới khi có file, thân `diff` mang file; header có link tới `/settings/sync/export` |
+| `apps/web/.../sync/SyncExportRoute.test.ts` | Directus (probe 404) → not-found; mười ô nhóm; bỏ tick một nhóm → `GET /backoffice/sync/state?groups=` chín nhóm, `saveResponse` với tên `environment-<12 số>.json`; lỗi hiện bằng chữ; không tick nhóm nào → nút disabled |
+| `apps/web/.../sync/SyncRoute.browser.test.ts` | axe trên form kết nối ở cả hai chế độ nguồn (URL, file) |
+| `apps/web-e2e/src/settings-sync.spec.ts` | `proxy-directus`: `/admin/settings/sync/export` không có nội dung; `proxy-api`, `cors`: mở màn hình xuất từ link, axe, chỉ tick Flows, tải file có đúng nhóm `flows`; chọn file của nguồn → nhóm tick theo file → So sánh hiện thông tin nguồn; file JSON khác → `sync_error_file` |
+| `apps/web/src/test-utils/fetch.ts`, `apps/web-e2e/src/helpers/allowed-paths.ts` | dòng 245 `GET /backoffice/sync/state` (màn hình xuất gọi) |
+
+Không có trong CI: ảnh `environment-sync-1.png` (form có thêm lựa chọn nguồn và link xuất) và `environment-sync-2.png`
+(trang xuất) của hướng dẫn, vi và en, chụp bằng `docs:shots` (đã chụp 2026-12-02).

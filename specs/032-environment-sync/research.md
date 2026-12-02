@@ -244,6 +244,23 @@ cặp chính ở cả ba vendor của bộ rút gọn (Nguyên tắc V); phần 
 giữa hai request (FR-003, FR-022). Máy chủ là nơi quyết định: lượt áp dụng tự tính lại diff, kiểm từng dòng trong
 `selected` có tồn tại, tick được và đủ phụ thuộc; web tự tick kèm chỉ là tiện ích.
 
+## R15. Nguồn là file xuất (bổ sung 2026-12-02, D-214.2)
+
+Đo trong code: `createJsonBody()` (`middleware/json-body.ts`) đọc thân `application/json` với `MAX_PAYLOAD_SIZE` (mặc
+định 1 MB) và chạy trước `authenticate` (`app-pipeline.ts`). Trạng thái cấu hình của một dự án vừa có thể lớn hơn 1 MB
+[Inference: chưa đo trên dữ liệu thật; ca parity gửi state của cặp chính qua kiểu media riêng].
+
+**Decision**: file là câu trả lời của `GET /backoffice/sync/state` nguyên dạng (`{ data: { info, state } }`), không
+route mới. `diff` và `apply` nhận `file` thay cho `url` + `token`. Thân mang file dùng kiểu
+`application/vnd.backoffice.sync+json`: bộ đọc chung bỏ qua (type-is không khớp `application/json`), controller đọc bằng
+`body-parser` sau bước kiểm admin, giới hạn `SOURCE_MAX_BYTES` (100 MB, bằng giới hạn câu trả lời của nguồn gọi qua URL).
+`parseFile()` dùng lại `infoSchema`, `stateSchema`, `filterState()` của nguồn gọi qua URL.
+
+**Loại bỏ**: nâng `MAX_PAYLOAD_SIZE` cho route này (đọc 100 MB trước xác thực); multipart như 031 (`apply` phải gửi kèm
+`hash` và `selected` tới 100.000 mã, vượt `fieldSize` mặc định của Busboy); lưu file ở máy chủ giữa `diff` và `apply`
+(trái FR-003). Nhóm thiếu trong file bị từ chối thay vì coi là rỗng: nếu coi là rỗng, mọi dòng của đích hiện là "chỉ ở
+đây" và tick xóa được.
+
 ## Kết quả T001 (2026-11-14, đọc code)
 
 - (a) Các dòng [Reported] đã đọc lại khi dùng tới; sai lệch ghi ở mục tương ứng dưới đây.

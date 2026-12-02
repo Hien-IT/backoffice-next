@@ -107,3 +107,25 @@ apps/web/src/
 ├── lang/overlay/en-US.ts, vi-VN.ts
 └── test-utils/fetch.ts                                        # KNOWN_REQUESTS cho bốn route
 ```
+
+## Bổ sung 2026-12-02: nguồn là file xuất (D-214.2)
+
+- Hành động ở header của trang đồng bộ: `BoButton variant="secondary" icon="download"` `sync_export` với
+  `to="/settings/sync/export"` (một link), luôn hiện, đứng trước nút Áp dụng.
+- Màn hình xuất (chủ dự án chọn 2026-12-02): route `settings-sync-export`, path `/settings/sync/export`,
+  `SyncExportRoute.vue`; `PrivateView` tên `sync_export`, icon `download`, breadcrumb Settings / Environment Sync, menu
+  con của Settings (mục Environment Sync sáng); probe như trang đồng bộ (Directus: trang not-found). Thân `max-w-6xl`:
+  câu `sync_export_copy`, `SyncGroupPicker` nhãn `sync_export_groups` (mười `BoCheckbox`, mặc định tick hết; cùng thành
+  phần với "Groups to compare" của form kết nối), `BoNotice type="warning"` `sync_export_warning`, lỗi bằng `BoNotice
+  type="danger"`, nút primary `download` `sync_export_download` (`loading`; disabled khi không tick nhóm nào). Bấm:
+  `GET /backoffice/sync/state?groups=<các nhóm>` → `saveResponse()` lưu `environment-<YYYYMMDDHHmm>.json`.
+- Form kết nối, trên cùng: `BoRadio` nhãn `sync_source`, hai lựa chọn `sync_source_by_url` (mặc định) và
+  `sync_source_by_file`. Với URL: hai ô như trước. Với file: `BoButton variant="secondary" icon="folder_open"`
+  `sync_file_browse` mở ô `<input type="file" accept=".json">` ẩn (mẫu hộp tải extension của 031); cạnh nút là tên file đã
+  chọn, hoặc gợi ý `sync_file_hint`. Nút So sánh disabled khi chưa có file.
+- `use-sync.ts`: `mode` (`'url' | 'file'`), `file` (`shallowRef` `{ name, content }`), `pickFile()` (đọc và
+  `JSON.parse`; lỗi → `sync_error_file`; đặt `groups` theo các nhóm có trong file). `compare()` và `apply()` gửi `{ file }` với
+  `Content-Type: application/vnd.backoffice.sync+json` khi `mode` là `file`. `onBeforeUnmount` xóa cả `file`.
+- Chuỗi mới: `sync_source_by_url`, `sync_source_by_file`, `sync_file_browse`, `sync_file_hint`, `sync_export`,
+  `sync_export_copy`, `sync_export_groups`, `sync_export_download`, `sync_export_warning`, `sync_error_file`, `sync_error_file_group`; `sync_copy` nêu thêm file.
+

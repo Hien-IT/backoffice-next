@@ -426,6 +426,38 @@ chi tiết dòng.
 
 **Checkpoint**: lượt 3 trên `main`, CI xanh, spec đóng.
 
+## Phase 13: Bổ sung 2026-12-02, nguồn là file xuất (D-214.2)
+
+- [x] T070 `apps/api/src/sync/source.ts`: `parseFile()` (hình dạng `{ data: { info, state } }`, lỗi 400), `notAnExport`;
+      `source.test.ts`.
+- [x] T071 `apps/api/src/services/backoffice-sync.service.ts`: `SyncRequest.file`; `compare()` đọc nguồn từ file (so
+      `SyncInfo`, nhóm thiếu 400, `filterState`), không gọi ra ngoài; `backoffice-sync.service.test.ts`.
+- [x] T072 `apps/api/src/controllers/backoffice-sync.controller.ts`: Joi `xor('url', 'file')`, kiểu media
+      `application/vnd.backoffice.sync+json` đọc sau bước kiểm admin tới 100 MB; `backoffice-sync.controller.test.ts`.
+- [x] T073 `apps/web/.../sync/use-sync.ts`: `mode`, `file`, `pickFile()` (nhóm theo file), thân `diff`/`apply` với file;
+      `use-sync.test.ts`.
+- [x] T074 `components/SyncConnectForm.vue`: `BoRadio` chọn nguồn, nút chọn file; `components/SyncGroupPicker.vue` tách
+      từ fieldset nhóm; `SyncRoute.test.ts`, `SyncRoute.browser.test.ts`.
+- [x] T075 `SyncExportRoute.vue` + route `settings-sync-export` (`modules/settings.ts`), link ở header của `SyncRoute.vue`;
+      `SyncExportRoute.test.ts`.
+- [x] T076 Chuỗi en-US/vi-VN `sync_source_by_*`, `sync_file_*`, `sync_export*`, `sync_error_file*`; `sync_copy` nêu file.
+- [x] T077 Dòng 245 `GET /backoffice/sync/state` trong `apps/web/src/test-utils/fetch.ts` và
+      `apps/web-e2e/src/helpers/allowed-paths.ts`.
+- [x] T078 Parity `tests/parity/src/sync/diff.test.ts` (ca D-214.2), `helpers.ts` (`FILE_TYPE`, tùy chọn `type`),
+      `tests/parity/accepted-differences.ts` entry `doc` D-214.2.
+- [x] T079 E2E `apps/web-e2e/src/settings-sync.spec.ts`: màn hình xuất, so sánh bằng file, file sai, not-found ở
+      `proxy-directus`.
+- [x] T080 Tài liệu trong app: `guides/environment-sync.md` vi/en (mục "Khi đích không gọi được tới nguồn"), supplement
+      API (`file` ở `diff`/`apply`, mô tả `state`), `en.json`, chạy `sync-docs-api.mjs`.
+- [x] T081 Spec: bảng khác biệt D-214.2, FR-041..FR-045, kịch bản; contracts api/web/tests; research R15; plan;
+      quickstart; recipe Q-49 trong `component-specs.md`; `CLAUDE.md`; `SPECKIT-GUIDE.md`.
+- [x] T082 Local: unit API 3 file sync, unit web (517 file, ngưỡng coverage), `typecheck` và `lint` của `api`, `web`,
+      `parity-tests`; xem trang thật trên API SQLite (so sánh bằng file 10 nhóm và 2 nhóm).
+- [ ] T083 CI: browser test của form, parity profile `sync`, E2E ba cấu hình (chưa chạy ở máy local); sửa job đỏ; ghi
+      commit và run CI vào spec Status.
+- [x] T084 Chụp lại `environment-sync-1.png` và thêm `environment-sync-2.png` (trang xuất) cho vi và en bằng `docs:shots`
+      (2026-12-02, Chromium 1248, API SQLite tạm); `environment-sync.shots.ts` có thêm test `environment export`.
+
 ## Dependencies & Execution Order
 
 - **Phase 1 → 2**: T001 chốt R2, R6, R7 cho T012, T032, T038; T002 cho mọi parity của profile `sync`; T003 cho T020;

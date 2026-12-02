@@ -74,3 +74,30 @@ Không route nào đổi. `GET /schema/snapshot`, `POST /schema/diff`, `POST /sc
 
 Không dòng log mới chứa URL, token hay nội dung cấu hình. Một dòng `info` sau mỗi lượt áp dụng thành công:
 `Environment sync applied: <n> created, <n> updated, <n> deleted` (không tên nguồn).
+
+## Bổ sung 2026-12-02: nguồn là file xuất (D-214.2)
+
+`diff` và `apply` nhận đúng một trong hai nguồn (Joi `xor('url', 'file')`, `and('url', 'token')`):
+
+| Request | `diff` | `apply` |
+|---|---|---|
+| nguồn gọi qua URL (như trên) | `{ url, token, groups? }` | `{ url, token, hash, groups, selected }` |
+| nguồn là file | `{ file, groups? }` | `{ file, hash, groups, selected }` |
+
+- `file` là câu trả lời của `GET /backoffice/sync/state` ở nguồn, nguyên dạng: `{ "data": { "info": SyncInfo, "state":
+  SyncState } }` (trang lưu bằng nút "Xuất môi trường này"; `curl` cho cùng file).
+- `Content-Type: application/vnd.backoffice.sync+json`: bộ đọc JSON chung bỏ qua kiểu này; controller đọc thân sau bước
+  kiểm admin, giới hạn 100 MB (`SOURCE_MAX_BYTES`). Người không phải admin nhận 401/403 trước khi thân được đọc. Thân
+  `application/json` (tới `MAX_PAYLOAD_SIZE`) cũng nhận `file`.
+- Trình tự với file: kiểm body → kiểm hình dạng file → so `SyncInfo` trong file với của đích → kiểm mọi nhóm được hỏi có
+  trong file → lọc bảng và cột lạ → như cũ (`readState()` ở đích, dòng, `hash`; `apply`: khóa, so `hash`, transaction).
+  Không có lời gọi ra ngoài.
+
+| Status, mã | Khi | `reason` |
+|---|---|---|
+| 400 `INVALID_PAYLOAD` | có cả `url` và `file`, thiếu cả hai, `url` thiếu `token` | thông điệp của Joi |
+| 400 `INVALID_PAYLOAD` | `file` không phải `{ data: { info, state } }` đúng hình dạng, hoặc snapshot trong file không hợp lệ | `The file is not an environment export` |
+| 400 `INVALID_PAYLOAD` | nhóm được hỏi không có trong `file` | `The file has no "<group>" group` |
+| 400 `INVALID_PAYLOAD` | thân lớn hơn 100 MB hoặc không phải JSON | thông điệp của body-parser |
+
+Lệch phiên bản, migration, vendor: cùng `reason` như nguồn gọi qua URL.

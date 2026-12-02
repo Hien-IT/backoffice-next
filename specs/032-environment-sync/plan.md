@@ -187,3 +187,11 @@ Không có vi phạm. Ba điểm chủ dự án đã duyệt 2026-11-14 cùng D-
 - FR-026: với Redis, lượt thứ hai chờ tối đa khoảng 5 giây rồi nhận lỗi; cùng process thì lỗi ngay (R6).
 - Mới ở Edge Cases: token sai ở nguồn báo 400 ở đích, không 401 (R11); hai dòng cùng khóa ở một bên thì dòng sau không
   tick được (data-model).
+
+## Bổ sung 2026-12-02: nguồn là file xuất (D-214.2)
+
+Không đổi Technical Context: không dependency, bảng, cột, migration hay biến môi trường mới (`body-parser` đã là
+dependency của `apps/api`). Thiết kế ở [research.md](./research.md) R15, hợp đồng ở contracts (mục "Bổ sung 2026-12-02"
+của api.md, web.md, tests.md), yêu cầu FR-041..FR-045 trong spec, task T070–T084. Constitution: route có sẵn dưới
+`/backoffice/` nhận thêm một dạng thân request (III, X: D-214.2 entry `doc`); không state trong process; giao diện chỉ
+dùng thành phần có sẵn, recipe Q-49 được bổ sung (XII).
