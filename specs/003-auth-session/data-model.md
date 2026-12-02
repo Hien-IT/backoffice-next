@@ -11,7 +11,7 @@ từng dòng nằm ở [contracts/db-writes.md](./contracts/db-writes.md).
 | `directus_sessions` | `token`, `user`, `share`, `expires`, `next_token` | Thêm (đăng nhập; refresh chế độ `session`), đổi `token` + `expires` (refresh `json`/`cookie`), đổi `next_token` + `expires` (grace period), xóa (logout, user không `active` khi refresh, đặt lại mật khẩu, SSO đổi email, dọn session hết hạn) |
 | `directus_activity` | `id` (lấy khóa vừa thêm) | Thêm: `login`, `logout`, `update` (khóa user, đặt lại mật khẩu) |
 | `directus_revisions` | — | Thêm: khóa user, đặt lại mật khẩu |
-| `directus_settings` | `auth_login_attempts`, `auth_password_policy`, `project_name` | — |
+| `directus_settings` | `auth_login_attempts`, `auth_password_policy` (035 D-219.1: Backoffice không đọc nữa), `project_name` | — |
 | `directus_roles` | `id`, `parent` (cây role); `name` (LDAP: nhóm khớp tên role) | — |
 | `directus_access`, `directus_policies` | `role`, `user`, `policy`; `admin_access`, `app_access`, `ip_access`, `enforce_tfa` | — |
 | `directus_shares` | `id`, `date_start`, `date_end` (refresh session của share) | — |

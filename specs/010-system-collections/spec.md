@@ -410,7 +410,8 @@ các route này; benchmark các route đọc nhiều.
   policy, access, không tạo user, vẫn `204` (không `400`); `token` của user lấy `ADMIN_TOKEN` hoặc null. Gỡ D-14.
 - **FR-014**: Mọi chỗ của app mới đọc settings (chính sách mật khẩu, số lần đăng nhập sai, preset ảnh, transform ảnh,
   ngôn ngữ, tên dự án cho TFA, đăng ký công khai...) PHẢI thấy giá trị mới ngay sau khi settings đổi ở app nào cũng được,
-  như Directus.
+  như Directus. (035 D-219.1, 2026-12-02: chính sách mật khẩu `auth_password_policy` ra khỏi danh sách này, Backoffice không
+  kiểm nó nữa; `system/settings.test.ts` kiểm từng app.)
 
 **Presets và bookmarks**
 

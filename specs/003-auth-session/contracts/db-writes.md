@@ -57,7 +57,7 @@ token>`. Chỉ khi session nối được với một user. Session của share 
 
 `UsersService.updateOne(<user>, { password, status: 'active' })`, accountability mặc định của request với `admin: true`:
 
-1. Kiểm `auth_password_policy` (lỗi giữ lại tới sau bước kiểm quyền, như `preMutationError`).
+1. Kiểm `auth_password_policy` (lỗi giữ lại tới sau bước kiểm quyền, như `preMutationError`). (035 D-219.1, chủ dự án 2026-12-02: Backoffice không kiểm `auth_password_policy` nữa, chỉ Directus kiểm; Backoffice kiểm password policy của 035, cùng chỗ.)
 2. `UPDATE directus_users SET password = <argon2 theo HASH_*>, status = 'active'` (trong transaction).
 3. `INSERT directus_activity`: `action: update`, `user: null`, `ip`, `user_agent`, `origin`, `collection`, `item`.
 4. `INSERT directus_revisions`:

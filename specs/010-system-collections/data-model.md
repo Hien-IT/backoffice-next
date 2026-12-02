@@ -35,7 +35,7 @@ Share (`share`, FK CASCADE). Extension setting: `bundle` trỏ `id` của extens
 | Dự án | `project_name`, `project_descriptor`, `project_url`, `default_language`, `project_id` | `project_id` do migration đặt, chỉ đọc |
 | Chủ dự án | `project_owner`, `project_usage`, `org_name`, `product_updates` (boolean), `project_status` | `setOwner` ghi năm cột; `project_status = null` (D-38) |
 | Module, visual editor | `module_bar` (json), `visual_editor_urls` (json) | |
-| Bảo mật, đăng ký | `auth_password_policy`, `auth_login_attempts`, `public_registration` (boolean), `public_registration_role` (m2o), `public_registration_verify_email` (boolean), `public_registration_email_filter` (json) | đọc bởi 003, 004 qua `readSingleton` |
+| Bảo mật, đăng ký | `auth_password_policy`, `auth_login_attempts`, `public_registration` (boolean), `public_registration_role` (m2o), `public_registration_verify_email` (boolean), `public_registration_email_filter` (json) | đọc bởi 003, 004 qua `readSingleton` (035 D-219.1: Backoffice không đọc `auth_password_policy` nữa) |
 | Files | `storage_asset_transform`, `storage_default_folder`, `storage_asset_presets` (json), `report_*_url` | đọc bởi 007 |
 | Bản đồ, ảnh | `mapbox_key`, `basemaps` (json), `custom_aspect_ratios` (json), `collaborative_editing_enabled` | |
 | Thương hiệu, theme | `project_color`, `project_logo`, `public_foreground`, `public_background`, `public_favicon`, `public_note`, `default_appearance`, `default_theme_light`, `theme_light_overrides` (json), `default_theme_dark`, `theme_dark_overrides` (json), `custom_css` | `/server/info` đọc 16 cột + `public_background.{id,type}` |

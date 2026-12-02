@@ -286,7 +286,7 @@ cùng định dạng): mật khẩu đổi, mọi session của user bị xóa, 
    `active`, **When** reset, **Then** trả cùng lỗi như Directus (`403 FORBIDDEN`, `401 TOKEN_EXPIRED`,
    `403 INVALID_TOKEN`).
 6. **Given** mật khẩu mới không thỏa `auth_password_policy`, **When** reset, **Then** trả
-   `400 FAILED_VALIDATION` với cùng `extensions` như Directus, và mật khẩu không đổi.
+   `400 FAILED_VALIDATION` với cùng `extensions` như Directus, và mật khẩu không đổi. (035 D-219.1, chủ dự án 2026-12-02: Backoffice không kiểm `auth_password_policy` nữa, chỉ Directus kiểm; Backoffice kiểm password policy của 035.)
 
 ---
 
@@ -516,7 +516,7 @@ contract đó phải khớp nhau.
 - **FR-061**: `POST /auth/password/reset` PHẢI: kiểm `token`, `password` là chuỗi; kiểm JWT (lỗi `TOKEN_EXPIRED`,
   `INVALID_TOKEN` như Directus); `scope` khác `password-reset` hoặc thiếu hash thì `403 FORBIDDEN`; user không `active`
   hoặc hash không khớp mật khẩu hiện tại thì `403 FORBIDDEN`; mật khẩu không thỏa `auth_password_policy` thì
-  `400 FAILED_VALIDATION` với cùng `extensions`, theo cùng thứ tự kiểm như Directus; thành công thì lưu mật khẩu (hash
+  `400 FAILED_VALIDATION` với cùng `extensions`, theo cùng thứ tự kiểm như Directus (035 D-219.1, chủ dự án 2026-12-02: Backoffice không kiểm `auth_password_policy` nữa, chỉ Directus kiểm; Backoffice kiểm password policy của 035); thành công thì lưu mật khẩu (hash
   argon2 cùng tham số Directus dùng), `status: active`, ghi activity và revision như Directus (accountability mặc định
   với quyền admin), và xóa mọi session của user. Token do Directus sinh PHẢI dùng được ở app mới và ngược lại.
 - **FR-062**: Dòng log `warn` thay cho email đặt lại mật khẩu PHẢI có email người nhận và lý do không gửi. Dòng log

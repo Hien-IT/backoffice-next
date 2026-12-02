@@ -132,7 +132,7 @@ rồi mở `/admin/content/bo_articles` trên Directus app (8155) và tạo mộ
    `palette`, Bookmarks/Presets `bookmark`, Translations `translate`) (032: nhóm đầu thêm mục "Đồng bộ môi trường"
    `sync_alt` sau Flows, chỉ khi API là Backoffice; spec 032 D-214.1) (035: nhóm hai thêm mục "Password Policies"
    `password` sau Access Policies, trang danh sách và trang item của password policy; Project có ô "Default Password
-   Policy" sau Auth Password Policy, form access policy có ô "Password Policy" sau Enforce TFA; chỉ khi API là
+   Policy" ở chỗ của Auth Password Policy (ô đó ẩn, D-219), form access policy có ô "Password Policy" sau Enforce TFA; chỉ khi API là
    Backoffice và người xem là admin; spec 035 D-218.3, recipe Q-53); không có nhóm Report Bug, Request Feature (D-94),
    không có dòng phiên bản ở cuối (D-95); người không `admin_access` không thấy module (như
    `preRegisterCheck` 012) và route trả màn không có quyền của 012.
@@ -458,7 +458,8 @@ logo, theme; đổi chủ dự án qua `system-owner` và so body `POST /setting
    fetch): `project_name`, `project_descriptor`, `project_url`, `default_language` (`system-language`), `project_owner`
    (`system-owner`), vạch `modules` + `module_bar` (`system-modules`), vạch `visual_editor` + `visual_editor_urls` (list
    `{url}` với `system-display-template` biến `$version`; dữ liệu giữ, app không có visual editing, D-41), vạch
-   `security` + `auth_password_policy` (none | weak `/^.{8,}$/` | strong; allowOther), `auth_login_attempts`, vạch
+   `security` + `auth_password_policy` (none | weak `/^.{8,}$/` | strong; allowOther; 035 D-219: ẩn khi API là Backoffice,
+   ô Default Password Policy đứng vào chỗ đó; D-219.1: API Backoffice không kiểm giá trị này), `auth_login_attempts`, vạch
    `public_registration` + bốn field (bộ lọc email là `system-filter` trên `directus_users`), vạch
    `files_and_thumbnails` + `storage_asset_transform` (all | none | presets), `storage_default_folder`
    (`system-folder`), `storage_asset_presets` (list `{{key}}`: key slug, fit, width, height, quality slider mặc định 80,

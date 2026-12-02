@@ -53,7 +53,7 @@ nhập bằng mật khẩu vừa đặt được, mọi phiên cũ của user đ
    **Then** mật khẩu mới có hiệu lực, cờ bật, và mọi phiên đang mở của user đó kết thúc (như khi admin đổi mật khẩu hiện
    nay).
 2. **Given** admin gõ mật khẩu không đạt password policy của Settings, **When** Save, **Then** lần lưu bị từ chối với
-   thông báo policy như hiện nay và cờ không đổi.
+   thông báo policy như hiện nay và cờ không đổi. (035 D-219.1, chủ dự án 2026-12-02: Backoffice không kiểm `auth_password_policy` nữa, chỉ kiểm password policy của 035.)
 3. **Given** admin chỉ bật toggle mà không gõ mật khẩu, **When** Save, **Then** cờ bật, mật khẩu giữ nguyên, phiên đang
    mở của user không bị kết thúc; user bị đưa sang trang đổi mật khẩu ở lần tải app hoặc lần đăng nhập kế tiếp.
 4. **Given** cờ đang bật, **When** admin tắt toggle và Save, **Then** cờ tắt và user không còn bị đưa sang trang đổi.
@@ -232,7 +232,8 @@ không nằm trong bảng khác biệt.
 - **FR-014**: Trang PHẢI từ chối khi hai ô không khớp mà không gửi yêu cầu.
 - **FR-015**: Hệ thống PHẢI từ chối mật khẩu mới không đạt password policy và hiện lý do trên form (thông báo của form
   như form đặt lại mật khẩu; lỗi hai ô không khớp gắn với ô nhập lại). Mật khẩu rỗng bị từ chối; khi Settings không đặt
-  policy thì không có luật nào khác, như Directus (sửa khi checklist 2026-12-01).
+  policy thì không có luật nào khác, như Directus (sửa khi checklist 2026-12-01). (035 D-219.1, chủ dự án 2026-12-02: Backoffice không kiểm `auth_password_policy` nữa, chỉ kiểm password policy của 035; không password policy nào áp
+  cho user thì không có luật nào.)
 - **FR-016**: Hệ thống PHẢI từ chối mật khẩu mới trùng mật khẩu hiện tại.
 - **FR-017**: User PHẢI đổi được mật khẩu ở trang này mà không cần quyền sửa `directus_users`.
 - **FR-018**: Trang KHÔNG hỏi mật khẩu hiện tại (chốt clarify 2026-12-01 câu 3).
@@ -246,8 +247,8 @@ không nằm trong bảng khác biệt.
 - **FR-023**: Yêu cầu đổi mật khẩu của 034 PHẢI bị từ chối với người chưa đăng nhập, phiên chia sẻ, user không phải
   tài khoản local và user có cờ không bật (plan R4: đường này chỉ dùng được khi đang bị bắt đổi). (035: `GET` trả thêm
   `expired`, `change_required` gồm cả mật khẩu hết hạn theo password policy, `POST` cũng chạy khi hết hạn; trang đổi
-  có checklist luật giữa hai ô và lời giải thích hết hạn; mật khẩu mới kiểm thêm password policy và lịch sử; spec 035
-  D-218, D-218.4.)
+  có checklist luật giữa hai ô và lời giải thích hết hạn; mật khẩu mới kiểm theo password policy và lịch sử, regex của
+  Settings không còn kiểm (D-219.1); spec 035 D-218, D-218.4.)
 - **FR-024**: Trang PHẢI dùng được hoàn toàn bằng bàn phím, có nhãn cho từng ô, lỗi gắn với ô, không vi phạm a11y mức
   serious trở lên ở chế độ sáng và tối; ô lỗi và ô bắt buộc được đánh dấu cho công nghệ hỗ trợ (design-system); chuỗi có ở en-US và vi-VN.
 
@@ -290,7 +291,7 @@ không nằm trong bảng khác biệt.
 - **Session** (`directus_sessions`, có sẵn): không đổi cấu trúc; 034 chỉ dựa vào luật có sẵn "đổi mật khẩu thì kết thúc
   các phiên khác".
 - **Settings** (`directus_settings`, có sẵn): `auth_password_policy` là luật mật khẩu dùng cho cả hai đường đặt mật
-  khẩu.
+  khẩu. (035 D-219.1, chủ dự án 2026-12-02: Backoffice không kiểm `auth_password_policy` nữa, chỉ kiểm password policy của 035.)
 
 ### Đánh giá hiện trạng và chạy song song với Directus 11.17.4
 

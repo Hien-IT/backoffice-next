@@ -20,7 +20,8 @@ Trạng thái "phải đổi mật khẩu" của người gọi; cũng là probe
 
 `change_required` là `true` khi `bo_password_change_required` bật (`true`, hoặc `1` trên vendor lưu boolean dạng số)
 **và** `provider` là `default`; mọi trường hợp
-khác (false, null, user LDAP/SSO) là `false`.
+khác (false, null, user LDAP/SSO) là `false`. (035: câu trả lời có thêm `expired`, và `change_required` cũng `true` khi
+mật khẩu hết hạn theo password policy; specs/035-password-policies/contracts/api.md, D-218.)
 
 **Lỗi**
 
@@ -53,9 +54,9 @@ khẩu hiện tại (FR-018).
 |------------|---------|--------|
 | Không đăng nhập, phiên share | 401 | `INVALID_CREDENTIALS` |
 | Thiếu `password`, chuỗi rỗng hoặc không phải chuỗi | 400 | `INVALID_PAYLOAD` |
-| Cờ không bật, hoặc user không phải `provider = default` | 403 | `FORBIDDEN` |
+| Cờ không bật, hoặc user không phải `provider = default` (035: cờ không bật và mật khẩu không hết hạn, D-218) | 403 | `FORBIDDEN` |
 | Mật khẩu mới trùng mật khẩu hiện tại (bỏ qua khi user chưa có mật khẩu) | 400 | `INVALID_PAYLOAD` |
-| Không đạt `auth_password_policy` | 400 | `FAILED_VALIDATION` (field `password`, như `PATCH /users`) |
+| Không đạt `auth_password_policy` (035 D-219.1: không còn kiểm; thay bằng password policy và lịch sử của 035, một lỗi `password_*` cho mỗi luật) | 400 | `FAILED_VALIDATION` (field `password`, như `PATCH /users`) |
 
 Activity và revision che mật khẩu như field Password hiện nay; route này không thêm dòng log hay phản hồi nào chứa mật
 khẩu; phản hồi lỗi và log của đường cập nhật user như `PATCH /users` (FR-022).

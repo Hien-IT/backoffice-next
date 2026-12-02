@@ -26,7 +26,7 @@ directus_users                               directus_access ──policy (m2o, 
 | Activity, Revision | `directus_activity`, `directus_revisions` | như 003 | Ghi cho mọi thao tác có accountability trên năm collection (`accountability: all`) |
 | Preset | `directus_presets` | `role` | Xóa theo role khi xóa role |
 | Comment, Notification, Version | `directus_comments.user_updated`, `directus_notifications.sender`, `directus_versions.user_updated` | đặt `null` trước khi xóa user | Các khóa ngoại khác của user do DB xử lý (`SET NULL` hoặc `CASCADE` theo migration của Directus) |
-| Settings | `directus_settings` | `auth_password_policy`, `public_registration`, `public_registration_verify_email`, `public_registration_role`, `public_registration_email_filter`, `project_name` | Đọc qua `SettingsService.readSingleton({ fields })` của 003 |
+| Settings | `directus_settings` | `auth_password_policy` (035 D-219.1: Backoffice không đọc nữa), `public_registration`, `public_registration_verify_email`, `public_registration_role`, `public_registration_email_filter`, `project_name` | Đọc qua `SettingsService.readSingleton({ fields })` của 003 |
 | Share | `directus_shares` | `collection`, `item`, `role`, `user_created` | `fetchShareInfo` (cache `share-info`) cho token share |
 
 ## 2. Accountability

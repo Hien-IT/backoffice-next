@@ -233,7 +233,7 @@ qua kiểm quyền.
    Directus.
 2. **Given** `auth_password_policy` trong settings, **When** tạo hoặc sửa user với mật khẩu không khớp, **Then** trả
    `400 FAILED_VALIDATION` message `Provided password doesn't match password policy`; mật khẩu khớp được lưu bằng hash
-   argon2 đọc được ở Directus.
+   argon2 đọc được ở Directus. (035 D-219.1, chủ dự án 2026-12-02: Backoffice không kiểm `auth_password_policy` nữa, chỉ Directus kiểm; Backoffice kiểm password policy của 035; mật khẩu vẫn hash argon2 đọc được ở Directus.)
 3. **Given** user có `password`, `token`, `tfa_secret`, **When** đọc user, **Then** ba field trả `**********` (hoặc
    `null` khi trống).
 4. **Given** bất kỳ user nào (kể cả admin), **When** gửi `tfa_secret` trong payload sửa user, **Then** trả `400`
@@ -585,6 +585,7 @@ xóa và app kia tính lại quyền ở request kế tiếp.
   PHẢI dùng được để gọi Directus và app mới. `auth_password_policy` rỗng thì không kiểm; giá trị bọc trong `/.../` thì
   bỏ hai dấu `/`; regex sai cú pháp thì lỗi `500 INTERNAL_SERVER_ERROR` sau bước kiểm quyền, như Directus. Chính sách áp
   dụng cho mọi đường đặt mật khẩu: tạo, sửa (kể cả `PATCH /users/me`), nhận lời mời, đăng ký, đặt lại mật khẩu (003).
+  (035 D-219.1, chủ dự án 2026-12-02: Backoffice không kiểm `auth_password_policy` nữa, chỉ Directus kiểm; Backoffice kiểm password policy của 035 ở đúng các đường đó; phần hash và `**********` không đổi.)
 - **FR-052**: Payload có `tfa_secret` PHẢI bị từ chối với mọi người; `provider`, `external_identifier` bị từ chối với
   người không phải admin; khi được đổi thì `auth_data` về `null`; message giống Directus.
 - **FR-053**: Sau khi sửa: `status` khác `active` xóa mọi session của các user bị sửa; nếu không, đổi `email` hoặc

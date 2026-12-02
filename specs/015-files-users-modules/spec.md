@@ -256,7 +256,8 @@ với Directus app.
    (034: toggle "Bắt đổi mật khẩu khi đăng nhập" (`bo_password_change_required`) ngay sau ô Password của trang user;
    D-217.3, specs/034-temporary-password.)
    (035: dưới ô Password của user có sẵn là checklist luật mật khẩu đang áp cho user đó, luật đọc ở lần focus đầu, chỉ
-   khi API là Backoffice; lỗi theo luật hiện trong notice đầu form; D-218.3, recipe Q-52, specs/035-password-policies.)
+   khi API là Backoffice; lỗi theo luật hiện trong notice đầu form và ô Password được đánh dấu lỗi với lỗi đầu tiên (chủ dự án
+   2026-12-02); D-218.3, recipe Q-52, specs/035-password-policies.)
 4. **Given** field `token` (`system-token`) của user đã có, **When** bấm tạo, **Then** `GET /utils/random/string` rồi
    `PATCH /users/:id` `{ token }` ngay (không chờ lưu form), ô hiện token dạng text với nút chép và notice "đã lưu, chép
    ngay"; đã có token (`value` là `****`) thì nút "tạo lại" có hộp xác nhận, nút xóa có hộp xác nhận (`PATCH` `token:

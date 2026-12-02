@@ -80,7 +80,7 @@ Mọi tổ hợp khác dưới `/auth/login/...`, và `/users/me/tfa/enable`, `/
 | password/reset | thiếu `token` hoặc `password` (không phải chuỗi) | `400 INVALID_PAYLOAD` (`"token" field is required`, `"password" field is required`) |
 | password/reset | JWT hết hạn / sai | `401 TOKEN_EXPIRED` / `403 INVALID_TOKEN` |
 | password/reset | `scope` sai, thiếu `hash`, user không `active`, `hash` không khớp | `403 FORBIDDEN` |
-| password/reset | mật khẩu trái `auth_password_policy` | `400 FAILED_VALIDATION` (`extensions` như `@directus/validation`), kiểm sau bước user |
+| password/reset | mật khẩu trái `auth_password_policy` | `400 FAILED_VALIDATION` (`extensions` như `@directus/validation`), kiểm sau bước user (035 D-219.1, chủ dự án 2026-12-02: Backoffice không kiểm `auth_password_policy` nữa, chỉ Directus kiểm; Backoffice kiểm password policy của 035) |
 | tfa/generate | chưa đăng nhập | `401 INVALID_CREDENTIALS` |
 | tfa/generate | user `default` thiếu `password` / sai mật khẩu | `400 INVALID_PAYLOAD` (`"password" is required`) / `401 INVALID_CREDENTIALS` |
 | tfa/generate | đã bật TFA; user `default` không có email | `400 INVALID_PAYLOAD` (message như `TFAService.generateTFA`) |
