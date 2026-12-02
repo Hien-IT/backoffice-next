@@ -99,14 +99,15 @@ test('user page: the checklist on the first focus, ticks while typing; weak refu
 	// The new part of the user page: the Password field with its checklist.
 	expect(await scan(page, 'main [data-field="password"]')).toEqual([]);
 
-	// A weak password: refused, one line per broken rule in the validation notice at the top of the form. API errors
-	// carry no collection, so (as for the DR settings regex) the form shows them there, not under the field.
+	// A weak password: refused, one line per broken rule in the validation notice at the top of the form, and the
+	// Password field marked invalid (owner 2026-12-02: the page gives the rule errors the users collection).
 	await box.fill(WEAK);
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	const notice = page.getByRole('main').getByRole('alert').filter({ hasText: 'Password' });
 	await expect(notice).toContainText('At least 12 characters');
 	await expect(notice).toContainText('An uppercase letter');
 	await expect(notice).toContainText('A number');
+	await expect(box).toHaveAttribute('aria-invalid', 'true');
 	await expect(page).toHaveURL(new RegExp(`/users/${user.id}$`));
 
 	// A good one: saved.
@@ -128,6 +129,7 @@ test('user page: the checklist on the first focus, ticks while typing; weak refu
 	await expect(page.getByRole('main').getByRole('alert').filter({ hasText: 'Password' })).toContainText(
 		'Not one of your last 3 passwords',
 	);
+	await expect(reused).toHaveAttribute('aria-invalid', 'true');
 });
 
 test('a flagged user sees the checklist on /change-password (US2 with 034)', async ({ page }) => {

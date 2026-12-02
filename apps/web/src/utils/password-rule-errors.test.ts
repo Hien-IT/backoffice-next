@@ -1,6 +1,6 @@
 // Backoffice (spec 035, T066, T067): the texts of the password rule errors of the API.
 import { expect, test } from 'vitest';
-import { passwordRuleErrors, passwordRuleText } from './password-rule-errors.ts';
+import { passwordRuleErrors, passwordRuleText, withPasswordRuleCollection } from './password-rule-errors.ts';
 
 const error = (extensions: Record<string, unknown>) => ({
 	message: 'x',
@@ -35,4 +35,13 @@ test('passwordRuleErrors: one text per rule error of the API answer, [] otherwis
 	expect(passwordRuleErrors(new TypeError('Failed to fetch'))).toEqual([]);
 	expect(passwordRuleErrors(null)).toEqual([]);
 	expect(passwordRuleErrors('INVALID_CREDENTIALS')).toEqual([]);
+});
+
+test('withPasswordRuleCollection: only rule errors without a collection get directus_users', () => {
+	const rule = { code: 'FAILED_VALIDATION', field: 'password', type: 'password_history', valid: 5 };
+	const dr = { code: 'FAILED_VALIDATION', field: 'password', type: 'regex' };
+	const own = { code: 'FAILED_VALIDATION', collection: 'other', field: 'password', type: 'password_number' };
+
+	expect(withPasswordRuleCollection([rule, dr, own])).toEqual([{ ...rule, collection: 'directus_users' }, dr, own]);
+	expect(withPasswordRuleCollection([])).toEqual([]);
 });

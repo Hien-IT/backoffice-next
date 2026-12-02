@@ -28,6 +28,7 @@ import { useServerStore } from '../../../stores/server.ts';
 import { useUserStore } from '../../../stores/user.ts';
 import { formColumnClass } from '../../../utils/form-column.ts';
 import { getAssetUrl } from '../../../utils/get-asset-url.ts';
+import { withPasswordRuleCollection } from '../../../utils/password-rule-errors.ts';
 import { userName } from '../../../utils/user-name.ts';
 import ContentNotFound from '../../content/routes/ContentNotFound.vue';
 import UserInfoSidebarDetail from '../components/UserInfoSidebarDetail.vue';
@@ -83,6 +84,9 @@ const {
 });
 
 const item = computed(() => rawItem.value as UserItem | null);
+
+// Backoffice (spec 035, owner 2026-12-02): the password rule errors also mark the Password field, the notice stays.
+const formValidationErrors = computed(() => withPasswordRuleCollection(validationErrors.value));
 
 const {
 	collectionPermissions: { createAllowed, revisionsAllowed },
@@ -466,7 +470,7 @@ const notFound = computed(() => !isNew.value && !loading.value && !item.value &&
 				:loading="loading"
 				:initial-values="user"
 				:primary-key="primaryKey"
-				:validation-errors="validationErrors"
+				:validation-errors="formValidationErrors"
 			/>
 
 			<!-- Backoffice (spec 029, D-207.4): passkeys, outside the form card (layout-patterns §8). -->

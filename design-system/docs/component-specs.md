@@ -2225,6 +2225,9 @@ Approved by the owner and design owner on 2026-12-02.
   `password_rule_regex` per pattern, `password_rule_history`, `password_rule_expiry`, `password_rule_min_age`.
 - Not a live region (no reading on every key); the shape of the icon and the `sr-only` text carry the state, never the
   color alone. The browser check (`utils/password-rules.ts`) follows the API rules; the server decides on save.
+- Rule errors of a save on the user page (owner 2026-12-02): every one in the ValidationErrors notice, and the Password
+  field marked invalid with the first one as its "Validation text" under the checklist (the page gives the `password_*`
+  errors the users collection; the DR settings regex error stays in the notice only, as in the Directus app).
 
 ### Password policies pages (Q-53; spec 035, D-218, no Directus counterpart)
 

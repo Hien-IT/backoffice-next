@@ -10,6 +10,18 @@ export function passwordRuleText(extensions: { type?: unknown; valid?: unknown }
 	return i18n.global.t(type.replace(/^password_/, 'password_rule_'), { valid: extensions?.valid });
 }
 
+/**
+ * The rule errors carry no `collection` (like the DR regex error), so BoForm (DR v-form) lists them only in its notice;
+ * given the users collection they also mark the Password field of the user page (owner 2026-12-02).
+ */
+export function withPasswordRuleCollection<T extends { type?: unknown; collection?: unknown }>(errors: T[]): T[] {
+	return errors.map((error) =>
+		typeof error.type === 'string' && error.type.startsWith('password_') && !error.collection
+			? { ...error, collection: 'directus_users' }
+			: error,
+	);
+}
+
 /** One text per password rule error of an API error; [] when it has none. */
 export function passwordRuleErrors(error: unknown): string[] {
 	const errors = (error as { errors?: unknown } | null | undefined)?.errors;
