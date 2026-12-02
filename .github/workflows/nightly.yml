@@ -28,6 +28,11 @@ jobs:
         # migration 20240716A fails with ER_INVALID_DEFAULT on `uploaded_on timestamp`.
         vendor: [maria, mssql, oracle, cockroachdb, postgres10, mysql, sqlite3]
     steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

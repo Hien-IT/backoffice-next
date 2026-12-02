@@ -19,6 +19,15 @@ api() { curl -s -H 'Host: backoffice.test' "$@"; } # the Backoffice domain (spec
 kind load docker-image --name "$cluster" hiennd23/backoffice-api:ci hiennd23/backoffice-web:ci
 
 helm repo add traefik https://traefik.github.io/charts >/dev/null
+# The Docker Hub images of the cluster come from the host, whose pulls are logged in (docker/login-action in ci.yml):
+# the kind node pulls anonymously and hits the Docker Hub rate limit on the self-hosted runner.
+hub_images=$({
+	sed -n 's/^ *image: *\([^ {]*\)$/\1/p' "$chart"/ci/deps*.yaml
+	helm template traefik traefik/traefik --version "$traefik_version" | sed -n 's/^ *image: *//p' | tr -d '"'
+} | grep -v '^cgr\.dev/' | sort -u)
+for image in $hub_images; do docker pull -q "$image"; done
+# shellcheck disable=SC2086 # one argument per image
+kind load docker-image --name "$cluster" $hub_images
 # ClusterIP: a LoadBalancer Service never gets an address on kind, and the script reaches Traefik through port-forward.
 # Idle keep-alive connections to the pods close after 4 s, before Node's 5 s keepAliveTimeout (Directus and Backoffice
 # keep the default): a request sent on a connection the pod is closing came back 502 (1 in 9866, CI 39837394576).

@@ -15,7 +15,12 @@ permissions:
 jobs:
   semgrep:
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
-    container: semgrep/semgrep:1.140.0
+    # Docker Hub pull logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+    container:
+      image: semgrep/semgrep:1.140.0
+      credentials:
+        username: ${{ secrets.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - run: semgrep scan --config p/typescript --error --metrics=off apps libs tests tools

@@ -138,6 +138,11 @@ jobs:
       PARITY_SHARD: ${{ matrix.shard && format('{0}/2', matrix.shard) || '' }}
       PARITY_STORAGES: ${{ matrix.storages }}
     steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -180,6 +185,11 @@ jobs:
       # Feature 007: the files and assets files of the port on both storages.
       PARITY_STORAGES: local,s3
     steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -210,6 +220,11 @@ jobs:
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     timeout-minutes: 45
     steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -240,6 +255,11 @@ jobs:
     env:
       PARITY_SUITE: matrix
     steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -269,6 +289,11 @@ jobs:
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     timeout-minutes: 30
     steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -300,6 +325,11 @@ jobs:
   docker:
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -359,6 +389,11 @@ jobs:
           - { config: proxy-api, shard: 4/4 }
           - { config: cors, shard: 1/1 }
     steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -422,6 +457,11 @@ jobs:
       BACKOFFICE_TAG: ci
       DEPLOY_KEEP: '1'
     steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -470,6 +510,11 @@ jobs:
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     timeout-minutes: 40
     steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:

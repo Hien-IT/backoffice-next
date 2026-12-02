@@ -29,6 +29,11 @@ jobs:
       PARITY_SUITE: matrix
       PARITY_MATRIX_SHARD: ${{ matrix.shard }}/4
     steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -62,6 +67,11 @@ jobs:
     env:
       PARITY_BLACKBOX_SETUP_APP: ${{ matrix.setup }}
     steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
