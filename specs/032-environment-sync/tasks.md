@@ -453,8 +453,8 @@ chi tiết dòng.
       quickstart; recipe Q-49 trong `component-specs.md`; `CLAUDE.md`; `SPECKIT-GUIDE.md`.
 - [x] T082 Local: unit API 3 file sync, unit web (517 file, ngưỡng coverage), `typecheck` và `lint` của `api`, `web`,
       `parity-tests`; xem trang thật trên API SQLite (so sánh bằng file 10 nhóm và 2 nhóm).
-- [ ] T083 CI: browser test của form, parity profile `sync`, E2E ba cấu hình (chưa chạy ở máy local); sửa job đỏ; ghi
-      commit và run CI vào spec Status.
+- [x] T083 CI: browser test của form, parity profile `sync`, E2E ba cấu hình; commit f3ba07e3, e23fdcbd, 62050901,
+      ca46d9e2, e85cb632, CI 46868929964 xanh ngay lượt đầu (25 job, 2026-12-02), không có job đỏ.
 - [x] T084 Chụp lại `environment-sync-1.png` và thêm `environment-sync-2.png` (trang xuất) cho vi và en bằng `docs:shots`
       (2026-12-02, Chromium 1248, API SQLite tạm); `environment-sync.shots.ts` có thêm test `environment export`.
 
