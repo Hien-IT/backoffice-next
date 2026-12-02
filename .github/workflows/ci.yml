@@ -19,7 +19,7 @@ permissions:
 
 # Every job of every workflow runs on the self-hosted runner (owner 2026-12-02); the repository variable CI_RUNS_ON
 # (JSON: a label or a label list, e.g. "ubuntu-latest") overrides it. Jobs use fixed compose project names and host
-# ports: one self-hosted runner per machine.
+# ports: every self-hosted runner has a Docker daemon of its own (owner 2026-12-02: one dind per runner).
 env:
   NX_NO_CLOUD: 'true'
   NX_DAEMON: 'false'

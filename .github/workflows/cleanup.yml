@@ -3,7 +3,8 @@
 # projects parity-<vendor> and benchmark, the kind cluster bo-deploy), the untagged images (every run replaces
 # hiennd23/backoffice-{api,web}:ci) and the build cache unused for 7 days. Tagged images stay, otherwise the jobs pull
 # them from Docker Hub again. The compose project bo-deploy is left alone: it is also the name of a real deployment
-# (deploy/compose), and the deploy job takes it down itself. Runs between two jobs: one runner per machine.
+# (deploy/compose), and the deploy job takes it down itself. Every runner has a Docker daemon of its own (one dind per
+# runner), so a run cleans the daemon of the runner that takes it, between two of its jobs.
 name: Cleanup
 
 on:
