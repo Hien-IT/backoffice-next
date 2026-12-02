@@ -80,7 +80,9 @@ test('connect form and a group table: no serious axe violation; Space ticks a ro
 		defineComponent({
 			setup: () => () =>
 				h('main', [
-					h(SyncConnectForm, { url: '', token: '', groups: [...GROUP_KEYS] as GroupKey[], busy: false }),
+					h(SyncConnectForm, { url: '', token: '', mode: 'url', groups: [...GROUP_KEYS] as GroupKey[], busy: false }),
+					// D-214.2: the same form with an export file as the source.
+					h(SyncConnectForm, { url: '', token: '', mode: 'file', groups: [] as GroupKey[], busy: false }),
 					h(SyncGroup, {
 						group: 'flows',
 						rows: ROWS,

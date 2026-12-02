@@ -6,7 +6,7 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { AdminApi } from './helpers/api.js';
 import { ADMIN, CONTENT_URL, DATA_PREFIX, e2eConfig, parseEnv } from './helpers/config.js';
 import { login, resetLastPage } from './helpers/login.js';
@@ -114,6 +114,10 @@ test('no Environment Sync entry and a not-found page when the API is Directus (p
 
 	await page.goto('/admin/settings/sync');
 	await expect(page.getByLabel('Static admin token of the source')).toHaveCount(0);
+
+	// D-214.2: nor the export page.
+	await page.goto('/admin/settings/sync/export');
+	await expect(page.getByText('Groups to export')).toHaveCount(0);
 });
 
 test('compare, tick a flow and a collection, confirm, and find them in the target; reload empties the form', async ({
@@ -171,4 +175,54 @@ test('a ticked delete is named in the confirm dialog with a danger button and is
 	// The result heading (the toast says "Environment sync applied").
 	await expect(page.getByRole('heading', { name: 'Applied', exact: true })).toBeVisible({ timeout: 60_000 });
 	await expect(api.call('GET', `/flows/${LOCAL_FLOW.id}`)).rejects.toThrow();
+});
+
+test('D-214.2: this environment exports to a JSON file; an export file of the source compares without a URL', async ({
+	page,
+}, testInfo) => {
+	test.skip(!backoffice, 'the page exists at Backoffice only');
+	test.setTimeout(120_000);
+
+	await open(page);
+	await page.getByRole('link', { name: 'Export this environment' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Export this environment' })).toBeVisible();
+	expect(await scan(page)).toEqual([]);
+	// Only the flows: the file holds that group alone.
+	for (const name of ['Data model', 'Roles and permissions', 'Settings', 'Translations', 'Presets']) {
+		await page.getByRole('checkbox', { name, exact: true }).click();
+	}
+	for (const name of ['Dashboards', 'Indexes', 'Folders', 'Extensions']) {
+		await page.getByRole('checkbox', { name, exact: true }).click();
+	}
+	const download = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Export', exact: true }).click();
+	const exported = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
+	expect(exported.data.info.backoffice).toBeTruthy();
+	expect(Object.keys(exported.data.state)).toEqual(['flows']);
+	await page.goto('/admin/settings/sync');
+
+	// The file of the source, read as an admin there would save it.
+	const state = await source.get(`${SOURCE_API}/backoffice/sync/state`, {
+		headers: { authorization: `Bearer ${SOURCE_TOKEN}` },
+	});
+	const file = testInfo.outputPath('source.json');
+	writeFileSync(file, await state.body());
+
+	await page.getByRole('radio', { name: 'Export file' }).click();
+	await expect(page.getByLabel('Source URL')).toHaveCount(0);
+	expect(await scan(page)).toEqual([]);
+	await page.getByTestId('sync-file-input').setInputFiles(file);
+	await expect(page.getByTestId('sync-file-name')).toHaveText('source.json');
+	// The groups to compare follow the file (all ten here).
+	await expect(page.getByRole('checkbox', { name: 'Folders', exact: true })).toBeChecked();
+	await page.getByRole('button', { name: 'Compare', exact: true }).click();
+	await expect(page.getByText(/^Source: Backoffice/)).toBeVisible({ timeout: 30_000 });
+
+	await page.getByTestId('sync-file-input').setInputFiles({
+		name: 'other.json',
+		mimeType: 'application/json',
+		buffer: Buffer.from('{"rows":[]}'),
+	});
+	await page.getByRole('button', { name: 'Compare', exact: true }).click();
+	await expect(page.getByText('The file is not an environment export.')).toBeVisible();
 });

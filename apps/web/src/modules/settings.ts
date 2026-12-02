@@ -231,6 +231,12 @@ export default defineModule({
 			path: 'sync',
 			component: () => import('./settings/routes/sync/SyncRoute.vue'),
 		},
+		// D-214.2: the export page of the environment sync (a file as the source of a target that cannot call this one).
+		{
+			name: 'settings-sync-export',
+			path: 'sync/export',
+			component: () => import('./settings/routes/sync/SyncExportRoute.vue'),
+		},
 		{
 			name: 'settings-extensions',
 			path: 'extensions',

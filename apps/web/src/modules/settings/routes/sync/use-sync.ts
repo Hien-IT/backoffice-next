@@ -1,7 +1,8 @@
 // Backoffice (spec 032, contracts/web.md): the state of the Environment Sync page. The source URL and token live in refs
-// of the page only (no store, no localStorage, no sessionStorage) and are cleared when the page goes away (FR-003).
+// of the page only (no store, no localStorage, no sessionStorage) and are cleared when the page goes away (FR-003); so
+// is the export file of D-214.2.
 // Ticking follows the rows: a row ticks the rows it depends on; a delete ticks and locks the rows deleted with it.
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
 import { apiFetch } from '../../../../api/sdk.ts';
 import {
 	GROUP_KEYS,
@@ -17,10 +18,13 @@ export interface ApiErrorBody {
 	errors?: { message?: string; extensions?: { code?: string; reason?: string } }[];
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+/** D-214.2: a body with an export file; the API reads this type after the admin check, past MAX_PAYLOAD_SIZE. */
+export const SYNC_FILE_TYPE = 'application/vnd.backoffice.sync+json';
+
+async function post<T>(path: string, body: unknown, type = 'application/json'): Promise<T> {
 	const res = await apiFetch(path, {
 		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
+		headers: { 'Content-Type': type },
 		body: JSON.stringify(body),
 	});
 
@@ -41,6 +45,9 @@ export const groupTickable = (row: SyncRow) => tickable(row) && row.state !== 't
 export function useSync() {
 	const url = ref('');
 	const token = ref('');
+	/** D-214.2: the source is called by URL, or read from an export file of it (kept in the page only, like the token). */
+	const mode = ref<'url' | 'file'>('url');
+	const file = shallowRef<{ name: string; content: unknown } | null>(null);
 	const groups = ref<GroupKey[]>([...GROUP_KEYS]);
 	const phase = ref<Phase>('idle');
 	const error = ref<ApiErrorBody | null>(null);
@@ -137,17 +144,36 @@ export function useSync() {
 
 	const selectedRows = computed(() => rows.value.filter((r) => selected.value.has(r.id)));
 
+	/** What names the source in a diff or apply body, and the media type of that body. */
+	const source = (): [Record<string, unknown>, string?] =>
+		mode.value === 'file' ? [{ file: file.value?.content }, SYNC_FILE_TYPE] : [{ url: url.value, token: token.value }];
+
+	/** Reads the picked export file; a file that is not JSON shows as the error of a compare. */
+	async function pickFile(picked: File | null | undefined) {
+		file.value = null;
+		error.value = null;
+		if (!picked) return;
+
+		try {
+			const content = JSON.parse(await picked.text()) as { data?: { state?: Record<string, unknown> } } | null;
+			file.value = { name: picked.name, content };
+
+			// An export of some groups only: compare those, a group the file lacks is refused by the API.
+			const inFile = GROUP_KEYS.filter((group) => content?.data?.state?.[group] !== undefined);
+			if (inFile.length > 0) groups.value = inFile;
+		} catch {
+			error.value = { errors: [{ extensions: { reason: 'The file is not an environment export' } }] };
+		}
+	}
+
 	async function compare() {
 		const previous = phase.value === 'idle' ? 'idle' : 'compared';
 		phase.value = 'comparing';
 		error.value = null;
 
 		try {
-			compared.value = await post<SyncDiff>('/backoffice/sync/diff', {
-				url: url.value,
-				token: token.value,
-				groups: groups.value,
-			});
+			const [from, type] = source();
+			compared.value = await post<SyncDiff>('/backoffice/sync/diff', { ...from, groups: groups.value }, type);
 
 			selected.value = new Set();
 			result.value = null;
@@ -164,13 +190,12 @@ export function useSync() {
 		error.value = null;
 
 		try {
-			result.value = await post<SyncResult>('/backoffice/sync/apply', {
-				url: url.value,
-				token: token.value,
-				hash: compared.value.hash,
-				groups: compared.value.groups,
-				selected: [...selected.value],
-			});
+			const [from, type] = source();
+			result.value = await post<SyncResult>(
+				'/backoffice/sync/apply',
+				{ ...from, hash: compared.value.hash, groups: compared.value.groups, selected: [...selected.value] },
+				type,
+			);
 
 			phase.value = 'done';
 		} catch (e) {
@@ -182,6 +207,7 @@ export function useSync() {
 	function clearSecrets() {
 		url.value = '';
 		token.value = '';
+		file.value = null;
 	}
 
 	onBeforeUnmount(clearSecrets);
@@ -189,6 +215,9 @@ export function useSync() {
 	return {
 		url,
 		token,
+		mode,
+		file,
+		pickFile,
 		groups,
 		phase,
 		error,
@@ -228,6 +257,7 @@ export function reasonMessage(
 		'The source redirected the request': 'sync_error_redirect',
 		'The source returned an unexpected response': 'sync_error_response',
 		'Another sync is being applied': 'sync_error_busy',
+		'The file is not an environment export': 'sync_error_file',
 	};
 
 	if (fixed[reason]) return { key: fixed[reason]! };
@@ -241,6 +271,9 @@ export function reasonMessage(
 
 	const vendor = /^Data model cannot be compared between (\S+) and (\S+)$/.exec(reason);
 	if (vendor) return { key: 'sync_error_vendor', params: { source: vendor[1]!, target: vendor[2]! } };
+
+	const group = /^The file has no "(\w+)" group$/.exec(reason);
+	if (group) return { key: 'sync_error_file_group', params: { group: group[1]! } };
 
 	return undefined;
 }

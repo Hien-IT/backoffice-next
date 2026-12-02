@@ -173,7 +173,7 @@ export default {
 	extension_source_upload: 'Uploaded',	// Spec 032 (D-214): Settings > Environment Sync (pull config from another Backoffice; nothing is stored).
 	settings_sync: 'Environment Sync',
 	sync_copy:
-		'Pull config from another Backoffice environment into this one. Enter the URL and a static admin token of the source, compare, tick the rows to take, then apply. The URL and token are never stored.',
+		'Pull config from another Backoffice environment into this one. Enter the URL and a static admin token of the source, or pick a file exported from it when this environment cannot reach it, compare, tick the rows to take, then apply. The URL, the token and the file are never stored.',
 	sync_source_url: 'Source URL',
 	sync_source_token: 'Static admin token of the source',
 	sync_groups: 'Groups to compare',
@@ -271,6 +271,20 @@ export default {
 	sync_error_version: 'Versions differ: source {app} {source}, here {target}.',
 	sync_error_migrations: 'The migrations of the two environments differ ({count}).',
 	sync_error_vendor: 'The data model cannot be compared between {source} and {target}.',
+	// D-214.2: an export file as the source.
+	sync_source_by_url: 'Another Backoffice by URL',
+	sync_source_by_file: 'Export file',
+	sync_file_browse: 'Choose file',
+	sync_file_hint: 'The JSON file saved with "Export this environment" at the source.',
+	sync_export: 'Export this environment',
+	sync_export_copy:
+		'Save the config of this environment as a JSON file. In an environment that cannot reach this one, open Environment Sync, choose the source "Export file" and pick the file.',
+	sync_export_groups: 'Groups to export',
+	sync_export_download: 'Export',
+	sync_export_warning:
+		'The file holds the roles, permissions, flows and settings of this environment. Keep it like a secret and delete it after use.',
+	sync_error_file: 'The file is not an environment export.',
+	sync_error_file_group: 'The file has no group "{group}". Untick it, or export again at the source.',
 	// Spec 033 (D-215, Q-50): the documentation area. The content itself is Vietnamese (FR-038); these are the frame.
 	docs_guides: 'Guides',
 	docs_api: 'API',

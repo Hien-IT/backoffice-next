@@ -196,6 +196,8 @@ export const ALLOWED_CALLS: AllowedCall[] = [
 	{ id: 234, method: 'GET', path: /^\/backoffice\/sync$/ },
 	{ id: 235, method: 'POST', path: /^\/backoffice\/sync\/diff$/ },
 	{ id: 236, method: 'POST', path: /^\/backoffice\/sync\/apply$/ },
+	// D-214.2: the export page saves the config state of this environment as a file.
+	{ id: 245, method: 'GET', path: /^\/backoffice\/sync\/state$/ },
 	// Spec 034 (specs/034-temporary-password/contracts/web.md, D-217): the temporary password flag (every app load) and
 	// the change of the password on /change-password.
 	{ id: 237, method: 'GET', path: /^\/backoffice\/users\/me\/password$/ },

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { apiFetch } from '../../../../api/sdk.ts';
 import type { SyncDiff, SyncRow } from './types.ts';
-import { reasonMessage, useSync } from './use-sync.ts';
+import { reasonMessage, SYNC_FILE_TYPE, useSync } from './use-sync.ts';
 
 vi.mock('../../../../api/sdk.ts', () => ({ apiFetch: vi.fn() }));
 
@@ -116,6 +116,44 @@ test('apply sends the hash, groups and ticked ids; "out of date" keeps the compa
 	wrapper.unmount();
 	expect(api.url.value).toBe('');
 	expect(api.token.value).toBe('');
+});
+
+test('D-214.2: an export file is the source of compare and apply, in its own media type; gone with the page', async () => {
+	const { api, wrapper } = setup();
+	const content = { data: { info: {}, state: { flows: [] } } };
+	const picked = (text: string) => ({ name: 'stg.json', text: async () => text }) as File;
+
+	api.mode.value = 'file';
+	await api.pickFile(picked('not json'));
+	expect(api.file.value).toBeNull();
+	expect(reasonMessage(api.error.value?.errors?.[0]?.extensions?.reason)).toEqual({ key: 'sync_error_file' });
+
+	await api.pickFile(picked(JSON.stringify(content)));
+	expect(api.error.value).toBeNull();
+	expect(api.file.value).toEqual({ name: 'stg.json', content });
+	// The groups to compare follow what the file holds (an export of some groups only).
+	expect(api.groups.value).toEqual(['flows']);
+
+	vi.mocked(apiFetch).mockResolvedValueOnce(answer(200, { data: DIFF }));
+	await api.compare();
+	api.toggle(DIFF.rows[0]!, true);
+	vi.mocked(apiFetch).mockResolvedValueOnce(answer(200, { data: {} }));
+	await api.apply();
+
+	const [diff, apply] = vi.mocked(apiFetch).mock.calls.map(([, init]) => init!);
+	expect(diff!.headers).toEqual({ 'Content-Type': SYNC_FILE_TYPE });
+	expect(JSON.parse(diff!.body as string)).toEqual({ file: content, groups: api.groups.value });
+	expect(apply!.headers).toEqual({ 'Content-Type': SYNC_FILE_TYPE });
+	expect(JSON.parse(apply!.body as string)).toEqual({
+		file: content,
+		hash: 'h1',
+		groups: ['schema', 'access', 'presets'],
+		selected: ['schema/collection:a'],
+	});
+
+	expect(storageSet).not.toHaveBeenCalled();
+	wrapper.unmount();
+	expect(api.file.value).toBeNull();
 });
 
 test('a tick takes its dependencies; an untick drops the rows that need it', async () => {

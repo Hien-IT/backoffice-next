@@ -168,7 +168,7 @@ export default {
 	extension_source_upload: 'Đã tải lên',	// Spec 032 (D-214): Settings > Đồng bộ môi trường (kéo cấu hình từ một Backoffice khác; không lưu gì).
 	settings_sync: 'Đồng bộ môi trường',
 	sync_copy:
-		'Kéo cấu hình từ một môi trường Backoffice khác vào môi trường này. Nhập URL và static token admin của nguồn, so sánh, tick các dòng cần lấy rồi áp dụng. URL và token không bao giờ được lưu.',
+		'Kéo cấu hình từ một môi trường Backoffice khác vào môi trường này. Nhập URL và static token admin của nguồn, hoặc chọn file đã xuất từ nguồn khi môi trường này không gọi được tới nguồn, so sánh, tick các dòng cần lấy rồi áp dụng. URL, token và file không bao giờ được lưu.',
 	sync_source_url: 'URL nguồn',
 	sync_source_token: 'Static token admin của nguồn',
 	sync_groups: 'Nhóm cần so sánh',
@@ -266,6 +266,20 @@ export default {
 	sync_error_version: 'Phiên bản khác nhau: nguồn {app} {source}, ở đây {target}.',
 	sync_error_migrations: 'Migration của hai môi trường khác nhau ({count}).',
 	sync_error_vendor: 'Không so sánh được data model giữa {source} và {target}.',
+	// D-214.2: an export file as the source.
+	sync_source_by_url: 'Backoffice khác qua URL',
+	sync_source_by_file: 'File xuất',
+	sync_file_browse: 'Chọn file',
+	sync_file_hint: 'File JSON lưu bằng nút "Xuất môi trường này" ở nguồn.',
+	sync_export: 'Xuất môi trường này',
+	sync_export_copy:
+		'Lưu cấu hình của môi trường này thành một file JSON. Ở môi trường không gọi được tới đây, mở Đồng bộ môi trường, chọn nguồn "File xuất" rồi chọn file.',
+	sync_export_groups: 'Nhóm cần xuất',
+	sync_export_download: 'Xuất',
+	sync_export_warning:
+		'File chứa vai trò, quyền, flow và cài đặt của môi trường này. Giữ file như một bí mật và xóa sau khi dùng.',
+	sync_error_file: 'File không phải là file xuất môi trường.',
+	sync_error_file_group: 'File không có nhóm "{group}". Bỏ tick nhóm đó, hoặc xuất lại ở nguồn.',
 	// Spec 033 (D-215, Q-50): khu tài liệu.
 	docs_guides: 'Hướng dẫn',
 	docs_api: 'API',

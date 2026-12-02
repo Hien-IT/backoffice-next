@@ -199,3 +199,35 @@ test('a stale comparison shows the reason and a Compare again button', async () 
 	expect(wrapper.text()).toContain('One of the environments changed after the comparison. Compare again.');
 	expect(bodyButton((text) => text === 'Compare again')).toBeTruthy();
 });
+
+test('D-214.2: the source can be an export file; the header links to the export page', async () => {
+	const wrapper = await mountPage();
+	expect(wrapper.find('[data-testid="sync-file-input"]').exists()).toBe(false);
+
+	await wrapper.findAll('[role="radio"]')[1]!.trigger('click');
+	await flushPromises();
+	expect(wrapper.find('input[type="password"]').exists()).toBe(false);
+	expect(wrapper.text()).toContain('The JSON file saved with "Export this environment" at the source.');
+
+	expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined();
+
+	const content = { data: { info: {}, state: {} } };
+	const input = wrapper.get('[data-testid="sync-file-input"]');
+	Object.defineProperty(input.element, 'files', {
+		value: [{ name: 'stg.json', text: async () => JSON.stringify(content) }],
+	});
+	await input.trigger('change');
+	await flushPromises();
+	expect(wrapper.get('[data-testid="sync-file-name"]').text()).toBe('stg.json');
+
+	vi.mocked(apiFetch).mockResolvedValueOnce(answer(200, { data: DIFF }));
+	await wrapper.get('form').trigger('submit');
+	await flushPromises();
+	expect(JSON.parse(vi.mocked(apiFetch).mock.calls[0]![1]!.body as string).file).toEqual(content);
+	expect(wrapper.text()).toContain('Nightly');
+
+	const exportLink = [...document.body.querySelectorAll('a')].find((a) =>
+		a.textContent?.includes('Export this environment'),
+	);
+	expect(exportLink?.getAttribute('href')).toBe('/settings/sync/export');
+});

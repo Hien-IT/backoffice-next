@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Backoffice (spec 032, D-214.1, contracts/web.md, recipe Q-49): Settings > Environment Sync. One screen compares and
-// selects: connect form, the rows per group with a state filter, a confirm dialog, the result. Hidden when the API is DR
-// (the probe of useEnvironmentSync answers 404 there): the page shows the Settings not-found page.
+// selects: connect form, the rows per group with a state filter, a confirm dialog, the result. D-214.2: the header links
+// to the export page (SyncExportRoute), whose file a target that cannot call this environment takes as its source. Hidden
+// when the API is DR (the probe of useEnvironmentSync answers 404 there): the page shows the Settings not-found page.
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BoButton from '../../../../components/BoButton.vue';
@@ -33,7 +34,7 @@ const probed = ref(false);
 ready.then(() => (probed.value = true));
 
 const sync = useSync();
-const { url, token, groups, phase, error, compared, rows, selected, selectedRows, result, filter } = sync;
+const { url, token, mode, file, groups, phase, error, compared, rows, selected, selectedRows, result, filter } = sync;
 
 const detail = ref<SyncRow | null>(null);
 const detailOpen = ref(false);
@@ -102,8 +103,16 @@ async function confirm() {
 			<SettingsNavigation />
 		</template>
 
-		<template v-if="phase === 'compared' || phase === 'applying'" #actions>
-			<BoButton icon="check" :disabled="selected.size === 0 || busy" @click="confirmOpen = true">
+		<template #actions>
+			<BoButton variant="secondary" icon="download" to="/settings/sync/export">
+				{{ t('sync_export') }}
+			</BoButton>
+			<BoButton
+				v-if="phase === 'compared' || phase === 'applying'"
+				icon="check"
+				:disabled="selected.size === 0 || busy"
+				@click="confirmOpen = true"
+			>
 				{{ t('sync_apply_count', { count: selected.size }) }}
 			</BoButton>
 		</template>
@@ -115,8 +124,11 @@ async function confirm() {
 				v-model:url="url"
 				v-model:token="token"
 				v-model:groups="groups"
+				v-model:mode="mode"
+				:file-name="file?.name"
 				:busy="busy"
 				@compare="sync.compare()"
+				@pick="sync.pickFile"
 			/>
 
 			<BoNotice v-if="error" type="danger">

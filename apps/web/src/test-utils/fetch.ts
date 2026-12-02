@@ -283,6 +283,8 @@ export const KNOWN_REQUESTS: { id: number; method: string; path: RegExp }[] = [
 	{ id: 234, method: 'GET', path: /^\/backoffice\/sync$/ },
 	{ id: 235, method: 'POST', path: /^\/backoffice\/sync\/diff$/ },
 	{ id: 236, method: 'POST', path: /^\/backoffice\/sync\/apply$/ },
+	// D-214.2: the export page saves the config state of this environment as a file.
+	{ id: 245, method: 'GET', path: /^\/backoffice\/sync\/state$/ },
 	// Spec 034 (D-217): the temporary password flag (read on every hydrate) and the change of the password.
 	{ id: 237, method: 'GET', path: /^\/backoffice\/users\/me\/password$/ },
 	{ id: 238, method: 'POST', path: /^\/backoffice\/users\/me\/password$/ },
