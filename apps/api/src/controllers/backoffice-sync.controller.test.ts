@@ -10,6 +10,7 @@ import { createAuthDb } from '../../test/directus-db.js';
 import { type App, createApp } from '../app.js';
 import { clearSystemCache } from '../cache.js';
 import { BackofficeSyncService } from '../services/backoffice-sync.service.js';
+import { SYNC_FILE_TYPE } from './backoffice-sync.controller.js';
 
 const state = vi.hoisted(() => ({ db: undefined as unknown as Knex }));
 const calls = vi.hoisted(() => ({ info: vi.fn(), state: vi.fn(), diff: vi.fn(), apply: vi.fn() }));
@@ -176,4 +177,45 @@ test('POST apply validates hash and selected and answers 200 { data }', async ()
 		hash: 'h',
 		selected: ['flows/flow:f1'],
 	});
+});
+
+test('D-214.2: an export file instead of url + token; its media type passes MAX_PAYLOAD_SIZE after the admin check', async () => {
+	calls.diff.mockResolvedValue({ hash: 'h', rows: [] });
+	const agent = await start();
+	// Larger than the 1mb MAX_PAYLOAD_SIZE of the global JSON parser.
+	const file = { data: { info: {}, state: { folders: [{ id: 'a', name: 'x'.repeat(2 * 1024 * 1024) }] } } };
+	const send = (body: unknown, auth = admin()) =>
+		agent
+			.post('/backoffice/sync/diff')
+			.set('Authorization', auth)
+			.set('Content-Type', SYNC_FILE_TYPE)
+			.send(JSON.stringify(body));
+
+	const ok = await send({ file, groups: ['folders'] });
+	expect(ok.status).toBe(200);
+	expect(calls.diff).toHaveBeenCalledWith({ file, groups: ['folders'] });
+
+	expect((await send({ file, url: 'https://s', token: 't' })).status).toBe(400);
+	expect((await send({ file, token: 't' })).status).toBe(400);
+	expect((await send({ file }, user())).status).toBe(403);
+	expect((await send('{')).body.errors[0].extensions.code).toBe('INVALID_PAYLOAD');
+
+	calls.apply.mockResolvedValue({ created: {}, warnings: [] });
+	const apply = (body: unknown) =>
+		agent
+			.post('/backoffice/sync/apply')
+			.set('Authorization', admin())
+			.set('Content-Type', SYNC_FILE_TYPE)
+			.send(JSON.stringify(body));
+	expect((await apply({ file, hash: 'h', selected: ['folders/folder:a'] })).status).toBe(200);
+	expect(calls.apply).toHaveBeenCalledWith({ file, hash: 'h', selected: ['folders/folder:a'] });
+	expect((await apply({ file, url: 'https://s', token: 't', hash: 'h', selected: ['x'] })).status).toBe(400);
+	expect((await apply({ hash: 'h', selected: ['x'] })).status).toBe(400);
+
+	const small = await agent
+		.post('/backoffice/sync/diff')
+		.set('Authorization', admin())
+		.send({ file: { data: {} } });
+	expect(small.status).toBe(200);
+	expect(calls.diff).toHaveBeenCalledTimes(2);
 });

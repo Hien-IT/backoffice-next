@@ -1,7 +1,15 @@
 // Backoffice (spec 032, contracts/tests.md §1, FR-004, FR-006): calls to the source and how their failures read.
 import type { SchemaOverview } from '@backoffice/types';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { fetchInfo, fetchState, filterState, normalizeUrl, SOURCE_MAX_BYTES, SOURCE_TIMEOUT } from './source.js';
+import {
+	fetchInfo,
+	fetchState,
+	filterState,
+	normalizeUrl,
+	parseFile,
+	SOURCE_MAX_BYTES,
+	SOURCE_TIMEOUT,
+} from './source.js';
 
 const get = vi.hoisted(() => vi.fn());
 vi.mock('../request/index.js', () => ({ getAxios: async () => ({ get }) }));
@@ -129,4 +137,19 @@ describe('fetchState and filterState', () => {
 		answer(200, { data: { info, state: { folders: 'nope' } } });
 		expect((await failure(fetchState('https://source.example', TOKEN, ['folders'], schema))).status).toBe(503);
 	});
+});
+
+test('parseFile (D-214.2): the saved answer of GET state; anything else is a 400, not a 503', () => {
+	expect(parseFile({ data: { info: { ...info, extra: 1 }, state: { folders: [] } } })).toEqual({
+		info,
+		state: { folders: [] },
+	});
+
+	const bad = [null, 'text', {}, { info, state: {} }, { data: { info } }, { data: { info: {}, state: {} } }];
+
+	for (const data of [...bad, { data: { info, state: { folders: 'nope' } } }]) {
+		expect(() => parseFile(data)).toThrow(
+			expect.objectContaining({ status: 400, message: expect.stringContaining('not an environment export') }),
+		);
+	}
 });

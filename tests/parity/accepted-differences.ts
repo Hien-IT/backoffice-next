@@ -719,6 +719,13 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The Settings page of the environment sync is in the Backoffice app only, hidden when the API is Directus (probe GET /backoffice/sync 404); E2E settings-sync.spec.ts in the three configurations.',
 	},
+	{
+		id: 'D-214.2',
+		feature: '032',
+		kind: 'doc',
+		reason:
+			'POST /backoffice/sync/diff and /apply take an export file (`file`: the answer of GET /backoffice/sync/state of the source) instead of `url` + `token`, for a target that cannot call the source; the page exports that file. Backoffice only (Directus 404 on the routes of D-214); tests/parity/src/sync/diff.test.ts compares the file with the URL source.',
+	},
 	// Spec 033 (D-215): the documentation area of the app.
 	{
 		id: 'D-215',

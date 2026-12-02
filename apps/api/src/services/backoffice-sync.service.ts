@@ -1,5 +1,6 @@
 // Backoffice (spec 032, D-214, contracts/api.md): environment sync. The target reads the config of a source Backoffice
-// (URL + static admin token, nothing stored), compares it with its own and applies the rows the admin ticked.
+// (URL + static admin token, or an export file of the source since D-214.2; nothing stored), compares it with its own
+// and applies the rows the admin ticked.
 import { ForbiddenError, InvalidPayloadError, InvalidQueryError, ServiceUnavailableError } from '@backoffice/errors';
 import type { AbstractServiceOptions, Accountability, SchemaOverview, Snapshot } from '@backoffice/types';
 import type { Knex } from 'knex';
@@ -11,7 +12,7 @@ import { useLogger } from '../logger/index.js';
 import { getSchema } from '../schema/get-database-schema.js';
 import { afterCommit, applySchema, assertCallerAdmin, writeRows } from '../sync/apply.js';
 import { diffStates, hashStates, optionFolder } from '../sync/diff.js';
-import { fetchInfo, fetchState, normalizeUrl } from '../sync/source.js';
+import { fetchInfo, fetchState, filterState, normalizeUrl, notAnExport, parseFile } from '../sync/source.js';
 import { readState } from '../sync/state.js';
 import {
 	GROUP_KEYS,
@@ -25,9 +26,11 @@ import { transaction } from '../utils/transaction.js';
 import { validateSnapshot } from '../utils/validate-snapshot.js';
 import { BACKOFFICE_VERSION } from '../version.js';
 
+/** The source is either called (`url` + `token`) or read from an export file (`file`, D-214.2). */
 export interface SyncRequest {
-	url: string;
-	token: string;
+	url?: string;
+	token?: string;
+	file?: unknown;
 	groups?: GroupKey[];
 }
 
@@ -167,17 +170,32 @@ export class BackofficeSyncService {
 	async compare(request: SyncRequest): Promise<SyncDiff & { sourceState: SyncState; targetState: SyncState }> {
 		this.assertAdmin();
 		const groups = parseGroups(request.groups);
-		const base = normalizeUrl(request.url);
+		const fromFile = request.file !== undefined;
+		let source: SyncInfo;
+		let sourceState: SyncState;
 
-		const source = await fetchInfo(base, request.token);
-		compareInfo(source, await this.info(), groups);
+		if (fromFile) {
+			const file = parseFile(request.file);
+			source = file.info;
+			compareInfo(source, await this.info(), groups);
 
-		const sourceState = await fetchState(base, request.token, groups, this.schema);
+			// A group the file lacks would read as empty and offer every target row for deletion.
+			const missing = groups.find((group) => file.state[group] === undefined);
+			if (missing) throw new InvalidPayloadError({ reason: `The file has no "${missing}" group` });
+
+			sourceState = filterState(file.state, groups, this.schema);
+		} else {
+			const base = normalizeUrl(request.url!);
+			source = await fetchInfo(base, request.token!);
+			compareInfo(source, await this.info(), groups);
+			sourceState = await fetchState(base, request.token!, groups, this.schema);
+		}
 
 		if (sourceState.schema) {
 			try {
 				validateSnapshot({ ...sourceState.schema, systemFields: [] } as Snapshot);
 			} catch {
+				if (fromFile) throw notAnExport();
 				throw new ServiceUnavailableError({ service: 'sync', reason: 'The source returned an unexpected response' });
 			}
 		}

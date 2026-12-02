@@ -89,21 +89,25 @@ const infoSchema = Joi.object({
 		.required(),
 }).unknown(true);
 
-function shaped<T>(schema: Joi.Schema, value: unknown): T {
+function shaped<T>(
+	schema: Joi.Schema,
+	value: unknown,
+	fail: () => Error = () => unavailable('The source returned an unexpected response'),
+): T {
 	const { error, value: valid } = schema.validate(value);
-	if (error) throw unavailable('The source returned an unexpected response');
+	if (error) throw fail();
 	return valid as T;
 }
 
-export async function fetchInfo(base: string, token: string): Promise<SyncInfo> {
-	const info = shaped<SyncInfo>(infoSchema, await get(base, '/backoffice/sync', token));
+const onlyInfo = (info: SyncInfo): SyncInfo => ({
+	backoffice: info.backoffice,
+	directus: info.directus,
+	vendor: info.vendor,
+	migrations: { directus: info.migrations.directus, backoffice: info.migrations.backoffice },
+});
 
-	return {
-		backoffice: info.backoffice,
-		directus: info.directus,
-		vendor: info.vendor,
-		migrations: { directus: info.migrations.directus, backoffice: info.migrations.backoffice },
-	};
+export async function fetchInfo(base: string, token: string): Promise<SyncInfo> {
+	return onlyInfo(shaped<SyncInfo>(infoSchema, await get(base, '/backoffice/sync', token)));
 }
 
 const rows = Joi.array().items(Joi.object().unknown(true));
@@ -139,6 +143,25 @@ const stateSchema = Joi.object({
 		}),
 	),
 }).unknown(true);
+
+export const notAnExport = () => new InvalidPayloadError({ reason: 'The file is not an environment export' });
+
+/**
+ * D-214.2: the source read from an export file when the target cannot call the source. The file is the answer of
+ * GET /backoffice/sync/state as is (`{ data: { info, state } }`), saved by the page or with curl. Same shape checks as
+ * a remote answer; a wrong file is a 400.
+ */
+export function parseFile(file: unknown): { info: SyncInfo; state: SyncState } {
+	const { data } = shaped<{ data: { info: SyncInfo; state: SyncState } }>(
+		Joi.object({
+			data: Joi.object({ info: infoSchema.required(), state: stateSchema.required() }).unknown(true).required(),
+		}).unknown(true),
+		file,
+		notAnExport,
+	);
+
+	return { info: onlyInfo(data.info), state: data.state };
+}
 
 /** Keeps only the columns the target has for the table (FR-006: nothing unknown is ever written). */
 function pick(row: Row, columns: string[]): Row {

@@ -34,13 +34,17 @@ export async function target<T = any>(
 	method: string,
 	path: string,
 	body?: unknown,
-	{ base = TARGET!, token = TARGET_TOKEN }: { base?: string; token?: string | null } = {},
+	{
+		base = TARGET!,
+		token = TARGET_TOKEN,
+		type = 'application/json',
+	}: { base?: string; token?: string | null; type?: string } = {},
 ): Promise<Answer<T>> {
 	const res = await fetch(new URL(path, base), {
 		method,
 		headers: {
 			...(token ? { authorization: `Bearer ${token}` } : {}),
-			...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+			...(body !== undefined ? { 'content-type': type } : {}),
 		},
 		...(body !== undefined ? { body: JSON.stringify(body) } : {}),
 	});
@@ -81,6 +85,9 @@ export async function apply(
 		{ base },
 	);
 }
+
+/** D-214.2: the media type of a diff/apply body that carries an export file (read past MAX_PAYLOAD_SIZE). */
+export const FILE_TYPE = 'application/vnd.backoffice.sync+json';
 
 export const rowOf = (rows: { id: string }[], id: string) => rows.find((r) => r.id === id) as any;
 

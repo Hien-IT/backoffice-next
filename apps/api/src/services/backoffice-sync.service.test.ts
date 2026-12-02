@@ -106,6 +106,41 @@ test('compare checks the versions before reading any config, then reads both sid
 	expect(diff.hash).toMatch(/^[0-9a-f]{40}$/);
 });
 
+test('D-214.2: an export file is the source without any call; a wrong file or a missing group is a 400', async () => {
+	// The columns the target knows: anything else in the file is dropped (FR-006).
+	const fields = Object.fromEntries(['id', 'name', 'parent'].map((field) => [field, { field, special: [] }]));
+	const known = { collections: { directus_folders: { primary: 'id', fields } }, relations: [] } as never;
+	const service = () => new BackofficeSyncService({ schema: known, accountability: { admin: true } as never });
+
+	const state = { folders: [{ id: 'a', name: 'A', parent: null, evil: 'x' }] };
+	const file = { data: { info: target, state } };
+	const diff = await service().diff({ file, groups: ['folders'] });
+
+	expect(fetchInfo).not.toHaveBeenCalled();
+	expect(fetchState).not.toHaveBeenCalled();
+	expect(diff).toMatchObject({ source: target, rows: [{ id: 'folders/folder:a', state: 'source_only' }] });
+	expect(diff.rows[0]!.source).toEqual({ id: 'a', name: 'A', parent: null });
+
+	const refused = (request: Parameters<BackofficeSyncService['compare']>[0]) =>
+		service()
+			.compare(request)
+			.catch((e) => e);
+
+	expect(await refused({ file: { data: { info: { ...target, backoffice: '9.9.9' }, state } } })).toMatchObject({
+		status: 400,
+		message: expect.stringContaining('Version mismatch'),
+	});
+	expect(await refused({ file, groups: ['folders', 'flows'] })).toMatchObject({
+		status: 400,
+		message: expect.stringContaining('The file has no "flows" group'),
+	});
+	expect(await refused({ file: { data: { state } } })).toMatchObject({
+		status: 400,
+		message: expect.stringContaining('The file is not an environment export'),
+	});
+	expect(readState).toHaveBeenCalledTimes(1);
+});
+
 const r = (id: string, over: Partial<SyncRow> = {}): SyncRow =>
 	({
 		id,

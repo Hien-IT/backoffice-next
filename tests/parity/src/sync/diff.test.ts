@@ -1,7 +1,7 @@
 // Spec 032 US1 (FR-007..FR-015, FR-029, contracts/tests.md §2b, profile sync): the comparison of the main Backoffice
 // (source) with backoffice-api-sync (target) shows the four states per group and writes nothing on either side.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { diff, rowOf, source, TARGET, TARGET_2_IN_DOCKER, TARGET_TOKEN, target } from './helpers.js';
+import { diff, FILE_TYPE, rowOf, source, TARGET, TARGET_2_IN_DOCKER, TARGET_TOKEN, target } from './helpers.js';
 import { cleanup, newSeed, seed } from './seed.js';
 
 const s = newSeed();
@@ -92,5 +92,41 @@ describe.skipIf(!TARGET)('profile sync: diff', () => {
 
 		expect(answer.status, JSON.stringify(answer.body)).toBe(200);
 		expect(answer.body.data.rows.filter((r: any) => r.state !== 'same')).toEqual([]);
+	}, 120_000);
+
+	test('D-214.2: the export file of the source compares like the source by URL, with no call to it, and applies', async () => {
+		// The file is the answer of GET /backoffice/sync/state as is (larger than MAX_PAYLOAD_SIZE on this database).
+		const file = await source('GET', '/backoffice/sync/state');
+		const byUrl = (await diff(ALL)).body.data;
+		const post = (path: string, body: Record<string, unknown>) => target('POST', path, body, { type: FILE_TYPE });
+
+		const byFile = await post('/backoffice/sync/diff', { file, groups: ALL });
+		expect(byFile.status, JSON.stringify(byFile.body).slice(0, 500)).toBe(200);
+		expect(byFile.body.data).toEqual(byUrl);
+
+		const noGroup = await post('/backoffice/sync/diff', {
+			file: { data: { ...file.data, state: {} } },
+			groups: ['flows'],
+		});
+		expect(noGroup.status).toBe(400);
+		expect(noGroup.body.errors[0].extensions.reason).toBe('The file has no "flows" group');
+
+		const notExport = await post('/backoffice/sync/diff', { file: { rows: [] } });
+		expect(notExport.status).toBe(400);
+		expect(notExport.body.errors[0].extensions.reason).toBe('The file is not an environment export');
+
+		const both = await post('/backoffice/sync/diff', { file, url: 'http://unreachable.invalid', token: 'x' });
+		expect(both.status).toBe(400);
+
+		const folder = `folders/folder:${s.folder}`;
+		const applied = await post('/backoffice/sync/apply', {
+			file,
+			hash: byFile.body.data.hash,
+			groups: ALL,
+			selected: [folder],
+		});
+		expect(applied.status, JSON.stringify(applied.body)).toBe(200);
+		expect(applied.body.data.created).toEqual({ folders: 1 });
+		expect((await target('GET', `/folders/${s.folder}`)).status).toBe(200);
 	}, 120_000);
 });
