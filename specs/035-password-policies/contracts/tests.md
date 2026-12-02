@@ -65,6 +65,7 @@ policy trỏ tới password policy đích chưa có → kéo theo; Settings cũn
 |------|-------------|------------------|--------|
 | `settings-password-policies.spec.ts` | tạo theo mockup; lỗi đúng ô (tên trùng, History 11); sửa; chọn mặc định ở Project; gán ở access policy (sau Enforce TFA); xóa policy đang dùng; axe | không mục menu, trang not-found, không ô chọn | luồng chính |
 | `users-password-policy.spec.ts` | checklist tick khi gõ ở trang user; mật khẩu yếu → lỗi dưới ô; đạt → lưu; dùng lại → lỗi lịch sử; `/change-password` có checklist; hết hạn bằng `page.route` → trang đổi với lời giải thích hết hạn | không checklist | luồng chính |
+| `login-passkey.spec.ts` (029, chromium, thêm 2026-12-02) | hết hạn thật (lùi `date_created` của lịch sử trong DB của profile `web` quá Expiry Days) → đăng nhập passkey vào `/change-password` với lời giải thích hết hạn; đổi mật khẩu → vào app, tải lại vẫn ở trong (US4 kịch bản 9, FR-031) | không nút passkey | không nút passkey |
 
 Kèm: `helpers/allowed-paths.ts`, `test-utils/fetch.ts`; spec perf của Settings thêm request của `usePasswordPolicies`.
 Mọi user, role, policy test tạo trong spec và xóa ở `afterAll`.

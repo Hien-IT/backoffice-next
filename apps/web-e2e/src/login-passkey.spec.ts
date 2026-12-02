@@ -2,9 +2,12 @@
 // http://localhost:8162 (proxy-api, the backoffice-api-passkey replica). A TFA user is not asked for the OTP; a user of a
 // role enforcing TFA is not sent to /tfa-setup, also after a reload, while a password sign-in still is (D-207.3,
 // D-207.5); a cancelled dialog leaves the form as it was. At proxy-directus and cors there is no passkey button.
+// Spec 035 (US4 scenario 9, FR-031): a passkey sign-in of a user whose password expired opens /change-password, and a
+// new password lets the user in.
 import type { Page } from '@playwright/test';
 import { AdminApi } from './helpers/api.js';
-import { e2eConfig, passkeyWebUrl } from './helpers/config.js';
+import { DATA_PREFIX, e2eConfig, passkeyWebUrl } from './helpers/config.js';
+import { closeHostDb, hostDb } from './helpers/db-rows.js';
 import { Fixtures, TFA_SECRET, type TestUser, totp } from './helpers/fixtures.js';
 import { login } from './helpers/login.js';
 import { expect, test } from './helpers/requests.js';
@@ -15,6 +18,8 @@ const LIVE = e2eConfig === 'proxy-api';
 // After a sign-in the app opens the last page of the user (last_page, like DR): Content, or the own user page where the
 // passkey was added when that page was saved as last_page before the sign-out (CI 41305198458).
 const SIGNED_IN = /\/admin\/(content|users)(\/[^/?#]+)?$/;
+const DAY = 24 * 60 * 60 * 1000;
+const RENEWED = 'Renewed-passkey-14';
 
 /** Like login.spec.ts: the sign-out has finished once the login page shows reason=SIGN_OUT. */
 async function signOut(page: Page) {
@@ -27,6 +32,7 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'WebAuthn virtual aut
 
 let api: AdminApi;
 let fixtures: Fixtures;
+let passwordPolicy: string | undefined;
 
 test.beforeAll(async ({ playwright }) => {
 	api = new AdminApi(await playwright.request.newContext());
@@ -36,6 +42,8 @@ test.beforeAll(async ({ playwright }) => {
 // Outside chromium every test is skipped and beforeAll does not run, but afterAll does (CI 41305198458).
 test.afterAll(async () => {
 	await fixtures?.cleanup();
+	if (passwordPolicy) await api.deletePasswordPolicy(passwordPolicy).catch(() => undefined);
+	await closeHostDb();
 });
 
 const passkeyButton = (page: Page) => page.getByRole('button', { name: 'Sign in with a passkey' });
@@ -126,5 +134,40 @@ test.describe('proxy-api', () => {
 		await openLogin(page);
 		await login(page, user);
 		await expect(page).toHaveURL(/\/admin\/tfa-setup/);
+	});
+
+	test('an expired password: a passkey sign-in opens /change-password, a new password lets the user in (spec 035 US4)', async ({
+		page,
+	}) => {
+		passwordPolicy = (
+			await api.createPasswordPolicy({
+				name: `${DATA_PREFIX} passkey expiry ${Date.now().toString(36)}`,
+				expiry_days: 30,
+			})
+		).id;
+		const user = await fixtures.user('passkey-expired', {
+			role: await fixtures.role('passkey expired', { admin: true, passwordPolicy }),
+		});
+		await registerPasskey(page, user);
+
+		// Real expiry: the history rows (written when the user was created) older than Expiry Days. Twice the days, so
+		// the time zone of a timestamp column cannot bring the row back under the limit.
+		const aged = await hostDb()('backoffice_password_history')
+			.where({ user: user.id })
+			.update({ date_created: new Date(Date.now() - 60 * DAY) });
+		expect(aged).toBeGreaterThan(0);
+
+		await openLogin(page);
+		await passkeyButton(page).click();
+		await expect(page).toHaveURL(/\/admin\/change-password/);
+		await expect(page.getByText('Your password has expired. Set a new one to continue.')).toBeVisible();
+
+		// Password inputs have no textbox role: by their label.
+		await page.getByLabel('New Password', { exact: true }).fill(RENEWED);
+		await page.getByLabel('Confirm New Password', { exact: true }).fill(RENEWED);
+		await page.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(page).toHaveURL(SIGNED_IN);
+		await page.reload();
+		await expect(page).toHaveURL(SIGNED_IN);
 	});
 });
