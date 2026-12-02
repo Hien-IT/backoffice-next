@@ -20,7 +20,7 @@ probe + dialog chọn file + chip "Uploaded" + menu (R6). Fixture `.tgz` đã c�
 **Language/Version**: TypeScript 5.9.3 strict, Node.js 22 LTS, ESM, pnpm 10.27, Nx 23; swc cho `apps/api`, Vite cho
 `apps/web`.
 
-**Primary Dependencies**: không gói mới. Có sẵn: NestJS 12, Busboy 1.6.0 (`files.controller.ts`), `bytes`, `tar` 7.5.19,
+**Primary Dependencies**: không gói mới. Có sẵn: NestJS 12, Busboy 1.6.0 (`files.controller.ts`), `bytes`, `tar` 7.5.19 (8.0.5 since 2026-12-02),
 `fs-extra`, `p-queue`, `@backoffice/storage*` (kho dùng chung), `@backoffice/extensions` (`ExtensionManifest`,
 `EXTENSION_PKG_KEY`, `resolveFsExtensions`, `generateExtensionsEntrypoint`), `@backoffice/errors` (`InvalidPayloadError`,
 `ContentTooLargeError`, `LimitExceededError`, `ServiceUnavailableError`), lock Redis (`withSettingsLock`), bus; web: Vue
