@@ -17,16 +17,16 @@ concurrency:
 permissions:
   contents: read
 
-# Every job of every workflow runs on the repository variable CI_RUNS_ON (JSON: a label or a label list, e.g.
-# ["self-hosted","Linux","X64"]), ubuntu-latest when unset. Jobs use fixed compose project names and host ports: one
-# self-hosted runner per machine.
+# Every job of every workflow runs on the self-hosted runner (owner 2026-12-02); the repository variable CI_RUNS_ON
+# (JSON: a label or a label list, e.g. "ubuntu-latest") overrides it. Jobs use fixed compose project names and host
+# ports: one self-hosted runner per machine.
 env:
   NX_NO_CLOUD: 'true'
   NX_DAEMON: 'false'
 
 jobs:
   guard-directus:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,7 +37,7 @@ jobs:
           github.base_ref) || github.event.before }}
 
   quality:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -81,7 +81,7 @@ jobs:
           done
 
   guard-differences:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -93,7 +93,7 @@ jobs:
         run: pnpm --filter @backoffice/parity-tests exec vitest run src/accepted-differences.test.ts
 
   parity:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -169,7 +169,7 @@ jobs:
   # One job per app run, every key type each (about 6 minutes of tests instead of 13 in one job). Not split by key type:
   # the uuid and string blocks of the Directus tests also read the integer collections.
   parity-blackbox:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -207,7 +207,7 @@ jobs:
   # memory with purge, Redis, Redis with purge) and the WebSocket pair: the port of the Directus cache blackbox tests,
   # the cases across apps, Redis down and the websocket.event bus.
   parity-cache:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -235,7 +235,7 @@ jobs:
   # Feature 004 (SC-001): one shard of the full permission matrix per push, rotating with the run number; the whole
   # matrix runs in parity-matrix.yml (weekly and by hand). n = 4 shards of about 6 minutes (tasks.md, T058).
   parity-matrix-rotating:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     timeout-minutes: 60
     env:
       PARITY_SUITE: matrix
@@ -266,7 +266,7 @@ jobs:
   # Feature 004 (FR-106, SC-008): the Directus app 11.17.4 through the reverse proxy (routes of 001 to 004 to the new
   # app), driven by Playwright; the rows of each scenario are compared with a run at Directus alone.
   e2e-directus-app:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -298,7 +298,7 @@ jobs:
         run: pnpm nx run parity-tests:env-down --vendor=postgres
 
   docker:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -338,7 +338,7 @@ jobs:
   # chromium 1280), with the images of the `docker` job.
   e2e-web:
     needs: docker
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     # Feature 014 (T093): the Content specs run in the three configurations (firefox and webkit run the @core ones only);
     # the payload and content-parity-ui specs run in proxy-api only. Feature 015: one job per configuration, as the three
     # in a row passed 100 minutes (proxy-directus alone took 46 minutes on run 38850422711). Feature 016: proxy-directus
@@ -416,7 +416,7 @@ jobs:
   # Directus on two domains, then the standalone mode, with the images of the `docker` job.
   deploy:
     needs: docker
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     timeout-minutes: 40
     env:
       BACKOFFICE_TAG: ci
@@ -467,7 +467,7 @@ jobs:
   # install-time checks. Tool versions: research.md "Kết quả T001".
   deploy-k8s:
     needs: docker
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -512,7 +512,7 @@ jobs:
           done
 
   security:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -545,7 +545,7 @@ jobs:
         deploy-k8s,
         security,
       ]
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     steps:
       - uses: actions/download-artifact@v4
         with:

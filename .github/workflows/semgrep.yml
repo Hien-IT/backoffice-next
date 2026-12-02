@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   semgrep:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     container: semgrep/semgrep:1.140.0
     steps:
       - uses: actions/checkout@v4

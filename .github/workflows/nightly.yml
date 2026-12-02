@@ -19,7 +19,7 @@ env:
 
 jobs:
   parity:
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
