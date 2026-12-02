@@ -3516,8 +3516,8 @@ lượt 3 web T052–T081; 37 task [P]; 14 điểm [Inference] đều có task k
 T040 suite có sẵn đỏ, T052 recipe mâu thuẫn, T063 ô chọn); `/speckit.analyze` chạy 2026-12-02 (39 phát hiện: 1
 CRITICAL, 6 HIGH, 22 MEDIUM, 10 LOW; chủ dự án chọn sửa tất cả: đọc nốt design-system nên Constitution Check XII đạt;
 kiểm mật khẩu chỉ đọc và lịch sử ghi sau khi lưu; Min Age Days tính từ dòng khớp hash hiện tại, bất kể ai đặt; thêm
-ca parity cho `PATCH /users` hàng loạt, import, flow; `sync_duplicate_name` duyệt; câu chữ cũ; research R14). Chưa
-chạy `/speckit.implement`. Soạn 2026-12-02 từ yêu cầu của chủ dự án (mở rộng "Auth Password Policy" của Settings
+ca parity cho `PATCH /users` hàng loạt, import, flow; `sync_duplicate_name` duyệt; câu chữ cũ; research R14). `/speckit.implement` xong 2026-12-02 (ba lượt trên
+`main`, fc534901, 1d60160a, b0a21800, sửa sau CI tới d5603c1a; CI 46771386223 xanh; spec Implemented). Soạn 2026-12-02 từ yêu cầu của chủ dự án (mở rộng "Auth Password Policy" của Settings
 thành policy chi tiết theo mockup: Name, Min Length, Require Uppercase/Lowercase/Number/Special, Expiry Days, Password
 History Count, Regex; áp cho cả hệ thống hoặc theo access policy như `enforce_tfa`); chủ dự án trả lời 7 câu và thêm giới
 hạn lịch sử 10 cùng ngày (bảng cuối mục); các điểm ghi "đề xuất" chưa duyệt. Thư mục: `specs/035-password-policies/`.

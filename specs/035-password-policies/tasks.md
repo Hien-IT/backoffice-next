@@ -374,12 +374,12 @@ Không code mới ngoài các phase trước.
       `web/modules/settings/routes/data-model/CollectionsRoute.vue` (dòng 90, 98) thêm hai bảng; test có sẵn của hai
       file thêm ca. `pnpm nx run web:test:unit -- collections CollectionsRoute` xanh.
 - [X] T039 [P] [US6] `tests/parity/README.md`: thêm `auth/password-policies` và D-218..D-218.5.
-- [ ] T040 [US6] Chạy bộ `full` trên Postgres (hoặc ít nhất các file GraphQL, `/collections`, `/fields`, schema
+- [X] T040 [US6] Chạy bộ `full` trên Postgres (hoặc ít nhất các file GraphQL, `/collections`, `/fields`, schema
       snapshot, OAS, `/users`, `/settings`, `/policies` của `parity/suite.ts`) và profile `sync` của 032 (chưa có loại
       dòng mới: hai cột `bo_*` đi theo dòng, không được báo lỗi). Tất cả xanh nguyên. Nếu có suite đỏ vì bảng, cột hay
       field hệ thống mới mà normalizer hiện có không bỏ được: **dừng**, ghi vào `cl/research.md` và hỏi chủ dự án trước
       khi thêm normalizer hay mã D.
-- [ ] T041 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web,system-data,types,validation`;
+- [X] T041 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web,system-data,types,validation`;
       `pnpm nx run api:test`; `TEST_DB=postgres pnpm nx run parity-tests:parity -- auth/password-policies
       auth/temporary-password auth/login auth/passkey`; bộ `reduced` trên MySQL và SQLite; MSSQL, Oracle, CockroachDB,
       MariaDB không đo (SC-012, plan II); `pnpm nx run parity-tests:bootstrap`; `pnpm nx run api:build`; ghi kết quả các
@@ -597,7 +597,7 @@ form access policy (contracts/web.md).
       `{ change_required: true, expired: true }` → trang đổi với lời giải thích hết hạn (hết hạn thật đo ở parity #7);
       axe (tắt transition trước khi quét); `proxy-directus`: không checklist, không chuyển trang; `cors`: luồng chính.
       Locator boolean "Enabled" giới hạn trong `[data-field]` (bài học 034).
-- [ ] T076 Chạy các spec có sẵn chạm cùng màn hình ở ba cấu hình: `settings-project`, `settings-roles-policies`,
+- [X] T076 Chạy các spec có sẵn chạm cùng màn hình ở ba cấu hình: `settings-project`, `settings-roles-policies`,
       `settings-permissions-bo`, `users-temporary-password`, `users-*`, `password-invite`, `settings-sync`, spec perf
       của Settings (thêm request của `usePasswordPolicies` vào danh sách) và spec Data Model; xanh nguyên. Kiểm Directus
       app (bắt buộc; dùng suite cross-use ở `proxy-api` nếu có, không thì kiểm tay theo quickstart mục 7): hai field uuid
@@ -615,12 +615,12 @@ form access policy (contracts/web.md).
       `specs/016-settings-module/spec.md` (trang Password Policies, ô chọn ở Project và access policy),
       `specs/034-temporary-password/spec.md` (route của 034 tính thêm hết hạn; trang đổi có checklist);
       `CLAUDE.md`: sửa dòng 035 của Active Technologies thành "implemented" và thêm mục Recent Changes với bài học.
-- [ ] T079 Chạy handoff checklist `design-system/qa/handoff-checklist.md` cho các màn hình mới và ghi kết quả vào
+- [X] T079 Chạy handoff checklist `design-system/qa/handoff-checklist.md` cho các màn hình mới và ghi kết quả vào
       `cl/spec.md` (mục "Handoff checklist"); kiểm tay `cl/quickstart.md` mục 1 đến 7 (SC-001: tạo và gán dưới 2 phút).
-- [ ] T080 Đóng spec: `cl/spec.md` Status thành `Implemented …` kèm commit và kết quả; `cl/research.md` ghi kết quả
+- [X] T080 Đóng spec: `cl/spec.md` Status thành `Implemented …` kèm commit và kết quả; `cl/research.md` ghi kết quả
       mọi điểm [Inference] còn lại (#6, #7, #9, #10); `SPECKIT-GUIDE.md` cập nhật trạng thái mục 035;
       `tests/parity/README.md` nếu còn thiếu.
-- [ ] T081 Đóng lượt 3: `pnpm nx run-many -t lint,typecheck -p web,web-e2e`; `pnpm nx run web:test:unit`; `pnpm nx run
+- [X] T081 Đóng lượt 3: `pnpm nx run-many -t lint,typecheck -p web,web-e2e`; `pnpm nx run web:test:unit`; `pnpm nx run
       web:test:browser` cho các file mới; E2E ba cấu hình cho hai spec mới và các spec của T076; `pnpm nx run
       web:build`; commit `feat(web): password policies pages, rule checklist and expiry (spec 035, wave 3)`; push khi
       `main` rảnh; CI (`quality`, `e2e-web` ba cấu hình) xanh, sửa đỏ; `graphify update .`.

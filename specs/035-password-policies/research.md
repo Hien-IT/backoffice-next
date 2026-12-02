@@ -485,5 +485,18 @@ Số dòng theo báo cáo đọc code ngày 2026-12-02.
   dùng để đọc, nhưng `requests.spec.ts` dùng nó để ghi (`last_page: null`). 035 vẫn không sửa DB trong E2E: lùi
   `date_created` của lịch sử gắn spec với một vendor và với cách so hash khi mở app; hết hạn thật đo ở parity
   (`auth/password-policies.test.ts`), E2E giả câu trả lời `GET /backoffice/users/me/password` bằng `page.route` như
-  T075 đã ghi. Helper mới: `AdminApi.createPasswordPolicy`, `deletePasswordPolicy`, `assignPasswordPolicy`, tùy chọn
+  T075 đã ghi.
+- **#6** đúng (unit `ProjectRoute.test.ts`, `policies.test.ts`): `select-dropdown` nhận `choices` từ `meta.options` ghi
+  đè của field có sẵn; giá trị không có trong `choices` hiện thành chữ thô, nên thêm `withoutStalePolicy`.
+- **#7** đúng (unit `input-hash.test.ts`): `InputHash` nhận `collection`, `field`, `primaryKey`; checklist chỉ ở
+  `directus_users.password` của user có sẵn, không request lúc mount, field hash khác và trang tạo user không đổi.
+- **#9** chưa đo: chưa có suite cross-use mở Settings và form access policy trên Directus app; để kiểm tay theo
+  quickstart mục 7.
+- Parity trên CI 46736448835 (commit 1d60160a): `auth/password-policies.test.ts` 22 ca và `sync/password-policies.test.ts`
+  2 ca xanh trên Postgres `full`; ba job đỏ chỉ do test của 034 so khít câu trả lời cũ (sửa ở ff051dd9).
+- CI 46771386223 (commit d5603c1a) xanh toàn bộ: parity ba vendor, bootstrap, deploy, E2E ba cấu hình (hai spec mới
+  và các spec có sẵn chạm cùng màn hình). Lỗi đã sửa trên đường: test của 034 so khít câu trả lời cũ, gitleaks đọc một
+  mật khẩu mẫu trong test là khóa, nút tạo là link, drawer dưới `xl`, dòng menu chỉ có ở Backoffice trong
+  `settings-parity-ui.spec.ts`, lỗi theo luật nằm ở notice đầu form (không có `collection`, như Directus app).
+- Helper mới: `AdminApi.createPasswordPolicy`, `deletePasswordPolicy`, `assignPasswordPolicy`, tùy chọn
   `passwordPolicy` của `Fixtures.role`.

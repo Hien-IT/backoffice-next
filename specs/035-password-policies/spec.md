@@ -3,10 +3,11 @@
 **Feature Branch**: `035-password-policies` (làm trên `main` như 012–034, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE=035-password-policies`)
 **Created**: 2026-12-02
-**Status**: Draft (spec và clarify 2026-12-02, 5 câu; plan 2026-12-02: research R1–R14, data-model, contracts,
-quickstart; D-218..D-218.5 và 15 điểm của plan duyệt 2026-12-02; checklist security và api-compat 2026-12-02: 23 phát
-hiện đã sửa, thêm Min Age Days, D-218.5 và ba giới hạn, chủ dự án chốt cùng ngày; tasks 2026-12-02: 81 task, ba lượt; analyze 2026-12-02: 39 phát hiện, chủ dự án chọn
-sửa tất cả)
+**Status**: Implemented 2026-12-02 (ba lượt trên `main`: fc534901 API lõi, 1d60160a đồng bộ môi trường và docs API,
+b0a21800 web; sửa sau CI ff051dd9, 006cfbf1, 2d387190, d5603c1a; CI 46771386223 xanh). Trước đó: spec và clarify
+2026-12-02, 5 câu; plan: research R1–R14, data-model, contracts, quickstart; D-218..D-218.5 duyệt; checklist security và
+api-compat: 23 phát hiện đã sửa, thêm Min Age Days; tasks: 81 task, ba lượt; analyze: 39 phát hiện, chủ dự án chọn sửa
+tất cả. Chưa kiểm: xem bằng mắt các màn hình và quickstart mục 1–7 (Handoff checklist), điểm [Inference] #9.
 **Input**: User description: "Feature 035: password policy chi tiết cho Backoffice. Bối cảnh: Directus 11.17.4 chỉ có một
 regex directus_settings.auth_password_policy [...], kiểm ở UsersService.checkPasswordPolicy; đây là tính năng chỉ của
 Backoffice (như 022, 029, 034). Mục tiêu: 1. Admin tạo, sửa, xóa nhiều password policy có tên trong Settings. Mỗi policy
@@ -660,6 +661,36 @@ dùng quá hạn ngay (giới hạn 6 ở Assumptions).
 - Thao tác dựng sẵn của flow ghi bằng dịch vụ item chung (bản port của Directus), không qua dịch vụ user, nên không bị
   kiểm password policy, như Directus không kiểm regex ở đó: FR-017, D-218.1 sửa câu, thêm giới hạn 12; ca parity flow
   của T024 bỏ.
+
+### Implement lượt 3 (2026-12-02)
+
+- `select-dropdown` hiện giá trị không có trong `choices` dưới dạng chữ thô, nên một gán trỏ tới password policy đã xóa
+  sẽ hiện uuid: thêm `withoutStalePolicy` (chỉ đổi giá trị ban đầu của form thành rỗng, không ghi gì) ở Project và form
+  access policy. `PolicyItemRoute` truyền `fields` cho `BoForm` thay cho `collection` (BoForm bỏ qua `fields` khi có
+  `collection`; danh sách field vẫn lấy từ cùng store).
+- `BoInput` ghi đè `aria-describedby` do trang truyền vào: sửa để gộp với id lỗi (trang đổi mật khẩu cần nối ô với
+  checklist); ô tên của trang tạo collection nhờ đó cũng nối được ghi chú của nó.
+- Trang nhận lời mời ẩn dòng "xin link mới" khi lỗi là lỗi theo luật mật khẩu (dòng đó không áp cho lỗi này).
+- Trên trang user, lỗi theo luật hiện trong notice đầu form, không dưới ô Password như contracts/web.md ghi lúc plan:
+  lỗi `FAILED_VALIDATION` của máy chủ không có `collection`, và `BoForm` (bản port của v-form) chỉ gắn lỗi vào ô khi
+  `collection` khớp. Directus app cũng hiện lỗi regex của Settings như vậy, nên giữ như Directus; E2E đầu tiên trên CI
+  (cấu hình `cors`) bắt được điểm này. Contract sửa theo.
+
+### Handoff checklist (design-system `qa/handoff-checklist.md`, lượt 3, 2026-12-02)
+
+- Theme: chỉ component có sẵn (`BoTable`, `BoForm`, `BoDialog`, `BoButton`, `BoNotice`, `BoIcon`, `ValueNull`) và class
+  của Shared form classes; `web:lint` (không hex, không màu ngoài theme, không chữ "Directus") xanh; một cặp màu mới
+  (`success-400` trên `white/0.03`, 8.63:1) có trong bảng contrast.
+- Layout: hai trang trong wrapper `max-w-5xl` của Settings; mục menu ở nhóm hai sau Access Policies; ô chọn nửa hàng
+  ngay sau field mốc; checklist ngay dưới ô mật khẩu.
+- Components: trạng thái đang tải (`aria-busy`), rỗng (blank state), lỗi tải (notice), invalid (lỗi dưới ô), loading của
+  nút xóa trong hộp thoại; checklist ba trạng thái bằng hình icon và chữ `sr-only`.
+- Dark mode và accessibility: browser test axe sáng và tối của hai trang, checklist và trang đổi mật khẩu; thứ tự Tab;
+  lỗi nối bằng `aria-describedby`/`aria-invalid`; hộp thoại giữ focus, Esc đóng, focus về nút mở. Browser test chạy ở
+  máy bằng Chromium 1255 (máy không có bản 1248 Playwright cần); CI chạy bằng bản của nó.
+- Chưa kiểm: xem bằng mắt ở 768/1024/1280 px và so với màn tham chiếu, kiểm tay quickstart mục 1–7 (SC-001); cần chạy
+  app với API thật, để chủ dự án xem khi duyệt.
+- Câu hỏi mở: không còn.
 
 ## Assumptions
 
