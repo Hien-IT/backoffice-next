@@ -2247,7 +2247,8 @@ Approved by the owner and design owner on 2026-12-02.
 - Delete dialog: BoDialog `password_policy_delete_confirm` with `password_policy_in_use` and the list (System default,
   then each access policy name) or `password_policy_not_in_use`; Cancel then danger Delete (D-76); API errors in a danger
   BoNotice inside the dialog; focus back on the trigger (D-197). Saved and deleted notices are toasts (D-172).
-- Selects: the field `bo_password_policy` of Settings > Project (right after Auth Password Policy) and of the access
+- Selects: the field `bo_password_policy` of Settings > Project (in the place of Auth Password Policy, which the page
+  hides while the password policies exist, D-219) and of the access
   policy form (right after Enforce TFA) is a `select-dropdown` with the policy names and `allowNone`, half width; hidden
   when the pages are hidden. A value pointing to a deleted policy shows empty.
 - Built: `modules/settings/routes/password-policies/{PasswordPoliciesRoute,PasswordPolicyItemRoute}.vue`, `field.ts`,

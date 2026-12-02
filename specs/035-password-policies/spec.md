@@ -310,7 +310,8 @@ Số FR theo thứ tự thêm vào: FR-055 đến FR-060 thêm khi clarify và c
 **Gán**
 
 - **FR-007**: Settings PHẢI có ô chọn một password policy mặc định cho toàn hệ thống, đặt cạnh ô Auth Password Policy;
-  không chọn là không có mặc định.
+  không chọn là không có mặc định. (Chủ dự án 2026-12-02, D-219: khi API là Backoffice ô Auth Password Policy không hiện
+  và ô mặc định đứng vào chỗ của nó; giá trị cũ vẫn được kiểm theo FR-018.)
 - **FR-008**: Mỗi access policy PHẢI có ô chọn một password policy, đặt cạnh ô Enforce TFA; không chọn là không gán.
 - **FR-009**: Việc đọc và sửa hai ô chọn PHẢI theo quyền trên Settings và trên access policy như mọi field khác của
   chúng; 035 không thêm luật quyền riêng.
@@ -528,16 +529,17 @@ Số FR theo thứ tự thêm vào: FR-055 đến FR-060 thêm khi clarify và c
 ## Khác biệt so với Directus *(mandatory)*
 
 Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đứng đầu, cột `Gỡ ở` cuối, như spec 021–034). Cả
-sáu mã chủ dự án kiêm tech lead duyệt 2026-12-02.
+bảy mã chủ dự án kiêm tech lead duyệt 2026-12-02 (D-219 sau khi xong, khi xem giao diện).
 
 | Mã | Hạng mục | Directus 11.17.4 | App mới | Lý do | Loại (đổi thương hiệu / ngoài phạm vi / khác) | Gỡ ở |
 |----|----------|------------------|---------|-------|-----------------------------------------------|-------|
 | D-218 | Chức năng của 035 dưới `/backoffice/`: quản lý password policy, đọc luật hiệu lực của một user, và chức năng của 034 (D-217) mở rộng: đọc trả thêm trạng thái hết hạn, đổi dùng được khi hết hạn; Environment Sync (D-214) mang thêm password policy | 404 | Có; bộ đối chiếu: entry `doc`, test từng app | Yêu cầu chủ dự án 2026-12-02 | khác (`doc`, duyệt 2026-12-02) | — |
 | D-218.1 | Đặt mật khẩu cho user local qua API user (một và nhiều), đặt lại mật khẩu, nhận lời mời, đăng ký, import file vào `directus_users`, extension dùng dịch vụ user, khi mật khẩu vi phạm password policy của Backoffice | Chấp nhận (chỉ kiểm regex `auth_password_policy`) | Từ chối, một lỗi `FAILED_VALIDATION` cho mỗi luật vi phạm (`type` mới `password_*`); giống Directus khi không có password policy nào và khi mật khẩu đã sai regex của Settings; bộ đối chiếu: entry `doc`, test từng app | Cùng D-218 | khác (`doc`, duyệt 2026-12-02) | — |
 | D-218.2 | Mật khẩu đặt ở Directus app, bằng lệnh quản trị `users passwd` của một trong hai app, hoặc bằng công cụ ngoài API Backoffice | Chỉ kiểm regex cũ; không lịch sử, không hạn | Không kiểm được lần đổi đó; ghi nhận bằng so hash khi user mở app Backoffice, hạn tính từ lúc ghi nhận | Directus không đổi (Nguyên tắc II) | khác (`doc`, duyệt 2026-12-02) | — |
-| D-218.3 | Giao diện: trang Password Policies, hai ô chọn, checklist luật, chuyển sang trang đổi khi hết hạn | Không có; hai cột `bo_*` hiện ở cuối form Settings và form access policy như field thường | Có, chỉ khi API là Backoffice; hai ô chọn đặt cạnh Auth Password Policy và Enforce TFA (web sắp lại). Khi API là Directus app vẫn gửi `GET /backoffice/password-policies` (lúc mở Settings) và `GET /backoffice/users/:pk/password-rules` (lúc bấm vào ô Password, lúc mở trang đổi) và nhận 404; bộ đối chiếu: entry `doc` | Cùng D-218 | khác (`doc`, duyệt 2026-12-02) | — |
+| D-218.3 | Giao diện: trang Password Policies, hai ô chọn, checklist luật, chuyển sang trang đổi khi hết hạn | Không có; hai cột `bo_*` hiện ở cuối form Settings và form access policy như field thường | Có, chỉ khi API là Backoffice; ô mặc định ở chỗ của Auth Password Policy (ô đó ẩn, D-219), ô của access policy cạnh Enforce TFA (web sắp lại). Khi API là Directus app vẫn gửi `GET /backoffice/password-policies` (lúc mở Settings) và `GET /backoffice/users/:pk/password-rules` (lúc bấm vào ô Password, lúc mở trang đổi) và nhận 404; bộ đối chiếu: entry `doc` | Cùng D-218 | khác (`doc`, duyệt 2026-12-02) | — |
 | D-218.4 | User có mật khẩu quá hạn | Directus app không đọc hạn: vào bình thường | App Backoffice đưa sang trang đổi mật khẩu; API của cả hai app không chặn | Chủ dự án 2026-12-02: chỉ chặn ở app, như D-217.2 | khác (`doc`, duyệt 2026-12-02) | — |
 | D-218.5 | Bảng `backoffice_password_policies`, `backoffice_password_history` | Bảng chưa quản lý: không có trong `/collections`, `/fields`, OAS, GraphQL; admin Directus có thể đưa vào quản lý (giới hạn 10); trang Activity của Directus app hiện dòng activity của `backoffice_password_policies` | Collection hệ thống ẩn: `/items` trả 403, không có trong GraphQL; cột hash của lịch sử được che; bộ đối chiếu bỏ hai bảng bằng normalizer, entry `doc` | Nguyên tắc II (bảng `backoffice_*`), như D-207.1 | khác (`doc`, duyệt 2026-12-02) | — |
+| D-219 | Ô Auth Password Policy (`auth_password_policy`) ở `/settings/project` | Hiện | Không hiện khi API là Backoffice (trang Password Policies có), ô Default Password Policy đứng vào chỗ của nó; giá trị giữ trong DB cho Directus app, API vẫn kiểm regex đó trước password policy (FR-018) và checklist vẫn có dòng của nó; admin muốn đổi hay xóa regex đó phải dùng Directus app hoặc API; khi API là Directus ô vẫn hiện; bộ đối chiếu: entry `doc` | Yêu cầu chủ dự án 2026-12-02 (như D-191) | khác (`doc`, duyệt 2026-12-02) | — |
 
 **Cần xác nhận** (design owner; đề xuất ở contracts/web.md duyệt 2026-12-02; icon mục menu `password` xác nhận
 2026-12-02 khi checklist):

@@ -39,12 +39,21 @@ const HIDDEN_FIELDS = [
 	'collaborative_editing_enabled',
 ];
 
-// Backoffice (spec 035, D-218.3): the default password policy is a select right after Auth Password Policy.
+// Backoffice (spec 035, D-218.3): the default password policy is a select in the place of Auth Password Policy.
 const { available: passwordPoliciesAvailable, items: passwordPolicies } = usePasswordPolicies();
 
 const fields = computed(() => {
-	const shown = allFields.value.filter((field) => {
-		if (HIDDEN_FIELDS.includes(field.field)) return false;
+	// Backoffice (owner 2026-12-02, D-219): with the password policies, no DR Auth Password Policy select; the value stays
+	// in the database for the DR app. Against a DR API (no password policies) it is still shown.
+	const hidden = passwordPoliciesAvailable.value ? [...HIDDEN_FIELDS, 'auth_password_policy'] : HIDDEN_FIELDS;
+
+	return withPasswordPolicyField(
+		allFields.value,
+		'auth_password_policy',
+		passwordPolicies.value,
+		passwordPoliciesAvailable.value,
+	).filter((field) => {
+		if (hidden.includes(field.field)) return false;
 
 		if (field.meta?.group) {
 			return (EXCLUDED_GROUPS as readonly string[]).includes(field.meta?.group) === false;
@@ -52,13 +61,6 @@ const fields = computed(() => {
 
 		return (EXCLUDED_GROUPS as readonly string[]).includes(field.field) === false;
 	});
-
-	return withPasswordPolicyField(
-		shown,
-		'auth_password_policy',
-		passwordPolicies.value,
-		passwordPoliciesAvailable.value,
-	);
 });
 
 const initialValues = ref(clone(settingsStore.settings));

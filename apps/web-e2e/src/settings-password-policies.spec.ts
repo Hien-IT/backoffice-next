@@ -158,14 +158,15 @@ test('pick it as the system default and on an access policy right after Enforce 
 	test.skip(!BACKOFFICE_API, 'the pages exist at Backoffice only');
 	expect(created).toHaveLength(1);
 
-	// Project: the select right after Auth Password Policy.
+	// Project: the select in the place of Auth Password Policy, which is hidden (D-219).
 	await open(page, '/settings/project');
 	const select = field(page, 'bo_password_policy');
 	await expect(select).toBeVisible();
+	await expect(page.locator('main [data-field="auth_password_policy"]')).toHaveCount(0);
 	expect(
 		await page
-			.locator('main [data-field="auth_password_policy"]')
-			.evaluate((el) => el.nextElementSibling?.getAttribute('data-field')),
+			.locator('main [data-field="auth_login_attempts"]')
+			.evaluate((el) => el.previousElementSibling?.getAttribute('data-field')),
 	).toBe('bo_password_policy');
 	await pick(page, 'bo_password_policy', NAME);
 	await page.getByRole('button', { name: 'Save', exact: true }).click();

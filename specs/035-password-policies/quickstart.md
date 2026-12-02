@@ -17,7 +17,7 @@ node apps/api/cli.js bootstrap
 1. Đăng nhập app Backoffice bằng admin, mở Settings → Password Policies → tạo "PCI-DSS": Min Length 12, bật bốn ô
    Require, Expiry Days 90, Password History Count 4.
 2. Thử Password History Count 11, tên trùng: lỗi nằm dưới đúng ô.
-3. Settings → Project: chọn một policy ở "Password policy mặc định" (ngay sau Auth Password Policy), Save.
+3. Settings → Project: chọn một policy ở "Password policy mặc định" (chỗ của Auth Password Policy, ô đó ẩn từ D-219), Save.
 4. Settings → Access Policies → một policy: chọn "PCI-DSS" ở ô ngay sau Enforce TFA, Save.
 
 ## 3. Đặt mật khẩu

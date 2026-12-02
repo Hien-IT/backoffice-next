@@ -87,6 +87,10 @@ Helper `withPasswordPolicyField(fields, after, choices, available)`:
 
 Giá trị đang lưu trỏ tới policy không còn: ô hiện trống (không chọn).
 
+Settings > Project (chủ dự án 2026-12-02, D-219): khi `available` true, `auth_password_policy` bị bỏ khỏi form sau khi
+đặt ô mặc định (neo vẫn là nó, nên ô mặc định đứng đúng chỗ của nó, trước Auth Login Attempts); khi `available` false
+ô đó vẫn hiện như Directus app.
+
 ## Checklist `PasswordRules.vue`
 
 Props: `rules` (kết quả của `GET /backoffice/users/:pk/password-rules`, hoặc null), `password` (chuỗi đang gõ), `id`.

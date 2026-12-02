@@ -53,8 +53,8 @@ regex. An empty or 0 number turns that rule off.
 
 1. Open **Settings**, choose **Password Policies** in the sidebar (admins only), click the **+** button, give it a name,
    turn on the rules you need and click save.
-2. For the whole system: on the project **Settings** page, choose the policy in **Default Password Policy**, right after
-   **Auth Password Policy**.
+2. For the whole system: on the project **Settings** page, choose the policy in **Default Password Policy** in the
+   security section.
 3. For an access policy: open the policy under **Access Policies** and choose it in **Password Policy**, right after
    **Require 2FA**.
 
@@ -62,7 +62,8 @@ The rules of a user:
 
 - When one or more of the user's access policies (direct or through the role) has a password policy, those policies are
   merged and the strictest value of each rule wins; the default policy is used only when none has one.
-- The existing Auth Password Policy of the settings is still checked as before; password policies are an extra check.
+- The old **Auth Password Policy** field is no longer shown on the settings page, but a value set there before is still
+  checked as before; password policies are an extra check.
 - Rules apply from the next time a password is set; the current password is not checked again when a policy is
   assigned or made stricter.
 - Only accounts that sign in with a Backoffice email and password are checked; LDAP and SSO accounts are not.

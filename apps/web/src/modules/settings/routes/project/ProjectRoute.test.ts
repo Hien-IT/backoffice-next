@@ -132,7 +132,8 @@ describe('ProjectRoute', () => {
 
 // Backoffice (spec 035, T061, D-218.3, research [Inference] #6): the default password policy is the directus_fields row
 // `bo_password_policy` (interface input, half), shown as a select-dropdown of the password policies with allowNone
-// right after Auth Password Policy, on either side of the system divider; left out without the Password Policies pages.
+// in the place of Auth Password Policy, which is hidden (D-219), on either side of the system divider; left out without
+// the Password Policies pages, where Auth Password Policy stays.
 describe('ProjectRoute: default password policy (spec 035)', () => {
 	const ROW = {
 		collection: 'directus_settings',
@@ -158,12 +159,13 @@ describe('ProjectRoute: default password policy (spec 035)', () => {
 	];
 
 	test.each([false, true])(
-		'system %s: a select-dropdown with the policies right after auth_password_policy',
+		'system %s: a select-dropdown with the policies in the place of auth_password_policy',
 		async (system) => {
 			const { wrapper } = await open(ProjectRoute, { answers: POLICIES, fields: withRow(system) });
 
 			const order = [...document.querySelectorAll('[data-field]')].map((el) => el.getAttribute('data-field'));
-			expect(order[order.indexOf('auth_password_policy') + 1]).toBe('bo_password_policy');
+			expect(order).not.toContain('auth_password_policy');
+			expect(order[order.indexOf('auth_login_attempts') - 1]).toBe('bo_password_policy');
 
 			const field = formFields(wrapper).find((f) => f.field === 'bo_password_policy')!;
 			expect(field.meta).toMatchObject({
@@ -194,6 +196,7 @@ describe('ProjectRoute: default password policy (spec 035)', () => {
 
 		expect(formFields(wrapper).map((f) => f.field)).not.toContain('bo_password_policy');
 		expect(document.querySelector('[data-field="bo_password_policy"]')).toBeNull();
+		expect(document.querySelector('[data-field="auth_password_policy"]')).not.toBeNull();
 	});
 });
 

@@ -51,8 +51,8 @@ trống hoặc 0 là tắt luật đó.
 
 1. Mở **Cài đặt**, chọn **Password policy** ở thanh bên (chỉ admin thấy), bấm nút **+**, đặt tên và bật các luật cần
    có, rồi bấm lưu.
-2. Gán cho cả hệ thống: ở trang **Cài đặt** của dự án, chọn policy ở ô **Password policy mặc định** ngay sau ô
-   **Quy định về mật khẩu**.
+2. Gán cho cả hệ thống: ở trang **Cài đặt** của dự án, chọn policy ở ô **Password policy mặc định** trong phần bảo
+   mật.
 3. Gán theo chính sách truy cập: mở chính sách ở **Access Policies**, chọn policy ở ô **Password policy** ngay sau ô bắt
    buộc xác thực hai bước.
 
@@ -60,7 +60,8 @@ Luật của một người dùng:
 
 - Nếu một hay nhiều chính sách truy cập của người đó (gán trực tiếp hoặc qua vai trò) có password policy, các policy đó
   gộp lại và lấy luật chặt nhất của từng mục; policy mặc định chỉ dùng khi không chính sách nào có.
-- Quy định về mật khẩu có sẵn của Cài đặt vẫn được kiểm như trước, password policy là lớp kiểm thêm.
+- Ô **Quy định về mật khẩu** cũ không còn hiện ở trang Cài đặt, nhưng giá trị đã đặt trước đó vẫn được kiểm như trước;
+  password policy là lớp kiểm thêm.
 - Luật áp từ lần đặt mật khẩu kế tiếp; mật khẩu đang dùng không bị kiểm lại khi policy được gán hay siết.
 - Chỉ áp cho tài khoản đăng nhập bằng email và mật khẩu của Backoffice; tài khoản LDAP hay SSO không bị kiểm.
 

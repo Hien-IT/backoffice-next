@@ -784,7 +784,7 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		feature: '035',
 		kind: 'doc',
 		reason:
-			'The Backoffice app has Settings > Password Policies, selects for the two bo_password_policy fields next to Auth Password Policy and Enforce TFA, a rule checklist under the password field and the expiry redirect; the Directus app shows the two fields as plain inputs at the end of the forms. With a Directus API the Backoffice app gets 404 on GET /backoffice/password-policies and /backoffice/users/:pk/password-rules. E2E settings-password-policies and users-password-policy specs.',
+			'The Backoffice app has Settings > Password Policies, selects for the two bo_password_policy fields in the place of Auth Password Policy (hidden, D-219) and next to Enforce TFA, a rule checklist under the password field and the expiry redirect; the Directus app shows the two fields as plain inputs at the end of the forms. With a Directus API the Backoffice app gets 404 on GET /backoffice/password-policies and /backoffice/users/:pk/password-rules. E2E settings-password-policies and users-password-policy specs.',
 	},
 	{
 		id: 'D-218.4',
@@ -799,5 +799,12 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		kind: 'doc',
 		reason:
 			'backoffice_password_policies and backoffice_password_history are hidden system collections at Backoffice (403 on /items, not in GraphQL; the history hash column does not exist for the data services) and unmanaged tables at Directus; the /collections, /fields, OAS and GraphQL normalizers drop them.',
+	},
+	{
+		id: 'D-219',
+		feature: '035',
+		kind: 'doc',
+		reason:
+			'With a Backoffice API the Backoffice app hides Auth Password Policy on Settings > Project and puts Default Password Policy in its place (owner 2026-12-02, like D-191); the value stays for the Directus app and the API still checks it. With a Directus API the field shows. E2E settings-project.spec.ts.',
 	},
 ];
