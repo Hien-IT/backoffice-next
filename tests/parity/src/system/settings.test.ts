@@ -192,7 +192,8 @@ describe('settings written at one app take effect at the other (FR-014)', () => 
 		expect((res.json as any).data.project.project_name).toBe(`Parity ${writer}`);
 	});
 
-	it.each(pairs)('auth_password_policy written at %s rejects a weak password at %s', async (writer, reader) => {
+	// D-219.1: only Directus checks the settings regex; Backoffice takes the password.
+	it.each(pairs)('auth_password_policy written at %s: a weak password at %s', async (writer, reader) => {
 		const user = await createUser('directus', 'settings-policy');
 		await appRequest(writer, 'PATCH', '/settings', { auth_password_policy: '/^.{20,}$/' });
 
@@ -203,8 +204,12 @@ describe('settings written at one app take effect at the other (FR-014)', () => 
 			body: { password: 'short-password' },
 		});
 
-		expect(res.status).toBe(400);
-		expect((res.json as any).errors[0].extensions.code).toBe('FAILED_VALIDATION');
+		if (reader === 'directus') {
+			expect(res.status).toBe(400);
+			expect((res.json as any).errors[0].extensions.code).toBe('FAILED_VALIDATION');
+		} else {
+			expect(res.status, res.text).toBe(200);
+		}
 	});
 
 	it.each(pairs)('auth_login_attempts written at %s suspends the user at %s', async (writer, reader) => {

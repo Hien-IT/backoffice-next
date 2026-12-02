@@ -209,15 +209,13 @@ describe('/backoffice/users/:pk/password-rules', () => {
 		expect((await agent.get(rulesPath())).status).toBe(401);
 	});
 
-	test('null when no policy applies or the user is not local; the settings regex first in patterns', async () => {
+	test('null when no policy applies or the user is not local; the settings regex not in patterns (D-219.1)', async () => {
 		const agent = await start();
 
 		expect((await agent.get(rulesPath(EDITOR)).set('Authorization', adminToken())).body.data.rules).toBeNull();
 
 		await state.db('directus_settings').update({ auth_password_policy: '/^.{8,}$/' });
-		expect((await agent.get(rulesPath()).set('Authorization', adminToken())).body.data.rules.patterns).toEqual([
-			'/^.{8,}$/',
-		]);
+		expect((await agent.get(rulesPath()).set('Authorization', adminToken())).body.data.rules.patterns).toEqual([]);
 
 		await state.db('directus_users').update({ provider: 'ldap' }).where({ id: USER });
 		expect((await agent.get(rulesPath()).set('Authorization', adminToken())).body.data.rules).toBeNull();
@@ -237,7 +235,7 @@ describe('password policy on the /users routes (D-218.1)', () => {
 		await state.db('directus_policies').update({ bo_password_policy: PP }).where({ id: POLICY });
 	});
 
-	test('no password policy for the user: like DR (only the settings regex)', async () => {
+	test('no password policy for the user: no check (D-219.1: not even the DR settings regex)', async () => {
 		const agent = await start();
 		await agent.patch(`/users/${EDITOR}`).set('Authorization', adminToken()).send({ password: 'short' }).expect(200);
 	});
@@ -259,15 +257,13 @@ describe('password policy on the /users routes (D-218.1)', () => {
 		expect(await historyOf()).toEqual([]);
 	});
 
-	test('the settings regex fails first: the DR error alone', async () => {
+	test('the DR settings regex is not checked: only the rule errors (D-219.1)', async () => {
 		await state.db('directus_settings').update({ auth_password_policy: '/^.{30,}$/' });
 		const agent = await start();
 
 		const res = await agent.patch(`/users/${USER}`).set('Authorization', adminToken()).send({ password: 'short' });
 		expect(res.status).toBe(400);
-		expect(res.body.errors).toHaveLength(1);
-		expect(res.body.errors[0].extensions.code).toBe('FAILED_VALIDATION');
-		expect(res.body.errors[0].extensions.type).not.toMatch(/^password_/);
+		expect(typesOf(res.body)).toEqual(['password_min_length', 'password_number']);
 	});
 
 	test('a good password is saved; the replaced and the new hash go to the history (FR-028)', async () => {

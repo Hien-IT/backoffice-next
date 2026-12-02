@@ -222,16 +222,14 @@ describe('POST /backoffice/users/me/password', () => {
 		expect(await flagOf()).toBeTruthy();
 	});
 
-	test('400 FAILED_VALIDATION on the password field when the password policy refuses it', async () => {
+	test('the DR settings regex is not checked (D-219.1)', async () => {
 		await state.db('directus_settings').insert({ id: 1, auth_password_policy: '/^.{30,}$/' });
 		const agent = await start();
 
 		const res = await agent.post(PATH).set('Authorization', sessionToken()).send({ password: NEW });
 
-		expect(res.status).toBe(400);
-		expect(res.body.errors[0].extensions.code).toBe('FAILED_VALIDATION');
-		expect(res.body.errors[0].extensions.field).toBe('password');
-		expect(await flagOf()).toBeTruthy();
+		expect(res.status, JSON.stringify(res.body)).toBe(204);
+		expect(Boolean(Number(await flagOf()))).toBe(false);
 	});
 
 	test('204: new password, flag off, this session kept, the other sessions of the user ended', async () => {

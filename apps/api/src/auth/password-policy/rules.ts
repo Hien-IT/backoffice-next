@@ -34,7 +34,7 @@ export interface PasswordRules {
 	expiry_days: number | null;
 	min_age_days: number | null;
 	history_count: number | null;
-	/** Settings `auth_password_policy` first (when set), then the regexes of the merged policies, as stored. */
+	/** The regexes of the merged policies, as stored (the DR settings regex is not checked, D-219.1). */
 	patterns: string[];
 }
 
@@ -148,22 +148,14 @@ export async function fetchPasswordRules(target: PasswordTarget, ctx: RulesConte
 
 	let rows: PasswordPolicyRow[] = ids.length ? await knex.select('*').from(POLICIES_TABLE).whereIn('id', ids) : [];
 
-	const settingsFields = [
-		'auth_password_policy',
-		...(hasField(schema, 'directus_settings', ASSIGNMENT) ? [ASSIGNMENT] : []),
-	];
-	const settings = await knex.select(settingsFields).from('directus_settings').first();
+	const settings = hasField(schema, 'directus_settings', ASSIGNMENT)
+		? await knex.select(ASSIGNMENT).from('directus_settings').first()
+		: undefined;
 
 	// The system default only when no access policy of the user picks a password policy that exists (FR-013).
 	if (rows.length === 0 && settings?.[ASSIGNMENT]) {
 		rows = await knex.select('*').from(POLICIES_TABLE).where({ id: settings[ASSIGNMENT] });
 	}
 
-	const merged = mergeRules(rows);
-	if (!merged) return null;
-
-	const settingsRegex = settings?.['auth_password_policy'];
-	if (typeof settingsRegex === 'string' && settingsRegex !== '') merged.patterns.unshift(settingsRegex);
-
-	return merged;
+	return mergeRules(rows);
 }

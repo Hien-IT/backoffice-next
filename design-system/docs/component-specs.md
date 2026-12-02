@@ -2227,7 +2227,8 @@ Approved by the owner and design owner on 2026-12-02.
   color alone. The browser check (`utils/password-rules.ts`) follows the API rules; the server decides on save.
 - Rule errors of a save on the user page (owner 2026-12-02): every one in the ValidationErrors notice, and the Password
   field marked invalid with the first one as its "Validation text" under the checklist (the page gives the `password_*`
-  errors the users collection; the DR settings regex error stays in the notice only, as in the Directus app).
+  errors the users collection; a DR settings regex error, which only a Directus API sends since D-219.1, stays in the
+  notice only, as in the Directus app).
 
 ### Password policies pages (Q-53; spec 035, D-218, no Directus counterpart)
 

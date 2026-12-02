@@ -1765,7 +1765,7 @@
 			"method": "GET",
 			"path": "/backoffice/users/{user}/password-rules",
 			"summary": "Get the password rules of a user",
-			"description": "The rules merged from the user's password policies (strictest per rule), with the regular expression of the project settings first in `patterns`. `rules` is `null` when no policy applies or the user does not sign in with a local account. The user, an administrator, or whoever may update that user can call it.",
+			"description": "The rules merged from the user's password policies (strictest per rule); `patterns` are the regular expressions of those policies. `rules` is `null` when no policy applies or the user does not sign in with a local account. The user, an administrator, or whoever may update that user can call it.",
 			"lang": "en",
 			"query": [],
 			"pathParams": [

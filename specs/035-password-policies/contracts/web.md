@@ -89,7 +89,7 @@ Giá trị đang lưu trỏ tới policy không còn: ô hiện trống (không 
 
 Settings > Project (chủ dự án 2026-12-02, D-219): khi `available` true, `auth_password_policy` bị bỏ khỏi form sau khi
 đặt ô mặc định (neo vẫn là nó, nên ô mặc định đứng đúng chỗ của nó, trước Auth Login Attempts); khi `available` false
-ô đó vẫn hiện như Directus app.
+ô đó vẫn hiện như Directus app. Từ D-219.1 API Backoffice không kiểm regex đó nữa (chỉ Directus kiểm).
 
 ## Checklist `PasswordRules.vue`
 
@@ -126,7 +126,7 @@ Props: `rules` (kết quả của `GET /backoffice/users/:pk/password-rules`, ho
 | Trang user, tạo user (BoForm) | đủ danh sách trong notice đầu form, chuỗi `password_rule_*`, và ô Password có `aria-invalid` với lỗi đầu tiên dưới ô (owner 2026-12-02: lỗi của máy chủ không có `collection`, như lỗi regex của Settings ở Directus app, nên `UserItemRoute` gán `directus_users` cho lỗi `password_*` bằng `withPasswordRuleCollection` trước khi đưa vào BoForm; API giữ nguyên, lỗi regex của DR vẫn chỉ ở notice) |
 | `/change-password`, đặt lại qua liên kết, nhận lời mời | `BoNotice danger` với danh sách mỗi luật một dòng; không có lỗi theo luật thì như hiện nay |
 
-Lỗi regex của Settings (`type: regex`) hiện như hiện nay.
+Lỗi regex của Settings (`type: regex`) hiện như hiện nay; từ D-219.1 chỉ còn đến từ API Directus (Backoffice không kiểm regex đó).
 
 ## Hết hạn
 

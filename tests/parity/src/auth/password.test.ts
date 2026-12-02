@@ -149,18 +149,23 @@ describe('POST /auth/password/reset', () => {
 		await expectParity(post('/auth/password/reset', { token: stale, password: 'x' }), 403, 'FORBIDDEN');
 	});
 
-	it('auth_password_policy: 400 FAILED_VALIDATION, nothing written', async () => {
+	it('auth_password_policy: Directus 400 FAILED_VALIDATION with nothing written, Backoffice does not check it (D-219.1)', async () => {
 		const restore = await setSettings({ auth_password_policy: '/^.{12,}$/' });
 
 		try {
 			const user = await createUser('password-policy');
 			const before = await passwordHash(user);
-			await expectParity(
-				post('/auth/password/reset', { token: await resetToken(user), password: 'short' }),
-				400,
-				'FAILED_VALIDATION',
-			);
+			const token = await resetToken(user);
+			const req = post('/auth/password/reset', { token, password: 'short' });
+
+			const directus = await capture(urls().directus, req);
+			expect(directus.status).toBe(400);
+			expect((directus.json as any).errors[0].extensions.code).toBe('FAILED_VALIDATION');
 			expect(await passwordHash(user)).toBe(before);
+
+			// Nothing was written, so the same token still works at Backoffice.
+			expect((await capture(urls().backoffice, req)).status).toBe(204);
+			expect(await passwordHash(user)).not.toBe(before);
 		} finally {
 			await restore();
 		}

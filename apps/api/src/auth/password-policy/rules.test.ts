@@ -166,13 +166,13 @@ describe('fetchPasswordRules', () => {
 		expect(await rules({ user: USER, role: null })).toBeNull();
 	});
 
-	test('the settings regex comes first in patterns, only when a password policy applies', async () => {
+	test('the settings regex is not in patterns (D-219.1)', async () => {
 		await db('directus_settings').update({ auth_password_policy: '/^.{8,}$/' });
 		expect(await rules({ user: USER })).toBeNull();
 
 		await db('backoffice_password_policies').update({ regex: '^\\S+$' }).where({ id: PP_DEFAULT });
 		await setDefault(db, PP_DEFAULT);
-		expect((await rules({ user: USER }))?.patterns).toEqual(['/^.{8,}$/', '^\\S+$']);
+		expect((await rules({ user: USER }))?.patterns).toEqual(['^\\S+$']);
 	});
 
 	test('a database without the 035 tables: no rules', async () => {

@@ -83,7 +83,7 @@
 	"Liệt kê passkey của user hiện tại": "List the Passkeys of the Current User",
 	"Liệt kê quan hệ của một collection": "List the Relations of a Collection",
 	"Loại panel, ví dụ `metric`, `time-series`, `list`.": "Panel type, e.g. `metric`, `time-series`, `list`.",
-	"Luật gộp từ các chính sách mật khẩu của user (chặt nhất theo từng luật), kèm biểu thức chính quy của cài đặt chung ở đầu `patterns`. `rules` là `null` khi không chính sách nào áp hoặc user không dùng tài khoản cục bộ. Chính user đó, quản trị viên, hoặc người có quyền sửa user đó gọi được.": "The rules merged from the user's password policies (strictest per rule), with the regular expression of the project settings first in `patterns`. `rules` is `null` when no policy applies or the user does not sign in with a local account. The user, an administrator, or whoever may update that user can call it.",
+	"Luật gộp từ các chính sách mật khẩu của user (chặt nhất theo từng luật); `patterns` là các biểu thức chính quy của các chính sách đó. `rules` là `null` khi không chính sách nào áp hoặc user không dùng tài khoản cục bộ. Chính user đó, quản trị viên, hoặc người có quyền sửa user đó gọi được.": "The rules merged from the user's password policies (strictest per rule); `patterns` are the regular expressions of those policies. `rules` is `null` when no policy applies or the user does not sign in with a local account. The user, an administrator, or whoever may update that user can call it.",
 	"Luật mới áp từ lần đặt mật khẩu kế tiếp của các user liên quan; mật khẩu đang có không bị kiểm lại.": "The new rules apply from the next time a password is set for the users concerned; current passwords are not checked again.",
 	"Lúc gửi.": "Sent at.",
 	"Lúc thêm.": "Added at.",

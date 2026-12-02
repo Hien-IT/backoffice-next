@@ -188,19 +188,22 @@ describe('setting a password (D-218.1, FR-017..FR-019)', () => {
 		);
 	});
 
-	it('the settings regex fails: both apps answer the same 400', async () => {
-		const user = await member('regex');
+	it('the settings regex: Directus 400, Backoffice does not check it (D-219.1)', async () => {
+		const user = await member('regex', freeRole);
 		const restore = await setSettings({ auth_password_policy: '/^.{40,}$/' });
 		try {
-			await same(
-				{
-					method: 'PATCH',
-					path: `/users/${user.id}`,
-					headers: { authorization: `Bearer ${await adminToken('directus')}` },
-					body: { password: WEAK },
-				},
-				400,
-			);
+			const directus = await call('directus', 'PATCH', `/users/${user.id}?fields=id`, {
+				token: await adminToken('directus'),
+				body: { password: WEAK },
+			});
+			expect(directus.status, directus.text).toBe(400);
+			expect(types(directus)).toEqual(['regex']);
+
+			const backoffice = await call('backoffice', 'PATCH', `/users/${user.id}?fields=id`, {
+				token: await adminToken('backoffice'),
+				body: { password: WEAK },
+			});
+			expect(backoffice.status, backoffice.text).toBe(200);
 		} finally {
 			await restore();
 		}

@@ -1,5 +1,5 @@
 // Backoffice (spec 035, FR-017..FR-021, FR-023, FR-029, FR-057..FR-060, D-218.1, research R3, R13, R14): the password
-// policy check of UsersService, run right after the DR `auth_password_policy` regex check passed. One FAILED_VALIDATION
+// policy check of UsersService (the DR `auth_password_policy` regex is not checked, D-219.1). One FAILED_VALIDATION
 // per broken rule (field `password`, a `password_*` type, the required value in `valid`, never the password itself).
 // Reads only: a refused save writes nothing, the history included.
 import { useLogger } from '../../logger/index.js';

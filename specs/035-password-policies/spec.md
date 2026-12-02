@@ -97,10 +97,10 @@ luật và kiểm tra bị từ chối với đúng luật; đặt mật khẩu 
    **Then** chỉ luật của A được dùng; D không được gộp vào.
 6. **Given** user không có access policy nào gán password policy và Settings có policy mặc định D, **When** đặt mật
    khẩu, **Then** luật của D được dùng.
-7. **Given** không có policy nào áp cho user, **When** đặt mật khẩu, **Then** chỉ regex `auth_password_policy` của
-   Settings được kiểm, như hiện nay.
+7. **Given** không có policy nào áp cho user, **When** đặt mật khẩu, **Then** không luật nào được kiểm (D-219.1, chủ dự
+   án 2026-12-02 sau khi xong: Backoffice không kiểm regex `auth_password_policy` của Settings nữa; Directus vẫn kiểm).
 8. **Given** Settings có regex `auth_password_policy` và user chịu một password policy, **When** mật khẩu đạt password
-   policy nhưng không khớp regex đó, **Then** bị từ chối như hiện nay.
+   policy nhưng không khớp regex đó, **Then** được nhận (D-219.1; trước đó: bị từ chối như hiện nay).
 9. **Given** admin đặt mật khẩu cho user khác, **When** lưu, **Then** luật được tính theo user được đặt mật khẩu, không
    theo admin.
 10. **Given** admin đổi cùng một mật khẩu cho nhiều user trong một lần, **When** lưu, **Then** mật khẩu phải đạt luật
@@ -334,10 +334,9 @@ Số FR theo thứ tự thêm vào: FR-055 đến FR-060 thêm khi clarify và c
 - **FR-014**: Khi không policy nào áp cho user, hệ thống PHẢI hành xử như trước 035.
 - **FR-015**: Luật PHẢI tính theo user được đặt mật khẩu, không theo người thực hiện.
 - **FR-016**: User local đã đăng nhập PHẢI đọc được luật hiệu lực của chính mình; người sửa được một user PHẢI đọc được
-  luật hiệu lực của user đó; không ai khác đọc được luật của user khác. Luật đọc ra gồm cả regex
-  `auth_password_policy` của Settings, để checklist của app khớp với điều máy chủ kiểm (plan R2, R7): regex là luật
-  người dùng phải biết để đặt mật khẩu, không coi là bí mật. Tên và id của password policy không có trong câu trả lời
-  (sửa khi checklist 2026-12-02).
+  luật hiệu lực của user đó; không ai khác đọc được luật của user khác. Luật đọc ra là điều máy chủ kiểm, nên từ
+  D-219.1 không còn regex `auth_password_policy` của Settings (trước đó có, plan R2, R7). Tên và id của password policy
+  không có trong câu trả lời (sửa khi checklist 2026-12-02).
 
 **Kiểm khi đặt mật khẩu**
 
@@ -350,14 +349,14 @@ Số FR theo thứ tự thêm vào: FR-055 đến FR-060 thêm khi clarify và c
   (FR-037). Password policy được kiểm đúng lúc regex của Settings hiện nay được kiểm: khi tạo, payload có key
   `password`; khi sửa và khi tạo nhiều, giá trị `password` khác rỗng. Đặt `password` về null (xóa mật khẩu) không bị
   kiểm và không ghi lịch sử (sửa khi checklist 2026-12-02).
-- **FR-018**: Regex `auth_password_policy` của Settings PHẢI giữ nguyên ý nghĩa và vẫn được kiểm ở mọi chỗ như hiện nay;
-  password policy là lớp kiểm thêm. Mật khẩu phải đạt cả hai.
+- **FR-018**: (Đổi 2026-12-02 sau khi xong, D-219.1.) Backoffice KHÔNG kiểm regex `auth_password_policy` của Settings ở
+  bất cứ chỗ nào đặt mật khẩu; chỉ password policy được kiểm. Giá trị giữ nguyên trong DB và Directus vẫn kiểm nó.
+  Trước đó: regex vẫn được kiểm, password policy là lớp kiểm thêm.
 - **FR-019**: Khi mật khẩu vi phạm, phản hồi PHẢI có một lỗi cho mỗi luật vi phạm, nêu luật và giá trị yêu cầu, để app
   hiện được bằng en-US và vi-VN; nhiều regex của các password policy cùng không khớp gộp thành một lỗi regex. Mật khẩu
   không được lưu và lần lưu bị từ chối KHÔNG ghi gì, kể cả bảng lịch sử (việc kiểm chỉ đọc; sửa khi analyze
-  2026-12-02). Khi mật khẩu đã không khớp regex `auth_password_policy` thì phản hồi là lỗi hiện nay (giống Directus) và
-  password policy không được kiểm tiếp; GraphQL trả lỗi đầu tiên của danh sách như mọi lỗi nhiều phần tử hiện nay (plan
-  R3).
+  2026-12-02). GraphQL trả lỗi đầu tiên của danh sách như mọi lỗi nhiều phần tử hiện nay (plan R3). (Câu "mật khẩu đã
+  không khớp regex `auth_password_policy` thì trả lỗi hiện nay" bỏ theo D-219.1.)
 - **FR-020**: Mật khẩu gửi lên KHÔNG được xuất hiện trong phản hồi lỗi, activity, revision hay log do 035 thêm.
 - **FR-021**: Require Uppercase và Require Lowercase PHẢI tính cả chữ có dấu (ví dụ tiếng Việt); Require Special là ký
   tự không phải chữ, số hay khoảng trắng (duyệt 2026-12-02, điểm 14 của plan).
@@ -529,17 +528,18 @@ Số FR theo thứ tự thêm vào: FR-055 đến FR-060 thêm khi clarify và c
 ## Khác biệt so với Directus *(mandatory)*
 
 Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đứng đầu, cột `Gỡ ở` cuối, như spec 021–034). Cả
-bảy mã chủ dự án kiêm tech lead duyệt 2026-12-02 (D-219 sau khi xong, khi xem giao diện).
+tám mã chủ dự án kiêm tech lead duyệt 2026-12-02 (D-219 và D-219.1 sau khi xong, khi xem giao diện).
 
 | Mã | Hạng mục | Directus 11.17.4 | App mới | Lý do | Loại (đổi thương hiệu / ngoài phạm vi / khác) | Gỡ ở |
 |----|----------|------------------|---------|-------|-----------------------------------------------|-------|
 | D-218 | Chức năng của 035 dưới `/backoffice/`: quản lý password policy, đọc luật hiệu lực của một user, và chức năng của 034 (D-217) mở rộng: đọc trả thêm trạng thái hết hạn, đổi dùng được khi hết hạn; Environment Sync (D-214) mang thêm password policy | 404 | Có; bộ đối chiếu: entry `doc`, test từng app | Yêu cầu chủ dự án 2026-12-02 | khác (`doc`, duyệt 2026-12-02) | — |
-| D-218.1 | Đặt mật khẩu cho user local qua API user (một và nhiều), đặt lại mật khẩu, nhận lời mời, đăng ký, import file vào `directus_users`, extension dùng dịch vụ user, khi mật khẩu vi phạm password policy của Backoffice | Chấp nhận (chỉ kiểm regex `auth_password_policy`) | Từ chối, một lỗi `FAILED_VALIDATION` cho mỗi luật vi phạm (`type` mới `password_*`); giống Directus khi không có password policy nào và khi mật khẩu đã sai regex của Settings; bộ đối chiếu: entry `doc`, test từng app | Cùng D-218 | khác (`doc`, duyệt 2026-12-02) | — |
+| D-218.1 | Đặt mật khẩu cho user local qua API user (một và nhiều), đặt lại mật khẩu, nhận lời mời, đăng ký, import file vào `directus_users`, extension dùng dịch vụ user, khi mật khẩu vi phạm password policy của Backoffice | Chấp nhận (chỉ kiểm regex `auth_password_policy`) | Từ chối, một lỗi `FAILED_VALIDATION` cho mỗi luật vi phạm (`type` mới `password_*`); giống Directus khi không có password policy nào và Settings không có regex (Backoffice không kiểm regex đó, D-219.1); bộ đối chiếu: entry `doc`, test từng app | Cùng D-218 | khác (`doc`, duyệt 2026-12-02) | — |
 | D-218.2 | Mật khẩu đặt ở Directus app, bằng lệnh quản trị `users passwd` của một trong hai app, hoặc bằng công cụ ngoài API Backoffice | Chỉ kiểm regex cũ; không lịch sử, không hạn | Không kiểm được lần đổi đó; ghi nhận bằng so hash khi user mở app Backoffice, hạn tính từ lúc ghi nhận | Directus không đổi (Nguyên tắc II) | khác (`doc`, duyệt 2026-12-02) | — |
 | D-218.3 | Giao diện: trang Password Policies, hai ô chọn, checklist luật, chuyển sang trang đổi khi hết hạn | Không có; hai cột `bo_*` hiện ở cuối form Settings và form access policy như field thường | Có, chỉ khi API là Backoffice; ô mặc định ở chỗ của Auth Password Policy (ô đó ẩn, D-219), ô của access policy cạnh Enforce TFA (web sắp lại). Khi API là Directus app vẫn gửi `GET /backoffice/password-policies` (lúc mở Settings) và `GET /backoffice/users/:pk/password-rules` (lúc bấm vào ô Password, lúc mở trang đổi) và nhận 404; bộ đối chiếu: entry `doc` | Cùng D-218 | khác (`doc`, duyệt 2026-12-02) | — |
 | D-218.4 | User có mật khẩu quá hạn | Directus app không đọc hạn: vào bình thường | App Backoffice đưa sang trang đổi mật khẩu; API của cả hai app không chặn | Chủ dự án 2026-12-02: chỉ chặn ở app, như D-217.2 | khác (`doc`, duyệt 2026-12-02) | — |
 | D-218.5 | Bảng `backoffice_password_policies`, `backoffice_password_history` | Bảng chưa quản lý: không có trong `/collections`, `/fields`, OAS, GraphQL; admin Directus có thể đưa vào quản lý (giới hạn 10); trang Activity của Directus app hiện dòng activity của `backoffice_password_policies` | Collection hệ thống ẩn: `/items` trả 403, không có trong GraphQL; cột hash của lịch sử được che; bộ đối chiếu bỏ hai bảng bằng normalizer, entry `doc` | Nguyên tắc II (bảng `backoffice_*`), như D-207.1 | khác (`doc`, duyệt 2026-12-02) | — |
-| D-219 | Ô Auth Password Policy (`auth_password_policy`) ở `/settings/project` | Hiện | Không hiện khi API là Backoffice (trang Password Policies có), ô Default Password Policy đứng vào chỗ của nó; giá trị giữ trong DB cho Directus app, API vẫn kiểm regex đó trước password policy (FR-018) và checklist vẫn có dòng của nó; admin muốn đổi hay xóa regex đó phải dùng Directus app hoặc API; khi API là Directus ô vẫn hiện; bộ đối chiếu: entry `doc` | Yêu cầu chủ dự án 2026-12-02 (như D-191) | khác (`doc`, duyệt 2026-12-02) | — |
+| D-219 | Ô Auth Password Policy (`auth_password_policy`) ở `/settings/project` | Hiện | Không hiện khi API là Backoffice (trang Password Policies có), ô Default Password Policy đứng vào chỗ của nó; giá trị giữ trong DB cho Directus app, chỉ Directus kiểm nó (D-219.1); admin muốn đổi hay xóa regex đó phải dùng Directus app hoặc API; khi API là Directus ô vẫn hiện; bộ đối chiếu: entry `doc` | Yêu cầu chủ dự án 2026-12-02 (như D-191) | khác (`doc`, duyệt 2026-12-02) | — |
+| D-219.1 | Regex `auth_password_policy` của Settings khi đặt mật khẩu: tạo, sửa (một và nhiều), đặt lại, nhận lời mời, đăng ký, `POST /backoffice/users/me/password` | Kiểm: mật khẩu không khớp → 400 `FAILED_VALIDATION`; regex hỏng → 500 ở mọi mật khẩu | Không kiểm; chỉ password policy được kiểm; luật đọc ra (`/backoffice/users/:pk/password-rules`, checklist) không có regex đó; giá trị giữ trong DB cho Directus app; bộ đối chiếu: entry `doc`, test từng app | Yêu cầu chủ dự án 2026-12-02 ("bỏ luôn kiểm regex Auth Password Policy ở API"): password policy thay cho regex | khác (`doc`, duyệt 2026-12-02) | — |
 
 **Cần xác nhận** (design owner; đề xuất ở contracts/web.md duyệt 2026-12-02; icon mục menu `password` xác nhận
 2026-12-02 khi checklist):

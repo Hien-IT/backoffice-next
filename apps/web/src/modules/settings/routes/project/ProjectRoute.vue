@@ -44,7 +44,7 @@ const { available: passwordPoliciesAvailable, items: passwordPolicies } = usePas
 
 const fields = computed(() => {
 	// Backoffice (owner 2026-12-02, D-219): with the password policies, no DR Auth Password Policy select; the value stays
-	// in the database for the DR app. Against a DR API (no password policies) it is still shown.
+	// in the database for the DR app, which alone checks it (D-219.1). Against a DR API (no password policies) it is shown.
 	const hidden = passwordPoliciesAvailable.value ? [...HIDDEN_FIELDS, 'auth_password_policy'] : HIDDEN_FIELDS;
 
 	return withPasswordPolicyField(

@@ -236,7 +236,16 @@ describe('FR-051: password policy and static token', () => {
 				return flow.transcript();
 			});
 
-			assertSameTranscripts(same(transcripts, prefix), `password policy ${policy}`);
+			if (policy === '') {
+				assertSameTranscripts(same(transcripts, prefix), `password policy ${policy}`);
+			} else {
+				// D-219.1: Backoffice does not check the settings regex. Directus refuses the short password, and an
+				// invalid regex throws a SyntaxError (500) on every password.
+				const statuses = (app: 'directus' | 'backoffice') =>
+					(transcripts[app] as any[]).slice(0, 2).map((entry) => entry.response.status);
+				expect(statuses('directus')).toEqual(policy === '/(/' ? [500, 500] : [400, 200]);
+				expect(statuses('backoffice')).toEqual([200, 200]);
+			}
 		} finally {
 			await restore();
 		}

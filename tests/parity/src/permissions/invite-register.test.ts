@@ -198,7 +198,7 @@ describe('POST /users/invite/accept (US5.4, FR-062)', () => {
 		assertSameTranscripts(same(transcripts, prefix), 'invite accept');
 	});
 
-	it('password policy on accept: 400 FAILED_VALIDATION at both apps', async () => {
+	it('settings regex on accept: Directus 400 FAILED_VALIDATION, Backoffice does not check it (D-219.1)', async () => {
 		const restore = await setSettings({ auth_password_policy: '/^.{20,}$/' });
 		const prefix = uniqueName('parity-invite-policy');
 
@@ -214,7 +214,10 @@ describe('POST /users/invite/accept (US5.4, FR-062)', () => {
 				return flow.transcript();
 			});
 
-			assertSameTranscripts(same(transcripts, prefix), 'invite accept policy');
+			const accept = (app: 'directus' | 'backoffice') => (transcripts[app] as any[])[1].response;
+			expect(accept('directus').status).toBe(400);
+			expect(accept('directus').body.errors[0].extensions.code).toBe('FAILED_VALIDATION');
+			expect(accept('backoffice').status).toBe(204);
 		} finally {
 			await restore();
 		}

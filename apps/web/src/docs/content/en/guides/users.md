@@ -62,8 +62,8 @@ The rules of a user:
 
 - When one or more of the user's access policies (direct or through the role) has a password policy, those policies are
   merged and the strictest value of each rule wins; the default policy is used only when none has one.
-- The old **Auth Password Policy** field is no longer shown on the settings page, but a value set there before is still
-  checked as before; password policies are an extra check.
+- The old **Auth Password Policy** field is no longer shown on the settings page and is no longer checked; only password
+  policies apply.
 - Rules apply from the next time a password is set; the current password is not checked again when a policy is
   assigned or made stricter.
 - Only accounts that sign in with a Backoffice email and password are checked; LDAP and SSO accounts are not.

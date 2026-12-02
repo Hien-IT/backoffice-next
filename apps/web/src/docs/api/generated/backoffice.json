@@ -1765,7 +1765,7 @@
 			"method": "GET",
 			"path": "/backoffice/users/{user}/password-rules",
 			"summary": "Xem luật mật khẩu đang áp cho một user",
-			"description": "Luật gộp từ các chính sách mật khẩu của user (chặt nhất theo từng luật), kèm biểu thức chính quy của cài đặt chung ở đầu `patterns`. `rules` là `null` khi không chính sách nào áp hoặc user không dùng tài khoản cục bộ. Chính user đó, quản trị viên, hoặc người có quyền sửa user đó gọi được.",
+			"description": "Luật gộp từ các chính sách mật khẩu của user (chặt nhất theo từng luật); `patterns` là các biểu thức chính quy của các chính sách đó. `rules` là `null` khi không chính sách nào áp hoặc user không dùng tài khoản cục bộ. Chính user đó, quản trị viên, hoặc người có quyền sửa user đó gọi được.",
 			"lang": "vi",
 			"query": [],
 			"pathParams": [

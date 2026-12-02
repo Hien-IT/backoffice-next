@@ -89,15 +89,10 @@ describe('createOne', () => {
 		});
 	});
 
-	test('checks auth_password_policy', async () => {
+	test('does not check auth_password_policy (D-219.1)', async () => {
 		await db('directus_settings').insert({ auth_password_policy: '/^.{8,}$/' });
 
-		await expect(service().createOne({ email: 'p@example.com', password: 'short' })).rejects.toMatchObject({
-			code: 'FAILED_VALIDATION',
-			extensions: { field: 'password', type: 'regex' },
-		});
-
-		await expect(service().createOne({ email: 'q@example.com', password: 'long enough' })).resolves.toBeTruthy();
+		await expect(service().createOne({ email: 'p@example.com', password: 'short' })).resolves.toBeTruthy();
 	});
 });
 

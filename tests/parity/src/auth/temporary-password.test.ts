@@ -144,22 +144,26 @@ describe('a user editor sets a temporary password (US1)', () => {
 		await sessionCookie('backoffice', user.email, TEMPORARY);
 	});
 
-	it('a password the policy refuses: same 400 at both apps, the flag unchanged', async () => {
+	it('a password the settings regex refuses: Directus 400 with the flag unchanged, Backoffice does not check it (D-219.1)', async () => {
 		const user = await appUser('policy');
 		const restore = await setSettings({ auth_password_policy: '/^.{40,}$/' });
+		const body = { password: TEMPORARY, [COLUMN]: true };
 
 		try {
-			const res = await same(
-				{
-					method: 'PATCH',
-					path: `/users/${user.id}`,
-					headers: { authorization: `Bearer ${await adminToken('directus')}` },
-					body: { password: TEMPORARY, [COLUMN]: true },
-				},
-				400,
-			);
-			expect(code(res.directus)).toBe('FAILED_VALIDATION');
+			const directus = await call('directus', 'PATCH', `/users/${user.id}`, {
+				token: await adminToken('directus'),
+				body,
+			});
+			expect(directus.status, directus.text).toBe(400);
+			expect(code(directus)).toBe('FAILED_VALIDATION');
 			expect(await flag(user)).toBe(false);
+
+			const backoffice = await call('backoffice', 'PATCH', `/users/${user.id}`, {
+				token: await adminToken('backoffice'),
+				body,
+			});
+			expect(backoffice.status, backoffice.text).toBe(200);
+			expect(await flag(user)).toBe(true);
 		} finally {
 			await restore();
 		}

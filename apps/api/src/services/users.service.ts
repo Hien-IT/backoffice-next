@@ -14,7 +14,7 @@ import type {
 } from '@backoffice/types';
 import { UserIntegrityCheckFlag } from '@backoffice/types';
 import { getSimpleHash, toArray, validatePayload } from '@backoffice/utils';
-import { FailedValidationError, joiValidationErrorItemToErrorExtensions } from '@backoffice/validation';
+import { FailedValidationError } from '@backoffice/validation';
 import Joi from 'joi';
 import { isEmpty } from 'lodash-es';
 import { assertPasswordRules, type CheckTarget } from '../auth/password-policy/check.js';
@@ -78,10 +78,6 @@ export class UsersService extends ItemsService {
 		}
 	}
 
-	/**
-	 * Check if the provided password matches the strictness as configured in
-	 * directus_settings.auth_password_policy
-	 */
 	private async getUserByEmail(
 		email: string,
 	): Promise<
@@ -94,40 +90,10 @@ export class UsersService extends ItemsService {
 			.first();
 	}
 
-	private async checkPasswordPolicy(passwords: string[]): Promise<void> {
-		const settingsService = new SettingsService({
-			schema: this.schema,
-			knex: this.knex,
-		});
+	// Backoffice (owner 2026-12-02, D-219.1): no DR `checkPasswordPolicy`: the settings regex `auth_password_policy` is
+	// not checked; the password policies below replace it.
 
-		const { auth_password_policy: policyRegExString } = await settingsService.readSingleton({
-			fields: ['auth_password_policy'],
-		});
-
-		if (!policyRegExString) {
-			return;
-		}
-
-		const wrapped = policyRegExString.startsWith('/') && policyRegExString.endsWith('/');
-		const regex = new RegExp(wrapped ? policyRegExString.slice(1, -1) : policyRegExString);
-
-		for (const password of passwords) {
-			if (!regex.test(password)) {
-				throw new FailedValidationError(
-					joiValidationErrorItemToErrorExtensions({
-						message: `Provided password doesn't match password policy`,
-						path: ['password'],
-						type: 'custom.pattern.base',
-						context: {
-							value: password,
-						},
-					}),
-				);
-			}
-		}
-	}
-
-	/** Backoffice (spec 035, D-218.1, research R3): the password policies, run once the DR regex check passed. */
+	/** Backoffice (spec 035, D-218.1, research R3): the password policies of the users a password is set for. */
 	private async checkPasswordRules(targets: CheckTarget[], opts: MutationOptions): Promise<void> {
 		await assertPasswordRules(targets, {
 			knex: this.knex,
@@ -184,8 +150,7 @@ export class UsersService extends ItemsService {
 			}
 
 			if ('password' in data) {
-				await this.checkPasswordPolicy([data['password']]);
-				// Backoffice (spec 035, D-218.1): the password policies of the user being created, after the DR regex.
+				// Backoffice (spec 035, D-218.1, D-219.1): the password policies of the user being created.
 				await this.checkPasswordRules([createTarget(data)], opts);
 			}
 		} catch (err: any) {
@@ -223,8 +188,7 @@ export class UsersService extends ItemsService {
 			}
 
 			if (passwords.length) {
-				await this.checkPasswordPolicy(passwords);
-				// Backoffice (spec 035, D-218.1): each payload with the role and policies it gives.
+				// Backoffice (spec 035, D-218.1, D-219.1): each payload with the role and policies it gives.
 				await this.checkPasswordRules(data.filter((payload) => payload['password']).map(createTarget), opts);
 			}
 		} catch (err: any) {
@@ -279,8 +243,7 @@ export class UsersService extends ItemsService {
 			}
 
 			if (data['password']) {
-				await this.checkPasswordPolicy([data['password']]);
-				// Backoffice (spec 035, D-218.1): the rules of each user being changed, with the role of this save.
+				// Backoffice (spec 035, D-218.1, D-219.1): the rules of each user being changed, with the role of this save.
 				await this.checkPasswordRules(
 					keys.map((key) => ({
 						password: data['password'],
@@ -589,13 +552,8 @@ export class UsersService extends ItemsService {
 		if (scope !== 'password-reset' || !hash) throw new ForbiddenError();
 
 		// Backoffice (spec 035, FR-058): the reset is never held by Min Age Days, even with the user's own session.
+		// Backoffice (D-219.1): no DR settings regex check here; the update below checks the password policies.
 		const opts: MutationOptions = { bypassPasswordMinAge: true };
-
-		try {
-			await this.checkPasswordPolicy([password]);
-		} catch (err: any) {
-			opts.preMutationError = err;
-		}
 
 		const user = await this.getUserByEmail(email);
 

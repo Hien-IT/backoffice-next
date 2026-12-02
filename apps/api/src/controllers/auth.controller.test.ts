@@ -411,7 +411,7 @@ describe('POST /auth/password/request and /auth/password/reset', () => {
 		expect(again.body.errors[0].extensions.code).toBe('FORBIDDEN');
 	});
 
-	test('reset errors: missing fields 400, another scope 403, password policy 400', async () => {
+	test('reset errors: missing fields 400, another scope 403; the DR settings regex is not checked (D-219.1)', async () => {
 		const agent = await start();
 
 		expect((await agent.post('/auth/password/reset').send({ password: 'x' })).status).toBe(400);
@@ -422,8 +422,7 @@ describe('POST /auth/password/request and /auth/password/reset', () => {
 
 		await state.db('directus_settings').insert({ auth_password_policy: '/^.{8,}$/' });
 		const weak = await agent.post('/auth/password/reset').send({ token: await resetToken(), password: 'short' });
-		expect(weak.status).toBe(400);
-		expect(weak.body.errors[0].extensions.code).toBe('FAILED_VALIDATION');
+		expect(weak.status, JSON.stringify(weak.body)).toBe(204);
 	});
 });
 

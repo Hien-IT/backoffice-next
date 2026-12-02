@@ -770,7 +770,7 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		feature: '035',
 		kind: 'doc',
 		reason:
-			'A password for a local user that breaks a Backoffice password policy (length, character classes, regex, history, min age) is refused by Backoffice with one FAILED_VALIDATION per rule (types password_*) on every UsersService path (/users, /users/me, register, invite, reset, import, GraphQL); Directus only checks auth_password_policy. Without a password policy, and when the settings regex already fails, both apps answer alike; password-policies.test.ts compares those and checks each app for the rest.',
+			'A password for a local user that breaks a Backoffice password policy (length, character classes, regex, history, min age) is refused by Backoffice with one FAILED_VALIDATION per rule (types password_*) on every UsersService path (/users, /users/me, register, invite, reset, import, GraphQL); Directus only checks auth_password_policy, which Backoffice does not check (D-219.1). Without a password policy and without a settings regex both apps answer alike; password-policies.test.ts compares that and checks each app for the rest.',
 	},
 	{
 		id: 'D-218.2',
@@ -805,6 +805,13 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		feature: '035',
 		kind: 'doc',
 		reason:
-			'With a Backoffice API the Backoffice app hides Auth Password Policy on Settings > Project and puts Default Password Policy in its place (owner 2026-12-02, like D-191); the value stays for the Directus app and the API still checks it. With a Directus API the field shows. E2E settings-project.spec.ts.',
+			'With a Backoffice API the Backoffice app hides Auth Password Policy on Settings > Project and puts Default Password Policy in its place (owner 2026-12-02, like D-191); the value stays for the Directus app, which alone checks it (D-219.1). With a Directus API the field shows. E2E settings-project.spec.ts.',
+	},
+	{
+		id: 'D-219.1',
+		feature: '035',
+		kind: 'doc',
+		reason:
+			'Backoffice does not check the settings regex auth_password_policy when a password is set (create, update one and many, reset, invite accept, register, POST /backoffice/users/me/password; owner 2026-12-02): only the password policies apply, and the rules read back (password-rules, the checklist) leave it out. Directus still refuses a password that does not match it (400 FAILED_VALIDATION, 500 on an invalid regex). The value stays in directus_settings for the Directus app. Parity: auth/password.test.ts, auth/password-policies.test.ts, auth/temporary-password.test.ts, permissions/invite-register.test.ts, permissions/users.test.ts and system/settings.test.ts check each app.',
 	},
 ];

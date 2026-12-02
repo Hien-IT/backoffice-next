@@ -60,8 +60,7 @@ Luật của một người dùng:
 
 - Nếu một hay nhiều chính sách truy cập của người đó (gán trực tiếp hoặc qua vai trò) có password policy, các policy đó
   gộp lại và lấy luật chặt nhất của từng mục; policy mặc định chỉ dùng khi không chính sách nào có.
-- Ô **Quy định về mật khẩu** cũ không còn hiện ở trang Cài đặt, nhưng giá trị đã đặt trước đó vẫn được kiểm như trước;
-  password policy là lớp kiểm thêm.
+- Ô **Quy định về mật khẩu** cũ không còn hiện ở trang Cài đặt và không còn được kiểm; chỉ password policy được áp.
 - Luật áp từ lần đặt mật khẩu kế tiếp; mật khẩu đang dùng không bị kiểm lại khi policy được gán hay siết.
 - Chỉ áp cho tài khoản đăng nhập bằng email và mật khẩu của Backoffice; tài khoản LDAP hay SSO không bị kiểm.
 

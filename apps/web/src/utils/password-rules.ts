@@ -13,7 +13,7 @@ export interface PasswordRules {
 	expiry_days: number | null;
 	min_age_days: number | null;
 	history_count: number | null;
-	/** The settings regex first (when set), then the regexes of the policies, as stored. */
+	/** The regexes of the policies, as stored (the DR settings regex is not checked, D-219.1). */
 	patterns: string[];
 }
 

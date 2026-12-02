@@ -87,8 +87,8 @@ Luật hiệu lực của một user, cho checklist của app.
 
 - `rules` là `null` khi không password policy nào áp cho user, hoặc user không phải `provider = default` (FR-011,
   FR-014). Khi đó app không hiện checklist (FR-041).
-- Số là null khi luật tắt. `patterns` gồm regex `auth_password_policy` của Settings (nếu có) rồi các regex của các
-  password policy được gộp, đã bỏ dấu `/` bao quanh; chỉ có khi `rules` khác null.
+- Số là null khi luật tắt. `patterns` gồm các regex của các password policy được gộp, như đang lưu; chỉ có khi `rules`
+  khác null. Từ D-219.1 (2026-12-02) không còn regex `auth_password_policy` của Settings ở đầu danh sách.
 - User không tồn tại: 403 (không lộ sự tồn tại), như đọc một dòng không có quyền.
 
 ## `GET /backoffice/users/me/password` (034, mở rộng)
@@ -121,8 +121,8 @@ Sau 204: cờ của 034 tắt, lịch sử có dòng mới nên `expired` thành
 
 Thứ tự kiểm cho mỗi mật khẩu:
 
-1. Regex `auth_password_policy` của Settings, như hiện nay. Không khớp → đúng phản hồi của Directus (một lỗi
-   `FAILED_VALIDATION`); không kiểm tiếp.
+1. (Bỏ theo D-219.1, chủ dự án 2026-12-02 sau khi xong: Backoffice không kiểm regex `auth_password_policy` của Settings;
+   trước đó bước này kiểm regex đó như Directus và dừng ở lỗi của Directus.)
 2. Luật hiệu lực của user được đặt mật khẩu. Vi phạm → 400 với **một lỗi cho mỗi luật**:
 
 ```json
