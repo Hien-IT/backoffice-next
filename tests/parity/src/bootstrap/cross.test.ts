@@ -260,6 +260,8 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 			// Spec 035 (D-218.5): 20261202A creates backoffice_password_policies, backoffice_password_history and the two
 			// bo_password_policy columns with their directus_fields rows.
 			'20261202A Create Password Policies',
+			// Spec 036 (D-220): 20261205A adds directus_sessions.bo_date_created and bo_last_used with their directus_fields rows.
+			'20261205A Add Session Dates',
 		];
 		const boVersions = async (db: Knex) =>
 			(await db.select('version', 'name').from('backoffice_migrations').orderBy('version')).map(
@@ -288,6 +290,17 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 				(await createInspector(db).columnInfo('directus_sessions')).map((c) => c.name);
 			expect(await sessionColumns(dbs.backoffice)).toContain('bo_passkey');
 			expect(await sessionColumns(dbs.directus)).not.toContain('bo_passkey');
+			// Spec 036 (D-220): the session dates and their field rows, at Backoffice only.
+			for (const column of ['bo_date_created', 'bo_last_used']) {
+				expect(await sessionColumns(dbs.backoffice)).toContain(column);
+				expect(await sessionColumns(dbs.directus)).not.toContain(column);
+			}
+			expect(
+				await dbs
+					.backoffice('directus_fields')
+					.where({ collection: 'directus_sessions' })
+					.whereIn('field', ['bo_date_created', 'bo_last_used']),
+			).toHaveLength(2);
 			// Spec 034 (D-217): the temporary password flag and its field row, at Backoffice only.
 			const userColumns = async (db: Knex) =>
 				(await createInspector(db).columnInfo('directus_users')).map((c) => c.name);

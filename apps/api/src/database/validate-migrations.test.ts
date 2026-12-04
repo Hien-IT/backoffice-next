@@ -262,34 +262,51 @@ describe('migrationsValid', () => {
 test('the real list: a database with only 20261026A misses 20261028A', async () => {
 	const result = await checkMigrations(db(all, ['20261026A']));
 
-	expect(result.boRequired).toEqual(['20261026A', '20261028A', '20261101A', '20261103A', '20261201A', '20261202A']);
-	expect(result.boMissing).toEqual(['20261028A', '20261101A', '20261103A', '20261201A', '20261202A']);
+	expect(result.boRequired).toEqual([
+		'20261026A',
+		'20261028A',
+		'20261101A',
+		'20261103A',
+		'20261201A',
+		'20261202A',
+		'20261205A',
+	]);
+	expect(result.boMissing).toEqual(['20261028A', '20261101A', '20261103A', '20261201A', '20261202A', '20261205A']);
 });
 
 // Spec 029 (D-207.1, D-207.5): a database migrated before 029 lacks 20261101A, so start stops until bootstrap runs it.
 test('the real list: a database migrated up to 025 misses 20261101A', async () => {
 	const result = await checkMigrations(db(all, ['20261026A', '20261028A']));
 
-	expect(result.boMissing).toEqual(['20261101A', '20261103A', '20261201A', '20261202A']);
+	expect(result.boMissing).toEqual(['20261101A', '20261103A', '20261201A', '20261202A', '20261205A']);
 });
 
 // Spec 030 (D-210.2): a database migrated before 030 lacks 20261103A.
 test('the real list: a database migrated up to 029 misses 20261103A', async () => {
 	const result = await checkMigrations(db(all, ['20261026A', '20261028A', '20261101A']));
 
-	expect(result.boMissing).toEqual(['20261103A', '20261201A', '20261202A']);
+	expect(result.boMissing).toEqual(['20261103A', '20261201A', '20261202A', '20261205A']);
 });
 
 // Spec 034 (D-217): a database migrated before 034 lacks 20261201A.
 test('the real list: a database migrated up to 030 misses 20261201A', async () => {
 	const result = await checkMigrations(db(all, ['20261026A', '20261028A', '20261101A', '20261103A']));
 
-	expect(result.boMissing).toEqual(['20261201A', '20261202A']);
+	expect(result.boMissing).toEqual(['20261201A', '20261202A', '20261205A']);
 });
 
 // Spec 035 (D-218.5): a database migrated before 035 lacks 20261202A.
 test('the real list: a database migrated up to 034 misses 20261202A', async () => {
 	const result = await checkMigrations(db(all, ['20261026A', '20261028A', '20261101A', '20261103A', '20261201A']));
 
-	expect(result.boMissing).toEqual(['20261202A']);
+	expect(result.boMissing).toEqual(['20261202A', '20261205A']);
+});
+
+// Spec 036 (D-220): a database migrated before 036 lacks 20261205A.
+test('the real list: a database migrated up to 035 misses 20261205A', async () => {
+	const result = await checkMigrations(
+		db(all, ['20261026A', '20261028A', '20261101A', '20261103A', '20261201A', '20261202A']),
+	);
+
+	expect(result.boMissing).toEqual(['20261205A']);
 });

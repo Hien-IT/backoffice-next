@@ -597,6 +597,22 @@ cờ (D-217.2).
   DELETE FROM backoffice_migrations WHERE version = '20261201A';
   ```
 
+### Phiên đăng nhập (spec 036)
+
+Migration `20261205A` thêm hai cột timestamp cho phép rỗng `bo_date_created` (lúc đăng nhập) và `bo_last_used` (lần đăng
+nhập hay gia hạn cuối) vào `directus_sessions` cùng hai dòng `directus_fields` (ẩn, chỉ đọc). Đăng nhập và gia hạn ở
+Backoffice ghi hai cột; dòng do Directus ghi để rỗng. User xem và thu hồi phiên của mình, admin của user khác, qua
+`/backoffice/users/me/sessions` và `/backoffice/users/:pk/sessions` (D-220, Directus 404); thu hồi chỉ xóa dòng phiên,
+không ghi activity.
+
+- **Gỡ tay** (Postgres), rồi `node cli.js cache clear --system`:
+
+  ```sql
+  ALTER TABLE directus_sessions DROP COLUMN bo_date_created, DROP COLUMN bo_last_used;
+  DELETE FROM directus_fields WHERE collection = 'directus_sessions' AND field IN ('bo_date_created', 'bo_last_used');
+  DELETE FROM backoffice_migrations WHERE version = '20261205A';
+  ```
+
 ## Lệnh CLI
 
 Image Backoffice có CLI của Directus 11.17.4 (021): cùng lệnh, option, log và mã thoát, tên chương trình `backoffice`

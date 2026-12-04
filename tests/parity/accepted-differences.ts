@@ -820,5 +820,19 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		kind: 'doc',
 		reason:
 			'Backoffice does not check the settings regex auth_password_policy when a password is set (create, update one and many, reset, invite accept, register, POST /backoffice/users/me/password; owner 2026-12-02): only the password policies apply, and the rules read back (password-rules, the checklist) leave it out. Directus still refuses a password that does not match it (400 FAILED_VALIDATION, 500 on an invalid regex). The value stays in directus_settings for the Directus app. Parity: auth/password.test.ts, auth/password-policies.test.ts, auth/temporary-password.test.ts, permissions/invite-register.test.ts, permissions/users.test.ts and system/settings.test.ts check each app.',
+	}, // Spec 036 (D-220, D-220.1): sign-in sessions.
+	{
+		id: 'D-220',
+		feature: '036',
+		kind: 'doc',
+		reason:
+			'GET and DELETE /backoffice/users/me/sessions(/:id) and, for admin_access only, GET and DELETE /backoffice/users/:pk/sessions(/:id) exist at Backoffice only (Directus 404): the live sessions of a user without their tokens (id = sha256 of the token), revoking one (every row of its refresh chain), every other one, or every one of another user; no activity row, never in the shared response cache. Login and refresh at Backoffice also write directus_sessions.bo_date_created and bo_last_used (migration 20261205A), null on rows Directus writes (auth/db-effects.ts leaves them out of the session rows login-db and refresh compare, owner 2026-12-05). tests/parity/src/auth/sessions.test.ts checks each app and compares what a revoke does to the cookie and refresh token at both.',
+	},
+	{
+		id: 'D-220.1',
+		feature: '036',
+		kind: 'doc',
+		reason:
+			'The Backoffice app shows a Sessions card after the Passkeys card of the user page for the user and for an admin; it sends one GET /backoffice/users/me/sessions or /backoffice/users/:pk/sessions per page (Directus 404, card hidden when the API is Directus). E2E users-sessions.spec.ts.',
 	},
 ];

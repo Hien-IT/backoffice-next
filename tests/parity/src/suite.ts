@@ -23,6 +23,8 @@ export const REDUCED_FILES = [
 	'src/auth/temporary-password.test.ts',
 	// Spec 035: password policies; booleans 1/0, timestamps and the history rows differ per vendor (D-218).
 	'src/auth/password-policies.test.ts',
+	// Spec 036: sign-in sessions; session timestamps (epoch numbers on SQLite) and booleans differ per vendor (D-220).
+	'src/auth/sessions.test.ts',
 	// Spec 030: composite indexes on every vendor (trigram and EXPLAIN on Postgres only; D-210).
 	'src/schema/indexes.test.ts',
 	// Spec 027: UUID v7 for the special uuid fields of user collections; sort order per vendor (D-192).

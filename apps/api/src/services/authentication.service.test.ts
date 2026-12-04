@@ -500,5 +500,88 @@ describe('Integration Tests', () => {
 				}
 			});
 		});
+
+		// Backoffice (spec 036, D-220): the sign-in time and the last use of a session row.
+		describe('session dates (spec 036)', () => {
+			// The columns of a knex-mock-client insert or update with the value bound to each.
+			const written = (query: { sql: string; bindings: unknown[] }) => {
+				const head = query.sql.split(' where ')[0]!;
+
+				const columns = head.startsWith('insert')
+					? [...head.slice(head.indexOf('('), head.indexOf(')')).matchAll(/"(\w+)"/g)]
+					: [...head.matchAll(/"(\w+)" = \?/g)];
+
+				return Object.fromEntries(columns.map((m, i) => [m[1], query.bindings[i]]));
+			};
+
+			const record = (over: Record<string, unknown> = {}) => ({
+				session_expires: new Date(Date.now() + 60_000),
+				session_next_token: null,
+				session_bo_passkey: null,
+				session_bo_date_created: new Date('2026-12-01T08:00:00.000Z'),
+				user_id: mockUser.id,
+				user_status: 'active',
+				user_provider: 'default',
+				user_role: mockUser.role,
+				share_id: null,
+				...over,
+			});
+
+			const refreshTracker = (row: Record<string, unknown>) => {
+				tracker.on.select('directus_sessions').responseOnce([row]);
+				tracker.on.update('directus_sessions').responseOnce([{ next_token: 'test-refresh-token' }]);
+				tracker.on.insert('directus_sessions').responseOnce([1]);
+				tracker.on.update('directus_users').response([1]);
+				tracker.on.delete('directus_sessions').response(1);
+			};
+
+			beforeEach(() => {
+				vi.mocked(getAuthProvider).mockReturnValue({ ...mockProvider, refresh: vi.fn() } as any);
+			});
+
+			it('login writes the same Date as sign-in time and last use', async () => {
+				setupHappyPathTracker();
+
+				await service.login('default', { email: 'john@example.com', password: 'password' }, { session: true });
+
+				const row = written(tracker.history.insert[0]!);
+				expect(row['bo_date_created']).toBeInstanceOf(Date);
+				expect(row['bo_last_used']).toBe(row['bo_date_created']);
+			});
+
+			it('refresh token (row updated in place): last use only', async () => {
+				refreshTracker(record());
+
+				await service.refresh('old-token');
+
+				expect(tracker.history.select[0]?.sql).toMatch(/bo_date_created/);
+				const row = written(tracker.history.update[0]!);
+				expect(row).toHaveProperty('token', 'test-refresh-token');
+				expect(row['bo_last_used']).toBeInstanceOf(Date);
+				expect(row).not.toHaveProperty('bo_date_created');
+			});
+
+			it.each([
+				['the sign-in time of the old row', new Date('2026-12-01T08:00:00.000Z')],
+				['null when the old row has none (DR row)', null],
+			])('cookie (new row): %s and a new last use', async (_, stored) => {
+				refreshTracker(record({ session_bo_date_created: stored }));
+
+				await service.refresh('old-token', { session: true });
+
+				const row = written(tracker.history.insert[0]!);
+				expect(row['bo_date_created']).toEqual(stored);
+				expect(row['bo_last_used']).toBeInstanceOf(Date);
+			});
+
+			it('cookie already refreshed (next_token set): only the expiry of the next row', async () => {
+				refreshTracker(record({ session_next_token: 'next-token' }));
+
+				await service.refresh('old-token', { session: true });
+
+				expect(tracker.history.insert).toHaveLength(0);
+				expect(Object.keys(written(tracker.history.update[0]!))).toEqual(['expires']);
+			});
+		});
 	});
 });

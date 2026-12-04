@@ -194,3 +194,29 @@ lượt implement (contracts/tests.md ghi ca nào kiểm).
   payload có `session`, và `session` chỉ được thêm ở chế độ phiên (`authentication.service.ts:313`, `:480`). Vẫn cần
   ca parity (chưa chạy).
 - Đăng xuất hiện nay không phát sự kiện flow/extension (R5).
+
+## Kết quả đo ở lượt 1 (2026-12-05)
+
+- Parity `src/auth/sessions.test.ts` trên Postgres (máy local, image build từ `main` + thay đổi lượt 1): 21/21 xanh ở lần
+  chạy đầu. Các điểm [Inference] của R2 đã đo: Directus gia hạn kiểu refresh token một phiên của Backoffice thì dòng giữ
+  `bo_date_created` và `bo_last_used` cũ; Directus gia hạn kiểu cookie thì dòng mới có hai giá trị rỗng; phiên Directus
+  tạo có hai giá trị rỗng và thu hồi được ở Backoffice (cookie đó 401 ở Directus). Access token JSON của một phiên đã thu
+  hồi còn dùng được ở cả hai app; refresh token của nó 401 ở cả hai app (`parity()` không khác).
+- Chuỗi gia hạn trong grace period (A → B hai lần cùng cookie cũ, rồi B → C) đúng như R4: danh sách một dòng, thu hồi xóa
+  ba dòng, ba cookie 401; mã đọc trước lần gia hạn → 403.
+- Unit: DB test SQLite của `createAuthDb` (`apps/api/test/directus-db.ts`) thêm hai cột: từ 036 mọi lần đăng nhập và gia
+  hạn ghi chúng, nên 17 ca có sẵn của `auth.controller.test.ts` và `backoffice-passkeys.controller.test.ts` đỏ khi DB
+  test thiếu cột. Trên DB thật `start` dừng khi thiếu migration `20261205A` (`validate-migrations`), nên không có đường
+  nào ghi vào bảng thiếu cột.
+- SQLite trả timestamp dạng số mili giây hoặc chuỗi `YYYY-MM-DD HH:MM:SS`: `toIso` dùng lại `toDate` của 035 và nhận thêm
+  chuỗi số; unit kiểm cả năm dạng.
+- Bộ parity có sẵn trên Postgres (`auth/{login,login-db,refresh,logout,passkey,shares,temporary-password,
+  password-policies,password,token-matrix,user-status}`, `schema/overview`, `schema-management/crud`,
+  `graphql/{schema,system}`, `server/oas`): 200 xanh, 6 đỏ ở phần "rows written" của `login-db` và `refresh` (dòng phiên
+  Backoffice có hai thời điểm, Directus `null`). Chủ dự án chọn 2026-12-05: `auth/db-effects.ts` bỏ hai cột khỏi dòng
+  phiên khi so, không mã D mới (ghi trong lý do của D-220); giá trị của chúng do `auth/sessions.test.ts` kiểm.
+- Sau khi sửa: Postgres `auth/{login-db,refresh,sessions}` 55/55; profile `bootstrap` (`src/bootstrap`, gồm `cli` với hai
+  field `bo_*` mới và `cross` với hai cột, hai dòng field) 72 qua, 3 bỏ qua (ca chỉ MySQL). MySQL và SQLite
+  (`PARITY_SUITE=reduced`, `auth/{sessions,login,login-db,refresh,logout,passkey}`, `schema/overview`): 106 và 105 qua
+  (bỏ qua 10 và 11 là ca chỉ `full`); `auth/sessions` 21/21 ở cả hai: thời điểm đọc ra chuỗi ISO, `passkey` boolean.
+  Chưa chạy cả bộ `reduced` trên MySQL, SQLite và cả bộ `full` trên Postgres ở máy local (CI chạy).

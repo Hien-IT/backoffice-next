@@ -115,7 +115,12 @@ export function normalizeEffects(raw: RawEffects): unknown {
 
 	return {
 		sessions: raw.sessions
-			.map((s) => ({ row: normalizeRow(s), expires: new Date(s['expires'] as string).getTime() }))
+			// Spec 036 (D-220, owner 2026-12-05): Backoffice writes the session dates, Directus leaves them null; their
+			// values are checked in auth/sessions.test.ts.
+			.map((s) => ({
+				row: normalizeRow(s, ['bo_date_created', 'bo_last_used']),
+				expires: new Date(s['expires'] as string).getTime(),
+			}))
 			.sort((a, b) => a.expires - b.expires)
 			.map((s) => s.row),
 		activity: raw.activity.map((a) => normalizeRow(a, ['id'])),

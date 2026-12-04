@@ -19,6 +19,7 @@ import { BackofficePasskeysController } from './controllers/backoffice-passkeys.
 import { BackofficePasswordPoliciesController } from './controllers/backoffice-password-policies.controller.js';
 import { BackofficePasswordRulesController } from './controllers/backoffice-password-rules.controller.js';
 import { BackofficePermissionsController } from './controllers/backoffice-permissions.controller.js';
+import { BackofficeSessionsController } from './controllers/backoffice-sessions.controller.js';
 import { BackofficeSyncController } from './controllers/backoffice-sync.controller.js';
 import { BackofficeUsersPasswordController } from './controllers/backoffice-users-password.controller.js';
 import { PermissionsController } from './controllers/permissions.controller.js';
@@ -79,6 +80,8 @@ export class TusModule implements NestModule {
 		// Backoffice (spec 035, D-218): the named password policies and the effective rules of a user.
 		BackofficePasswordPoliciesController,
 		BackofficePasswordRulesController,
+		// Backoffice (spec 036, D-220): list and revoke sign-in sessions.
+		BackofficeSessionsController,
 		// Backoffice (spec 030, D-210): the indexes of a user collection.
 		BackofficeIndexesController,
 		// Backoffice (spec 031, D-212)

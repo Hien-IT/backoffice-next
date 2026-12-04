@@ -149,6 +149,9 @@ export async function createAuthDb(): Promise<Knex> {
 		t.uuid('share');
 		t.string('origin');
 		t.string('next_token', 64);
+		// Backoffice migration 20261205A (spec 036, D-220): every login and refresh writes them.
+		t.timestamp('bo_date_created');
+		t.timestamp('bo_last_used');
 	});
 
 	await db.schema.createTable('directus_shares', (t) => {

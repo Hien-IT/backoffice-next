@@ -60,7 +60,7 @@ build, parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `gra
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T002 [P] Viết `mig/20261205A-add-session-dates.test.ts` theo mẫu
+- [X] T002 [P] Viết `mig/20261205A-add-session-dates.test.ts` theo mẫu
       `mig/20261101A-create-backoffice-passkeys.test.ts` (phần cột `bo_passkey`), chạy đỏ: (1) DB có `directus_sessions`
       và `directus_fields` chưa có cột → sau `up` có hai cột `bo_date_created`, `bo_last_used` cho phép rỗng và đúng hai
       dòng `directus_fields` với `collection: directus_sessions`, `interface: datetime`, `readonly` bật, `hidden` bật,
@@ -69,7 +69,7 @@ build, parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `gra
       có sẵn (tiến trình khác vừa thêm) được giữ, cột còn lại và hai dòng field vẫn được thêm; (4) có sẵn dòng field
       trùng → còn dòng id nhỏ nhất của mỗi field; (5) dòng phiên có sẵn đọc ra hai giá trị `null`; (6) `version ===
       '20261205A'`, `name` là chuỗi không rỗng.
-- [ ] T003 [P] Thêm ca vào `api/services/authentication.service.test.ts` (không sửa ca cũ), chạy đỏ: (1) đăng nhập:
+- [X] T003 [P] Thêm ca vào `api/services/authentication.service.test.ts` (không sửa ca cũ), chạy đỏ: (1) đăng nhập:
       insert vào `directus_sessions` có `bo_date_created` và `bo_last_used` là cùng một `Date`; (2) gia hạn kiểu refresh
       token (update tại chỗ): update có `bo_last_used`, không có `bo_date_created`; (3) gia hạn kiểu cookie
       (`updateStatefulSession`): dòng mới có `bo_date_created` của dòng cũ và `bo_last_used` mới; (4) dòng cũ có
@@ -78,13 +78,13 @@ build, parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `gra
 
 ### Implementation
 
-- [ ] T004 Viết `mig/20261205A-add-session-dates.ts` (research R1, data-model.md): header `// Backoffice (spec 036,
+- [X] T004 Viết `mig/20261205A-add-session-dates.ts` (research R1, data-model.md): header `// Backoffice (spec 036,
       D-220): ...`; `export const version = '20261205A'`, `name = 'Add Session Dates'`; `up(knex)`: với từng cột,
       `hasColumn('directus_sessions', <cột>)` → nếu chưa có thì `alterTable` thêm `table.timestamp(<cột>).nullable()`
       trong try/catch, catch chỉ nuốt lỗi khi `hasColumn` đã thành true (race không khóa, như `20261101A`); chèn dòng
       `directus_fields` của từng cột khi chưa có (giá trị ở T002, `translations` là `JSON.stringify([...])`); xóa dòng
       trùng giữ id nhỏ nhất. Không `down`. T002 xanh.
-- [ ] T005 Đăng ký migration: `mig/index.ts` thêm `import * as addSessionDates from './20261205A-add-session-dates.js'`
+- [X] T005 Đăng ký migration: `mig/index.ts` thêm `import * as addSessionDates from './20261205A-add-session-dates.js'`
       và phần tử cuối của `BACKOFFICE_MIGRATIONS`. Chạy `grep -rln "20261202A" apps/api/src tests/parity deploy` và
       thêm `20261205A` vào mọi danh sách version tìm được (đã biết 2026-12-05: `api/database/validate-migrations.test.ts`,
       `mig/20261101A-create-backoffice-passkeys.test.ts`, `mig/20261103A-create-backoffice-indexes.test.ts`,
@@ -93,7 +93,7 @@ build, parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `gra
       `api/controllers/backoffice-users-password.controller.test.ts`, `parity/bootstrap/cross.test.ts`,
       `parity/bootstrap/cli.test.ts`, `parity/deploy/backoffice-migrations.test.ts`; file nào chỉ nhắc version trong
       import hay tên thì không sửa). `pnpm nx run api:test -- backoffice-migrations validate-migrations` xanh.
-- [ ] T006 Sửa `api/services/authentication.service.ts` (research R2), mỗi chỗ một comment `// Backoffice (spec 036,
+- [X] T006 Sửa `api/services/authentication.service.ts` (research R2), mỗi chỗ một comment `// Backoffice (spec 036,
       D-220): ...`: (1) insert của `finishLogin` (quanh `:339`): thêm `bo_date_created: now`, `bo_last_used: now` với
       một `Date` dùng chung; (2) câu select của `refresh` (quanh `:393`): thêm `session_bo_date_created:
       's.bo_date_created'` cạnh `session_bo_passkey`; (3) update của gia hạn kiểu refresh token (quanh `:483`): thêm
@@ -117,7 +117,7 @@ build, parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `gra
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T007 [P] [US1] Viết `api/auth/sessions/sessions.test.ts` (cách dựng DB theo `api/auth/password-policy/history.test.ts`),
+- [X] T007 [P] [US1] Viết `api/auth/sessions/sessions.test.ts` (cách dựng DB theo `api/auth/password-policy/history.test.ts`),
       chạy đỏ, phần đọc: (1) `sessionId(token)` là sha256 hex 64 ký tự của token, hai token cho hai mã; (2)
       `listSessions` chỉ trả dòng của user đó, bỏ dòng hết hạn, dòng có `share`, dòng có `next_token`; (3) `current`:
       dòng cuối (không còn `next_token`) của chuỗi bắt đầu từ `session`: `session` là dòng cuối → chính nó; `session`
@@ -126,11 +126,11 @@ build, parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `gra
       `last_used`, `passkey`, `current`; không `token`, `next_token`, `user`; (6) chuẩn hóa thời điểm ra chuỗi ISO từ
       `Date`, số mili giây, chuỗi số, chuỗi ngày, và `null` giữ `null` (SQLite trả số, xem
       `api/auth/password-policy/history.ts:43`); (7) `passkey` là boolean với `true`, `1`, `0`, `null`.
-- [ ] T008 [P] [US1] Viết `api/controllers/backoffice-sessions.controller.test.ts` (supertest, theo mẫu
+- [X] T008 [P] [US1] Viết `api/controllers/backoffice-sessions.controller.test.ts` (supertest, theo mẫu
       `api/controllers/backoffice-passkeys.controller.test.ts`), chạy đỏ, phần `GET /backoffice/users/me/sessions`:
       không user → 401 `INVALID_CREDENTIALS`; người gọi là phiên share (có `share`, không `user`) → 401; user → 200 `{
       data: [...] }`; `res.locals.cache === false`; chuỗi JSON của body không chứa token của dòng nào.
-- [ ] T009 [US1] Viết `parity/auth/sessions.test.ts` (cấu trúc và helper theo `parity/auth/passkey.test.ts` và
+- [X] T009 [US1] Viết `parity/auth/sessions.test.ts` (cấu trúc và helper theo `parity/auth/passkey.test.ts` và
       `parity/auth/temporary-password.test.ts`; đọc và chờ thay đổi của `directus_sessions` bằng DB của host, không qua
       API có cache) với các ca: #1 Directus trả 404 cho cả sáu route; #2 user đăng nhập hai lần ở Backoffice (chế độ
       `session` và `json`) → hai dòng, đúng một `current`, body không chứa token nào; đọc danh sách bằng phiên này
@@ -142,11 +142,11 @@ build, parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `gra
 
 ### Implementation for User Story 1
 
-- [ ] T010 [US1] Viết `api/auth/sessions/sessions.ts` (module thuần nhận `knex`, không provider; research R3, R4, R6):
+- [X] T010 [US1] Viết `api/auth/sessions/sessions.ts` (module thuần nhận `knex`, không provider; research R3, R4, R6):
       `sessionId(token)` bằng `createHash('sha256')` của `node:crypto`; `listSessions(knex, user, currentSession)` với
       điều kiện `user = ?`, `share IS NULL`, `expires >= now`, `next_token IS NULL`; token của phiên đang dùng =
       dòng cuối của chuỗi `next_token` bắt đầu từ `currentSession` (hàm nội bộ dùng chung với T015); hàm chuẩn hóa thời điểm. T007 xanh.
-- [ ] T011 [US1] Viết `api/controllers/backoffice-sessions.controller.ts` (khuôn
+- [X] T011 [US1] Viết `api/controllers/backoffice-sessions.controller.ts` (khuôn
       `api/controllers/backoffice-passkeys.controller.ts`: `me()` ném `InvalidCredentialsError` khi không có user,
       `noCache` đặt `res.locals['cache'] = false`, `respond`) với `GET /backoffice/users/me/sessions`; đăng ký
       controller trong `api/app.module.ts`. T008 xanh; `TEST_DB=postgres pnpm nx run parity-tests:parity --
@@ -166,7 +166,7 @@ research R4, R5); không activity, không sự kiện.
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T012 [US2] Thêm vào `api/auth/sessions/sessions.test.ts`, chạy đỏ: (1) `revokeSession` chỉ khớp mã của dòng
+- [X] T012 [US2] Thêm vào `api/auth/sessions/sessions.test.ts`, chạy đỏ: (1) `revokeSession` chỉ khớp mã của dòng
       không có `next_token`; xóa dòng đó và mọi dòng tới được nó qua `next_token` (chuỗi A → B và A → B → C: thu hồi
       mã của dòng cuối xóa cả chuỗi); không đụng dòng của user khác, dòng share; (2) mã lạ, mã của phiên thuộc user
       khác, mã của dòng đã hết hạn và mã của một dòng cũ còn trong grace period (danh sách đã cũ sau khi thiết bị kia
@@ -175,11 +175,11 @@ research R4, R5); không activity, không sự kiện.
       phiên đang dùng (dòng cuối và mọi dòng tới được nó) khi `session` là dòng cuối và khi `session` là dòng cũ, xóa
       mọi dòng khác của user có `share` rỗng; (5) không `session` → xóa mọi dòng của user (clarify câu 4); dòng share
       còn.
-- [ ] T013 [US2] Thêm vào `api/controllers/backoffice-sessions.controller.test.ts`, chạy đỏ: `DELETE
+- [X] T013 [US2] Thêm vào `api/controllers/backoffice-sessions.controller.test.ts`, chạy đỏ: `DELETE
       /backoffice/users/me/sessions/:id` → 204, 400, 403 theo T012; `DELETE /backoffice/users/me/sessions` → 204; không
       user hoặc phiên share → 401; không lời gọi nào tới `ActivityService`, `emitter` hay `provider.logout` (spy); dòng
       log info của thu hồi không chứa token hay `next_token`.
-- [ ] T014 [US2] Thêm vào `parity/auth/sessions.test.ts`, chạy đỏ: #4 gia hạn liền nhau ở chế độ `session` trong
+- [X] T014 [US2] Thêm vào `parity/auth/sessions.test.ts`, chạy đỏ: #4 gia hạn liền nhau ở chế độ `session` trong
       `SESSION_REFRESH_GRACE_PERIOD`: (a) hai lần cùng cookie cũ (hai dòng), (b) gia hạn rồi gia hạn tiếp bằng cookie
       mới (ba dòng A → B → C) → danh sách vẫn một dòng cho phiên đó; thu hồi nó xóa mọi dòng của chuỗi (đếm trong DB
       của host) và cookie A, B, C đều nhận 401; thu hồi bằng mã đọc trước lần gia hạn → 403, phiên còn nguyên; gọi
@@ -192,7 +192,7 @@ research R4, R5); không activity, không sự kiện.
 
 ### Implementation for User Story 2
 
-- [ ] T015 [US2] `api/auth/sessions/sessions.ts`: thêm `revokeSession(knex, user, id, currentSession)` (đọc các dòng
+- [X] T015 [US2] `api/auth/sessions/sessions.ts`: thêm `revokeSession(knex, user, id, currentSession)` (đọc các dòng
       còn hạn của user có `share` rỗng; khớp `sessionId(token)` chỉ với dòng không có `next_token`; tập xóa = token T
       của dòng khớp cộng mọi dòng tới được T qua `next_token`, tìm lặp `next_token IN (tập)` tới khi không thêm;
       `whereIn('token', tập)`) và `revokeOtherSessions(knex, user, currentSession)` (giữ chuỗi của phiên đang dùng:
@@ -200,7 +200,7 @@ research R4, R5); không activity, không sự kiện.
       `session` → xóa mọi dòng của user có `share` rỗng). Một hàm nội bộ dùng chung cho `current`, thu hồi và "mọi
       phiên khác". Comment `shortcut:` cho race đã chấp nhận (một lần gia hạn chạy đúng lúc thu hồi có thể thêm dòng
       mới sau câu `DELETE`; research R4). T012 xanh.
-- [ ] T016 [US2] `api/controllers/backoffice-sessions.controller.ts`: hai route `DELETE` của `me` (204), một dòng log
+- [X] T016 [US2] `api/controllers/backoffice-sessions.controller.ts`: hai route `DELETE` của `me` (204), một dòng log
       info cho mỗi lần thu hồi (id user, số dòng xóa; không token). T013 xanh; các ca parity của T014 xanh.
 
 **Checkpoint**: user thu hồi được phiên khác của mình qua API; thiết bị kia nhận 401 ở request kế tiếp ở cả hai app.
@@ -215,19 +215,19 @@ research R4, R5); không activity, không sự kiện.
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T017 [US3] Thêm vào `api/controllers/backoffice-sessions.controller.test.ts`, chạy đỏ: người gọi không có
+- [X] T017 [US3] Thêm vào `api/controllers/backoffice-sessions.controller.test.ts`, chạy đỏ: người gọi không có
       `admin_access` (kể cả khi có quyền đọc và sửa `directus_users`) → 403 ở cả ba route `:pk`; admin `GET` → 200, mọi
       phần tử `current: false`; user `:pk` không tồn tại → 403; `DELETE /:pk/sessions/:id` → 204, mã không thuộc user
       `:pk` → 403; `DELETE /:pk/sessions` → 204, phiên của admin còn, phiên share còn; `:pk` là chính người gọi → chạy
       luật `me` (có `current`, phiên đang dùng → 400, "mọi phiên" giữ phiên đang dùng; FR-020); route `me` không bị
       route `:pk` bắt (`me` không được coi là một `pk`).
-- [ ] T018 [US3] Thêm vào `parity/auth/sessions.test.ts`, chạy đỏ: #7 user A thu hồi bằng mã của phiên thuộc user B →
+- [X] T018 [US3] Thêm vào `parity/auth/sessions.test.ts`, chạy đỏ: #7 user A thu hồi bằng mã của phiên thuộc user B →
       403 giống mã ngẫu nhiên, phiên của B còn; #10 không admin gọi route `:pk` → 403, admin đọc, thu hồi một, thu hồi
       mọi phiên của user khác, phiên của admin còn; #11 cho lần thu hồi của admin (không dòng activity mới).
 
 ### Implementation for User Story 3
 
-- [ ] T019 [US3] `api/controllers/backoffice-sessions.controller.ts`: ba route `:pk` khai báo sau các route `me`;
+- [X] T019 [US3] `api/controllers/backoffice-sessions.controller.ts`: ba route `:pk` khai báo sau các route `me`;
       `admin()` ném `ForbiddenError` khi không có `admin_access`; kiểm user `:pk` có trong `directus_users`, không có
       → 403; `:pk === accountability.user` → gọi cùng hàm với route `me` tương ứng; ngược lại gọi `listSessions`,
       `revokeSession`, `revokeOtherSessions` với `currentSession` rỗng. T017, T018 xanh.
@@ -244,13 +244,13 @@ research R4, R5); không activity, không sự kiện.
 
 ### Tests for User Story 4 (MANDATORY) ⚠️
 
-- [ ] T020 [US4] Rà `cl/spec.md` US4 (mọi kịch bản) và FR nhóm "An toàn và phạm vi" đối chiếu với T007, T008, T012,
+- [X] T020 [US4] Rà `cl/spec.md` US4 (mọi kịch bản) và FR nhóm "An toàn và phạm vi" đối chiếu với T007, T008, T012,
       T013, T017: kịch bản nào chưa có ca thì thêm vào `api/controllers/backoffice-sessions.controller.test.ts` hoặc
       `api/auth/sessions/sessions.test.ts` (đã biết cần có: public và phiên share bị từ chối ở cả sáu route; user LDAP
       và SSO có danh sách và thu hồi được như user local, không gọi nhà cung cấp; user `suspended` vẫn hiện phiên với
       admin; token không xuất hiện ở body, log, lỗi). Ghi trong `cl/contracts/tests.md` ca nào phủ kịch bản nào nếu
       thêm ca mới.
-- [ ] T021 [US4] Thêm vào `parity/auth/sessions.test.ts`: #6 phần "mọi phiên" không xóa phiên share (đăng nhập share
+- [X] T021 [US4] Thêm vào `parity/auth/sessions.test.ts`: #6 phần "mọi phiên" không xóa phiên share (đăng nhập share
       theo `parity/auth/shares.test.ts`); đổi mật khẩu của user (luật có sẵn xóa phiên khác) rồi đọc danh sách: chỉ còn
       phiên đang dùng; `parity()` `GET /items/directus_sessions` cho cùng câu trả lời ở hai app khi hai cột có mặt
       (bảng phiên vẫn không đọc được qua `/items`).
@@ -266,26 +266,26 @@ research R4, R5); không activity, không sự kiện.
 **Independent Test**: `accepted-differences.test.ts` xanh; profile `bootstrap` xanh; suite auth/GraphQL/OAS/schema có
 sẵn xanh nguyên.
 
-- [ ] T022 [P] [US5] `tests/parity/accepted-differences.ts`: thêm hai entry `kind: 'doc'`, `feature: '036'`: `D-220`
+- [X] T022 [P] [US5] `tests/parity/accepted-differences.ts`: thêm hai entry `kind: 'doc'`, `feature: '036'`: `D-220`
       (sáu route dưới `/backoffice/users/me/sessions` và `/backoffice/users/:pk/sessions` chỉ ở Backoffice, Directus
       404, kiểm từng app trong `src/auth/sessions.test.ts`), `D-220.1` (card Sessions chỉ ở app Backoffice; app gửi một
       `GET` khi mở trang user, Directus 404). Test đọc bảng "Khác biệt so với Directus" của `cl/spec.md` xanh (lệnh như
       T013 của 034: `pnpm nx run parity-tests:test -- accepted-differences` hoặc target unit của parity-tests).
-- [ ] T023 [US5] Thêm vào `parity/auth/sessions.test.ts`: #5 phiên đăng nhập ở Directus hiện trong danh sách của
+- [X] T023 [US5] Thêm vào `parity/auth/sessions.test.ts`: #5 phiên đăng nhập ở Directus hiện trong danh sách của
       Backoffice với `date_created` và `last_used` là `null` và thu hồi được (cookie đó nhận 401 ở Directus); phiên
       chế độ `json` của Backoffice được Directus gia hạn (`POST /auth/refresh` ở Directus) → `date_created` còn,
       `last_used` không đổi; phiên chế độ `session` của Backoffice được Directus gia hạn → dòng mới có hai giá trị
       `null`; #14 chạy `parity/auth/login.test.ts`, `refresh.test.ts`, `logout.test.ts`, `login-db.test.ts`,
       `passkey.test.ts`, `shares.test.ts` xanh nguyên với hai cột có mặt. Kết quả khác dự đoán ([Inference] ở R2): dừng,
       ghi vào `cl/research.md`, sửa spec Edge Cases, hỏi chủ dự án nếu là khác biệt mới.
-- [ ] T024 [US5] Profile `bootstrap` (US5 kịch bản 6, 7): `parity/bootstrap/cli.test.ts` thêm `bo_date_created`,
+- [X] T024 [US5] Profile `bootstrap` (US5 kịch bản 6, 7): `parity/bootstrap/cli.test.ts` thêm `bo_date_created`,
       `bo_last_used` vào danh sách field `bo_*` (quanh `:206`, bài học 034); xem `parity/bootstrap/cross.test.ts` và
       `parity/bootstrap/dump.ts` xử lý dòng `directus_fields` của `bo_passkey` (029) thế nào và làm đúng như vậy cho
       hai dòng mới; `pnpm nx run parity-tests:bootstrap` xanh (migration chạy, chạy lại, dump hai DB khớp, Directus
       chạy trên DB của Backoffice).
-- [ ] T025 [P] [US5] `tests/parity/README.md`: thêm `auth/sessions` và D-220, D-220.1 vào danh sách suite và khác biệt;
+- [X] T025 [P] [US5] `tests/parity/README.md`: thêm `auth/sessions` và D-220, D-220.1 vào danh sách suite và khác biệt;
       `deploy/README.md` mục "Migration riêng của Backoffice": thêm `20261205A` và cách gỡ tay (`cl/quickstart.md`).
-- [ ] T026 [US5] Chạy các suite đối chiếu có sẵn mà cột và dòng field mới lộ ra: `schema/overview`, `/fields`,
+- [X] T026 [US5] Chạy các suite đối chiếu có sẵn mà cột và dòng field mới lộ ra: `schema/overview`, `/fields`,
       `/collections`, GraphQL (`graphql/schema.test.ts`, `system.test.ts`), OAS, và profile `sync` của 032 (lệnh theo
       `tests/parity/README.md`); tất cả xanh nguyên, không thêm normalizer. Suite nào đỏ vì cột mới: dừng, ghi phát
       hiện vào `cl/research.md` và hỏi chủ dự án trước khi thêm normalizer hay mã D.

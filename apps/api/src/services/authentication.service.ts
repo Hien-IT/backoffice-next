@@ -336,6 +336,9 @@ export class AuthenticationService {
 			issuer: 'directus',
 		});
 
+		// Backoffice (spec 036, D-220): sign-in time and last use, shown on the Sessions card.
+		const signedIn = new Date();
+
 		await this.knex('directus_sessions').insert({
 			token: refreshToken,
 			user: user.id,
@@ -345,6 +348,8 @@ export class AuthenticationService {
 			origin: this.accountability?.origin,
 			// Backoffice (spec 029, D-207.5): the passkey mark; a password session row stays the DR one.
 			...(options.passkey ? { bo_passkey: true } : {}),
+			bo_date_created: signedIn,
+			bo_last_used: signedIn,
 		});
 
 		await this.knex('directus_sessions').delete().where('expires', '<', new Date());
@@ -395,6 +400,8 @@ export class AuthenticationService {
 				session_next_token: 's.next_token',
 				// Backoffice (spec 029, D-207.5): the passkey mark, kept on the rotated session row.
 				session_bo_passkey: 's.bo_passkey',
+				// Backoffice (spec 036, D-220): the sign-in time, copied to the rotated session row.
+				session_bo_date_created: 's.bo_date_created',
 				user_id: 'u.id',
 				user_first_name: 'u.first_name',
 				user_last_name: 'u.last_name',
@@ -484,6 +491,8 @@ export class AuthenticationService {
 				.update({
 					token: newRefreshToken,
 					expires: refreshTokenExpiration,
+					// Backoffice (spec 036, D-220): last use of the session.
+					bo_last_used: new Date(),
 				})
 				.where({ token: refreshToken });
 		}
@@ -597,6 +606,9 @@ export class AuthenticationService {
 			origin: this.accountability?.origin,
 			// Backoffice (spec 029, D-207.5): keep the passkey mark of the session (DR rows have none).
 			...(sessionRecord['session_bo_passkey'] ? { bo_passkey: true } : {}),
+			// Backoffice (spec 036, D-220): keep the sign-in time (null on a DR row) and set the last use.
+			bo_date_created: sessionRecord['session_bo_date_created'] ?? null,
+			bo_last_used: new Date(),
 		});
 
 		return newSessionToken;

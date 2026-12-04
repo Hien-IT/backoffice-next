@@ -6,7 +6,8 @@
 **Status**: Draft (spec viết 2026-12-05; clarify 2026-12-05, 5 câu: hai cột thời điểm `bo_*`, không ghi activity, phiên
 đang dùng không thu hồi ở card, token không gắn phiên xóa mọi phiên, chỉ admin và thấy IP; plan 2026-12-05; D-220, D-220.1,
 recipe Q-54 và bảy điểm của plan duyệt 2026-12-05; D-220.2 bỏ; tasks và
-analyze 2026-12-05, 11 phát hiện đã sửa)
+analyze 2026-12-05, 11 phát hiện đã sửa; lượt 1 API 2026-12-05: migration `20261205A`, sáu route, parity
+`auth/sessions` xanh trên Postgres, MySQL, SQLite; normalizer phiên của `auth/db-effects.ts` chủ dự án chọn 2026-12-05)
 **Input**: User description: "Feature 036: quản lý phiên đăng nhập. Bối cảnh: Directus 11.17.4 lưu mỗi lần đăng nhập
 thành một dòng directus_sessions [...] nhưng không có route hay màn nào cho người dùng xem hoặc thu hồi phiên; cách duy
 nhất là đổi mật khẩu (xóa mọi phiên khác) hoặc đăng xuất từng thiết bị. Đây là tính năng chỉ của Backoffice (như 029,

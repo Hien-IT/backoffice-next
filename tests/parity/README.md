@@ -150,6 +150,12 @@ pnpm nx run parity-tests:env-down --vendor=postgres
   chối theo từng luật trên mọi đường của `UsersService` còn Directus nhận (D-218.1); lịch sử 10 dòng, cột hash không có
   trong export (D-218.5); hết hạn và tuổi tối thiểu (các ca lùi ngày chỉ chạy trên vendor máy chủ: SQLite không ghi được từ
   máy test trên CI); mật khẩu đổi ở Directus được ghi nhận ở lần đọc trạng thái kế tiếp (D-218.2).
+- `src/auth/sessions.test.ts` (spec 036, cả bộ `full` lẫn `reduced`): phiên đăng nhập. Sáu route
+  `/backoffice/users/me/sessions(/:id)`, `/backoffice/users/:pk/sessions(/:id)` chỉ có ở Backoffice (D-220, Directus
+  404), gọi riêng từng app; phiên thu hồi ở Backoffice thì cookie và refresh token của nó nhận 401 ở cả hai app (so bằng
+  `parity()`), access token JSON đã phát còn dùng được; chuỗi gia hạn trong grace period là một phiên, thu hồi xóa cả
+  chuỗi; phiên Directus tạo hay gia hạn kiểu cookie có `date_created`, `last_used` rỗng; không dòng activity. Card ở app
+  Backoffice: D-220.1.
 
 ### Test items (feature 005)
 
