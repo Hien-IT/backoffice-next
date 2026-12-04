@@ -416,7 +416,9 @@ contract đó phải khớp nhau.
 - **FR-005**: Khi đăng nhập thành công, app mới PHẢI: thêm một dòng `directus_sessions` (refresh token ngẫu nhiên 64 ký
   tự cùng bảng chữ như Directus, `user`, `expires` = lúc này + `REFRESH_TOKEN_TTL`, `ip`, `user_agent` cắt còn 1024 ký
   tự, `origin`); xóa mọi session đã hết hạn; ghi activity `login`; cập nhật `last_access`; đưa bộ đếm đăng nhập sai
-  của user về 0 (khi `auth_login_attempts` khác `null`).
+  của user về 0 (khi `auth_login_attempts` khác `null`). (036: dòng session có thêm hai cột `bo_date_created`,
+  `bo_last_used` do Backoffice ghi lúc đăng nhập và gia hạn, rỗng với dòng Directus ghi; phiên có thể bị user hoặc admin
+  thu hồi từ Backoffice, D-220, specs/036-user-sessions.)
 
 **Access token**
 

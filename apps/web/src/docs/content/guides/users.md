@@ -83,6 +83,30 @@ Hết hạn:
 Xóa một password policy đang được gán sẽ gỡ nó khỏi Cài đặt và khỏi mọi chính sách truy cập; hộp thoại xóa liệt kê nơi
 đang dùng.
 
+## Phiên đăng nhập
+
+Thẻ **Phiên đăng nhập** ở trang người dùng, ngay sau thẻ Passkey, liệt kê mỗi thiết bị đang đăng nhập tài khoản một
+dòng: trình duyệt và hệ điều hành, địa chỉ IP, trang đã đăng nhập, lúc đăng nhập, lần dùng cuối và lúc hết hạn. Thiết
+bị bạn đang dùng có nhãn **Thiết bị này**; phiên đăng nhập bằng passkey có nhãn **Passkey**.
+
+1. Mở trang của chính mình (menu ảnh đại diện, **Hồ sơ**).
+2. Đăng xuất một thiết bị: bấm nút đăng xuất ở cuối dòng của thiết bị đó rồi xác nhận. Lần thao tác kế tiếp trên thiết bị
+   đó đưa về trang đăng nhập.
+3. Đăng xuất mọi thiết bị khác: bấm **Đăng xuất mọi phiên khác** ở đầu thẻ rồi xác nhận. Thiết bị đang dùng vẫn đăng
+   nhập.
+4. Thiết bị đang dùng không đăng xuất ở thẻ này: dùng **Đăng xuất** ở menu ảnh đại diện.
+
+Người quản trị mở trang của người dùng khác cũng thấy thẻ này, đăng xuất được từng phiên hoặc bấm **Đăng xuất mọi
+phiên**. Người không phải quản trị viên không thấy phiên của người khác, kể cả khi được sửa người dùng.
+
+Lưu ý:
+
+- **Dùng lần cuối** tính theo lần đăng nhập hoặc gia hạn phiên gần nhất, không theo từng thao tác.
+- Phiên do một ứng dụng khác dùng chung cơ sở dữ liệu tạo hiện **Không xác định** ở lúc đăng nhập và lần dùng cuối.
+- Token tĩnh của người dùng không phải phiên và không bị ảnh hưởng. Access token đã cấp cho một chương trình vẫn dùng
+  được tới khi hết hạn.
+- Đăng xuất một phiên không ghi vào nhật ký hoạt động.
+
 ## Liên quan
 
 - Quyền của người dùng đến từ vai trò và chính sách truy cập: xem [Vai trò và chính sách](/docs/guides/roles-policies).
@@ -90,4 +114,6 @@ Xóa một password policy đang được gán sẽ gỡ nó khỏi Cài đặt 
 - API: [đổi mật khẩu tạm](/docs/api/backoffice#doi-mat-khau-tam-cua-user-hien-tai).
 - API: [password policy](/docs/api/backoffice#liet-ke-chinh-sach-mat-khau),
   [luật mật khẩu của một user](/docs/api/backoffice#xem-luat-mat-khau-dang-ap-cho-mot-user).
+- API: [phiên đăng nhập của user hiện tại](/docs/api/backoffice#liet-ke-phien-dang-nhap-cua-user-hien-tai),
+  [phiên đăng nhập của một user](/docs/api/backoffice#liet-ke-phien-dang-nhap-cua-mot-user).
 - Cấu hình: [link mời và đặt lại mật khẩu](/docs/configuration/auth#link-moi-dat-lai-mat-khau-va-dang-ky).

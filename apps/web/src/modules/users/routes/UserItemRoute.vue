@@ -33,6 +33,7 @@ import { userName } from '../../../utils/user-name.ts';
 import ContentNotFound from '../../content/routes/ContentNotFound.vue';
 import UserInfoSidebarDetail from '../components/UserInfoSidebarDetail.vue';
 import UserPasskeys from '../components/UserPasskeys.vue';
+import UserSessions from '../components/UserSessions.vue';
 import UsersNavigation from '../components/UsersNavigation.vue';
 
 type UserItem = User & {
@@ -478,6 +479,13 @@ const notFound = computed(() => !isNew.value && !loading.value && !item.value &&
 				v-if="isNew === false && item"
 				:user-id="String(primaryKey)"
 				:provider="item.provider ?? null"
+				:is-current-user="item.id === currentUserId"
+			/>
+
+			<!-- Backoffice (spec 036, D-220.1): sign-in sessions, after the Passkeys card. -->
+			<UserSessions
+				v-if="isNew === false && item"
+				:user-id="String(primaryKey)"
 				:is-current-user="item.id === currentUserId"
 			/>
 		</div>

@@ -87,6 +87,30 @@ Expiry:
 Deleting a password policy that is in use removes it from the settings and from every access policy; the delete dialog
 lists where it is used.
 
+## Sessions
+
+The **Sessions** card of the user page, right after the Passkeys card, lists one row for each device signed in to the
+account: browser and system, IP address, the page it signed in from, sign-in time, last use and expiry. The device you
+are using is marked **This device**; a session signed in with a passkey is marked **Passkey**.
+
+1. Open your own page (avatar menu, **Profile**).
+2. To sign out one device, click the sign-out button at the end of its row and confirm. The next action on that device
+   goes to the sign-in page.
+3. To sign out every other device, click **Sign out all other sessions** at the top of the card and confirm. This device
+   stays signed in.
+4. The device you are using is not signed out from this card: use **Sign Out** in the avatar menu.
+
+An administrator sees the same card on another user's page and can sign out one session or click **Sign out all
+sessions**. Users who are not administrators never see someone else's sessions, even when they may edit users.
+
+Notes:
+
+- **Last Used** follows the last sign-in or session refresh, not every action.
+- A session created by another app on the same database shows **Unknown** for sign-in time and last use.
+- A user's static token is not a session and is not affected. An access token already given to a program keeps working
+  until it expires.
+- Signing out a session is not written to the activity log.
+
 ## Related
 
 - A user's permissions come from their role and access policies: see [Roles and Policies](/docs/guides/roles-policies).
@@ -94,5 +118,7 @@ lists where it is used.
 - API: [change the temporary password](/docs/api/backoffice#change-the-temporary-password-of-the-current-user).
 - API: [password policies](/docs/api/backoffice#list-password-policies),
   [the password rules of a user](/docs/api/backoffice#get-the-password-rules-of-a-user).
+- API: [sessions of the current user](/docs/api/backoffice#list-the-sessions-of-the-current-user),
+  [sessions of a user](/docs/api/backoffice#list-the-sessions-of-a-user).
 - Configuration:
   [invite and password reset links](/docs/configuration/auth#invite-password-reset-and-registration-links).

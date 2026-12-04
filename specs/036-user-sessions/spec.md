@@ -448,6 +448,21 @@ Không hỏi ở phiên này (hết 5 câu), giữ mặc định của spec, duy
 - **L3**: nhãn cột thời điểm đăng nhập là "Đăng nhập lúc", cùng nhãn field.
 - **L4**: quickstart có lệnh chạy test browser của `UserSessions`.
 
+### Handoff checklist (design-system `qa/handoff-checklist.md`, lượt 2, 2026-12-05)
+
+- Theme: chỉ component có sẵn (`BoTable`, `BoDialog`, `BoButton`, `BoChip`, `BoNotice`, `BoIcon`) và class của card
+  Q-47; `web:lint` (không hex, không màu ngoài theme, không chữ "Directus") xanh; không cặp màu mới (các cặp chữ
+  gray-800/gray-700/gray-500 trên nền trắng, white/90 và gray-400 trên `white/0.03` là các cặp của card Passkeys).
+- Layout: card ngay sau Passkeys, ngoài card form; bảng cuộn ngang trong khung riêng; browser test 20 phiên không làm
+  card tràn cột.
+- Components: đang tải (BoTable `loading`), rỗng (slot `empty`), lỗi tải (BoNotice danger + nút "Thử lại"), nút đầu
+  card tắt khi không còn phiên để thu hồi, nút xác nhận `loading`; chip là chữ.
+- Dark mode và accessibility: browser test axe sáng và tối của card (trang mình và trang admin), E2E axe sáng và tối;
+  chỉ bàn phím mở và xác nhận hộp thoại; Esc đóng; focus về nút đã mở, dòng đã mất thì về nút đầu card, nút đó tắt
+  thì về tiêu đề card (prop `fallbackFocus` mới của `BoDialog`); nút icon có `aria-label` nêu thiết bị.
+- Chưa kiểm: xem bằng mắt ở 768/1024/1280 px với API thật; E2E ba cấu hình (T046) chỉ chạy ở CI.
+- Câu hỏi mở: không còn.
+
 ## Assumptions
 
 Mục ghi "chốt clarify" đã có câu trả lời của chủ dự án ở Clarifications; mục ghi "duyệt 2026-12-05" được duyệt sau

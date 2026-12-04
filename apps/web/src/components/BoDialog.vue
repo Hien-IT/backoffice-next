@@ -6,7 +6,13 @@ import { watch } from 'vue';
 // `persistent` keeps it open on an outside click, Esc still closes (DR `v-dialog persistent`).
 const open = defineModel<boolean>('open', { default: false });
 
-defineProps<{ title: string; description?: string; persistent?: boolean }>();
+const props = defineProps<{
+	title: string;
+	description?: string;
+	persistent?: boolean;
+	/** Spec 036 (contracts/web.md): where the focus goes when the element that opened the dialog is gone on close. */
+	fallbackFocus?: HTMLElement | null;
+}>();
 
 // Backoffice (FR-094, D-197): opened from a menu item, Reka records that item, which is gone on close, and sends the
 // focus to the body. Recorded here when the dialog opens; a menu item is replaced by its menu trigger (aria-labelledby).
@@ -24,9 +30,12 @@ watch(
 );
 
 function onCloseAutoFocus(event: Event) {
-	if (returnFocus?.isConnected && returnFocus !== document.body) {
+	const usable = (el: HTMLElement | null | undefined) => el?.isConnected && el !== document.body && !el.matches(':disabled');
+	const target = usable(returnFocus) ? returnFocus : props.fallbackFocus;
+
+	if (target?.isConnected) {
 		event.preventDefault();
-		returnFocus.focus();
+		target.focus();
 	}
 
 	returnFocus = null;

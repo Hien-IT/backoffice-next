@@ -2268,6 +2268,32 @@ Approved by the owner and design owner on 2026-12-02.
 - Built: `modules/settings/routes/password-policies/{PasswordPoliciesRoute,PasswordPolicyItemRoute}.vue`, `field.ts`,
   `composables/use-password-policies.ts`. No new component, no new color pair.
 
+### Sessions card (Q-54; spec 036, D-220.1, no Directus counterpart)
+
+- Card: the Q-47 card right after the Passkeys card (same header, body and classes), BoIcon `devices`, `h3` `sessions`
+  (`tabindex="-1"`, it takes the focus when the header button is disabled after a sign-out), description
+  `sessions_description`. Shown when the first GET answers 200 and the page is one's own or the viewer is an admin; a
+  404 (the API is DR) hides it silently; a non-admin on another user's page sends nothing and sees nothing.
+- Header button: BoButton `sm` `secondary` icon `logout`, `sessions_revoke_others` on one's own page (disabled with no
+  other session), `sessions_revoke_all` on another user's page (disabled with an empty list).
+- List: BoTable (`caption` sr-only `sessions`), every session, no paging, API order (the session in use first); columns
+  Device 200 px, Signed In, Last Used, Expires 150 px each (fits the 47.375rem form column; wider content scrolls in the
+  table frame). The Device cell has two lines: `text-sm text-gray-800 dark:text-white/90` "<browser> · <system>" (from
+  the user agent, `title` = the full string) followed by BoChip `sm` `session_this_device` (own page, the session in
+  use) and `session_passkey`; then `text-theme-xs text-gray-500 dark:text-gray-400` IP · origin. Dates relative with the
+  exact date as `title`; an empty value reads `unknown`. `item-append`: a ghost square `logout` button named
+  "Sign out session: <device>", none on the "This device" row. Empty slot (another user's page only): `devices` icon and
+  `sessions_none`. Loading: BoTable `loading` on the first read. Error: a danger BoNotice in the body with a secondary
+  `sm` `sessions_retry` button.
+- Dialogs (BoDialog, Q-19 pattern): one session (`session_revoke_title`, device · IP, plus `session_revoke_admin_text`
+  on another user's page) and all sessions (the header button text as title, `sessions_revoke_others_text` or
+  `sessions_revoke_all_text` with the count); Cancel then danger; API errors in a danger BoNotice inside the dialog; a
+  session that is gone (403) closes the dialog, reloads and shows the info toast `session_gone`. Focus back on the
+  trigger (D-197); when the trigger row is gone or the trigger is disabled, on the header button, else on the title
+  (BoDialog `fallbackFocus`).
+- Built: `modules/users/components/UserSessions.vue`, `composables/use-sessions.ts`, `utils/user-agent.ts`, BoDialog prop
+  `fallbackFocus`. No new component, no new color pair.
+
 ## Acceptance criteria
 
 - Recipes above copied as they are; only theme classes; `dark:` classes present.

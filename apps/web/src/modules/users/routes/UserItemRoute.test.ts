@@ -37,6 +37,22 @@ vi.mock('../components/UserPasskeys.vue', async () => {
 	};
 });
 
+// Spec 036 (T032): the Sessions card has its own browser test; here only where and with what it is mounted.
+vi.mock('../components/UserSessions.vue', async () => {
+	const { defineComponent, h } = await import('vue');
+	return {
+		default: defineComponent({
+			props: { userId: String, isCurrentUser: Boolean },
+			setup: (props) => () =>
+				h('div', {
+					'data-testid': 'sessions-stub',
+					'data-user': props.userId,
+					'data-current': String(props.isCurrentUser),
+				}),
+		}),
+	};
+});
+
 vi.mock('../../../auth.ts', async (original) => ({
 	...(await original<typeof import('../../../auth.ts')>()),
 	logout: vi.fn(),
@@ -190,6 +206,8 @@ describe('UserItemRoute', () => {
 
 		expect(document.querySelector('.user-box')).toBeNull();
 		expect(document.querySelector('main h1')!.textContent).toContain('Adding User');
+		// Spec 036: no Sessions card while creating a user.
+		expect(document.querySelector('[data-testid="sessions-stub"]')).toBeNull();
 
 		fill('Email', 'new-user@example.com');
 		await flushPromises();
@@ -258,6 +276,21 @@ describe('UserItemRoute', () => {
 		expect(stub.dataset).toMatchObject({ user: other['id'], provider: 'default', current: 'false' });
 		// After the form cards, in the same column.
 		expect(stub.parentElement!.classList.contains('user-item')).toBe(true);
+	});
+
+	// Spec 036 (D-220.1): the Sessions card comes right after the Passkeys card, outside the form card.
+	test('the Sessions card follows the Passkeys card, with the user id and whether it is oneself', async () => {
+		const other = userOf('bo-active@example.com');
+		await setup({ primaryKey: other['id'] });
+		const stub = document.querySelector<HTMLElement>('[data-testid="sessions-stub"]')!;
+
+		expect(stub.dataset).toMatchObject({ user: other['id'], current: 'false' });
+		expect(stub.previousElementSibling!.getAttribute('data-testid')).toBe('passkeys-stub');
+	});
+
+	test('on the own page the Sessions card gets isCurrentUser', async () => {
+		await setup({ primaryKey: snapshot.users.admin.me['id'] as string });
+		expect(document.querySelector<HTMLElement>('[data-testid="sessions-stub"]')!.dataset['current']).toBe('true');
 	});
 
 	test('the provider of an SSO user is passed (the card hides itself for it)', async () => {

@@ -146,10 +146,13 @@ test('the user page sends the item, policies, avatar and role requests, and no r
 	//   DrawerItem (use-template-data, directus_files display template);
 	// - /roles/<role> once: select-dropdown-m2o (use-relation-single) reads the role it shows; GET /roles is not sent;
 	// - Backoffice (spec 029): /backoffice/auth/passkey once, the passkey probe of the Passkeys card (the mock API has no
-	//   such route, so the card stays hidden and lists nothing).
+	//   such route, so the card stays hidden and lists nothing);
+	// - Backoffice (spec 036): /backoffice/users/<id>/sessions once, the Sessions card read for an admin (no such route
+	//   in the mock API either: the card stays hidden).
 	const expected = [
 		`GET /users/${user['id']}`,
 		'GET /backoffice/auth/passkey',
+		`GET /backoffice/users/${user['id']}/sessions`,
 		'GET /access',
 		'GET /access',
 		'GET /files/bo-27',

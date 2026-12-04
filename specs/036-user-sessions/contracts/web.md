@@ -103,6 +103,11 @@ A11y: bảng có `caption` sr-only; chip là chữ, không chỉ màu; mọi nú
 
 Lượt web kiểm trùng key với file dịch gốc trước khi thêm; key trùng nghĩa thì dùng key có sẵn.
 
+Kết quả ở lượt 2 (2026-12-05): `session_unknown` không thêm, dùng key có sẵn `unknown` (en-US "Unknown", vi-VN "Không
+xác định"); thêm `sessions_retry` (en-US "Try again", vi-VN "Thử lại") cho nút thử lại của trạng thái lỗi, vì bản dịch
+gốc không có key chung nào cho nút này. Focus khi dòng đã biến mất hoặc nút đầu card bị tắt: prop mới `fallbackFocus`
+của `BoDialog` (về nút đầu card, nút tắt thì về tiêu đề card).
+
 ## Docs 033
 
 - `docs/content/guides/users.md` và `content/en/guides/users.md`: mục "Phiên đăng nhập" / "Sessions" (xem, thu hồi,

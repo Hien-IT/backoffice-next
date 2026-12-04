@@ -319,43 +319,43 @@ thoại), `docs/layout-patterns.md` §8, `qa/handoff-checklist.md`.
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T028 [P] [US1] `web/test-utils/fetch.ts`: thêm sáu request mới vào `KNOWN_REQUESTS` (`GET`, `DELETE` của
+- [X] T028 [P] [US1] `web/test-utils/fetch.ts`: thêm sáu request mới vào `KNOWN_REQUESTS` (`GET`, `DELETE` của
       `/backoffice/users/me/sessions`, `DELETE` của `/backoffice/users/me/sessions/:id`, và ba request tương ứng dưới
       `/backoffice/users/:pk/sessions`), comment "Spec 036 (contracts/web.md, D-220)".
-- [ ] T029 [P] [US1] Viết `web/utils/user-agent.test.ts`, chạy đỏ: bảng ca chuỗi user agent thật của Chrome, Edge,
+- [X] T029 [P] [US1] Viết `web/utils/user-agent.test.ts`, chạy đỏ: bảng ca chuỗi user agent thật của Chrome, Edge,
       Opera, Firefox, Safari trên Windows, macOS, Linux, Android, iOS; Edge và Opera không bị nhận là Chrome, Chrome
       không bị nhận là Safari, iOS không bị nhận là macOS, Android không bị nhận là Linux; chuỗi rỗng, `null`, `curl/8`
       và chuỗi lạ → `{ browser: null, os: null }`.
-- [ ] T030 [P] [US1] Viết `web/composables/use-sessions.test.ts` (mẫu `web/composables/use-passkeys.test.ts`), chạy đỏ,
+- [X] T030 [P] [US1] Viết `web/composables/use-sessions.test.ts` (mẫu `web/composables/use-passkeys.test.ts`), chạy đỏ,
       phần đọc: đường dẫn `/backoffice/users/me/sessions` khi `isCurrentUser`, `/backoffice/users/<id>/sessions` khi
       không; `available` là false trước lượt `GET` đầu, true sau 200, false sau 404 và không đặt `error`; lỗi khác đặt
       `error` và `available` true; `loading` bật trong lúc gọi.
-- [ ] T031 [US1] Viết `web/modules/users/components/UserSessions.browser.test.ts` (mẫu `UserPasskeys.browser.test.ts`),
+- [X] T031 [US1] Viết `web/modules/users/components/UserSessions.browser.test.ts` (mẫu `UserPasskeys.browser.test.ts`),
       chạy đỏ, phần danh sách: card có `data-testid="user-sessions"`, tiêu đề và mô tả; bảng có `caption` sr-only và các
       cột Thiết bị, Đăng nhập lúc, Dùng lần cuối, Hết hạn; ô Thiết bị hai dòng ("<trình duyệt> · <hệ điều hành>" với
       `title` là chuỗi user agent, dòng dưới IP · origin); chip "Thiết bị này" và "Passkey"; giá trị rỗng ghi "Không
       rõ"; thời điểm tương đối với ngày đầy đủ ở `title`; dòng "Thiết bị này" không có nút; trạng thái đang tải; lỗi
       (BoNotice danger với nút thử lại gọi `load`); `GET` 404 → không render gì; nhiều phiên (20 dòng) hiện hết, không
       phân trang, bảng cuộn ngang trong khung của nó còn trang không cuộn ngang ở 768 px (Q-54); axe không vi phạm serious ở chế độ sáng và tối.
-- [ ] T032 [P] [US1] `web/modules/users/routes/UserItemRoute.test.ts`: thêm ca, chạy đỏ: `UserSessions` đứng ngay sau
+- [X] T032 [P] [US1] `web/modules/users/routes/UserItemRoute.test.ts`: thêm ca, chạy đỏ: `UserSessions` đứng ngay sau
       `UserPasskeys`, ngoài card form; không có ở trang tạo user (`isNew`).
 
 ### Implementation for User Story 1
 
-- [ ] T033 [P] [US1] Chuỗi mới: 18 key của bảng trong `cl/contracts/web.md` vào `web/lang/overlay/en-US.ts` và
+- [X] T033 [P] [US1] Chuỗi mới: 18 key của bảng trong `cl/contracts/web.md` vào `web/lang/overlay/en-US.ts` và
       `vi-VN.ts`; trước khi thêm, tìm từng key trong file dịch gốc của app, key đã có cùng nghĩa thì dùng key có sẵn và
       ghi lại trong `cl/contracts/web.md`.
-- [ ] T034 [P] [US1] Viết `web/utils/user-agent.ts`: `describeUserAgent(ua)` theo thứ tự kiểm của `cl/contracts/web.md`,
+- [X] T034 [P] [US1] Viết `web/utils/user-agent.ts`: `describeUserAgent(ua)` theo thứ tự kiểm của `cl/contracts/web.md`,
       không dependency. T029 xanh.
-- [ ] T035 [US1] Viết `web/composables/use-sessions.ts` phần đọc (`sessions`, `loading`, `error`, `available`, `load`)
+- [X] T035 [US1] Viết `web/composables/use-sessions.ts` phần đọc (`sessions`, `loading`, `error`, `available`, `load`)
       theo interface của `cl/contracts/web.md`, gọi API qua client mà `web/composables/use-passkeys.ts` dùng. T030
       xanh.
-- [ ] T036 [US1] Viết `web/modules/users/components/UserSessions.vue` phần danh sách theo recipe Q-54 của
+- [X] T036 [US1] Viết `web/modules/users/components/UserSessions.vue` phần danh sách theo recipe Q-54 của
       `cl/contracts/web.md` (Card và BoTable của Q-47, `BoChip` cỡ `sm`, `formatDate(value, { type: 'timestamp',
       relative: true, suffix: true })`, BoIcon `devices`); props `userId`, `isCurrentUser`; chỉ gọi `load` khi
       `isCurrentUser` (nhánh admin ở T043); chỉ dùng token và class có trong `design-system/tokens/theme.css`. T031
       xanh.
-- [ ] T037 [US1] `web/modules/users/routes/UserItemRoute.vue`: đặt `<UserSessions>` ngay sau `<UserPasskeys>` (quanh
+- [X] T037 [US1] `web/modules/users/routes/UserItemRoute.vue`: đặt `<UserSessions>` ngay sau `<UserPasskeys>` (quanh
       `:476`–`:482`) với cùng điều kiện "user có sẵn". T032 xanh.
 
 **Checkpoint**: user mở trang của mình thấy các phiên, dòng đang dùng có nhãn "Thiết bị này".
@@ -370,10 +370,10 @@ thoại), `docs/layout-patterns.md` §8, `qa/handoff-checklist.md`.
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T038 [US2] Thêm vào `web/composables/use-sessions.test.ts`, chạy đỏ: `revoke(id)` gửi `DELETE .../sessions/<id>`
+- [X] T038 [US2] Thêm vào `web/composables/use-sessions.test.ts`, chạy đỏ: `revoke(id)` gửi `DELETE .../sessions/<id>`
       rồi `load()`; nhận 403 → `load()` lại rồi ném lỗi "phiên không còn"; `revokeOthers()` gửi `DELETE .../sessions`
       rồi `load()`; lỗi khác được ném ra cho hộp thoại.
-- [ ] T039 [US2] Thêm vào `web/modules/users/components/UserSessions.browser.test.ts`, chạy đỏ: nút ghost icon `logout`
+- [X] T039 [US2] Thêm vào `web/modules/users/components/UserSessions.browser.test.ts`, chạy đỏ: nút ghost icon `logout`
       ở mỗi dòng khác có tên truy cập "Đăng xuất phiên: <thiết bị>"; bấm mở hộp thoại nêu thiết bị và IP; Hủy không
       gửi request; xác nhận gửi `DELETE` và dòng biến mất; lỗi hiện trong hộp thoại (BoNotice danger); "phiên không
       còn" đóng hộp thoại, tải lại và hiện notice thông tin `session_gone`; nút đầu card "Đăng xuất mọi phiên khác" tắt
@@ -382,8 +382,8 @@ thoại), `docs/layout-patterns.md` §8, `qa/handoff-checklist.md`.
 
 ### Implementation for User Story 2
 
-- [ ] T040 [US2] `web/composables/use-sessions.ts`: thêm `revoke`, `revokeOthers`. T038 xanh.
-- [ ] T041 [US2] `web/modules/users/components/UserSessions.vue`: nút `item-append`, nút đầu card (BoButton `sm`
+- [X] T040 [US2] `web/composables/use-sessions.ts`: thêm `revoke`, `revokeOthers`. T038 xanh.
+- [X] T041 [US2] `web/modules/users/components/UserSessions.vue`: nút `item-append`, nút đầu card (BoButton `sm`
       `secondary` icon `logout`), hai `BoDialog` xác nhận (Hủy rồi nút danger, như Q-47), xử lý lỗi và focus theo
       `cl/contracts/web.md`. T039 xanh.
 
@@ -399,7 +399,7 @@ thoại), `docs/layout-patterns.md` §8, `qa/handoff-checklist.md`.
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T042 [US3] Thêm vào `web/modules/users/components/UserSessions.browser.test.ts`, chạy đỏ: admin ở trang user
+- [X] T042 [US3] Thêm vào `web/modules/users/components/UserSessions.browser.test.ts`, chạy đỏ: admin ở trang user
       khác: gọi `/backoffice/users/<id>/sessions`, không chip "Thiết bị này", mọi dòng có nút, nút đầu card là "Đăng
       xuất mọi phiên" (tắt khi danh sách rỗng), hộp thoại một phiên có thêm dòng `session_revoke_admin_text`, hộp
       thoại mọi phiên dùng `sessions_revoke_all_text`; trạng thái rỗng (`sessions_none`) với icon; người không phải
@@ -407,7 +407,7 @@ thoại), `docs/layout-patterns.md` §8, `qa/handoff-checklist.md`.
 
 ### Implementation for User Story 3
 
-- [ ] T043 [US3] `web/modules/users/components/UserSessions.vue`: nhánh trang user khác (nhãn nút, chuỗi hộp thoại,
+- [X] T043 [US3] `web/modules/users/components/UserSessions.vue`: nhánh trang user khác (nhãn nút, chuỗi hộp thoại,
       trạng thái rỗng); gọi `load` cả khi người xem là admin (đọc từ store user như `UserPasskeys.vue` đọc), không
       gọi gì khi không phải admin. T042 xanh.
 
@@ -419,11 +419,11 @@ thoại), `docs/layout-patterns.md` §8, `qa/handoff-checklist.md`.
 
 **Goal**: luồng thật trong trình duyệt ở `proxy-api`, `proxy-directus`, `cors` (contracts/tests.md, research R9).
 
-- [ ] T044 [P] `e2e/helpers/allowed-paths.ts`: thêm sáu dòng (id kế tiếp sau id lớn nhất hiện có, 245 khi viết plan)
+- [X] T044 [P] `e2e/helpers/allowed-paths.ts`: thêm sáu dòng (id kế tiếp sau id lớn nhất hiện có, 245 khi viết plan)
       cho sáu request mới với comment "Spec 036 (contracts/web.md, D-220)". Chạy `grep -rn "backoffice/users/me/password\|passkeys"
       apps/web-e2e/src` để tìm mọi spec liệt kê request của trang user (bài học 029, 034: spec perf của users) và thêm
       `GET /backoffice/users/me/sessions` vào đúng các danh sách đó.
-- [ ] T045 [US1] Viết `e2e/users-sessions.spec.ts` (mẫu `e2e/users-passkey.spec.ts` cho cấu trúc theo `E2E_CONFIG`,
+- [X] T045 [US1] Viết `e2e/users-sessions.spec.ts` (mẫu `e2e/users-passkey.spec.ts` cho cấu trúc theo `E2E_CONFIG`,
       `e2e/users-temporary-password.spec.ts` cho user test và context riêng). `beforeAll` qua API admin tạo user test
       local có app access và một policy cho đọc và sửa `directus_users` gán cho nó (US3 kịch bản 4), `afterAll` xóa
       user và policy; không thu hồi phiên của admin dùng chung của bộ E2E. `proxy-api`: (1) user
@@ -448,18 +448,18 @@ thoại), `docs/layout-patterns.md` §8, `qa/handoff-checklist.md`.
 
 ## Phase 12: Polish & Cross-Cutting (lượt 2)
 
-- [ ] T047 [P] Hướng dẫn trong app (033): `web/docs/content/guides/users.md` thêm mục "Phiên đăng nhập" (xem ở đâu;
+- [X] T047 [P] Hướng dẫn trong app (033): `web/docs/content/guides/users.md` thêm mục "Phiên đăng nhập" (xem ở đâu;
       đăng xuất một phiên, mọi phiên khác; quản trị viên với user khác; giới hạn: "dùng lần cuối" theo lần đăng nhập và
       gia hạn gần nhất, phiên của ứng dụng khác hiện "Không rõ", token API không bị ảnh hưởng, access token đã phát còn
       dùng tới hết hạn) và `web/docs/content/en/guides/users.md` mục "Sessions" cùng nội dung; anchor theo tiêu đề từng
       ngôn ngữ; cập nhật `web/docs/nav.ts` nếu nav liệt kê anchor; không ảnh mới; không chữ "Directus". `pnpm nx run
       web:test:unit -- content check-brand` xanh.
-- [ ] T048 [P] Tài liệu API trong app (033): `web/docs/api/supplement/backoffice.yaml` thêm sáu operation và schema
+- [X] T048 [P] Tài liệu API trong app (033): `web/docs/api/supplement/backoffice.yaml` thêm sáu operation và schema
       `BackofficeSessions` cạnh các path `/backoffice/users/me/passkeys`, `x-access` `authenticated` cho `me`, `admin`
       cho `:pk`, các mã 204/400/401/403 của `cl/contracts/api.md`; `web/docs/api/supplement/en.json` thêm bản tiếng Anh
       của các chuỗi mới; chạy `node apps/web/scripts/sync-docs-api.mjs` và `--missing` (không thiếu); commit file sinh
       ra; sửa số operation trong test của `web/docs/api/` nếu test đếm (+6). Không chữ "Directus".
-- [ ] T049 [P] `design-system/docs/component-specs.md`: thêm recipe "Sessions card (Q-54; spec 036, D-220.1, no Directus
+- [X] T049 [P] `design-system/docs/component-specs.md`: thêm recipe "Sessions card (Q-54; spec 036, D-220.1, no Directus
       counterpart)" sau recipe Q-53, chép từ `cl/contracts/web.md` theo code đã viết (ô Thiết bị hai dòng, chip, nút
       đầu card, hộp thoại, trạng thái); trỏ về Q-47. Không token mới, không cặp màu mới.
 - [ ] T050 [P] Ghi chú "(036: ...)" ở `specs/003-auth-session/spec.md` (dòng phiên có thêm hai cột `bo_*`; phiên có

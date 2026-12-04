@@ -210,6 +210,13 @@ export const ALLOWED_CALLS: AllowedCall[] = [
 	{ id: 242, method: 'PATCH', path: new RegExp(`^/backoffice/password-policies/${ID}$`) },
 	{ id: 243, method: 'DELETE', path: new RegExp(`^/backoffice/password-policies/${ID}$`) },
 	{ id: 244, method: 'GET', path: new RegExp(`^/backoffice/users/${ID}/password-rules$`) },
+	// Spec 036 (contracts/web.md, D-220): the Sessions card of the user page (the first GET is also its probe).
+	{ id: 246, method: 'GET', path: /^\/backoffice\/users\/me\/sessions$/ },
+	{ id: 247, method: 'DELETE', path: /^\/backoffice\/users\/me\/sessions$/ },
+	{ id: 248, method: 'DELETE', path: new RegExp(`^/backoffice/users/me/sessions/${ID}$`) },
+	{ id: 249, method: 'GET', path: new RegExp(`^/backoffice/users/${ID}/sessions$`) },
+	{ id: 250, method: 'DELETE', path: new RegExp(`^/backoffice/users/${ID}/sessions$`) },
+	{ id: 251, method: 'DELETE', path: new RegExp(`^/backoffice/users/${ID}/sessions/${ID}$`) },
 ];
 
 export function isAllowedCall(method: string, path: string): boolean {
