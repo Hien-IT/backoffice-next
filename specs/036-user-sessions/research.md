@@ -220,3 +220,29 @@ lượt implement (contracts/tests.md ghi ca nào kiểm).
   (`PARITY_SUITE=reduced`, `auth/{sessions,login,login-db,refresh,logout,passkey}`, `schema/overview`): 106 và 105 qua
   (bỏ qua 10 và 11 là ca chỉ `full`); `auth/sessions` 21/21 ở cả hai: thời điểm đọc ra chuỗi ISO, `passkey` boolean.
   Chưa chạy cả bộ `reduced` trên MySQL, SQLite và cả bộ `full` trên Postgres ở máy local (CI chạy).
+- CI của lượt 1 (6cd775fc, CI 47398529910, runner GitHub-hosted): parity Postgres/MySQL/SQLite (`full` và `reduced`),
+  `bootstrap`, `deploy`, e2e-web xanh; ba job đỏ không do code của 036 mà do môi trường hoặc thiếu sót đi kèm: `quality`
+  (`apps/web/scripts/sync-docs-api.test.ts` đòi mỗi route `/backoffice/*` có mục trong docs supplement: phần T048 làm
+  sớm ở a7bf2dd1), `security` (GHSA-hrxw-jjj6-2g2j của DOMPurify: lên 3.5.1, chủ dự án duyệt 2026-12-05), `deploy-k8s`
+  (ubuntu-latest là ubuntu-26.04 với containerd image store, `kind load docker-image` hỏng với image nhiều platform:
+  `kind-test.sh` lưu một platform rồi `kind load image-archive`). CI 47409647046 của a7bf2dd1 xanh; `deploy` đỏ một lần ở
+  `tus.test.ts` ("goes on at another instance after the one of the last chunk stops", hết 120 s, replica 2 chỉ được bật
+  lại sau đó nên `extension-upload.test.ts` đỏ theo), xanh khi chạy lại job; [Inference] flake: commit không chạm API,
+  CI trước cùng code API xanh, helper `tus()` không có timeout cho từng request.
+- `benchmark-auth` (analyze M4) chạy trên a7bf2dd1 (run 47423579531), so với run 46333502241 (2026-11-30, trước 036);
+  Directus / Backoffice: login p95 505.1 / 505.3 ms, 17 / 17 req/s, CPU 190.7 / 191.6 ms/req (trước: 506.4 / 505.6,
+  15 / 15); refresh (json) p95 441.1 / 406.5 ms, 238 / 231 req/s, CPU 4.37 / 3.95 (trước: 13.4 / 14.6 ms, 248 / 261);
+  `tfa/generate` p95 6.3 / 7.9 ms, 336 / 331 req/s. Không chỉ số nào tệ hơn Directus quá 10% (lệch lớn nhất: refresh
+  req/s −2.9%); cả ba dòng "ok". Lần đo login đầu đỏ vì Directus trả 4 lỗi 500 trong 2000 request, Backoffice không lỗi.
+  p95 của refresh tăng ở cả hai app so với 2026-11-30: [Inference] do runner (ubuntu-26.04), không do hai cột ghi thêm.
+
+## Kết quả ở lượt 2 (2026-12-05)
+
+- R9 `cors`: web ở `localhost:8181` gọi API Backoffice, nên spec chạy ba ca của Backoffice (danh sách và thu hồi, admin,
+  user không phải admin); `proxy-directus` chạy ca card ẩn. `users-sessions.spec.ts` xanh ở `proxy-api` (chromium-768,
+  chromium-1280), `proxy-directus` và `cors` (CI 47423677862 của f53cc419).
+- R9 `console.error`: lượt `GET` 404 ở `proxy-directus` không làm đỏ kiểm console chung (ca "no Sessions card when the
+  API is Directus" xanh), như probe của 034 và 035.
+- `quality` của CI 47423677862 đỏ một lần ở `content/keyboard.browser.test.ts` (độ rộng cột qua menu đầu cột: 12 s trên
+  runner, 440 ms ở máy; file đó xanh 12/12 ở máy với code lượt 2, gồm các ca focus của hộp thoại); [Inference] flake của
+  runner tải cao như CI 39103368273 và 39603142732.

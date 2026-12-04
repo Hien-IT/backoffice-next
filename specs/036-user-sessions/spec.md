@@ -3,11 +3,14 @@
 **Feature Branch**: `036-user-sessions` (làm trên `main` như 012–035, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE=036-user-sessions`)
 **Created**: 2026-12-05
-**Status**: Draft (spec viết 2026-12-05; clarify 2026-12-05, 5 câu: hai cột thời điểm `bo_*`, không ghi activity, phiên
-đang dùng không thu hồi ở card, token không gắn phiên xóa mọi phiên, chỉ admin và thấy IP; plan 2026-12-05; D-220, D-220.1,
-recipe Q-54 và bảy điểm của plan duyệt 2026-12-05; D-220.2 bỏ; tasks và
-analyze 2026-12-05, 11 phát hiện đã sửa; lượt 1 API 2026-12-05: migration `20261205A`, sáu route, parity
-`auth/sessions` xanh trên Postgres, MySQL, SQLite; normalizer phiên của `auth/db-effects.ts` chủ dự án chọn 2026-12-05)
+**Status**: Implemented 2026-12-05 (hai lượt trên `main`: 6cd775fc API, f53cc419 web; sửa sau CI a7bf2dd1 (docs API
+của sáu route, DOMPurify 3.5.1, nạp image của kind trên ubuntu-26.04); CI 47409647046 và 47423677862 xanh, mỗi run
+chạy lại một job flake; `benchmark-auth` 47423579531 không tệ hơn Directus quá 10%). Trước đó: spec và clarify
+2026-12-05, 5 câu: hai cột thời điểm `bo_*`, không ghi activity, phiên đang dùng không thu hồi ở card, token không gắn
+phiên xóa mọi phiên, chỉ admin và thấy IP; plan 2026-12-05; D-220, D-220.1, recipe Q-54 và bảy điểm của plan duyệt
+2026-12-05; D-220.2 bỏ; tasks và analyze 2026-12-05, 11 phát hiện đã sửa; normalizer phiên của `auth/db-effects.ts` chủ
+dự án chọn 2026-12-05. Chưa kiểm: xem bằng mắt card và hai hộp thoại ở 768/1024/1280 px, kiểm tay SC-001 và SC-009
+(quickstart mục 1, 5; E2E đã chạy cùng luồng nhưng không đo thời gian của người dùng).
 **Input**: User description: "Feature 036: quản lý phiên đăng nhập. Bối cảnh: Directus 11.17.4 lưu mỗi lần đăng nhập
 thành một dòng directus_sessions [...] nhưng không có route hay màn nào cho người dùng xem hoặc thu hồi phiên; cách duy
 nhất là đổi mật khẩu (xóa mọi phiên khác) hoặc đăng xuất từng thiết bị. Đây là tính năng chỉ của Backoffice (như 029,

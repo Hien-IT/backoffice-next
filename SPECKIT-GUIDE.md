@@ -306,7 +306,7 @@ Làm theo thứ tự. Mỗi dòng là một lần `/speckit.specify`.
 | 033 | Trang tài liệu trong app (`/admin/docs`: hướng dẫn có ảnh, API reference, Configuration); chỉ Backoffice       | 001, 012, 014–032 | FE |
 | 034 | Mật khẩu tạm do admin đặt, bắt đổi mật khẩu khi đăng nhập (cột bo_password_change_required); chỉ Backoffice   | 003, 012, 015, 022, 029, 033 | BE, FE |
 | 035 | Password policy chi tiết (độ mạnh, hết hạn, lịch sử) theo hệ thống và theo access policy; chỉ Backoffice       | 003, 004, 012, 015, 016, 022, 025, 032, 033, 034 | BE, FE |
-| 036 | Quản lý phiên đăng nhập: xem và thu hồi phiên của mình, admin thu hồi phiên của user khác; chỉ Backoffice (spec, clarify, plan, tasks, analyze 2026-12-05) | 003, 012, 015, 029, 033, 034 | BE, FE |
+| 036 | Quản lý phiên đăng nhập: xem và thu hồi phiên của mình, admin thu hồi phiên của user khác; chỉ Backoffice (xong 2026-12-05, CI 47423677862) | 003, 012, 015, 029, 033, 034 | BE, FE |
 
 **Mẹo:** API mới giống hệt Directus, nên FE (012–018) có thể bắt đầu ngay, trỏ vào Directus thật. Khi BE xong thì đổi
 URL sang NestJS. Hai mảng chạy song song được.
@@ -3665,7 +3665,7 @@ mã phiên lạ trả 403 như passkey; recipe nháp Q-54; bảy điểm ở cu�
 lượt: lượt 1 API T001–T027, lượt 2 web T028–T052); `/speckit.analyze` chạy 2026-12-05 (11 phát hiện: 2 HIGH về chuỗi
 dòng phiên khi gia hạn liên tiếp, thu hồi xóa cả chuỗi và mã của dòng cũ trả 403, "mọi phiên khác" giữ cả chuỗi của
 phiên đang dùng; 4 MEDIUM: ca cache dùng chung, policy cho user test E2E, danh sách dài, chạy `benchmark-auth` một lần
-sau lượt 1; 5 LOW; chủ dự án "Sửa cả 11 mục", đã sửa; chưa commit). Soạn 2026-12-04 từ danh sách đề xuất feature của
+sau lượt 1; 5 LOW; chủ dự án "Sửa cả 11 mục", đã sửa; commit 70790b9d). `/speckit.implement` xong 2026-12-05 (hai lượt trên `main`, 6cd775fc API, f53cc419 web, sửa sau CI a7bf2dd1: docs API của sáu route, DOMPurify 3.5.1, nạp image của kind trên ubuntu-26.04; CI 47409647046 và 47423677862 xanh, mỗi run chạy lại một job flake; `benchmark-auth` 47423579531 không tệ hơn Directus quá 10%; spec Implemented). Soạn 2026-12-04 từ danh sách đề xuất feature của
 Claude; chủ dự án chọn làm 2026-12-05 ("Chạy specify"); bảng cuối mục ghi câu nào đã chốt, câu nào còn là đề xuất. Code
 đọc ngày 2026-12-04 ở phần "Ghi chú", chưa chạy thử. Thư mục: `specs/036-user-sessions/`. Làm trên: `main`, không tạo
 branch. Model: mục 8, cột "feature còn lại"; lượt 1 (chạm bảng `directus_sessions` dùng chung với Directus) chạy

@@ -45,7 +45,7 @@ build, parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `gra
 
 **Purpose**: bảo đảm tài liệu của 036 đã ở `main` trước khi viết code.
 
-- [ ] T001 Kiểm `git status --short`: ngoài hai `project.json` của phiên khác chỉ có `CLAUDE.md`, `SPECKIT-GUIDE.md`,
+- [X] T001 Kiểm `git status --short`: ngoài hai `project.json` của phiên khác chỉ có `CLAUDE.md`, `SPECKIT-GUIDE.md`,
       `specs/036-user-sessions/` chưa commit; `git add CLAUDE.md SPECKIT-GUIDE.md specs/036-user-sessions`; commit
       `docs(036): spec, plan and tasks for user sessions` với trailer Co-Authored-By; push khi `main` không có run CI
       đang chạy. Nếu đã commit thì bỏ qua.
@@ -289,7 +289,7 @@ sẵn xanh nguyên.
       `/collections`, GraphQL (`graphql/schema.test.ts`, `system.test.ts`), OAS, và profile `sync` của 032 (lệnh theo
       `tests/parity/README.md`); tất cả xanh nguyên, không thêm normalizer. Suite nào đỏ vì cột mới: dừng, ghi phát
       hiện vào `cl/research.md` và hỏi chủ dự án trước khi thêm normalizer hay mã D.
-- [ ] T027 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p api,parity-tests`; `pnpm nx run api:test`;
+- [X] T027 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p api,parity-tests`; `pnpm nx run api:test`;
       `TEST_DB=postgres pnpm nx run parity-tests:parity -- auth/sessions auth/login auth/refresh auth/logout
       auth/passkey auth/shares`; bộ `reduced` trên MySQL và SQLite (thời điểm đọc ra đúng chuỗi ISO, `passkey` đọc ra
       boolean); MSSQL, Oracle, CockroachDB, MariaDB không đo ở 036 (`nightly.yml` chỉ chạy tay khi chủ dự án yêu cầu);
@@ -437,7 +437,7 @@ thoại), `docs/layout-patterns.md` §8, `qa/handoff-checklist.md`.
       `e2e/helpers/api.ts:82`, không tắt kiểm console chung). `cors`: đọc `e2e/helpers/config.ts` và
       `apps/web-e2e/playwright.config.ts` để biết API của cấu hình này; là Backoffice thì chạy ca (1) và (2), là
       Directus thì ca "card không hiện"; ghi kết quả vào `cl/research.md` R9 (điểm [Unverified]).
-- [ ] T046 [US5] Chạy `E2E_CONFIG=proxy-api`, `proxy-directus`, `cors` `pnpm nx run web-e2e:e2e -- --project
+- [X] T046 [US5] Chạy `E2E_CONFIG=proxy-api`, `proxy-directus`, `cors` `pnpm nx run web-e2e:e2e -- --project
       chromium-1280 users-sessions` xanh; chạy thêm các spec dễ bị ảnh hưởng bởi request mới trên trang user:
       `users-passkey`, `users-temporary-password`, `users-password-policy`, `users-tfa-token`, `perf`, `a11y` ở
       `proxy-api` xanh nguyên.
@@ -462,14 +462,14 @@ thoại), `docs/layout-patterns.md` §8, `qa/handoff-checklist.md`.
 - [X] T049 [P] `design-system/docs/component-specs.md`: thêm recipe "Sessions card (Q-54; spec 036, D-220.1, no Directus
       counterpart)" sau recipe Q-53, chép từ `cl/contracts/web.md` theo code đã viết (ô Thiết bị hai dòng, chip, nút
       đầu card, hộp thoại, trạng thái); trỏ về Q-47. Không token mới, không cặp màu mới.
-- [ ] T050 [P] Ghi chú "(036: ...)" ở `specs/003-auth-session/spec.md` (dòng phiên có thêm hai cột `bo_*`; phiên có
+- [X] T050 [P] Ghi chú "(036: ...)" ở `specs/003-auth-session/spec.md` (dòng phiên có thêm hai cột `bo_*`; phiên có
       thể bị thu hồi từ Backoffice) và `specs/015-files-users-modules/spec.md` (trang user: card Sessions sau Passkeys);
       `CLAUDE.md` dòng 036 ở "Active Technologies" cập nhật (implemented, ngày, CI) và thêm mục 036 ở đầu "Recent
       Changes"; `SPECKIT-GUIDE.md` mục 036 và dòng 036 của bảng feature: trạng thái và lệnh implement đã chạy.
-- [ ] T051 Đóng spec: `cl/spec.md` Status "Implemented 2026-xx-xx, hai lượt trên main (commit ...), CI ..."; bảng D giữ
+- [X] T051 Đóng spec: `cl/spec.md` Status "Implemented 2026-xx-xx, hai lượt trên main (commit ...), CI ..."; bảng D giữ
       "duyệt 2026-12-05"; `cl/research.md` ghi kết quả mọi điểm [Inference] và [Unverified]; `cl/quickstart.md` lệnh
       test đúng tên target đã chạy; kiểm tay SC-001 và SC-009 theo `cl/quickstart.md` và ghi kết quả.
-- [ ] T052 Đóng lượt 2: đi qua `design-system/qa/handoff-checklist.md` cho card Sessions và hai hộp thoại (Components,
+- [X] T052 Đóng lượt 2: đi qua `design-system/qa/handoff-checklist.md` cho card Sessions và hai hộp thoại (Components,
       Dark mode, Accessibility; không cặp màu mới ngoài bảng contrast) và ghi kết quả vào `cl/spec.md`; `pnpm nx
       run-many -t lint,typecheck -p web,web-e2e`; `pnpm nx run web:test:unit`; test project `browser` của web cho
       `UserSessions` (lệnh theo `apps/web/package.json`); E2E ba cấu hình (T046); `pnpm nx run web:build`; `git add`
