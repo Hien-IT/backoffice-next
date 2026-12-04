@@ -507,6 +507,90 @@ paths:
       responses:
         '204': { description: 'Thành công' }
         '401': { $ref: '#/components/responses/UnauthorizedError' }
+  /backoffice/users/me/sessions:
+    get:
+      operationId: listMySessions
+      summary: Liệt kê phiên đăng nhập của user hiện tại
+      description: Mỗi thiết bị đang đăng nhập một dòng, phiên đang dùng có `current` là `true` và đứng đầu. Không trả token của phiên; `id` đổi sau mỗi lần gia hạn phiên. Phiên của link chia sẻ không có trong danh sách.
+      tags: [Backoffice]
+      x-access: authenticated
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/BackofficeSessions' } }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+    delete:
+      operationId: revokeMyOtherSessions
+      summary: Đăng xuất mọi phiên khác của user hiện tại
+      description: Giữ phiên đang dùng. Gọi bằng token không gắn phiên thì mọi phiên của user bị đăng xuất. Access token đã phát vẫn dùng được tới khi hết hạn.
+      tags: [Backoffice]
+      x-access: authenticated
+      responses:
+        '204': { description: 'Thành công' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+  /backoffice/users/me/sessions/{id}:
+    delete:
+      operationId: revokeMySession
+      summary: Đăng xuất một phiên của user hiện tại
+      description: Phiên đang dùng không đăng xuất ở đây; dùng đăng xuất thường để cookie cũng bị xóa.
+      tags: [Backoffice]
+      x-access: authenticated
+      parameters:
+        - { name: id, in: path, required: true, description: 'Mã phiên lấy từ danh sách.', schema: { type: string } }
+      responses:
+        '204': { description: 'Thành công' }
+        '400': { description: 'Đây là phiên đang dùng' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Không có phiên này trong danh sách (đã hết hạn, đã đăng xuất, đã gia hạn hoặc của user khác)' }
+  /backoffice/users/{user}/sessions:
+    get:
+      operationId: listUserSessions
+      summary: Liệt kê phiên đăng nhập của một user
+      description: Không phiên nào có `current` là `true`, kể cả khi quản trị viên xem trang của chính mình qua mã user.
+      tags: [Backoffice]
+      x-access: admin
+      parameters:
+        - { name: user, in: path, required: true, description: 'Mã user.', schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/BackofficeSessions' } }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không phải quản trị viên, hoặc user không tồn tại' }
+    delete:
+      operationId: revokeUserSessions
+      summary: Đăng xuất mọi phiên của một user
+      tags: [Backoffice]
+      x-access: admin
+      parameters:
+        - { name: user, in: path, required: true, description: 'Mã user.', schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: 'Thành công' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không phải quản trị viên, hoặc user không tồn tại' }
+  /backoffice/users/{user}/sessions/{id}:
+    delete:
+      operationId: revokeUserSession
+      summary: Đăng xuất một phiên của một user
+      tags: [Backoffice]
+      x-access: admin
+      parameters:
+        - { name: user, in: path, required: true, description: 'Mã user.', schema: { type: string, format: uuid } }
+        - { name: id, in: path, required: true, description: 'Mã phiên lấy từ danh sách.', schema: { type: string } }
+      responses:
+        '204': { description: 'Thành công' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không phải quản trị viên, user không tồn tại, hoặc không có phiên này trong danh sách' }
   /backoffice/sync:
     get:
       operationId: getSyncInfo
@@ -663,3 +747,15 @@ components:
         device_type: { type: string, nullable: true, description: '`singleDevice` hoặc `multiDevice`.', example: multiDevice }
         backed_up: { type: boolean, description: 'Passkey được đồng bộ sang thiết bị khác.', example: true }
         transports: { type: array, items: { type: string }, nullable: true, description: 'Cách trình duyệt nói chuyện với thiết bị.', example: [internal, hybrid] }
+    BackofficeSessions:
+      type: object
+      properties:
+        id: { type: string, description: 'Mã phiên, không bí mật; đổi sau mỗi lần gia hạn.', example: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08 }
+        ip: { type: string, nullable: true, description: 'Địa chỉ IP lúc đăng nhập.', example: 203.0.113.10 }
+        user_agent: { type: string, nullable: true, description: 'Chuỗi trình duyệt lúc đăng nhập.', example: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' }
+        origin: { type: string, nullable: true, description: 'Trang đã gọi đăng nhập.', example: https://backoffice.example.com }
+        expires: { type: string, format: date-time, description: 'Hết hạn.', example: '2026-12-12T08:00:00.000Z' }
+        date_created: { type: string, format: date-time, nullable: true, description: 'Lúc đăng nhập; trống với phiên do ứng dụng khác tạo.', example: '2026-12-05T08:00:00.000Z' }
+        last_used: { type: string, format: date-time, nullable: true, description: 'Lần đăng nhập hoặc gia hạn gần nhất; trống với phiên do ứng dụng khác tạo.', example: '2026-12-05T09:30:00.000Z' }
+        passkey: { type: boolean, description: 'Phiên đăng nhập bằng passkey.', example: false }
+        current: { type: boolean, description: 'Phiên đang dùng của người gọi.', example: true }

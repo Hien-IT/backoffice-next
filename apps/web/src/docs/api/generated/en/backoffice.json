@@ -2402,6 +2402,369 @@
 			"anchor": "delete-a-passkey-of-a-user"
 		},
 		{
+			"id": "listMySessions",
+			"method": "GET",
+			"path": "/backoffice/users/me/sessions",
+			"summary": "List the Sessions of the Current User",
+			"description": "One row per signed-in device; the session in use has `current` set to `true` and comes first. Session tokens are never returned; `id` changes at each refresh. Sessions of share links are not listed.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [],
+			"responses": [
+				{
+					"status": "200",
+					"description": "Successful request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"type": "array",
+								"items": {
+									"$ref": "#/schemas/BackofficeSessions"
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				}
+			],
+			"rest": "curl \"https://backoffice.example.com/backoffice/users/me/sessions\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"responseExample": {
+				"data": [
+					{
+						"id": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+						"ip": "203.0.113.10",
+						"user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+						"origin": "https://backoffice.example.com",
+						"expires": "2026-12-12T08:00:00.000Z",
+						"date_created": "2026-12-05T08:00:00.000Z",
+						"last_used": "2026-12-05T09:30:00.000Z",
+						"passkey": false,
+						"current": true
+					}
+				]
+			},
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "list-the-sessions-of-the-current-user"
+		},
+		{
+			"id": "revokeMyOtherSessions",
+			"method": "DELETE",
+			"path": "/backoffice/users/me/sessions",
+			"summary": "Sign Out All Other Sessions of the Current User",
+			"description": "Keeps the session in use. Called with a token that has no session, every session of the user is signed out. Access tokens already issued keep working until they expire.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Successful request"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				}
+			],
+			"rest": "curl -X DELETE \"https://backoffice.example.com/backoffice/users/me/sessions\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "sign-out-all-other-sessions-of-the-current-user"
+		},
+		{
+			"id": "revokeMySession",
+			"method": "DELETE",
+			"path": "/backoffice/users/me/sessions/{id}",
+			"summary": "Sign Out a Session of the Current User",
+			"description": "The session in use is not signed out here; use the normal sign-out so its cookie is removed too.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "id",
+					"type": "string",
+					"required": true,
+					"description": "Session ID from the list.",
+					"lang": "en"
+				}
+			],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Successful request"
+				},
+				{
+					"status": "400",
+					"description": "This is the session in use"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "No such session on the list (expired, signed out, refreshed or another user's)"
+				}
+			],
+			"rest": "curl -X DELETE \"https://backoffice.example.com/backoffice/users/me/sessions/<id>\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "sign-out-a-session-of-the-current-user"
+		},
+		{
+			"id": "listUserSessions",
+			"method": "GET",
+			"path": "/backoffice/users/{user}/sessions",
+			"summary": "List the Sessions of a User",
+			"description": "No session has `current` set to `true`, even when an administrator reads their own sessions through their user ID.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "User ID.",
+					"lang": "en"
+				}
+			],
+			"responses": [
+				{
+					"status": "200",
+					"description": "Successful request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"type": "array",
+								"items": {
+									"$ref": "#/schemas/BackofficeSessions"
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "The caller is not an administrator, or the user does not exist"
+				}
+			],
+			"rest": "curl \"https://backoffice.example.com/backoffice/users/<user>/sessions\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"responseExample": {
+				"data": [
+					{
+						"id": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+						"ip": "203.0.113.10",
+						"user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+						"origin": "https://backoffice.example.com",
+						"expires": "2026-12-12T08:00:00.000Z",
+						"date_created": "2026-12-05T08:00:00.000Z",
+						"last_used": "2026-12-05T09:30:00.000Z",
+						"passkey": false,
+						"current": true
+					}
+				]
+			},
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "list-the-sessions-of-a-user"
+		},
+		{
+			"id": "revokeUserSessions",
+			"method": "DELETE",
+			"path": "/backoffice/users/{user}/sessions",
+			"summary": "Sign Out All Sessions of a User",
+			"description": "",
+			"lang": "en",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "User ID.",
+					"lang": "en"
+				}
+			],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Successful request"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "The caller is not an administrator, or the user does not exist"
+				}
+			],
+			"rest": "curl -X DELETE \"https://backoffice.example.com/backoffice/users/<user>/sessions\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "sign-out-all-sessions-of-a-user"
+		},
+		{
+			"id": "revokeUserSession",
+			"method": "DELETE",
+			"path": "/backoffice/users/{user}/sessions/{id}",
+			"summary": "Sign Out a Session of a User",
+			"description": "",
+			"lang": "en",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "User ID.",
+					"lang": "en"
+				},
+				{
+					"name": "id",
+					"type": "string",
+					"required": true,
+					"description": "Session ID from the list.",
+					"lang": "en"
+				}
+			],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Successful request"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "The caller is not an administrator, the user does not exist, or no such session is on the list"
+				}
+			],
+			"rest": "curl -X DELETE \"https://backoffice.example.com/backoffice/users/<user>/sessions/<id>\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "sign-out-a-session-of-a-user"
+		},
+		{
 			"id": "getSyncInfo",
 			"method": "GET",
 			"path": "/backoffice/sync",
@@ -2994,6 +3357,65 @@
 							"json"
 						]
 					}
+				}
+			},
+			"x-lang": "vi"
+		},
+		"BackofficeSessions": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Session ID, not a secret; it changes at each refresh.",
+					"example": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+				},
+				"ip": {
+					"type": "string",
+					"nullable": true,
+					"description": "IP address at sign-in.",
+					"example": "203.0.113.10"
+				},
+				"user_agent": {
+					"type": "string",
+					"nullable": true,
+					"description": "The browser string at sign-in.",
+					"example": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
+				},
+				"origin": {
+					"type": "string",
+					"nullable": true,
+					"description": "The page that called the sign-in.",
+					"example": "https://backoffice.example.com"
+				},
+				"expires": {
+					"type": "string",
+					"format": "date-time",
+					"description": "Expiry.",
+					"example": "2026-12-12T08:00:00.000Z"
+				},
+				"date_created": {
+					"type": "string",
+					"format": "date-time",
+					"nullable": true,
+					"description": "Sign-in time; empty for a session another app created.",
+					"example": "2026-12-05T08:00:00.000Z"
+				},
+				"last_used": {
+					"type": "string",
+					"format": "date-time",
+					"nullable": true,
+					"description": "Last sign-in or refresh; empty for a session another app created.",
+					"example": "2026-12-05T09:30:00.000Z"
+				},
+				"passkey": {
+					"type": "boolean",
+					"description": "A session signed in with a passkey.",
+					"example": false
+				},
+				"current": {
+					"type": "boolean",
+					"description": "The session in use by the caller.",
+					"example": true
 				}
 			},
 			"x-lang": "vi"

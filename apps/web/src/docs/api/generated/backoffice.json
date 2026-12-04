@@ -2402,6 +2402,369 @@
 			"anchor": "xoa-mot-passkey-cua-mot-user"
 		},
 		{
+			"id": "listMySessions",
+			"method": "GET",
+			"path": "/backoffice/users/me/sessions",
+			"summary": "Liệt kê phiên đăng nhập của user hiện tại",
+			"description": "Mỗi thiết bị đang đăng nhập một dòng, phiên đang dùng có `current` là `true` và đứng đầu. Không trả token của phiên; `id` đổi sau mỗi lần gia hạn phiên. Phiên của link chia sẻ không có trong danh sách.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [],
+			"responses": [
+				{
+					"status": "200",
+					"description": "Thành công",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"type": "array",
+								"items": {
+									"$ref": "#/schemas/BackofficeSessions"
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				}
+			],
+			"rest": "curl \"https://backoffice.example.com/backoffice/users/me/sessions\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"responseExample": {
+				"data": [
+					{
+						"id": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+						"ip": "203.0.113.10",
+						"user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+						"origin": "https://backoffice.example.com",
+						"expires": "2026-12-12T08:00:00.000Z",
+						"date_created": "2026-12-05T08:00:00.000Z",
+						"last_used": "2026-12-05T09:30:00.000Z",
+						"passkey": false,
+						"current": true
+					}
+				]
+			},
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "liet-ke-phien-dang-nhap-cua-user-hien-tai"
+		},
+		{
+			"id": "revokeMyOtherSessions",
+			"method": "DELETE",
+			"path": "/backoffice/users/me/sessions",
+			"summary": "Đăng xuất mọi phiên khác của user hiện tại",
+			"description": "Giữ phiên đang dùng. Gọi bằng token không gắn phiên thì mọi phiên của user bị đăng xuất. Access token đã phát vẫn dùng được tới khi hết hạn.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Thành công"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				}
+			],
+			"rest": "curl -X DELETE \"https://backoffice.example.com/backoffice/users/me/sessions\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "dang-xuat-moi-phien-khac-cua-user-hien-tai"
+		},
+		{
+			"id": "revokeMySession",
+			"method": "DELETE",
+			"path": "/backoffice/users/me/sessions/{id}",
+			"summary": "Đăng xuất một phiên của user hiện tại",
+			"description": "Phiên đang dùng không đăng xuất ở đây; dùng đăng xuất thường để cookie cũng bị xóa.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "id",
+					"type": "string",
+					"required": true,
+					"description": "Mã phiên lấy từ danh sách.",
+					"lang": "vi"
+				}
+			],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Thành công"
+				},
+				{
+					"status": "400",
+					"description": "Đây là phiên đang dùng"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Không có phiên này trong danh sách (đã hết hạn, đã đăng xuất, đã gia hạn hoặc của user khác)"
+				}
+			],
+			"rest": "curl -X DELETE \"https://backoffice.example.com/backoffice/users/me/sessions/<id>\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "dang-xuat-mot-phien-cua-user-hien-tai"
+		},
+		{
+			"id": "listUserSessions",
+			"method": "GET",
+			"path": "/backoffice/users/{user}/sessions",
+			"summary": "Liệt kê phiên đăng nhập của một user",
+			"description": "Không phiên nào có `current` là `true`, kể cả khi quản trị viên xem trang của chính mình qua mã user.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "Mã user.",
+					"lang": "vi"
+				}
+			],
+			"responses": [
+				{
+					"status": "200",
+					"description": "Thành công",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"type": "array",
+								"items": {
+									"$ref": "#/schemas/BackofficeSessions"
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Người gọi không phải quản trị viên, hoặc user không tồn tại"
+				}
+			],
+			"rest": "curl \"https://backoffice.example.com/backoffice/users/<user>/sessions\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"responseExample": {
+				"data": [
+					{
+						"id": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+						"ip": "203.0.113.10",
+						"user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+						"origin": "https://backoffice.example.com",
+						"expires": "2026-12-12T08:00:00.000Z",
+						"date_created": "2026-12-05T08:00:00.000Z",
+						"last_used": "2026-12-05T09:30:00.000Z",
+						"passkey": false,
+						"current": true
+					}
+				]
+			},
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "liet-ke-phien-dang-nhap-cua-mot-user"
+		},
+		{
+			"id": "revokeUserSessions",
+			"method": "DELETE",
+			"path": "/backoffice/users/{user}/sessions",
+			"summary": "Đăng xuất mọi phiên của một user",
+			"description": "",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "Mã user.",
+					"lang": "vi"
+				}
+			],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Thành công"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Người gọi không phải quản trị viên, hoặc user không tồn tại"
+				}
+			],
+			"rest": "curl -X DELETE \"https://backoffice.example.com/backoffice/users/<user>/sessions\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "dang-xuat-moi-phien-cua-mot-user"
+		},
+		{
+			"id": "revokeUserSession",
+			"method": "DELETE",
+			"path": "/backoffice/users/{user}/sessions/{id}",
+			"summary": "Đăng xuất một phiên của một user",
+			"description": "",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "Mã user.",
+					"lang": "vi"
+				},
+				{
+					"name": "id",
+					"type": "string",
+					"required": true,
+					"description": "Mã phiên lấy từ danh sách.",
+					"lang": "vi"
+				}
+			],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Thành công"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Người gọi không phải quản trị viên, user không tồn tại, hoặc không có phiên này trong danh sách"
+				}
+			],
+			"rest": "curl -X DELETE \"https://backoffice.example.com/backoffice/users/<user>/sessions/<id>\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "dang-xuat-mot-phien-cua-mot-user"
+		},
+		{
 			"id": "getSyncInfo",
 			"method": "GET",
 			"path": "/backoffice/sync",
@@ -2994,6 +3357,65 @@
 							"json"
 						]
 					}
+				}
+			},
+			"x-lang": "vi"
+		},
+		"BackofficeSessions": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Mã phiên, không bí mật; đổi sau mỗi lần gia hạn.",
+					"example": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+				},
+				"ip": {
+					"type": "string",
+					"nullable": true,
+					"description": "Địa chỉ IP lúc đăng nhập.",
+					"example": "203.0.113.10"
+				},
+				"user_agent": {
+					"type": "string",
+					"nullable": true,
+					"description": "Chuỗi trình duyệt lúc đăng nhập.",
+					"example": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
+				},
+				"origin": {
+					"type": "string",
+					"nullable": true,
+					"description": "Trang đã gọi đăng nhập.",
+					"example": "https://backoffice.example.com"
+				},
+				"expires": {
+					"type": "string",
+					"format": "date-time",
+					"description": "Hết hạn.",
+					"example": "2026-12-12T08:00:00.000Z"
+				},
+				"date_created": {
+					"type": "string",
+					"format": "date-time",
+					"nullable": true,
+					"description": "Lúc đăng nhập; trống với phiên do ứng dụng khác tạo.",
+					"example": "2026-12-05T08:00:00.000Z"
+				},
+				"last_used": {
+					"type": "string",
+					"format": "date-time",
+					"nullable": true,
+					"description": "Lần đăng nhập hoặc gia hạn gần nhất; trống với phiên do ứng dụng khác tạo.",
+					"example": "2026-12-05T09:30:00.000Z"
+				},
+				"passkey": {
+					"type": "boolean",
+					"description": "Phiên đăng nhập bằng passkey.",
+					"example": false
+				},
+				"current": {
+					"type": "boolean",
+					"description": "Phiên đang dùng của người gọi.",
+					"example": true
 				}
 			},
 			"x-lang": "vi"

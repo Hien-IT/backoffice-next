@@ -25,9 +25,15 @@ hub_images=$({
 	sed -n 's/^ *image: *\([^ {]*\)$/\1/p' "$chart"/ci/deps*.yaml
 	helm template traefik traefik/traefik --version "$traefik_version" | sed -n 's/^ *image: *//p' | tr -d '"'
 } | grep -v '^cgr\.dev/' | sort -u)
-for image in $hub_images; do docker pull -q "$image"; done
+for image in $hub_images; do docker pull -q --platform linux/amd64 "$image"; done
+# One platform per image in the archive: with the containerd image store (Docker of the ubuntu-26.04 runner image) a
+# pulled image keeps the index of every platform and `kind load docker-image` fails on the missing ones ("content digest
+# ... not found", CI 47398529910).
+archive=$(mktemp)
 # shellcheck disable=SC2086 # one argument per image
-kind load docker-image --name "$cluster" $hub_images
+docker save --platform linux/amd64 -o "$archive" $hub_images
+kind load image-archive --name "$cluster" "$archive"
+rm -f "$archive"
 # ClusterIP: a LoadBalancer Service never gets an address on kind, and the script reaches Traefik through port-forward.
 # Idle keep-alive connections to the pods close after 4 s, before Node's 5 s keepAliveTimeout (Directus and Backoffice
 # keep the default): a request sent on a connection the pod is closing came back 502 (1 in 9866, CI 39837394576).
