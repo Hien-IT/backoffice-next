@@ -55,7 +55,7 @@ parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `graphify u
 
 **Purpose**: bảo đảm tài liệu của 038 đã ở `main` trước khi viết code.
 
-- [ ] T001 Kiểm `git status --short`: còn `specs/038-login-lockout/` hoặc `docs/speckit/038-login-lockout.md` chưa commit
+- [X] T001 Kiểm `git status --short`: còn `specs/038-login-lockout/` hoặc `docs/speckit/038-login-lockout.md` chưa commit
       thì `git add` đúng hai đường dẫn đó và commit `docs(038): spec, plan and tasks for login lockout [skip ci]` với
       trailer Co-Authored-By; push khi `main` không có run CI đang chạy.
 
@@ -69,24 +69,24 @@ parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `graphify u
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T002 [P] Viết `mig/<V>-add-login-lockout.test.ts` (SQLite trong bộ nhớ, khuôn `mig/20261205A-add-session-dates.test.ts`):
+- [X] T002 [P] Viết `mig/<V>-add-login-lockout.test.ts` (SQLite trong bộ nhớ, khuôn `mig/20261205A-add-session-dates.test.ts`):
       `backoffice_password_policies` có `lockout_attempts`, `lockout_minutes` (integer, cho phép rỗng);
       `directus_users.bo_locked_until` (cho phép rỗng); dòng `directus_fields` của `bo_locked_until` có `interface:
       datetime`, `readonly`, `hidden`, `width: half`, hai nhãn "Locked Until" / "Khóa tới"; chạy lại không lỗi và không
       dòng trùng. Chạy đỏ.
-- [ ] T003 [P] Thêm `<V>` vào các test có danh sách version: `api/database/validate-migrations.test.ts`, các
+- [X] T003 [P] Thêm `<V>` vào các test có danh sách version: `api/database/validate-migrations.test.ts`, các
       `mig/*.test.ts` có danh sách (grep `20261205B`), `parity/bootstrap/cross.test.ts`,
       `parity/deploy/backoffice-migrations.test.ts`.
-- [ ] T004 [P] Thêm ca vào `api/services/backoffice-password-policies.service.test.ts`: hai cột trong khoảng → lưu; 101,
+- [X] T004 [P] Thêm ca vào `api/services/backoffice-password-policies.service.test.ts`: hai cột trong khoảng → lưu; 101,
       1441, số âm, số lẻ → `FAILED_VALIDATION` ở ô đó; chỉ một cột > 0 lúc tạo, và lúc sửa một cột khi dòng đang lưu
       thiếu cột kia → lỗi ở ô còn thiếu; cả hai rỗng hoặc 0 → lưu (research R7). Chạy đỏ.
-- [ ] T005 [P] Thêm vào `pp/rules.test.ts`: (a) `fetchPasswordRules` cho cùng kết quả và cùng số câu query như trước (ca
+- [X] T005 [P] Thêm vào `pp/rules.test.ts`: (a) `fetchPasswordRules` cho cùng kết quả và cùng số câu query như trước (ca
       có sẵn không sửa); (b) bảng `it.each` cho `fetchLockoutRule` (SC-009): không policy nào có luật → `null`; chỉ mặc
       định có → luật của mặc định; access policy 2/10 + mặc định 3/60 → `{ attempts: 2, minutes: 60 }`; access policy
       gán policy không có luật + mặc định có → luật của mặc định; hai access policy 5/30 và 3/10 → 3/30; dòng chỉ có
       một cột → không tham gia; 0 như rỗng; user `provider` khác `default` → `null`; schema không có cột → `null`.
       Chạy đỏ.
-- [ ] T006 [P] Thêm vào `parity/auth/password-policies.test.ts`, khối `describe('routes (D-218)')`, ca #17 (Nguyên tắc
+- [X] T006 [P] Thêm vào `parity/auth/password-policies.test.ts`, khối `describe('routes (D-218)')`, ca #17 (Nguyên tắc
       V, hai cột mới của `/backoffice/password-policies`): Backoffice `POST` với `lockout_attempts: 3`,
       `lockout_minutes: 60` → `GET` đọc lại đúng hai giá trị; `PATCH` đổi cả hai → đọc lại đúng; `POST` chỉ có một cột
       > 0 → 400 `FAILED_VALIDATION` ở ô còn thiếu, không dòng nào được tạo; Directus 404 `ROUTE_NOT_FOUND` cho cùng
@@ -95,13 +95,13 @@ parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `graphify u
 
 ### Implementation
 
-- [ ] T007 Viết `mig/<V>-add-login-lockout.ts` theo khuôn `mig/20261205A-add-session-dates.ts` (research R1,
+- [X] T007 Viết `mig/<V>-add-login-lockout.ts` theo khuôn `mig/20261205A-add-session-dates.ts` (research R1,
       `cl/data-model.md`): `hasColumn` trước, `try` rồi kiểm lại `hasColumn`, `timestamp(...).nullable()` cho
       `bo_locked_until`, dòng `directus_fields` và dọn dòng trùng; đăng ký trong `mig/index.ts`. T002, T003 xanh.
-- [ ] T008 Sửa `api/services/backoffice-password-policies.service.ts`: thêm `lockout_attempts: 100`, `lockout_minutes:
+- [X] T008 Sửa `api/services/backoffice-password-policies.service.ts`: thêm `lockout_attempts: 100`, `lockout_minutes:
       1440` vào `RANGES`; thêm luật chéo cạnh luật `min_age_days` (sau khi gộp với dòng đang lưu, đúng một trong hai
       > 0 → `fail({ field: <ô còn thiếu>, type: 'required' })`, cùng dạng với ô `name`). T004 xanh.
-- [ ] T009 Sửa `pp/rules.ts` (research R3): tách phần đọc dòng policy của `fetchPasswordRules` thành một hàm trong file
+- [X] T009 Sửa `pp/rules.ts` (research R3): tách phần đọc dòng policy của `fetchPasswordRules` thành một hàm trong file
       trả `{ assigned, fallback }` (đọc mặc định khi được yêu cầu hoặc khi `assigned` rỗng); `fetchPasswordRules` giữ
       nguyên kết quả và số câu query; thêm kiểu `LockoutRule` và `fetchLockoutRule(target, ctx)` gộp trên
       `[...assigned, ...fallback]` (chỉ dòng có cả hai cột > 0; `attempts` nhỏ nhất, `minutes` lớn nhất). T005 xanh.
@@ -120,20 +120,20 @@ Postgres.
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T010 [P] [US1] Viết `pp/lockout.test.ts` (`RATE_LIMITER_STORE=memory`): `isLocked` (rỗng, quá khứ → `false`; tương
+- [X] T010 [P] [US1] Viết `pp/lockout.test.ts` (`RATE_LIMITER_STORE=memory`): `isLocked` (rỗng, quá khứ → `false`; tương
       lai → `true`; giá trị dạng chuỗi và dạng số của SQLite); `registerFailedLogin`: không luật → không gọi limiter,
       không UPDATE; lần 1..N-1 → không UPDATE; lần N → một UPDATE `bo_locked_until` ≈ now + phút, key bị xóa, một dòng
       `warn` có id user và không có email; luật giảm xuống dưới số đã sai → khóa ở lần kế; `customDuration` đúng số
       giây, lần sai sau không dời thời hạn, hết hạn thì đếm lại từ 1 (xác nhận [Unverified] của research R2);
       `clearLockout`: một UPDATE cho các id, xóa key từng id. Chạy đỏ.
-- [ ] T011 [P] [US1] Thêm ca vào `api/services/authentication.service.test.ts`: user `default` có `bo_locked_until` tương
+- [X] T011 [P] [US1] Thêm ca vào `api/services/authentication.service.test.ts`: user `default` có `bo_locked_until` tương
       lai → `InvalidCredentialsError`, không gọi `provider.login`; sai mật khẩu → `registerFailedLogin` một lần; OTP
       sai → một lần; thiếu OTP → không lần nào và không xóa bộ đếm; thành công → key bị xóa, `bo_locked_until` cũ có
       trong câu UPDATE `last_access`, rỗng thì câu UPDATE như trước 038; schema không có cột → câu select như trước.
       Chạy đỏ.
-- [ ] T012 [P] [US1] Thêm ca vào `api/services/passkey.service.test.ts`: user đang khóa → từ chối qua `refuse`; xác minh
+- [X] T012 [P] [US1] Thêm ca vào `api/services/passkey.service.test.ts`: user đang khóa → từ chối qua `refuse`; xác minh
       thất bại → `registerFailedLogin`; thành công → bộ đếm xóa (qua `finishLogin`). Chạy đỏ.
-- [ ] T013 [US1] Viết `parity/auth/lockout.test.ts` với helper của `parity/auth/login-attempts.test.ts` (`attempt`,
+- [X] T013 [US1] Viết `parity/auth/lockout.test.ts` với helper của `parity/auth/login-attempts.test.ts` (`attempt`,
       `hostDb`, `redis`), mỗi ca tạo user và password policy riêng rồi dọn; ca #2 (3 lần sai rồi đúng mật khẩu:
       Backoffice 401 giống câu trả lời sai mật khẩu ở body từng byte và ở header trừ header ngày giờ (FR-012),
       Directus 200; GraphQL `auth_login` qua `POST /graphql/system` trong lúc khóa: Backoffice trả cùng `errors` như
@@ -143,22 +143,22 @@ Postgres.
 
 ### Implementation for User Story 1
 
-- [ ] T014 [US1] Viết `pp/lockout.ts` (research R2, R4): limiter tạo lần đầu dùng tới bằng `createRateLimiter('RATE_LIMITER',
+- [X] T014 [US1] Viết `pp/lockout.ts` (research R2, R4): limiter tạo lần đầu dùng tới bằng `createRateLimiter('RATE_LIMITER',
       { duration: 0, keyPrefix: 'bo-lockout', points: Number.MAX_SAFE_INTEGER })`; `isLocked(value)` qua `toDate` của
       `pp/history.ts`; `registerFailedLogin(user, ctx)`: `fetchLockoutRule`, không luật thì thôi, `consume(user.id, 1,
       { customDuration: minutes * 60 })`, `consumedPoints >= attempts` → UPDATE `bo_locked_until`, `delete(user.id)`,
       log `warn`; mọi lỗi của limiter hoặc DB trong hàm này: log `error`, không ném; `clearLockout(ids, knex)`. T010
       xanh.
-- [ ] T015 [US1] Sửa `api/services/authentication.service.ts` (research R4, các số dòng ở đó): thêm `bo_locked_until` vào
+- [X] T015 [US1] Sửa `api/services/authentication.service.ts` (research R4, các số dòng ở đó): thêm `bo_locked_until` vào
       câu select user khi schema có cột; sau kiểm status và provider, trước `consumeLoginAttempt`: user `default` đang
       khóa → `emitStatus('fail')`, `stall(STALL_TIME, timeStart)`, `InvalidCredentialsError`; trong `catch` của
       `provider.login` khi lỗi là `InvalidCredentialsError` → `registerFailedLogin` trước `stall`; `finishLogin`:
       `otpValid === false` → `registerFailedLogin`; thành công → `delete` key cạnh lệnh đặt bộ đếm DR về 0 và thêm
       `bo_locked_until: null` vào câu UPDATE `last_access` khi giá trị đã đọc khác rỗng. T011 xanh.
-- [ ] T016 [US1] Sửa `api/services/passkey.service.ts`: đọc `bo_locked_until` cùng user; sau kiểm status/provider, user
+- [X] T016 [US1] Sửa `api/services/passkey.service.ts`: đọc `bo_locked_until` cùng user; sau kiểm status/provider, user
       đang khóa → `refuse()` trước `consumeLoginAttempt`; mỗi nhánh xác minh thất bại sau `consumeLoginAttempt` gọi
       `registerFailedLogin`. T012 xanh.
-- [ ] T017 [US1] Chạy `TEST_DB=postgres pnpm nx run parity-tests:parity -- auth/lockout auth/login-attempts auth/passkey
+- [X] T017 [US1] Chạy `TEST_DB=postgres pnpm nx run parity-tests:parity -- auth/lockout auth/login-attempts auth/passkey
       auth/password-policies`: #2, #3, #5, #10, #17 xanh; `login-attempts` và `passkey` xanh nguyên văn.
 
 **Checkpoint**: khóa và tự hết khóa chạy được qua `curl` (quickstart mục 3, 6).
@@ -174,15 +174,15 @@ không đổi được trạng thái khóa (research R6, D-222.2, D-222.4).
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T018 [P] [US2] Viết `api/controllers/backoffice-password-rules.controller.test.ts` cho route unlock (supertest, khuôn
+- [X] T018 [P] [US2] Viết `api/controllers/backoffice-password-rules.controller.test.ts` cho route unlock (supertest, khuôn
       `api/controllers/backoffice-users-password.controller.test.ts`): 204 không body, kể cả user không bị khóa; 401
       không user; 403 không admin; 403 `:pk` lạ và sai dạng uuid; `clearLockout` được gọi với `:pk`; `res.locals.cache`
       là `false`; cache dữ liệu được xóa khi `CACHE_AUTO_PURGE` bật; một dòng `info` có id người gọi và id user. Chạy
       đỏ.
-- [ ] T019 [P] [US2] Thêm ca vào `api/services/users.service.test.ts`: `updateMany` có `password` → `clearLockout(keys)`
+- [X] T019 [P] [US2] Thêm ca vào `api/services/users.service.test.ts`: `updateMany` có `password` → `clearLockout(keys)`
       sau khi lưu, kể cả người gọi không phải admin; không có `password` → không gọi; payload có `bo_locked_until` →
       `InvalidPayloadError`; `createOne` có `bo_locked_until` → không lỗi (contracts/api.md). Chạy đỏ.
-- [ ] T020 [US2] Thêm vào `parity/auth/lockout.test.ts` ca #4 (unlock bằng admin 204 rồi đăng nhập 200; Directus 404;
+- [X] T020 [US2] Thêm vào `parity/auth/lockout.test.ts` ca #4 (unlock bằng admin 204 rồi đăng nhập 200; Directus 404;
       non-admin 403; không token 401; `status` của user và giá trị key `rlflx:<id>` đọc trước và sau unlock bằng nhau,
       FR-021), #11 (`PATCH /users/:id` với mật khẩu mới cho user đang khóa → đăng nhập bằng mật
       khẩu mới 200), #16 (`PATCH /users/:id` với `bo_locked_until`: Backoffice 400 `INVALID_PAYLOAD`, Directus 200).
@@ -190,19 +190,19 @@ không đổi được trạng thái khóa (research R6, D-222.2, D-222.4).
 
 ### Implementation for User Story 2
 
-- [ ] T021 [US2] Thêm `@Post('users/:pk/unlock')` vào `api/controllers/backoffice-password-rules.controller.ts` (khuôn
+- [X] T021 [US2] Thêm `@Post('users/:pk/unlock')` vào `api/controllers/backoffice-password-rules.controller.ts` (khuôn
       `target()` của `api/controllers/backoffice-sessions.controller.ts`): kiểm user, admin, `:pk`; `clearLockout([pk])`;
       xóa cache dữ liệu như `ItemsService` làm sau một lần ghi: `const { cache } = getCache(); if (shouldClearCache(cache,
       undefined, 'directus_users')) await cache.clear();` (`api/utils/should-clear-cache.ts`); log `info`;
       `res.locals.cache = false`; 204. T018 xanh.
-- [ ] T022 [US2] Sửa `api/services/users.service.ts` `updateMany`: `bo_locked_until` trong payload → `InvalidPayloadError`
+- [X] T022 [US2] Sửa `api/services/users.service.ts` `updateMany`: `bo_locked_until` trong payload → `InvalidPayloadError`
       cạnh chặn `tfa_secret`; sau `super.updateMany`, khi `data.password` có giá trị và schema có cột → `clearLockout(keys,
       this.knex)`. T019 xanh.
-- [ ] T023 [P] [US2] Thêm `/backoffice/users/{user}/unlock` (ai được gọi, 204/401/403) và hai field `lockout_attempts`,
+- [X] T023 [P] [US2] Thêm `/backoffice/users/{user}/unlock` (ai được gọi, 204/401/403) và hai field `lockout_attempts`,
       `lockout_minutes` của schema password policy vào `web/docs/api/supplement/backoffice.yaml` và
       `web/docs/api/supplement/en.json`; chạy `node apps/web/scripts/sync-docs-api.mjs` (và `--missing`); sửa số
       operation trong `apps/web/scripts/sync-docs-api.test.ts` (210 → 211). Cùng commit với route (bài học 036).
-- [ ] T024 [US2] Chạy `TEST_DB=postgres pnpm nx run parity-tests:parity -- auth/lockout`: #4, #11, #16 xanh.
+- [X] T024 [US2] Chạy `TEST_DB=postgres pnpm nx run parity-tests:parity -- auth/lockout`: #4, #11, #16 xanh.
 
 **Checkpoint**: admin mở khóa được bằng `curl` (quickstart "Bằng curl").
 
@@ -216,7 +216,7 @@ không đổi được trạng thái khóa (research R6, D-222.2, D-222.4).
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T025 [US3] Thêm vào `parity/auth/lockout.test.ts` ca #12: mặc định 3/60 + access policy gán policy không có luật →
+- [X] T025 [US3] Thêm vào `parity/auth/lockout.test.ts` ca #12: mặc định 3/60 + access policy gán policy không có luật →
       khóa ở lần 3; access policy 2/10 + mặc định 3/60 → khóa ở lần 2 và `bo_locked_until` ≈ now + 60 phút (±1 phút);
       user `provider` khác `default` không bị khóa (đọc DB); gỡ luật (hai cột của policy về rỗng) khi user đang khóa →
       đúng mật khẩu vẫn 401 ở Backoffice, `bo_locked_until` không đổi (FR-006). Chạy; đỏ thì sửa `pp/rules.ts`.
@@ -234,14 +234,14 @@ không đổi được trạng thái khóa (research R6, D-222.2, D-222.4).
 
 ### Tests for User Story 4 (MANDATORY) ⚠️
 
-- [ ] T026 [P] [US4] Thêm ca vào `api/services/authentication.service.test.ts`: nhánh đang khóa gọi `stall` với cùng tham
+- [X] T026 [P] [US4] Thêm ca vào `api/services/authentication.service.test.ts`: nhánh đang khóa gọi `stall` với cùng tham
       số như nhánh sai mật khẩu, `emitStatus('fail')` chạy, `consumeLoginAttempt` không được gọi, luật không được đọc;
       user có TFA đang khóa + đúng mật khẩu không OTP → `InvalidCredentialsError` (không phải lỗi thiếu OTP); email
       không tồn tại, user không `active`, user provider khác → `registerFailedLogin` không được gọi; không luật và
       không khóa → số câu query của một lần đăng nhập thành công bằng trước 038.
-- [ ] T027 [P] [US4] Thêm ca vào `pp/lockout.test.ts`: limiter ném lỗi → `registerFailedLogin` không ném, có dòng `error`,
+- [X] T027 [P] [US4] Thêm ca vào `pp/lockout.test.ts`: limiter ném lỗi → `registerFailedLogin` không ném, có dòng `error`,
       không UPDATE; dòng `warn` khi khóa và dòng `info` khi mở khóa không chứa email, mật khẩu.
-- [ ] T028 [US4] Thêm vào `parity/auth/lockout.test.ts` ca #6 (5 lần thử trong lúc khóa: `bo_locked_until` không đổi, key
+- [X] T028 [US4] Thêm vào `parity/auth/lockout.test.ts` ca #6 (5 lần thử trong lúc khóa: `bo_locked_until` không đổi, key
       `rlflx:<id>` không tăng), #9 (phiên có trước lúc khóa: `/auth/refresh` và `GET /users/me` 200 ở cả hai app; static
       token 200 ở cả hai app; API token có tên 200 ở Backoffice), #13 (theo `parity/auth/stall.test.ts`: `describe.runIf` bộ `full` trên Postgres,
       `auth_login_attempts: null`, không luật khóa nào có hiệu lực, helper `timed`/`median`, 50 lần mỗi nhánh ở
@@ -251,7 +251,7 @@ không đổi được trạng thái khóa (research R6, D-222.2, D-222.4).
 
 ### Implementation for User Story 4
 
-- [ ] T029 [US4] Sửa những chỗ T026–T028 chỉ ra trong `api/services/authentication.service.ts`, `api/services/passkey.service.ts`,
+- [X] T029 [US4] Sửa những chỗ T026–T028 chỉ ra trong `api/services/authentication.service.ts`, `api/services/passkey.service.ts`,
       `pp/lockout.ts`; ngưỡng 50 ms của #13 không giữ được trên CI thì ghi số đo vào `cl/research.md` R5 và hỏi chủ dự án
       trước khi nới (bảng duyệt điểm 13).
 
@@ -268,32 +268,32 @@ không đổi được trạng thái khóa (research R6, D-222.2, D-222.4).
 
 ### Tests for User Story 5 (MANDATORY) ⚠️
 
-- [ ] T030 [P] [US5] Thêm D-222, D-222.1, D-222.2, D-222.3, D-222.4 (loại `doc`, `feature: '038'`, lời văn theo bảng của
+- [X] T030 [P] [US5] Thêm D-222, D-222.1, D-222.2, D-222.3, D-222.4 (loại `doc`, `feature: '038'`, lời văn theo bảng của
       `cl/spec.md`, nêu file test) vào `tests/parity/accepted-differences.ts`; `parity/accepted-differences.test.ts` xanh.
-- [ ] T031 [US5] Thêm vào `parity/auth/lockout.test.ts` ca #7 (`auth_login_attempts = 5`, luật 3/60: 3 lần sai → khóa,
+- [X] T031 [US5] Thêm vào `parity/auth/lockout.test.ts` ca #7 (`auth_login_attempts = 5`, luật 3/60: 3 lần sai → khóa,
       `status` vẫn `active`; không luật, cùng setting: lần thử thứ 6 → `suspended` ở cả hai app), #8 (3 và 3: lần sai
       thứ 3 → khóa, `active`; hết khóa bằng sửa DB rồi sai một lần → `suspended`; 5 và 3: `suspended` ở lần thử thứ 4,
       `bo_locked_until` rỗng), #15 (`GET /fields/directus_users/bo_locked_until` cùng `meta` ở hai app); xác nhận #1:
       `parity/auth/login-attempts.test.ts` không có diff trong `git diff`.
-- [ ] T032 [P] [US5] Thêm vào `api/sync/state.test.ts` ca: state của kind `password_policy` có `lockout_attempts`,
+- [X] T032 [P] [US5] Thêm vào `api/sync/state.test.ts` ca: state của kind `password_policy` có `lockout_attempts`,
       `lockout_minutes`; không kind nào đọc `directus_users`. Thêm vào `parity/sync/diff.test.ts` ca: đổi luật khóa ở
       nguồn → một dòng `password_policy` "changed"; apply → đích có hai cột (profile `sync`).
-- [ ] T033 [P] [US5] Cập nhật `parity/bootstrap/cli.test.ts` (chú thích và danh sách `bo_*`: thêm
+- [X] T033 [P] [US5] Cập nhật `parity/bootstrap/cli.test.ts` (chú thích và danh sách `bo_*`: thêm
       `directus_users.bo_locked_until` của migration `<V>`), `parity/bootstrap/cross.test.ts` (cột và dòng field),
       `tests/parity/README.md` (dòng 038, D-222..D-222.4); `pnpm nx run parity-tests:bootstrap` xanh.
-- [ ] T034 [P] [US5] Viết file mới `parity/deploy/lockout.test.ts` (khuôn `parity/deploy/sessions.test.ts`; 3
+- [X] T034 [P] [US5] Viết file mới `parity/deploy/lockout.test.ts` (khuôn `parity/deploy/sessions.test.ts`; 3
       replica dùng chung Redis): N lần sai rải qua lb → khóa đúng ở lần N; đăng nhập đúng qua replica khác bị từ chối
       (FR-018).
 
 ### Implementation for User Story 5
 
-- [ ] T035 [US5] Sửa những chỗ T031–T034 chỉ ra (nếu có) trong `pp/lockout.ts`, `api/services/authentication.service.ts`;
+- [X] T035 [US5] Sửa những chỗ T031–T034 chỉ ra (nếu có) trong `pp/lockout.ts`, `api/services/authentication.service.ts`;
       Environment Sync không có code mới (research R8): nếu ca của T032 đỏ thì dừng và ghi nguyên nhân vào
       `cl/research.md` R8 trước khi sửa `api/sync/`.
 
 ### Đóng lượt 1
 
-- [ ] T036 Đóng lượt 1: trước khi chạy, `grep -rn "bo_password_change_required\|history_count" tests apps/web-e2e/src
+- [X] T036 Đóng lượt 1: trước khi chạy, `grep -rn "bo_password_change_required\|history_count" tests apps/web-e2e/src
       apps/web/src apps/api/src --include=*.ts` để tìm test so danh sách key chính xác của `directus_users` hoặc của
       password policy (`toEqual`, snapshot, fixture) và thêm cột mới vào đó (bài học 034, 035);
       `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web`; `pnpm nx run api:test`;
@@ -329,7 +329,7 @@ Q-53, Q-54), `design-system/docs/layout-patterns.md` §8, `design-system/qa/hand
 
 - [ ] T037 [P] [US1] Thêm ca vào `web/modules/settings/routes/password-policies/PasswordPolicyItemRoute.test.ts` và
       `PasswordPolicyItemRoute.browser.test.ts`: hai ô có nhãn `password_lockout_attempts`, `password_lockout_minutes`,
-      min/max (100, 1440), đứng sau Password History Count và trước Regex, nửa chiều rộng; note `password_lockout_note`
+      min/max (100, 1440), đứng ở hàng cuối sau Regex (chủ dự án đổi 2026-12-05), nửa chiều rộng; note `password_lockout_note`
       ở ô thứ hai; lỗi `FAILED_VALIDATION` của API hiện dưới đúng ô; payload lưu có hai giá trị; axe sạch ở sáng và
       tối. Chạy đỏ.
 

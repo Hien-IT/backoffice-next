@@ -23,6 +23,9 @@ export interface PasswordPolicyRow {
 	min_age_days: number | null;
 	history_count: number | null;
 	regex: string | null;
+	/** Spec 038: absent on a database without migration 20261205C. */
+	lockout_attempts?: number | null;
+	lockout_minutes?: number | null;
 }
 
 export interface PasswordRules {
@@ -99,8 +102,15 @@ export function mergeRules(rows: PasswordPolicyRow[]): PasswordRules | null {
 const hasField = (schema: SchemaOverview, collection: string, field: string) =>
 	Boolean(schema.collections[collection]?.fields[field]);
 
-/** The effective rules, or null when no password policy applies or the user is not a local one (FR-011, FR-014). */
-export async function fetchPasswordRules(target: PasswordTarget, ctx: RulesContext): Promise<PasswordRules | null> {
+/**
+ * The password policy rows of the access policies of the target (`assigned`) and the system default (`fallback`, read
+ * when asked for or when nothing is assigned). Null when there is no policy table or the user is not a local one.
+ */
+async function fetchPolicyRows(
+	target: PasswordTarget,
+	ctx: RulesContext,
+	withDefault: boolean,
+): Promise<{ assigned: PasswordPolicyRow[]; fallback: PasswordPolicyRow[] } | null> {
 	const { knex, schema } = ctx;
 
 	// A database without the 035 migration (DR bootstrapped it, unit test databases): no policies at all.
@@ -146,16 +156,55 @@ export async function fetchPasswordRules(target: PasswordTarget, ctx: RulesConte
 		}
 	}
 
-	let rows: PasswordPolicyRow[] = ids.length ? await knex.select('*').from(POLICIES_TABLE).whereIn('id', ids) : [];
+	const assigned: PasswordPolicyRow[] = ids.length ? await knex.select('*').from(POLICIES_TABLE).whereIn('id', ids) : [];
 
 	const settings = hasField(schema, 'directus_settings', ASSIGNMENT)
 		? await knex.select(ASSIGNMENT).from('directus_settings').first()
 		: undefined;
 
-	// The system default only when no access policy of the user picks a password policy that exists (FR-013).
-	if (rows.length === 0 && settings?.[ASSIGNMENT]) {
-		rows = await knex.select('*').from(POLICIES_TABLE).where({ id: settings[ASSIGNMENT] });
-	}
+	const fallback: PasswordPolicyRow[] =
+		(withDefault || assigned.length === 0) && settings?.[ASSIGNMENT]
+			? await knex.select('*').from(POLICIES_TABLE).where({ id: settings[ASSIGNMENT] })
+			: [];
 
-	return mergeRules(rows);
+	return { assigned, fallback };
+}
+
+/** The effective rules, or null when no password policy applies or the user is not a local one (FR-011, FR-014). */
+export async function fetchPasswordRules(target: PasswordTarget, ctx: RulesContext): Promise<PasswordRules | null> {
+	const rows = await fetchPolicyRows(target, ctx, false);
+	if (!rows) return null;
+
+	// The system default only when no access policy of the user picks a password policy that exists (FR-013).
+	return mergeRules(rows.assigned.length > 0 ? rows.assigned : rows.fallback);
+}
+
+export interface LockoutRule {
+	/** Failed logins in a row before the account is locked. */
+	attempts: number;
+	/** How long the lock lasts, and how long the failure counter lives. */
+	minutes: number;
+}
+
+/**
+ * Backoffice (spec 038, FR-001, FR-004): the lockout rule of a local user, or null. Unlike the password rules the
+ * system default always joins the merge; only rows with both values above 0 take part; fewest attempts, longest lock.
+ */
+export async function fetchLockoutRule(target: PasswordTarget, ctx: RulesContext): Promise<LockoutRule | null> {
+	// A database without migration 20261205C.
+	if (!hasField(ctx.schema, POLICIES_TABLE, 'lockout_attempts')) return null;
+
+	const rows = await fetchPolicyRows(target, ctx, true);
+	if (!rows) return null;
+
+	const rules = [...rows.assigned, ...rows.fallback]
+		.map((r) => ({ attempts: positive(r.lockout_attempts), minutes: positive(r.lockout_minutes) }))
+		.filter((r): r is LockoutRule => r.attempts !== null && r.minutes !== null);
+
+	if (rules.length === 0) return null;
+
+	return {
+		attempts: Math.min(...rules.map((r) => r.attempts)),
+		minutes: Math.max(...rules.map((r) => r.minutes)),
+	};
 }

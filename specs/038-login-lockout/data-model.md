@@ -20,7 +20,8 @@ Migration riêng `<version>-add-login-lockout.ts` (version ở research R1), ch�
 |-------------------|-------------|------|---------------------------------------------------------------|
 | `bo_locked_until` | `timestamp` | có   | Thời điểm hết khóa; rỗng hoặc đã qua = không bị khóa          |
 
-- Dòng `directus_fields` trong cùng migration: `interface: datetime`, `readonly: true`, `hidden: true`, `width: half`,
+- Dòng `directus_fields` trong cùng migration: `special: cast-timestamp` (cờ DR tự gắn cho field timestamp trên
+  SQLite; thiếu nó cột đọc ra kiểu `dateTime`, giờ địa phương không múi giờ: đo ở lượt 1), `interface: datetime`, `readonly: true`, `hidden: true`, `width: half`,
   nhãn en-US "Locked Until", vi-VN "Khóa tới".
 - Đọc: qua `/users/:id` theo quyền của `directus_users`. Ghi: chỉ code của 038 (khóa, mở khóa, đặt mật khẩu mới, đăng
   nhập thành công); payload của `PATCH /users` có cột này bị từ chối (`POST /users` không chặn) (research R6, duyệt 2026-12-05).

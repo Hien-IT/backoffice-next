@@ -259,7 +259,7 @@ paths:
     post:
       operationId: createPasswordPolicy
       summary: Tạo chính sách mật khẩu
-      description: Tên bắt buộc và không trùng. Số để trống hoặc 0 là tắt luật đó; số mật khẩu cũ không dùng lại tối đa 10; số ngày tối thiểu phải nhỏ hơn số ngày hết hạn khi cả hai bật. Mỗi field sai trả một lỗi.
+      description: Tên bắt buộc và không trùng. Số để trống hoặc 0 là tắt luật đó; số mật khẩu cũ không dùng lại tối đa 10; số ngày tối thiểu phải nhỏ hơn số ngày hết hạn khi cả hai bật; số lần đăng nhập sai và số phút khóa phải cùng có hoặc cùng trống. Mỗi field sai trả một lỗi.
       tags: [Backoffice]
       x-access: admin
       requestBody:
@@ -370,6 +370,19 @@ paths:
                           patterns: { type: array, items: { type: string }, example: [] }
         '401': { $ref: '#/components/responses/UnauthorizedError' }
         '403': { description: 'Người gọi không được xem luật của user này, hoặc user không tồn tại' }
+  /backoffice/users/{user}/unlock:
+    post:
+      operationId: unlockUser
+      summary: Mở khóa một user bị khóa tạm
+      description: Xóa thời điểm hết khóa và bộ đếm lần đăng nhập sai của user, để user đăng nhập lại được ngay. Không đổi trạng thái, phiên hay token của user. User không bị khóa vẫn trả 204.
+      tags: [Backoffice]
+      x-access: admin
+      parameters:
+        - { name: user, in: path, required: true, description: 'Mã của user.', schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: 'Đã mở khóa, hoặc user không bị khóa' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không phải quản trị viên, hoặc user không tồn tại' }
   /backoffice/users/me/passkeys:
     get:
       operationId: listMyPasskeys
@@ -885,6 +898,8 @@ components:
         expiry_days: { type: integer, nullable: true, description: 'Số ngày hết hạn (0 đến 3650; trống hoặc 0 là tắt).', example: 90 }
         min_age_days: { type: integer, nullable: true, description: 'Số ngày tối thiểu giữa hai lần tự đổi (0 đến 365, nhỏ hơn số ngày hết hạn).', example: 1 }
         history_count: { type: integer, nullable: true, description: 'Số mật khẩu gần nhất không được dùng lại (0 đến 10).', example: 4 }
+        lockout_attempts: { type: integer, nullable: true, description: 'Số lần đăng nhập sai liên tiếp trước khi khóa tạm (0 đến 100; trống hoặc 0 là không đặt). Phải đi cùng số phút khóa.', example: 5 }
+        lockout_minutes: { type: integer, nullable: true, description: 'Số phút khóa tạm (0 đến 1440; trống hoặc 0 là không đặt). Phải đi cùng số lần đăng nhập sai.', example: 15 }
         regex: { type: string, nullable: true, description: 'Biểu thức chính quy mật khẩu phải khớp.', example: null }
     BackofficePasskeys:
       type: object

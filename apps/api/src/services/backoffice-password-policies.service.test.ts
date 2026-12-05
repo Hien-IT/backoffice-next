@@ -119,6 +119,38 @@ describe('BackofficePasswordPoliciesService', () => {
 		);
 	});
 
+	// Spec 038 (FR-002, research R7): the two lockout rules, 0 and empty mean no rule, one without the other is refused.
+	test('lockout rules: ranges, and both or none', async () => {
+		const id = await service().createOne({ name: 'L', lockout_attempts: 100, lockout_minutes: '1440' });
+		expect(await service().readOne(id)).toMatchObject({ lockout_attempts: 100, lockout_minutes: 1440 });
+
+		expect(
+			await extensionsOf(service().createOne({ name: 'L2', lockout_attempts: 101, lockout_minutes: 1441 })),
+		).toEqual([
+			{ code: 'FAILED_VALIDATION', field: 'lockout_attempts', path: [], type: 'lte', valid: 100 },
+			{ code: 'FAILED_VALIDATION', field: 'lockout_minutes', path: [], type: 'lte', valid: 1440 },
+		]);
+		expect(await extensionsOf(service().createOne({ name: 'L3', lockout_attempts: -1, lockout_minutes: 1.5 }))).toEqual([
+			{ code: 'FAILED_VALIDATION', field: 'lockout_attempts', path: [], type: 'gte', valid: 0 },
+			{ code: 'FAILED_VALIDATION', field: 'lockout_minutes', path: [], type: 'gte', valid: 0 },
+		]);
+
+		expect(await extensionsOf(service().createOne({ name: 'L4', lockout_attempts: 3 }))).toEqual([
+			{ code: 'FAILED_VALIDATION', field: 'lockout_minutes', path: [], type: 'required' },
+		]);
+		expect(await extensionsOf(service().createOne({ name: 'L5', lockout_attempts: 0, lockout_minutes: 10 }))).toEqual([
+			{ code: 'FAILED_VALIDATION', field: 'lockout_attempts', path: [], type: 'required' },
+		]);
+		// An update of one column is checked against the stored row.
+		expect(await extensionsOf(service().updateOne(id, { lockout_minutes: null }))).toEqual([
+			{ code: 'FAILED_VALIDATION', field: 'lockout_minutes', path: [], type: 'required' },
+		]);
+
+		await service().updateOne(id, { lockout_attempts: '', lockout_minutes: 0 });
+		expect(await service().readOne(id)).toMatchObject({ lockout_attempts: null, lockout_minutes: 0 });
+		await service().createOne({ name: 'L6', lockout_attempts: null, lockout_minutes: null });
+	});
+
 	test('a name already used (after trimming) is RECORD_NOT_UNIQUE; renaming a row to its own name is fine', async () => {
 		const id = await service().createOne({ name: 'PCI-DSS' });
 

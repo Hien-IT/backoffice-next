@@ -197,7 +197,8 @@ describe.skipIf(!pair)('profile bootstrap: the CLI of both apps (US3)', { timeou
 				// (D-207.5), directus_sessions.bo_passkey of migration 20261101A, spec 034 (D-217)
 				// directus_users.bo_password_change_required of migration 20261201A, spec 035 (D-218.5) the two
 				// bo_password_policy fields (directus_settings, directus_policies) of migration 20261202A, spec 036 (D-220)
-				// directus_sessions.bo_date_created and bo_last_used of migration 20261205A.
+				// directus_sessions.bo_date_created and bo_last_used of migration 20261205A, spec 038 (D-222)
+				// directus_users.bo_locked_until of migration 20261205C.
 				expect(
 					backoffice.fields
 						.filter(isBackofficeField)
@@ -206,6 +207,7 @@ describe.skipIf(!pair)('profile bootstrap: the CLI of both apps (US3)', { timeou
 				).toEqual([
 					'bo_date_created',
 					'bo_last_used',
+					'bo_locked_until',
 					'bo_passkey',
 					'bo_password_change_required',
 					'bo_password_policy',

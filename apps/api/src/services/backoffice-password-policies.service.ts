@@ -14,7 +14,15 @@ import { ItemsService } from './items.service.js';
 export const TABLE = POLICIES_TABLE;
 
 const BOOLEANS = ['require_uppercase', 'require_lowercase', 'require_number', 'require_special'];
-const RANGES: Record<string, number> = { min_length: 128, expiry_days: 3650, min_age_days: 365, history_count: 10 };
+const RANGES: Record<string, number> = {
+	min_length: 128,
+	expiry_days: 3650,
+	min_age_days: 365,
+	history_count: 10,
+	// Spec 038 (FR-002): a lockout rule needs both; 0 and null mean no rule.
+	lockout_attempts: 100,
+	lockout_minutes: 1440,
+};
 const FIELDS = ['id', 'name', 'regex', ...BOOLEANS, ...Object.keys(RANGES)];
 
 export class BackofficePasswordPoliciesService extends ItemsService {
@@ -58,7 +66,10 @@ export class BackofficePasswordPoliciesService extends ItemsService {
 		});
 	}
 
-	/** FR-004: one error per wrong field, the name unique after trimming, min age below expiry when both are on. */
+	/**
+	 * FR-004: one error per wrong field, the name unique after trimming, min age below expiry when both are on; spec 038:
+	 * the two lockout rules together or not at all.
+	 */
 	private async validate(data: Partial<Item>, key: PrimaryKey | null): Promise<Partial<Item>> {
 		const unknown = Object.keys(data).filter((field) => !FIELDS.includes(field));
 		if (unknown.length > 0) throw new InvalidPayloadError({ reason: `Unknown field "${unknown[0]}"` });
@@ -94,6 +105,12 @@ export class BackofficePasswordPoliciesService extends ItemsService {
 		const expiry = Number(merged['expiry_days']) || 0;
 
 		if (minAge > 0 && expiry > 0 && minAge >= expiry) fail({ field: 'min_age_days', type: 'lt', valid: expiry });
+
+		// Given = not null, empty or 0; a value out of range is given and already has its own error above.
+		const attempts = Boolean(Number(merged['lockout_attempts']));
+		const minutes = Boolean(Number(merged['lockout_minutes']));
+
+		if (attempts !== minutes) fail({ field: attempts ? 'lockout_minutes' : 'lockout_attempts', type: 'required' });
 
 		if (errors.length > 0) throw errors;
 

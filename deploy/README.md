@@ -652,6 +652,28 @@ Directus để lại dòng không còn xác thực được.
   DELETE FROM backoffice_migrations WHERE version = '20261205B';
   ```
 
+### Khóa tạm thời sau nhiều lần đăng nhập sai (spec 038)
+
+Migration `20261205C` thêm hai cột số nguyên cho phép rỗng `lockout_attempts`, `lockout_minutes` vào
+`backoffice_password_policies` và cột timestamp cho phép rỗng `bo_locked_until` vào `directus_users` cùng dòng
+`directus_fields` của nó (ẩn, chỉ đọc). Luật có hiệu lực khi cả hai cột lớn hơn 0; user local sai mật khẩu, sai OTP hay
+passkey đủ số lần thì Backoffice ghi `bo_locked_until` và từ chối mọi lần đăng nhập tới lúc đó bằng câu trả lời sai mật
+khẩu (D-222). Directus trên cùng DB không đọc cột này nên vẫn cho đăng nhập (D-222.1). Admin mở khóa bằng
+`POST /backoffice/users/:pk/unlock` (D-222.2, Directus 404); đặt mật khẩu mới qua Backoffice cũng xóa khóa.
+
+- **Bộ đếm lần sai** nằm ở store của rate limiter (`RATE_LIMITER_STORE`), key `bo-lockout:<user id>`, bên cạnh bộ đếm
+  `auth_login_attempts` của Directus. Với Redis, mọi replica đếm chung. Với `memory`, mỗi replica đếm riêng (như bộ đếm
+  của Directus): user bị khóa muộn hơn số lần đã đặt khi các lần sai rơi vào nhiều replica.
+- **Nâng cấp cuốn chiếu**: replica chưa có 038 không đếm và không chặn user đang khóa.
+- **Gỡ tay** (Postgres), rồi `node cli.js cache clear --system`:
+
+  ```sql
+  ALTER TABLE backoffice_password_policies DROP COLUMN lockout_attempts, DROP COLUMN lockout_minutes;
+  ALTER TABLE directus_users DROP COLUMN bo_locked_until;
+  DELETE FROM directus_fields WHERE collection = 'directus_users' AND field = 'bo_locked_until';
+  DELETE FROM backoffice_migrations WHERE version = '20261205C';
+  ```
+
 ## Lệnh CLI
 
 Image Backoffice có CLI của Directus 11.17.4 (021): cùng lệnh, option, log và mã thoát, tên chương trình `backoffice`

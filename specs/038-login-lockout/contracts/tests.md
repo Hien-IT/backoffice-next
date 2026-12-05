@@ -51,11 +51,13 @@ Dùng helper của `login-attempts.test.ts`. Mỗi ca tạo user và password po
    (D-222.1); câu trả lời 401 của Backoffice giống câu trả lời sai mật khẩu ở body từng byte và ở header trừ header
    ngày giờ (FR-012). GraphQL `auth_login` qua `POST /graphql/system` trong lúc khóa: Backoffice trả cùng `errors` như
    khi sai mật khẩu, Directus trả token.
-3. Sửa `bo_locked_until` về quá khứ qua `hostDb` → Backoffice 200.
+3. Sửa `bo_locked_until` về quá khứ (qua `PATCH /users` của Directus: test không ghi được file SQLite ở CI) →
+   Backoffice 200.
 4. Khóa lại, `POST /backoffice/users/:pk/unlock` bằng admin → 204, rồi đăng nhập 200; Directus 404 cho route đó
    (D-222.2); non-admin 403; không token 401; `status` của user và key `rlflx:<id>` trước và sau unlock bằng nhau
    (FR-021).
-5. Passkey của user đang khóa → bị từ chối như đăng nhập passkey sai.
+5. Passkey của user đang khóa → bị từ chối như đăng nhập passkey sai (ca nằm ở `auth/passkey.test.ts`, cạnh helper
+   passkey).
 6. Trong lúc khóa: 5 lần thử nữa → `bo_locked_until` không đổi, key `rlflx:<id>` của `auth_login_attempts` không tăng.
 7. `auth_login_attempts = 5`, luật 3/60: 3 lần sai → khóa, `status` vẫn `active`; không luật, cùng setting: lần thử
    thứ 6 → `suspended` ở cả hai app.
@@ -73,12 +75,12 @@ Dùng helper của `login-attempts.test.ts`. Mỗi ca tạo user và password po
     đúng mật khẩu, và user khác + sai mật khẩu; hai trung vị lệch không quá 50 ms (chủ dự án 2026-12-05, thay 5 lần /
     100 ms).
 14. Không activity, không revision sau khi khóa và mở khóa (đếm dòng trước và sau).
-15. `GET /fields/directus_users/bo_locked_until` cho cùng `meta` (ẩn, chỉ đọc, hai nhãn) ở hai app; `/server/specs/oas`
+15. `GET /fields/directus_users/bo_locked_until` cho cùng `meta` (ẩn, chỉ đọc, hai nhãn, `special: cast-timestamp`) ở hai app; `/server/specs/oas`
     và introspection GraphQL có sẵn xanh nguyên (hai app đọc cùng cột của DB dùng chung) [Inference].
 16. `PATCH /users/:id` với `bo_locked_until`: Backoffice 400 `INVALID_PAYLOAD`, Directus 200 (D-222.4).
 17. `auth/password-policies.test.ts`, khối `routes (D-218)`: Backoffice tạo, đọc, sửa policy với `lockout_attempts`,
     `lockout_minutes`; chỉ một cột > 0 → 400 `FAILED_VALIDATION` ở ô còn thiếu; Directus 404 cho cùng request.
-- `sync/diff.test.ts`: thêm ca đổi luật khóa ở nguồn → một dòng `password_policy` "changed"; apply → đích có hai cột.
+- `sync/password-policies.test.ts` (file của 035 về password policy trong sync, thay `sync/diff.test.ts`): thêm ca đổi luật khóa ở nguồn → một dòng `password_policy` "changed"; apply → đích có hai cột.
 - Vendor: Postgres, SQLite, MySQL ở CI; MariaDB, MSSQL, Oracle, CockroachDB chỉ ở `nightly.yml` (chạy tay), không đo ở
   038 trừ khi chủ dự án yêu cầu.
 - `bootstrap`: dump có ba cột và dòng field; `cli.test.ts`, `cross.test.ts` cập nhật danh sách `bo_*`.

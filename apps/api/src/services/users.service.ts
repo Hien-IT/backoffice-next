@@ -19,6 +19,7 @@ import Joi from 'joi';
 import { isEmpty } from 'lodash-es';
 import { assertPasswordRules, type CheckTarget } from '../auth/password-policy/check.js';
 import { deleteHistory, readPasswords, recordPasswords } from '../auth/password-policy/history.js';
+import { clearLockout, LOCK_FIELD } from '../auth/password-policy/lockout.js';
 import { deleteTokensOfUsers } from '../auth/tokens/tokens.js';
 import { clearSystemCache } from '../cache.js';
 import { DEFAULT_AUTH_PROVIDER } from '../constants.js';
@@ -260,6 +261,12 @@ export class UsersService extends ItemsService {
 				throw new InvalidPayloadError({ reason: `You can't change the "tfa_secret" value manually` });
 			}
 
+			// Backoffice (spec 038, D-222.4): the lock end only changes through a lock, the unlock route, a new password
+			// or a successful login; DR writes it like any field.
+			if (data[LOCK_FIELD] !== undefined) {
+				throw new InvalidPayloadError({ reason: `You can't change the "${LOCK_FIELD}" value manually` });
+			}
+
 			if (data['provider'] !== undefined) {
 				if (this.accountability && this.accountability.admin !== true) {
 					throw new InvalidPayloadError({ reason: `You can't change the "provider" value manually` });
@@ -303,6 +310,12 @@ export class UsersService extends ItemsService {
 		const result = await super.updateMany(keys, data, opts);
 
 		if (previous) await recordPasswords(keys, { knex: this.knex, schema: this.schema, previous });
+
+		// Backoffice (spec 038, D-222, FR-022): a new password ends a lock and the run of failed logins. Written with
+		// knex: whoever sets the password need not have the permission on the lock field.
+		if (data['password'] && this.schema.collections['directus_users']?.fields[LOCK_FIELD]) {
+			await clearLockout(keys, this.knex);
+		}
 
 		if (data['status'] !== undefined && data['status'] !== 'active') {
 			await this.clearUserSessions(keys);

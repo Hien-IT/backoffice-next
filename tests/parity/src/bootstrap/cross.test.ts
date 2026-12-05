@@ -264,6 +264,9 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 			'20261205A Add Session Dates',
 			// Spec 037 (D-221.3): 20261205B creates backoffice_tokens.
 			'20261205B Create Backoffice Tokens',
+			// Spec 038 (D-222): 20261205C adds the two lockout columns of backoffice_password_policies and
+			// directus_users.bo_locked_until with its directus_fields row.
+			'20261205C Add Login Lockout',
 		];
 		const boVersions = async (db: Knex) =>
 			(await db.select('version', 'name').from('backoffice_migrations').orderBy('version')).map(
@@ -313,6 +316,15 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 					.backoffice('directus_fields')
 					.where({ collection: 'directus_users', field: 'bo_password_change_required' }),
 			).toHaveLength(1);
+			// Spec 038 (D-222): the lock end with its hidden field row and the two lockout rules, at Backoffice only.
+			expect(await userColumns(dbs.backoffice)).toContain('bo_locked_until');
+			expect(await userColumns(dbs.directus)).not.toContain('bo_locked_until');
+			expect(
+				await dbs.backoffice('directus_fields').where({ collection: 'directus_users', field: 'bo_locked_until' }),
+			).toHaveLength(1);
+			expect(
+				(await createInspector(dbs.backoffice).columnInfo('backoffice_password_policies')).map((c) => c.name),
+			).toEqual(expect.arrayContaining(['lockout_attempts', 'lockout_minutes']));
 			const directusColumns = (await createInspector(dbs.directus).columnInfo('directus_collections')).map(
 				(c) => c.name,
 			);

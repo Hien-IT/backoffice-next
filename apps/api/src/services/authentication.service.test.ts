@@ -18,6 +18,14 @@ const mockRateLimiter = vi.hoisted(() => ({
 	points: 0,
 }));
 
+// Backoffice (spec 038): the lockout counter is tested in auth/password-policy/lockout.test.ts; isLocked stays real.
+const lockout = vi.hoisted(() => ({ registerFailedLogin: vi.fn(), resetFailedLogins: vi.fn() }));
+
+vi.mock('../auth/password-policy/lockout.js', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../auth/password-policy/lockout.js')>()),
+	...lockout,
+}));
+
 vi.mock('../database/index.js', () => ({
 	default: vi.fn(),
 	getDatabaseClient: vi.fn().mockReturnValue('postgres'),
@@ -397,6 +405,146 @@ describe('Integration Tests', () => {
 
 		// Backoffice (spec 029, research R2, R13): login split into consumeLoginAttempt and finishLogin, reused by the
 		// passkey login with a verified user; a passkey skips the OTP and the enforce_tfa claim and marks its session.
+		// Backoffice (spec 038, D-222, T011 + T026): the lock check, the failures counted and the reset.
+		describe('lockout (spec 038)', () => {
+			const lockSchema = new SchemaBuilder()
+				.collection('directus_users', (c) => {
+					c.field('id').uuid().primary();
+					c.field('bo_locked_until').timestamp();
+				})
+				.build();
+
+			const future = () => new Date(Date.now() + 60_000);
+			const credentials = { email: 'john@example.com', password: 'password' };
+			const context = { knex: expect.anything(), schema: expect.anything() };
+
+			it('reads the lock end with the user when the column exists, and not on a database without it', async () => {
+				setupHappyPathTracker();
+				await service.login('default', credentials);
+				expect(tracker.history.select[0]!.sql).not.toContain('bo_locked_until');
+
+				tracker.reset();
+				setupHappyPathTracker();
+				await new AuthenticationService({ knex: db, schema: lockSchema }).login('default', credentials);
+				expect(tracker.history.select[0]!.sql).toContain('bo_locked_until');
+			});
+
+			it('a locked local user: the wrong-password error after the same stall, nothing checked or counted', async () => {
+				tracker.on.select('directus_users').responseOnce([{ ...mockUser, bo_locked_until: future() }]);
+
+				await expect(service.login('default', credentials)).rejects.toBeInstanceOf(InvalidCredentialsError);
+
+				expect(mockProvider.login).not.toHaveBeenCalled();
+				expect(SettingsService.prototype.readSingleton).not.toHaveBeenCalled();
+				expect(mockRateLimiter.consume).not.toHaveBeenCalled();
+				expect(lockout.registerFailedLogin).not.toHaveBeenCalled();
+				expect(tracker.history.select).toHaveLength(1);
+				expect(tracker.history.update).toHaveLength(0);
+				expect(vi.mocked(emitter.emitAction)).toHaveBeenCalledWith(
+					'auth.login',
+					expect.objectContaining({ status: 'fail', user: mockUser.id, error: expect.any(InvalidCredentialsError) }),
+					expect.any(Object),
+				);
+
+				const lockedStall = vi.mocked(stall).mock.calls;
+				expect(lockedStall).toEqual([[0, expect.any(Number)]]);
+
+				// The wrong-password branch stalls with the same arguments.
+				vi.mocked(stall).mockClear();
+				tracker.on.select('directus_users').responseOnce([mockUser]);
+				mockProvider.login.mockRejectedValueOnce(new InvalidCredentialsError());
+				await expect(service.login('default', credentials)).rejects.toBeInstanceOf(InvalidCredentialsError);
+				expect(vi.mocked(stall).mock.calls).toEqual([[0, expect.any(Number)]]);
+			});
+
+			it('a locked user with TFA and no OTP gets the wrong-password error, not the OTP one', async () => {
+				tracker.on
+					.select('directus_users')
+					.responseOnce([{ ...mockUser, tfa_secret: 'some-secret', bo_locked_until: future().getTime() }]);
+
+				await expect(service.login('default', credentials)).rejects.toBeInstanceOf(InvalidCredentialsError);
+			});
+
+			it('a lock in the past or a user of another provider is not refused', async () => {
+				tracker.on.select('directus_users').responseOnce([{ ...mockUser, bo_locked_until: new Date(Date.now() - 1000) }]);
+				tracker.on.select('directus_users').responseOnce([]);
+				tracker.on.insert('directus_sessions').response([1]);
+				tracker.on.delete('directus_sessions').response(1);
+				tracker.on.update('directus_users').response([1]);
+				await expect(service.login('default', credentials)).resolves.toMatchObject({ id: mockUser.id });
+
+				// The old lock end is cleared with the last_access update, and the counter is reset.
+				expect(tracker.history.update).toHaveLength(1);
+				expect(tracker.history.update[0]!.sql).toContain('bo_locked_until');
+				expect(tracker.history.update[0]!.bindings).toContain(null);
+				expect(lockout.resetFailedLogins).toHaveBeenCalledWith(mockUser.id);
+
+				tracker.reset();
+				vi.mocked(lockout.resetFailedLogins).mockClear();
+				tracker.on.select('directus_users').responseOnce([{ ...mockUser, provider: 'ldap', bo_locked_until: future() }]);
+				tracker.on.select('directus_users').responseOnce([]);
+				tracker.on.insert('directus_sessions').response([1]);
+				tracker.on.delete('directus_sessions').response(1);
+				tracker.on.update('directus_users').response([1]);
+				await expect(service.login('ldap', credentials)).resolves.toMatchObject({ id: mockUser.id });
+				expect(lockout.resetFailedLogins).not.toHaveBeenCalled();
+			});
+
+			it('no lock and no rule: the queries of a successful login are the ones before 038', async () => {
+				setupHappyPathTracker();
+				await service.login('default', credentials);
+
+				expect(tracker.history.select).toHaveLength(2);
+				expect(tracker.history.insert).toHaveLength(1);
+				expect(tracker.history.delete).toHaveLength(1);
+				expect(tracker.history.update).toHaveLength(1);
+				expect(tracker.history.update[0]!.sql).not.toContain('bo_locked_until');
+				expect(lockout.resetFailedLogins).toHaveBeenCalledTimes(1);
+				expect(lockout.registerFailedLogin).not.toHaveBeenCalled();
+			});
+
+			it('a wrong password counts once; another provider error does not', async () => {
+				tracker.on.select('directus_users').responseOnce([mockUser]);
+				mockProvider.login.mockRejectedValueOnce(new InvalidCredentialsError());
+				await expect(service.login('default', credentials)).rejects.toBeInstanceOf(InvalidCredentialsError);
+
+				expect(lockout.registerFailedLogin).toHaveBeenCalledTimes(1);
+				expect(lockout.registerFailedLogin).toHaveBeenCalledWith(expect.objectContaining({ id: mockUser.id }), context);
+				expect(lockout.resetFailedLogins).not.toHaveBeenCalled();
+
+				vi.mocked(lockout.registerFailedLogin).mockClear();
+				tracker.on.select('directus_users').responseOnce([mockUser]);
+				mockProvider.login.mockRejectedValueOnce(new Error('provider down'));
+				await expect(service.login('default', credentials)).rejects.toThrow('provider down');
+				expect(lockout.registerFailedLogin).not.toHaveBeenCalled();
+			});
+
+			it('a wrong OTP counts once; a missing OTP neither counts nor resets', async () => {
+				tracker.on.select('directus_users').responseOnce([{ ...mockUser, tfa_secret: 'some-secret' }]);
+				vi.spyOn(TFAService.prototype, 'verifyOTP').mockResolvedValueOnce(false);
+				await expect(service.login('default', credentials, { otp: '000000' })).rejects.toBeInstanceOf(InvalidOtpError);
+				expect(lockout.registerFailedLogin).toHaveBeenCalledTimes(1);
+
+				vi.mocked(lockout.registerFailedLogin).mockClear();
+				tracker.on.select('directus_users').responseOnce([{ ...mockUser, tfa_secret: 'some-secret' }]);
+				await expect(service.login('default', credentials)).rejects.toBeInstanceOf(InvalidOtpError);
+				expect(lockout.registerFailedLogin).not.toHaveBeenCalled();
+				expect(lockout.resetFailedLogins).not.toHaveBeenCalled();
+			});
+
+			it('an unknown email, a user that is not active and a user of another provider are never counted', async () => {
+				mockProvider.getUserID.mockRejectedValueOnce(new InvalidCredentialsError());
+				await expect(service.login('default', credentials)).rejects.toBeInstanceOf(InvalidCredentialsError);
+
+				for (const over of [{ status: 'suspended' }, { provider: 'ldap' }]) {
+					tracker.on.select('directus_users').responseOnce([{ ...mockUser, ...over }]);
+					await expect(service.login('default', credentials)).rejects.toBeInstanceOf(InvalidCredentialsError);
+				}
+
+				expect(lockout.registerFailedLogin).not.toHaveBeenCalled();
+			});
+		});
+
 		describe('finishLogin (spec 029)', () => {
 			const finishOptions = (over: Record<string, unknown> = {}) => ({
 				providerName: 'default',

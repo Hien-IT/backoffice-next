@@ -1453,6 +1453,8 @@
 						"expiry_days": 90,
 						"min_age_days": 1,
 						"history_count": 4,
+						"lockout_attempts": 5,
+						"lockout_minutes": 15,
 						"regex": null
 					}
 				]
@@ -1466,7 +1468,7 @@
 			"method": "POST",
 			"path": "/backoffice/password-policies",
 			"summary": "Tạo chính sách mật khẩu",
-			"description": "Tên bắt buộc và không trùng. Số để trống hoặc 0 là tắt luật đó; số mật khẩu cũ không dùng lại tối đa 10; số ngày tối thiểu phải nhỏ hơn số ngày hết hạn khi cả hai bật. Mỗi field sai trả một lỗi.",
+			"description": "Tên bắt buộc và không trùng. Số để trống hoặc 0 là tắt luật đó; số mật khẩu cũ không dùng lại tối đa 10; số ngày tối thiểu phải nhỏ hơn số ngày hết hạn khi cả hai bật; số lần đăng nhập sai và số phút khóa phải cùng có hoặc cùng trống. Mỗi field sai trả một lỗi.",
 			"lang": "vi",
 			"query": [],
 			"pathParams": [],
@@ -1534,6 +1536,8 @@
 					"expiry_days": 90,
 					"min_age_days": 1,
 					"history_count": 4,
+					"lockout_attempts": 5,
+					"lockout_minutes": 15,
 					"regex": null
 				}
 			},
@@ -1611,6 +1615,8 @@
 					"expiry_days": 90,
 					"min_age_days": 1,
 					"history_count": 4,
+					"lockout_attempts": 5,
+					"lockout_minutes": 15,
 					"regex": null
 				}
 			},
@@ -1699,6 +1705,8 @@
 					"expiry_days": 90,
 					"min_age_days": 1,
 					"history_count": 4,
+					"lockout_attempts": 5,
+					"lockout_minutes": 15,
 					"regex": null
 				}
 			},
@@ -1887,6 +1895,60 @@
 			"backofficeOnly": true,
 			"access": "authenticated",
 			"anchor": "xem-luat-mat-khau-dang-ap-cho-mot-user"
+		},
+		{
+			"id": "unlockUser",
+			"method": "POST",
+			"path": "/backoffice/users/{user}/unlock",
+			"summary": "Mở khóa một user bị khóa tạm",
+			"description": "Xóa thời điểm hết khóa và bộ đếm lần đăng nhập sai của user, để user đăng nhập lại được ngay. Không đổi trạng thái, phiên hay token của user. User không bị khóa vẫn trả 204.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "Mã của user.",
+					"lang": "vi"
+				}
+			],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Đã mở khóa, hoặc user không bị khóa"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Người gọi không phải quản trị viên, hoặc user không tồn tại"
+				}
+			],
+			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/users/<user>/unlock\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "mo-khoa-mot-user-bi-khoa-tam"
 		},
 		{
 			"id": "listMyPasskeys",
@@ -4112,6 +4174,18 @@
 					"nullable": true,
 					"description": "Số mật khẩu gần nhất không được dùng lại (0 đến 10).",
 					"example": 4
+				},
+				"lockout_attempts": {
+					"type": "integer",
+					"nullable": true,
+					"description": "Số lần đăng nhập sai liên tiếp trước khi khóa tạm (0 đến 100; trống hoặc 0 là không đặt). Phải đi cùng số phút khóa.",
+					"example": 5
+				},
+				"lockout_minutes": {
+					"type": "integer",
+					"nullable": true,
+					"description": "Số phút khóa tạm (0 đến 1440; trống hoặc 0 là không đặt). Phải đi cùng số lần đăng nhập sai.",
+					"example": 15
 				},
 				"regex": {
 					"type": "string",

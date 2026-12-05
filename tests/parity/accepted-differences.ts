@@ -862,5 +862,40 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		kind: 'doc',
 		reason:
 			'Backoffice migration 20261205B creates backoffice_tokens, a hidden system collection at Backoffice (403 on /items, no GraphQL type, left out of the Data Model) and a table Directus does not manage (no directus_collections or directus_fields rows); the normalizers drop backoffice_* from /collections, introspection and SDL. tests/parity/src/auth/api-tokens.test.ts case 15, bootstrap/cross.test.ts.',
+	}, // Spec 038 (D-222..D-222.4): temporary account lockout after failed logins.
+	{
+		id: 'D-222',
+		feature: '038',
+		kind: 'doc',
+		reason:
+			'A local user (provider default) temporarily locked by the lockout rule of a password policy (lockout_attempts failed logins in a row, for lockout_minutes) is refused at Backoffice like a wrong password (401 INVALID_CREDENTIALS after LOGIN_STALL_TIME) on POST /auth/login, GraphQL auth_login and the passkey login, also with the right password, until the lock ends, an admin unlocks or a new password is set; an attempt during the lock neither extends it nor counts towards auth_login_attempts; sessions, static tokens and named API tokens keep working; without a lockout rule and a lock every login answer is the Directus one. Directus has no temporary lock. tests/parity/src/auth/lockout.test.ts checks each app.',
+	},
+	{
+		id: 'D-222.1',
+		feature: '038',
+		kind: 'doc',
+		reason:
+			'Directus on the same database does not read directus_users.bo_locked_until and does not count by the lockout rule: a user locked at Backoffice signs in at Directus (200), and that login does not clear the lock of Backoffice. tests/parity/src/auth/lockout.test.ts.',
+	},
+	{
+		id: 'D-222.2',
+		feature: '038',
+		kind: 'doc',
+		reason:
+			'POST /backoffice/users/:pk/unlock exists at Backoffice only (Directus 404), for admin_access only: clears the lock end and the failed login counter, 204 also when the user is not locked, no activity row, never in the shared response cache. tests/parity/src/auth/lockout.test.ts checks each app.',
+	},
+	{
+		id: 'D-222.3',
+		feature: '038',
+		kind: 'doc',
+		reason:
+			'The Backoffice app shows two lockout fields on the password policy form and, for an admin, a lock notice with an Unlock button on the user page, only when the API is Backoffice; the login form does not change. E2E users-lockout.spec.ts and settings-password-policies.spec.ts.',
+	},
+	{
+		id: 'D-222.4',
+		feature: '038',
+		kind: 'doc',
+		reason:
+			'PATCH /users/:id (REST, GraphQL, import) with bo_locked_until in the payload answers 400 INVALID_PAYLOAD at Backoffice, like tfa_secret: the lock end only changes through a lock, the unlock route, a new password or a successful login; Directus writes it like any field of directus_users (200). Migration 20261205C adds the column with a hidden, read-only directus_fields row. tests/parity/src/auth/lockout.test.ts.',
 	},
 ];

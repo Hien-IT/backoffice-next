@@ -1,6 +1,7 @@
 // Spec 035 (T045, FR-055, FR-056, profile sync): password policies in the environment sync. A password policy made at the
 // source and picked by a new access policy is one row of the access group; ticking the access policy takes the password
-// policy along; the password history is never in a state, a diff or an apply answer.
+// policy along; the password history is never in a state, a diff or an apply answer. Spec 038 (FR-026): the two
+// lockout rules are columns of the password policy, so they travel with it; the lock state of a user never does.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { apply, diff, rowOf, source, target, TARGET, uuid } from './helpers.js';
 
@@ -20,6 +21,8 @@ describe.skipIf(!TARGET)('profile sync: password policies (spec 035)', () => {
 				name: `Parity sync ${run}`,
 				min_length: 12,
 				require_number: true,
+				lockout_attempts: 5,
+				lockout_minutes: 15,
 			})
 		).data.id;
 		await source('POST', '/policies', {
@@ -51,10 +54,31 @@ describe.skipIf(!TARGET)('profile sync: password policies (spec 035)', () => {
 		expect(JSON.stringify(applied.body)).not.toContain('$argon2');
 
 		const written = ok(await target('GET', `/backoffice/password-policies/${passwordPolicy}`)).data;
-		expect(written).toMatchObject({ name: `Parity sync ${run}`, min_length: 12, require_number: true });
+		expect(written).toMatchObject({
+			name: `Parity sync ${run}`,
+			min_length: 12,
+			require_number: true,
+			lockout_attempts: 5,
+			lockout_minutes: 15,
+		});
 		expect(ok(await target('GET', `/policies/${policy}?fields=bo_password_policy`)).data.bo_password_policy).toBe(
 			passwordPolicy,
 		);
+	});
+
+	test('a lockout rule changed at the source is one changed row; applying it writes the two columns (spec 038)', async () => {
+		await source('PATCH', `/backoffice/password-policies/${passwordPolicy}`, { lockout_attempts: 3, lockout_minutes: 60 });
+
+		const compared = ok(await diff(['access'])).data;
+		const row = rowOf(compared.rows, `access/password_policy:${passwordPolicy}`);
+		expect(row).toMatchObject({ state: 'changed' });
+		expect(JSON.stringify(compared)).not.toContain('bo_locked_until');
+
+		const applied = await apply(compared, [row.id]);
+		expect(applied.status, JSON.stringify(applied.body)).toBeLessThan(300);
+
+		const written = ok(await target('GET', `/backoffice/password-policies/${passwordPolicy}`)).data;
+		expect(written).toMatchObject({ lockout_attempts: 3, lockout_minutes: 60, min_length: 12 });
 	});
 
 	test('the state of an instance has the password policies and no password history', async () => {

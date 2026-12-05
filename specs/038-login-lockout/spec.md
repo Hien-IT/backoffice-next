@@ -7,7 +7,8 @@
 không tính vào `auth_login_attempts`; chỉ `admin_access` mở khóa; static token và API token có tên không bị chặn; sai
 OTP và passkey thất bại tính, thiếu OTP không tính; bộ đếm tự về 0 sau số phút khóa. Clarify lần 2 cùng ngày, 5 câu: mặc
 định hệ thống luôn tham gia gộp luật khóa (phương án C, khác đề xuất), đặt mật khẩu mới xóa khóa, đổi luật không đổi
-khóa đang có, không ghi activity, khoảng 1–100 lần và 1–1440 phút. Plan và duyệt cùng ngày)
+khóa đang có, không ghi activity, khoảng 1–100 lần và 1–1440 phút. Plan và duyệt cùng ngày. Lượt 1 (API) implement
+2026-12-05; lượt 2 (web) đang làm)
 **Input**: User description: "Feature 038: khóa tài khoản tạm thời sau nhiều lần đăng nhập sai. Bối cảnh: Directus
 11.17.4 chỉ có setting auth_login_attempts: đủ số lần sai thì user bị suspended vĩnh viễn, admin phải mở tay; không có
 khóa tự mở sau một thời gian. Backoffice đã có password policy có tên (035) [...]. Đây là tính năng chỉ của Backoffice,

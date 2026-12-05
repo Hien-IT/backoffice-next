@@ -131,17 +131,20 @@ test('settings without the encrypted fields; schema without systemFields; extens
 test('password policies come with the access group, booleans cast; the password history is never read', async () => {
 	vi.mocked(ItemsService.prototype.readByQuery).mockImplementation(async function (this: ItemsService) {
 		if (this.collection === 'backoffice_password_policies')
-			return [{ id: 'pp1', name: 'P', require_uppercase: 1, require_number: 0 }];
+			return [{ id: 'pp1', name: 'P', require_uppercase: 1, require_number: 0, lockout_attempts: 3, lockout_minutes: 60 }];
 		return [];
 	});
 
 	const state = await readState(['access'], ctx);
 
 	expect(state.access?.password_policies).toEqual([
-		{ id: 'pp1', name: 'P', require_uppercase: true, require_number: false },
+		// Spec 038 (FR-032): the two lockout rules travel with the password policy.
+		{ id: 'pp1', name: 'P', require_uppercase: true, require_number: false, lockout_attempts: 3, lockout_minutes: 60 },
 	]);
 
 	const read = vi.mocked(ItemsService).mock.instances.map((i) => i.collection);
 	expect(read).not.toContain('backoffice_password_history');
+	// Spec 038 (FR-032): the lock state lives on directus_users, which no group reads.
+	expect(read).not.toContain('directus_users');
 	expect(JSON.stringify(state)).not.toContain('password_history');
 });

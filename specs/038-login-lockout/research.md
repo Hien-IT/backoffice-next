@@ -167,3 +167,44 @@
 - **Hệ quả** [Inference, có ca parity]: số lần khóa nhỏ hơn `auth_login_attempts` → khóa tạm xảy ra trước; bằng → lần
   sai thứ N khóa tạm, sau khi hết khóa một lần sai nữa thì suspended; lớn hơn → suspended trước, không bao giờ khóa tạm
   (Edge Case của spec, chủ dự án yêu cầu ghi 2026-12-05).
+
+## Kết quả đo ở lượt 1 (2026-12-05)
+
+Đo trên máy dev, trước khi commit. Mục nào chưa đo ghi rõ.
+
+- **`customDuration` (R2, trước là [Unverified])**: store bộ nhớ (unit `lockout.test.ts`): cửa sổ cố định từ lần sai
+  đầu, lần sai sau không dời thời hạn, lần sai sau khi hết hạn đếm lại từ 1. Redis 7 (hai tiến trình API chạy từ `dist`
+  trên cùng Postgres 13 và Redis, cổng riêng, không qua môi trường parity): sau một lần sai ở mỗi tiến trình, key
+  `bo-lockout:<id>` là `2` với TTL 3599 giây (luật 3 lần / 60 phút); lần sai thứ ba khóa (`bo_locked_until` = lúc đó
+  + 60 phút, kiểu `timestamp with time zone`) và xóa key.
+- **Bộ đếm của DR**: `rlflx:<id>` là 3 sau ba lần sai, giữ 3 sau hai lần thử đúng mật khẩu trong lúc khóa; unlock không
+  đổi nó; lần đăng nhập thành công sau unlock đặt nó về 0 (hành vi của DR).
+- **Câu trả lời khi khóa**: body của lần thử đúng mật khẩu trong lúc khóa trùng từng byte với body sai mật khẩu
+  (`cmp`), ở SQLite và Postgres.
+- **SQLite và kiểu của `bo_locked_until`**: knex tạo cột `datetime`; không có `special` thì cả DR lẫn Backoffice đọc nó
+  là `dateTime` và `GET /users/:id` trả giờ địa phương của máy chủ, không múi giờ (`2026-12-05T23:38:15` trên máy
+  +07:00). Migration thêm `special: cast-timestamp` vào dòng `directus_fields` (cờ DR tự gắn cho field `timestamp` tạo
+  trên SQLite, `DateHelperSQLite.fieldFlagForField`); sau đó cả SQLite và Postgres trả ISO có `Z`
+  (`2026-12-05T16:40:10.015Z`), `GET /fields/directus_users/bo_locked_until` cho `type: timestamp`. Vendor khác không
+  đổi (cột đã là timestamp).
+- **Cache câu trả lời** (`CACHE_ENABLED=true`, Redis): `GET /users/:id?fields=bo_locked_until` đọc trước lúc khóa rồi
+  đọc lại cùng URL sau lúc khóa vẫn trả `null` (Edge Case của spec: việc khóa không xóa cache); sau unlock trả giá trị
+  mới. Trang user ở lượt 2 phải tính tới việc này.
+- **Chi phí khi không có luật**: một lần đăng nhập thành công không có luật và không có khóa chạy cùng các câu query như
+  trước 038 (2 select, 1 insert, 1 delete, 1 update; unit `authentication.service.test.ts`), thêm một lệnh `delete` ở
+  rate limiter.
+- **Unit API**: `api:test` cả bộ chạy hai lần trong lúc máy đang chạy môi trường benchmark của phiên khác; mỗi lần đỏ ở
+  các test khác nhau không thuộc 038 (2 rồi 6 test: timeout 5 giây, `socket hang up`), các file đó chạy riêng thì xanh
+  [Inference: do tải máy]. Các file của 038 xanh ở cả hai lần.
+- **Parity Postgres** (môi trường parity trên máy dev): `auth/lockout` 14 ca (cả #13 đo thời gian, bộ `full`),
+  `auth/login-attempts`, `auth/login`, `auth/passkey` (cả ca khóa của passkey), `auth/password-policies`,
+  `auth/temporary-password`, `schema/overview` xanh. Lần chạy đầu đỏ một ca của `login-attempts` (không luật, không
+  sửa file test): revision lúc DR-port chuyển user sang `suspended` có thêm `bo_locked_until: null` vì `data` của revision
+  là dòng user đọc ở login (DR: `prepareDelta(user)`) và câu select đó nay có cột khóa. Sửa: bỏ cột khóa khỏi `data`
+  của revision (`omit(user, LOCK_FIELD)`); chạy lại xanh.
+- **MySQL, SQLite** (cùng bảy file auth và `schema/overview`): xanh ở cả hai (#13 chỉ chạy ở Postgres, bộ `full`);
+  thời điểm `bo_locked_until` đọc qua API ở Backoffice và đặt qua `PATCH /users` ở Directus nên máy chạy test ở múi giờ
+  khác không làm lệch. MariaDB, MSSQL, Oracle, CockroachDB không đo (`nightly.yml` chạy tay).
+- **Profile `bootstrap`, `sync`** (Postgres): `bootstrap/*` (cli 38, cross 11, init, partial) và `sync/*` (gồm
+  `password-policies.test.ts` với ca luật khóa) xanh, 104 ca. Bộ deploy (`deploy/lockout.test.ts`,
+  `deploy/backoffice-migrations.test.ts`) không chạy trên máy dev: để CI job `deploy`.

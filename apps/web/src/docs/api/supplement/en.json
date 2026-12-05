@@ -185,7 +185,7 @@
 	"Trả lời WebAuthn của trình duyệt (`id`, `response`).": "The browser's WebAuthn answer (`id`, `response`).",
 	"Trả lời WebAuthn của trình duyệt.": "The browser's WebAuthn answer.",
 	"Trả tùy chọn WebAuthn (challenge dùng một lần, hết hạn sau 5 phút) để trình duyệt hỏi passkey.": "Returns WebAuthn options (a one-time challenge that expires after 5 minutes) for the browser to ask for a passkey.",
-	"Tên bắt buộc và không trùng. Số để trống hoặc 0 là tắt luật đó; số mật khẩu cũ không dùng lại tối đa 10; số ngày tối thiểu phải nhỏ hơn số ngày hết hạn khi cả hai bật. Mỗi field sai trả một lỗi.": "The name is required and unique. An empty or 0 number turns that rule off; the password history count is at most 10; the minimum days must be below the expiry days when both are on. Each wrong field gives one error.",
+	"Tên bắt buộc và không trùng. Số để trống hoặc 0 là tắt luật đó; số mật khẩu cũ không dùng lại tối đa 10; số ngày tối thiểu phải nhỏ hơn số ngày hết hạn khi cả hai bật; số lần đăng nhập sai và số phút khóa phải cùng có hoặc cùng trống. Mỗi field sai trả một lỗi.": "The name is required and unique. An empty or 0 number turns that rule off; the password history count is at most 10; the minimum days must be below the expiry days when both are on; the failed login count and the lockout minutes are set together or not at all. Each wrong field gives one error.",
 	"Tên chính sách.": "Policy name.",
 	"Tên collection.": "Collection name.",
 	"Tên dashboard.": "Dashboard name.",
@@ -290,5 +290,10 @@
 	"Xóa một API token của một user": "Delete an API token of a user",
 	"Xóa một API token của user hiện tại": "Delete an API token of the current user",
 	"Đã tạo": "Created",
-	"Đổi tên một API token của user hiện tại": "Rename an API token of the current user"
+	"Đổi tên một API token của user hiện tại": "Rename an API token of the current user",
+	"Mở khóa một user bị khóa tạm": "Unlock a temporarily locked user",
+	"Xóa thời điểm hết khóa và bộ đếm lần đăng nhập sai của user, để user đăng nhập lại được ngay. Không đổi trạng thái, phiên hay token của user. User không bị khóa vẫn trả 204.": "Clears the lock end and the failed login counter of the user, so the user can sign in again at once. The status, sessions and tokens of the user do not change. A user that is not locked still answers 204.",
+	"Đã mở khóa, hoặc user không bị khóa": "Unlocked, or the user was not locked",
+	"Số lần đăng nhập sai liên tiếp trước khi khóa tạm (0 đến 100; trống hoặc 0 là không đặt). Phải đi cùng số phút khóa.": "Failed logins in a row before the account is temporarily locked (0 to 100; empty or 0 means not set). Must be set together with the lockout minutes.",
+	"Số phút khóa tạm (0 đến 1440; trống hoặc 0 là không đặt). Phải đi cùng số lần đăng nhập sai.": "Minutes of the temporary lock (0 to 1440; empty or 0 means not set). Must be set together with the failed login count."
 }

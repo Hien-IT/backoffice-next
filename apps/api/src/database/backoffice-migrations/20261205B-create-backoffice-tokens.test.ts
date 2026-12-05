@@ -31,7 +31,7 @@ const row = (over: Record<string, unknown> = {}) => ({
 test('version and name; listed after 20261205A', () => {
 	expect(version).toBe('20261205B');
 	expect(name).toBe('Create Backoffice Tokens');
-	expect(BACKOFFICE_MIGRATIONS.map((m) => m.version).slice(-2)).toEqual(['20261205A', '20261205B']);
+	expect(BACKOFFICE_MIGRATIONS.map((m) => m.version).slice(-3, -1)).toEqual(['20261205A', '20261205B']);
 });
 
 test('creates backoffice_tokens with the columns and nullability of the data model', async () => {

@@ -11,9 +11,10 @@ import {
 import type { AbstractServiceOptions, Accountability, LoginResult, SchemaOverview } from '@backoffice/types';
 import jwt from 'jsonwebtoken';
 import type { Knex } from 'knex';
-import { clone, cloneDeep } from 'lodash-es';
+import { clone, cloneDeep, omit } from 'lodash-es';
 import type { StringValue } from 'ms';
 import { getAuthProvider } from '../auth.js';
+import { isLocked, LOCK_FIELD, registerFailedLogin, resetFailedLogins } from '../auth/password-policy/lockout.js';
 import { DEFAULT_AUTH_PROVIDER } from '../constants.js';
 import getDatabase from '../database/index.js';
 import emitter from '../emitter.js';
@@ -36,6 +37,9 @@ import { TFAService } from './tfa.service.js';
 let loginAttemptsLimiter: RateLimiterAbstract | undefined;
 
 const useLoginAttemptsLimiter = () => (loginAttemptsLimiter ??= createRateLimiter('RATE_LIMITER', { duration: 0 }));
+
+/** Backoffice (spec 038, D-222): the user row of a login, with the lock end when the column exists. */
+export type LoginUser = User & { tfa_secret: string | null; bo_locked_until?: unknown };
 
 /** Backoffice (spec 029): the auth.login action emitter of a login, shared by finishLogin. */
 export type LoginStatusEmitter = (
@@ -111,10 +115,14 @@ export class AuthenticationService {
 			throw err;
 		}
 
+		// Backoffice (spec 038, D-222): the lock end comes with the same select; a database without migration 20261205C
+		// has no such column.
+		const lockColumn = this.schema.collections['directus_users']?.fields[LOCK_FIELD] ? [LOCK_FIELD] : [];
+
 		const user = await this.knex
 			.select<
-				User & { tfa_secret: string | null }
-			>('id', 'first_name', 'last_name', 'email', 'password', 'status', 'role', 'tfa_secret', 'provider', 'external_identifier', 'auth_data')
+				LoginUser
+			>('id', 'first_name', 'last_name', 'email', 'password', 'status', 'role', 'tfa_secret', 'provider', 'external_identifier', 'auth_data', ...lockColumn)
 			.from('directus_users')
 			.where('id', userId)
 			.first();
@@ -141,11 +149,26 @@ export class AuthenticationService {
 			throw loginError;
 		}
 
+		// Backoffice (spec 038, D-222): a locked local user is refused like a wrong password, before the DR attempts
+		// counter and the password check, so an attempt during a lock neither extends it nor counts towards
+		// auth_login_attempts.
+		if (providerName === DEFAULT_AUTH_PROVIDER && isLocked(user.bo_locked_until)) {
+			const loginError = new InvalidCredentialsError();
+			emitStatus('fail', updatedPayload, user, loginError);
+			await stall(STALL_TIME, timeStart);
+			throw loginError;
+		}
+
 		const allowedAttempts = await this.consumeLoginAttempt(user);
 
 		try {
 			await provider.login(clone(user), cloneDeep(updatedPayload));
 		} catch (err) {
+			// Backoffice (spec 038, D-222): a wrong password counts towards the lockout rule of the user, if any.
+			if (err instanceof InvalidCredentialsError) {
+				await registerFailedLogin(user, { knex: this.knex, schema: this.schema });
+			}
+
 			emitStatus('fail', updatedPayload, user, err);
 			await stall(STALL_TIME, timeStart);
 			throw err;
@@ -210,7 +233,8 @@ export class AuthenticationService {
 							activity: activity,
 							collection: 'directus_users',
 							item: user.id,
-							data: await payloadService.prepareDelta(user),
+							// Backoffice (spec 038, D-222): the row as DR selects it, without the lock end read with it.
+							data: await payloadService.prepareDelta(omit(user, LOCK_FIELD)),
 							delta: { status: 'suspended' },
 						});
 					}
@@ -237,7 +261,7 @@ export class AuthenticationService {
 	 * it with `passkey: true`: no OTP, no enforce_tfa claim (D-207.3), the session row marked bo_passkey (D-207.5).
 	 */
 	async finishLogin(
-		user: User & { tfa_secret: string | null },
+		user: LoginUser,
 		updatedPayload: Record<string, any>,
 		options: {
 			providerName: string;
@@ -266,6 +290,9 @@ export class AuthenticationService {
 			const otpValid = await tfaService.verifyOTP(user.id, options.otp);
 
 			if (otpValid === false) {
+				// Backoffice (spec 038, D-222): a wrong OTP counts like a wrong password; a missing one does not.
+				await registerFailedLogin(user, { knex: this.knex, schema: this.schema });
+
 				const loginError = new InvalidOtpError();
 				options.emitStatus('fail', updatedPayload, user, loginError);
 				await stall(STALL_TIME, options.timeStart);
@@ -366,13 +393,21 @@ export class AuthenticationService {
 			});
 		}
 
-		await this.knex('directus_users').update({ last_access: new Date() }).where({ id: user.id });
+		// Backoffice (spec 038, D-222): an old lock end is cleared with the same update.
+		const unlock = user.bo_locked_until === null || user.bo_locked_until === undefined ? {} : { [LOCK_FIELD]: null };
+
+		await this.knex('directus_users')
+			.update({ last_access: new Date(), ...unlock })
+			.where({ id: user.id });
 
 		options.emitStatus('success', updatedPayload, user);
 
 		if (options.allowedAttempts !== null) {
 			await useLoginAttemptsLimiter().set(user.id, 0, 0);
 		}
+
+		// Backoffice (spec 038, D-222): the run of failed logins of a local user ends here.
+		if (user.provider === DEFAULT_AUTH_PROVIDER) await resetFailedLogins(user.id);
 
 		await stall(STALL_TIME, options.timeStart);
 

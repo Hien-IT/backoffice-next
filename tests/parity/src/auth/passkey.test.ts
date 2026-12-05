@@ -5,7 +5,7 @@
 // (D-207.5); deleting a user at Backoffice deletes its passkeys (D-207.2).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { appPorts } from '../config.js';
-import { adminToken } from '../directus-api.js';
+import { adminToken, appRequest, directusRequest } from '../directus-api.js';
 import { capture, type Captured } from '../parity.js';
 import { closeRedis, redis } from '../redis.js';
 import { closeHostDb, hostDb } from './db-effects.js';
@@ -420,4 +420,46 @@ describe('management and lifecycle (US2, US3, D-207.2)', () => {
 
 		await hostDb()('backoffice_passkeys').where({ user: atDirectus.id }).delete();
 	});
+});
+
+// Spec 038 (contracts/tests.md #5, D-222): the lockout rule of a password policy covers passkey logins too.
+describe('lockout (spec 038)', () => {
+	it('failed passkey logins count, and a locked user is refused like a failed passkey login', async () => {
+		const role = await createRole('parity-passkey-lockout', { app: true });
+		const { policy } = await hostDb()('directus_access').select('policy').where({ role }).first();
+
+		const { data: pp } = await appRequest('backoffice', 'POST', '/backoffice/password-policies', {
+			name: `parity-passkey-lockout-${Math.random().toString(16).slice(2)}`,
+			lockout_attempts: 3,
+			lockout_minutes: 60,
+		});
+
+		try {
+			await directusRequest('PATCH', `/policies/${policy}`, { bo_password_policy: pp.id });
+			const user = await localUser('lockout', { role });
+			expect((await register(user)).status).toBe(200);
+
+			// One passkey failure and two wrong passwords: one counter.
+			const failed = await passkeyLogin(user, 'json', { origin: 'http://evil.localhost' });
+			expect(failed.status).toBe(401);
+
+			for (let i = 0; i < 2; i++) {
+				const wrong = await call(B, 'POST', '/auth/login', { body: { email: user.email, password: 'wrong' } });
+				expect(wrong.status).toBe(401);
+			}
+
+			const row = await hostDb()('directus_users').select('bo_locked_until', 'status').where({ id: user.id }).first();
+			expect(row.bo_locked_until).not.toBeNull();
+			expect(row.status).toBe('active');
+
+			const locked = await passkeyLogin(user, 'json');
+			expect(locked.status).toBe(401);
+			expect(locked.text).toBe(failed.text);
+			expect(code(await call(B, 'POST', '/auth/login', { body: { email: user.email, password: PASSWORD } }))).toBe(
+				'INVALID_CREDENTIALS',
+			);
+		} finally {
+			await appRequest('backoffice', 'DELETE', `/backoffice/password-policies/${pp.id}`);
+		}
+	}, 60_000);
 });

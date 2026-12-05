@@ -6,6 +6,7 @@ import type { Knex } from 'knex';
 import { createAuthDb } from '../../test/directus-db.js';
 import { up as upPasswordChangeRequired } from '../database/backoffice-migrations/20261201A-add-password-change-required.js';
 import { up as upPasswordPolicies } from '../database/backoffice-migrations/20261202A-create-password-policies.js';
+import { up as upLoginLockout } from '../database/backoffice-migrations/20261205C-add-login-lockout.js';
 import { getDatabaseSchema } from '../schema/get-database-schema.js';
 
 export const ROLE = 'a0000000-0000-4000-8000-000000000001';
@@ -21,6 +22,7 @@ export async function createPolicyDb(): Promise<{ db: Knex; schema: () => Promis
 	const db = await createAuthDb();
 	await upPasswordChangeRequired(db);
 	await upPasswordPolicies(db);
+	await upLoginLockout(db);
 
 	await db.insert({ id: 1 }).into('directus_settings');
 	await db

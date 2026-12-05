@@ -162,6 +162,17 @@ pnpm nx run parity-tests:env-down --vendor=postgres
   hạn, đã xóa, của user không `active` → 401; giá trị chỉ ở câu trả lời của lần tạo, DB chỉ có sha256; không dòng
   activity; token có tên gọi route quản lý token → 403. Ca token có tên làm nguồn của Environment Sync ở
   `src/sync/diff.test.ts` (profile `sync`). Bảng ở DB dùng chung: D-221.3; giao diện: D-221.2, D-221.4.
+- `src/auth/lockout.test.ts` (spec 038): khóa tạm thời sau nhiều lần đăng nhập sai. Luật khóa nằm ở password policy của
+  Backoffice và chỉ Backoffice áp dụng, nên mỗi app gọi riêng: user đang khóa nhận câu trả lời sai mật khẩu ở Backoffice
+  (D-222; body và header giống từng byte, cả qua GraphQL `auth_login`), Directus trên cùng DB cho đăng nhập (D-222.1);
+  `POST /backoffice/users/:pk/unlock` chỉ có ở Backoffice (D-222.2, Directus 404); `PATCH /users/:id` có
+  `bo_locked_until` là 400 ở Backoffice, 200 ở Directus (D-222.4). Thời hạn khóa đọc qua `GET /users` của Backoffice và
+  đặt qua `PATCH /users` của Directus (test không ghi được file SQLite ở CI; máy khác múi giờ đọc lệch timestamp của
+  MySQL). Bộ đếm lần sai là key Redis `bo-lockout:<id>`, bộ đếm `rlflx:<id>` của `auth_login_attempts` giữ nguyên. Ca
+  thời gian (SC-003, 50 lần mỗi nhánh, trung vị lệch dưới 50 ms) chỉ ở bộ `full` trên Postgres như `stall.test.ts`. Ca
+  không luật là `login-attempts.test.ts` (không sửa); ca passkey ở `passkey.test.ts`; hai cột luật của
+  `/backoffice/password-policies` ở `password-policies.test.ts`; Environment Sync ở `src/sync/password-policies.test.ts`
+  (profile `sync`); nhiều replica ở `src/deploy/lockout.test.ts`. Giao diện: D-222.3.
 
 ### Test items (feature 005)
 

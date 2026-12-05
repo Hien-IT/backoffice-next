@@ -20,13 +20,14 @@ import {
 import type { Knex } from 'knex';
 import { CHALLENGE_TTL, putChallenge, takeChallenge } from '../auth/passkey/challenge-store.js';
 import { getPasskeyRp, type PasskeyRp } from '../auth/passkey/rp.js';
+import { isLocked, LOCK_FIELD, registerFailedLogin } from '../auth/password-policy/lockout.js';
 import { DEFAULT_AUTH_PROVIDER } from '../constants.js';
 import getDatabase from '../database/index.js';
 import emitter from '../emitter.js';
 import { useLogger } from '../logger/index.js';
-import type { AuthenticationMode, User } from '../types/index.js';
+import type { AuthenticationMode } from '../types/index.js';
 import { stall } from '../utils/stall.js';
-import { AuthenticationService, type LoginStatusEmitter } from './authentication.service.js';
+import { AuthenticationService, type LoginStatusEmitter, type LoginUser } from './authentication.service.js';
 
 export const TABLE = 'backoffice_passkeys';
 export const MAX_PASSKEYS = 10;
@@ -45,7 +46,6 @@ export interface PasskeyItem {
 }
 
 type PasskeyRow = Record<string, any>;
-type LoginUser = User & { tfa_secret: string | null };
 
 const USER_FIELDS = [
 	'id',
@@ -126,7 +126,14 @@ export class PasskeyService {
 	}
 
 	private async readUser(id: string): Promise<LoginUser | undefined> {
-		return this.knex.select<LoginUser>(USER_FIELDS).from('directus_users').where('id', id).first();
+		// Backoffice (spec 038, D-222): the lock end with the same select, when migration 20261205C added the column.
+		const lockColumn = this.schema.collections['directus_users']?.fields[LOCK_FIELD] ? [LOCK_FIELD] : [];
+
+		return this.knex
+			.select<LoginUser>([...USER_FIELDS, ...lockColumn])
+			.from('directus_users')
+			.where('id', id)
+			.first();
 	}
 
 	/** FR-016: only local users have passkeys. */
@@ -368,8 +375,13 @@ export class PasskeyService {
 			return refuse('user not active or not local', updatedPayload, user);
 		}
 
+		// Backoffice (spec 038, D-222): a locked user is refused like a failed passkey login, before the DR counter.
+		if (isLocked(user.bo_locked_until)) return refuse('user locked', updatedPayload, user);
+
 		const authentication = this.authentication();
 		const allowedAttempts = await authentication.consumeLoginAttempt(user);
+		// Backoffice (spec 038, D-222): a passkey that does not verify counts like a wrong password.
+		const failed = () => registerFailedLogin(user, { knex: this.knex, schema: this.schema });
 
 		let verification: Awaited<ReturnType<typeof verifyAuthenticationResponse>>;
 
@@ -388,11 +400,15 @@ export class PasskeyService {
 				requireUserVerification: true,
 			});
 		} catch (error) {
+			await failed();
 			// The error name only: library messages can quote the challenge and the origin (FR-007).
 			return refuse(`verification failed (${(error as Error)?.name ?? 'Error'})`, updatedPayload, user);
 		}
 
-		if (!verification.verified) return refuse('verification failed', updatedPayload, user);
+		if (!verification.verified) {
+			await failed();
+			return refuse('verification failed', updatedPayload, user);
+		}
 
 		await this.knex(TABLE)
 			.update({ counter: verification.authenticationInfo.newCounter, last_used: new Date() })

@@ -107,6 +107,46 @@ describe('routes (D-218)', () => {
 		expect(types(res)).toEqual(['ROUTE_NOT_FOUND']);
 	});
 
+	// Spec 038 (contracts/tests.md #17): the two lockout rules are columns of the policy, given together or not at all.
+	it('lockout_attempts and lockout_minutes: stored, read, changed; one without the other 400; Directus 404', async () => {
+		const token = await adminToken('backoffice');
+		const body = { name: `parity-lockout-${Math.random().toString(16).slice(2)}`, lockout_attempts: 3, lockout_minutes: 60 };
+
+		const created = await call('backoffice', 'POST', '/backoffice/password-policies', { token, body });
+		expect(created.status, created.text).toBe(200);
+		policies.push(data(created).id);
+		expect(data(created)).toMatchObject({ lockout_attempts: 3, lockout_minutes: 60 });
+
+		const path = `/backoffice/password-policies/${data(created).id}`;
+		expect(data(await call('backoffice', 'GET', path, { token }))).toMatchObject({ lockout_attempts: 3, lockout_minutes: 60 });
+
+		const changed = await call('backoffice', 'PATCH', path, { token, body: { lockout_attempts: 5 } });
+		expect(data(changed)).toMatchObject({ lockout_attempts: 5, lockout_minutes: 60 });
+
+		// The stored row has the other rule; taking one away leaves the other alone.
+		const half = await call('backoffice', 'PATCH', path, { token, body: { lockout_minutes: null } });
+		expect(half.status).toBe(400);
+		expect(errors(half)).toEqual([expect.objectContaining({ code: 'FAILED_VALIDATION', field: 'lockout_minutes' })]);
+
+		const alone = await call('backoffice', 'POST', '/backoffice/password-policies', {
+			token,
+			body: { name: `${body.name}-alone`, lockout_minutes: 10 },
+		});
+
+		expect(alone.status).toBe(400);
+		expect(errors(alone)).toEqual([expect.objectContaining({ code: 'FAILED_VALIDATION', field: 'lockout_attempts' })]);
+
+		for (const [method, target, payload] of [
+			['POST', '/backoffice/password-policies', body],
+			['GET', path, undefined],
+			['PATCH', path, { lockout_attempts: 5 }],
+		] as const) {
+			const res = await call('directus', method, target, { token: await adminToken('directus'), body: payload });
+			expect(res.status).toBe(404);
+			expect(types(res)).toEqual(['ROUTE_NOT_FOUND']);
+		}
+	});
+
 	it('the two tables are hidden system collections at Backoffice: /items 403', async () => {
 		const token = await adminToken('backoffice');
 		for (const table of ['backoffice_password_policies', HISTORY]) {

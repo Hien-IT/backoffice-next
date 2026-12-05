@@ -29,6 +29,14 @@ import { stall } from '../utils/stall.js';
 import { AuthenticationService } from './authentication.service.js';
 import { MAX_PASSKEYS, PasskeyService } from './passkey.service.js';
 
+// Backoffice (spec 038): the counter is tested in auth/password-policy/lockout.test.ts; isLocked stays real.
+const lockout = vi.hoisted(() => ({ registerFailedLogin: vi.fn() }));
+
+vi.mock('../auth/password-policy/lockout.js', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../auth/password-policy/lockout.js')>()),
+	...lockout,
+}));
+
 vi.mock('@simplewebauthn/server');
 vi.mock('../auth/passkey/challenge-store.js', () => ({
 	putChallenge: vi.fn(),
@@ -438,6 +446,43 @@ describe('PasskeyService', () => {
 
 			expect(consume).toHaveBeenCalledTimes(2);
 			expect(tracker.history.update).toHaveLength(0);
+			// Spec 038 (D-222): each failed verification counts towards the lockout rule of the user.
+			expect(lockout.registerFailedLogin).toHaveBeenCalledTimes(2);
+			expect(lockout.registerFailedLogin).toHaveBeenCalledWith(expect.objectContaining({ id: USER }), expect.anything());
+		});
+
+		// Spec 038 (D-222, T012): the same lock as the password login.
+		test('a locked user: refused like a failed passkey login, before the limiter and the verification', async () => {
+			const lockSchema = new SchemaBuilder()
+				.collection('directus_users', (c) => {
+					c.field('id').uuid().primary();
+					c.field('bo_locked_until').timestamp();
+				})
+				.build();
+			service = new PasskeyService({ knex: db, schema: lockSchema, accountability: { ip: '127.0.0.1' } as any });
+
+			vi.mocked(takeChallenge).mockResolvedValue({ purpose: 'login', expires: Date.now() + 1000 });
+			tracker.on.select('backoffice_passkeys').responseOnce([row()]);
+			tracker.on.select('directus_users').responseOnce([user({ bo_locked_until: new Date(Date.now() + 60_000) })]);
+			await refused();
+
+			expect(tracker.history.select[1]!.sql).toContain('bo_locked_until');
+			expect(consume).not.toHaveBeenCalled();
+			expect(verifyAuthenticationResponse).not.toHaveBeenCalled();
+			expect(lockout.registerFailedLogin).not.toHaveBeenCalled();
+			expect(stall).toHaveBeenCalledWith(500, expect.any(Number));
+
+			// A lock in the past does not refuse.
+			tracker.on.select('backoffice_passkeys').responseOnce([row()]);
+			tracker.on.select('directus_users').responseOnce([user({ bo_locked_until: new Date(Date.now() - 1000) })]);
+			tracker.on.update('backoffice_passkeys').responseOnce(1);
+			vi.mocked(verifyAuthenticationResponse).mockResolvedValue({
+				verified: true,
+				authenticationInfo: { newCounter: 3 },
+			} as any);
+			vi.mocked(takeChallenge).mockResolvedValue({ purpose: 'login', expires: Date.now() + 1000 });
+			await service.login(assertion() as any, 'json');
+			expect(finish).toHaveBeenCalledTimes(1);
 		});
 
 		test('passkeys off (no RP): not found', async () => {

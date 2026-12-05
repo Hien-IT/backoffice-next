@@ -1453,6 +1453,8 @@
 						"expiry_days": 90,
 						"min_age_days": 1,
 						"history_count": 4,
+						"lockout_attempts": 5,
+						"lockout_minutes": 15,
 						"regex": null
 					}
 				]
@@ -1466,7 +1468,7 @@
 			"method": "POST",
 			"path": "/backoffice/password-policies",
 			"summary": "Create a password policy",
-			"description": "The name is required and unique. An empty or 0 number turns that rule off; the password history count is at most 10; the minimum days must be below the expiry days when both are on. Each wrong field gives one error.",
+			"description": "The name is required and unique. An empty or 0 number turns that rule off; the password history count is at most 10; the minimum days must be below the expiry days when both are on; the failed login count and the lockout minutes are set together or not at all. Each wrong field gives one error.",
 			"lang": "en",
 			"query": [],
 			"pathParams": [],
@@ -1534,6 +1536,8 @@
 					"expiry_days": 90,
 					"min_age_days": 1,
 					"history_count": 4,
+					"lockout_attempts": 5,
+					"lockout_minutes": 15,
 					"regex": null
 				}
 			},
@@ -1611,6 +1615,8 @@
 					"expiry_days": 90,
 					"min_age_days": 1,
 					"history_count": 4,
+					"lockout_attempts": 5,
+					"lockout_minutes": 15,
 					"regex": null
 				}
 			},
@@ -1699,6 +1705,8 @@
 					"expiry_days": 90,
 					"min_age_days": 1,
 					"history_count": 4,
+					"lockout_attempts": 5,
+					"lockout_minutes": 15,
 					"regex": null
 				}
 			},
@@ -1887,6 +1895,60 @@
 			"backofficeOnly": true,
 			"access": "authenticated",
 			"anchor": "get-the-password-rules-of-a-user"
+		},
+		{
+			"id": "unlockUser",
+			"method": "POST",
+			"path": "/backoffice/users/{user}/unlock",
+			"summary": "Unlock a temporarily locked user",
+			"description": "Clears the lock end and the failed login counter of the user, so the user can sign in again at once. The status, sessions and tokens of the user do not change. A user that is not locked still answers 204.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "The id of the user.",
+					"lang": "en"
+				}
+			],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Unlocked, or the user was not locked"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "The caller is not an administrator, or the user does not exist"
+				}
+			],
+			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/users/<user>/unlock\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "unlock-a-temporarily-locked-user"
 		},
 		{
 			"id": "listMyPasskeys",
@@ -4112,6 +4174,18 @@
 					"nullable": true,
 					"description": "How many of the latest passwords cannot be used again (0 to 10).",
 					"example": 4
+				},
+				"lockout_attempts": {
+					"type": "integer",
+					"nullable": true,
+					"description": "Failed logins in a row before the account is temporarily locked (0 to 100; empty or 0 means not set). Must be set together with the lockout minutes.",
+					"example": 5
+				},
+				"lockout_minutes": {
+					"type": "integer",
+					"nullable": true,
+					"description": "Minutes of the temporary lock (0 to 1440; empty or 0 means not set). Must be set together with the failed login count.",
+					"example": 15
 				},
 				"regex": {
 					"type": "string",

@@ -27,6 +27,8 @@ export const REDUCED_FILES = [
 	'src/auth/sessions.test.ts',
 	// Spec 037: named API tokens; timestamps (epoch numbers on SQLite) differ per vendor (D-221).
 	'src/auth/api-tokens.test.ts',
+	// Spec 038: temporary lockout; the lock end (epoch number on SQLite) and the policy columns differ per vendor (D-222).
+	'src/auth/lockout.test.ts',
 	// Spec 030: composite indexes on every vendor (trigram and EXPLAIN on Postgres only; D-210).
 	'src/schema/indexes.test.ts',
 	// Spec 027: UUID v7 for the special uuid fields of user collections; sort order per vendor (D-192).

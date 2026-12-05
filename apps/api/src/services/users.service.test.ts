@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createAuthDb } from '../../test/directus-db.js';
 import { clearSystemCache } from '../cache.js';
 import { up as upPasskeys } from '../database/backoffice-migrations/20261101A-create-backoffice-passkeys.js';
+import { up as upPasswordPolicies } from '../database/backoffice-migrations/20261202A-create-password-policies.js';
+import { up as upLoginLockout } from '../database/backoffice-migrations/20261205C-add-login-lockout.js';
 import { up as upTokens } from '../database/backoffice-migrations/20261205B-create-backoffice-tokens.js';
 import { createDefaultAccountability } from '../permissions/utils/create-default-accountability.js';
 import { getDatabaseSchema } from '../schema/get-database-schema.js';
@@ -195,6 +197,43 @@ describe('updateMany', () => {
 
 		await service().updateOne(id, { provider: 'oidc' });
 		expect((await db('directus_users').where({ id }).first()).auth_data).toBeNull();
+	});
+
+	// Spec 038 (D-222, D-222.4, FR-020, FR-022, T019).
+	test('lockout: a new password clears the lock, also for a non-admin caller; the lock end is not writable', async () => {
+		await upPasswordPolicies(db);
+		await upLoginLockout(db);
+		schema = await getDatabaseSchema(db, createInspector(db));
+
+		const id = await userWithSessions();
+		const lock = () => db('directus_users').update({ bo_locked_until: new Date(Date.now() + 60_000) }).where({ id });
+		const lockedUntil = async () => (await db('directus_users').select('bo_locked_until').where({ id }).first()).bo_locked_until;
+
+		await lock();
+		await service().updateOne(id, { first_name: 'Still locked' });
+		expect(await lockedUntil()).not.toBeNull();
+
+		await service().updateOne(id, { password: 'new-password' });
+		expect(await lockedUntil()).toBeNull();
+
+		// The user changing their own password (the caller's accountability plus admin, like the 034 route).
+		await lock();
+		const own: Accountability = { ...createDefaultAccountability(), user: id, admin: true };
+		await service(own).updateOne(id, { password: 'newer-password' });
+		expect(await lockedUntil()).toBeNull();
+
+		await lock();
+		for (const value of [null, new Date().toISOString()]) {
+			await expect(service().updateOne(id, { bo_locked_until: value })).rejects.toMatchObject({
+				code: 'INVALID_PAYLOAD',
+			});
+		}
+		expect(await lockedUntil()).not.toBeNull();
+
+		// Creating a user with it is not refused (like status, contracts/api.md).
+		await expect(
+			service().createOne({ email: 'new-locked@example.com', bo_locked_until: new Date().toISOString() }),
+		).resolves.toBeTruthy();
 	});
 
 	test('a role change checks the remaining admins and clears the caches', async () => {
