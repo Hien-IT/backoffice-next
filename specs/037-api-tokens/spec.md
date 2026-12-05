@@ -7,7 +7,7 @@
 user khác, cho phép "không hết hạn" với mặc định 90 ngày, không ghi activity, không đòi mật khẩu và mọi provider tạo
 được; plan 2026-12-05; clarify lần 2 sau plan, 3 câu: tối đa 20 token, "lần dùng cuối" tới một phút, token hết hạn giữ
 tới khi xóa. D-221..D-221.3, recipe Q-55, bảng chuỗi và mười bốn điểm của plan.md chủ dự án duyệt 2026-12-05 ("Duyệt,
-chạy tasks"). Chưa implement.)
+chạy tasks"); tasks (61 task, hai lượt) và analyze 2026-12-05, 15 phát hiện đã sửa. Chưa implement.)
 **Input**: User description: "Feature 037: nhiều API token có tên và hạn dùng cho mỗi user. Bối cảnh: Directus 11.17.4
 cho mỗi user đúng một static token (directus_users.token, lưu nguyên văn trong DB, không tên, không hạn, đổi là mất
 token cũ); script, CI và Environment Sync (032, cần static token của admin) phải dùng chung một token không hết hạn. Đây
@@ -97,7 +97,8 @@ vẫn chạy.
 7. **Given** user chưa có token nào, **When** card hiện, **Then** có trạng thái rỗng kèm nút tạo.
 8. **Given** danh sách chưa tải xong hoặc tải lỗi, **When** card hiện, **Then** có trạng thái đang tải hoặc thông báo
    lỗi, không hiện danh sách rỗng gây hiểu nhầm.
-9. **Given** user chỉ dùng bàn phím hoặc trình đọc màn hình, **When** dùng card và ba hộp thoại (tạo, giá trị, xóa),
+9. **Given** user chỉ dùng bàn phím hoặc trình đọc màn hình, **When** dùng card và bốn hộp thoại (tạo, giá trị, đổi
+   tên, xóa),
    **Then** đọc được mọi dòng và nhãn, tới được mọi nút, focus trở về đúng chỗ khi hộp thoại đóng.
 
 ---
@@ -305,7 +306,7 @@ dùng token có tên của admin ở nguồn.
 - **FR-029**: Tạo, đổi tên và xóa token KHÔNG ghi dòng nào vào activity, kể cả khi admin làm cho user khác
   (chốt clarify 2026-12-05 câu 4); máy chủ ghi một dòng log
   không kèm giá trị token.
-- **FR-030**: Card và ba hộp thoại PHẢI dùng được hoàn toàn bằng bàn phím, có nhãn và tên truy cập cho từng nút, trả
+- **FR-030**: Card và bốn hộp thoại PHẢI dùng được hoàn toàn bằng bàn phím, có nhãn và tên truy cập cho từng nút, trả
   focus về đúng chỗ, không vi phạm a11y mức serious trở lên ở chế độ sáng và tối; chuỗi có ở en-US và vi-VN.
 
 **Song song với Directus, Environment Sync và kiểm thử**
@@ -462,6 +463,25 @@ Mười bốn điểm ở mục "Điểm chủ dự án duyệt" của [plan.md]
 Không nằm trong lần duyệt (hai mục mở của `checklists/security.md`, giữ mặc định): CHK008 một câu khuyên dùng header
 trong guide Users (đưa vào task docs của lượt 2); CHK030 cảnh báo token không hết hạn lâu không dùng (không làm ở 037).
 
+### Sửa khi `/speckit.analyze` (2026-12-05, 15 phát hiện: 0 CRITICAL, 0 HIGH, 6 MEDIUM, 9 LOW)
+
+Không mục nào đổi một quyết định đã duyệt; đều là sửa cho khớp giữa các tài liệu và thêm ca test còn thiếu.
+
+- **I1** (MEDIUM): "bốn route ghi" ở plan điểm 4 và `contracts/tests.md` thành "năm" (`POST`, `PATCH`, `DELETE` của
+  `me`; `POST`, `DELETE` của `:pk`), khớp `contracts/api.md`.
+- **I2** (MEDIUM): "ba hộp thoại" ở US2 kịch bản 9, FR-030, SC-009, quickstart, tests thành "bốn" (tạo, giá trị, đổi
+  tên, xóa), khớp `contracts/web.md`.
+- **G1** (MEDIUM): FR-007 chưa có test → unit `findTokenUser` với user provider khác `default` và parity ca 18.
+- **G2** (MEDIUM): FR-008 chưa có ca "user không có quyền sửa `directus_users` tự tạo token" → parity ca 6 nêu rõ.
+- **G3** (MEDIUM): FR-029, US4 kịch bản 2 chưa có test cho nội dung dòng log → unit controller (T011, T018).
+- **G4** (MEDIUM): FR-012 chưa có ca `PATCH` kèm `expires` hoặc `token` → 400 (T018).
+- **G5..G7** (LOW): token còn lại và static token vẫn chạy sau khi xóa một token (US1 kịch bản 10); gửi token ở cả
+  header lẫn query (US4 kịch bản 11, parity ca 19); admin tạo token cho user `suspended`, chủ token đọc danh sách
+  ngay sau khi admin tạo (US4 kịch bản 10).
+- **Q1, Q2** (LOW): `checklists/security.md` CHK008 đã có task (T056) nên đánh dấu xong; CHK030 ghi vào "Ngoài phạm vi".
+- **I3..I5, S1** (LOW, chỉ ở tasks.md): T013 trỏ sai task (T029), T010 và T003 nói "nếu chưa có" cho file đã có, T056
+  không thêm ảnh (mục "Phiên đăng nhập" không có ảnh), T036 và T037 nằm dưới tiêu đề "Tests".
+
 ## Assumptions
 
 Mục ghi "chốt clarify" đã có câu trả lời của chủ dự án ở Clarifications; các mục còn lại là mặc định của spec (đề xuất
@@ -493,7 +513,8 @@ Mục ghi "chốt clarify" đã có câu trả lời của chủ dự án ở Cl
   dòng activity; (6) admin thấy giá trị token mình tạo cho user khác.
 - Ngoài phạm vi: phạm vi quyền riêng cho từng token (scope, chỉ đọc, theo collection), giới hạn IP cho từng token, xoay
   vòng token tự động, token không gắn user (service account), thông báo trước khi token hết hạn, bỏ static token của
-  Directus, màn tương ứng trên Directus app, dọn tự động token hết hạn.
+  Directus, màn tương ứng trên Directus app, dọn tự động token hết hạn, cảnh báo token không hết hạn lâu không dùng
+  (checklist security CHK030).
 
 ## Success Criteria *(mandatory)*
 
@@ -514,7 +535,7 @@ Mục ghi "chốt clarify" đã có câu trả lời của chủ dự án ở Cl
 - **SC-007**: Static token của Directus cho cùng kết quả ở hai app trước và sau 037; đường xác thực của nó không chậm
   hơn quá 10%.
 - **SC-008**: Một lần so sánh của Environment Sync chạy được với token có tên của admin ở nguồn.
-- **SC-009**: Card và ba hộp thoại không có vi phạm axe mức serious trở lên, ở chế độ sáng và tối.
+- **SC-009**: Card và bốn hộp thoại không có vi phạm axe mức serious trở lên, ở chế độ sáng và tối.
 - **SC-010**: Khởi tạo trên Postgres và SQLite tạo bảng mới và chạy lại không lỗi; khởi động trên Postgres, MySQL và
   SQLite của CI không báo thiếu migration; Directus trên cùng DB chạy như trước. Các vendor khác không đo ở 037
   (`nightly.yml` chỉ chạy tay).

@@ -52,4 +52,4 @@ E2E_CONFIG=proxy-api pnpm nx run web-e2e:e2e -- --project chromium-1280 users-to
    `curl` trả 401.
 8. **Directus**: gửi cùng token tới Directus trên cùng DB: 401. Static token của user: 200 ở cả hai app.
 9. **Environment Sync**: ở môi trường đích, kết nối tới nguồn bằng URL và token có tên của admin nguồn: so sánh chạy.
-10. **Giao diện**: card và ba hộp thoại ở 768, 1024, 1280 px, sáng và tối; trình đọc màn hình đọc được tên nút và nhãn.
+10. **Giao diện**: card và bốn hộp thoại ở 768, 1024, 1280 px, sáng và tối; trình đọc màn hình đọc được tên nút và nhãn.

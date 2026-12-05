@@ -6,10 +6,13 @@ Trạng thái: chủ dự án chọn làm 2026-12-05 (đề xuất của Claude 
 `/speckit.specify` 2026-12-05 (`specs/037-api-tokens/spec.md`, checklist `requirements.md`; spec thêm D-221.2 cho card
 và D-221.3 cho bảng theo mẫu 036 và 029); `/speckit.clarify` 2026-12-05 (5 câu, cả năm theo đề xuất, xem dòng trên bảng
 cuối mục); `/speckit.plan` 2026-12-05 (plan, research R1–R13, data-model, contracts, quickstart; recipe nháp Q-55;
-mười bốn điểm chờ duyệt ở cuối `plan.md`); `/speckit.checklist` 2026-12-05 (`checklists/security.md` 30/32,
-`checklists/api-compat.md` 34/35; mục mở: CHK008, CHK030 của security và việc duyệt mã D); `/speckit.clarify` lần 2 2026-12-05 (3 câu: tối đa 20 token, "lần
-dùng cuối" tới một phút, token hết hạn giữ tới khi xóa). Chờ chủ dự án duyệt D-221..D-221.3, Q-55 và các điểm của plan trước
-`/speckit.tasks`. Các
+mười bốn điểm duyệt ở cuối `plan.md`); `/speckit.checklist` 2026-12-05 (`checklists/security.md` 30/32,
+`checklists/api-compat.md` 34/35 lúc viết; 32/32 và 35/35 sau lần duyệt và analyze); `/speckit.clarify` lần 2 2026-12-05 (3 câu: tối đa 20 token, "lần
+dùng cuối" tới một phút, token hết hạn giữ tới khi xóa). Chủ dự án duyệt D-221..D-221.3, Q-55, bảng chuỗi và mười bốn điểm của plan
+2026-12-05 ("Duyệt, chạy tasks"); `/speckit.tasks` 2026-12-05 (`tasks.md`, 61 task, hai lượt: lượt 1 API T001–T038,
+lượt 2 web T039–T061); `/speckit.analyze` 2026-12-05 (15 phát hiện: 0 CRITICAL, 0 HIGH, 6 MEDIUM, 9 LOW; đã sửa
+trong tasks, contracts, plan điểm 4 và câu chữ của spec, không đổi quyết định nào; danh sách ở spec mục "Sửa khi
+`/speckit.analyze`"). Tiếp theo: `/speckit.implement` lượt 1, chỉ chạy khi chủ dự án nói làm. Các
 khối lệnh soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử). Thư mục: `specs/037-api-tokens/`. Làm
 trên: `main`, không tạo branch. Model: mục 8, cột "feature còn lại"; lượt 1 (sửa `get-accountability-for-token.ts`,
 chạy ở mọi request) chạy `/speckit.implement` ở effort xhigh. Không sửa constitution: bảng `backoffice_tokens` mới đi
@@ -85,7 +88,7 @@ Lượt 2:
 
 Đề xuất của Claude. Chủ dự án chốt ở clarify 2026-12-05, đúng như đề xuất: nhập lại mật khẩu, token có tên quản lý token
 khác, admin tạo token cho user khác, hạn dùng, activity, user LDAP/SSO, số token tối đa, độ chính xác của "dùng lần cuối"
-(hai dòng cuối ở clarify lần 2). Các dòng còn lại chờ duyệt sau `/speckit.plan`:
+(hai dòng cuối ở clarify lần 2). Các dòng còn lại duyệt 2026-12-05 cùng plan:
 
 | Câu hỏi                             | Đề xuất                                                                                      |
 | ----------------------------------- | -------------------------------------------------------------------------------------------- |

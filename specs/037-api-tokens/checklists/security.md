@@ -16,7 +16,7 @@ kèm; mục chưa đánh dấu là chỗ còn thiếu hoặc chờ quyết đị
 - [x] CHK005 - Có nêu nội dung dòng log của máy chủ khi tạo, đổi tên, xóa (có gì, không có gì)? [Clarity, Spec §FR-029, contracts/api.md "Chung"]
 - [x] CHK006 - Token gửi qua query `access_token` có yêu cầu che trong log không, và nguồn của yêu cầu đó có ghi không? [Coverage, Spec bảng hiện trạng dòng 6]
 - [x] CHK007 - Có yêu cầu để câu trả lời của lần tạo không bị lưu ở lớp trung gian (header cache)? [Completeness, contracts/api.md `POST`, research R6]
-- [ ] CHK008 - Có yêu cầu hoặc lời khuyên trong tài liệu người dùng về việc ưu tiên header thay cho query (URL có thể nằm trong log của proxy bên ngoài)? [Gap, contracts/web.md "Docs 033" chỉ nêu "cách gửi (header Bearer)"]
+- [x] CHK008 - Có yêu cầu hoặc lời khuyên trong tài liệu người dùng về việc ưu tiên header thay cho query (URL có thể nằm trong log của proxy bên ngoài)? [Completeness, contracts/web.md "Docs 033", tasks.md T056]
 
 ## Lưu và tra token
 
@@ -50,7 +50,7 @@ kèm; mục chưa đánh dấu là chỗ còn thiếu hoặc chờ quyết đị
 - [x] CHK027 - Có yêu cầu xóa token khi xóa một hay nhiều user, và nêu trường hợp user bị xóa ở Directus? [Coverage, Spec §FR-028, Edge Cases, research R9]
 - [x] CHK028 - Hạn dùng có luật rõ (bắt buộc gửi, rỗng hoặc tương lai, không sửa sau khi tạo)? [Clarity, Spec §FR-002, §FR-012, contracts/api.md `POST`]
 - [x] CHK029 - Số tối đa có nêu cách đếm (gồm token hết hạn) và trường hợp tạo đồng thời? [Edge Case, Spec §FR-006, Edge Cases, research R6]
-- [ ] CHK030 - Có yêu cầu nào cho token không hết hạn không được dùng lâu ngày (cảnh báo, nhãn)? [Gap; "thông báo trước khi hết hạn" và dọn tự động nằm ngoài phạm vi, trường hợp này chưa được nêu là ngoài phạm vi]
+- [x] CHK030 - Có yêu cầu nào cho token không hết hạn không được dùng lâu ngày (cảnh báo, nhãn)? [Coverage; ghi là ngoài phạm vi ở Spec Assumptions "Ngoài phạm vi" từ analyze 2026-12-05]
 
 ## Dấu vết
 
@@ -59,11 +59,12 @@ kèm; mục chưa đánh dấu là chỗ còn thiếu hoặc chờ quyết đị
 
 ## Kết quả
 
-30 trên 32 mục có yêu cầu tương ứng. Hai mục mở (CHK008, CHK030) là đề xuất nhỏ cho chủ dự án, không chặn plan:
+32 trên 32 mục có yêu cầu tương ứng (30 khi viết checklist; CHK008 và CHK030 đóng ở analyze 2026-12-05):
 
 - CHK008: thêm một câu trong mục "API token" của guide Users khuyên dùng header `Authorization` (đã đưa vào
   contracts/web.md "Docs 033" và task docs của lượt 2).
-- CHK030: "cảnh báo token không hết hạn lâu không dùng" không làm ở 037 (mặc định, chủ dự án chưa quyết định khác).
+- CHK030: "cảnh báo token không hết hạn lâu không dùng" không làm ở 037, ghi vào "Ngoài phạm vi" của spec (mặc định,
+  chủ dự án chưa quyết định khác).
 
 Bốn chỗ thiếu tìm thấy khi viết checklist đã được thêm vào spec và research trong cùng lần sửa: yêu cầu về thời gian
 tra (FR-015), giới hạn số lần thử, nâng cấp cuốn chiếu (Edge Cases), độ khó dò còn lại sau khi lộ hint (R2).

@@ -11,7 +11,7 @@
   - `list`: chỉ dòng của user, `date_created` giảm dần, không có `token_hash`.
   - `rename`, `remove`: id của user khác, id lạ, id sai dạng → `ForbiddenError`.
   - `findTokenUser`: token không có tiền tố → `undefined` và không câu query nào; còn hạn + user `active` → user và
-    role; hết hạn, user `suspended`, user không còn → `undefined`; `last_used` rỗng hoặc cũ hơn 60 giây → một câu
+    role (cũng vậy với user có `provider` khác `default`); hết hạn, user `suspended`, user không còn → `undefined`; `last_used` rỗng hoặc cũ hơn 60 giây → một câu
     UPDATE; mới hơn 60 giây → không câu UPDATE; UPDATE lỗi → vẫn trả user, có dòng `warn` không kèm token.
   - `isNamedToken`: tiền tố + có trong bảng → `true`; tiền tố nhưng không có trong bảng (static token trùng tiền tố) →
     `false`; không tiền tố → `false` không query.
@@ -19,9 +19,11 @@
   037); JWT → không gọi; token `bo_` hợp lệ → accountability có `user`, `role`, `roles`, `admin`, `app` như nhánh
   static; token `bo_` sai → `InvalidCredentialsError`.
 - **Controller** (supertest như `backoffice-sessions.controller.test.ts`): bảy route; 401 không user; 403 `:pk` không
-  admin, `:pk` lạ, `:id` lạ; 403 ở bốn route ghi khi `req.token` là token có tên, 200 ở hai `GET`; 400 body sai (thiếu
-  `name`, `name` rỗng, `expires` quá khứ, thiếu `expires`); `res.locals.cache` là `false`; POST có `Cache-Control:
-  no-store`; câu trả lời `GET` và `PATCH` không có `token`, `token_hash`.
+  admin, `:pk` lạ, `:id` lạ; 403 ở năm route ghi khi `req.token` là token có tên, 200 ở hai `GET`; 400 body sai (thiếu
+  `name`, `name` rỗng, `expires` quá khứ, thiếu `expires`; `PATCH` có thêm `expires` hoặc `token`);
+  `res.locals.cache` là `false`; POST có `Cache-Control:
+  no-store`; câu trả lời `GET` và `PATCH` không có `token`, `token_hash`; mỗi lần tạo, đổi tên, xóa có một dòng log `info`
+  không chứa giá trị token hay băm.
 - **`users.service.test.ts`**: `deleteMany` xóa dòng `backoffice_tokens` của các user bị xóa.
 - **`sync/groups`**: không group nào có `table: 'backoffice_tokens'`.
 - **`libs/system-data` `collections/index.test.ts`**: `backoffice_tokens` là system collection ẩn.
@@ -48,7 +50,7 @@ Kiểm từng app (mã `doc`), như `auth/sessions.test.ts`.
 4. Token đó gọi GraphQL `users_me` ở `/graphql/system` và một query items ở `/graphql`: Backoffice 200; Directus 401.
 5. Static token của một user: `GET /users/me` giống nhau ở hai app (`parity()`), trước và sau khi user đó có token có
    tên.
-6. Token của user thường: `GET /items/<collection>` trả đúng các dòng policy của user cho phép (như static token của
+6. Token do một user thường tự tạo (policy không có quyền sửa `directus_users`; FR-008): `GET /items/<collection>` trả đúng các dòng policy của user cho phép (như static token của
    user đó).
 7. Token hết hạn (tạo với `expires` vài giây sau rồi chờ, hoặc sửa `expires` trong DB), token đã xóa, token của user
    `suspended`: 401 ở Backoffice, cùng body với token không tồn tại; kích hoạt lại user → 200.
@@ -66,6 +68,12 @@ Kiểm từng app (mã `doc`), như `auth/sessions.test.ts`.
 16. Cặp bật cache: `GET /items/<collection>` hai lần bằng token có tên → cùng câu trả lời với static token của user đó
     (research R7).
 17. `last_used`: rỗng sau khi tạo; có giá trị sau một request; không đổi sau request thứ hai ngay sau đó.
+18. User có `provider: 'ldap'` tự tạo token và gọi `/users/me` bằng token đó: 200 (FR-007).
+19. Token có tên gửi ở cả header lẫn query `access_token`: cùng câu trả lời từ chối ở hai app (`parity()`, luật có
+    sẵn).
+
+Ngoài 19 ca (analyze 2026-12-05): ca xóa kiểm token còn lại và static token của user vẫn 200; #11 thêm admin tạo
+token cho user `suspended` và chủ token đọc danh sách ngay sau khi admin tạo.
 
 Chỗ khác:
 
@@ -91,4 +99,4 @@ Chỗ khác:
 
 ## Kiểm tay (quickstart)
 
-SC-001 (dưới 30 giây, chuột và bàn phím), xem card và ba hộp thoại ở 768/1024/1280 px, sáng và tối.
+SC-001 (dưới 30 giây, chuột và bàn phím), xem card và bốn hộp thoại ở 768/1024/1280 px, sáng và tối.
