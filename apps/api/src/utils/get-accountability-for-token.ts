@@ -1,6 +1,7 @@
 // Ported from directus/api/src/utils/get-accountability-for-token.ts
 import { InvalidCredentialsError } from '@backoffice/errors';
 import type { Accountability } from '@backoffice/types';
+import { findTokenUser } from '../auth/tokens/tokens.js';
 import getDatabase from '../database/index.js';
 import { fetchRolesTree } from '../permissions/lib/fetch-roles-tree.js';
 import { fetchGlobalAccess } from '../permissions/modules/fetch-global-access/fetch-global-access.js';
@@ -42,7 +43,7 @@ export async function getAccountabilityForToken(
 			accountability.admin = admin;
 			accountability.app = app;
 		} else {
-			const user = await database
+			let user = await database
 				.select('directus_users.id', 'directus_users.role')
 				.from('directus_users')
 				.where({
@@ -50,6 +51,9 @@ export async function getAccountabilityForToken(
 					status: 'active',
 				})
 				.first();
+
+			// Backoffice (spec 037, D-221.1): a named token, looked up only after DR's static token missed.
+			if (!user) user = await findTokenUser(database, token);
 
 			if (!user) {
 				throw new InvalidCredentialsError();

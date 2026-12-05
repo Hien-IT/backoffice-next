@@ -153,3 +153,8 @@ data:
   # /items, not in GraphQL); read and written with Knex by apps/api/src/auth/password-policy/history.ts only.
   - collection: backoffice_password_history
     hidden: true
+
+  # Backoffice (spec 037, D-221.3): the named API tokens of users (sha256 of the value, never the value), a hidden system
+  # collection like backoffice_passkeys (403 on /items, not in GraphQL); written through /backoffice/users/*/tokens only.
+  - collection: backoffice_tokens
+    hidden: true

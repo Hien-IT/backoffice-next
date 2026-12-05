@@ -834,5 +834,33 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		kind: 'doc',
 		reason:
 			'The Backoffice app shows a Sessions card after the Passkeys card of the user page for the user and for an admin; it sends one GET /backoffice/users/me/sessions or /backoffice/users/:pk/sessions per page (Directus 404, card hidden when the API is Directus). E2E users-sessions.spec.ts.',
+	}, // Spec 037 (D-221..D-221.3): named API tokens.
+	{
+		id: 'D-221',
+		feature: '037',
+		kind: 'doc',
+		reason:
+			'GET, POST, PATCH, DELETE /backoffice/users/me/tokens(/:id) and, for admin_access only, GET, POST, DELETE /backoffice/users/:pk/tokens(/:id) exist at Backoffice only (Directus 404): named API tokens of a user with an expiry; the value (bo_ + 43 base64url characters) is in the answer of the create only, the list has id, name, last 4 characters, dates; at most 20 per user; a caller authenticated by a named token lists but gets 403 on writes; no activity row, never in the shared response cache. tests/parity/src/auth/api-tokens.test.ts checks each app.',
+	},
+	{
+		id: 'D-221.1',
+		feature: '037',
+		kind: 'doc',
+		reason:
+			'Backoffice accepts a live named token of an active user as an access token (Authorization Bearer or access_token, REST and GraphQL), looked up after the JWT and the static token of directus_users; Directus on the same database answers 401 INVALID_CREDENTIALS. Static tokens and JWTs answer the same at both apps (parity() in tests/parity/src/auth/api-tokens.test.ts).',
+	},
+	{
+		id: 'D-221.2',
+		feature: '037',
+		kind: 'doc',
+		reason:
+			'The Backoffice app shows an API Tokens card after the Sessions card of the user page for the user and for an admin; it sends one GET /backoffice/users/me/tokens or /backoffice/users/:pk/tokens per page (Directus 404, card hidden when the API is Directus). E2E users-tokens.spec.ts.',
+	},
+	{
+		id: 'D-221.3',
+		feature: '037',
+		kind: 'doc',
+		reason:
+			'Backoffice migration 20261205B creates backoffice_tokens, a hidden system collection at Backoffice (403 on /items, no GraphQL type, left out of the Data Model) and a table Directus does not manage (no directus_collections or directus_fields rows); the normalizers drop backoffice_* from /collections, introspection and SDL. tests/parity/src/auth/api-tokens.test.ts case 15, bootstrap/cross.test.ts.',
 	},
 ];

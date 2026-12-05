@@ -49,7 +49,7 @@ build, parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `gra
 
 **Purpose**: bảo đảm tài liệu của 037 đã ở `main` trước khi viết code.
 
-- [ ] T001 Kiểm `git status --short`: ngoài hai `project.json` của phiên khác không còn gì của `specs/037-api-tokens/`,
+- [X] T001 Kiểm `git status --short`: ngoài hai `project.json` của phiên khác không còn gì của `specs/037-api-tokens/`,
       `docs/speckit/037-api-tokens.md`, `SPECKIT-GUIDE.md` chưa commit; còn thì `git add` đúng các đường dẫn đó và
       commit `docs(037): spec, plan and tasks for named API tokens [skip ci]` với trailer Co-Authored-By; push khi
       `main` không có run CI đang chạy.
@@ -64,31 +64,31 @@ build, parity/E2E liên quan xanh, commit, push khi `main` rảnh, CI xanh, `gra
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T002 [P] Viết `mig/<V>-create-backoffice-tokens.test.ts` (mẫu `mig/20261101A-create-backoffice-passkeys.test.ts`),
+- [X] T002 [P] Viết `mig/<V>-create-backoffice-tokens.test.ts` (mẫu `mig/20261101A-create-backoffice-passkeys.test.ts`),
       chạy đỏ: `up` tạo bảng với tám cột của `cl/data-model.md` (kiểu, cho phép rỗng), index `backoffice_tokens_user_index`,
       unique `backoffice_tokens_token_hash_unique`; chạy `up` lần hai không lỗi và không đổi bảng; bảng đã có dữ liệu
       thì giữ nguyên dòng.
-- [ ] T003 [P] Thêm `<V>` vào các test có danh sách version: mọi `mig/*.test.ts` liệt kê `20261205A`,
+- [X] T003 [P] Thêm `<V>` vào các test có danh sách version: mọi `mig/*.test.ts` liệt kê `20261205A`,
       `api/database/validate-migrations.test.ts`, `apps/api/test/directus-db.ts` (grep `20261205A` và
       `backoffice_passkeys` trong `apps/api` để không sót file); chạy đỏ.
-- [ ] T004 [P] `libs/system-data/src/collections/index.test.ts`: ca "backoffice_tokens is a hidden system collection
+- [X] T004 [P] `libs/system-data/src/collections/index.test.ts`: ca "backoffice_tokens is a hidden system collection
       (spec 037, D-221.3)" theo ca của `backoffice_passkeys` (`hidden: true`, `isSystemCollection` đúng); chạy đỏ.
-- [ ] T005 [P] `web/stores/collections.test.ts` và `web/modules/settings/routes/data-model/CollectionsRoute.test.ts`:
+- [X] T005 [P] `web/stores/collections.test.ts` và `web/modules/settings/routes/data-model/CollectionsRoute.test.ts`:
       thêm `backoffice_tokens` vào ca "không có trong danh sách Data Model" như `backoffice_passkeys`; chạy đỏ.
 
 ### Implementation
 
-- [ ] T006 Viết `mig/<V>-create-backoffice-tokens.ts` theo khuôn `20261101A` (`hasTable`, `try` rồi kiểm lại khi process
+- [X] T006 Viết `mig/<V>-create-backoffice-tokens.ts` theo khuôn `20261101A` (`hasTable`, `try` rồi kiểm lại khi process
       khác tạo trước): `id` uuid khóa chính, `user` uuid not null có index, `name` string(255) not null, `token_hash`
       string(64) not null unique, `hint` string(8) not null, `date_created` timestamp not null mặc định `now`,
       `expires` timestamp `nullable()`, `last_used` timestamp `nullable()` (thứ tự này: MySQL 5.7, ghi chú ở
       `20261101A`); không khóa ngoại, không dòng `directus_fields`; comment đầu file `Backoffice (spec 037, D-221.3)`.
       Đăng ký trong `mig/index.ts` (`BACKOFFICE_MIGRATIONS`). T002, T003 xanh.
-- [ ] T007 `libs/system-data/src/collections/collections.yaml`: thêm `backoffice_tokens` (`hidden: true`) sau
+- [X] T007 `libs/system-data/src/collections/collections.yaml`: thêm `backoffice_tokens` (`hidden: true`) sau
       `backoffice_passkeys` với comment như các bảng `backoffice_*`; `api/services/graphql/schema/index.ts`: thêm
       `'backoffice_tokens'` vào danh sách loại khỏi GraphQL (cạnh `'backoffice_passkeys'`, `:54`); build
       `libs/system-data` nếu test đọc `dist`. T004 xanh.
-- [ ] T008 `web/stores/collections.ts`: thêm `'backoffice_tokens'` vào danh sách ẩn (cạnh `'backoffice_passkeys'`,
+- [X] T008 `web/stores/collections.ts`: thêm `'backoffice_tokens'` vào danh sách ẩn (cạnh `'backoffice_passkeys'`,
       `:36`) với comment `Backoffice (spec 037, D-221.3)`. T005 xanh.
 
 **Checkpoint**: bảng tạo được và chạy lại được; không hiện ở `/items`, GraphQL, Data Model.
@@ -104,7 +104,7 @@ Postgres.
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T009 [P] [US1] Viết `api/auth/tokens/tokens.test.ts` (knex-mock-client hoặc SQLite trong bộ nhớ như
+- [X] T009 [P] [US1] Viết `api/auth/tokens/tokens.test.ts` (knex-mock-client hoặc SQLite trong bộ nhớ như
       `api/auth/sessions/sessions.test.ts`), chạy đỏ. `create`: giá trị bắt đầu bằng `bo_`, dài 46, chỉ ký tự
       base64url; dòng lưu sha256 hex và 4 ký tự cuối, không cột nào chứa giá trị; trả đối tượng Token của
       `cl/data-model.md` kèm `token`. `list`: chỉ dòng của user, `date_created` giảm dần, thời điểm là chuỗi ISO,
@@ -113,18 +113,18 @@ Postgres.
       qua, user `suspended`, không có user → `undefined`; `last_used` rỗng
       hoặc cũ hơn 60 giây → đúng một câu UPDATE; mới hơn 60 giây → 0 câu UPDATE; UPDATE lỗi → vẫn trả user và có một
       dòng log `warn` không chứa giá trị token.
-- [ ] T010 [P] [US1] `api/utils/get-accountability-for-token.test.ts` (file có sẵn, thêm ca), chạy đỏ: static token hợp lệ → số câu query như trước 037 và `findTokenUser` không được gọi; JWT hợp lệ →
+- [X] T010 [P] [US1] `api/utils/get-accountability-for-token.test.ts` (file có sẵn, thêm ca), chạy đỏ: static token hợp lệ → số câu query như trước 037 và `findTokenUser` không được gọi; JWT hợp lệ →
       không gọi; token `bo_` hợp lệ → accountability có `user`, `role`, `roles`, `admin`, `app` giống nhánh static;
       token `bo_` không có trong bảng → `InvalidCredentialsError`; token lạ không tiền tố → `InvalidCredentialsError`
       và không câu query nào vào `backoffice_tokens`.
-- [ ] T011 [P] [US1] Viết `api/controllers/backoffice-tokens.controller.test.ts` (supertest, mẫu
+- [X] T011 [P] [US1] Viết `api/controllers/backoffice-tokens.controller.test.ts` (supertest, mẫu
       `api/controllers/backoffice-sessions.controller.test.ts`), chạy đỏ, phần `me`: `GET` 200 `{ data: [] }` rồi có
       dòng sau `POST`; `POST` 200 có `token`, header `Cache-Control: no-store`; `res.locals.cache` là `false` ở cả hai;
       không user → 401; body sai (thiếu `name`, `name` rỗng hoặc toàn khoảng trắng, `name` 256 ký tự, thiếu `expires`,
       `expires` quá khứ, `expires` không phải ngày) → 400 `INVALID_PAYLOAD`; `expires: null` → 200; câu trả lời `GET`
       không có `token`, `token_hash`; mỗi lần tạo có đúng một dòng log `info` (spy logger) có user gọi, user đích, id
       của token và không chứa giá trị token hay băm của nó (FR-029, US4 kịch bản 2).
-- [ ] T012 [US1] Viết `parity/auth/api-tokens.test.ts` (mẫu `parity/auth/sessions.test.ts`, kiểm từng app bằng
+- [X] T012 [US1] Viết `parity/auth/api-tokens.test.ts` (mẫu `parity/auth/sessions.test.ts`, kiểm từng app bằng
       `appRequest`), chạy đỏ, các ca #2 (tạo bằng static token của admin), #3 (`GET /users/me` bằng header và bằng
       query `access_token`: Backoffice 200 đúng user, Directus 401 `INVALID_CREDENTIALS`), #4 (GraphQL `users_me` ở
       `/graphql/system` và một query items ở `/graphql`), #6 (user thường có policy chỉ gồm quyền app và quyền đọc một collection, không có quyền sửa `directus_users`, tự
@@ -134,18 +134,18 @@ Postgres.
 
 ### Implementation for User Story 1
 
-- [ ] T013 [US1] Viết `api/auth/tokens/tokens.ts` (module thuần nhận `knex`, comment đầu file `Backoffice (spec 037,
+- [X] T013 [US1] Viết `api/auth/tokens/tokens.ts` (module thuần nhận `knex`, comment đầu file `Backoffice (spec 037,
       D-221, research R2..R6)`): hằng `PREFIX = 'bo_'`, `MAX_TOKENS = 20`, `LAST_USED_INTERVAL_MS = 60_000`; `hash()`
       sha256 hex; `create(knex, user, { name, expires })` (`randomBytes(32).toString('base64url')`, `randomUUID()`,
       insert, trả Token + `token`; chưa có kiểm giới hạn, T029 thêm); `list(knex, user)`; `findTokenUser(knex, token)`
       theo research R3, R5 (một câu join `directus_users` lọc `status = 'active'`, so `expires` trong JS bằng `toDate`
       của `api/auth/password-policy/history.ts`, UPDATE `last_used` không chờ với `.catch` ghi `warn`). Thời điểm trả
       ra qua `toIso` của `api/auth/sessions/sessions.ts`. T009 xanh.
-- [ ] T014 [US1] `api/utils/get-accountability-for-token.ts`: trong nhánh không phải JWT, đổi `const user` thành `let`,
+- [X] T014 [US1] `api/utils/get-accountability-for-token.ts`: trong nhánh không phải JWT, đổi `const user` thành `let`,
       và ngay trước `if (!user) throw` thêm `if (!user) user = await findTokenUser(database, token);` với comment
       `Backoffice (spec 037, D-221.1): a named token, looked up only after DR's static token missed`; giữ dòng `Ported
       from`. T010 xanh; các test auth có sẵn xanh nguyên.
-- [ ] T015 [US1] Viết `api/controllers/backoffice-tokens.controller.ts` (`@Controller('backoffice')`, comment đầu file
+- [X] T015 [US1] Viết `api/controllers/backoffice-tokens.controller.ts` (`@Controller('backoffice')`, comment đầu file
       như `backoffice-sessions.controller.ts`): hàm `me(req)` (không user → `InvalidCredentialsError`), Joi
       `createSchema` (`name` `trim().min(1).max(255).required()`, `expires` `date().iso().greater('now').allow(null)
       .required()`), `GET users/me/tokens`, `POST users/me/tokens` (`@HttpCode(200)`, `Cache-Control: no-store`, một
@@ -165,14 +165,14 @@ Postgres.
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T017 [US2] `api/auth/tokens/tokens.test.ts`, chạy đỏ: `rename` đổi `name` và chỉ `name`; `remove` xóa dòng; id
+- [X] T017 [US2] `api/auth/tokens/tokens.test.ts`, chạy đỏ: `rename` đổi `name` và chỉ `name`; `remove` xóa dòng; id
       của user khác, id không tồn tại, id sai dạng uuid → `ForbiddenError` và không dòng nào đổi; `list` trả cả token
       đã hết hạn.
-- [ ] T018 [US2] `api/controllers/backoffice-tokens.controller.test.ts`, chạy đỏ: `PATCH users/me/tokens/:id` 200 trả
+- [X] T018 [US2] `api/controllers/backoffice-tokens.controller.test.ts`, chạy đỏ: `PATCH users/me/tokens/:id` 200 trả
       Token mới, body sai → 400, body có thêm `expires` hoặc `token` → 400 và dòng không đổi (FR-012), id lạ → 403; `DELETE users/me/tokens/:id` 204, id lạ → 403; cả hai đặt
       `res.locals.cache` là `false`; câu trả lời `PATCH` không có `token`, `token_hash`; mỗi lần đổi tên, xóa có đúng
       một dòng log `info` không chứa giá trị token.
-- [ ] T019 [US2] `parity/auth/api-tokens.test.ts`, chạy đỏ: #8 (danh sách sau lần tạo không có `token`, `token_hash`;
+- [X] T019 [US2] `parity/auth/api-tokens.test.ts`, chạy đỏ: #8 (danh sách sau lần tạo không có `token`, `token_hash`;
       đọc bảng bằng knex của suite: không cột nào chứa giá trị, `token_hash` bằng sha256 hex của giá trị), #12 (`:id`
       của user khác và `:id` không tồn tại cùng 403), #17 (`last_used` rỗng sau khi tạo, có giá trị sau một request,
       không đổi sau request thứ hai ngay sau đó), và ca xóa: user có hai token, xóa một: token đã xóa gọi `/users/me` nhận 401 cùng body với một token `bo_` không
@@ -180,10 +180,10 @@ Postgres.
 
 ### Implementation for User Story 2
 
-- [ ] T020 [US2] `api/auth/tokens/tokens.ts`: `rename(knex, user, id, name)`, `remove(knex, user, id)` (kiểm
+- [X] T020 [US2] `api/auth/tokens/tokens.ts`: `rename(knex, user, id, name)`, `remove(knex, user, id)` (kiểm
       `isValidUuid` của `api/utils/is-valid-uuid.ts` trước khi query; `where({ id, user })`; 0 dòng → `ForbiddenError`).
       T017 xanh.
-- [ ] T021 [US2] `api/controllers/backoffice-tokens.controller.ts`: Joi `renameSchema`, `PATCH users/me/tokens/:id`,
+- [X] T021 [US2] `api/controllers/backoffice-tokens.controller.ts`: Joi `renameSchema`, `PATCH users/me/tokens/:id`,
       `DELETE users/me/tokens/:id`, mỗi lần một dòng log `info`. T018, T019 xanh.
 
 **Checkpoint**: vòng đời tạo, đổi tên, xóa của chính mình đủ ở API.
@@ -198,18 +198,18 @@ Postgres.
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T022 [US3] `api/controllers/backoffice-tokens.controller.test.ts`, chạy đỏ: ba route `:pk`: không admin → 403;
+- [X] T022 [US3] `api/controllers/backoffice-tokens.controller.test.ts`, chạy đỏ: ba route `:pk`: không admin → 403;
       `:pk` sai dạng uuid hoặc không phải user có thật → 403; admin → `GET` 200, `POST` 200 (dòng có `user` = `:pk`),
       `DELETE` 204; `:id` thuộc user khác với `:pk` → 403; `:pk` là chính người gọi → chạy như route `me`; không có
       route `PATCH users/:pk/tokens/:id` (404).
-- [ ] T023 [US3] `parity/auth/api-tokens.test.ts`, chạy đỏ: #11 (user thường có policy đọc và sửa `directus_users`:
+- [X] T023 [US3] `parity/auth/api-tokens.test.ts`, chạy đỏ: #11 (user thường có policy đọc và sửa `directus_users`:
       ba route `:pk` của user khác 403; admin: `GET`, `POST`, `DELETE` chạy; token admin tạo cho user khác gọi
       `/users/me` trả user kia; chủ token đọc `GET users/me/tokens` ngay sau đó thấy token admin vừa tạo (US4 kịch
       bản 10); admin tạo token cho user `suspended` → 200, token đó 401 tới khi user `active`).
 
 ### Implementation for User Story 3
 
-- [ ] T024 [US3] `api/controllers/backoffice-tokens.controller.ts`: hàm `target(req)` như của
+- [X] T024 [US3] `api/controllers/backoffice-tokens.controller.ts`: hàm `target(req)` như của
       `backoffice-sessions.controller.ts` (`:29`–`:42`: admin, `:pk` là người gọi, `isValidUuid`, user có thật), ba
       route `:pk` đặt sau các route `me`. T022, T023 xanh.
 
@@ -225,16 +225,16 @@ Postgres.
 
 ### Tests for User Story 4 (MANDATORY) ⚠️
 
-- [ ] T025 [US4] `api/auth/tokens/tokens.test.ts`, chạy đỏ: `isNamedToken`: tiền tố + có trong bảng → `true`; tiền tố
+- [X] T025 [US4] `api/auth/tokens/tokens.test.ts`, chạy đỏ: `isNamedToken`: tiền tố + có trong bảng → `true`; tiền tố
       nhưng không có trong bảng → `false`; không tiền tố hoặc `null` → `false` và 0 câu query; `create` khi user đã có
       20 dòng (tính cả dòng hết hạn) → `InvalidPayloadError` với `reason` `A user can have at most 20 API tokens`;
       `deleteTokensOfUsers(knex, keys)` xóa đúng dòng của các user đó và không lỗi khi bảng chưa có (`hasTable`).
-- [ ] T026 [US4] `api/controllers/backoffice-tokens.controller.test.ts`, chạy đỏ: với `req.token` là một token có tên,
+- [X] T026 [US4] `api/controllers/backoffice-tokens.controller.test.ts`, chạy đỏ: với `req.token` là một token có tên,
       `POST`, `PATCH`, `DELETE` của `me` và `POST`, `DELETE` của `:pk` → 403, hai `GET` → 200; với `req.token` là
       static token trùng tiền tố (không có trong bảng) → các route ghi chạy; `POST` thứ 21 → 400.
-- [ ] T027 [P] [US4] `api/services/users.service.test.ts`, chạy đỏ: `deleteMany` gọi xóa dòng `backoffice_tokens` của
+- [X] T027 [P] [US4] `api/services/users.service.test.ts`, chạy đỏ: `deleteMany` gọi xóa dòng `backoffice_tokens` của
       các user bị xóa (theo ca của `backoffice_passkeys`).
-- [ ] T028 [US4] `parity/auth/api-tokens.test.ts`, chạy đỏ: #7 (hết hạn bằng cách sửa `expires` trong DB về quá khứ,
+- [X] T028 [US4] `parity/auth/api-tokens.test.ts`, chạy đỏ: #7 (hết hạn bằng cách sửa `expires` trong DB về quá khứ,
       đã xóa, user `suspended` → 401 cùng body với token không tồn tại; kích hoạt lại user → 200), #9 (số dòng
       `directus_activity` và `directus_revisions` không đổi sau tạo, đổi tên, xóa), #10 (token có tên: `GET` 200, ba
       route ghi 403; static token: cả bốn chạy), #13 (token thứ 21 → 400), #14 (xóa user ở Backoffice: bảng không còn
@@ -243,12 +243,12 @@ Postgres.
 
 ### Implementation for User Story 4
 
-- [ ] T029 [US4] `api/auth/tokens/tokens.ts`: `isNamedToken(knex, token)`, `deleteTokensOfUsers(knex, keys)`; kiểm
+- [X] T029 [US4] `api/auth/tokens/tokens.ts`: `isNamedToken(knex, token)`, `deleteTokensOfUsers(knex, keys)`; kiểm
       giới hạn trong `create` (đếm rồi insert, comment `shortcut: two concurrent creates can exceed the limit by one,
       add a lock if the limit becomes a hard constraint`). T025 xanh.
-- [ ] T030 [US4] `api/controllers/backoffice-tokens.controller.ts`: hàm `noNamedToken(req)` gọi `isNamedToken` và ném
+- [X] T030 [US4] `api/controllers/backoffice-tokens.controller.ts`: hàm `noNamedToken(req)` gọi `isNamedToken` và ném
       `ForbiddenError`, gọi ở năm route ghi trước mọi việc khác (comment `clarify 2026-12-05, research R4`). T026 xanh.
-- [ ] T031 [US4] `api/services/users.service.ts`: sau lệnh xóa `backoffice_passkeys` (`:342`–`:345`) thêm
+- [X] T031 [US4] `api/services/users.service.ts`: sau lệnh xóa `backoffice_passkeys` (`:342`–`:345`) thêm
       `await deleteTokensOfUsers(this.knex, keys);` với comment `Backoffice (spec 037, FR-028)`. T027, T028 xanh.
 
 **Checkpoint**: mọi đường từ chối trả đúng mã; không dấu vết giá trị token.
@@ -263,33 +263,33 @@ Postgres.
 
 ### Tests for User Story 5 (MANDATORY) ⚠️
 
-- [ ] T032 [P] [US5] `tests/parity/accepted-differences.ts`: bốn entry `D-221`, `D-221.1`, `D-221.2`, `D-221.3`
+- [X] T032 [P] [US5] `tests/parity/accepted-differences.ts`: bốn entry `D-221`, `D-221.1`, `D-221.2`, `D-221.3`
       (`feature: '037'`, `kind: 'doc'`, `reason` nêu route, hành vi ở từng app và file test), sau entry `D-220.1`;
       `parity/accepted-differences.test.ts` xanh.
-- [ ] T033 [US5] `parity/auth/api-tokens.test.ts`, chạy đỏ rồi xanh: #1 (bảy route ở Directus 404), #5 (static token
+- [X] T033 [US5] `parity/auth/api-tokens.test.ts`, chạy đỏ rồi xanh: #1 (bảy route ở Directus 404), #5 (static token
       của một user: `GET /users/me` qua `parity()` giống nhau ở hai app, trước và sau khi user đó có token có tên),
       #16 (đọc `/items/<collection>` hai lần bằng token có tên cho cùng câu trả lời với static token của user đó; nếu
       cặp chính của profile parity không bật cache thì ghi điều đó vào `cl/research.md` R7 và giữ ca như một phép so
       sánh câu trả lời), #19 (token có tên gửi ở cả header lẫn query `access_token`: `parity()` cho cùng câu trả lời
       từ chối ở hai app, luật có sẵn; US4 kịch bản 11).
-- [ ] T034 [P] [US5] `parity/sync/diff.test.ts`: một ca tạo token có tên cho admin ở nguồn qua
+- [X] T034 [P] [US5] `parity/sync/diff.test.ts`: một ca tạo token có tên cho admin ở nguồn qua
       `POST /backoffice/users/me/tokens` rồi gọi `POST /backoffice/sync/diff` với token đó → 200 như với static token
       (FR-035); `api/sync/groups.test.ts` (hoặc file test có sẵn của `groups.ts`): không group nào có
       `table: 'backoffice_tokens'`.
-- [ ] T035 [P] [US5] `parity/bootstrap/cli.test.ts`, `parity/bootstrap/cross.test.ts`,
+- [X] T035 [P] [US5] `parity/bootstrap/cli.test.ts`, `parity/bootstrap/cross.test.ts`,
       `parity/deploy/backoffice-migrations.test.ts`: thêm `<V>` và bảng `backoffice_tokens` vào các danh sách version
       và bảng (theo chỗ của `20261205A` và `backoffice_passkeys`); `parity/normalizers.test.ts`: một ca
       `backoffice_tokens` bị bỏ khỏi `/collections`, introspection và SDL như ca của `backoffice_passkeys`.
 
 ### Implementation for User Story 5
 
-- [ ] T036 [P] [US5] `web/docs/api/supplement/backoffice.yaml`: bảy operation theo `cl/contracts/api.md` (schema
+- [X] T036 [P] [US5] `web/docs/api/supplement/backoffice.yaml`: bảy operation theo `cl/contracts/api.md` (schema
       `BackofficeApiToken`, `BackofficeApiTokenCreated`, `x-access` `authenticated` cho `me`, `admin` cho `:pk`), đặt
       sau các operation `/backoffice/users/.../sessions` (`:510`–`:581`); chuỗi tiếng Anh trong
       `web/docs/api/supplement/en.json`; chạy `node apps/web/scripts/sync-docs-api.mjs` và
       `node apps/web/scripts/sync-docs-api.mjs --missing`; commit cả file sinh ra; test `sync-docs-api.test.ts` xanh;
       không chữ "Directus" (`check-brand`).
-- [ ] T037 [P] [US5] `tests/benchmark/src/items.ts` (và `seed-items.ts` nếu cần): một dòng chỉ Backoffice
+- [X] T037 [P] [US5] `tests/benchmark/src/items.ts` (và `seed-items.ts` nếu cần): một dòng chỉ Backoffice
       "GET /items (named token)" theo cách dòng `?search=` chỉ Backoffice của 030: seed tạo token qua
       `POST /backoffice/users/me/tokens` bằng static token của user đọc; `tests/benchmark/src/compare.test.ts` xanh.
 

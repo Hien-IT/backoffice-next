@@ -2765,6 +2765,552 @@
 			"anchor": "sign-out-a-session-of-a-user"
 		},
 		{
+			"id": "listMyApiTokens",
+			"method": "GET",
+			"path": "/backoffice/users/me/tokens",
+			"summary": "List the named API tokens of the current user",
+			"description": "Newest first, expired tokens included. The token value is not returned; `hint` is the last 4 characters, to recognize the token.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [],
+			"responses": [
+				{
+					"status": "200",
+					"description": "Successful request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"type": "array",
+								"items": {
+									"$ref": "#/schemas/BackofficeApiToken"
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				}
+			],
+			"rest": "curl \"https://backoffice.example.com/backoffice/users/me/tokens\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"responseExample": {
+				"data": [
+					{
+						"id": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f",
+						"name": "Nightly backup",
+						"hint": "x7Qe",
+						"expires": "2027-03-05T00:00:00.000Z",
+						"date_created": "2026-12-05T08:00:00.000Z",
+						"last_used": null
+					}
+				]
+			},
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "list-the-named-api-tokens-of-the-current-user"
+		},
+		{
+			"id": "createMyApiToken",
+			"method": "POST",
+			"path": "/backoffice/users/me/tokens",
+			"summary": "Create a named API token",
+			"description": "The token value is in this response only and cannot be read again later. Use the token like a static token, in the `Authorization: Bearer` header or the `access_token` parameter. At most 20 tokens per user, expired tokens included. A request authenticated by a named token cannot create tokens.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [],
+			"body": {
+				"contentType": "application/json",
+				"required": true,
+				"schema": {
+					"type": "object",
+					"required": [
+						"name",
+						"expires"
+					],
+					"properties": {
+						"name": {
+							"type": "string",
+							"description": "Token name, 1 to 255 characters.",
+							"example": "Nightly backup"
+						},
+						"expires": {
+							"type": "string",
+							"format": "date-time",
+							"nullable": true,
+							"description": "Expiry time, in the future; `null` means it never expires.",
+							"example": "2027-03-05T00:00:00.000Z"
+						}
+					}
+				}
+			},
+			"responses": [
+				{
+					"status": "200",
+					"description": "Created",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"$ref": "#/schemas/BackofficeApiTokenCreated"
+							}
+						}
+					}
+				},
+				{
+					"status": "400",
+					"description": "Invalid name or expiry, or the user already has 20 tokens"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "The request is authenticated by a named token"
+				}
+			],
+			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/users/me/tokens\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"Nightly backup\",\"expires\":\"2027-03-05T00:00:00.000Z\"}'",
+			"graphql": false,
+			"responseExample": {
+				"data": {
+					"id": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f",
+					"name": "Nightly backup",
+					"hint": "x7Qe",
+					"expires": "2027-03-05T00:00:00.000Z",
+					"date_created": "2026-12-05T08:00:00.000Z",
+					"last_used": null,
+					"token": "<token>"
+				}
+			},
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "create-a-named-api-token"
+		},
+		{
+			"id": "renameMyApiToken",
+			"method": "PATCH",
+			"path": "/backoffice/users/me/tokens/{id}",
+			"summary": "Rename an API token of the current user",
+			"description": "Changes the name only; the expiry and the token value cannot change.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "id",
+					"type": "string",
+					"required": true,
+					"description": "Token ID.",
+					"lang": "en"
+				}
+			],
+			"body": {
+				"contentType": "application/json",
+				"required": true,
+				"schema": {
+					"type": "object",
+					"required": [
+						"name"
+					],
+					"properties": {
+						"name": {
+							"type": "string",
+							"description": "New name, 1 to 255 characters.",
+							"example": "CI backup"
+						}
+					}
+				}
+			},
+			"responses": [
+				{
+					"status": "200",
+					"description": "Successful request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"$ref": "#/schemas/BackofficeApiToken"
+							}
+						}
+					}
+				},
+				{
+					"status": "400",
+					"description": "Invalid name"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "No such token (or it belongs to another user), or the request is authenticated by a named token"
+				}
+			],
+			"rest": "curl -X PATCH \"https://backoffice.example.com/backoffice/users/me/tokens/<id>\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"CI backup\"}'",
+			"graphql": false,
+			"responseExample": {
+				"data": {
+					"id": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f",
+					"name": "Nightly backup",
+					"hint": "x7Qe",
+					"expires": "2027-03-05T00:00:00.000Z",
+					"date_created": "2026-12-05T08:00:00.000Z",
+					"last_used": null
+				}
+			},
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "rename-an-api-token-of-the-current-user"
+		},
+		{
+			"id": "deleteMyApiToken",
+			"method": "DELETE",
+			"path": "/backoffice/users/me/tokens/{id}",
+			"summary": "Delete an API token of the current user",
+			"description": "A deleted token gets 401 from the next request on.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "id",
+					"type": "string",
+					"required": true,
+					"description": "Token ID.",
+					"lang": "en"
+				}
+			],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Successful request"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "No such token (or it belongs to another user), or the request is authenticated by a named token"
+				}
+			],
+			"rest": "curl -X DELETE \"https://backoffice.example.com/backoffice/users/me/tokens/<id>\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "delete-an-api-token-of-the-current-user"
+		},
+		{
+			"id": "listUserApiTokens",
+			"method": "GET",
+			"path": "/backoffice/users/{user}/tokens",
+			"summary": "List the named API tokens of a user",
+			"description": "",
+			"lang": "en",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "User ID.",
+					"lang": "en"
+				}
+			],
+			"responses": [
+				{
+					"status": "200",
+					"description": "Successful request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"type": "array",
+								"items": {
+									"$ref": "#/schemas/BackofficeApiToken"
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "The caller is not an administrator, or the user does not exist"
+				}
+			],
+			"rest": "curl \"https://backoffice.example.com/backoffice/users/<user>/tokens\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"responseExample": {
+				"data": [
+					{
+						"id": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f",
+						"name": "Nightly backup",
+						"hint": "x7Qe",
+						"expires": "2027-03-05T00:00:00.000Z",
+						"date_created": "2026-12-05T08:00:00.000Z",
+						"last_used": null
+					}
+				]
+			},
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "list-the-named-api-tokens-of-a-user"
+		},
+		{
+			"id": "createUserApiToken",
+			"method": "POST",
+			"path": "/backoffice/users/{user}/tokens",
+			"summary": "Create a named API token for a user",
+			"description": "For example for a service account managed by an administrator. The token value is in this response only. Administrators do not rename other users' tokens.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "User ID.",
+					"lang": "en"
+				}
+			],
+			"body": {
+				"contentType": "application/json",
+				"required": true,
+				"schema": {
+					"type": "object",
+					"required": [
+						"name",
+						"expires"
+					],
+					"properties": {
+						"name": {
+							"type": "string",
+							"description": "Token name, 1 to 255 characters.",
+							"example": "Nightly backup"
+						},
+						"expires": {
+							"type": "string",
+							"format": "date-time",
+							"nullable": true,
+							"description": "Expiry time, in the future; `null` means it never expires.",
+							"example": "2027-03-05T00:00:00.000Z"
+						}
+					}
+				}
+			},
+			"responses": [
+				{
+					"status": "200",
+					"description": "Created",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"$ref": "#/schemas/BackofficeApiTokenCreated"
+							}
+						}
+					}
+				},
+				{
+					"status": "400",
+					"description": "Invalid name or expiry, or the user already has 20 tokens"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "The caller is not an administrator, the user does not exist, or the request is authenticated by a named token"
+				}
+			],
+			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/users/<user>/tokens\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"Nightly backup\",\"expires\":\"2027-03-05T00:00:00.000Z\"}'",
+			"graphql": false,
+			"responseExample": {
+				"data": {
+					"id": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f",
+					"name": "Nightly backup",
+					"hint": "x7Qe",
+					"expires": "2027-03-05T00:00:00.000Z",
+					"date_created": "2026-12-05T08:00:00.000Z",
+					"last_used": null,
+					"token": "<token>"
+				}
+			},
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "create-a-named-api-token-for-a-user"
+		},
+		{
+			"id": "deleteUserApiToken",
+			"method": "DELETE",
+			"path": "/backoffice/users/{user}/tokens/{id}",
+			"summary": "Delete an API token of a user",
+			"description": "",
+			"lang": "en",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "User ID.",
+					"lang": "en"
+				},
+				{
+					"name": "id",
+					"type": "string",
+					"required": true,
+					"description": "Token ID.",
+					"lang": "en"
+				}
+			],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Successful request"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "The caller is not an administrator, the user does not exist, there is no such token, or the request is authenticated by a named token"
+				}
+			],
+			"rest": "curl -X DELETE \"https://backoffice.example.com/backoffice/users/<user>/tokens/<id>\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "delete-an-api-token-of-a-user"
+		},
+		{
 			"id": "getSyncInfo",
 			"method": "GET",
 			"path": "/backoffice/sync",
@@ -3189,6 +3735,95 @@
 		}
 	],
 	"schemas": {
+		"BackofficeApiToken": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"format": "uuid",
+					"description": "Primary key.",
+					"example": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f"
+				},
+				"name": {
+					"type": "string",
+					"description": "Token name.",
+					"example": "Nightly backup"
+				},
+				"hint": {
+					"type": "string",
+					"description": "The last 4 characters of the token value, to recognize the token.",
+					"example": "x7Qe"
+				},
+				"expires": {
+					"type": "string",
+					"format": "date-time",
+					"nullable": true,
+					"description": "Expiry time; empty means it never expires.",
+					"example": "2027-03-05T00:00:00.000Z"
+				},
+				"date_created": {
+					"type": "string",
+					"format": "date-time",
+					"description": "Created at.",
+					"example": "2026-12-05T08:00:00.000Z"
+				},
+				"last_used": {
+					"type": "string",
+					"format": "date-time",
+					"nullable": true,
+					"description": "Last use, recorded at most once a minute.",
+					"example": null
+				}
+			},
+			"x-lang": "vi"
+		},
+		"BackofficeApiTokenCreated": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"format": "uuid",
+					"description": "Primary key.",
+					"example": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f"
+				},
+				"name": {
+					"type": "string",
+					"description": "Token name.",
+					"example": "Nightly backup"
+				},
+				"hint": {
+					"type": "string",
+					"description": "The last 4 characters of the token value, to recognize the token.",
+					"example": "x7Qe"
+				},
+				"expires": {
+					"type": "string",
+					"format": "date-time",
+					"nullable": true,
+					"description": "Expiry time; empty means it never expires.",
+					"example": "2027-03-05T00:00:00.000Z"
+				},
+				"date_created": {
+					"type": "string",
+					"format": "date-time",
+					"description": "Created at.",
+					"example": "2026-12-05T08:00:00.000Z"
+				},
+				"last_used": {
+					"type": "string",
+					"format": "date-time",
+					"nullable": true,
+					"description": "Last use, recorded at most once a minute.",
+					"example": null
+				},
+				"token": {
+					"type": "string",
+					"description": "The token value, returned only on creation: `bo_` and 43 characters.",
+					"example": "<token>"
+				}
+			},
+			"x-lang": "vi"
+		},
 		"BackofficeIndexes": {
 			"type": "object",
 			"properties": {

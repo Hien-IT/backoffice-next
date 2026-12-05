@@ -19,6 +19,7 @@ import Joi from 'joi';
 import { isEmpty } from 'lodash-es';
 import { assertPasswordRules, type CheckTarget } from '../auth/password-policy/check.js';
 import { deleteHistory, readPasswords, recordPasswords } from '../auth/password-policy/history.js';
+import { deleteTokensOfUsers } from '../auth/tokens/tokens.js';
 import { clearSystemCache } from '../cache.js';
 import { DEFAULT_AUTH_PROVIDER } from '../constants.js';
 import getDatabase from '../database/index.js';
@@ -347,6 +348,9 @@ export class UsersService extends ItemsService {
 
 		// Backoffice (spec 035, FR-027): same for the password history.
 		await deleteHistory(keys, { knex: this.knex, schema: this.schema });
+
+		// Backoffice (spec 037, FR-028): same for the named API tokens.
+		await deleteTokensOfUsers(this.knex, keys);
 
 		return keys;
 	}

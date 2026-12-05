@@ -262,6 +262,8 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 			'20261202A Create Password Policies',
 			// Spec 036 (D-220): 20261205A adds directus_sessions.bo_date_created and bo_last_used with their directus_fields rows.
 			'20261205A Add Session Dates',
+			// Spec 037 (D-221.3): 20261205B creates backoffice_tokens.
+			'20261205B Create Backoffice Tokens',
 		];
 		const boVersions = async (db: Knex) =>
 			(await db.select('version', 'name').from('backoffice_migrations').orderBy('version')).map(
@@ -281,8 +283,8 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 			expect(await createInspector(dbs.backoffice).hasTable('backoffice_passkeys')).toBe(true);
 			expect(await createInspector(dbs.directus).hasTable('backoffice_indexes')).toBe(false);
 			expect(await createInspector(dbs.backoffice).hasTable('backoffice_indexes')).toBe(true);
-			// Spec 035 (D-218.5): the password policies and the password history.
-			for (const table of ['backoffice_password_policies', 'backoffice_password_history']) {
+			// Spec 035 (D-218.5): the password policies and the password history; spec 037 (D-221.3): the API tokens.
+			for (const table of ['backoffice_password_policies', 'backoffice_password_history', 'backoffice_tokens']) {
 				expect(await createInspector(dbs.directus).hasTable(table)).toBe(false);
 				expect(await createInspector(dbs.backoffice).hasTable(table)).toBe(true);
 			}

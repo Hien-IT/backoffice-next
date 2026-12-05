@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import getDatabase from '../database/index.js';
 import { fetchRolesTree } from '../permissions/lib/fetch-roles-tree.js';
 import { fetchGlobalAccess } from '../permissions/modules/fetch-global-access/fetch-global-access.js';
+import { findTokenUser } from '../auth/tokens/tokens.js';
 import { getAccountabilityForToken } from './get-accountability-for-token.js';
 
 vi.mock('@backoffice/env', () => {
@@ -14,6 +15,8 @@ vi.mock('@backoffice/env', () => {
 
 vi.mock('../permissions/modules/fetch-global-access/fetch-global-access.js');
 vi.mock('../permissions/lib/fetch-roles-tree.js');
+// Backoffice (spec 037, D-221.1): the named token lookup (tested in auth/tokens/tokens.test.ts).
+vi.mock('../auth/tokens/tokens.js', () => ({ findTokenUser: vi.fn() }));
 
 vi.mock('../database/index', () => {
 	const self: Record<string, any> = {
@@ -124,5 +127,61 @@ describe('getAccountabilityForToken', async () => {
 		vi.spyOn(db, 'first').mockReturnValue(false as any);
 		const token = jwt.sign({ role: '123-456-789' }, 'bad-secret');
 		await expect(() => getAccountabilityForToken(token)).rejects.toThrow('Invalid user credentials.');
+	});
+
+	// Backoffice (spec 037, D-221.1, T010): named tokens come after the DR paths, which stay as they were.
+	describe('named API tokens', () => {
+		test('a JWT never reaches the named token lookup', async () => {
+			vi.mocked(fetchRolesTree).mockResolvedValue([]);
+			vi.mocked(fetchGlobalAccess).mockResolvedValue({ app: false, admin: false });
+			const token = jwt.sign({ role: 'role-id', app_access: false, admin_access: false }, 'super-secure-secret', {
+				issuer: 'directus',
+			});
+
+			await getAccountabilityForToken(token);
+
+			expect(findTokenUser).not.toHaveBeenCalled();
+		});
+
+		test('a static token found in directus_users never reaches the named token lookup', async () => {
+			const db = getDatabase();
+			vi.spyOn(db, 'first').mockReturnValue({ id: 'user-id', role: 'role-id' } as any);
+			vi.mocked(fetchRolesTree).mockResolvedValue([]);
+			vi.mocked(fetchGlobalAccess).mockResolvedValue({ app: true, admin: false });
+
+			await getAccountabilityForToken('static-token');
+
+			expect(db.first).toHaveBeenCalledTimes(1);
+			expect(findTokenUser).not.toHaveBeenCalled();
+		});
+
+		test('a named token: the same accountability as the static token of its user', async () => {
+			const db = getDatabase();
+			vi.spyOn(db, 'first').mockReturnValue(undefined as any);
+			vi.mocked(findTokenUser).mockResolvedValue({ id: 'user-id', role: 'role-id' });
+			vi.mocked(fetchRolesTree).mockResolvedValue(['role-id']);
+			vi.mocked(fetchGlobalAccess).mockResolvedValue({ app: true, admin: true });
+
+			const result = await getAccountabilityForToken('bo_named');
+
+			expect(findTokenUser).toHaveBeenCalledWith(db, 'bo_named');
+			expect(result).toStrictEqual({
+				user: 'user-id',
+				role: 'role-id',
+				roles: ['role-id'],
+				admin: true,
+				app: true,
+				ip: null,
+			});
+			expect(fetchRolesTree).toHaveBeenCalledWith('role-id', { knex: db });
+		});
+
+		test('neither a static nor a named token: invalid credentials', async () => {
+			const db = getDatabase();
+			vi.spyOn(db, 'first').mockReturnValue(undefined as any);
+			vi.mocked(findTokenUser).mockResolvedValue(undefined);
+
+			await expect(() => getAccountabilityForToken('bo_unknown')).rejects.toThrow('Invalid user credentials.');
+		});
 	});
 });

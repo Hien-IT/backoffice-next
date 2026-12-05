@@ -67,3 +67,8 @@ test('strip drops the ignored columns of the row and of its nested rows', () => 
 		action: 'read',
 	});
 });
+
+test('spec 037 FR-035: the named API tokens are never part of a sync state', () => {
+	const tables = TABLE_KINDS.flatMap((k) => [k.table, ...(k.nested ? [k.nested.table] : [])]);
+	expect(tables).not.toContain('backoffice_tokens');
+});

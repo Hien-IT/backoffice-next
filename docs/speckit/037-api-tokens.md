@@ -12,7 +12,7 @@ dùng cuối" tới một phút, token hết hạn giữ tới khi xóa). Chủ 
 2026-12-05 ("Duyệt, chạy tasks"); `/speckit.tasks` 2026-12-05 (`tasks.md`, 61 task, hai lượt: lượt 1 API T001–T038,
 lượt 2 web T039–T061); `/speckit.analyze` 2026-12-05 (15 phát hiện: 0 CRITICAL, 0 HIGH, 6 MEDIUM, 9 LOW; đã sửa
 trong tasks, contracts, plan điểm 4 và câu chữ của spec, không đổi quyết định nào; danh sách ở spec mục "Sửa khi
-`/speckit.analyze`"). Tiếp theo: `/speckit.implement` lượt 1, chỉ chạy khi chủ dự án nói làm. Các
+`/speckit.analyze`"). `/speckit.implement` lượt 1 (API, T001–T038) 2026-12-05; lượt 2 (web) chưa chạy. Tiếp theo: `/speckit.implement` lượt 1, chỉ chạy khi chủ dự án nói làm. Các
 khối lệnh soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử). Thư mục: `specs/037-api-tokens/`. Làm
 trên: `main`, không tạo branch. Model: mục 8, cột "feature còn lại"; lượt 1 (sửa `get-accountability-for-token.ts`,
 chạy ở mọi request) chạy `/speckit.implement` ở effort xhigh. Không sửa constitution: bảng `backoffice_tokens` mới đi

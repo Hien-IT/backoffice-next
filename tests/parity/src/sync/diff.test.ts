@@ -94,6 +94,18 @@ describe.skipIf(!TARGET)('profile sync: diff', () => {
 		expect(answer.body.data.rows.filter((r: any) => r.state !== 'same')).toEqual([]);
 	}, 120_000);
 
+	test('spec 037 FR-035: a named API token of a source admin works as the source token', async () => {
+		const created = (await source('POST', '/backoffice/users/me/tokens', { name: 'sync source', expires: null })).data;
+
+		try {
+			const answer = await diff(['folders'], { token: created.token });
+			expect(answer.status, JSON.stringify(answer.body)).toBe(200);
+			expect(rowOf(answer.body.data.rows, `folders/folder:${s.folder}`)).toMatchObject({ state: 'source_only' });
+		} finally {
+			await source('DELETE', `/backoffice/users/me/tokens/${created.id}`);
+		}
+	}, 120_000);
+
 	test('D-214.2: the export file of the source compares like the source by URL, with no call to it, and applies', async () => {
 		// The file is the answer of GET /backoffice/sync/state as is (larger than MAX_PAYLOAD_SIZE on this database).
 		const file = await source('GET', '/backoffice/sync/state');

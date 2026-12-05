@@ -591,6 +591,155 @@ paths:
         '204': { description: 'Thành công' }
         '401': { $ref: '#/components/responses/UnauthorizedError' }
         '403': { description: 'Người gọi không phải quản trị viên, user không tồn tại, hoặc không có phiên này trong danh sách' }
+  /backoffice/users/me/tokens:
+    get:
+      operationId: listMyApiTokens
+      summary: Liệt kê API token có tên của user hiện tại
+      description: Mới nhất đứng đầu, kể cả token đã hết hạn. Không trả giá trị token; `hint` là 4 ký tự cuối để nhận ra token.
+      tags: [Backoffice]
+      x-access: authenticated
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/BackofficeApiToken' } }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+    post:
+      operationId: createMyApiToken
+      summary: Tạo một API token có tên
+      description: 'Giá trị token chỉ có trong câu trả lời này; sau đó không đọc lại được. Dùng token như static token, ở header `Authorization: Bearer` hoặc tham số `access_token`. Tối đa 20 token mỗi user, kể cả token đã hết hạn. Request xác thực bằng một token có tên không tạo được token.'
+      tags: [Backoffice]
+      x-access: authenticated
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, expires]
+              properties:
+                name: { type: string, description: 'Tên token, 1 tới 255 ký tự.', example: Sao lưu hằng đêm }
+                expires: { type: string, format: date-time, nullable: true, description: 'Lúc hết hạn, phải ở tương lai; `null` là không hết hạn.', example: '2027-03-05T00:00:00.000Z' }
+      responses:
+        '200':
+          description: Đã tạo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/BackofficeApiTokenCreated' }
+        '400': { description: 'Tên hoặc hạn không hợp lệ, hoặc user đã có 20 token' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Request xác thực bằng một token có tên' }
+  /backoffice/users/me/tokens/{id}:
+    patch:
+      operationId: renameMyApiToken
+      summary: Đổi tên một API token của user hiện tại
+      description: Chỉ đổi tên; hạn và giá trị token không đổi được.
+      tags: [Backoffice]
+      x-access: authenticated
+      parameters:
+        - { name: id, in: path, required: true, description: 'Mã token.', schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, description: 'Tên mới, 1 tới 255 ký tự.', example: Sao lưu CI }
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/BackofficeApiToken' }
+        '400': { description: 'Tên không hợp lệ' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Không có token này (hoặc của user khác), hoặc request xác thực bằng một token có tên' }
+    delete:
+      operationId: deleteMyApiToken
+      summary: Xóa một API token của user hiện tại
+      description: Token bị xóa nhận 401 ngay ở request kế tiếp.
+      tags: [Backoffice]
+      x-access: authenticated
+      parameters:
+        - { name: id, in: path, required: true, description: 'Mã token.', schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: 'Thành công' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Không có token này (hoặc của user khác), hoặc request xác thực bằng một token có tên' }
+  /backoffice/users/{user}/tokens:
+    get:
+      operationId: listUserApiTokens
+      summary: Liệt kê API token có tên của một user
+      tags: [Backoffice]
+      x-access: admin
+      parameters:
+        - { name: user, in: path, required: true, description: 'Mã user.', schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/BackofficeApiToken' } }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không phải quản trị viên, hoặc user không tồn tại' }
+    post:
+      operationId: createUserApiToken
+      summary: Tạo một API token có tên cho một user
+      description: Ví dụ cho tài khoản dịch vụ do quản trị viên quản lý. Giá trị token chỉ có trong câu trả lời này. Quản trị viên không đổi tên token của người khác.
+      tags: [Backoffice]
+      x-access: admin
+      parameters:
+        - { name: user, in: path, required: true, description: 'Mã user.', schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, expires]
+              properties:
+                name: { type: string, description: 'Tên token, 1 tới 255 ký tự.', example: Sao lưu hằng đêm }
+                expires: { type: string, format: date-time, nullable: true, description: 'Lúc hết hạn, phải ở tương lai; `null` là không hết hạn.', example: '2027-03-05T00:00:00.000Z' }
+      responses:
+        '200':
+          description: Đã tạo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/BackofficeApiTokenCreated' }
+        '400': { description: 'Tên hoặc hạn không hợp lệ, hoặc user đã có 20 token' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không phải quản trị viên, user không tồn tại, hoặc request xác thực bằng một token có tên' }
+  /backoffice/users/{user}/tokens/{id}:
+    delete:
+      operationId: deleteUserApiToken
+      summary: Xóa một API token của một user
+      tags: [Backoffice]
+      x-access: admin
+      parameters:
+        - { name: user, in: path, required: true, description: 'Mã user.', schema: { type: string, format: uuid } }
+        - { name: id, in: path, required: true, description: 'Mã token.', schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: 'Thành công' }
+        '401': { $ref: '#/components/responses/UnauthorizedError' }
+        '403': { description: 'Người gọi không phải quản trị viên, user không tồn tại, không có token này, hoặc request xác thực bằng một token có tên' }
   /backoffice/sync:
     get:
       operationId: getSyncInfo
@@ -759,3 +908,22 @@ components:
         last_used: { type: string, format: date-time, nullable: true, description: 'Lần đăng nhập hoặc gia hạn gần nhất; trống với phiên do ứng dụng khác tạo.', example: '2026-12-05T09:30:00.000Z' }
         passkey: { type: boolean, description: 'Phiên đăng nhập bằng passkey.', example: false }
         current: { type: boolean, description: 'Phiên đang dùng của người gọi.', example: true }
+    BackofficeApiToken:
+      type: object
+      properties:
+        id: { type: string, format: uuid, description: 'Mã định danh.', example: 3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f }
+        name: { type: string, description: 'Tên token.', example: Sao lưu hằng đêm }
+        hint: { type: string, description: '4 ký tự cuối của giá trị token, để nhận ra token.', example: x7Qe }
+        expires: { type: string, format: date-time, nullable: true, description: 'Lúc hết hạn; trống là không hết hạn.', example: '2027-03-05T00:00:00.000Z' }
+        date_created: { type: string, format: date-time, description: 'Lúc tạo.', example: '2026-12-05T08:00:00.000Z' }
+        last_used: { type: string, format: date-time, nullable: true, description: 'Lần dùng gần nhất, ghi nhiều nhất mỗi phút một lần.', example: null }
+    BackofficeApiTokenCreated:
+      type: object
+      properties:
+        id: { type: string, format: uuid, description: 'Mã định danh.', example: 3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f }
+        name: { type: string, description: 'Tên token.', example: Sao lưu hằng đêm }
+        hint: { type: string, description: '4 ký tự cuối của giá trị token, để nhận ra token.', example: x7Qe }
+        expires: { type: string, format: date-time, nullable: true, description: 'Lúc hết hạn; trống là không hết hạn.', example: '2027-03-05T00:00:00.000Z' }
+        date_created: { type: string, format: date-time, description: 'Lúc tạo.', example: '2026-12-05T08:00:00.000Z' }
+        last_used: { type: string, format: date-time, nullable: true, description: 'Lần dùng gần nhất, ghi nhiều nhất mỗi phút một lần.', example: null }
+        token: { type: string, description: 'Giá trị token, chỉ trả ở lần tạo: `bo_` và 43 ký tự.', example: '<token>' }

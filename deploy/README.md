@@ -613,6 +613,23 @@ không ghi activity.
   DELETE FROM backoffice_migrations WHERE version = '20261205A';
   ```
 
+### API token có tên (spec 037)
+
+Migration `20261205B` tạo bảng `backoffice_tokens` (không khóa ngoại, không dòng `directus_fields`, system collection ẩn ở
+Backoffice, bảng Directus không quản lý). Mỗi dòng là một token có tên của một user: chỉ lưu sha256 của giá trị và 4 ký
+tự cuối, không lưu giá trị. User tạo, đổi tên, xóa token của mình, admin tạo và xóa token của user khác, qua
+`/backoffice/users/me/tokens` và `/backoffice/users/:pk/tokens` (D-221, Directus 404). Backoffice nhận token có tên (tiền
+tố `bo_`) như static token, sau JWT và static token của Directus; Directus trả 401 cho nó (D-221.1). Trong lúc nâng cấp
+cuốn chiếu, replica chưa có 037 cũng trả 401 cho token có tên. Xóa user ở Backoffice xóa token của user đó; xóa ở
+Directus để lại dòng không còn xác thực được.
+
+- **Gỡ tay** (Postgres), rồi `node cli.js cache clear --system`:
+
+  ```sql
+  DROP TABLE backoffice_tokens;
+  DELETE FROM backoffice_migrations WHERE version = '20261205B';
+  ```
+
 ## Lệnh CLI
 
 Image Backoffice có CLI của Directus 11.17.4 (021): cùng lệnh, option, log và mã thoát, tên chương trình `backoffice`

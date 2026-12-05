@@ -2765,6 +2765,552 @@
 			"anchor": "dang-xuat-mot-phien-cua-mot-user"
 		},
 		{
+			"id": "listMyApiTokens",
+			"method": "GET",
+			"path": "/backoffice/users/me/tokens",
+			"summary": "Liệt kê API token có tên của user hiện tại",
+			"description": "Mới nhất đứng đầu, kể cả token đã hết hạn. Không trả giá trị token; `hint` là 4 ký tự cuối để nhận ra token.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [],
+			"responses": [
+				{
+					"status": "200",
+					"description": "Thành công",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"type": "array",
+								"items": {
+									"$ref": "#/schemas/BackofficeApiToken"
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				}
+			],
+			"rest": "curl \"https://backoffice.example.com/backoffice/users/me/tokens\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"responseExample": {
+				"data": [
+					{
+						"id": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f",
+						"name": "Sao lưu hằng đêm",
+						"hint": "x7Qe",
+						"expires": "2027-03-05T00:00:00.000Z",
+						"date_created": "2026-12-05T08:00:00.000Z",
+						"last_used": null
+					}
+				]
+			},
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "liet-ke-api-token-co-ten-cua-user-hien-tai"
+		},
+		{
+			"id": "createMyApiToken",
+			"method": "POST",
+			"path": "/backoffice/users/me/tokens",
+			"summary": "Tạo một API token có tên",
+			"description": "Giá trị token chỉ có trong câu trả lời này; sau đó không đọc lại được. Dùng token như static token, ở header `Authorization: Bearer` hoặc tham số `access_token`. Tối đa 20 token mỗi user, kể cả token đã hết hạn. Request xác thực bằng một token có tên không tạo được token.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [],
+			"body": {
+				"contentType": "application/json",
+				"required": true,
+				"schema": {
+					"type": "object",
+					"required": [
+						"name",
+						"expires"
+					],
+					"properties": {
+						"name": {
+							"type": "string",
+							"description": "Tên token, 1 tới 255 ký tự.",
+							"example": "Sao lưu hằng đêm"
+						},
+						"expires": {
+							"type": "string",
+							"format": "date-time",
+							"nullable": true,
+							"description": "Lúc hết hạn, phải ở tương lai; `null` là không hết hạn.",
+							"example": "2027-03-05T00:00:00.000Z"
+						}
+					}
+				}
+			},
+			"responses": [
+				{
+					"status": "200",
+					"description": "Đã tạo",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"$ref": "#/schemas/BackofficeApiTokenCreated"
+							}
+						}
+					}
+				},
+				{
+					"status": "400",
+					"description": "Tên hoặc hạn không hợp lệ, hoặc user đã có 20 token"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Request xác thực bằng một token có tên"
+				}
+			],
+			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/users/me/tokens\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"Sao lưu hằng đêm\",\"expires\":\"2027-03-05T00:00:00.000Z\"}'",
+			"graphql": false,
+			"responseExample": {
+				"data": {
+					"id": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f",
+					"name": "Sao lưu hằng đêm",
+					"hint": "x7Qe",
+					"expires": "2027-03-05T00:00:00.000Z",
+					"date_created": "2026-12-05T08:00:00.000Z",
+					"last_used": null,
+					"token": "<token>"
+				}
+			},
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "tao-mot-api-token-co-ten"
+		},
+		{
+			"id": "renameMyApiToken",
+			"method": "PATCH",
+			"path": "/backoffice/users/me/tokens/{id}",
+			"summary": "Đổi tên một API token của user hiện tại",
+			"description": "Chỉ đổi tên; hạn và giá trị token không đổi được.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "id",
+					"type": "string",
+					"required": true,
+					"description": "Mã token.",
+					"lang": "vi"
+				}
+			],
+			"body": {
+				"contentType": "application/json",
+				"required": true,
+				"schema": {
+					"type": "object",
+					"required": [
+						"name"
+					],
+					"properties": {
+						"name": {
+							"type": "string",
+							"description": "Tên mới, 1 tới 255 ký tự.",
+							"example": "Sao lưu CI"
+						}
+					}
+				}
+			},
+			"responses": [
+				{
+					"status": "200",
+					"description": "Thành công",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"$ref": "#/schemas/BackofficeApiToken"
+							}
+						}
+					}
+				},
+				{
+					"status": "400",
+					"description": "Tên không hợp lệ"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Không có token này (hoặc của user khác), hoặc request xác thực bằng một token có tên"
+				}
+			],
+			"rest": "curl -X PATCH \"https://backoffice.example.com/backoffice/users/me/tokens/<id>\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"Sao lưu CI\"}'",
+			"graphql": false,
+			"responseExample": {
+				"data": {
+					"id": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f",
+					"name": "Sao lưu hằng đêm",
+					"hint": "x7Qe",
+					"expires": "2027-03-05T00:00:00.000Z",
+					"date_created": "2026-12-05T08:00:00.000Z",
+					"last_used": null
+				}
+			},
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "doi-ten-mot-api-token-cua-user-hien-tai"
+		},
+		{
+			"id": "deleteMyApiToken",
+			"method": "DELETE",
+			"path": "/backoffice/users/me/tokens/{id}",
+			"summary": "Xóa một API token của user hiện tại",
+			"description": "Token bị xóa nhận 401 ngay ở request kế tiếp.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "id",
+					"type": "string",
+					"required": true,
+					"description": "Mã token.",
+					"lang": "vi"
+				}
+			],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Thành công"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Không có token này (hoặc của user khác), hoặc request xác thực bằng một token có tên"
+				}
+			],
+			"rest": "curl -X DELETE \"https://backoffice.example.com/backoffice/users/me/tokens/<id>\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "xoa-mot-api-token-cua-user-hien-tai"
+		},
+		{
+			"id": "listUserApiTokens",
+			"method": "GET",
+			"path": "/backoffice/users/{user}/tokens",
+			"summary": "Liệt kê API token có tên của một user",
+			"description": "",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "Mã user.",
+					"lang": "vi"
+				}
+			],
+			"responses": [
+				{
+					"status": "200",
+					"description": "Thành công",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"type": "array",
+								"items": {
+									"$ref": "#/schemas/BackofficeApiToken"
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Người gọi không phải quản trị viên, hoặc user không tồn tại"
+				}
+			],
+			"rest": "curl \"https://backoffice.example.com/backoffice/users/<user>/tokens\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"responseExample": {
+				"data": [
+					{
+						"id": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f",
+						"name": "Sao lưu hằng đêm",
+						"hint": "x7Qe",
+						"expires": "2027-03-05T00:00:00.000Z",
+						"date_created": "2026-12-05T08:00:00.000Z",
+						"last_used": null
+					}
+				]
+			},
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "liet-ke-api-token-co-ten-cua-mot-user"
+		},
+		{
+			"id": "createUserApiToken",
+			"method": "POST",
+			"path": "/backoffice/users/{user}/tokens",
+			"summary": "Tạo một API token có tên cho một user",
+			"description": "Ví dụ cho tài khoản dịch vụ do quản trị viên quản lý. Giá trị token chỉ có trong câu trả lời này. Quản trị viên không đổi tên token của người khác.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "Mã user.",
+					"lang": "vi"
+				}
+			],
+			"body": {
+				"contentType": "application/json",
+				"required": true,
+				"schema": {
+					"type": "object",
+					"required": [
+						"name",
+						"expires"
+					],
+					"properties": {
+						"name": {
+							"type": "string",
+							"description": "Tên token, 1 tới 255 ký tự.",
+							"example": "Sao lưu hằng đêm"
+						},
+						"expires": {
+							"type": "string",
+							"format": "date-time",
+							"nullable": true,
+							"description": "Lúc hết hạn, phải ở tương lai; `null` là không hết hạn.",
+							"example": "2027-03-05T00:00:00.000Z"
+						}
+					}
+				}
+			},
+			"responses": [
+				{
+					"status": "200",
+					"description": "Đã tạo",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"$ref": "#/schemas/BackofficeApiTokenCreated"
+							}
+						}
+					}
+				},
+				{
+					"status": "400",
+					"description": "Tên hoặc hạn không hợp lệ, hoặc user đã có 20 token"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Người gọi không phải quản trị viên, user không tồn tại, hoặc request xác thực bằng một token có tên"
+				}
+			],
+			"rest": "curl -X POST \"https://backoffice.example.com/backoffice/users/<user>/tokens\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"Sao lưu hằng đêm\",\"expires\":\"2027-03-05T00:00:00.000Z\"}'",
+			"graphql": false,
+			"responseExample": {
+				"data": {
+					"id": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f",
+					"name": "Sao lưu hằng đêm",
+					"hint": "x7Qe",
+					"expires": "2027-03-05T00:00:00.000Z",
+					"date_created": "2026-12-05T08:00:00.000Z",
+					"last_used": null,
+					"token": "<token>"
+				}
+			},
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "tao-mot-api-token-co-ten-cho-mot-user"
+		},
+		{
+			"id": "deleteUserApiToken",
+			"method": "DELETE",
+			"path": "/backoffice/users/{user}/tokens/{id}",
+			"summary": "Xóa một API token của một user",
+			"description": "",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "user",
+					"type": "string",
+					"required": true,
+					"description": "Mã user.",
+					"lang": "vi"
+				},
+				{
+					"name": "id",
+					"type": "string",
+					"required": true,
+					"description": "Mã token.",
+					"lang": "vi"
+				}
+			],
+			"responses": [
+				{
+					"status": "204",
+					"description": "Thành công"
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Người gọi không phải quản trị viên, user không tồn tại, không có token này, hoặc request xác thực bằng một token có tên"
+				}
+			],
+			"rest": "curl -X DELETE \"https://backoffice.example.com/backoffice/users/<user>/tokens/<id>\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "xoa-mot-api-token-cua-mot-user"
+		},
+		{
 			"id": "getSyncInfo",
 			"method": "GET",
 			"path": "/backoffice/sync",
@@ -3189,6 +3735,95 @@
 		}
 	],
 	"schemas": {
+		"BackofficeApiToken": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"format": "uuid",
+					"description": "Mã định danh.",
+					"example": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f"
+				},
+				"name": {
+					"type": "string",
+					"description": "Tên token.",
+					"example": "Sao lưu hằng đêm"
+				},
+				"hint": {
+					"type": "string",
+					"description": "4 ký tự cuối của giá trị token, để nhận ra token.",
+					"example": "x7Qe"
+				},
+				"expires": {
+					"type": "string",
+					"format": "date-time",
+					"nullable": true,
+					"description": "Lúc hết hạn; trống là không hết hạn.",
+					"example": "2027-03-05T00:00:00.000Z"
+				},
+				"date_created": {
+					"type": "string",
+					"format": "date-time",
+					"description": "Lúc tạo.",
+					"example": "2026-12-05T08:00:00.000Z"
+				},
+				"last_used": {
+					"type": "string",
+					"format": "date-time",
+					"nullable": true,
+					"description": "Lần dùng gần nhất, ghi nhiều nhất mỗi phút một lần.",
+					"example": null
+				}
+			},
+			"x-lang": "vi"
+		},
+		"BackofficeApiTokenCreated": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"format": "uuid",
+					"description": "Mã định danh.",
+					"example": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a9f"
+				},
+				"name": {
+					"type": "string",
+					"description": "Tên token.",
+					"example": "Sao lưu hằng đêm"
+				},
+				"hint": {
+					"type": "string",
+					"description": "4 ký tự cuối của giá trị token, để nhận ra token.",
+					"example": "x7Qe"
+				},
+				"expires": {
+					"type": "string",
+					"format": "date-time",
+					"nullable": true,
+					"description": "Lúc hết hạn; trống là không hết hạn.",
+					"example": "2027-03-05T00:00:00.000Z"
+				},
+				"date_created": {
+					"type": "string",
+					"format": "date-time",
+					"description": "Lúc tạo.",
+					"example": "2026-12-05T08:00:00.000Z"
+				},
+				"last_used": {
+					"type": "string",
+					"format": "date-time",
+					"nullable": true,
+					"description": "Lần dùng gần nhất, ghi nhiều nhất mỗi phút một lần.",
+					"example": null
+				},
+				"token": {
+					"type": "string",
+					"description": "Giá trị token, chỉ trả ở lần tạo: `bo_` và 43 ký tự.",
+					"example": "<token>"
+				}
+			},
+			"x-lang": "vi"
+		},
 		"BackofficeIndexes": {
 			"type": "object",
 			"properties": {

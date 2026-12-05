@@ -42,17 +42,20 @@ interface Scenario {
 	body?: (n: number) => string;
 	user: 'admin' | 'user';
 	fresh: boolean;
+	/** Another token of `user` (spec 037: a named API token); the user's static token otherwise. */
+	token?: string;
 }
 
+const LIST = `/items/${ARTICLES}?filter[status][_eq]=published&sort=-date_created&limit=25&fields=id,title,category.name`;
+
 function scenarios(seeded: ItemsSeed): Scenario[] {
-	const list = `/items/${ARTICLES}?filter[status][_eq]=published&sort=-date_created&limit=25&fields=id,title,category.name`;
 	const byId = (n: number) => `/items/${ARTICLES}/${seeded.pool[n % seeded.pool.length]}`;
 	const deleteCursor = { directus: 0, backoffice: 0 };
 	const out: Scenario[] = [];
 
 	for (const user of ['admin', 'user'] as const) {
 		for (const fresh of [true, false]) {
-			out.push({ name: 'list', method: 'GET', path: () => list, user, fresh });
+			out.push({ name: 'list', method: 'GET', path: () => LIST, user, fresh });
 			out.push({ name: 'by id', method: 'GET', path: byId, user, fresh });
 		}
 	}
@@ -126,7 +129,7 @@ async function measure(
 							...(s.body ? { body: s.body(n) } : {}),
 							headers: {
 								...req.headers,
-								authorization: `Bearer ${seeded.tokens[s.user]}`,
+								authorization: `Bearer ${s.token ?? seeded.tokens[s.user]}`,
 								...(s.body ? { 'content-type': 'application/json' } : {}),
 								...(s.fresh ? { 'cache-control': 'no-store' } : {}),
 							},
@@ -189,7 +192,10 @@ async function searchRun(seeded: ItemsSeed, index: boolean): Promise<JsonPathRes
 		await db.raw(`ANALYZE ${ARTICLES}`);
 	}
 
-	const explain = await db.raw(`EXPLAIN ${SEARCH_SQL}`, SEARCH_COLUMNS.map(() => `%${SEARCH_TERM}%`));
+	const explain = await db.raw(
+		`EXPLAIN ${SEARCH_SQL}`,
+		SEARCH_COLUMNS.map(() => `%${SEARCH_TERM}%`),
+	);
 	const plan = explain.rows.map((row: Record<string, string>) => row['QUERY PLAN']).join('\n');
 	const s: Scenario = { name: 'search', method: 'GET', path: () => SEARCH_LIST, user: 'admin', fresh: true };
 	// The load follows the plan, not the index flag: a scan at 50 connections only times out (run 41649731384).
@@ -220,6 +226,57 @@ async function jsonPathRun(seeded: ItemsSeed, index: boolean): Promise<JsonPathR
 	return { index, connections: load?.connections ?? CONNECTIONS, rounds, plan };
 }
 
+// Spec 037 (T037): the user's filtered list read with a named API token of that user (Backoffice only: Directus answers
+// 401, D-221.1) next to the same read with the user's static token: the cost of the DR static-token query that misses
+// plus one lookup on the unique token_hash. Reported, gated on errors only, like the json path case.
+interface TokenResult {
+	token: 'static' | 'named';
+	rounds: Round[];
+}
+
+async function namedTokenRuns(seeded: ItemsSeed): Promise<TokenResult[]> {
+	const tokens = new URL('/backoffice/users/me/tokens', BACKOFFICE);
+	const auth = { authorization: `Bearer ${seeded.tokens.user}` };
+	const res = await fetch(tokens, {
+		method: 'POST',
+		headers: { ...auth, 'content-type': 'application/json' },
+		body: JSON.stringify({ name: 'benchmark', expires: null }),
+	});
+	if (!res.ok) throw new Error(`named token: ${res.status} ${await res.text()}`);
+	const { data } = (await res.json()) as { data: { id: string; token: string } };
+	const results: TokenResult[] = [];
+
+	try {
+		for (const token of ['static', 'named'] as const) {
+			const s: Scenario = {
+				name: 'list',
+				method: 'GET',
+				path: () => LIST,
+				user: 'user',
+				fresh: true,
+				...(token === 'named' ? { token: data.token } : {}),
+			};
+			await measure(seeded, s, 'backoffice', WARMUP);
+			const rounds: Round[] = [];
+			for (let i = 0; i < ROUNDS; i++) rounds.push(await measure(seeded, s, 'backoffice', DURATION));
+			results.push({ token, rounds });
+		}
+	} finally {
+		await fetch(`${tokens}/${data.id}`, { method: 'DELETE', headers: auth });
+	}
+
+	return results;
+}
+
+function tokenTable(results: TokenResult[]): string {
+	const rows = results.map(({ token, rounds }) => {
+		const errors = rounds.reduce((sum, r) => sum + r.errors, 0);
+		return `| ${token} | ${median(rounds.map((r) => r.rps))} | ${median(rounds.map((r) => r.p95))} | ${errors} |`;
+	});
+
+	return ['| token | req/s | p95 ms | errors |', '| --- | --- | --- | --- |', ...rows].join('\n');
+}
+
 function jsonPathTable(results: JsonPathResult[]): string {
 	const rows = results.map(({ index, connections, rounds, plan }) => {
 		const p95 = median(rounds.map((r) => r.p95));
@@ -243,6 +300,7 @@ process.stdout.write(
 const verdicts: Verdict[] = [];
 const jsonPath: JsonPathResult[] = [];
 const search: JsonPathResult[] = [];
+const named: TokenResult[] = [];
 
 try {
 	for (const s of scenarios(seeded)) {
@@ -280,6 +338,7 @@ try {
 
 	for (const index of [false, true]) jsonPath.push(await jsonPathRun(seeded, index));
 	for (const index of [false, true]) search.push(await searchRun(seeded, index));
+	named.push(...(await namedTokenRuns(seeded)));
 } finally {
 	await db.raw(`DROP INDEX IF EXISTS ${JSON_PATH_INDEX}`);
 	for (const column of SEARCH_COLUMNS) await db.raw(`DROP INDEX IF EXISTS ${ARTICLES}_${column}_trgm`);
@@ -297,11 +356,15 @@ const searchReport = jsonPathTable(search);
 process.stdout.write(`\nsearch with trigram indexes (spec 030, Backoffice only, admin, no-store):\n${searchReport}\n`);
 for (const { index, plan } of search)
 	process.stdout.write(`\nEXPLAIN search ${index ? 'with' : 'without'} trigram indexes:\n${plan}\n`);
+const namedReport = tokenTable(named);
+process.stdout.write(
+	`\nGET list with a named API token (spec 037, Backoffice only, user, no-store):\n${namedReport}\n`,
+);
 if (process.env['GITHUB_STEP_SUMMARY'])
 	appendFileSync(
 		process.env['GITHUB_STEP_SUMMARY'],
-		`## Benchmark items\n\nSeed: ${seeded.seconds} s, ${(seeded.bytes / 1024 ** 3).toFixed(2)} GiB.\n\n${report}\n\n### json path filter (spec 023, Backoffice only, reported)\n\n${jsonPathReport}\n\n### search with trigram indexes (spec 030, Backoffice only, reported)\n\n${searchReport}\n`,
+		`## Benchmark items\n\nSeed: ${seeded.seconds} s, ${(seeded.bytes / 1024 ** 3).toFixed(2)} GiB.\n\n${report}\n\n### json path filter (spec 023, Backoffice only, reported)\n\n${jsonPathReport}\n\n### search with trigram indexes (spec 030, Backoffice only, reported)\n\n${searchReport}\n\n### GET list with a named API token (spec 037, Backoffice only, reported)\n\n${namedReport}\n`,
 	);
 
-const jsonPathErrors = [...jsonPath, ...search].some(({ rounds }) => rounds.some((r) => r.errors > 0));
+const jsonPathErrors = [...jsonPath, ...search, ...named].some(({ rounds }) => rounds.some((r) => r.errors > 0));
 process.exit(gatePasses(verdicts) && !jsonPathErrors ? 0 : 1);

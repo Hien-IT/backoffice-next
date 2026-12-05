@@ -169,6 +169,42 @@ supplement, benchmark). Lượt 2 web (composable, card, chuỗi, E2E, guides, r
 - Quyền tối thiểu của app không có quyền sửa `directus_users`.
 - `BoDatePicker` nhận `type: 'date'`; `BoDialog` có `persistent` (Esc vẫn đóng) và `fallbackFocus`.
 
+## Kết quả đo ở lượt 1
+
+Đo trên máy dev ngày 2026-12-05 (macOS, Node 22.23.1), trước commit của lượt 1:
+
+- `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web,benchmark`: xanh (chỉ các cảnh báo
+  `vue/require-default-prop` có sẵn).
+- Unit: `api/auth/tokens/tokens.test.ts` 14, `get-accountability-for-token.test.ts` 10,
+  `backoffice-tokens.controller.test.ts` 29, `users.service.test.ts` 15, migration `20261205B` 7,
+  `sync/groups.test.ts` 5, `libs/system-data` 46, web `collections`, `CollectionsRoute`, `sync-docs-api` 32,
+  benchmark `compare.test.ts` 18: xanh. Bộ `api:test` đầy đủ chạy hai lần: mỗi lần 4764/4765, mỗi lần hỏng một ca
+  khác, không dính tới token (lần 1 `backoffice-sessions.controller.test.ts` nhận 404 thay vì 403, lần 2
+  `crud-controllers.test.ts` `/panels` "socket hang up"), cả hai xanh khi chạy riêng; máy đang chạy thêm môi
+  trường benchmark của phiên khác. `pnpm nx run api:build`: xanh.
+- Parity (`auth/api-tokens`, profile `bootstrap`, profile `sync`): không chạy trên máy dev vì một phiên khác đang
+  dùng môi trường benchmark trên cùng Docker (đo song song làm lệch số của phiên đó); chạy ở CI (Postgres, MySQL,
+  SQLite; `bootstrap` trên Postgres và SQLite; `sync` trên Postgres). Kết quả ghi lại ở đây sau run CI.
+- Docs API: `sync-docs-api.mjs` sinh 47 operation cho tài nguyên Backoffice (40 trước 037), `--missing` rỗng.
+
+Các điểm [Inference] và [Unverified]:
+
+- Environment Sync với token có tên (FR-035): ca `spec 037 FR-035` trong `parity/sync/diff.test.ts` (profile `sync`);
+  `sync/groups.test.ts` khẳng định không group nào đọc bảng `backoffice_tokens`. [Inference] tới khi ca parity xanh ở
+  CI.
+- Snapshot schema không chứa bảng token: `backoffice_tokens` là system collection trong
+  `libs/system-data/src/collections/collections.yaml` (test `index.test.ts`), nên snapshot và `/collections` bỏ nó như
+  `backoffice_passkeys`; ca normalizer trong `parity/normalizers.test.ts`. [Inference] tới khi `schema/overview` và
+  `bootstrap` xanh ở CI.
+- Admin đọc `token_hash` qua flow hoặc extension (đọc code): chỉ `items.controller.ts` chặn system collection
+  (`isSystemCollection`, 403 trên `/items`); `ItemsService` không chặn, nên một flow chạy với quyền admin (thao tác
+  `item-read`) hay một extension phía server đọc được `token_hash` và `hint`, như `public_key` của
+  `backoffice_passkeys`. User không admin không có dòng quyền nào trên bảng này nên bị từ chối. sha256 của 256 bit ngẫu
+  nhiên không cho ra token, và admin vốn đã tạo được token cho bất kỳ user nào (FR-019), nên không thêm chặn.
+- Cache #16: ca parity đã viết; kết quả ở CI.
+- Thời gian thêm của lượt trượt cho token có tên: dòng "GET list with a named API token" (static và named, cùng user,
+  `no-store`) trong `tests/benchmark/src/items.ts`; số đo sau khi chạy `benchmark-items` trên CI.
+
 ## Chưa kiểm
 
 - [Unverified] Admin đọc được cột `token_hash` qua flow hoặc extension dùng `ItemsService` trên system collection ẩn

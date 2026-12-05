@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createAuthDb } from '../../test/directus-db.js';
 import { clearSystemCache } from '../cache.js';
 import { up as upPasskeys } from '../database/backoffice-migrations/20261101A-create-backoffice-passkeys.js';
+import { up as upTokens } from '../database/backoffice-migrations/20261205B-create-backoffice-tokens.js';
 import { createDefaultAccountability } from '../permissions/utils/create-default-accountability.js';
 import { getDatabaseSchema } from '../schema/get-database-schema.js';
 import { UsersService } from './users.service.js';
@@ -128,6 +129,21 @@ describe('deleteMany', () => {
 		await service().deleteMany([gone]);
 
 		expect((await db('backoffice_passkeys').select('id')).map((r) => r.id)).toEqual(['p3']);
+	});
+
+	// Backoffice (spec 037, FR-028): the same for the named API tokens.
+	test('deletes the backoffice_tokens rows of the deleted users, keeps the others', async () => {
+		await upTokens(db);
+		await service().createOne({ email: 'keeper@example.com', role: ADMIN_ROLE });
+		const gone = String(await service().createOne({ email: 'gone@example.com' }));
+		const kept = String(await service().createOne({ email: 'kept@example.com' }));
+
+		const token = (id: string, user: string) => ({ id, user, name: 'n', token_hash: id.repeat(64), hint: 'abcd' });
+		await db('backoffice_tokens').insert([token('1', gone), token('2', gone), token('3', kept)]);
+
+		await service().deleteMany([gone]);
+
+		expect((await db('backoffice_tokens').select('id')).map((r) => r.id)).toEqual(['3']);
 	});
 
 	test('without the backoffice_passkeys table (migration not run) the delete still works', async () => {

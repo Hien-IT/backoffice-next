@@ -7,7 +7,7 @@
 user khác, cho phép "không hết hạn" với mặc định 90 ngày, không ghi activity, không đòi mật khẩu và mọi provider tạo
 được; plan 2026-12-05; clarify lần 2 sau plan, 3 câu: tối đa 20 token, "lần dùng cuối" tới một phút, token hết hạn giữ
 tới khi xóa. D-221..D-221.3, recipe Q-55, bảng chuỗi và mười bốn điểm của plan.md chủ dự án duyệt 2026-12-05 ("Duyệt,
-chạy tasks"); tasks (61 task, hai lượt) và analyze 2026-12-05, 15 phát hiện đã sửa. Chưa implement.)
+chạy tasks"); tasks (61 task, hai lượt) và analyze 2026-12-05, 15 phát hiện đã sửa. Lượt 1 (API) implement 2026-12-05; lượt 2 (web) chưa làm.)
 **Input**: User description: "Feature 037: nhiều API token có tên và hạn dùng cho mỗi user. Bối cảnh: Directus 11.17.4
 cho mỗi user đúng một static token (directus_users.token, lưu nguyên văn trong DB, không tên, không hạn, đổi là mất
 token cũ); script, CI và Environment Sync (032, cần static token của admin) phải dùng chung một token không hết hạn. Đây

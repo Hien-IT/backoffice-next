@@ -163,8 +163,8 @@ test('spec 022 (D-181): backoffice_migrations is not listed, its D-118 key repea
 			schema: { name: 'backoffice_indexes' },
 			meta: meta(1, null, { system: true, hidden: true }),
 		},
-		// Spec 035 (D-218.5): the same for the two password policy tables.
-		...['backoffice_password_policies', 'backoffice_password_history'].map((collection) => ({
+		// Spec 035 (D-218.5): the same for the two password policy tables; spec 037 (D-221.3): backoffice_tokens.
+		...['backoffice_password_policies', 'backoffice_password_history', 'backoffice_tokens'].map((collection) => ({
 			collection,
 			schema: { name: collection },
 			meta: meta(1, null, { system: true, hidden: true }),
@@ -180,6 +180,7 @@ test('spec 022 (D-181): backoffice_migrations is not listed, its D-118 key repea
 	expect(document.querySelector('a[href="/settings/data-model/backoffice_indexes"]')).toBeNull();
 	expect(document.querySelector('a[href="/settings/data-model/backoffice_password_policies"]')).toBeNull();
 	expect(document.querySelector('a[href="/settings/data-model/backoffice_password_history"]')).toBeNull();
+	expect(document.querySelector('a[href="/settings/data-model/backoffice_tokens"]')).toBeNull();
 	expect(document.body.textContent).not.toContain('directus_indexes');
 });
 

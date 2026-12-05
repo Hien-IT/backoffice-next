@@ -226,6 +226,7 @@ test('backoffice_migrations is a system collection like directus_migrations', ()
 		raw('backoffice_indexes', { hidden: true }),
 		raw('backoffice_password_policies', { hidden: true }),
 		raw('backoffice_password_history', { hidden: true }),
+		raw('backoffice_tokens', { hidden: true }),
 		raw('backoffice_x', null),
 		raw('articles'),
 	].map(collectionsStore.prepareCollectionForApp);
@@ -239,6 +240,7 @@ test('backoffice_migrations is a system collection like directus_migrations', ()
 		'backoffice_password_history',
 		'backoffice_password_policies',
 		'backoffice_permissions',
+		'backoffice_tokens',
 		'backoffice_x',
 		'directus_migrations',
 		'directus_users',

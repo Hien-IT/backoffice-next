@@ -216,7 +216,7 @@
 			"name": "Backoffice",
 			"lang": "vi",
 			"backofficeOnly": true,
-			"operations": 40
+			"operations": 47
 		}
 	]
 }

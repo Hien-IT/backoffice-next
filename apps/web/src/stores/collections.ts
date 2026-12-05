@@ -39,6 +39,8 @@ const COLLECTIONS_DENY_LIST = [
 	// Backoffice (spec 035, D-218.5): the password policies and the password history.
 	'backoffice_password_policies',
 	'backoffice_password_history',
+	// Backoffice (spec 037, D-221.3): the named API tokens, written through /backoffice/users/*/tokens only.
+	'backoffice_tokens',
 	'directus_relations',
 	'directus_revisions',
 	'directus_sessions',

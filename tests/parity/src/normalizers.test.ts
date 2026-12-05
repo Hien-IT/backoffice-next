@@ -536,6 +536,22 @@ test('introspection and SDL without the backoffice_permissions types and root fi
 	expect(withoutBackofficeSdl(sdl)).toBe(['type Query {', '  articles: [articles]', '}', ''].join('\n'));
 });
 
+// Spec 037 (D-221.3): backoffice_tokens is left out like backoffice_passkeys.
+test('introspection, SDL and /collections without backoffice_tokens', () => {
+	expect(
+		withoutBackofficeIntrospection({
+			data: { __schema: { types: [{ name: 'backoffice_tokens' }, { name: 'Query', fields: [{ name: 'a' }] }] } },
+		}),
+	).toEqual({ data: { __schema: { types: [{ name: 'Query', fields: [{ name: 'a' }] }] } } });
+
+	const sdl = ['type Query {', '  backoffice_tokens: [backoffice_tokens]', '}', '', 'type backoffice_tokens {', '  id: ID!', '}', ''];
+	expect(withoutBackofficeSdl(sdl.join('\n'))).toBe(['type Query {', '}', ''].join('\n'));
+
+	expect(
+		normalizeBody('/collections', { data: [{ collection: 'backoffice_tokens', meta: null }, { collection: 'a' }] }),
+	).toEqual({ data: [{ collection: 'a' }] });
+});
+
 // Spec 030 (D-210.2): backoffice_indexes is left out like backoffice_passkeys.
 test('introspection, SDL and /collections without backoffice_indexes', () => {
 	expect(
