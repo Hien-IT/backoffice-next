@@ -1,0 +1,174 @@
+# Research: 037 API token có tên
+
+Đọc code ngày 2026-12-05, chưa chạy thử. [Inference] = suy ra từ code, có test xác nhận ở `contracts/tests.md`.
+[Unverified] = chưa đọc hoặc chưa đo.
+
+## R1. Migration riêng: bảng `backoffice_tokens`
+
+- **Decision**: một migration riêng tạo bảng theo khuôn `20261101A-create-backoffice-passkeys.ts` (`hasTable`, `try` rồi
+  kiểm lại khi hai process cùng chạy, không khóa ngoại, không dòng `directus_fields`). Version theo ngày viết migration:
+  `20261205B` nếu viết trong ngày 2026-12-05 (`20261205A` đã dùng ở 036), ngày khác thì `<ngày>A`. Cột ở
+  [data-model.md](./data-model.md). Bảng là system collection ẩn: một dòng trong
+  `libs/system-data/src/collections/collections.yaml`, một tên trong danh sách loại khỏi GraphQL
+  (`apps/api/src/services/graphql/schema/index.ts:54`), một tên trong danh sách ẩn của web
+  (`apps/web/src/stores/collections.ts:36`).
+- **Rationale**: Nguyên tắc II (3.2.0); đây là khuôn đã chạy trên 7 vendor và đã có test chạy lại.
+- **Alternatives considered**: cột `bo_*` trên `directus_users` (chỉ được một token mỗi user); bảng có khóa ngoại tới
+  `directus_users` (Directus thấy một ràng buộc lạ khi xóa user, 029 đã bỏ cách này ở D-207.2).
+- **Ghi chú**: `date_created` đứng trước hai cột timestamp cho phép rỗng, và hai cột đó khai `nullable()` rõ ràng
+  (MySQL 5.7 không có `explicit_defaults_for_timestamp` tự đặt NOT NULL cho cột timestamp thứ hai, ghi chú ở
+  `20261101A`).
+
+## R2. Dạng token và cách lưu
+
+- **Decision**: giá trị = `bo_` + `crypto.randomBytes(32)` mã base64url (43 ký tự), tổng 46 ký tự, không có dấu chấm
+  nên `isDirectusJWT` không nhận nhầm. DB chỉ lưu `token_hash` = sha256 dạng hex (64 ký tự, unique) và `hint` = 4 ký tự
+  cuối của giá trị.
+- **Rationale**: 256 bit ngẫu nhiên không dò được nên không cần hàm băm chậm; sha256 cho phép tra bằng một câu
+  `WHERE token_hash = ?` trên index unique. Tiền tố cho phép bỏ qua lượt tra bảng mới với mọi token không phải của
+  Backoffice. So khớp bằng index trên giá trị băm: thời gian tra không cho biết gì về giá trị token (kẻ dò chỉ điều
+  khiển được đầu vào của sha256).
+- **Alternatives considered**: argon2 như mật khẩu (mỗi request tốn hàng chục ms và không tra được bằng index); lưu
+  nguyên văn như `directus_users.token` (trái FR-022); JWT ký bằng `SECRET` (không thu hồi từng token được nếu không
+  tra DB, và Directus sẽ nhận nó).
+
+## R3. Xác thực: chỗ sửa code port
+
+- **Decision**: giữ đúng thứ tự của DR trong `apps/api/src/utils/get-accountability-for-token.ts`: JWT (`:25`), rồi
+  `directus_users.token` (`:45`–`:52`). Chỉ khi lượt tra đó không thấy user mới gọi `findTokenUser(database, token)`
+  của module mới `apps/api/src/auth/tokens/tokens.ts`; hàm này trả `undefined` ngay khi token không bắt đầu bằng
+  `bo_`, nếu không thì chạy một câu `backoffice_tokens` join `directus_users` theo `token_hash`, lọc
+  `directus_users.status = 'active'`, rồi so `expires` với giờ hiện tại trong JS (qua `toDate` của
+  `auth/password-policy/history.ts`, hàm 036 đã dùng cho mọi vendor). Thấy thì phần dựng accountability phía dưới
+  (`:58`–`:65`) chạy y như static token; không thấy thì `InvalidCredentialsError` như cũ. Phần sửa ở file port là ba
+  dòng, ghi comment `Backoffice (spec 037, D-221.1)`.
+- **Rationale**: static token hợp lệ và JWT không đi qua dòng mới nào (FR-016). Token sai không có tiền tố cũng không
+  thêm câu query. Token có tên tốn hai câu (một lượt trượt trên index unique `directus_users.token`, migration
+  `20211103A` của DR, rồi lượt trúng).
+- **Alternatives considered**: tra bảng mới trước khi có tiền tố (đổi thứ tự của DR, và một static token trùng tiền tố
+  sẽ tốn thêm một câu); tra bảng mới cho mọi token không thấy (mỗi token sai thêm một câu query).
+- **Nơi gọi**: một chỗ, `apps/api/src/middleware/authenticate.ts:51`, sau hook `authenticate` của extension; REST,
+  GraphQL, TUS, assets đều qua middleware này. Token đọc từ query, header, cookie ở
+  `apps/api/src/middleware/extract-token.ts` (không sửa).
+
+## R4. Biết người gọi dùng token có tên (clarify câu 1), không thêm dấu vào `Accountability`
+
+- **Decision**: không thêm thuộc tính nào vào `Accountability` hay `res.locals`. Bốn route ghi (POST, PATCH, DELETE của
+  `me`; POST, DELETE của `:pk`) gọi `isNamedToken(knex, req.token)`: token có tiền tố `bo_` và sha256 của nó có trong
+  `backoffice_tokens` → 403 `FORBIDDEN`. Một câu query trên index unique, chỉ ở các route ghi và chỉ khi token có tiền
+  tố.
+- **Rationale**: lượt tra static token chạy trước, nên token có tiền tố mà không có trong bảng thì là static token (một
+  user tự đặt static token `bo_...`): người đó vẫn quản lý token được. Không state mới, không đổi kiểu dùng chung, không
+  sửa thêm file port.
+- **Alternatives considered** (khối lệnh của guide gợi ý một dấu trên accountability hoặc `res.locals`): thuộc tính mới
+  trên `Accountability` (kiểu dùng chung với extension và mọi service); `WeakSet` các object accountability (khó thấy
+  khi đọc code); gán `req.namedToken` trong `authenticate.ts` (sửa thêm một file port và phải đổi kiểu trả về của
+  `getAccountabilityForToken`).
+- **Giới hạn**: luật này chỉ chặn route của 037. Token có tên vẫn có mọi quyền khác của user, gồm đặt static token
+  hoặc đổi mật khẩu của chính mình khi một policy cho sửa `directus_users` (quyền tối thiểu của app không cho; spec,
+  Edge Cases).
+
+## R5. `last_used`: nhiều nhất một lần mỗi phút, không state trong process
+
+- **Decision**: câu `select` của R3 đọc luôn `last_used`. Nếu rỗng hoặc cũ hơn 60 giây, `findTokenUser` phát một câu
+  `UPDATE backoffice_tokens SET last_used = <now> WHERE id = ?` không chờ kết quả; lỗi chỉ ghi một dòng `warn` không kèm
+  token. Trong vòng 60 giây không có câu ghi nào.
+- **Rationale**: không thêm round trip ở đa số request; không bộ đếm trong process (Nguyên tắc VII: nhiều replica vẫn
+  đúng, mỗi replica đọc giá trị trong DB). Vài request đồng thời ngay lúc quá 60 giây có thể cùng ghi: vô hại.
+- **Alternatives considered**: ghi ở mọi request (một câu UPDATE mỗi request); `UPDATE ... WHERE last_used < ?` ở mọi
+  request (vẫn một round trip); gom trong bộ nhớ rồi ghi định kỳ (state trong process, mất khi SIGTERM).
+
+## R6. Route, mã lỗi, cache
+
+- **Decision**: controller mới `apps/api/src/controllers/backoffice-tokens.controller.ts` theo
+  `backoffice-sessions.controller.ts` (hàm `me`, `target`), bảy route ở [contracts/api.md](./contracts/api.md). Logic ở
+  module thuần `auth/tokens/tokens.ts` nhận `knex` (list, create, rename, remove, `findTokenUser`, `isNamedToken`,
+  `deleteTokensOfUsers`). Mã lỗi: không user → 401; `:pk` không phải admin, `:pk` lạ hay sai dạng, `:id` lạ, sai dạng
+  hay của user khác, người gọi bằng token có tên ở route ghi → 403 `FORBIDDEN`; body sai → 400 `INVALID_PAYLOAD` (Joi,
+  như controller passkey); quá 20 token → 400 `INVALID_PAYLOAD` với `reason` nêu giới hạn. Mọi câu trả lời đặt
+  `res.locals.cache = false`; câu trả lời của POST thêm header `Cache-Control: no-store`.
+- **Rationale**: đúng mã lỗi của 029 và 036 (403 cho id lạ để không lộ id có thật); không mã lỗi mới.
+- **Số tối đa**: đếm rồi insert, không khóa. Hai lần tạo đồng thời khi còn một chỗ có thể vượt một token; ghi comment
+  `shortcut:` ở code. Chấp nhận vì giới hạn là để chặn lạm dụng, không phải ràng buộc dữ liệu.
+- **Alternatives considered**: `BackofficeTokensService extends ItemsService` như 025 (kéo theo permissions, activity,
+  revisions mà clarify câu 4 không muốn; phải giấu cột băm như 035).
+
+## R7. Response cache dùng chung
+
+- **Decision**: không guard mới. Khóa cache có `user` và không có cách xác thực (`apps/api/src/utils/get-cache-key.ts:51`),
+  nên request bằng token có tên dùng chung khóa với phiên và static token của cùng user: cùng user, cùng quyền, cùng
+  câu trả lời. Các route của 037 không ghi cache (R6) nên cũng không đọc được gì từ cache.
+- **Kiểm**: một ca parity đọc `/items` hai lần bằng token có tên ở cặp bật cache [Inference tới khi ca đó xanh].
+
+## R8. Environment Sync (032)
+
+- **Decision**: không sửa `apps/api/src/sync/`. Nguồn nhận `Authorization: Bearer` (`sync/source.ts:40`) qua middleware
+  `authenticate` như mọi request, nên token có tên của admin ở nguồn chạy được [Inference]. Bảng token không có trong
+  `sync/groups.ts`, nên state không chứa nó.
+- **Kiểm**: một ca trong `tests/parity/src/sync/diff.test.ts` dùng token có tên của admin nguồn; một unit test khẳng
+  định không group nào của `groups.ts` trỏ vào `backoffice_tokens`.
+
+## R9. Xóa theo user
+
+- **Decision**: thêm một lệnh xóa cạnh lệnh của passkey ở `UsersService.deleteMany`
+  (`apps/api/src/services/users.service.ts:342`–`:345`), cùng cách kiểm `hasTable`. REST, GraphQL, flow và extension
+  đều xóa user qua service này (comment của 029).
+- **Giới hạn**: user bị xóa ở Directus để lại dòng mồ côi; dòng đó không xác thực được vì câu join của R3 không thấy
+  user. Không dọn tự động (ngoài phạm vi).
+
+## R10. Web
+
+- **Decision**: `composables/use-tokens.ts` theo `use-sessions.ts` (lượt `GET` đầu là probe, 404 = ẩn);
+  `modules/users/components/UserTokens.vue` trên recipe Q-54 (card) và Q-47 (menu dòng Rename/Delete, nút đầu card tắt
+  khi tới giới hạn); đặt sau `UserSessions` ở `UserItemRoute.vue:486`. Không component mới: `BoTable`, `BoDialog`
+  (`persistent`, `fallbackFocus`), `BoInput`, `BoSelect`, `BoDatePicker` (`type="date"`), `BoButton`, `BoChip`,
+  `BoMenu`, `BoNotice`, `useClipboard`.
+- **Chưa có recipe** (ghi thành Q-55 ở [contracts/web.md](./contracts/web.md), chờ design owner duyệt, không tự chọn):
+  hộp thoại hiện giá trị bí mật một lần; ô chọn hạn dùng có "ngày tự chọn".
+- **Hạn dùng**: web gửi `expires` là một thời điểm ISO hoặc `null`. N ngày = lúc tạo + N × 24 giờ; ngày tự chọn = 23:59:59
+  của ngày đó theo giờ của trình duyệt; API chỉ kiểm `expires` ở tương lai.
+- **Giá trị token**: chỉ nằm trong một `ref` của component tới khi hộp thoại đóng; không vào store, URL, log (như
+  `SystemToken.vue`).
+
+## R11. Parity, benchmark
+
+- **Decision**: `tests/parity/src/auth/api-tokens.test.ts` trong bộ rút gọn của `suite.ts` (cạnh `auth/sessions.test.ts`),
+  kiểm từng app như suite của 036; bốn mã D-221..D-221.3 loại `doc` trong `tests/parity/accepted-differences.ts`.
+  Normalizer đã bỏ mọi collection `backoffice_*` theo tiền tố (`tests/parity/src/normalizers.ts:42`), không cần sửa.
+  Các test có danh sách version hoặc bảng thêm bảng mới: `bootstrap/cli.test.ts`, `bootstrap/cross.test.ts`,
+  `deploy/backoffice-migrations.test.ts`, `apps/api/src/database/validate-migrations.test.ts`.
+- **Benchmark**: `benchmark-items` đã xác thực bằng static token (`tests/benchmark/src/seed-items.ts:123`), nên đo
+  đường static token trước và sau lượt 1 bằng chính workflow đó (không tệ hơn Directus quá 10 %). Thêm một dòng chỉ
+  Backoffice "GET /items (named token)" cùng cách dòng `?search=` của 030.
+
+## R12. E2E, docs
+
+- **E2E**: `apps/web-e2e/src/users-tokens.spec.ts` ở ba cấu hình; `helpers/allowed-paths.ts` và
+  `apps/web/src/test-utils/fetch.ts` thêm bảy request (id 252–258, sau 251 của 036).
+- **Docs 033**: mục "API token" sau "Phiên đăng nhập" trong `guides/users.md` (vi và en); một câu ở
+  `guides/environment-sync.md` (vi và en); bảy operation trong `api/supplement/backoffice.yaml` + `en.json`, rồi
+  `sync-docs-api.mjs` trong cùng commit với route (bài học 036: thiếu thì `quality` đỏ).
+
+## R13. Hai lượt
+
+Lượt 1 API (migration, module, chỗ sửa `get-accountability-for-token.ts`, controller, xóa theo user, parity, docs API
+supplement, benchmark). Lượt 2 web (composable, card, chuỗi, E2E, guides, recipe Q-55 vào `component-specs.md`, ghi chú
+"(037: ...)" ở spec 003, 015, 032, đóng spec).
+
+## Điều đã kiểm bằng đọc code, thay cho [Unverified] của guide
+
+- Chỗ đọc token: query `access_token`, header Bearer, cookie phiên ở `extract-token.ts`; một nơi gọi hàm xác thực.
+  WebSocket không có transport (D-17), 037 không thêm gì.
+- Response cache khóa theo user (`get-cache-key.ts:51`), không theo cách xác thực.
+- Log HTTP che header `authorization`, `cookie` và `access_token` (`apps/api/src/logger/index.ts:101`,
+  `redact-query.ts:8`).
+- `directus_users.token` có index unique (migration `20211103A-set-unique-to-user-token.ts` của DR).
+- Quyền tối thiểu của app không có quyền sửa `directus_users`.
+- `BoDatePicker` nhận `type: 'date'`; `BoDialog` có `persistent` (Esc vẫn đóng) và `fallbackFocus`.
+
+## Chưa kiểm
+
+- [Unverified] Admin đọc được cột `token_hash` qua flow hoặc extension dùng `ItemsService` trên system collection ẩn
+  hay không (bảng passkey có cùng tính chất với `public_key`). Giá trị băm của 256 bit ngẫu nhiên không cho ra token;
+  lượt 1 ghi kết quả đọc code vào đây.
+- [Unverified] Thời gian thêm của lượt trượt trên `directus_users.token` cho token có tên: đo bằng dòng benchmark mới.

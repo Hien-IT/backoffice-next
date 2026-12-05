@@ -5,7 +5,7 @@
 **Created**: 2026-12-05
 **Status**: Draft (spec và clarify 2026-12-05, 5 câu: token có tên không quản lý token (403), admin tạo được token cho
 user khác, cho phép "không hết hạn" với mặc định 90 ngày, không ghi activity, không đòi mật khẩu và mọi provider tạo
-được; chưa plan. D-221.x và các mặc định chưa hỏi chờ duyệt sau plan.)
+được; plan 2026-12-05. Chờ chủ dự án duyệt: D-221..D-221.3, recipe Q-55 và mười bốn điểm của plan.md. Chưa tasks.)
 **Input**: User description: "Feature 037: nhiều API token có tên và hạn dùng cho mỗi user. Bối cảnh: Directus 11.17.4
 cho mỗi user đúng một static token (directus_users.token, lưu nguyên văn trong DB, không tên, không hạn, đổi là mất
 token cũ); script, CI và Environment Sync (032, cần static token của admin) phải dùng chung một token không hết hạn. Đây
@@ -201,8 +201,8 @@ dùng token có tên của admin ở nguồn.
   token được tra trước như ở Directus, nên nó vẫn là static token của user đó; không ảnh hưởng token có tên nào.
 - Token được dùng đúng lúc đang bị xóa hoặc vừa quá hạn: request đã qua bước xác thực thì chạy xong; request kế tiếp bị
   từ chối.
-- Hai request tạo token cùng lúc khi user còn đúng một chỗ trống: có thể vượt số tối đa một token [Inference]; plan
-  quyết định có cần chặn không.
+- Hai request tạo token cùng lúc khi user còn đúng một chỗ trống: có thể vượt số tối đa một token (plan R6: đếm rồi
+  ghi, không khóa; chờ duyệt).
 - Đổi mật khẩu, đặt mật khẩu tạm (034), mật khẩu hết hạn (035), thu hồi phiên (036): token có tên không bị xóa và vẫn
   dùng được, như static token của Directus. Muốn cắt thì xóa token hoặc khóa user.
 - User có `enforce_tfa` hoặc đăng nhập bằng passkey: token có tên không qua bước TFA, như static token.
@@ -267,7 +267,8 @@ dùng token có tên của admin ở nguồn.
 - **FR-016**: Static token của Directus và token dạng JWT (phiên, access token) PHẢI được xử lý đúng như trước 037, theo
   đúng thứ tự cũ; 037 KHÔNG thêm lượt đọc DB nào vào đường của hai loại đó khi chúng hợp lệ.
 - **FR-017**: Hệ thống PHẢI ghi lần dùng cuối của token; để không ghi DB ở mỗi request, giá trị được cập nhật nhiều
-  nhất một lần mỗi phút cho mỗi token (mặc định của spec, chờ duyệt sau plan), và lỗi khi ghi KHÔNG làm request thất bại.
+  nhất một lần mỗi phút cho mỗi token (mặc định của spec, chờ duyệt sau plan; plan R5: ngưỡng tính trên giá trị trong
+  DB, không state trong process), và lỗi khi ghi KHÔNG làm request thất bại.
 - **FR-018**: Token có tên KHÔNG có phạm vi quyền riêng, giới hạn IP riêng hay xoay vòng tự động (Ngoài phạm vi).
 
 **Admin và user khác**
@@ -285,8 +286,9 @@ dùng token có tên của admin ở nguồn.
   lần), trong log, activity, revisions, cache câu trả lời dùng chung hay state của Environment Sync.
 - **FR-024**: Người gọi xác thực bằng token có tên KHÔNG tạo, đổi tên hay xóa được token có tên (403); đọc danh sách
   thì được (chốt clarify 2026-12-05 câu 1). Luật này áp dụng cho cả route "của mình" lẫn route của admin với user khác.
+  Một static token của Directus trùng tiền tố với token có tên vẫn là static token và quản lý token được (plan R4).
 - **FR-025**: Đổi tên hoặc xóa bằng mã không tồn tại hoặc mã của token thuộc user khác PHẢI nhận cùng một câu trả lời,
-  không làm lộ mã đó có thật hay không.
+  không làm lộ mã đó có thật hay không (403 `FORBIDDEN`, plan R6).
 - **FR-026**: Mọi chức năng của 037 PHẢI từ chối người chưa đăng nhập và phiên share.
 - **FR-027**: Câu trả lời của 037 KHÔNG được lấy từ hay ghi vào cache câu trả lời dùng chung.
 - **FR-028**: Xóa một hay nhiều user ở Backoffice PHẢI xóa token của các user đó.
@@ -304,7 +306,8 @@ dùng token có tên của admin ở nguồn.
   và không báo lỗi.
 - **FR-033**: Bảng token PHẢI được tạo bằng migration riêng của Backoffice (chỉ `up`, mọi vendor, chạy lại được), là
   system collection ẩn ở Backoffice (không đọc ghi được qua `/items`, không có trong GraphQL) và là bảng Directus không
-  quản lý; Directus trên cùng DB PHẢI chạy như trước.
+  quản lý; Directus trên cùng DB PHẢI chạy như trước. Version của migration theo ngày viết (`20261205B` nếu viết
+  2026-12-05; plan R1).
 - **FR-034**: Static token của Directus (field Token ở trang user, interface `system-token`) PHẢI giữ nguyên ở cả hai
   app.
 - **FR-035**: Token có tên của một admin PHẢI dùng được làm token nguồn của Environment Sync (032); state của
@@ -322,7 +325,7 @@ dùng token có tên của admin ở nguồn.
   Anh; trang hướng dẫn Environment Sync PHẢI nhắc token có tên dùng được làm token nguồn; phần API reference PHẢI có các
   chức năng mới kèm ai được gọi.
 - **FR-040**: Đường xác thực của static token của Directus KHÔNG được chậm đi quá 10% so với trước 037 (đo bằng
-  benchmark có sẵn); đường của token có tên có một dòng đo riêng, chỉ ở Backoffice.
+  `benchmark-items`, vốn xác thực bằng static token; plan R11); đường của token có tên có một dòng đo riêng, chỉ ở Backoffice.
 
 ### Key Entities
 
@@ -364,10 +367,10 @@ bốn mã là đề xuất, chờ chủ dự án duyệt sau `/speckit.plan`.
 
 | Mã | Hạng mục | Directus 11.17.4 | App mới | Lý do | Loại (đổi thương hiệu / ngoài phạm vi / khác) | Gỡ ở |
 |----|----------|------------------|---------|-------|-----------------------------------------------|-------|
-| D-221 | Chức năng của 037 dưới `/backoffice/`: đọc, tạo, đổi tên, xóa token có tên của mình; admin đọc, tạo, xóa token của user khác | 404 | Có: danh sách không kèm giá trị hay băm (cũng là cách app nhận biết API là Backoffice); lần tạo trả giá trị một lần; không vào cache dùng chung | Đề xuất 2026-12-04, chủ dự án chọn làm 2026-12-05 | khác (chờ duyệt) | — |
-| D-221.1 | Token có tên gửi làm access token (header Bearer, query `access_token`; REST, GraphQL) | 401 `INVALID_CREDENTIALS` (Directus chỉ biết `directus_users.token`) | Nhận: request chạy với quyền của chủ token; hết hạn, đã xóa, user không `active` → 401 như token sai | Cùng D-221 | khác (chờ duyệt) | — |
-| D-221.2 | Giao diện: card API Tokens trên trang user | Không có | Card sau card Sessions, chỉ khi API là Backoffice và người xem là chính user hoặc admin; khi API là Directus app gửi một yêu cầu nhận biết và nhận 404 | Cùng D-221 | khác (chờ duyệt) | — |
-| D-221.3 | Bảng `backoffice_tokens` trong DB dùng chung | Bảng không quản lý (không có trong `directus_collections`) | System collection ẩn: 403 trên `/items`, không có trong GraphQL, không có trong danh sách Data Model | Nguyên tắc II (3.2.0), như D-207.1 của 029 | khác (chờ duyệt) | — |
+| D-221 | Chức năng của 037 dưới `/backoffice/`: đọc, tạo, đổi tên, xóa token có tên của mình; admin đọc, tạo, xóa token của user khác | 404 | Có: danh sách không kèm giá trị hay băm (cũng là cách app nhận biết API là Backoffice); lần tạo trả giá trị một lần; không vào cache dùng chung | Đề xuất 2026-12-04, chủ dự án chọn làm 2026-12-05 | khác (`doc`, chờ duyệt) | — |
+| D-221.1 | Token có tên gửi làm access token (header Bearer, query `access_token`; REST, GraphQL) | 401 `INVALID_CREDENTIALS` (Directus chỉ biết `directus_users.token`) | Nhận: request chạy với quyền của chủ token; hết hạn, đã xóa, user không `active` → 401 như token sai | Cùng D-221 | khác (`doc`, chờ duyệt) | — |
+| D-221.2 | Giao diện: card API Tokens trên trang user | Không có | Card sau card Sessions, chỉ khi API là Backoffice và người xem là chính user hoặc admin; khi API là Directus app gửi một yêu cầu nhận biết và nhận 404 | Cùng D-221 | khác (`doc`, chờ duyệt) | — |
+| D-221.3 | Bảng `backoffice_tokens` trong DB dùng chung | Bảng không quản lý (không có trong `directus_collections`) | System collection ẩn: 403 trên `/items`, không có trong GraphQL, không có trong danh sách Data Model | Nguyên tắc II (3.2.0), như D-207.1 của 029 | khác (`doc`, chờ duyệt) | — |
 
 **Cần xác nhận** (design owner, Nguyên tắc XII):
 
@@ -405,6 +408,22 @@ Không hỏi ở phiên này (hết 5 câu), giữ mặc định của spec, ch�
 - Ngày tự chọn hết hạn vào cuối ngày theo giờ của trình duyệt người tạo; token hết hạn không tự bị xóa; tên không cần
   duy nhất (Edge Cases).
 
+### Sửa câu chữ khi `/speckit.plan` (2026-12-05, research R1, R2, R4, R5, R6, R11)
+
+- **FR-025, US3 kịch bản 7, US4 kịch bản 6** (R6): "cùng một câu trả lời" là 403 `FORBIDDEN`, như passkey của 029 và
+  phiên của 036.
+- **FR-009, Assumptions** (R2): "vài ký tự cuối" là 4 ký tự.
+- **FR-033** (R1): version của migration theo ngày viết.
+- **FR-024** (R4): người gọi là token có tên khi giá trị gửi lên có trong bảng token; không thêm dấu vào accountability.
+- **FR-017** (R5): ngưỡng một phút tính trên giá trị đọc từ DB.
+- **Edge Cases** (R6): hai lần tạo đồng thời có thể vượt giới hạn một token.
+- **Bảng khác biệt** (R11): bốn mã loại `doc`.
+- **Edge Cases, quyền tối thiểu của app**: đã đọc `app-access-permissions.yaml`, thay cho ghi chú [Unverified] của bản
+  đầu.
+
+Mười bốn điểm chờ duyệt ở mục "Điểm chờ chủ dự án duyệt" của [plan.md](./plan.md); recipe nháp Q-55 và bảng chuỗi ở
+[contracts/web.md](./contracts/web.md).
+
 ## Assumptions
 
 Mục ghi "chốt clarify" đã có câu trả lời của chủ dự án ở Clarifications; các mục còn lại là mặc định của spec (đề xuất
@@ -425,7 +444,7 @@ Mục ghi "chốt clarify" đã có câu trả lời của chủ dự án ở Cl
 - Token có tên có đủ quyền của user; không phạm vi riêng. Nó bỏ qua TFA và sống qua lần đổi mật khẩu, như static token.
 - Token hết hạn còn trong danh sách tới khi xóa; không có việc dọn tự động.
 - Mã (id) của token là mã không bí mật, dùng để đổi tên và xóa.
-- "Vài ký tự cuối" là 4 ký tự cuối của giá trị (plan chốt số ký tự).
+- "Vài ký tự cuối" là 4 ký tự cuối của giá trị (plan R2).
 - Danh sách xếp theo ngày tạo, mới nhất trước; không phân trang (tối đa 20 dòng).
 - Danh sách không tự làm mới theo thời gian; tải khi mở trang và sau mỗi thao tác.
 - Không `down`: gỡ tay bằng xóa bảng và dòng migration trong `backoffice_migrations`.
