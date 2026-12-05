@@ -37,6 +37,10 @@ export default mergeConfig(
 						// SC-004 timings are measured alone and without coverage (CI step "web perf", PERF=1); inside the
 						// coverage run they measure the runner's load, not the app.
 						exclude: process.env['PERF'] ? [] : ['src/**/perf.browser.test.ts'],
+						// Owner 2026-12-05: one retry on CI. On the GitHub-hosted runners a different browser test timed out in
+						// each of three runs (keyboard, Tabular, Cards), all green locally. Not for the PERF timings, and not
+						// locally, where a flaky test should show.
+						retry: process.env['CI'] && !process.env['PERF'] ? 1 : 0,
 						browser: {
 							enabled: true,
 							provider: 'playwright',
