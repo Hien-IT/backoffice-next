@@ -52,6 +52,10 @@ Thêm mục mới (ví dụ spec 030) thì thêm một dòng ở đây, anchor l
   - [034: Mật khẩu tạm do admin đặt, bắt đổi mật khẩu khi đăng nhập](#034-mật-khẩu-tạm-do-admin-đặt-bắt-đổi-mật-khẩu-khi-đăng-nhập)
   - [035: Password policy chi tiết theo hệ thống và theo access policy](#035-password-policy-chi-tiết-theo-hệ-thống-và-theo-access-policy)
   - [036: Quản lý phiên đăng nhập (xem và thu hồi phiên)](#036-quản-lý-phiên-đăng-nhập-xem-và-thu-hồi-phiên)
+  - [037: Nhiều API token có tên và hạn dùng cho mỗi user](#037-nhiều-api-token-có-tên-và-hạn-dùng-cho-mỗi-user)
+  - [038: Khóa tài khoản tạm thời sau nhiều lần đăng nhập sai](#038-khóa-tài-khoản-tạm-thời-sau-nhiều-lần-đăng-nhập-sai)
+  - [039: Import, Export XLSX](#039-import-export-xlsx)
+  - [040: Trang trạng thái hệ thống trong Settings](#040-trang-trạng-thái-hệ-thống-trong-settings)
 - [7. Phần chung của `/speckit.plan`](#7-phần-chung-của-speckitplan)
 - [8. Chọn model cho từng bước](#8-chọn-model-cho-từng-bước)
 - [9. Mẹo khi chạy](#9-mẹo-khi-chạy)
@@ -307,6 +311,10 @@ Làm theo thứ tự. Mỗi dòng là một lần `/speckit.specify`.
 | 034 | Mật khẩu tạm do admin đặt, bắt đổi mật khẩu khi đăng nhập (cột bo_password_change_required); chỉ Backoffice   | 003, 012, 015, 022, 029, 033 | BE, FE |
 | 035 | Password policy chi tiết (độ mạnh, hết hạn, lịch sử) theo hệ thống và theo access policy; chỉ Backoffice       | 003, 004, 012, 015, 016, 022, 025, 032, 033, 034 | BE, FE |
 | 036 | Quản lý phiên đăng nhập: xem và thu hồi phiên của mình, admin thu hồi phiên của user khác; chỉ Backoffice (xong 2026-12-05, CI 47423677862) | 003, 012, 015, 029, 033, 034 | BE, FE |
+| 037 | Nhiều API token có tên và hạn dùng cho mỗi user (bảng backoffice_tokens); chỉ Backoffice (đề xuất 2026-12-04, chưa chọn làm) | 003, 012, 015, 029, 032, 033, 036 | BE, FE |
+| 038 | Khóa tài khoản tạm thời sau N lần đăng nhập sai, tự mở sau X phút (luật của password policy); chỉ Backoffice (đề xuất 2026-12-04, chưa chọn làm) | 003, 029, 033, 034, 035 | BE, FE |
+| 039 | Import, Export XLSX (định dạng mới của /items, /utils/import, /utils/export và quyền 025); chỉ Backoffice (đề xuất 2026-12-04, chưa chọn làm) | 005, 010, 014, 024, 025, 033 | BE, FE |
+| 040 | Trang trạng thái hệ thống trong Settings (migration, index job, cache, Redis, storage, extension); chỉ Backoffice (đề xuất 2026-12-04, chưa chọn làm) | 001, 016, 020, 021, 022, 030, 032, 033 | BE, FE |
 
 **Mẹo:** API mới giống hệt Directus, nên FE (012–018) có thể bắt đầu ngay, trỏ vào Directus thật. Khi BE xong thì đổi
 URL sang NestJS. Hai mảng chạy song song được.
@@ -327,6 +335,11 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
 - **Feature đã xong**: khối `/speckit.specify` là prompt đã chạy (thêm câu `SPECIFY_FEATURE` từ 012). Các khối còn lại
   soạn lại từ kết quả trong `specs/<feature>/` (tasks.md, checklists/) và CLAUDE.md, để tham khảo hoặc chạy lại; không
   phải nguyên văn lệnh đã chạy.
+- **Feature 037–040** là đề xuất của Claude ngày 2026-12-04, chủ dự án chưa chọn làm. Số feature, mã D (037 = D-221,
+  038 = D-222, 039 = D-223, 040 = D-224) và số recipe Q giữ theo thứ tự đề xuất. Làm theo thứ tự khác thì đổi số thư
+  mục, `SPECIFY_FEATURE`, mã D và số Q trong các khối lệnh theo thứ tự chạy `/speckit.specify` (mã D kế tiếp hiện là
+  D-221, recipe kế tiếp Q-55, ngày của migration là ngày viết). Mọi dòng ở bảng cuối từng mục là đề xuất, chưa câu nào
+  được chốt.
 
 ### 001: Nền tảng workspace và kết nối hệ thống
 
@@ -3790,6 +3803,438 @@ Ghi chú đưa vào spec và plan 036 (đọc code ngày 2026-12-04, chưa chạ
   `apps/web/src/composables/use-passkeys.ts`, probe `use-passkey-support.ts`.
 - Số recipe design-system kế tiếp là Q-54 (Q-53 dùng ở 035, `design-system/docs/component-specs.md:2246`).
 - [Unverified] Cấu hình E2E `cors` trỏ vào API nào và card hiện hay ẩn ở đó: chưa đọc, plan quyết định.
+
+### 037: Nhiều API token có tên và hạn dùng cho mỗi user
+
+Trạng thái: đề xuất của Claude ngày 2026-12-04 (mục 2 của danh sách), chủ dự án chưa chọn làm; chưa chạy bước nào. Mục
+này soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử); mọi dòng ở bảng cuối mục là đề xuất. Thư
+mục: `specs/037-api-tokens/`. Làm trên: `main`, không tạo branch. Model: mục 8, cột "feature còn lại"; lượt 1 (sửa
+`get-accountability-for-token.ts`, chạy ở mọi request) chạy `/speckit.implement` ở effort xhigh. Không sửa constitution:
+bảng `backoffice_tokens` mới đi qua migration riêng (Nguyên tắc II từ 3.2.0, như `backoffice_passkeys` của 029). Khác
+biệt API ghi theo Nguyên tắc X từ D-221. Không dependency mới, không biến môi trường mới.
+
+Lưu ý: không stage `apps/api/project.json`, `apps/web/project.json` (thay đổi của session khác).
+
+**Ảnh hưởng tới Directus** (không sửa code, cấu hình hay DB của Directus):
+
+- Directus 11.17.4 có một static token cho mỗi user (`directus_users.token`, lưu nguyên văn, không tên, không hạn). Field
+  đó và interface `system-token` giữ nguyên ở cả hai app.
+- Token có tên chỉ Backoffice hiểu: gửi token đó tới Directus trên cùng DB nhận 401 `INVALID_CREDENTIALS` (ghi ở
+  D-221.1). `backoffice_tokens` là bảng Directus không quản lý.
+- Endpoint mới chỉ có ở `/backoffice/` (D-189.6), Directus 404.
+
+**Code port từ Directus bị sửa** (mỗi chỗ ghi comment `Backoffice (spec 037, D-221)` theo Nguyên tắc IX, giữ dòng
+`Ported from` ở đầu file): `apps/api/src/utils/get-accountability-for-token.ts` (nhánh token không phải JWT: không tìm
+thấy ở `directus_users.token` thì tra bảng mới), web `modules/users/routes/UserItemRoute.vue` (thêm card sau card
+Sessions). Code mới: migration tạo `backoffice_tokens`, controller `backoffice-tokens.controller.ts` (cạnh
+`backoffice-sessions.controller.ts`), web `modules/users/components/UserTokens.vue` và `composables/use-tokens.ts`.
+Không chạm: auth drivers, JWT, phiên, permissions engine, GraphQL, `system-token`.
+
+**1. `/speckit.specify`**
+
+```text
+/speckit.specify Làm trên main, không tạo branch (không chạy git checkout -b): tạo thư mục specs/037-api-tokens và đặt SPECIFY_FEATURE=037-api-tokens khi chạy script .specify. Feature 037: nhiều API token có tên và hạn dùng cho mỗi user. Bối cảnh: Directus 11.17.4 cho mỗi user đúng một static token (directus_users.token, lưu nguyên văn trong DB, không tên, không hạn, đổi là mất token cũ); script, CI và Environment Sync (032, cần static token của admin) phải dùng chung một token không hết hạn. Đây là tính năng chỉ của Backoffice (như 029, 034, 035, 036). Mục tiêu: 1. User mở trang của mình (/users/:id) thấy card "API Tokens" sau card Sessions: mỗi token một dòng với tên, vài ký tự cuối để nhận ra, ngày tạo, lần dùng cuối, hạn hết. 2. User tạo token: nhập tên, chọn hạn (7, 30, 90, 365 ngày, ngày tự chọn, hoặc không hết hạn); giá trị token hiện đúng một lần trong hộp thoại có nút chép, sau đó không đọc lại được. 3. User đổi tên và xóa token của mình (hộp thoại xác nhận). 4. Token dùng như static token của Directus: header Authorization Bearer hoặc query access_token, trên REST và GraphQL; request chạy với đúng quyền của user đó (role, policies, admin, app). Token hết hạn, token đã xóa, token của user không active nhận 401 như token sai. 5. Admin mở trang của user khác thấy cùng card, tạo và xóa token của user đó; người không phải admin không xem hay sửa được token của người khác, kể cả khi có quyền update directus_users. 6. Giá trị token không lưu trong DB (chỉ lưu hash), không có trong câu trả lời nào sau lần tạo, không có trong log, activity, revisions. 7. Xóa user thì token của user đó mất. 8. Token có tên của admin dùng được làm token nguồn của Environment Sync (032). 9. Static token của Directus (field Token ở trang user) giữ nguyên. 10. Khi API là Directus (cấu hình proxy-directus của E2E) card không hiện. Dữ liệu: bảng mới backoffice_tokens qua migration riêng của Backoffice. API: route dưới /backoffice/ (GET, POST, PATCH tên, DELETE cho chính mình; GET, POST, DELETE cho admin với user khác), câu trả lời không vào response cache dùng chung. Khác biệt với Directus ghi từ D-221, chủ dự án duyệt theo Nguyên tắc X (bảng "Khác biệt so với Directus" theo FR-101 để tests/parity/src/spec-differences.ts đọc được): D-221 các route /backoffice/users/me/tokens và /backoffice/users/:pk/tokens, Directus 404; D-221.1 token có tên được Backoffice nhận, Directus cùng DB trả 401. Parity: Directus 404 trên route mới; token có tên gọi /users/me ở Backoffice 200, ở Directus 401; static token của Directus chạy như cũ ở cả hai app; token hết hạn 401. E2E: users-tokens.spec.ts ở ba cấu hình (proxy-api: tạo, thấy giá trị một lần, gọi API bằng token, xóa, gọi lại 401; proxy-directus: card ẩn). Chuỗi en-US và vi-VN mới ở overlay; trang hướng dẫn Users của docs (033) có mục mới ở hai ngôn ngữ, API supplement của docs có các route mới. Ngoài phạm vi: phạm vi quyền riêng cho từng token (scope, chỉ đọc, theo collection), giới hạn IP cho từng token, xoay vòng token tự động, token không gắn user (service account), thông báo trước khi token hết hạn, bỏ static token của Directus, màn tương ứng trên Directus app.
+```
+
+**2. `/speckit.clarify`**
+
+```text
+/speckit.clarify Đặt SPECIFY_FEATURE=037-api-tokens khi chạy script .specify. Hỏi nếu spec chưa rõ: tạo token có cần nhập lại mật khẩu không (đề xuất không: Directus cho đặt static token không cần mật khẩu; passkey của 029 thì cần); một request xác thực bằng token có tên có được tạo, đổi tên, xóa token khác không (đề xuất không, 403: token lộ không tự sinh thêm token; chỉ phiên đăng nhập và static token mới quản lý token); admin có được tạo token cho user khác không hay chỉ xóa (đề xuất được tạo: tài khoản dịch vụ do admin quản lý); số token tối đa mỗi user (đề xuất 20); có bắt buộc hạn không hay cho "không hết hạn" (đề xuất cho phép, mặc định của hộp thoại là 90 ngày); tạo và xóa token có ghi activity không (đề xuất không, như thu hồi phiên của 036); "lần dùng cuối" chính xác tới đâu (đề xuất: ghi nhiều nhất một lần mỗi phút cho mỗi token để không thêm một câu UPDATE vào mọi request); user có provider LDAP/SSO có tạo token được không (đề xuất có: static token của Directus cũng không phân biệt provider). Ghi "Clarifications" vào spec; D-221.x cập nhật theo câu trả lời.
+```
+
+**3. `/speckit.plan`** (sau bước này, chủ dự án duyệt D-221+)
+
+```text
+/speckit.plan Đặt SPECIFY_FEATURE=037-api-tokens khi chạy script .specify. Phần chung BE/FE như mục 7. Đọc trước: apps/api/src/utils/get-accountability-for-token.ts (nhánh JWT ở :25, nhánh static token ở :44 tra directus_users.token với status active, không thấy thì InvalidCredentialsError), middleware gọi hàm này và chỗ đọc token từ header/query, apps/api/src/controllers/backoffice-sessions.controller.ts và backoffice-passkeys.controller.ts (mẫu route /backoffice/users/me/* và /backoffice/users/:pk/* chỉ admin, res.locals.cache = false), apps/api/src/database/backoffice-migrations/20261101A-create-backoffice-passkeys.ts (mẫu bảng không FK, system collection ẩn, xóa theo user D-207.2), apps/api/src/auth/sessions (sessionId = sha256), apps/api/src/sync/source.ts (:40 gửi Authorization Bearer tới nguồn), web: apps/web/src/modules/users/components/UserSessions.vue, UserPasskeys.vue, composables/use-sessions.ts, apps/web/src/interfaces/_system/system-token, apps/web/src/modules/users/routes/UserItemRoute.vue, apps/web/src/docs/content/guides/users.md và bản en, apps/web/src/docs/api/supplement. Quyết định kỹ thuật cần ghi ở plan: 1. Migration riêng (tên theo ngày viết) tạo backoffice_tokens: id uuid v4, user uuid có index, name string(255), token_hash string(64) unique (sha256 hex của token), hint string(8) (vài ký tự cuối), expires timestamp cho phép rỗng, date_created, last_used cho phép rỗng; không FK, system collection ẩn, 403 trên /items, ngoài crudSafeSystemCollections như backoffice_passkeys; dòng xóa cùng user và khi xóa user hàng loạt. 2. Dạng token: tiền tố cố định `bo_` + 32 byte ngẫu nhiên (crypto.randomBytes) mã base64url; chỉ lưu sha256 (token ngẫu nhiên đủ dài nên không cần argon2, tra bằng một câu WHERE token_hash = ?). 3. Xác thực: giữ nguyên thứ tự của DR (JWT, rồi directus_users.token); chỉ khi không thấy và token bắt đầu bằng `bo_` mới tra backoffice_tokens join directus_users (status active, expires rỗng hoặc > now), nên đường static token của DR không thêm câu query nào; kết quả dựng accountability y như nhánh static token (user, role, roles, admin, app); thêm một dấu trên accountability hoặc res.locals để route quản lý token biết người gọi dùng token có tên (clarify câu 2) mà không đổi kiểu Accountability dùng chung. 4. last_used: UPDATE có điều kiện (last_used rỗng hoặc cũ hơn ngưỡng của clarify), không chờ kết quả, lỗi chỉ ghi log. 5. Route: GET /backoffice/users/me/tokens (cũng là probe của web), POST (name, expires) trả giá trị token đúng một lần, PATCH /:id chỉ đổi name, DELETE /:id; GET, POST, DELETE dưới /backoffice/users/:pk/tokens chỉ admin_access (không admin → 403); id lạ hay của user khác → 403 như passkey và phiên; quá số tối đa → 400; mọi câu trả lời đặt res.locals.cache = false; không chạy cho share, public. Joi cho body. 6. Câu trả lời danh sách: id, name, hint, expires, date_created, last_used; không token, không token_hash. 7. Response cache dùng chung khóa theo user: request bằng token có tên dùng cùng khóa với phiên của user đó, như static token của DR; kiểm bằng parity rằng không cần guard mới. 8. Environment Sync: token có tên của admin ở nguồn chạy được (một ca trong parity profile sync hoặc unit của source.ts); state của sync không bao giờ chứa backoffice_tokens. 9. Web: use-tokens.ts (probe + list + create + rename + delete), UserTokens.vue trên recipe của card Sessions (BoTable, hộp thoại tạo với BoSelect hạn dùng, hộp thoại hiện token một lần có nút chép và cảnh báo, hộp thoại xóa, trạng thái loading/empty/lỗi, bàn phím), ẩn khi probe 404; đọc design-system trước, thiếu recipe thì ghi câu hỏi mở Q-55 chứ không tự chọn. 10. Parity tests/parity/src/auth/api-tokens.test.ts (Directus 404 theo D-221; token có tên: Backoffice 200 trên REST và GraphQL, Directus 401 theo D-221.1; static token của DR như cũ ở hai app; hết hạn, đã xóa, user suspended → 401; token không có trong body sau lần tạo, không có trong DB dưới dạng nguyên văn; không dòng activity; token có tên gọi route quản lý token → 403), dump profile bootstrap có bảng mới, normalizer bỏ backoffice_tokens như các bảng backoffice_* khác. 11. Benchmark: chạy benchmark-auth hoặc items với static token của DR trước và sau (không tệ hơn 10%), thêm một dòng Backoffice-only cho token có tên. 12. E2E apps/web-e2e/src/users-tokens.spec.ts ở ba cấu hình, allowed-paths thêm route mới. 13. Docs 033: mục mới trong guides/users.md (vi và en), ghi chú ở guide Environment Sync, route mới trong API supplement kèm en.json rồi sync-docs-api.mjs (bài học 036). Kết quả: research.md, data-model.md, contracts (OpenAPI của route /backoffice/ và luồng web), quickstart.md.
+```
+
+**4. `/speckit.checklist`** (tùy chọn)
+
+```text
+/speckit.checklist Đặt SPECIFY_FEATURE=037-api-tokens khi chạy script .specify. security: giá trị token chỉ ra đúng một lần, không vào DB nguyên văn, log, activity, revisions, response cache, state của Environment Sync; so hash không lộ thời gian; token hết hạn, đã xóa, của user không active đều 401 giống token sai; user thường không đọc hay xóa được token của người khác (403 giống nhau cho id lạ và id của người khác); token có tên không quản lý được token; route không chạy cho share, public; xóa user xóa token. api-compat: mọi endpoint ngoài /backoffice/ giống Directus, static token và JWT đi đúng đường cũ không thêm query, D-221.x ghi đủ trong bảng FR-101, Directus cùng DB không lỗi vì bảng mới, migration chạy lại được trên 7 vendor.
+```
+
+**5. `/speckit.tasks`**
+
+```text
+/speckit.tasks Đặt SPECIFY_FEATURE=037-api-tokens khi chạy script .specify. Chia hai lượt: lượt 1 API (migration + test chạy lại, tra token trong get-accountability-for-token + unit test, last_used, controller + unit test, xóa theo user, parity auth/api-tokens.test.ts, dump bootstrap, benchmark, bảng D-221); lượt 2 web (use-tokens, UserTokens.vue, strings, E2E ba cấu hình, a11y, docs guides/users.md vi và en, API supplement). Mỗi lượt kết thúc bằng lint, unit, parity liên quan và commit thẳng main sau khi CI của commit trước xanh (không stage apps/api/project.json, apps/web/project.json).
+```
+
+**6. `/speckit.analyze`**
+
+```text
+/speckit.analyze Đặt SPECIFY_FEATURE=037-api-tokens khi chạy script .specify.
+```
+
+**7. `/speckit.implement`** (mỗi lượt một lần chạy)
+
+Lượt 1:
+
+```text
+/speckit.implement Đặt SPECIFY_FEATURE=037-api-tokens khi chạy script .specify. Lượt 1: API (migration backoffice_tokens, tra token có tên sau static token của DR, last_used, controller /backoffice/users/me/tokens và /backoffice/users/:pk/tokens, xóa theo user, parity, bảng D-221). Comment theo Nguyên tắc IX ("DR"), mỗi chỗ sửa code port ghi `Backoffice (spec 037, D-221)`. Route mới phải có mục trong apps/web/src/docs/api/supplement (backoffice.yaml + en.json) cùng commit. Chạy lint, unit API, parity auth và profile bootstrap trước khi commit; commit thẳng main khi CI của commit trước xanh; không stage apps/api/project.json, apps/web/project.json.
+```
+
+Lượt 2:
+
+```text
+/speckit.implement Đặt SPECIFY_FEATURE=037-api-tokens khi chạy script .specify. Lượt 2: Web (use-tokens, card UserTokens sau card Sessions, hộp thoại hiện token một lần, overlay en-US/vi-VN) với E2E ba cấu hình và a11y; mục mới trong docs guides/users.md (vi và en) và ghi chú ở guide Environment Sync; cập nhật spec 003/015/032 ghi chú "(037: ...)"; đóng spec (Status, D-221.x duyệt). Commit thẳng main khi CI xanh; không stage hai project.json.
+```
+
+Đề xuất chờ chủ dự án (chưa câu nào được chốt):
+
+| Câu hỏi                             | Đề xuất                                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------------------- |
+| Làm không                           | Chưa chọn                                                                                    |
+| Phạm vi quyền riêng cho từng token  | Không ở 037: token chạy với đủ quyền của user                                                |
+| Lưu token                           | Chỉ sha256, hiện giá trị một lần; tiền tố `bo_` để đường static token của Directus không đổi |
+| Nhập lại mật khẩu khi tạo           | Không                                                                                        |
+| Token có tên quản lý token khác     | Không, 403                                                                                   |
+| Admin tạo token cho user khác       | Có                                                                                           |
+| Số token tối đa mỗi user            | 20                                                                                           |
+| Hạn dùng                            | Cho phép "không hết hạn"; mặc định của hộp thoại 90 ngày                                     |
+| Activity khi tạo, xóa               | Không ghi                                                                                    |
+| Độ chính xác của "dùng lần cuối"    | Ghi nhiều nhất một lần mỗi phút cho mỗi token                                                |
+| User LDAP/SSO                       | Có tạo được                                                                                  |
+| Token gửi tới Directus trên cùng DB | 401, ghi ở D-221.1                                                                           |
+
+Ghi chú đưa vào spec và plan 037 (đọc code ngày 2026-12-05, chưa chạy thử):
+
+- `get-accountability-for-token.ts`: token là JWT của Directus thì kiểm chữ ký (`:25`); không thì tra
+  `directus_users.token = token` với `status = 'active'` (`:44`–`:51`), không thấy thì ném `InvalidCredentialsError`.
+  Chỗ thêm nhánh token có tên là ngay trước lệnh ném đó.
+- Environment Sync gửi token nguồn bằng `Authorization: Bearer` (`apps/api/src/sync/source.ts:40`). [Inference] Vì
+  nguồn là Backoffice, token có tên chạy được mà không cần sửa `source.ts`; kiểm bằng test ở plan.
+- Mẫu route, probe và card: `backoffice-sessions.controller.ts`, `use-sessions.ts`, `UserSessions.vue` (036),
+  `backoffice-passkeys.controller.ts` (029). Mẫu bảng theo user không FK: migration `20261101A`.
+- Số recipe design-system kế tiếp là Q-55 (Q-54 dùng ở 036, `design-system/docs/component-specs.md:2271`).
+- [Unverified] Chỗ đọc token từ query `access_token` và từ cookie, và WebSocket (không có transport, D-17): chưa đọc,
+  plan kiểm.
+- [Unverified] Response cache dùng chung có phân biệt cách xác thực không: 029 ghi cache khóa theo user; plan kiểm rằng
+  token có tên không cần guard riêng.
+
+### 038: Khóa tài khoản tạm thời sau nhiều lần đăng nhập sai
+
+Trạng thái: đề xuất của Claude ngày 2026-12-04 (mục 3 của danh sách), chủ dự án chưa chọn làm; chưa chạy bước nào. Mục
+này soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử); mọi dòng ở bảng cuối mục là đề xuất. Thư
+mục: `specs/038-login-lockout/`. Làm trên: `main`, không tạo branch. Model: mục 8, cột "feature còn lại"; lượt 1 (sửa
+luồng login của `authentication.service.ts`) chạy `/speckit.implement` ở effort xhigh. Không sửa constitution: hai cột
+mới trên `backoffice_password_policies` và một cột `bo_*` trên `directus_users` (kèm dòng `directus_fields`) đi qua
+migration riêng (Nguyên tắc II từ 3.2.0). Khác biệt API ghi theo Nguyên tắc X từ D-222. Không dependency mới, không
+biến môi trường mới.
+
+Lưu ý: không stage `apps/api/project.json`, `apps/web/project.json` (thay đổi của session khác).
+
+**Ảnh hưởng tới Directus** (không sửa code, cấu hình hay DB của Directus):
+
+- Directus 11.17.4 chỉ có `auth_login_attempts` (Settings): đủ số lần sai thì user chuyển `status = suspended` cho tới
+  khi admin mở lại. Luật đó giữ nguyên ở cả hai app; bộ đếm của nó dùng chung qua Redis.
+- Khóa tạm thời chỉ Backoffice biết: trong lúc bị khóa, đăng nhập ở domain Directus trên cùng DB vẫn chạy (ghi ở
+  D-222.1). Directus thấy thêm một cột `bo_*` trên `directus_users` và dòng `directus_fields` của nó (ẩn, chỉ đọc).
+- Endpoint mới chỉ có ở `/backoffice/` (D-189.6), Directus 404.
+
+**Code port từ Directus bị sửa** (mỗi chỗ ghi comment `Backoffice (spec 038, D-222)` theo Nguyên tắc IX, giữ dòng
+`Ported from` ở đầu file): `apps/api/src/services/authentication.service.ts` (`login` trước `consumeLoginAttempt`, chỗ
+`provider.login` thất bại, `finishLogin` khi thành công), `passkey.service.ts` (cùng luật). Code của 035 mở rộng:
+`auth/password-policy/rules.ts` (hai luật mới, cách gộp "nghiêm nhất"), form Settings > Password Policies. Code mới:
+migration, `auth/password-policy/lockout.ts`, route mở khóa, thông báo và nút mở khóa ở trang user. Không chạm: auth
+drivers, token, phiên đang có, permissions engine, GraphQL.
+
+**1. `/speckit.specify`**
+
+```text
+/speckit.specify Làm trên main, không tạo branch (không chạy git checkout -b): tạo thư mục specs/038-login-lockout và đặt SPECIFY_FEATURE=038-login-lockout khi chạy script .specify. Feature 038: khóa tài khoản tạm thời sau nhiều lần đăng nhập sai. Bối cảnh: Directus 11.17.4 chỉ có setting auth_login_attempts: đủ số lần sai thì user bị suspended vĩnh viễn, admin phải mở tay; không có khóa tự mở sau một thời gian. Backoffice đã có password policy có tên (035) gán mặc định cho hệ thống và cho từng access policy. Đây là tính năng chỉ của Backoffice, mở rộng 035. Mục tiêu: 1. Password policy có thêm hai luật: số lần đăng nhập sai liên tiếp trước khi khóa và số phút khóa; để trống là không khóa. 2. Luật hiệu lực của một user tính như 035: nghiêm nhất trong các access policy của user (số lần nhỏ nhất, số phút lớn nhất), mặc định hệ thống chỉ dùng khi không policy nào có. 3. User local (provider default) sai mật khẩu đủ số lần thì bị khóa trong số phút đó: mọi lần đăng nhập trong lúc khóa bị từ chối, kể cả đúng mật khẩu và kể cả bằng passkey (029); hết thời gian thì tự đăng nhập lại được, không cần ai mở. 4. Đăng nhập đúng trước khi đủ số lần thì bộ đếm về 0. 5. Câu trả lời khi bị khóa giống hệt khi sai mật khẩu (mã, nội dung, thời gian trả lời) để không lộ tài khoản có tồn tại hay đang bị khóa. 6. Admin thấy ở trang user rằng tài khoản đang bị khóa tới lúc nào và có nút mở khóa ngay. 7. Phiên đang đăng nhập của user không bị ảnh hưởng: khóa chỉ chặn đăng nhập mới. 8. auth_login_attempts của Directus giữ nguyên và chạy song song: đủ số lần của nó thì user vẫn bị suspended như cũ. 9. Luật mới đi theo password policy trong Environment Sync (032). 10. Khi API là Directus, hai luật mới và thông báo khóa không hiện. Dữ liệu: cột mới trên backoffice_password_policies và trạng thái khóa của user, qua migration riêng. API: không route mới ngoài route mở khóa dưới /backoffice/; các route đăng nhập giữ đường dẫn và dạng câu trả lời. Khác biệt với Directus ghi từ D-222, chủ dự án duyệt theo Nguyên tắc X (bảng "Khác biệt so với Directus" theo FR-101): D-222 đăng nhập bị từ chối trong lúc khóa ở Backoffice dù đúng mật khẩu; D-222.1 Directus trên cùng DB không biết khóa này nên vẫn cho đăng nhập; D-222.2 route mở khóa, Directus 404. Parity: không có luật khóa thì login, sai mật khẩu, suspended theo auth_login_attempts giống Directus từng byte như hiện nay; có luật thì Backoffice từ chối, Directus cho qua. E2E: users-lockout.spec.ts ở ba cấu hình. Chuỗi en-US và vi-VN mới ở overlay; guide Users của docs (033, mục password policy) có đoạn mới ở hai ngôn ngữ. Ngoài phạm vi: khóa theo IP, CAPTCHA, email báo cho user hay admin, khóa user LDAP/SSO (provider tự lo), khóa tăng dần theo số lần bị khóa, áp dụng khóa ở Directus app, đổi hành vi của auth_login_attempts.
+```
+
+**2. `/speckit.clarify`**
+
+```text
+/speckit.clarify Đặt SPECIFY_FEATURE=038-login-lockout khi chạy script .specify. Hỏi nếu spec chưa rõ: câu trả lời khi bị khóa giống sai mật khẩu hay báo "tài khoản bị khóa tới ..." (đề xuất giống sai mật khẩu, như Directus làm với user suspended; người dùng thật hỏi admin); lần đăng nhập trong lúc khóa có kéo dài thời gian khóa không (đề xuất không) và có tính vào auth_login_attempts không (đề xuất không: kiểm khóa trước bộ đếm của DR, nếu không kẻ tấn công biến khóa tạm thành suspended vĩnh viễn nhanh hơn); bộ đếm lần sai có tự về 0 sau một khoảng thời gian không có lần sai nào không (đề xuất có: bằng số phút khóa); ai được mở khóa (đề xuất chỉ admin_access; hoặc ai sửa được user như cờ của 034); admin đặt mật khẩu mới cho user có xóa khóa không (đề xuất có); OTP sai có tính là lần sai không (đề xuất có: Directus cũng tính vào auth_login_attempts vì bộ đếm chỉ về 0 khi đăng nhập xong); khóa có ghi activity không (đề xuất không, chỉ một dòng log warn không chứa email); có áp dụng cho user LDAP không (đề xuất không: chỉ provider default như mọi luật của 035). Ghi "Clarifications" vào spec; D-222.x cập nhật theo câu trả lời.
+```
+
+**3. `/speckit.plan`** (sau bước này, chủ dự án duyệt D-222+)
+
+```text
+/speckit.plan Đặt SPECIFY_FEATURE=038-login-lockout khi chạy script .specify. Phần chung BE/FE như mục 7. Đọc trước: apps/api/src/services/authentication.service.ts (login: user không active hoặc sai provider → InvalidCredentialsError sau stall ở :137, consumeLoginAttempt ở :144 và :169 dùng createRateLimiter('RATE_LIMITER', { duration: 0 }) khóa theo user.id, đủ điểm thì update status suspended + activity rồi set bộ đếm về 0 ở :221, provider.login ở :147, finishLogin đặt bộ đếm về 0 khi thành công ở :373), apps/api/src/services/passkey.service.ts (:372 gọi consumeLoginAttempt), apps/api/src/rate-limiter.ts, apps/api/src/auth/password-policy/rules.ts, check.ts, status.ts (cách tính luật hiệu lực của 035), apps/api/src/database/backoffice-migrations/20261202A-create-password-policies.ts và 20261201A-add-password-change-required.ts (mẫu cột bo_* trên directus_users kèm directus_fields), apps/api/src/controllers/backoffice-password-policies.controller.ts, apps/api/src/sync/groups.ts (kind password_policy), tests/fixtures/password-rules/cases.json, web: modules/settings/routes/password-policies, modules/users/routes/UserItemRoute.vue, tests/parity/src/auth/login-attempts.test.ts. Quyết định kỹ thuật cần ghi ở plan: 1. Migration riêng (tên theo ngày viết): hai cột integer cho phép rỗng trên backoffice_password_policies (lockout_attempts, lockout_minutes; chỉ có hiệu lực khi cả hai có giá trị > 0) và cột timestamp cho phép rỗng bo_locked_until trên directus_users kèm dòng directus_fields (ẩn, chỉ đọc); hasColumn + try/catch cho race; thêm bo_locked_until vào danh sách bo_* của tests/parity bootstrap/cli.test.ts (bài học 034). 2. Bộ đếm lần sai: rate limiter riêng với keyPrefix của Backoffice trên cùng store với bộ đếm của DR (Redis khi có, bộ nhớ khi không; ở bộ nhớ mỗi replica đếm riêng, như DR), duration = số phút khóa để tự về 0; không ghi directus_users ở mỗi lần sai. So với phương án cột đếm trên directus_users, chọn cái ít code hơn và ghi lý do. 3. Thứ tự trong login: sau khi kiểm status và provider, đọc luật hiệu lực (chỉ provider default); nếu bo_locked_until > now thì stall rồi ném InvalidCredentialsError, không gọi consumeLoginAttempt, không gọi provider.login; provider.login thất bại thì tăng bộ đếm, đủ số lần thì đặt bo_locked_until = now + số phút và đặt bộ đếm về 0; finishLogin thành công thì đặt bộ đếm về 0 và xóa bo_locked_until. Passkey đi cùng luật. emitStatus('fail') giữ nguyên để flow auth.login vẫn chạy. 4. Thời gian trả lời: nhánh bị khóa dùng cùng stall(STALL_TIME) như nhánh sai mật khẩu; test đo hai nhánh không lệch quá ngưỡng. 5. Không có luật khóa (mặc định) thì không thêm câu query nào ngoài việc đọc luật hiệu lực; đo benchmark-auth, không tệ hơn Directus quá 10%; nếu việc đọc luật tốn hơn thì cache luật như 035 đã làm hoặc đọc chung với câu select user. 6. Route POST /backoffice/users/:pk/unlock (quyền theo clarify; xóa bo_locked_until và bộ đếm; res.locals.cache = false); đặt mật khẩu mới qua UsersService xóa khóa theo clarify. Trạng thái khóa cho trang user: trường bo_locked_until đọc qua /users/:id theo quyền của directus_users, không cần route đọc riêng. 7. Luật mới trong API của 035: backoffice-password-policies nhận và trả hai cột (Joi: số nguyên 1..100 lần, 1..1440 phút, phải đi cùng nhau), GET /backoffice/users/:pk/password-rules không đổi (luật khóa không phải luật của mật khẩu). 8. Environment Sync: hai cột mới đi theo kind password_policy (columnsOf đọc theo schema nên tự có; kiểm hash và diff bằng test); bo_locked_until không thuộc state. 9. Web: hai BoInput số trong form Password Policies (cùng nhóm, lỗi khi chỉ điền một), BoNotice warning "bị khóa tới ..." và nút Unlock ở trang user khi bo_locked_until > now, form login không đổi; ẩn khi API là Directus (probe của 035); đọc design-system trước, thiếu recipe thì ghi câu hỏi mở chứ không tự chọn. 10. Parity tests/parity/src/auth/lockout.test.ts (không luật: login-attempts.test.ts hiện có vẫn xanh nguyên văn; có luật: N lần sai rồi đúng mật khẩu → Backoffice 401 theo D-222, Directus 200 theo D-222.1; hết thời gian (rút ngắn bằng cách sửa bo_locked_until trong DB của host) → 200; mở khóa → 200; passkey bị chặn; auth_login_attempts vẫn suspended đúng số lần khi cả hai cùng bật; phiên đang có vẫn refresh được), dump profile bootstrap có ba cột. 11. E2E apps/web-e2e/src/users-lockout.spec.ts ở ba cấu hình; settings-password-policies thêm hai field. 12. Docs 033: guides/users.md mục password policy (vi và en), route unlock trong API supplement kèm en.json. Kết quả: research.md, data-model.md, contracts, quickstart.md.
+```
+
+**4. `/speckit.checklist`** (tùy chọn)
+
+```text
+/speckit.checklist Đặt SPECIFY_FEATURE=038-login-lockout khi chạy script .specify. security: câu trả lời và thời gian trả lời khi bị khóa giống sai mật khẩu, không lộ user tồn tại; không khóa được tài khoản không tồn tại; lần thử trong lúc khóa không kéo dài khóa và không đẩy user tới suspended; passkey và OTP theo cùng luật; mở khóa chỉ đúng quyền; nhiều replica không cho quá số lần khi có Redis; log không chứa email hay mật khẩu. api-compat: không luật khóa thì mọi câu trả lời login giống Directus, auth_login_attempts không đổi, D-222.x ghi đủ trong bảng FR-101, Directus cùng DB login/refresh như cũ khi cột bo_locked_until có mặt, migration chạy lại được trên 7 vendor, dòng directus_fields hiện đúng ở cả hai app.
+```
+
+**5. `/speckit.tasks`**
+
+```text
+/speckit.tasks Đặt SPECIFY_FEATURE=038-login-lockout khi chạy script .specify. Chia hai lượt: lượt 1 API (migration ba cột + test chạy lại, luật hiệu lực trong rules.ts + ca mới trong cases.json, lockout.ts + unit test, ba chỗ trong login và passkey, route unlock, API password-policies nhận hai cột, sync, parity auth/lockout.test.ts, dump bootstrap và danh sách bo_*, benchmark-auth, bảng D-222); lượt 2 web (form Password Policies, thông báo và nút Unlock ở trang user, strings, E2E ba cấu hình, a11y, docs vi và en, API supplement). Mỗi lượt kết thúc bằng lint, unit, parity liên quan và commit thẳng main sau khi CI của commit trước xanh (không stage apps/api/project.json, apps/web/project.json).
+```
+
+**6. `/speckit.analyze`**
+
+```text
+/speckit.analyze Đặt SPECIFY_FEATURE=038-login-lockout khi chạy script .specify.
+```
+
+**7. `/speckit.implement`** (mỗi lượt một lần chạy)
+
+Lượt 1:
+
+```text
+/speckit.implement Đặt SPECIFY_FEATURE=038-login-lockout khi chạy script .specify. Lượt 1: API (migration, luật khóa trong password policy, bộ đếm và bo_locked_until trong login và passkey, route unlock, sync, parity, bảng D-222). Comment theo Nguyên tắc IX ("DR"), mỗi chỗ sửa code port ghi `Backoffice (spec 038, D-222)`. Route mới phải có mục trong apps/web/src/docs/api/supplement cùng commit. Chạy lint, unit API, parity auth (login, login-attempts, passkey, lockout) và profile bootstrap trước khi commit; chạy benchmark-auth sau khi CI xanh; commit thẳng main khi CI của commit trước xanh; không stage apps/api/project.json, apps/web/project.json.
+```
+
+Lượt 2:
+
+```text
+/speckit.implement Đặt SPECIFY_FEATURE=038-login-lockout khi chạy script .specify. Lượt 2: Web (hai field ở form Password Policies, thông báo khóa và nút Unlock ở trang user, overlay en-US/vi-VN) với E2E ba cấu hình và a11y; docs guides vi và en; cập nhật spec 003/029/035 ghi chú "(038: ...)"; đóng spec (Status, D-222.x duyệt). Commit thẳng main khi CI xanh; không stage hai project.json.
+```
+
+Đề xuất chờ chủ dự án (chưa câu nào được chốt):
+
+| Câu hỏi                               | Đề xuất                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------- |
+| Làm không                             | Chưa chọn                                                                             |
+| Luật nằm ở đâu                        | Hai cột mới của password policy (035), gộp theo "nghiêm nhất"                         |
+| Áp dụng cho ai                        | User local (provider default), cả mật khẩu lẫn passkey                                |
+| Câu trả lời khi bị khóa               | Giống sai mật khẩu, không báo đang bị khóa                                            |
+| Lần thử trong lúc khóa                | Không kéo dài khóa, không tính vào `auth_login_attempts`                              |
+| Bộ đếm tự về 0                        | Sau số phút khóa không có lần sai nào                                                 |
+| Nơi giữ trạng thái                    | Bộ đếm ở rate limiter (Redis hoặc bộ nhớ); thời điểm hết khóa ở cột `bo_locked_until` |
+| Ai mở khóa                            | Chỉ `admin_access`                                                                    |
+| Đặt mật khẩu mới                      | Xóa khóa                                                                              |
+| Activity khi khóa                     | Không ghi, chỉ log warn                                                               |
+| Phiên đang có                         | Không bị ảnh hưởng                                                                    |
+| Đăng nhập ở Directus trong lúc khóa   | Vẫn chạy, ghi ở D-222.1                                                               |
+
+Ghi chú đưa vào spec và plan 038 (đọc code ngày 2026-12-05, chưa chạy thử):
+
+- `consumeLoginAttempt` (`authentication.service.ts:169`): đọc `auth_login_attempts` từ settings; có giá trị thì
+  `loginAttemptsLimiter.consume(user.id)`; hết điểm thì update `status = 'suspended'`, ghi activity rồi đặt bộ đếm về 0
+  (`:221`). Bộ đếm tạo bằng `createRateLimiter('RATE_LIMITER', { duration: 0 })` (`:38`), tức không tự hết hạn.
+- Bộ đếm về 0 khi đăng nhập xong (`finishLogin`, `:373`). [Inference] OTP sai xảy ra sau `consumeLoginAttempt` và
+  trước chỗ đặt về 0, nên cũng để lại một điểm; kiểm ở plan.
+- User không `active` nhận `InvalidCredentialsError` sau `stall` (`:137`–`:141`): mẫu cho câu trả lời khi bị khóa.
+- Passkey gọi cùng hàm (`passkey.service.ts:372`).
+- Cột của `backoffice_password_policies` hiện có: `min_length`, `require_uppercase`, `require_lowercase`,
+  `require_number`, `require_special`, `expiry_days`, `min_age_days`, `history_count`, `regex` (migration `20261202A`).
+- [Unverified] Cách `rules.ts` gộp luật và có cache luật hiệu lực hay không: chưa đọc lại ở lần soạn này, plan đọc.
+- [Unverified] Environment Sync có tự mang cột mới của `backoffice_password_policies` không (`columnsOf` trong
+  `sync/state.ts` đọc cột theo schema): plan kiểm bằng test.
+
+### 039: Import, Export XLSX
+
+Trạng thái: đề xuất của Claude ngày 2026-12-04 (mục 4 của danh sách), chủ dự án chưa chọn làm; chưa chạy bước nào. Mục
+này soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử); mọi dòng ở bảng cuối mục là đề xuất. Thư
+mục: `specs/039-xlsx-import-export/`. Làm trên: `main`, không tạo branch. Model: mục 8, cột "feature còn lại". Không
+sửa constitution, không DDL, không migration. Khác biệt API ghi theo Nguyên tắc X từ D-223. **Cần dependency mới** (thư
+viện đọc, ghi `.xlsx`): plan so sánh license và GHSA, chủ dự án duyệt trước khi cài; không biến môi trường mới.
+
+Lưu ý: không stage `apps/api/project.json`, `apps/web/project.json` (thay đổi của session khác).
+
+**Ảnh hưởng tới Directus** (không sửa code, cấu hình hay DB của Directus):
+
+- Directus 11.17.4 export `csv`, `csv_utf8`, `json`, `xml`, `yaml` và import `csv`, `json`. Các định dạng đó giữ nguyên
+  từng byte ở Backoffice.
+- `xlsx` chỉ Backoffice hiểu. [Inference] Directus từ chối `?export=xlsx` (danh sách giá trị hợp lệ của query) và file
+  `.xlsx` ở `/utils/import` (kiểu file không hỗ trợ); đo mã lỗi thật ở parity rồi ghi vào D-223.
+- Không bảng, không cột mới. Quyền import, export theo policy (025) có thêm một định dạng trong `options.formats` của
+  `backoffice_permissions`, bảng mà Directus không đọc.
+
+**Code port từ Directus bị sửa** (mỗi chỗ ghi comment `Backoffice (spec 039, D-223)` theo Nguyên tắc IX, giữ dòng
+`Ported from` ở đầu file): `apps/api/src/services/import-export.service.ts` (kiểu file của import, bảng kiểu file và
+`transform` của export), `apps/api/src/utils/validate-query.ts` (giá trị `export`), `apps/api/src/middleware/respond.ts`
+(export trả thẳng), `libs/types/src/import-export.ts`, `libs/types/src/query.ts`, web
+`components/sidebar/ExportSidebarDetail.vue` (danh sách định dạng, `accept` của ô chọn file). Code của 025 mở rộng:
+`libs/constants/src/backoffice-permissions.ts`. Không chạm: `libs/specs` (`/server/specs/oas` giữ giống Directus),
+GraphQL, flows.
+
+**1. `/speckit.specify`**
+
+```text
+/speckit.specify Làm trên main, không tạo branch (không chạy git checkout -b): tạo thư mục specs/039-xlsx-import-export và đặt SPECIFY_FEATURE=039-xlsx-import-export khi chạy script .specify. Feature 039: import và export file Excel (.xlsx). Bối cảnh: Directus 11.17.4 export csv, csv_utf8, json, xml, yaml và import csv, json; người dùng nghiệp vụ làm việc bằng Excel phải đổi qua CSV, dễ hỏng số có số 0 đầu, ngày tháng và tiếng Việt có dấu. Backoffice đã có công tắc import, export theo collection (022, 024) và quyền import, export theo policy với danh sách định dạng (025). Đây là tính năng chỉ của Backoffice. Mục tiêu: 1. Phần Export của trang Content có thêm định dạng XLSX ở cả hai cách: tải về ngay và xuất vào thư viện file. 2. File xuất có một sheet, dòng đầu là tên field như file CSV của cùng truy vấn (cùng field, cùng thứ tự, cùng cách trải field quan hệ), mỗi item một dòng; filter, search, sort, limit, fields áp dụng như các định dạng khác. 3. Kiểu ô: số là số, boolean là boolean, chuỗi là chuỗi; giá trị json, mảng, object ghi thành chuỗi JSON; null là ô trống. Chuỗi bắt đầu bằng =, +, -, @ vẫn là ô kiểu chuỗi, mở bằng Excel không chạy thành công thức. 4. Phần Import nhận file .xlsx: sheet đầu tiên, dòng đầu là tên field, mỗi dòng sau là một item; tạo mới hoặc cập nhật theo khóa chính như import CSV; lỗi báo như import CSV. Ô công thức lấy giá trị đã lưu trong file, không tính lại. 5. File xuất ra import lại được vào cùng collection mà không đổi dữ liệu (số, chuỗi có số 0 đầu, tiếng Việt, ngày giờ, boolean, json). 6. Quyền: xlsx là một định dạng trong quyền import và quyền export của 025 (policy chọn "mọi định dạng" thì có luôn xlsx, policy liệt kê định dạng thì admin phải tick thêm); công tắc theo collection của 022/024 chặn như các định dạng khác; phần Formats của ma trận quyền hiện thêm XLSX. 7. Vượt giới hạn của Excel (1.048.576 dòng, 16.384 cột, 32.767 ký tự một ô) thì export báo lỗi rõ ràng, không cắt bớt âm thầm. 8. File .xlsx hỏng, file .xls kiểu cũ, file có mật khẩu, file nén phình quá mức bị từ chối bằng lỗi rõ ràng, không làm treo hay hết bộ nhớ. 9. Các định dạng hiện có không đổi. 10. Khi API là Directus, lựa chọn XLSX không hiện. API: giá trị mới xlsx cho ?export= trên /items và SEARCH, cho format của POST /utils/export, và kiểu file mới ở POST /utils/import; không route mới. Khác biệt với Directus ghi từ D-223, chủ dự án duyệt theo Nguyên tắc X (bảng "Khác biệt so với Directus" theo FR-101): D-223 export=xlsx và import .xlsx chạy ở Backoffice, Directus từ chối (mã đo ở parity). Parity: các định dạng cũ giống Directus từng byte như hiện nay; xlsx ở Backoffice 200, ở Directus bị từ chối. E2E: content-export-xlsx.spec.ts ở ba cấu hình. Chuỗi en-US và vi-VN mới ở overlay; guide Content và Import/Export permissions của docs (033) có mục mới ở hai ngôn ngữ. Ngoài phạm vi: nhiều sheet, định dạng ô (màu, độ rộng, định dạng số), công thức, ảnh, file .xls và .ods, chọn sheet khi import, ánh xạ cột bằng giao diện, export quan hệ thành sheet riêng, xlsx trong GraphQL và flows.
+```
+
+**2. `/speckit.clarify`**
+
+```text
+/speckit.clarify Đặt SPECIFY_FEATURE=039-xlsx-import-export khi chạy script .specify. Hỏi nếu spec chưa rõ: field date, dateTime, timestamp ghi thành ô ngày của Excel hay chuỗi ISO (đề xuất chuỗi ISO như CSV: không lệch múi giờ, import lại đúng; Excel không tự nhận là ngày); khi import, ô ngày thật của Excel (người dùng tự gõ) đổi thành gì (đề xuất chuỗi ISO theo UTC, không giờ nếu ô chỉ có ngày); ô số trong cột của field kiểu string (mã có số 0 đầu) khi import (đề xuất lấy đúng giá trị ô: người dùng phải để cột dạng Text; file do Backoffice xuất đã là chuỗi); tên sheet (đề xuất tên collection, cắt còn 31 ký tự, bỏ ký tự Excel cấm); vượt giới hạn Excel thì lỗi hay tách nhiều sheet (đề xuất lỗi); giới hạn file import (đề xuất dùng giới hạn upload hiện có cộng một giới hạn kích thước sau giải nén do plan đặt); policy đang để "mọi định dạng" có tự được xlsx không (đề xuất có, ghi rõ trong ghi chú phát hành). Ghi "Clarifications" vào spec; D-223.x cập nhật theo câu trả lời.
+```
+
+**3. `/speckit.plan`** (sau bước này, chủ dự án duyệt D-223+ và dependency mới)
+
+```text
+/speckit.plan Đặt SPECIFY_FEATURE=039-xlsx-import-export khi chạy script .specify. Phần chung BE/FE như mục 7. Đọc trước: apps/api/src/services/import-export.service.ts (import: kiểm mimetype ở :273 nhận application/json, text/csv, application/vnd.ms-excel (trình duyệt Windows gửi kiểu này cho .csv, không phải xlsx), importJSON ở :361, importCSV ở :476 với rowGuard của 025; exportToFile ở :678, bảng kiểu file ở :693, vòng đọc theo lô ở :752, transform ở :855), apps/api/src/middleware/respond.ts (:39–:45 export không vào response cache, :113 nhánh csv_utf8), apps/api/src/utils/validate-query.ts:40, apps/api/src/middleware/collection-toggles-guard và phần quyền export/import của 025 (forFormat, applyExportAccess, rowGuard), libs/constants/src/backoffice-permissions.ts (:4 BACKOFFICE_EXPORT_FORMATS, :6 BACKOFFICE_IMPORT_FORMATS), libs/types/src/import-export.ts và query.ts, web: apps/web/src/components/sidebar/ExportSidebarDetail.vue (:179 danh sách định dạng, :436 đuôi file, :604 accept=".csv,.json"), interfaces/_system/system-permissions/detail/FormatsTab.vue và app-permissions.ts, composables/use-permissions/collection/use-collection-permissions.ts (importAllowed/exportAllowed, luật khi API là Directus). Quyết định kỹ thuật cần ghi ở plan: 1. Thư viện: lập bảng so sánh ít nhất ba phương án với license, ngày phát hành bản mới nhất, kết quả `pnpm audit --prod` sau khi thêm thử, có đọc/ghi kiểu stream không, kích thước: (a) exceljs, (b) một cặp thư viện nhỏ chỉ đọc và chỉ ghi, (c) tự ghi bằng archiver (đã là dependency) + XML và chỉ thêm thư viện đọc. Gói `xlsx` trên npm chỉ đưa vào bảng nếu bản trên npm không còn GHSA mở. Không chọn bản có GHSA high chưa vá; ghi phương án chọn và lý do, chờ chủ dự án duyệt. 2. Export: transform nhận 'xlsx' và trả Buffer hoặc stream; đường tải về ngay (respond.ts) đặt Content-Type application/vnd.openxmlformats-officedocument.spreadsheetml.sheet và tên file .xlsx; đường xuất vào thư viện ghi theo lô như CSV mà không giữ cả file trong bộ nhớ nếu thư viện cho phép; header và thứ tự cột dùng chung hàm với CSV; kiểu ô theo spec; mọi chuỗi ghi là ô chuỗi (không bao giờ là công thức); kiểm giới hạn dòng, cột, độ dài ô trước hoặc trong lúc ghi. 3. Import: nhận mimetype xlsx (và đuôi .xlsx khi trình duyệt gửi application/octet-stream: quyết định ở plan), đọc sheet đầu theo stream, dòng đầu là key, đưa từng dòng vào đúng hàng đợi và rowGuard của importCSV (cùng MAX_IMPORT_ERRORS, IMPORT_MAX_CONCURRENCY, bộ đếm Redis); chuyển ô ngày, ô công thức (giá trị đã lưu), ô rich text (chuỗi thuần), ô lỗi (#N/A → null) theo spec; giới hạn kích thước sau giải nén và số dòng, từ chối file mã hóa. 4. Hằng số và kiểu: thêm 'xlsx' vào BACKOFFICE_EXPORT_FORMATS, BACKOFFICE_IMPORT_FORMATS, Joi của validate-query, kiểu ExportFormat; /permissions/me và permissions_me trả formats có xlsx; libs/specs không đổi (OAS giống Directus), mô tả xlsx chỉ ở docs supplement. 5. Response cache: export không vào cache (respond.ts), giữ nguyên; kiểm ?export=xlsx không ghi khóa nào vào cache dùng chung với Directus. 6. Web: thêm XLSX vào danh sách định dạng và accept của ExportSidebarDetail, tải về dạng blob, FormatsTab lấy danh sách từ hằng số; ẩn XLSX khi API là Directus bằng dấu hiệu đã có của 025 (/permissions/me không có khóa import/export); "Download Page as CSV" giữ nguyên. Không recipe mới; nếu cần thì ghi câu hỏi mở. 7. Parity tests/parity/src/items/export-xlsx.test.ts và system/import-xlsx.test.ts (các định dạng cũ: test hiện có vẫn xanh nguyên văn; xlsx: Backoffice 200, Directus theo D-223 với mã đo được; đọc file trả về bằng chính thư viện đã chọn và so với câu trả lời JSON của cùng truy vấn; vòng export → import không đổi dữ liệu; chuỗi "=1+1" là ô chuỗi; quyền 025: policy không có xlsx → 403, toggle 024 tắt → 403; file hỏng, .xls, quá giới hạn → lỗi theo spec), chạy trên Postgres, SQLite, MySQL. 8. Benchmark: export 100.000 dòng xlsx so với csv ở Backoffice (thời gian, bộ nhớ đỉnh), không so với Directus. 9. E2E apps/web-e2e/src/content-export-xlsx.spec.ts ở ba cấu hình (proxy-directus: không có lựa chọn XLSX). 10. Docs 033: guides content.md và import-export-permissions.md (vi và en), mô tả giá trị xlsx trong API supplement kèm en.json. Kết quả: research.md (bảng so sánh thư viện), data-model.md (ánh xạ kiểu field ↔ kiểu ô), contracts, quickstart.md.
+```
+
+**4. `/speckit.checklist`** (tùy chọn)
+
+```text
+/speckit.checklist Đặt SPECIFY_FEATURE=039-xlsx-import-export khi chạy script .specify. security: không ô nào ghi thành công thức; import không tính công thức, không đọc liên kết ngoài, không giải nén quá giới hạn (zip bomb), từ chối file mã hóa; quyền export/import theo policy và công tắc theo collection chặn xlsx như định dạng khác, field không được đọc không có trong file, dòng ngoài filter của quyền import bị từ chối; dependency mới không có GHSA high mở, license được phép. api-compat: csv, csv_utf8, json, xml, yaml giống Directus từng byte, D-223 ghi đủ trong bảng FR-101 với mã đo thật, /server/specs/oas không đổi, không khóa cache mới dùng chung với Directus.
+```
+
+**5. `/speckit.tasks`**
+
+```text
+/speckit.tasks Đặt SPECIFY_FEATURE=039-xlsx-import-export khi chạy script .specify. Chia hai lượt: lượt 1 API (dependency đã duyệt, hằng số và kiểu, export xlsx ở transform + respond + exportToFile với unit test kiểu ô và giới hạn, import xlsx với unit test file mẫu trong tests/fixtures, quyền 025 và toggle 024, parity items/export-xlsx và system/import-xlsx trên ba vendor, benchmark, bảng D-223); lượt 2 web (ExportSidebarDetail, FormatsTab, strings, E2E ba cấu hình, a11y, docs vi và en, API supplement). Mỗi lượt kết thúc bằng lint, unit, parity liên quan, pnpm audit và commit thẳng main sau khi CI của commit trước xanh (không stage apps/api/project.json, apps/web/project.json).
+```
+
+**6. `/speckit.analyze`**
+
+```text
+/speckit.analyze Đặt SPECIFY_FEATURE=039-xlsx-import-export khi chạy script .specify.
+```
+
+**7. `/speckit.implement`** (mỗi lượt một lần chạy)
+
+Lượt 1:
+
+```text
+/speckit.implement Đặt SPECIFY_FEATURE=039-xlsx-import-export khi chạy script .specify. Lượt 1: API (thư viện đã duyệt thêm vào catalog, sửa lockfile chỉ ở các dòng của gói mới nếu pnpm install đổi peer typescript, export và import xlsx, hằng số định dạng, quyền, parity, benchmark, bảng D-223). Comment theo Nguyên tắc IX ("DR"), mỗi chỗ sửa code port ghi `Backoffice (spec 039, D-223)`. Chạy lint, unit API, parity items và system, pnpm audit --prod trước khi commit; commit thẳng main khi CI của commit trước xanh; không stage apps/api/project.json, apps/web/project.json.
+```
+
+Lượt 2:
+
+```text
+/speckit.implement Đặt SPECIFY_FEATURE=039-xlsx-import-export khi chạy script .specify. Lượt 2: Web (XLSX trong ExportSidebarDetail và FormatsTab, overlay en-US/vi-VN) với E2E ba cấu hình và a11y; docs guides vi và en, API supplement; cập nhật spec 005/010/014/025 ghi chú "(039: ...)"; cập nhật CLAUDE.md (dependency mới); đóng spec (Status, D-223.x duyệt). Commit thẳng main khi CI xanh; không stage hai project.json.
+```
+
+Đề xuất chờ chủ dự án (chưa câu nào được chốt):
+
+| Câu hỏi                          | Đề xuất                                                                                 |
+| -------------------------------- | --------------------------------------------------------------------------------------- |
+| Làm không                        | Chưa chọn                                                                               |
+| Thư viện                         | Plan lập bảng so sánh (license, GHSA, stream); chủ dự án duyệt, không chọn trước ở đây  |
+| Phạm vi                          | Một sheet, dòng đầu là tên field, không định dạng ô                                     |
+| Ngày giờ khi export              | Chuỗi ISO như CSV                                                                       |
+| Chuỗi bắt đầu bằng `=`, `+`, `-`, `@` | Ô kiểu chuỗi, không bao giờ là công thức                                           |
+| Ô công thức khi import           | Lấy giá trị đã lưu trong file, không tính lại                                           |
+| Vượt giới hạn của Excel          | Lỗi, không cắt bớt, không tách sheet                                                    |
+| Policy "mọi định dạng" của 025   | Có luôn xlsx                                                                            |
+| `libs/specs` (OAS)               | Không đổi; mô tả xlsx chỉ ở docs                                                        |
+| Khi API là Directus              | Ẩn lựa chọn XLSX                                                                        |
+| `.xls`, `.ods`, nhiều sheet      | Ngoài phạm vi                                                                           |
+
+Ghi chú đưa vào spec và plan 039 (đọc code ngày 2026-12-05, chưa chạy thử):
+
+- Định dạng export hiện có ở năm chỗ: `libs/constants/src/backoffice-permissions.ts:4`, `utils/validate-query.ts:40`
+  (Joi), `services/import-export.service.ts:693` (kiểu file) và `:855` (`transform`), web
+  `ExportSidebarDetail.vue:179`; thêm `libs/types/src/import-export.ts`, `libs/types/src/query.ts`.
+- Import chỉ nhận `application/json`, `text/csv`, `application/vnd.ms-excel` (`import-export.service.ts:273`), còn lại
+  ném `UnsupportedMediaTypeError`. `application/vnd.ms-excel` ở đây là file CSV, không phải Excel.
+- Export không vào response cache dùng chung: `respond.ts:39`–`:45` loại mọi request có `sanitizedQuery.export`.
+- `archiver` đã là dependency của `apps/api` (zip của `/assets`), nên phương án tự ghi `.xlsx` không cần thư viện ghi.
+- [Unverified] Tình trạng GHSA và license hôm nay của các thư viện xlsx (exceljs, gói `xlsx` trên npm, các thư viện
+  nhỏ): chưa tra; plan chạy `pnpm audit` trên bản thử rồi mới đề xuất.
+- [Unverified] Trình duyệt gửi mimetype nào cho `.xlsx` trên Windows, macOS, Linux: plan đo bằng E2E ba trình duyệt.
+- [Unverified] `libs/specs/src/parameters/export.yaml` có danh sách định dạng; đề xuất không sửa để `/server/specs/oas`
+  giống Directus, plan xác nhận test parity của OAS.
+
+### 040: Trang trạng thái hệ thống trong Settings
+
+Trạng thái: đề xuất của Claude ngày 2026-12-04 (mục 5 của danh sách, ý tưởng từ bản fork Scalabus), chủ dự án chưa chọn
+làm; chưa chạy bước nào. Mục này soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử); mọi dòng ở bảng
+cuối mục là đề xuất. Thư mục: `specs/040-system-status/`. Làm trên: `main`, không tạo branch. Model: mục 8, cột "feature
+còn lại". Không sửa constitution, không DDL, không migration, không dependency mới, không biến môi trường mới. Khác biệt
+API ghi theo Nguyên tắc X từ D-224.
+
+Lưu ý: không stage `apps/api/project.json`, `apps/web/project.json` (thay đổi của session khác).
+
+**Ảnh hưởng tới Directus** (không sửa code, cấu hình hay DB của Directus):
+
+- Directus 11.17.4 có `GET /server/health` (admin thấy chi tiết DB, cache, rate limiter, storage, email) và
+  `GET /server/info`, không có màn nào trong app. Hai route đó giữ nguyên ở Backoffice (parity hiện có).
+- Trang mới chỉ đọc, không ghi gì vào DB, Redis hay storage dùng chung ngoài các file thử mà `/server/health` vốn đã
+  ghi.
+- Endpoint mới chỉ có ở `/backoffice/` (D-189.6), Directus 404.
+
+**Code port từ Directus bị sửa**: không có (đề xuất: gọi lại `ServerService.health()` chứ không sửa nó); web
+`modules/settings/components/SettingsNavigation.vue` (thêm một dòng menu sau probe). Code mới: controller
+`backoffice-status.controller.ts`, service gom dữ liệu, web `modules/settings/routes/status/StatusRoute.vue` và
+`composables/use-system-status.ts`. Không chạm: `/server/*`, extension manager, index jobs, runner migration (chỉ đọc
+trạng thái của chúng).
+
+**1. `/speckit.specify`**
+
+```text
+/speckit.specify Làm trên main, không tạo branch (không chạy git checkout -b): tạo thư mục specs/040-system-status và đặt SPECIFY_FEATURE=040-system-status khi chạy script .specify. Feature 040: trang trạng thái hệ thống trong Settings. Bối cảnh: Directus 11.17.4 chỉ có GET /server/health và /server/info dạng JSON, không có màn nào; Backoffice thêm migration riêng (022), job tạo index (030), extension tải lên (031), nhiều replica (019) nhưng admin muốn biết "hệ thống có ổn không" phải đọc log hoặc gọi API bằng tay. Đây là tính năng chỉ của Backoffice. Mục tiêu: 1. Admin mở Settings > System Status thấy một trang chỉ đọc gồm các phần: (a) Ứng dụng: phiên bản Backoffice, phiên bản Directus tương thích, phiên bản Node, thời gian đã chạy và tên của instance trả lời; (b) Database: loại, phiên bản, thời gian trả lời, số kết nối đang dùng và còn trống; (c) Migration: số migration của Directus đã chạy trên tổng số bản này biết, migration riêng của Backoffice đã chạy trên tổng số, liệt kê tên cái còn thiếu hoặc cái DB có mà bản này không biết; (d) Index: các index của 030 đang tạo hoặc lỗi kèm thông báo lỗi; (e) Cache: bật hay tắt, loại store, TTL, kết quả ghi đọc thử; (f) Redis: có cấu hình không, thời gian ping; (g) Storage: từng location với kết quả ghi đọc thử; (h) Extensions: số extension đã cài, đang bật, và extension có trong DB nhưng thiếu file. 2. Mỗi phần có nhãn trạng thái ok, cảnh báo, lỗi; đầu trang có một nhãn tổng là mức nặng nhất. 3. Nút Refresh tải lại; trang không tự gọi lại. 4. Trang không hiện giá trị bí mật nào: không biến môi trường, không chuỗi kết nối, không host, user, mật khẩu của DB, Redis, storage, không SECRET, không token. 5. Chỉ admin (admin_access) xem được; người khác không thấy dòng menu và gọi API bị từ chối. 6. Với nhiều replica, trang hiện trạng thái của instance đã trả lời request và ghi rõ tên instance đó. 7. Một phần lỗi hoặc chậm không làm hỏng cả trang: phần đó hiện lỗi, các phần khác vẫn hiện. 8. Khi API là Directus, dòng menu không hiện. API: một route GET dưới /backoffice/ chỉ admin, không vào response cache dùng chung; /server/health và /server/info không đổi. Khác biệt với Directus ghi từ D-224, chủ dự án duyệt theo Nguyên tắc X (bảng "Khác biệt so với Directus" theo FR-101): D-224 route /backoffice/status, Directus 404. Parity: Directus 404; /server/health và /server/info giống Directus như hiện nay. E2E: settings-status.spec.ts ở ba cấu hình. Chuỗi en-US và vi-VN mới ở overlay; docs (033) có trang hướng dẫn mới ở hai ngôn ngữ và route mới trong API supplement. Ngoài phạm vi: nút hành động (xóa cache, chạy lại index, chạy migration, bật tắt extension), gom trạng thái của mọi replica vào một trang, biểu đồ theo thời gian, metric (đã có /metrics), cảnh báo qua email hay thông báo, xem log, xem biến môi trường, trạng thái của Directus chạy cạnh.
+```
+
+**2. `/speckit.clarify`**
+
+```text
+/speckit.clarify Đặt SPECIFY_FEATURE=040-system-status khi chạy script .specify. Hỏi nếu spec chưa rõ: nhiều replica thì hiện một instance trả lời hay gom mọi instance qua bus (đề xuất một instance kèm tên, gom để sau: cần request/response trên bus và xử lý instance không trả lời); có nút hành động nào không (đề xuất không ở 040, chỉ đọc); phần Database có hiện tên database và host không (đề xuất không: chỉ loại và phiên bản); có hiện số khóa cache và dung lượng Redis không (đề xuất không: đếm khóa trên Redis dùng chung với Directus là thao tác nặng); có hiện flows và lịch chạy không (đề xuất chỉ số flow đang active, không hiện lịch); người không phải admin nhưng có quyền Settings có xem được không (đề xuất không, chỉ admin_access); trang có tự refresh không (đề xuất không, chỉ nút Refresh: mỗi lần gọi là một lần ghi đọc thử storage và cache). Ghi "Clarifications" vào spec; D-224.x cập nhật theo câu trả lời.
+```
+
+**3. `/speckit.plan`** (sau bước này, chủ dự án duyệt D-224+)
+
+```text
+/speckit.plan Đặt SPECIFY_FEATURE=040-system-status khi chạy script .specify. Phần chung BE/FE như mục 7. Đọc trước: apps/api/src/services/server.service.ts (health từ :126 gom testDatabase, testCache, testRateLimiter, testRateLimiterGlobal, testStorage, testEmail ở :158–:163; serverInfo ở :36), apps/api/src/controllers/server.controller.ts, apps/api/src/services/backoffice-sync.service.ts (info ở :152: phiên bản, vendor, danh sách migration đã chạy; checkMigrations của database/validate-migrations), apps/api/src/database/backoffice-migrations/run.ts và index.ts (danh sách tĩnh, bảng backoffice_migrations), apps/api/src/database/migrations/run.ts, apps/api/src/services/backoffice-indexes.service.ts (status creating, ready, failed; dòng creating cũ hơn 1 giờ đọc là failed), apps/api/src/extensions/manager.ts (các map theo source, extension Missing có schema null), apps/api/src/cache.ts, apps/api/src/bus và lock (Redis có hay không), apps/api/src/controllers/backoffice-sync.controller.ts (mẫu route chỉ admin kiêm probe), web: apps/web/src/modules/settings/routes/sync/SyncRoute.vue, composables/use-environment-sync.ts, modules/settings/components/SettingsNavigation.vue, apps/web-e2e/src/settings-parity-ui.spec.ts (phải bỏ dòng menu chỉ có ở Backoffice, bài học 035), apps/web/src/docs/nav.ts. Quyết định kỹ thuật cần ghi ở plan: 1. Route GET /backoffice/status chỉ admin_access (không admin → 403; share, public → 403), res.locals.cache = false, kiêm probe của web (Directus 404). 2. Dạng câu trả lời: { data: { status, instance, sections: { app, database, migrations, indexes, cache, redis, storage, extensions } } }, mỗi section có status ok|warn|error và các trường riêng; ghi đủ trong contracts. 3. Mỗi section chạy độc lập bằng Promise.allSettled với timeout riêng (đề xuất 5 giây); section lỗi trả status error và một thông báo đã lọc (không stack, không chuỗi kết nối: lỗi của driver DB và Redis có thể chứa host và user, nên chỉ trả mã lỗi hoặc câu cố định). 4. Dùng lại, không chép: database, cache, storage lấy từ ServerService.health() rồi ánh xạ sang section (bỏ serviceId = PUBLIC_URL nếu clarify không cho hiện; email và rate limiter: plan quyết định có hiện không); migrations lấy từ code của /backoffice/sync info cộng danh sách tĩnh của hai runner để tính cái thiếu và cái lạ; indexes đọc backoffice_indexes với luật "creating quá 1 giờ" của 030; extensions đọc từ extension manager. 5. Luật mức độ: migration thiếu → error (app vốn không start khi thiếu, nên trường hợp thật là replica cũ trong lúc rolling update: ghi rõ); migration lạ (DB mới hơn bản đang chạy) → warn; index failed → warn; index creating → ok kèm số lượng; cache hoặc storage thử lỗi → error; Redis không cấu hình → ok với ghi chú "một instance"; extension thiếu file → warn. 6. Không trả giá trị nào của env: test duyệt toàn bộ body và khẳng định không chứa giá trị của SECRET, DB_PASSWORD, DB_HOST, DB_USER, REDIS (chuỗi và từng phần), STORAGE_*_SECRET, STORAGE_*_KEY, ADMIN_PASSWORD của môi trường test. 7. instance: tên máy (os.hostname) hoặc tên pod; plan kiểm rằng tên pod không phải thông tin nhạy cảm với admin. 8. Tải: route ghi đọc thử storage và cache như /server/health, nên không tự refresh; không rate limit riêng (chỉ admin). 9. Web: use-system-status.ts (probe một lần, 404 = ẩn menu), StatusRoute.vue ở /settings/status: nhãn tổng, mỗi section một Card với Badge trạng thái (success, warning, error của theme) và danh sách mô tả, nút Refresh, trạng thái loading (skeleton), lỗi tải (BoNotice + Retry), phần lỗi hiện tại chỗ; dòng menu "System Status" trong SettingsNavigation; đọc design-system trước (layout-patterns, component-specs), thiếu recipe thì ghi câu hỏi mở Q kế tiếp chứ không tự chọn; màu trạng thái luôn đi kèm chữ. 10. Parity tests/parity/src/server/status.test.ts (Directus 404 theo D-224; admin 200 với đủ tám section; không admin 403; body không chứa bí mật; /server/health và /server/info: test hiện có vẫn xanh), thêm ca index failed và extension thiếu file bằng fixture có sẵn của 030 và 031; deploy test trên 3 replica: mỗi replica trả tên instance của nó. 11. E2E apps/web-e2e/src/settings-status.spec.ts ở ba cấu hình (proxy-directus: không có dòng menu), allowed-paths thêm route mới, settings-parity-ui.spec.ts bỏ dòng mới. 12. Docs 033: trang guide mới system-status.md (vi và en) thêm vào nav.ts của hai ngôn ngữ, ảnh bằng docs:shots, route mới trong API supplement kèm en.json rồi sync-docs-api.mjs. Kết quả: research.md, data-model.md (dạng câu trả lời), contracts (OpenAPI và luồng web), quickstart.md.
+```
+
+**4. `/speckit.checklist`** (tùy chọn)
+
+```text
+/speckit.checklist Đặt SPECIFY_FEATURE=040-system-status khi chạy script .specify. security: không giá trị env, chuỗi kết nối, host, user, token, đường dẫn tuyệt đối hay stack trace nào trong body và log của route; thông báo lỗi của driver được lọc; chỉ admin_access; không chạy cho share, public; không vào response cache dùng chung; route không ghi gì ngoài file thử của health. api-compat: /server/health, /server/info, /server/ping không đổi, D-224 ghi đủ trong bảng FR-101, Directus cùng DB không bị ảnh hưởng (không khóa Redis mới, không bảng mới). ux: mỗi trạng thái có chữ đi kèm màu, một section lỗi không che các section khác, bàn phím và screen reader đọc được nhãn trạng thái.
+```
+
+**5. `/speckit.tasks`**
+
+```text
+/speckit.tasks Đặt SPECIFY_FEATURE=040-system-status khi chạy script .specify. Chia hai lượt: lượt 1 API (service gom tám section + unit test từng section và ca section lỗi hoặc quá giờ, lọc thông báo lỗi, test không lộ bí mật, controller + unit test, parity server/status.test.ts, deploy test trên 3 replica, API supplement của docs, bảng D-224); lượt 2 web (use-system-status, StatusRoute.vue, dòng menu, strings, E2E ba cấu hình, settings-parity-ui, a11y, trang guide vi và en, ảnh docs:shots). Mỗi lượt kết thúc bằng lint, unit, parity liên quan và commit thẳng main sau khi CI của commit trước xanh (không stage apps/api/project.json, apps/web/project.json).
+```
+
+**6. `/speckit.analyze`**
+
+```text
+/speckit.analyze Đặt SPECIFY_FEATURE=040-system-status khi chạy script .specify.
+```
+
+**7. `/speckit.implement`** (mỗi lượt một lần chạy)
+
+Lượt 1:
+
+```text
+/speckit.implement Đặt SPECIFY_FEATURE=040-system-status khi chạy script .specify. Lượt 1: API (GET /backoffice/status chỉ admin, tám section dùng lại ServerService.health, info của sync, backoffice_indexes và extension manager, lọc lỗi, test không lộ bí mật, parity, deploy test, bảng D-224). Comment theo Nguyên tắc IX ("DR"). Route mới phải có mục trong apps/web/src/docs/api/supplement (backoffice.yaml + en.json) cùng commit. Chạy lint, unit API, parity server và deploy liên quan trước khi commit; commit thẳng main khi CI của commit trước xanh; không stage apps/api/project.json, apps/web/project.json.
+```
+
+Lượt 2:
+
+```text
+/speckit.implement Đặt SPECIFY_FEATURE=040-system-status khi chạy script .specify. Lượt 2: Web (use-system-status, trang /settings/status, dòng menu sau probe, overlay en-US/vi-VN) với E2E ba cấu hình và a11y; trang guide system-status vi và en với ảnh docs:shots; cập nhật spec 016/019/030 ghi chú "(040: ...)"; đóng spec (Status, D-224.x duyệt). Commit thẳng main khi CI xanh; không stage hai project.json.
+```
+
+Đề xuất chờ chủ dự án (chưa câu nào được chốt):
+
+| Câu hỏi                    | Đề xuất                                                                                  |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| Làm không                  | Chưa chọn                                                                                |
+| Các phần của trang         | Ứng dụng, Database, Migration, Index, Cache, Redis, Storage, Extensions                  |
+| Nút hành động              | Không ở 040: trang chỉ đọc                                                               |
+| Nhiều replica              | Hiện instance đã trả lời kèm tên; gom mọi instance để sau                                |
+| Ai xem được                | Chỉ `admin_access`                                                                       |
+| Thông tin nhạy cảm         | Không env, không host, user, chuỗi kết nối; chỉ loại và phiên bản                        |
+| Số khóa cache, dung lượng Redis | Không hiện                                                                          |
+| Tự refresh                 | Không, chỉ nút Refresh                                                                   |
+| `/server/health`           | Giữ nguyên, trang mới gọi lại service của nó                                             |
+| Khi API là Directus        | Probe `GET /backoffice/status`; 404 thì ẩn dòng menu                                     |
+
+Ghi chú đưa vào spec và plan 040 (đọc code ngày 2026-12-05, chưa chạy thử):
+
+- `ServerService.health()` (`apps/api/src/services/server.service.ts:126`) gom `testDatabase`, `testCache`,
+  `testRateLimiter`, `testRateLimiterGlobal`, `testStorage`, `testEmail` (`:158`–`:163`) theo dạng health check của
+  IETF; `releaseId` là phiên bản Directus tương thích, `serviceId` là `PUBLIC_URL`.
+- `/backoffice/sync` đã trả thông tin instance (phiên bản Backoffice, phiên bản Directus, vendor, migration đã chạy):
+  `backoffice-sync.service.ts:152` (`info`), dùng `checkMigrations` của `database/validate-migrations`.
+- Index của 030 có `status` `creating`, `ready`, `failed` và cột `error` trong `backoffice_indexes`; dòng `creating` cũ
+  hơn 1 giờ mà không có index hợp lệ đọc là `failed` (CLAUDE.md, mục 030).
+- Trang Settings chỉ có ở Backoffice đi sau một probe: `use-environment-sync.ts` và `SettingsNavigation.vue` (032).
+- [Unverified] Extension manager có giữ danh sách extension nạp lỗi không: `manager.ts` chỉ thấy ghi log khi nạp lỗi
+  (`:1167`–`:1174`, `EXTENSION_MUST_LOAD`); nếu không giữ thì phần Extensions chỉ hiện số đã cài, đang bật và dòng
+  thiếu file (`schema: null`), không sửa manager.
+- [Unverified] App có start được khi thiếu migration không (022 ghi "checked at start"): plan đọc lại để đặt đúng mức
+  cho phần Migration.
+- [Unverified] Thông báo lỗi của Knex và ioredis có chứa host, user hay không: plan thử bằng một kết nối sai rồi mới
+  quyết định cách lọc.
 
 ---
 
