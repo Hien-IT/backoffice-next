@@ -26,6 +26,8 @@ let target;
 
 for (let i = 0; i < 50 && !target; i++) {
 	await new Promise((resolve) => setTimeout(resolve, 100));
+	// The inspector only listens on the container's loopback and speaks plain HTTP.
+	// nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
 	target = await fetch('http://127.0.0.1:9229/json/list')
 		.then((res) => res.json())
 		.then((list) => list[0])
