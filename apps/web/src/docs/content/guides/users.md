@@ -80,6 +80,22 @@ Hết hạn:
   ứng dụng kế tiếp và hạn tính lại từ lúc đó; độ mạnh của lần đổi đó không kiểm được.
 - Chỉ ứng dụng chặn: một chương trình gọi thẳng API bằng tài khoản đã hết hạn vẫn chạy.
 
+Khóa tạm sau nhiều lần đăng nhập sai:
+
+- Hai ô ở cuối form password policy, **Số lần đăng nhập sai trước khi khóa tạm** (1 đến 100) và **Số phút khóa tạm**
+  (1 đến 1440), phải điền cùng nhau; để trống cả hai là policy đó không đặt khóa tạm.
+- Người dùng đăng nhập sai liên tiếp đủ số lần thì bị khóa trong số phút đó: mọi lần đăng nhập trong lúc khóa đều bị từ
+  chối, kể cả đúng mật khẩu và kể cả bằng passkey. Người bị khóa chỉ thấy lời báo sai email hoặc mật khẩu, giống hệt
+  khi gõ sai. Hết thời gian thì đăng nhập lại được, không cần ai mở.
+- Đăng nhập đúng trước khi đủ số lần thì bộ đếm về 0; mã OTP sai cũng tính là một lần sai.
+- Luật khóa của policy mặc định áp cho mọi tài khoản đăng nhập bằng email và mật khẩu, kể cả khi chính sách truy cập
+  của người đó có policy riêng; khi có nhiều luật, số lần nhỏ nhất và số phút lớn nhất được dùng.
+- Khóa tạm chỉ chặn đăng nhập mới: phiên đang đăng nhập và API token vẫn dùng được.
+- Admin mở trang của người dùng đang bị khóa tạm sẽ thấy lời báo tài khoản bị khóa tạm tới lúc nào và nút **Mở khóa**;
+  đặt mật khẩu mới cho người đó cũng mở khóa. Khóa tạm không đổi trạng thái của tài khoản (khác **Tạm ngưng**).
+- Ô **Auth Login Attempts** ở trang Cài đặt vẫn chạy song song: đủ số lần đó thì tài khoản chuyển sang trạng thái
+  **Tạm ngưng** cho tới khi admin kích hoạt lại. Nên đặt số lần khóa tạm nhỏ hơn số đó, để khóa tạm xảy ra trước.
+
 Xóa một password policy đang được gán sẽ gỡ nó khỏi Cài đặt và khỏi mọi chính sách truy cập; hộp thoại xóa liệt kê nơi
 đang dùng.
 
@@ -141,7 +157,8 @@ Lưu ý:
 - API: [liệt kê người dùng](/docs/api/users#list-users), [mời người dùng](/docs/api/users#invite-user-s).
 - API: [đổi mật khẩu tạm](/docs/api/backoffice#doi-mat-khau-tam-cua-user-hien-tai).
 - API: [password policy](/docs/api/backoffice#liet-ke-chinh-sach-mat-khau),
-  [luật mật khẩu của một user](/docs/api/backoffice#xem-luat-mat-khau-dang-ap-cho-mot-user).
+  [luật mật khẩu của một user](/docs/api/backoffice#xem-luat-mat-khau-dang-ap-cho-mot-user),
+  [mở khóa một user](/docs/api/backoffice#mo-khoa-mot-user-bi-khoa-tam).
 - API: [phiên đăng nhập của user hiện tại](/docs/api/backoffice#liet-ke-phien-dang-nhap-cua-user-hien-tai),
   [phiên đăng nhập của một user](/docs/api/backoffice#liet-ke-phien-dang-nhap-cua-mot-user).
 - API: [API token của user hiện tại](/docs/api/backoffice#liet-ke-api-token-co-ten-cua-user-hien-tai),

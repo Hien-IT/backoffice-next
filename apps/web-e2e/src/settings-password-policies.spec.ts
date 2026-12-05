@@ -99,7 +99,7 @@ test('create a policy with the fields of the mockup; server errors land under th
 	await page.getByRole('link', { name: 'Create Password Policy' }).first().click();
 	await expect(page).toHaveURL(/\/settings\/password-policies\/\+$/);
 
-	// The ten fields in the order of the mockup.
+	// The twelve fields in the order of the mockup (spec 038: the two lockout rules on the last row, after Regex).
 	const order = await page
 		.locator('main [data-field]')
 		.evaluateAll((els) => els.map((el) => el.getAttribute('data-field')));
@@ -114,6 +114,8 @@ test('create a policy with the fields of the mockup; server errors land under th
 		'min_age_days',
 		'history_count',
 		'regex',
+		'lockout_attempts',
+		'lockout_minutes',
 	]);
 
 	// History over 10 and a min age not below the expiry: refused, each error under its field.
@@ -121,8 +123,12 @@ test('create a policy with the fields of the mockup; server errors land under th
 	await field(page, 'history_count').getByRole('spinbutton').fill('11');
 	await field(page, 'expiry_days').getByRole('spinbutton').fill('5');
 	await field(page, 'min_age_days').getByRole('spinbutton').fill('5');
+	// Spec 038: one lockout rule without the other is refused under the missing one.
+	await field(page, 'lockout_attempts').getByRole('spinbutton').fill('5');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(field(page, 'history_count').getByRole('spinbutton')).toHaveAttribute('aria-invalid', 'true');
+	await expect(field(page, 'lockout_minutes').getByRole('spinbutton')).toHaveAttribute('aria-invalid', 'true');
+	await expect(field(page, 'lockout_attempts').getByRole('spinbutton')).not.toHaveAttribute('aria-invalid', 'true');
 	await expect(field(page, 'min_age_days').getByRole('spinbutton')).toHaveAttribute('aria-invalid', 'true');
 	await expect(field(page, 'name').getByRole('textbox')).not.toHaveAttribute('aria-invalid', 'true');
 	expect(await scan(page)).toEqual([]);
@@ -131,6 +137,7 @@ test('create a policy with the fields of the mockup; server errors land under th
 	await field(page, 'min_age_days').getByRole('spinbutton').fill('1');
 	await field(page, 'expiry_days').getByRole('spinbutton').fill('90');
 	await field(page, 'min_length').getByRole('spinbutton').fill('12');
+	await field(page, 'lockout_minutes').getByRole('spinbutton').fill('15');
 	// Booleans by their switch inside the field: "Enabled" is also the label of every other boolean (lesson of 034).
 	await field(page, 'require_uppercase').getByRole('checkbox').click();
 	await field(page, 'require_number').getByRole('checkbox').click();
@@ -142,6 +149,12 @@ test('create a policy with the fields of the mockup; server errors land under th
 	const body = (await (await post).json()) as { data: { id: string } };
 	created.push(body.data.id);
 	await expect(page).toHaveURL(/\/settings\/password-policies$/);
+	expect(
+		await api.call<Record<string, unknown>>(
+			'GET',
+			`/backoffice/password-policies/${body.data.id}?fields=lockout_attempts,lockout_minutes`,
+		),
+	).toEqual({ lockout_attempts: 5, lockout_minutes: 15 });
 	await expect(page.getByRole('main').getByText(NAME, { exact: true })).toBeVisible();
 
 	// The same name again: RECORD_NOT_UNIQUE under Name.
@@ -180,6 +193,8 @@ test('pick it as the system default and on an access policy right after Enforce 
 	// Access policy: right after Enforce TFA.
 	await page.goto(`/admin/settings/policies/${accessPolicy}`);
 	await expect(field(page, 'enforce_tfa')).toBeVisible();
+	// The select comes once the password policies probe answers, after the DR fields.
+	await expect(field(page, 'bo_password_policy')).toBeVisible();
 	expect(
 		await page
 			.locator('main [data-field="enforce_tfa"]')

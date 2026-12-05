@@ -489,7 +489,8 @@ Số FR theo thứ tự thêm vào: FR-055 đến FR-060 thêm khi clarify và c
 ### Key Entities
 
 - **Password policy** (mới): bộ luật có tên. Thuộc tính: tên, độ dài tối thiểu, bốn luật loại ký tự, số ngày hết hạn,
-  số ngày tối thiểu giữa hai lần tự đổi, số mật khẩu cũ không được dùng lại (0–10), regex.
+  số ngày tối thiểu giữa hai lần tự đổi, số mật khẩu cũ không được dùng lại (0–10), regex. (038: thêm số lần đăng
+  nhập sai trước khi khóa (1–100) và số phút khóa (1–1440), đi cùng nhau; xem spec 038.)
 - **Password history** (mới): mỗi bản ghi là một mật khẩu đã băm của một user và thời điểm ghi nhận; tối đa 10 bản ghi
   mỗi user; bản mới nhất ứng với mật khẩu hiện tại và cho biết thời điểm tính hạn.
 - **Settings** (`directus_settings`, có sẵn): thêm thuộc tính "password policy mặc định"; `auth_password_policy` giữ

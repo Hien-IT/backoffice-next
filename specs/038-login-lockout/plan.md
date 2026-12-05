@@ -178,7 +178,7 @@ recipe Q-56, bảng chuỗi và mười ba điểm còn lại theo cột "Đề 
 | 6 | Ghi `bo_locked_until` qua `/users` (R6) | Từ chối 400 `INVALID_PAYLOAD` như `tfa_secret` | Để theo quyền của `directus_users` như cờ của 034 (người có quyền sửa field mở khóa được, trái FR-020) |
 | 7 | Giá trị 0 (R7) | 0 = rỗng = không đặt luật, như tám luật của 035; khoảng hợp lệ khi đặt là 1–100 và 1–1440 | Từ chối 0 (viết thêm kiểm riêng) |
 | 8 | Mã trả lời của unlock (R6) | 204; 403 cho `:pk` lạ và không phải admin; 401 không user; user không khóa vẫn 204 | 200 có body; 404 cho `:pk` lạ |
-| 9 | Recipe Q-56 và sửa Q-53 (contracts/web.md) | Notice `warning` trên card form, nút `secondary` `sm` trong notice, chạy ngay không hỏi lại; hai ô số sau Password History Count, trước Regex; danh sách không thêm cột | Bốn câu hỏi mở ở contracts/web.md |
+| 9 | Recipe Q-56 và sửa Q-53 (contracts/web.md) | Notice `warning` trên card form, nút `secondary` `sm` trong notice, chạy ngay không hỏi lại; hai ô số ở hàng cuối, sau Regex (chủ dự án đổi 2026-12-05); danh sách không thêm cột | Bốn câu hỏi mở ở contracts/web.md |
 | 10 | Bảng chuỗi en-US, vi-VN (contracts/web.md) | 6 key | Tên khác |
 | 11 | Sáu "giới hạn biết trước" ở Assumptions của spec | Chấp nhận | — |
 | 12 | Notice không tự mất khi hết khóa (contracts/web.md) | Tính lúc tải trang, không đồng hồ | Đồng hồ ẩn notice đúng lúc |

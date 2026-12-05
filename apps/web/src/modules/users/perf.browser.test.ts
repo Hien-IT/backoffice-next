@@ -152,9 +152,12 @@ test('the user page sends the item, policies, avatar and role requests, and no r
 	// - Backoffice (spec 037): /backoffice/users/me/tokens once, the probe that hides the DR static Token field
 	//   (D-221.4, once per API URL), and /backoffice/users/<id>/tokens once, the API Tokens card read for an admin (no
 	//   such routes in the mock API: the card stays hidden and the Token field shows).
+	// - Backoffice (spec 038): /backoffice/password-policies once, the probe of the lockout notice (once per API URL;
+	//   no such route in the mock API: no notice).
 	const expected = [
 		`GET /users/${user['id']}`,
 		'GET /backoffice/auth/passkey',
+		'GET /backoffice/password-policies',
 		`GET /backoffice/users/${user['id']}/sessions`,
 		'GET /backoffice/users/me/tokens',
 		`GET /backoffice/users/${user['id']}/tokens`,

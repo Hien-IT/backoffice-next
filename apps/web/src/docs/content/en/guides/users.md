@@ -84,6 +84,25 @@ Expiry:
   the app opens and the expiry counts from then; its strength cannot be checked.
 - Only the app blocks: a program that calls the API directly with an expired account keeps working.
 
+Temporary lockout after failed logins:
+
+- The two fields at the end of the password policy form, **Temporary Lockout After Failed Logins** (1 to 100) and
+  **Temporary Lockout Duration (Minutes)** (1 to 1440), are filled in together; leave both empty and the policy sets no
+  temporary lockout.
+- A user who fails to sign in that many times in a row is locked for those minutes: every sign-in during the lock is
+  refused, also with the right password and also with a passkey. The locked user only sees the wrong email or password
+  message, the same as for a wrong password. When the time is over they can sign in again; nobody has to unlock them.
+- A successful sign-in before the limit sets the count back to 0; a wrong one-time code counts as a failure too.
+- The lockout of the default policy applies to every account that signs in with an email and password, also when the
+  user's access policies have a password policy of their own; with several rules, the lowest number of failures and the
+  longest duration are used.
+- The lockout only stops new sign-ins: sessions that are signed in and API tokens keep working.
+- An admin who opens the page of a temporarily locked user sees until when the account is locked and an **Unlock**
+  button; setting a new password for the user unlocks the account as well. The temporary lock does not change the status
+  of the account (unlike **Suspended**).
+- **Auth Login Attempts** on the settings page still runs next to it: after that many failures the account is suspended
+  until an admin activates it again. Set the lockout to fewer failures than that, so the temporary lock comes first.
+
 Deleting a password policy that is in use removes it from the settings and from every access policy; the delete dialog
 lists where it is used.
 
@@ -146,7 +165,8 @@ Notes:
 - API: [list users](/docs/api/users#list-users), [invite users](/docs/api/users#invite-user-s).
 - API: [change the temporary password](/docs/api/backoffice#change-the-temporary-password-of-the-current-user).
 - API: [password policies](/docs/api/backoffice#list-password-policies),
-  [the password rules of a user](/docs/api/backoffice#get-the-password-rules-of-a-user).
+  [the password rules of a user](/docs/api/backoffice#get-the-password-rules-of-a-user),
+  [unlock a user](/docs/api/backoffice#unlock-a-temporarily-locked-user).
 - API: [sessions of the current user](/docs/api/backoffice#list-the-sessions-of-the-current-user),
   [sessions of a user](/docs/api/backoffice#list-the-sessions-of-a-user).
 - API: [API tokens of the current user](/docs/api/backoffice#list-the-named-api-tokens-of-the-current-user),

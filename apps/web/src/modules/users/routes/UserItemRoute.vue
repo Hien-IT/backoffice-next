@@ -6,13 +6,15 @@
 // recipe Q-18 (same width as the form, role badge by status). The interfaces of the form get `discardAllChanges` and
 // `refresh` by inject as in DR; BoForm provides `values`. Errors open the error dialog (D-66).
 import type { Field, PrimaryKey, User } from '@directus/types';
-import { computed, provide, ref, toRefs, useTemplateRef } from 'vue';
+import { computed, nextTick, provide, ref, toRefs, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+import { requestEndpoint, sdk } from '../../../api/sdk.ts';
 import { logout } from '../../../auth.ts';
 import BoButton from '../../../components/BoButton.vue';
 import BoDialog from '../../../components/BoDialog.vue';
 import BoIcon from '../../../components/BoIcon.vue';
+import BoNotice from '../../../components/BoNotice.vue';
 import BoForm from '../../../components/form/BoForm.vue';
 import SaveOptions from '../../../components/SaveOptions.vue';
 import CommentsSidebarDetail from '../../../components/sidebar/CommentsSidebarDetail.vue';
@@ -20,14 +22,18 @@ import RevisionsSidebarDetail from '../../../components/sidebar/RevisionsSidebar
 import { useCollection } from '../../../composables/use-collection.ts';
 import { useEditsGuard } from '../../../composables/use-edits-guard.ts';
 import { useItem } from '../../../composables/use-item/index.ts';
+import { notify } from '../../../composables/use-notices.ts';
+import { usePasswordPolicies } from '../../../composables/use-password-policies.ts';
 import { useShortcut } from '../../../composables/use-shortcut.ts';
 import { useTokensSupport } from '../../../composables/use-tokens.ts';
+import { translateAPIError } from '../../../lang/index.ts';
 import PrivateView from '../../../layout/PrivateView.vue';
 import { useCollectionsStore } from '../../../stores/collections.ts';
 import { useFieldsStore } from '../../../stores/fields.ts';
 import { useServerStore } from '../../../stores/server.ts';
 import { useUserStore } from '../../../stores/user.ts';
 import { formColumnClass } from '../../../utils/form-column.ts';
+import { formatDate } from '../../../utils/format-date.ts';
 import { getAssetUrl } from '../../../utils/get-asset-url.ts';
 import { withPasswordRuleCollection } from '../../../utils/password-rule-errors.ts';
 import { userName } from '../../../utils/user-name.ts';
@@ -87,6 +93,35 @@ const {
 });
 
 const item = computed(() => rawItem.value as UserItem | null);
+
+// Backoffice (spec 038, D-222.3, recipe Q-56): the temporary lockout of this user, for an admin at a Backoffice API (the
+// password policies probe: DR 404 and non-admins 403 show nothing). No clock: the lock end is compared when the record
+// is read, so the notice stays after the lock ends until the page loads again; unlocking then is still fine.
+const { available: lockoutAvailable } = usePasswordPolicies();
+
+const lockedUntil = computed(() => {
+	const value = (item.value as Record<string, any> | null)?.['bo_locked_until'] as string | null | undefined;
+	return lockoutAvailable.value && !isNew.value && value && new Date(value).getTime() > Date.now() ? value : null;
+});
+
+const unlocking = ref(false);
+
+async function unlock() {
+	unlocking.value = true;
+
+	try {
+		await sdk.request(requestEndpoint(`/backoffice/users/${primaryKey.value}/unlock`, { method: 'POST' }));
+		(rawItem.value as Record<string, any>)['bo_locked_until'] = null;
+		notify({ title: t('user_unlocked') });
+		// The button is gone with the notice: the page title takes the focus.
+		await nextTick();
+		document.querySelector<HTMLElement>('h1')?.focus();
+	} catch (error) {
+		notify({ title: translateAPIError(error as never), type: 'error' });
+	} finally {
+		unlocking.value = false;
+	}
+}
 
 // Backoffice (spec 035, owner 2026-12-02): the password rule errors also mark the Password field, the notice stays.
 const formValidationErrors = computed(() => withPasswordRuleCollection(validationErrors.value));
@@ -468,6 +503,14 @@ const notFound = computed(() => !isNew.value && !loading.value && !item.value &&
 					</template>
 				</div>
 			</div>
+
+			<!-- Backoffice (spec 038, D-222.3, recipe Q-56): above the form card. -->
+			<BoNotice v-if="lockedUntil" type="warning" class="lockout-notice">
+				{{ $t('user_locked_until', { date: formatDate(lockedUntil, { type: 'timestamp' }) }) }}
+				<BoButton class="ms-3" variant="secondary" size="sm" :loading="unlocking" @click="unlock">
+					{{ $t('unlock') }}
+				</BoButton>
+			</BoNotice>
 
 			<BoForm
 				ref="form"

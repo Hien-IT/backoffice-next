@@ -14,8 +14,9 @@ này; lượt web đọc trước khi code.] Không component mới, không cặ
 
 - Thêm hai field số nguyên vào danh sách field của form, bằng hàm `number(...)` có sẵn (`:82–92`):
   `number('lockout_attempts', 'password_lockout_attempts', 100)`, `number('lockout_minutes', 'password_lockout_minutes', 1440)`.
-- Vị trí (duyệt 2026-12-05): sau Password History Count, trước Regex; hai ô nửa chiều rộng trên một hàng; lời giải
-  thích `password_lockout_note` là `note` của ô thứ hai.
+- Vị trí (chủ dự án đổi 2026-12-05 sau khi xem màn hình; trước đó duyệt "trước Regex"): hàng cuối của form, sau Regex;
+  Regex giữ chỗ cạnh Password History Count như ở 035. Hai ô nửa chiều rộng trên một hàng (`half-left`, `half-right`);
+  lời giải thích `password_lockout_note` là `note` của ô thứ hai.
 - Lỗi của API (`FAILED_VALIDATION`) hiện dưới ô và ở notice đầu form theo đường có sẵn của trang (`:145`). Không kiểm
   thêm ở client.
 - Bảng danh sách password policy: không thêm cột (duyệt 2026-12-05).
@@ -44,16 +45,16 @@ này; lượt web đọc trước khi code.] Không component mới, không cặ
   khẩu (Q-52), Settings > Project.
 - Field `bo_locked_until` có `hidden` nên BoForm không vẽ.
 
-## Chuỗi overlay (en-US / vi-VN, duyệt 2026-12-05)
+## Chuỗi overlay (en-US / vi-VN, duyệt 2026-12-05; chủ dự án đổi 2026-12-06: ghi rõ "khóa tạm", khác trạng thái Suspended)
 
 | Key                         | en-US                                                                                   | vi-VN                                                                                   |
 |-----------------------------|-----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| `password_lockout_attempts` | Lockout After Failed Logins                                                             | Số lần đăng nhập sai trước khi khóa                                                     |
-| `password_lockout_minutes`  | Lockout Duration (Minutes)                                                              | Số phút khóa                                                                            |
-| `password_lockout_note`     | Leave both empty to set no lockout in this policy. The lockout of the default policy still applies. | Để trống cả hai nếu policy này không đặt luật khóa. Luật khóa của policy mặc định vẫn áp dụng. |
-| `user_locked_until`         | This account is locked until {date}.                                                    | Tài khoản này bị khóa tới {date}.                                                       |
+| `password_lockout_attempts` | Temporary Lockout After Failed Logins | Số lần đăng nhập sai trước khi khóa tạm |
+| `password_lockout_minutes` | Temporary Lockout Duration (Minutes) | Số phút khóa tạm |
+| `password_lockout_note` | Leave both empty to set no temporary lockout in this policy. The temporary lockout of the default policy still applies. When the time is up the account opens again by itself, unlike Suspended. | Để trống cả hai nếu policy này không đặt khóa tạm. Khóa tạm của policy mặc định vẫn áp dụng. Hết thời gian, tài khoản tự mở lại, khác trạng thái Tạm ngưng. |
+| `user_locked_until` | This account is temporarily locked after failed logins until {date}. Unlike Suspended, this lock ends by itself. | Tài khoản này bị khóa tạm do đăng nhập sai nhiều lần, tới {date}. Khác trạng thái Tạm ngưng, khóa này tự hết. |
 | `unlock`                    | Unlock                                                                                  | Mở khóa                                                                                 |
-| `user_unlocked`             | Account unlocked                                                                        | Đã mở khóa tài khoản                                                                    |
+| `user_unlocked` | Temporary lock removed | Đã gỡ khóa tạm |
 
 Key `unlock` chưa có ở overlay (grep 2026-12-05); kiểm trùng với chuỗi sinh từ Directus khi làm.
 

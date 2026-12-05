@@ -1,5 +1,5 @@
-// Backoffice (spec 035, T059, contracts/web.md "Trang tạo và sửa", recipe Q-53): the password policy page: the ten
-// fields in the owner's order, POST on create and PATCH on edit then the list and refresh(), FAILED_VALIDATION and
+// Backoffice (spec 035, T059, contracts/web.md "Trang tạo và sửa", recipe Q-53): the password policy page: the twelve
+// fields in the owner's order (the two lockout rules of spec 038 on the last row, after Regex), POST on create and PATCH on edit then the list and refresh(), FAILED_VALIDATION and
 // RECORD_NOT_UNIQUE under their field, the delete dialog with where the policy is assigned (System default, access
 // policies) or the not-in-use sentence, after delete refresh() and the settings reload, the edits guard, and the
 // Settings not-found page when the probe fails.
@@ -89,7 +89,7 @@ const dialogButton = (label: string) =>
 const bodyOf = (method: string) =>
 	fetch.mock.calls.filter(([, init]) => init?.method === method).map(([, init]) => JSON.parse(String(init!.body)));
 
-test('the ten fields in the order of the mockup, the rules as integer inputs with min and max', async () => {
+test('the twelve fields in the order of the mockup, the rules as integer inputs with min and max', async () => {
 	const { wrapper } = await open('/settings/password-policies/+');
 
 	const fields = form(wrapper).props('fields') as Field[];
@@ -104,8 +104,28 @@ test('the ten fields in the order of the mockup, the rules as integer inputs wit
 		'min_age_days',
 		'history_count',
 		'regex',
+		'lockout_attempts',
+		'lockout_minutes',
 	]);
 	expect(fields.find((f) => f.field === 'name')!.meta).toMatchObject({ interface: 'input', required: true });
+	// Spec 038 (D-222.3): the lockout pair on one row, the note under the second field.
+	expect(fields.find((f) => f.field === 'lockout_attempts')).toMatchObject({
+		name: '$t:password_lockout_attempts',
+		type: 'integer',
+		meta: { interface: 'input', options: { min: 0, max: 100 }, width: 'half-left' },
+	});
+	expect(fields.find((f) => f.field === 'lockout_attempts')!.meta!.note).toBeUndefined();
+	expect(fields.find((f) => f.field === 'lockout_minutes')).toMatchObject({
+		name: '$t:password_lockout_minutes',
+		type: 'integer',
+		meta: {
+			interface: 'input',
+			options: { min: 0, max: 1440 },
+			width: 'half-right',
+			note: '$t:password_lockout_note',
+		},
+	});
+	expect(document.querySelector('[data-field="lockout_minutes"]')!.textContent).toContain(t('password_lockout_note'));
 	expect(fields.find((f) => f.field === 'history_count')).toMatchObject({
 		type: 'integer',
 		meta: { interface: 'input', options: { min: 0, max: 10 } },
@@ -192,6 +212,29 @@ test('FAILED_VALIDATION and RECORD_NOT_UNIQUE go under their field; the page sta
 	expect(field('min_age_days').querySelector('input')!.getAttribute('aria-invalid')).toBe('true');
 	// The ValidationErrors notice at the top of the form lists both.
 	expect(document.querySelectorAll('main .validation-error')).toHaveLength(2);
+});
+
+test('lockout rules (spec 038): saved with the other edits; one without the other is an error under its field', async () => {
+	const { wrapper, router } = await open('/settings/password-policies/+', {
+		'POST /backoffice/password-policies': () =>
+			json(
+				{ errors: [{ message: 'y', extensions: { code: 'FAILED_VALIDATION', field: 'lockout_minutes', type: 'required' } }] },
+				400,
+			),
+	});
+
+	form(wrapper).vm.$emit('update:modelValue', { name: 'Locked', lockout_attempts: 5 });
+	await flushPromises();
+	button(t('save')).click();
+	await flushPromises();
+	await flushPromises();
+
+	expect(bodyOf('POST')).toEqual([{ name: 'Locked', lockout_attempts: 5 }]);
+	expect(router.currentRoute.value.fullPath).toBe('/settings/password-policies/+');
+	const field = (name: string) => document.querySelector(`[data-field="${name}"]`)!;
+	expect(field('lockout_minutes').textContent).toContain(t('validationError.required'));
+	expect(field('lockout_minutes').querySelector('input')!.getAttribute('aria-invalid')).toBe('true');
+	expect(field('lockout_attempts').querySelector('[id$="-error"]')).toBeNull();
 });
 
 test('another error opens the error dialog, the form keeps no field error', async () => {

@@ -221,7 +221,9 @@ Directus và app mới. User bị `suspended` đúng ở lần thử giống khi
 4. **Given** setting `auth_login_attempts` là `N` và rate limiter dùng chung Redis, **When** tổng số lần đăng nhập sai
    ở cả hai app vượt `N`, **Then** user bị chuyển `suspended`, có activity `update` và revision với delta `status:
    suspended`, giống Directus (`data` của revision là bản đọc lúc đăng nhập, còn `status: active`, cũng giống Directus); bộ đếm reset về 0 sau lần đăng nhập thành công hoặc khi user bị khóa.
-5. **Given** `auth_login_attempts` là `null`, **When** đăng nhập sai nhiều lần, **Then** không khóa user.
+5. **Given** `auth_login_attempts` là `null`, **When** đăng nhập sai nhiều lần, **Then** không khóa user. (038: ở
+   Backoffice, user local có luật khóa tạm của password policy bị khóa tạm sau số lần sai của luật đó, kiểm trước bộ
+   đếm này và không đổi status; xem spec 038, D-222.)
 6. **Given** `auth_login_attempts` khác `null` và rate limiter không truy cập được (Redis lỗi), **When** đăng nhập, **Then** trả
    `503 SERVICE_UNAVAILABLE` với cùng `reason` như Directus.
 

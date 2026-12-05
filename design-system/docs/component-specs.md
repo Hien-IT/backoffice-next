@@ -2254,7 +2254,9 @@ Approved by the owner and design owner on 2026-12-02.
   (icon `password`, `no_password_policies`, primary `create_password_policy`); a load error is a danger BoNotice. Page
   header: primary `add` button `create_password_policy`.
 - Item: `BoForm card` with its own field list in the order Name, Min Length, Require Uppercase, Require Lowercase,
-  Require Number, Require Special, Expiry Days, Min Age Days, Password History Count, Regex (`input` for text, integer
+  Require Number, Require Special, Expiry Days, Min Age Days, Password History Count, Regex, then on the last row
+  Temporary Lockout After Failed Logins (`half-left`) and Temporary Lockout Duration (Minutes) (`half-right`, with the
+  field note `password_lockout_note`; spec 038, owner 2026-12-05: after Regex) (`input` for text, integer
   `input` with min/max for numbers, `boolean` for the four Require toggles, Regex in `font-mono`); page header: icon
   `check` save (primary) and icon `delete` (hover danger) on an existing row (Q-8); API validation errors under the
   field and in the ValidationErrors notice; leaving with edits asks first like the other item pages.
@@ -2327,6 +2329,23 @@ Approved by the owner and design owner on 2026-12-02.
   another user's page; Cancel then danger) dialogs: as Q-54, a token that is gone (403) closes with the info toast
   `api_token_gone`.
 - Built: `modules/users/components/UserTokens.vue`, `composables/use-tokens.ts`. No new component, no new color pair.
+
+### Lockout notice (Q-56; spec 038, D-222.3, no Directus counterpart)
+
+- Where: the user page, above the form card (before the fields in the Tab order). Shown to an admin at a Backoffice API
+  (`usePasswordPolicies().available`) on an existing user whose `bo_locked_until` is later than the time the page read
+  it; hidden at Directus, for a non-admin and on a new user. No clock: the notice stays after the lock ends until the
+  page loads again.
+- What: BoNotice `warning` (Alert; its `role="status"`) with the text `user_locked_until` (the end in the viewer's
+  language and time zone, `formatDate` type `timestamp`), then inside the notice a BoButton `secondary` `sm` `ms-3`
+  `unlock` (the notice-with-button precedent of Q-54). The texts say "temporary" and set the lock apart from the Suspended
+  status (owner 2026-12-06).
+- Unlock runs at once, no dialog (not destructive, the lock can come back): the button is `loading` meanwhile; on
+  success the notice goes away without a reload, a toast `user_unlocked` (D-172) and the focus moves to the page title
+  (`h1` of PageHeader, `tabindex="-1"`, no outline); on an error the notice stays and an error toast shows the
+  translated API error.
+- Built: `modules/users/routes/UserItemRoute.vue`, `layout/PageHeader.vue` (focusable title). No new component, no new
+  color pair.
 
 ## Acceptance criteria
 

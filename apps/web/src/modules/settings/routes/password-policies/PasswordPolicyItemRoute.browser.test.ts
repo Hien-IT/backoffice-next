@@ -121,6 +121,8 @@ test('edit page: no serious axe violation in light and dark; Tab goes through th
 		'min_age_days',
 		'history_count',
 		'regex',
+		'lockout_attempts',
+		'lockout_minutes',
 	];
 	control('name').focus();
 	const reached = ['name'];

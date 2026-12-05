@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { RouteRecordRaw } from 'vue-router';
 import { replaceQueue } from '../../../api/sdk.ts';
 import { logout } from '../../../auth.ts';
-import { resetNotices } from '../../../composables/use-notices.ts';
+import { resetNotices, useNotices } from '../../../composables/use-notices.ts';
+import { _resetPasswordPolicies } from '../../../composables/use-password-policies.ts';
 import { _resetTokensSupport } from '../../../composables/use-tokens.ts';
 import { useCollectionsStore } from '../../../stores/collections.ts';
 import { useFieldsStore } from '../../../stores/fields.ts';
@@ -15,7 +16,7 @@ import { usePermissionsStore } from '../../../stores/permissions.ts';
 import { useRelationsStore } from '../../../stores/relations.ts';
 import { useServerStore } from '../../../stores/server.ts';
 import { useUserStore } from '../../../stores/user.ts';
-import { assertOnlyKnownRequests, calls, mockFixtureApi } from '../../../test-utils/fetch.ts';
+import { assertOnlyKnownRequests, calls, json, mockFixtureApi } from '../../../test-utils/fetch.ts';
 import { loadSnapshot } from '../../../test-utils/fixtures.ts';
 import { mountLayout } from '../../../test-utils/layout.ts';
 import { resetNavigationForTests } from '../composables/use-navigation.ts';
@@ -92,6 +93,7 @@ let answers: Record<string, unknown> = {};
 beforeEach(async () => {
 	answers = {};
 	_resetTokensSupport();
+	_resetPasswordPolicies();
 	resetNavigationForTests();
 	resetNotices();
 	await replaceQueue();
@@ -349,6 +351,91 @@ describe('UserItemRoute', () => {
 			expect(labels()).not.toContain('Token');
 		},
 	);
+
+	// Backoffice (spec 038, D-222.3, recipe Q-56): the lockout notice above the form and its Unlock button.
+	describe('lockout notice (spec 038)', () => {
+		const user = () => userOf('bo-active@example.com');
+		const unlockCall = () => `POST /backoffice/users/${user()['id']}/unlock`;
+		const notice = () => document.querySelector<HTMLElement>('main .lockout-notice');
+		const unlockButton = () =>
+			[...(notice()?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === 'Unlock')!;
+
+		function locked(until: string | null, probe = true) {
+			if (probe) answers['GET /backoffice/password-policies'] = [];
+			answers[`GET /users/${user()['id']}`] = { ...user(), role: null, avatar: null, bo_locked_until: until };
+		}
+
+		const future = () => new Date(Date.now() + 3_600_000).toISOString();
+
+		test('shown above the form card while the lock runs, with the end time and one Unlock button', async () => {
+			locked(future());
+			await setup({ primaryKey: user()['id'] });
+
+			expect(notice()!.textContent).toContain('This account is temporarily locked after failed logins until');
+			expect(notice()!.textContent).not.toContain('{date}');
+			expect(notice()!.querySelectorAll('button')).toHaveLength(1);
+			// Before the form in the page: a keyboard user reaches Unlock before the fields.
+			const form = document.querySelector('main [data-field]')!;
+			expect(notice()!.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+			expect(unlockButton().tabIndex).toBe(0);
+		});
+
+		test.each([
+			['no lock', () => locked(null)],
+			['a lock that has ended', () => locked(new Date(Date.now() - 1000).toISOString())],
+			['the API is DR (the probe fails)', () => locked(future(), false)],
+		])('hidden: %s', async (_name, arrange) => {
+			arrange();
+			await setup({ primaryKey: user()['id'] });
+
+			expect(document.querySelector('main [data-field]')).not.toBeNull();
+			expect(notice()).toBeNull();
+		});
+
+		test('hidden on the page of a new user', async () => {
+			answers['GET /backoffice/password-policies'] = [];
+			await setup({ primaryKey: '+' });
+			expect(notice()).toBeNull();
+		});
+
+		test('Unlock: one POST, loading meanwhile, then the notice is gone, a toast and the focus on the page title', async () => {
+			locked(future());
+			let release!: () => void;
+			answers[unlockCall()] = () =>
+				new Promise<Response>((resolve) => (release = () => resolve(new Response(null, { status: 204 }))));
+			await setup({ primaryKey: user()['id'] });
+
+			unlockButton().click();
+			await flushPromises();
+			expect(unlockButton().disabled).toBe(true);
+			unlockButton().click();
+			await flushPromises();
+
+			release();
+			await flushPromises();
+			await flushPromises();
+
+			expect(calls(fetch).filter((c) => c === unlockCall())).toHaveLength(1);
+			expect(notice()).toBeNull();
+			expect(useNotices().queue.value.map((n) => n.title)).toContain('Temporary lock removed');
+			expect(document.activeElement).toBe(document.querySelector('main h1'));
+		});
+
+		test('Unlock refused: the notice stays, an error toast, the button works again', async () => {
+			locked(future());
+			answers[unlockCall()] = () =>
+				json({ errors: [{ message: 'no', extensions: { code: 'FORBIDDEN' } }] }, 403);
+			await setup({ primaryKey: user()['id'] });
+
+			unlockButton().click();
+			await flushPromises();
+			await flushPromises();
+
+			expect(notice()).not.toBeNull();
+			expect(unlockButton().disabled).toBe(false);
+			expect(useNotices().queue.value.map((n) => n.type)).toContain('error');
+		});
+	});
 
 	test('the provider of an SSO user is passed (the card hides itself for it)', async () => {
 		await setup({ primaryKey: userOf('bo-sso@example.com')['id'] });

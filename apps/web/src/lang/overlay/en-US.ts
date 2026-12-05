@@ -393,6 +393,16 @@ export default {
 	password_expiry_days: 'Expiry Days',
 	password_min_age_days: 'Min Age Days',
 	password_history_count: 'Password History Count',
+	// Spec 038 (contracts/web.md, D-222.3): temporary lockout after failed logins.
+	// Owner 2026-12-06: the texts say "temporary" so the lock is not read as the Suspended status.
+	password_lockout_attempts: 'Temporary Lockout After Failed Logins',
+	password_lockout_minutes: 'Temporary Lockout Duration (Minutes)',
+	password_lockout_note:
+		'Leave both empty to set no temporary lockout in this policy. The temporary lockout of the default policy still applies. When the time is up the account opens again by itself, unlike Suspended.',
+	user_locked_until:
+		'This account is temporarily locked after failed logins until {date}. Unlike Suspended, this lock ends by itself.',
+	unlock: 'Unlock',
+	user_unlocked: 'Temporary lock removed',
 	password_regex: 'Regex',
 	password_rules: 'Password requirements',
 	password_rule_min_length: 'At least {valid} characters',

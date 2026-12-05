@@ -148,7 +148,8 @@ nhiều replica.
 
 1. **Given** cài đặt `auth_login_attempts` = N, **When** một user bị thử đăng nhập passkey sai N lần (chữ ký sai, bộ
    đếm lùi), **Then** user chuyển `suspended` và activity ghi như khi dò mật khẩu; thành công trước đó đặt lại bộ đếm
-   như login local; dò bằng mật khẩu và bằng passkey cộng chung một bộ đếm.
+   như login local; dò bằng mật khẩu và bằng passkey cộng chung một bộ đếm. (038: lần passkey sai cũng tính vào luật
+   khóa tạm của password policy; user đang bị khóa tạm bị từ chối như passkey sai; xem spec 038, D-222.)
 2. **Given** credential không gắn với user nào, **When** xác minh, **Then** lỗi chung như sai mật khẩu, thời gian phản
    hồi bằng thời gian chờ chống dò của login local, không đếm cho ai (không có user).
 3. **Given** một challenge đăng nhập hoặc đăng ký đã dùng hoặc quá 5 phút, **When** gửi lại, **Then** bị từ chối với lỗi

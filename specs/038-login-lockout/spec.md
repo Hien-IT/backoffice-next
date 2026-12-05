@@ -8,7 +8,8 @@ không tính vào `auth_login_attempts`; chỉ `admin_access` mở khóa; static
 OTP và passkey thất bại tính, thiếu OTP không tính; bộ đếm tự về 0 sau số phút khóa. Clarify lần 2 cùng ngày, 5 câu: mặc
 định hệ thống luôn tham gia gộp luật khóa (phương án C, khác đề xuất), đặt mật khẩu mới xóa khóa, đổi luật không đổi
 khóa đang có, không ghi activity, khoảng 1–100 lần và 1–1440 phút. Plan và duyệt cùng ngày. Lượt 1 (API) implement
-2026-12-05; lượt 2 (web) đang làm)
+2026-12-05; lượt 2 (web)
+implement 2026-12-06, SC-004 đo bằng tay)
 **Input**: User description: "Feature 038: khóa tài khoản tạm thời sau nhiều lần đăng nhập sai. Bối cảnh: Directus
 11.17.4 chỉ có setting auth_login_attempts: đủ số lần sai thì user bị suspended vĩnh viễn, admin phải mở tay; không có
 khóa tự mở sau một thời gian. Backoffice đã có password policy có tên (035) [...]. Đây là tính năng chỉ của Backoffice,
@@ -451,10 +452,12 @@ Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đ
 - Hai ô số ở form password policy ghép từ component có sẵn của form 035. Thông báo khóa kèm nút hành động ở trang user
   (một thông báo cảnh báo có nút, đặt ở đâu so với form và ba card) chưa có recipe: plan PHẢI đọc `design-system/`
   trước và ghi phần chưa có mẫu thành câu hỏi mở ở `contracts/web.md`; không tự chọn. Recipe Q-56 đã duyệt 2026-12-05.
-- Tên chuỗi (duyệt 2026-12-05, bảng đầy đủ ở `contracts/web.md`): "Lockout After Failed Logins" / "Số lần đăng nhập sai trước
-  khi khóa", "Lockout Duration (Minutes)" / "Số phút khóa", "Leave both empty to set no lockout in this policy. The lockout of the default
-  policy still applies." / "Để trống cả hai nếu policy này không đặt luật khóa. Luật khóa của policy mặc định vẫn áp
-  dụng.", "This account is locked until {date}." / "Tài khoản này bị khóa tới {date}.", "Unlock" / "Mở khóa".
+- Tên chuỗi (duyệt 2026-12-05; chủ dự án đổi 2026-12-06 để ghi rõ là khóa tạm, không lẫn với trạng thái Suspended /
+  Tạm ngưng; bảng đầy đủ ở `contracts/web.md`): "Temporary Lockout After Failed Logins" / "Số lần đăng nhập sai trước khi
+  khóa tạm", "Temporary Lockout Duration (Minutes)" / "Số phút khóa tạm", lời báo "This account is temporarily locked after
+  failed logins until {date}. Unlike Suspended, this lock ends by itself." / "Tài khoản này bị khóa tạm do đăng nhập sai
+  nhiều lần, tới {date}. Khác trạng thái Tạm ngưng, khóa này tự hết.", "Unlock" / "Mở khóa", toast "Temporary lock
+  removed" / "Đã gỡ khóa tạm".
 
 ## Clarifications
 
@@ -580,7 +583,9 @@ Mục ghi "Chốt clarify" đã có câu trả lời của chủ dự án ở Cl
   `stall.test.ts`; đo ở bộ đầy đủ trên Postgres).
 - **SC-004**: Admin mở khóa một user trong dưới 30 giây kể từ lúc mở trang của user đó, bằng chuột và bằng bàn phím; lần
   đăng nhập kế tiếp của user thành công. Mốc 30 giây kiểm bằng tay theo quickstart mục 4 khi đóng lượt web; E2E kiểm
-  các bước, không đo thời gian.
+  các bước, không đo thời gian. Đo 2026-12-06 (API local SQLite, app dev, theme tối): bằng chuột 7,2 giây, bằng bàn phím
+  10,2 giây (8 lần Tab tới Unlock rồi Enter; focus về tiêu đề trang), tính từ lúc mở trang và gồm cả độ trễ của công cụ
+  điều khiển trình duyệt; sau mỗi lần user đăng nhập được (200).
 - **SC-005**: 0 lần người không phải admin mở khóa được; 0 trạng thái khóa hay bộ đếm được ghi cho email không tồn tại,
   user không `active` hoặc user LDAP/SSO.
 - **SC-006**: Không có luật khóa: 0 test đối chiếu, blackbox và E2E hiện có đổi kết quả; suite `login-attempts` xanh

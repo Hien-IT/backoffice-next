@@ -225,6 +225,8 @@ export const ALLOWED_CALLS: AllowedCall[] = [
 	{ id: 256, method: 'GET', path: new RegExp(`^/backoffice/users/${ID}/tokens$`) },
 	{ id: 257, method: 'POST', path: new RegExp(`^/backoffice/users/${ID}/tokens$`) },
 	{ id: 258, method: 'DELETE', path: new RegExp(`^/backoffice/users/${ID}/tokens/${ID}$`) },
+	// Spec 038 (contracts/web.md, D-222.2): the Unlock button of the lockout notice on the user page.
+	{ id: 259, method: 'POST', path: new RegExp(`^/backoffice/users/${ID}/unlock$`) },
 ];
 
 export function isAllowedCall(method: string, path: string): boolean {

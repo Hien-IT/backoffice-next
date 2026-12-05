@@ -59,12 +59,12 @@ const title = computed(() => {
 	return item.value?.['name'] ?? t('password_policy');
 });
 
-function number(field: string, name: string, max: number): DeepPartial<Field> {
+function number(field: string, name: string, max: number, meta: Record<string, unknown> = {}): DeepPartial<Field> {
 	return {
 		field,
 		name: `$t:${name}`,
 		type: 'integer',
-		meta: { interface: 'input', options: { min: 0, max }, width: 'half' },
+		meta: { interface: 'input', options: { min: 0, max }, width: 'half', ...meta },
 	};
 }
 
@@ -96,6 +96,13 @@ const fields = (
 			type: 'string',
 			meta: { interface: 'input', options: { font: 'monospace' }, width: 'half' },
 		},
+		// Backoffice (spec 038, D-222.3): the lockout rule, both or none (the API checks it), the two on the last row
+		// (owner 2026-12-05: Regex stays next to Password History Count, above them).
+		number('lockout_attempts', 'password_lockout_attempts', 100, { width: 'half-left' }),
+		number('lockout_minutes', 'password_lockout_minutes', 1440, {
+			width: 'half-right',
+			note: '$t:password_lockout_note',
+		}),
 	] as DeepPartial<Field>[]
 ).map((field, sort) => ({
 	...field,

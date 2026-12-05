@@ -55,7 +55,11 @@ const router = useRouter();
 				<slot v-if="!back && !icon" name="title-outer:prepend" />
 				<slot name="heading">
 					<slot name="title:prepend" />
-					<h1 class="m-0 min-w-0 truncate text-xl font-semibold text-gray-800 dark:text-white/90">
+					<!-- tabindex -1: a page moves the focus here when the control that had it is gone (spec 038, Q-56). -->
+					<h1
+						tabindex="-1"
+						class="m-0 min-w-0 truncate text-xl font-semibold text-gray-800 focus:outline-none dark:text-white/90"
+					>
 						<slot name="title">{{ title }}</slot>
 					</h1>
 					<slot name="title:append" />

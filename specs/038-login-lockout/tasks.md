@@ -327,7 +327,7 @@ Q-53, Q-54), `design-system/docs/layout-patterns.md` §8, `design-system/qa/hand
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T037 [P] [US1] Thêm ca vào `web/modules/settings/routes/password-policies/PasswordPolicyItemRoute.test.ts` và
+- [X] T037 [P] [US1] Thêm ca vào `web/modules/settings/routes/password-policies/PasswordPolicyItemRoute.test.ts` và
       `PasswordPolicyItemRoute.browser.test.ts`: hai ô có nhãn `password_lockout_attempts`, `password_lockout_minutes`,
       min/max (100, 1440), đứng ở hàng cuối sau Regex (chủ dự án đổi 2026-12-05), nửa chiều rộng; note `password_lockout_note`
       ở ô thứ hai; lỗi `FAILED_VALIDATION` của API hiện dưới đúng ô; payload lưu có hai giá trị; axe sạch ở sáng và
@@ -335,11 +335,11 @@ Q-53, Q-54), `design-system/docs/layout-patterns.md` §8, `design-system/qa/hand
 
 ### Implementation for User Story 1
 
-- [ ] T038 [P] [US1] Thêm sáu chuỗi của bảng ở `cl/contracts/web.md` vào `web/lang/overlay/en-US.ts` và
+- [X] T038 [P] [US1] Thêm sáu chuỗi của bảng ở `cl/contracts/web.md` vào `web/lang/overlay/en-US.ts` và
       `web/lang/overlay/vi-VN.ts` (`password_lockout_attempts`, `password_lockout_minutes`, `password_lockout_note`,
       `user_locked_until`, `unlock`, `user_unlocked`); kiểm key không trùng chuỗi sinh từ Directus (`web/lang/keys.test.ts`,
       `overlay.test.ts` xanh).
-- [ ] T039 [US1] Sửa `web/modules/settings/routes/password-policies/PasswordPolicyItemRoute.vue`: thêm hai `number(...)`
+- [X] T039 [US1] Sửa `web/modules/settings/routes/password-policies/PasswordPolicyItemRoute.vue`: thêm hai `number(...)`
       vào danh sách field ở vị trí đã duyệt, note ở ô thứ hai. T037 xanh.
 
 **Checkpoint**: lưu và đọc lại được hai luật trong app.
@@ -354,7 +354,7 @@ Q-53, Q-54), `design-system/docs/layout-patterns.md` §8, `design-system/qa/hand
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T040 [P] [US2] Thêm ca vào `web/modules/users/routes/UserItemRoute.test.ts`: `usePasswordPolicies().available` đúng +
+- [X] T040 [P] [US2] Thêm ca vào `web/modules/users/routes/UserItemRoute.test.ts`: `usePasswordPolicies().available` đúng +
       `bo_locked_until` tương lai → `BoNotice` `warning` trên card form có ngày định dạng theo ngôn ngữ và nút
       `unlock`; quá khứ, rỗng, `available` sai (API Directus, không admin), bản ghi mới → không có; bấm nút → một
       `POST /backoffice/users/:pk/unlock`, nút `loading`; 204 → notice mất, toast `user_unlocked`, focus về tiêu đề
@@ -364,11 +364,11 @@ Q-53, Q-54), `design-system/docs/layout-patterns.md` §8, `design-system/qa/hand
 
 ### Implementation for User Story 2
 
-- [ ] T041 [US2] Sửa `web/modules/users/routes/UserItemRoute.vue` theo `cl/contracts/web.md` "Trang user": notice và nút
+- [X] T041 [US2] Sửa `web/modules/users/routes/UserItemRoute.vue` theo `cl/contracts/web.md` "Trang user": notice và nút
       (`BoButton variant="secondary" size="sm" class="ms-3"` trong `BoNotice type="warning"`), gọi unlock bằng
       `apiFetch`, bỏ `bo_locked_until` ở bản ghi đang giữ sau 204. Comment `// Backoffice (spec 038, D-222.3): ...`.
       T040 xanh.
-- [ ] T042 [P] [US2] Cập nhật `design-system/docs/component-specs.md`: Q-53 thêm hai ô (vị trí, note, không thêm cột ở
+- [X] T042 [P] [US2] Cập nhật `design-system/docs/component-specs.md`: Q-53 thêm hai ô (vị trí, note, không thêm cột ở
       danh sách); recipe mới "Lockout notice (Q-56; spec 038, D-222.3, no Directus counterpart)" theo
       `cl/contracts/web.md` và bốn câu trả lời đã duyệt.
 
@@ -380,14 +380,14 @@ Q-53, Q-54), `design-system/docs/layout-patterns.md` §8, `design-system/qa/hand
 
 **Purpose**: FR-035, SC-011, SC-012 ở ba cấu hình.
 
-- [ ] T043 [P] Thêm request #259 (`POST /backoffice/users/<id>/unlock`) vào `e2e/helpers/allowed-paths.ts`.
-- [ ] T044 Viết `e2e/users-lockout.spec.ts` (`cl/contracts/tests.md` "E2E"): `proxy-api`: admin đặt luật ở form password
+- [X] T043 [P] Thêm request #259 (`POST /backoffice/users/<id>/unlock`) vào `e2e/helpers/allowed-paths.ts`.
+- [X] T044 Viết `e2e/users-lockout.spec.ts` (`cl/contracts/tests.md` "E2E"): `proxy-api`: admin đặt luật ở form password
       policy và gán làm mặc định; user sai N lần; đúng mật khẩu → form báo sai thông tin đăng nhập; admin mở trang user
       → notice có ngày; axe sạch ở sáng và ở tối khi notice đang hiện (cách gọi axe của `e2e/users-sessions.spec.ts`);
       Unlock → notice mất; user đăng nhập được; dọn policy và setting sau test.
       `proxy-directus`: đặt `bo_locked_until` tương lai qua DB → không ô luật, không notice. `cors`: tới bước notice và
       Unlock. Locator của nút và ô scope theo `[data-field]` hoặc role + tên (bài học 034).
-- [ ] T045 [P] Thêm vào `e2e/settings-password-policies.spec.ts`: hai ô lưu và đọc lại; chỉ điền một ô → lỗi ở ô còn
+- [X] T045 [P] Thêm vào `e2e/settings-password-policies.spec.ts`: hai ô lưu và đọc lại; chỉ điền một ô → lỗi ở ô còn
       thiếu. Chạy `E2E_CONFIG=proxy-api pnpm nx run web-e2e:e2e -- --project chromium-1280 users-lockout
       settings-password-policies` và hai cấu hình còn lại cho `users-lockout`.
 
@@ -395,12 +395,12 @@ Q-53, Q-54), `design-system/docs/layout-patterns.md` §8, `design-system/qa/hand
 
 ## Phase 11: Polish + đóng lượt 2
 
-- [ ] T046 [P] Thêm đoạn khóa tạm vào mục password policy của `web/docs/content/guides/users.md` và
+- [X] T046 [P] Thêm đoạn khóa tạm vào mục password policy của `web/docs/content/guides/users.md` và
       `web/docs/content/en/guides/users.md` (FR-036: user bị khóa thấy thông báo sai mật khẩu; admin mở khóa ở trang
       user; khác gì với Auth Login Attempts; nên đặt số lần khóa nhỏ hơn Auth Login Attempts; luật khóa của policy mặc
       định áp dụng cho mọi user local); không có chữ Directus (`check-brand`); `web/docs/content.test.ts` xanh. Không
       thêm ảnh (trang password policy không có ảnh trong docs).
-- [ ] T047 [P] Thêm ghi chú "(038: ...)" vào `specs/003-auth-session/spec.md` (đăng nhập bị từ chối khi khóa tạm),
+- [X] T047 [P] Thêm ghi chú "(038: ...)" vào `specs/003-auth-session/spec.md` (đăng nhập bị từ chối khi khóa tạm),
       `specs/029-passkey-login/spec.md` (passkey theo cùng khóa), `specs/035-password-policies/spec.md` (hai luật mới;
       mặc định luôn tham gia với luật khóa).
 - [ ] T048 Đóng lượt 2: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e` và `eslint apps/web-e2e`

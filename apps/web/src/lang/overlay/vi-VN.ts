@@ -388,6 +388,14 @@ export default {
 	password_expiry_days: 'Số ngày hết hạn',
 	password_min_age_days: 'Số ngày tối thiểu giữa hai lần đổi',
 	password_history_count: 'Số mật khẩu cũ không dùng lại',
+	password_lockout_attempts: 'Số lần đăng nhập sai trước khi khóa tạm',
+	password_lockout_minutes: 'Số phút khóa tạm',
+	password_lockout_note:
+		'Để trống cả hai nếu policy này không đặt khóa tạm. Khóa tạm của policy mặc định vẫn áp dụng. Hết thời gian, tài khoản tự mở lại, khác trạng thái Tạm ngưng.',
+	user_locked_until:
+		'Tài khoản này bị khóa tạm do đăng nhập sai nhiều lần, tới {date}. Khác trạng thái Tạm ngưng, khóa này tự hết.',
+	unlock: 'Mở khóa',
+	user_unlocked: 'Đã gỡ khóa tạm',
 	password_regex: 'Regex',
 	password_rules: 'Yêu cầu mật khẩu',
 	password_rule_min_length: 'Ít nhất {valid} ký tự',
