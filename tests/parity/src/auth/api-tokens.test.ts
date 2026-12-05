@@ -89,7 +89,12 @@ beforeAll(async () => {
 		schema: {},
 		meta: { hidden: true },
 		fields: [
-			{ field: 'id', type: 'integer', meta: { hidden: true }, schema: { is_primary_key: true, has_auto_increment: true } },
+			{
+				field: 'id',
+				type: 'integer',
+				meta: { hidden: true },
+				schema: { is_primary_key: true, has_auto_increment: true },
+			},
 			{ field: 'title', type: 'string' },
 		],
 	});
@@ -161,7 +166,11 @@ describe('routes and the named token at Directus (D-221, D-221.1)', () => {
 describe('static tokens stay as they were (US5)', () => {
 	it('#5 /users/me with a static token is the same at both apps, before and after the user has a named token', async () => {
 		const user = await appUser('static');
-		const request = { method: 'GET', path: '/users/me?fields=id,email', headers: { authorization: `Bearer ${user.token}` } };
+		const request = {
+			method: 'GET',
+			path: '/users/me?fields=id,email',
+			headers: { authorization: `Bearer ${user.token}` },
+		};
 
 		assertParity(await parity(request));
 		await create(user.token);
@@ -243,7 +252,9 @@ describe('the list, rename, delete (US2)', () => {
 		const second = await create(user.token, { name: 'second' });
 
 		const renamed = await call('backoffice', 'PATCH', `${ME}/${first.id}`, { token: user.token, body: { name: 'CI' } });
-		expect(data(renamed)).toMatchObject({ id: first.id, name: 'CI', expires: first.expires });
+		expect(data(renamed)).toMatchObject({ id: first.id, name: 'CI' });
+		// MySQL timestamps keep whole seconds (rounded): the stored expiry is within a second of the one sent.
+		expect(Math.abs(Date.parse(String(data(renamed).expires)) - Date.parse(String(first.expires)))).toBeLessThan(1000);
 
 		expect((await call('backoffice', 'DELETE', `${ME}/${first.id}`, { token: user.token })).status).toBe(204);
 

@@ -113,9 +113,12 @@ export function isBackofficeInputType(name: unknown): boolean {
 	return name === JSON_PATH_TYPE || FIELD_COMPARE_TYPES.includes(String(name));
 }
 
-/** Spec 022 D-181, spec 025 D-189.5, spec 029 D-207.1, spec 030 D-210.2: the Backoffice system tables Directus sees as plain tables. */
+/**
+ * Spec 022 D-181, spec 025 D-189.5, spec 029 D-207.1, spec 030 D-210.2, spec 037 D-221.3: the Backoffice system tables
+ * Directus sees as plain tables.
+ */
 export const BACKOFFICE_TABLE =
-	/backoffice_(?:migrations|permissions|passkeys|indexes|password_policies|password_history)/;
+	/backoffice_(?:migrations|permissions|passkeys|indexes|password_policies|password_history|tokens)/;
 
 /**
  * Spec 022 D-181: an introspection result without the backoffice_migrations types and the root fields named after it
@@ -282,11 +285,11 @@ export function withoutBackofficeSdl(sdl: string): string {
 	return (
 		sdl
 			.replace(
-				/^(?:"""[^\n]*"""\n)?(?:type|input|enum|interface) \w*backoffice_(?:migrations|permissions|passkeys|indexes|password_policies|password_history)\w* \{\n[\s\S]*?^\}(?:\n\n|\n|$)/gm,
+				/^(?:"""[^\n]*"""\n)?(?:type|input|enum|interface) \w*backoffice_(?:migrations|permissions|passkeys|indexes|password_policies|password_history|tokens)\w* \{\n[\s\S]*?^\}(?:\n\n|\n|$)/gm,
 				'',
 			)
 			.replace(
-				/^ {2}\w*backoffice_(?:migrations|permissions|passkeys|indexes|password_policies|password_history)\w*[(:][^\n]*\n/gm,
+				/^ {2}\w*backoffice_(?:migrations|permissions|passkeys|indexes|password_policies|password_history|tokens)\w*[(:][^\n]*\n/gm,
 				'',
 			)
 			.replace(/^input json_path_filter_operators \{\n[\s\S]*?^\}(?:\n\n|\n|$)/gm, '')
