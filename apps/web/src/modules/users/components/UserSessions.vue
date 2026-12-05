@@ -45,10 +45,12 @@ watch(
 const visible = computed(() => allowed.value && available.value);
 
 const columns = computed<BoTableColumn[]>(() => [
-	{ key: 'device', label: t('session_device'), width: 200 },
-	{ key: 'date_created', label: t('session_signed_in'), width: 150 },
-	{ key: 'last_used', label: t('session_last_used'), width: 150 },
-	{ key: 'expires', label: t('session_expires'), width: 150 },
+	// 250 + 130 + 130 + 140 + the 56 px button column = the 706 px table of the form column: the name and its badge stay on
+	// one line, "about 1 hour ago" and "in about 24 hours" fit (only "less than a minute ago" is cut; the full date is in title).
+	{ key: 'device', label: t('session_device'), width: 250 },
+	{ key: 'date_created', label: t('session_signed_in'), width: 130 },
+	{ key: 'last_used', label: t('session_last_used'), width: 130 },
+	{ key: 'expires', label: t('session_expires'), width: 140 },
 ]);
 
 const relative = (value: string | null) =>
@@ -182,12 +184,18 @@ async function submitRevokeAll() {
 			>
 				<template #[`item.device`]="{ item }">
 					<div class="py-2">
-						<div class="flex min-w-0 flex-wrap items-center gap-1.5">
+						<div class="flex min-w-0 items-center gap-1.5">
 							<span class="truncate text-sm text-gray-800 dark:text-white/90" :title="item.user_agent ?? undefined">
 								{{ deviceOf(item as Session) }}
 							</span>
-							<BoChip v-if="isCurrentUser && item.current" size="sm" :text="$t('session_this_device')" />
-							<BoChip v-if="item.passkey" size="sm" :text="$t('session_passkey')" />
+							<!-- Badge success light (owner 2026-12-05: the gray chip on its own line looked off), on the name line. -->
+							<span
+								v-if="isCurrentUser && item.current"
+								class="inline-flex shrink-0 items-center rounded-full bg-success-50 px-2 py-0.5 text-theme-xs font-medium text-success-700 dark:bg-success-500/15 dark:text-success-400"
+							>
+								{{ $t('session_this_device') }}
+							</span>
+							<BoChip v-if="item.passkey" class="shrink-0" size="sm" :text="$t('session_passkey')" />
 						</div>
 						<div class="truncate text-theme-xs text-gray-500 dark:text-gray-400">{{ placeOf(item as Session) }}</div>
 					</div>

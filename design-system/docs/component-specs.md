@@ -2277,10 +2277,13 @@ Approved by the owner and design owner on 2026-12-02.
 - Header button: BoButton `sm` `secondary` icon `logout`, `sessions_revoke_others` on one's own page (disabled with no
   other session), `sessions_revoke_all` on another user's page (disabled with an empty list).
 - List: BoTable (`caption` sr-only `sessions`), every session, no paging, API order (the session in use first); columns
-  Device 200 px, Signed In, Last Used, Expires 150 px each (fits the 47.375rem form column; wider content scrolls in the
-  table frame). The Device cell has two lines: `text-sm text-gray-800 dark:text-white/90` "<browser> · <system>" (from
-  the user agent, `title` = the full string) followed by BoChip `sm` `session_this_device` (own page, the session in
-  use) and `session_passkey`; then `text-theme-xs text-gray-500 dark:text-gray-400` IP · origin. Dates relative with the
+  Device 250 px, Signed In 130 px, Last Used 130 px, Expires 140 px (with the 56 px button column: the 706 px table of
+  the 47.375rem form column; "about 1 hour ago" and "in about 24 hours" fit, "less than a minute ago" is cut; wider
+  content scrolls in the table frame). The Device cell has two lines: on one line without wrapping,
+  `truncate text-sm text-gray-800 dark:text-white/90` "<browser> · <system>" (from the user agent, `title` = the full
+  string), then `shrink-0` a success light Badge `session_this_device` (own page, the session in use; owner 2026-12-05:
+  the gray chip on its own line looked off) and BoChip `sm` `session_passkey`; then
+  `text-theme-xs text-gray-500 dark:text-gray-400` IP · origin. Dates relative with the
   exact date as `title`; an empty value reads `unknown`. `item-append`: a ghost square `logout` button named
   "Sign out session: <device>", none on the "This device" row. Empty slot (another user's page only): `devices` icon and
   `sessions_none`. Loading: BoTable `loading` on the first read. Error: a danger BoNotice in the body with a secondary
