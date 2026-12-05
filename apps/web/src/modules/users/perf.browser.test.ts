@@ -148,11 +148,16 @@ test('the user page sends the item, policies, avatar and role requests, and no r
 	// - Backoffice (spec 029): /backoffice/auth/passkey once, the passkey probe of the Passkeys card (the mock API has no
 	//   such route, so the card stays hidden and lists nothing);
 	// - Backoffice (spec 036): /backoffice/users/<id>/sessions once, the Sessions card read for an admin (no such route
-	//   in the mock API either: the card stays hidden).
+	//   in the mock API either: the card stays hidden);
+	// - Backoffice (spec 037): /backoffice/users/me/tokens once, the probe that hides the DR static Token field
+	//   (D-221.4, once per API URL), and /backoffice/users/<id>/tokens once, the API Tokens card read for an admin (no
+	//   such routes in the mock API: the card stays hidden and the Token field shows).
 	const expected = [
 		`GET /users/${user['id']}`,
 		'GET /backoffice/auth/passkey',
 		`GET /backoffice/users/${user['id']}/sessions`,
+		'GET /backoffice/users/me/tokens',
+		`GET /backoffice/users/${user['id']}/tokens`,
 		'GET /access',
 		'GET /access',
 		'GET /files/bo-27',
