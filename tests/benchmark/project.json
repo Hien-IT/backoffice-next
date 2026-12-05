@@ -64,6 +64,14 @@
 			},
 			"cache": false
 		},
+		"profile": {
+			"executor": "nx:run-commands",
+			"options": {
+				"command": "node src/profile.ts",
+				"cwd": "tests/benchmark"
+			},
+			"cache": false
+		},
 		"items": {
 			"executor": "nx:run-commands",
 			"options": {
