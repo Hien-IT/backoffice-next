@@ -7,6 +7,7 @@
 // returning an emitter of `response` events; the result keeps the fields the suites read.
 import { EventEmitter } from 'node:events';
 import autocannon from 'autocannon';
+import * as hdr from 'hdr-histogram-js';
 
 type Callback = (err: Error | null, result: autocannon.Result) => void;
 
@@ -47,13 +48,26 @@ export function paced(options: autocannon.Options, callback: Callback): EventEmi
 	const events = new EventEmitter();
 	const results: autocannon.Result[] = [];
 	let failed = false;
+	// autocannon builds three WebAssembly histograms per instance (2.4 MB, never freed while it runs); past ~1775
+	// instances at once the 4 GB WebAssembly memory runs out ("RuntimeError: unreachable", /server/ping of the weekly
+	// runs since 2026-11-15). The suites read latency from `response` events, so the instances share one plain JS
+	// latency histogram and get plain JS ones for the per-instance request and byte counts mergeResults reads.
+	const histogram = (highestTrackableValue: number, numberOfSignificantValueDigits: 3 | 5) =>
+		hdr.build({ bitBucketSize: 64, autoResize: true, highestTrackableValue, numberOfSignificantValueDigits });
+	const latencies = histogram(10_000, 5);
 
 	for (const { amount, delay } of starts) {
 		setTimeout(() => {
 			if (failed) return;
 
 			const instance = autocannon(
-				{ ...rest, connections: 1, connectionRate: 1, ...(amount !== undefined ? { amount } : {}) },
+				{
+					...rest,
+					connections: 1,
+					connectionRate: 1,
+					...(amount !== undefined ? { amount } : {}),
+					histograms: { latencies, requests: histogram(1_000_000, 3), throughput: histogram(100_000_000_000, 3) },
+				} as autocannon.Options,
 				(err, result) => {
 					if (failed) return;
 					if (err) {
