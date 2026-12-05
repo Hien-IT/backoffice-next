@@ -55,12 +55,59 @@ const send = (method, params = {}) =>
 		ws.send(JSON.stringify({ id, method, params }));
 	});
 
+// CPU clock ticks (utime + stime) of every thread in the container, keyed "<process>/<thread id> <name>": the profile only
+// sees the app's main thread, the gate the whole container (GC helpers, libuv pool, worker threads, other processes).
+const ticks = () => {
+	const out = {};
+	for (const proc of readdirSync('/proc').filter((entry) => /^\d+$/.test(entry))) {
+		let tasks;
+		let name;
+		try {
+			tasks = readdirSync(`/proc/${proc}/task`);
+			name =
+				proc === pid
+					? 'app'
+					: proc === String(process.pid)
+						? 'sampler'
+						: `${proc} ${nodes.find(([p]) => p === proc)?.[1] ?? readFileSync(`/proc/${proc}/comm`, 'utf8').trim()}`;
+		} catch {
+			continue; // process ended
+		}
+		for (const task of tasks) {
+			try {
+				const stat = readFileSync(`/proc/${proc}/task/${task}/stat`, 'utf8');
+				const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+				// The V8 platform threads and worker threads are all named "node": the thread id (creation order) tells them apart.
+				const thread = task === proc ? 'main' : `${task} ${stat.slice(stat.indexOf('(') + 1, stat.lastIndexOf(')'))}`;
+				const key = `${name}/${thread}`;
+				out[key] = (out[key] ?? 0) + Number(fields[11]) + Number(fields[12]);
+			} catch {
+				// thread ended
+			}
+		}
+	}
+	return out;
+};
+
 await send('Profiler.enable');
 await send('Profiler.setSamplingInterval', { interval: 200 });
+const before = ticks();
 await send('Profiler.start');
 await new Promise((resolve) => setTimeout(resolve, Number(seconds) * 1000));
 const { result } = await send('Profiler.stop');
+const after = ticks();
+const memory = await send('Runtime.evaluate', { expression: 'JSON.stringify(process.memoryUsage())' });
 await send('Profiler.disable');
 ws.close();
 
-process.stdout.write(JSON.stringify(result.profile));
+const threads = Object.fromEntries(
+	Object.entries(after)
+		.map(([key, value]) => [key, value - (before[key] ?? 0)])
+		.filter(([, value]) => value > 0)
+		.sort((a, b) => b[1] - a[1]),
+);
+// `threadTicks` (USER_HZ, 100 per second) and `memory` (process.memoryUsage() at the end) ride along in the profile;
+// DevTools and speedscope ignore the extra keys.
+process.stdout.write(
+	JSON.stringify({ ...result.profile, threadTicks: threads, memory: JSON.parse(memory.result?.result?.value ?? 'null') }),
+);
