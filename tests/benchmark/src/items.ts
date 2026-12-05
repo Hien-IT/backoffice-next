@@ -35,8 +35,10 @@ const WARMUP = 5;
 const CONNECTIONS = 50;
 // Owner 2026-12-05 (FR-113, spec 001 research R18): PATCH and POST fail on CPU alone at x1.06-1.15 in some runs and
 // pass at x0.93-1.02 in others with the same write path. The gap is V8 GC work, not JS (profiles of
-// benchmark-profile-items). Such a failure is reported, not blocking; p95, req/s and errors still block.
-const WRITE_CPU_NOT_BLOCKING = 'owner 2026-12-05, R18: CPU only, V8 GC state per run';
+// benchmark-profile-items). Such a failure up to WRITE_CPU_CEILING above Directus is reported, not blocking; more CPU,
+// p95, req/s and errors still block.
+const WRITE_CPU_CEILING = 0.2;
+const WRITE_CPU_NOT_BLOCKING = 'owner 2026-12-05, R18: CPU only, at most 20% above, V8 GC state per run';
 
 type App = 'directus' | 'backoffice';
 
@@ -351,7 +353,7 @@ try {
 			);
 		});
 		verdicts.push(
-			(s.method === 'PATCH' || s.method === 'POST') && cpuOnly(verdict)
+			(s.method === 'PATCH' || s.method === 'POST') && cpuOnly(verdict, WRITE_CPU_CEILING)
 				? { ...verdict, notBlocking: WRITE_CPU_NOT_BLOCKING }
 				: verdict,
 		);

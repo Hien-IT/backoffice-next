@@ -154,9 +154,16 @@ export async function confirmed(measure: () => Promise<Verdict>, attempts = 3): 
 	return { ...kept, attempts: runs.map((v) => (v.ok ? 'ok' : 'fail')) };
 }
 
-/** The endpoint fails on the CPU rule alone: no p95, req/s or error reason (owner 2026-12-05, used by items.ts). */
-export function cpuOnly(v: Verdict): boolean {
-	return !v.ok && v.reasons.every((reason) => reason.startsWith('CPU '));
+/**
+ * The endpoint fails on the CPU rule alone (no p95, req/s or error reason), with CPU per request at most `ceiling`
+ * above Directus (owner 2026-12-05, used by items.ts).
+ */
+export function cpuOnly(v: Verdict, ceiling: number): boolean {
+	return (
+		!v.ok &&
+		v.reasons.every((reason) => reason.startsWith('CPU ')) &&
+		v.backoffice.cpuMs! <= v.directus.cpuMs! * (1 + ceiling)
+	);
 }
 
 /** The run passes when every endpoint is within tolerance or its failure is an accepted, non-blocking difference. */

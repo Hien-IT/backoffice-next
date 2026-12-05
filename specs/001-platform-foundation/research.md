@@ -457,8 +457,9 @@ DB mất kết nối khi `CACHE_SCHEMA=false` (D-13). Test: T050, T088.
   2026-10-23): 10 s chỉ có vài chục request, p95 gần bằng request chậm thứ hai và lệch 10–15 % giữa các vòng của cùng
   một app (R11 của spec 020).
   **Sửa 2026-12-05 (owner):** (6) Ở bộ items, dòng PATCH hoặc POST hỏng chỉ vì luật CPU (không có lý do p95, req/s
-  hay lỗi) được báo "not blocking" kèm lý do (`cpuOnly` trong `compare.ts`, dùng ở `items.ts`). Bằng chứng: cùng đường
-  ghi, PATCH update (admin, user) và POST create (user) có CPU/request của API mới gấp 1,06–1,15 Directus ở một số run
+  hay lỗi) với CPU/request cao hơn Directus không quá 20% được báo "not blocking" kèm lý do (`cpuOnly` trong
+  `compare.ts`, trần `WRITE_CPU_CEILING` ở `items.ts`); trên 20% vẫn chặn, vì mức lệch cao nhất đã thấy là 15%. Bằng
+  chứng: cùng đường ghi, PATCH update (admin, user) và POST create (user) có CPU/request của API mới gấp 1,06–1,15 Directus ở một số run
   (42531703873, 43774337747, 47514545139) và 0,93–1,02 ở run khác (45086961180, 46333502241, 47533672471); GET và
   DELETE ở 0,83–1,00 trong mọi run. Profile trên CI (job `benchmark-profile-items`, run 47533672471): main thread ngang
   nhau, JS của API mới rẻ hơn, mỗi lần scavenge của API mới tốn ~2,1 ms so với ~1,6 ms (cùng số lần), CPU luồng

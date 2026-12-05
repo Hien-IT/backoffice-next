@@ -109,14 +109,15 @@ describe('non-blocking endpoints (accepted differences)', () => {
 		expect(table([failing])).toContain('| FAIL: p95 30 ms');
 	});
 
-	test('cpuOnly: a failure on the CPU rule alone, not one that also has a p95, req/s or error reason', () => {
+	test('cpuOnly: a failure on the CPU rule alone up to the ceiling, not one that also has a p95, req/s or error reason', () => {
 		const cpu = (p95: number, cpuMs: number, errors = 0): Round => ({ p95, rps: 100, errors, cpuMs });
 		const d = [cpu(10, 10)];
 
-		expect(cpuOnly(compare('/x', d, [cpu(10, 12)]))).toBe(true);
-		expect(cpuOnly(compare('/x', d, [cpu(10, 10)]))).toBe(false);
-		expect(cpuOnly(compare('/x', d, [cpu(30, 12)]))).toBe(false);
-		expect(cpuOnly(compare('/x', d, [cpu(10, 12, 1)]))).toBe(false);
+		expect(cpuOnly(compare('/x', d, [cpu(10, 12)]), 0.2)).toBe(true);
+		expect(cpuOnly(compare('/x', d, [cpu(10, 12.1)]), 0.2)).toBe(false);
+		expect(cpuOnly(compare('/x', d, [cpu(10, 10)]), 0.2)).toBe(false);
+		expect(cpuOnly(compare('/x', d, [cpu(30, 12)]), 0.2)).toBe(false);
+		expect(cpuOnly(compare('/x', d, [cpu(10, 12, 1)]), 0.2)).toBe(false);
 	});
 });
 
