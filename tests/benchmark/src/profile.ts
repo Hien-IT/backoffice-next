@@ -26,13 +26,15 @@ const APPS: { app: DiagApp; url: string; container: string; process: string }[] 
 		app: 'directus',
 		url: process.env['DIRECTUS_URL'] ?? 'http://127.0.0.1:8155',
 		container: 'benchmark-directus-1',
-		process: 'ProcessContainer.js', // the pm2 child that runs the API
+		// The pm2 child that runs the API: Docker Desktop shows its full command line, the Linux runner the title pm2
+		// gives it (benchmark run 47503138311 found no "ProcessContainer.js").
+		process: 'ProcessContainer\\.js|^node /directus',
 	},
 	{
 		app: 'backoffice',
 		url: process.env['BACKOFFICE_URL'] ?? 'http://127.0.0.1:8156',
 		container: 'benchmark-backoffice-api-1',
-		process: 'cli.js start',
+		process: 'cli\\.js start',
 	},
 ];
 

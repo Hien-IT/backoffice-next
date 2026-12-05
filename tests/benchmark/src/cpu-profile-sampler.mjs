@@ -1,22 +1,24 @@
 // Copied into an app container and run there by profile.ts: opens the inspector of the app's node process (SIGUSR1,
 // 127.0.0.1:9229 inside the container), samples its CPU through the DevTools protocol for `seconds` and writes the
-// .cpuprofile JSON to stdout. Usage: node cpu-profile-sampler.mjs <command line substring> <seconds>
+// .cpuprofile JSON to stdout. Usage: node cpu-profile-sampler.mjs <command line regex> <seconds>
 import { readdirSync, readFileSync } from 'node:fs';
 
 const [match, seconds] = process.argv.slice(2);
 
-const pid = readdirSync('/proc')
+const nodes = readdirSync('/proc')
 	.filter((entry) => /^\d+$/.test(entry) && Number(entry) !== process.pid)
-	.find((entry) => {
+	.map((entry) => {
 		try {
-			const command = readFileSync(`/proc/${entry}/cmdline`, 'utf8').replaceAll('\0', ' ');
-			return /^(\/usr\/local\/bin\/)?node /.test(command) && command.includes(match);
+			return [entry, readFileSync(`/proc/${entry}/cmdline`, 'utf8').replaceAll('\0', ' ').trim()];
 		} catch {
-			return false;
+			return [entry, ''];
 		}
-	});
+	})
+	.filter(([, command]) => /^(\/usr\/local\/bin\/)?node /.test(command));
 
-if (!pid) throw new Error(`no node process whose command line contains "${match}"`);
+const pid = nodes.find(([, command]) => new RegExp(match).test(command))?.[0];
+
+if (!pid) throw new Error(`no node process matches /${match}/; node processes: ${JSON.stringify(nodes)}`);
 
 process.kill(Number(pid), 'SIGUSR1');
 
