@@ -272,7 +272,7 @@ Làm theo thứ tự. Mỗi dòng là một lần `/speckit.specify`.
 | 034 | Mật khẩu tạm do admin đặt, bắt đổi mật khẩu khi đăng nhập (cột bo_password_change_required); chỉ Backoffice   | 003, 012, 015, 022, 029, 033 | BE, FE |
 | 035 | Password policy chi tiết (độ mạnh, hết hạn, lịch sử) theo hệ thống và theo access policy; chỉ Backoffice       | 003, 004, 012, 015, 016, 022, 025, 032, 033, 034 | BE, FE |
 | 036 | Quản lý phiên đăng nhập: xem và thu hồi phiên của mình, admin thu hồi phiên của user khác; chỉ Backoffice (xong 2026-12-05, CI 47423677862) | 003, 012, 015, 029, 033, 034 | BE, FE |
-| 037 | Nhiều API token có tên và hạn dùng cho mỗi user (bảng backoffice_tokens); chỉ Backoffice (đề xuất 2026-12-04, chưa chọn làm) | 003, 012, 015, 029, 032, 033, 036 | BE, FE |
+| 037 | Nhiều API token có tên và hạn dùng cho mỗi user (bảng backoffice_tokens); chỉ Backoffice (đề xuất 2026-12-04, chủ dự án chọn làm 2026-12-05) | 003, 012, 015, 029, 032, 033, 036 | BE, FE |
 | 038 | Khóa tài khoản tạm thời sau N lần đăng nhập sai, tự mở sau X phút (luật của password policy); chỉ Backoffice (đề xuất 2026-12-04, chưa chọn làm) | 003, 029, 033, 034, 035 | BE, FE |
 | 039 | Import, Export XLSX (định dạng mới của /items, /utils/import, /utils/export và quyền 025); chỉ Backoffice (đề xuất 2026-12-04, chưa chọn làm) | 005, 010, 014, 024, 025, 033 | BE, FE |
 | 040 | Trang trạng thái hệ thống trong Settings (migration, index job, cache, Redis, storage, extension); chỉ Backoffice (đề xuất 2026-12-04, chưa chọn làm) | 001, 016, 020, 021, 022, 030, 032, 033 | BE, FE |

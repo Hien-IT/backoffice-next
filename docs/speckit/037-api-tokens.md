@@ -2,12 +2,14 @@
 
 > Thuộc mục 6 của [SPECKIT-GUIDE.md](../../SPECKIT-GUIDE.md). "Mục N" trong file này là mục N của file đó.
 
-Trạng thái: đề xuất của Claude ngày 2026-12-04 (mục 2 của danh sách), chủ dự án chưa chọn làm; chưa chạy bước nào. Mục
-này soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử); mọi dòng ở bảng cuối mục là đề xuất. Thư
-mục: `specs/037-api-tokens/`. Làm trên: `main`, không tạo branch. Model: mục 8, cột "feature còn lại"; lượt 1 (sửa
-`get-accountability-for-token.ts`, chạy ở mọi request) chạy `/speckit.implement` ở effort xhigh. Không sửa constitution:
-bảng `backoffice_tokens` mới đi qua migration riêng (Nguyên tắc II từ 3.2.0, như `backoffice_passkeys` của 029). Khác
-biệt API ghi theo Nguyên tắc X từ D-221. Không dependency mới, không biến môi trường mới.
+Trạng thái: chủ dự án chọn làm 2026-12-05 (đề xuất của Claude ngày 2026-12-04, mục 2 của danh sách). Đã chạy:
+`/speckit.specify` 2026-12-05 (`specs/037-api-tokens/spec.md`, checklist `requirements.md`; spec thêm D-221.2 cho card
+và D-221.3 cho bảng theo mẫu 036 và 029). Đang chạy: `/speckit.clarify`. Chưa câu nào ở bảng cuối mục được chốt. Các
+khối lệnh soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử). Thư mục: `specs/037-api-tokens/`. Làm
+trên: `main`, không tạo branch. Model: mục 8, cột "feature còn lại"; lượt 1 (sửa `get-accountability-for-token.ts`,
+chạy ở mọi request) chạy `/speckit.implement` ở effort xhigh. Không sửa constitution: bảng `backoffice_tokens` mới đi
+qua migration riêng (Nguyên tắc II từ 3.2.0, như `backoffice_passkeys` của 029). Khác biệt API ghi theo Nguyên tắc X từ
+D-221. Không dependency mới, không biến môi trường mới.
 
 Lưu ý: không stage `apps/api/project.json`, `apps/web/project.json` (thay đổi của session khác).
 
@@ -80,7 +82,7 @@ Lượt 2:
 
 | Câu hỏi                             | Đề xuất                                                                                      |
 | ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| Làm không                           | Chưa chọn                                                                                    |
+| Làm không                           | Có, chủ dự án chọn 2026-12-05                                                                |
 | Phạm vi quyền riêng cho từng token  | Không ở 037: token chạy với đủ quyền của user                                                |
 | Lưu token                           | Chỉ sha256, hiện giá trị một lần; tiền tố `bo_` để đường static token của Directus không đổi |
 | Nhập lại mật khẩu khi tạo           | Không                                                                                        |
