@@ -19,6 +19,7 @@ import {
 	type Verdict,
 	RATE_SHARE,
 } from './compare.ts';
+import { PROFILE_DIR, startCpuProfile } from './cpu-profile.ts';
 import { cpuPerRequest, snapshot } from './diag.ts';
 import { paced } from './paced.ts';
 import { flushPermissions, redis } from './redis.ts';
@@ -91,6 +92,8 @@ function scenarios(seeded: ItemsSeed): Scenario[] {
 	return out;
 }
 
+let profiles = 0;
+
 /** A fixed number of requests on fewer connections, for a request slower than the autocannon timeout under load. */
 interface Load {
 	connections: number;
@@ -108,6 +111,12 @@ async function measure(
 ): Promise<Round> {
 	// Without it the app warmed first keeps the permissions in memory and the other reads Redis on every lookup.
 	await flushPermissions();
+	// Manual job benchmark-profile-items (cpu-profile.ts): the PATCH latency rounds, whose CPU per request was 11-15%
+	// above Directus in some runs (47514545139, 43774337747) and equal in others with the same write path.
+	const profiled =
+		PROFILE_DIR && rate && s.method === 'PATCH'
+			? await startCpuProfile(app, `${++profiles}-${s.method}-${s.name}-${s.user}-${app}`, duration + 1)
+			: undefined;
 	const before = await snapshot(app);
 	const histogram = createLatencyHistogram();
 	let next = 0;
@@ -144,12 +153,15 @@ async function measure(
 		instance.on('response', (_client, _status, _bytes, responseTime) => recordLatency(histogram, responseTime));
 	});
 
+	const after = await snapshot(app);
+	await profiled?.done;
+
 	return {
 		p95: percentile(histogram, 95),
 		// One decimal: at a few req/s (GET /fields without cache) a whole request is more than the 10% tolerance.
 		rps: Math.round(result.requests.average * 10) / 10,
 		errors: result.errors + result.timeouts + result.non2xx,
-		cpuMs: cpuPerRequest(before, await snapshot(app), result.requests.total),
+		cpuMs: cpuPerRequest(before, after, result.requests.total),
 	};
 }
 

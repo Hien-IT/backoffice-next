@@ -193,6 +193,39 @@ jobs:
       - if: always()
         run: pnpm nx run benchmark:env-down
 
+  # 2026-12-05: benchmark-items with a CPU profile of each PATCH latency round (src/cpu-profile.ts, like
+  # benchmark-profile), only when asked for by name (`-f job=benchmark-profile-items`). Artifact `cpu-profiles-items`.
+  benchmark-profile-items:
+    if: ${{ inputs.job == 'benchmark-profile-items' }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
+    timeout-minutes: 120
+    steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm nx run benchmark:env-up
+      - run: pnpm nx run benchmark:items --output-style=static
+        env:
+          BENCH_ROUNDS: 3
+          PROFILE_DIR: ${{ runner.temp }}/cpu-profiles
+      # Also when the gate fails: the failing rounds are the ones to read.
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpu-profiles-items
+          path: ${{ runner.temp }}/cpu-profiles
+          retention-days: 14
+      - if: always()
+        run: pnpm nx run benchmark:env-down
+
   # Feature 014 (FR-125, SC-003, research R14): the Content module screen on the 10 million rows of benchmark-items
   # (same seed), Playwright chromium on the Directus app and the web app behind both proxies, beside the others; then
   # the Files and Users module screens of feature 015.
