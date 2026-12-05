@@ -61,8 +61,9 @@ kèm; mục chưa đánh dấu là chỗ còn thiếu hoặc chờ quyết đị
 
 30 trên 32 mục có yêu cầu tương ứng. Hai mục mở (CHK008, CHK030) là đề xuất nhỏ cho chủ dự án, không chặn plan:
 
-- CHK008: thêm một câu trong mục "API token" của guide Users khuyên dùng header `Authorization`.
-- CHK030: ghi "cảnh báo token không hết hạn lâu không dùng" vào Ngoài phạm vi, hoặc thêm nhãn ở card.
+- CHK008: thêm một câu trong mục "API token" của guide Users khuyên dùng header `Authorization` (đã đưa vào
+  contracts/web.md "Docs 033" và task docs của lượt 2).
+- CHK030: "cảnh báo token không hết hạn lâu không dùng" không làm ở 037 (mặc định, chủ dự án chưa quyết định khác).
 
 Bốn chỗ thiếu tìm thấy khi viết checklist đã được thêm vào spec và research trong cùng lần sửa: yêu cầu về thời gian
 tra (FR-015), giới hạn số lần thử, nâng cấp cuốn chiếu (Edge Cases), độ khó dò còn lại sau khi lộ hint (R2).

@@ -18,7 +18,7 @@ Cách làm (chi tiết ở [research.md](./research.md)): migration riêng tạo
 nhất một lần mỗi 60 giây dựa trên giá trị vừa đọc, không state trong process (R5); một module thuần
 `auth/tokens/tokens.ts` và một controller bảy route dưới `/backoffice/`, mã lỗi như 029 và 036 (R6); không guard cache
 mới (R7); Environment Sync không sửa (R8); xóa theo user ở `UsersService.deleteMany` (R9); web: `use-tokens.ts`,
-`UserTokens.vue` trên recipe Q-54 và Q-47, hai điểm chưa có mẫu ghi thành recipe nháp Q-55 chờ duyệt (R10); parity
+`UserTokens.vue` trên recipe Q-54 và Q-47, hai điểm chưa có mẫu ghi thành recipe Q-55, duyệt 2026-12-05 (R10); parity
 `auth/api-tokens.test.ts`, bốn mã `doc`, benchmark-items trước và sau (R11); E2E ba cấu hình và docs 033 (R12); hai
 lượt (R13).
 
@@ -53,7 +53,7 @@ Backoffice cho token có tên.
 Directus, route mới dưới `/backoffice/`, token có tên ghi D-221.1 (III, X); `SECRET`, cookie, phiên, static token như
 Directus, không state trong process (IV, VII); parity cho route mới và cho static token ở hai app (V); không biến env
 mới (VIII); comment "DR", `Backoffice (spec 037, D-221)` ở file port bị sửa (IX); coverage BE ≥ 80 %, FE ≥ 60 % (X);
-card theo recipe có sẵn, điểm chưa có recipe ghi thành Q-55 chờ duyệt (XII); không mã lỗi mới.
+card theo recipe có sẵn, điểm chưa có recipe ghi thành Q-55, duyệt 2026-12-05 (XII); không mã lỗi mới.
 
 **Scale/Scope**: API 1 migration + 1 module + 1 controller mới (kèm test) + file sửa
 (`utils/get-accountability-for-token.ts`, `services/users.service.ts`, `backoffice-migrations/index.ts`,
@@ -88,17 +88,17 @@ Tracking.
   SIGTERM không đổi (câu UPDATE không chờ là một câu đơn, mất cũng không sao).
 - [x] VIII. PASS: không biến env mới (giới hạn 20 token và ngưỡng 60 giây là hằng số trong code).
 - [x] IX. PASS: comment "DR"; chuỗi giao diện và docs không có chữ Directus (`check-brand`); tiền tố token là `bo_`.
-- [x] X. PASS: tiếng Việt cho spec/plan, tiếng Anh cho code; coverage; không email; D-221..D-221.3 trong spec, chờ chủ
-  dự án kiêm tech lead duyệt; benchmark đo ở lượt 1.
+- [x] X. PASS: tiếng Việt cho spec/plan, tiếng Anh cho code; coverage; không email; D-221..D-221.3 trong spec, chủ dự án
+  kiêm tech lead duyệt 2026-12-05; benchmark đo ở lượt 1.
 - [x] XI. PASS: không SAML, websocket, AI.
-- [x] XII. PASS có điều kiện: đã đọc `design-system/docs/component-specs.md` (Q-47 Passkeys, Q-54 Sessions, Q-19 Token
+- [x] XII. PASS (Q-55 duyệt 2026-12-05): đã đọc `design-system/docs/component-specs.md` (Q-47 Passkeys, Q-54 Sessions, Q-19 Token
   field và hộp thoại). Card, bảng, menu dòng, hộp thoại đổi tên và xóa dùng nguyên recipe có sẵn. Hai điểm chưa có mẫu
   (ô chọn hạn dùng có "ngày tự chọn", hộp thoại hiện giá trị một lần) ghi thành recipe nháp Q-55 trong
-  [contracts/web.md](./contracts/web.md), không tự chọn: lượt web không bắt đầu trước khi design owner duyệt Q-55.
+  [contracts/web.md](./contracts/web.md), không tự chọn; design owner duyệt 2026-12-05.
   [Unverified: chưa đọc lại `design-system/README.md`, `docs/layout-patterns.md` §8 và `qa/handoff-checklist.md` ở lần
   này; vị trí card theo đúng chỗ 036 đã đặt; lượt web đọc trước khi code.]
 
-**Re-check sau Phase 1**: I–XII không đổi, không vi phạm. Q-55 chờ duyệt.
+**Re-check sau Phase 1**: I–XII không đổi, không vi phạm. Q-55 duyệt 2026-12-05.
 
 ## Project Structure
 
@@ -171,10 +171,11 @@ viết khi feature xong, như các feature trước.
 
 Không có vi phạm.
 
-## Điểm chờ chủ dự án duyệt (cùng lượt duyệt D-221..D-221.3)
+## Điểm chủ dự án duyệt (cùng lượt duyệt D-221..D-221.3)
 
-Điểm 5, 6, 9 chủ dự án chốt ở `/speckit.clarify` lần 2 (2026-12-05), đúng như cột "Đề xuất của plan". Mười một điểm
-còn lại chưa được duyệt. Cột "Đề xuất của plan" là điều `/speckit.tasks` sẽ theo nếu được duyệt nguyên.
+**Duyệt 2026-12-05** (chủ dự án kiêm tech lead và design owner, "Duyệt, chạy tasks"): D-221..D-221.3, recipe Q-55,
+bảng chuỗi và cả mười bốn điểm dưới đây theo cột "Đề xuất của plan". Điểm 5, 6, 9 đã chốt trước đó ở `/speckit.clarify`
+lần 2.
 
 | # | Điểm | Đề xuất của plan | Phương án khác |
 |---|------|------------------|----------------|
@@ -183,7 +184,7 @@ còn lại chưa được duyệt. Cột "Đề xuất của plan" là điều `
 | 3 | Thứ tự tra (R3) | Giữ thứ tự của DR: JWT, static token, rồi mới token có tên. Request bằng token có tên tốn thêm một lượt tra trượt trên `directus_users.token` | Thấy tiền tố `bo_` thì tra bảng mới trước: token có tên nhanh hơn một câu, nhưng đổi thứ tự của DR |
 | 4 | Nhận biết người gọi dùng token có tên (R4) | Không thêm dấu vào `Accountability`; bốn route ghi tra `req.token` trong bảng (một câu query, chỉ ở route ghi) | Thuộc tính mới trên `Accountability` hoặc `res.locals` (gợi ý của guide): sửa thêm file port và kiểu dùng chung |
 | 5 | "Dùng lần cuối" (R5; **chốt clarify lần 2 câu 2**) | Ghi nhiều nhất một lần mỗi 60 giây cho mỗi token, dựa trên giá trị vừa đọc; không chờ kết quả | Ghi ở mọi request; hoặc ngưỡng khác (5 phút, 1 giờ) |
-| 6 | Số tối đa (R6; **20 và tính token hết hạn: chốt clarify lần 2 câu 1, 3**; còn chờ duyệt: tạo đồng thời có thể vượt một) | 20 token mỗi user, tính cả token hết hạn; quá thì 400; hai lần tạo đồng thời có thể vượt một token | Số khác; không tính token hết hạn; khóa để không bao giờ vượt |
+| 6 | Số tối đa (R6; **20 và tính token hết hạn: chốt clarify lần 2 câu 1, 3**) | 20 token mỗi user, tính cả token hết hạn; quá thì 400; hai lần tạo đồng thời có thể vượt một token | Số khác; không tính token hết hạn; khóa để không bao giờ vượt |
 | 7 | Mã lỗi (R6) | 403 cho `:id` lạ, `:pk` lạ, không phải admin, token có tên ở route ghi; 400 cho body sai và quá giới hạn; 401 khi không có user | 404 cho id lạ |
 | 8 | Admin và token của user khác | Xem, tạo, xóa; không đổi tên | Cho admin đổi tên |
 | 9 | Token hết hạn (**chốt clarify lần 2 câu 3**) | Còn trong danh sách với nhãn "Đã hết hạn" tới khi xóa; không dọn tự động | Tự xóa sau N ngày |

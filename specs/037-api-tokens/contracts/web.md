@@ -43,7 +43,7 @@ useTokens(userId, isCurrentUser) → {
   danger trong hộp thoại; token không còn (403): đóng, tải lại, toast thông tin. Focus về nút đã mở (D-197), dòng đã mất
   thì về nút đầu card, nút đó tắt thì về tiêu đề (`fallbackFocus`).
 
-## Recipe nháp Q-55 (chờ design owner duyệt; lượt web không bắt đầu trước khi duyệt; Nguyên tắc XII)
+## Recipe Q-55 (design owner duyệt 2026-12-05; lượt web chép vào `component-specs.md`; Nguyên tắc XII)
 
 Hai điểm design-system chưa có mẫu:
 
@@ -71,7 +71,7 @@ vi phạm serious ở sáng và tối.
 
 ## Chuỗi mới (overlay `lang/overlay/en-US.ts`, `vi-VN.ts`)
 
-Đề xuất; lượt web kiểm trùng key với file dịch gốc trước khi thêm, key trùng nghĩa thì dùng key có sẵn.
+Duyệt 2026-12-05; lượt web kiểm trùng key với file dịch gốc trước khi thêm, key trùng nghĩa thì dùng key có sẵn.
 
 | Key | en-US | vi-VN |
 |---|---|---|
@@ -110,7 +110,8 @@ vi phạm serious ở sáng và tối.
 
 - `docs/content/guides/users.md` và `content/en/guides/users.md`: mục "API token" / "API tokens" sau mục "Phiên đăng
   nhập": tạo, chép giá trị một lần, cách gửi (header Bearer), đổi tên, xóa, admin tạo cho user khác, giới hạn (20
-  token, token có đủ quyền của user, token có tên không tạo hay xóa token, "dùng lần cuối" chính xác tới một phút).
+  token, token có đủ quyền của user, token có tên không tạo hay xóa token, "dùng lần cuối" chính xác tới một phút);
+  một câu khuyên gửi token bằng header thay cho query (checklist security CHK008).
   Không chữ Directus. Ảnh: theo cách mục "Phiên đăng nhập" đã làm (lượt web kiểm mục đó có ảnh không; có thì chụp bằng
   `docs:shots` ở hai ngôn ngữ).
 - `guides/environment-sync.md` (vi và en): một câu "token nguồn có thể là API token có tên của một admin, nên đặt hạn

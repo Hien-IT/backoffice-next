@@ -31,7 +31,7 @@ kèm; mục chưa đánh dấu là chỗ còn thiếu hoặc chờ quyết đị
 - [x] CHK014 - Mọi khác biệt với Directus của 037 có một mã D trong bảng, theo dạng `spec-differences.ts` đọc được (cột `Mã` đầu, `Gỡ ở` cuối)? [Completeness, Spec "Khác biệt so với Directus", §FR-036]
 - [x] CHK015 - Mỗi mã có nêu câu trả lời của Directus và của Backoffice đủ cụ thể để viết test? [Clarity, Spec D-221..D-221.3]
 - [x] CHK016 - Loại của từng mã ở bộ đối chiếu có được nêu? [Clarity, Spec bảng khác biệt, research R11]
-- [ ] CHK017 - Bốn mã đã được tech lead duyệt chưa? [Dependency; chờ duyệt sau `/speckit.plan`, plan.md điểm 1]
+- [x] CHK017 - Bốn mã đã được tech lead duyệt chưa? [Dependency; duyệt 2026-12-05, Spec Clarifications "Duyệt 2026-12-05"]
 - [x] CHK018 - Có nêu hai mã D-221.2, D-221.3 là phần spec thêm so với khối lệnh của guide? [Traceability, checklists/requirements.md Notes, plan.md điểm 1]
 
 ## DB dùng chung
@@ -65,7 +65,7 @@ kèm; mục chưa đánh dấu là chỗ còn thiếu hoặc chờ quyết đị
 
 ## Kết quả
 
-34 trên 35 mục có yêu cầu tương ứng. Mục mở duy nhất (CHK017) là việc duyệt D-221..D-221.3 của chủ dự án.
+35 trên 35 mục có yêu cầu tương ứng (CHK017: chủ dự án duyệt D-221..D-221.3 ngày 2026-12-05).
 
 Hai mục dựa trên [Inference] chưa đo (CHK023 snapshot schema, CHK028 nâng cấp cuốn chiếu): yêu cầu đã được viết, kết
 quả đo thuộc lượt 1.

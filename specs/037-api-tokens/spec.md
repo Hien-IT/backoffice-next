@@ -6,7 +6,8 @@
 **Status**: Draft (spec và clarify 2026-12-05, 5 câu: token có tên không quản lý token (403), admin tạo được token cho
 user khác, cho phép "không hết hạn" với mặc định 90 ngày, không ghi activity, không đòi mật khẩu và mọi provider tạo
 được; plan 2026-12-05; clarify lần 2 sau plan, 3 câu: tối đa 20 token, "lần dùng cuối" tới một phút, token hết hạn giữ
-tới khi xóa. Chờ chủ dự án duyệt: D-221..D-221.3, recipe Q-55 và mười một điểm còn lại của plan.md. Chưa tasks.)
+tới khi xóa. D-221..D-221.3, recipe Q-55, bảng chuỗi và mười bốn điểm của plan.md chủ dự án duyệt 2026-12-05 ("Duyệt,
+chạy tasks"). Chưa implement.)
 **Input**: User description: "Feature 037: nhiều API token có tên và hạn dùng cho mỗi user. Bối cảnh: Directus 11.17.4
 cho mỗi user đúng một static token (directus_users.token, lưu nguyên văn trong DB, không tên, không hạn, đổi là mất
 token cũ); script, CI và Environment Sync (032, cần static token của admin) phải dùng chung một token không hết hạn. Đây
@@ -28,7 +29,7 @@ Directus, màn tương ứng trên Directus app." (bản đầy đủ: khối `/
 - Không dependency mới, không biến môi trường mới.
 - Chủ dự án chọn làm feature này 2026-12-05. Nội dung của spec soạn từ đề xuất 2026-12-04 của Claude; các lựa chọn
   được chốt ở clarify và duyệt sau plan (mục Clarifications).
-- Khác biệt D-221, D-221.1, D-221.2, D-221.3: chờ chủ dự án kiêm tech lead duyệt sau `/speckit.plan`.
+- Khác biệt D-221, D-221.1, D-221.2, D-221.3: chủ dự án kiêm tech lead duyệt 2026-12-05 sau `/speckit.plan`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -203,7 +204,7 @@ dùng token có tên của admin ở nguồn.
 - Token được dùng đúng lúc đang bị xóa hoặc vừa quá hạn: request đã qua bước xác thực thì chạy xong; request kế tiếp bị
   từ chối.
 - Hai request tạo token cùng lúc khi user còn đúng một chỗ trống: có thể vượt số tối đa một token (plan R6: đếm rồi
-  ghi, không khóa; chờ duyệt).
+  ghi, không khóa; duyệt 2026-12-05).
 - Đổi mật khẩu, đặt mật khẩu tạm (034), mật khẩu hết hạn (035), thu hồi phiên (036): token có tên không bị xóa và vẫn
   dùng được, như static token của Directus. Muốn cắt thì xóa token hoặc khóa user.
 - User có `enforce_tfa` hoặc đăng nhập bằng passkey: token có tên không qua bước TFA, như static token.
@@ -373,21 +374,22 @@ xác thực, ngay trước lệnh ném lỗi, nên static token hợp lệ khôn
 ## Khác biệt so với Directus *(mandatory)*
 
 Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đứng đầu, cột `Gỡ ở` cuối, như spec 021–036). Cả
-bốn mã là đề xuất, chờ chủ dự án duyệt sau `/speckit.plan`.
+bốn mã chủ dự án duyệt 2026-12-05.
 
 | Mã | Hạng mục | Directus 11.17.4 | App mới | Lý do | Loại (đổi thương hiệu / ngoài phạm vi / khác) | Gỡ ở |
 |----|----------|------------------|---------|-------|-----------------------------------------------|-------|
-| D-221 | Chức năng của 037 dưới `/backoffice/`: đọc, tạo, đổi tên, xóa token có tên của mình; admin đọc, tạo, xóa token của user khác | 404 | Có: danh sách không kèm giá trị hay băm (cũng là cách app nhận biết API là Backoffice); lần tạo trả giá trị một lần; không vào cache dùng chung | Đề xuất 2026-12-04, chủ dự án chọn làm 2026-12-05 | khác (`doc`, chờ duyệt) | — |
-| D-221.1 | Token có tên gửi làm access token (header Bearer, query `access_token`; REST, GraphQL) | 401 `INVALID_CREDENTIALS` (Directus chỉ biết `directus_users.token`) | Nhận: request chạy với quyền của chủ token; hết hạn, đã xóa, user không `active` → 401 như token sai | Cùng D-221 | khác (`doc`, chờ duyệt) | — |
-| D-221.2 | Giao diện: card API Tokens trên trang user | Không có | Card sau card Sessions, chỉ khi API là Backoffice và người xem là chính user hoặc admin; khi API là Directus app gửi một yêu cầu nhận biết và nhận 404 | Cùng D-221 | khác (`doc`, chờ duyệt) | — |
-| D-221.3 | Bảng `backoffice_tokens` trong DB dùng chung | Bảng không quản lý (không có trong `directus_collections`) | System collection ẩn: 403 trên `/items`, không có trong GraphQL, không có trong danh sách Data Model | Nguyên tắc II (3.2.0), như D-207.1 của 029 | khác (`doc`, chờ duyệt) | — |
+| D-221 | Chức năng của 037 dưới `/backoffice/`: đọc, tạo, đổi tên, xóa token có tên của mình; admin đọc, tạo, xóa token của user khác | 404 | Có: danh sách không kèm giá trị hay băm (cũng là cách app nhận biết API là Backoffice); lần tạo trả giá trị một lần; không vào cache dùng chung | Đề xuất 2026-12-04, chủ dự án chọn làm 2026-12-05 | khác (`doc`, duyệt 2026-12-05) | — |
+| D-221.1 | Token có tên gửi làm access token (header Bearer, query `access_token`; REST, GraphQL) | 401 `INVALID_CREDENTIALS` (Directus chỉ biết `directus_users.token`) | Nhận: request chạy với quyền của chủ token; hết hạn, đã xóa, user không `active` → 401 như token sai | Cùng D-221 | khác (`doc`, duyệt 2026-12-05) | — |
+| D-221.2 | Giao diện: card API Tokens trên trang user | Không có | Card sau card Sessions, chỉ khi API là Backoffice và người xem là chính user hoặc admin; khi API là Directus app gửi một yêu cầu nhận biết và nhận 404 | Cùng D-221 | khác (`doc`, duyệt 2026-12-05) | — |
+| D-221.3 | Bảng `backoffice_tokens` trong DB dùng chung | Bảng không quản lý (không có trong `directus_collections`) | System collection ẩn: 403 trên `/items`, không có trong GraphQL, không có trong danh sách Data Model | Nguyên tắc II (3.2.0), như D-207.1 của 029 | khác (`doc`, duyệt 2026-12-05) | — |
 
 **Cần xác nhận** (design owner, Nguyên tắc XII):
 
 - Card API Tokens ghép từ component có sẵn theo card Sessions của 036 (recipe Q-54: card ngoài form, bảng, chip nhãn,
   hộp thoại xác nhận, nút ở đầu card). Plan phải đọc `design-system/` trước; phần chưa có mẫu (hộp thoại hiện giá trị
-  bí mật một lần kèm nút chép, lựa chọn hạn dùng có "ngày tự chọn") ghi thành recipe Q-55 chờ duyệt, không tự chọn.
-- Tên chuỗi (đề xuất): "API Tokens" / "API token", "Create Token" / "Tạo token", "Expires" / "Hết hạn", "No expiry" /
+  bí mật một lần kèm nút chép, lựa chọn hạn dùng có "ngày tự chọn") ghi thành recipe Q-55 ở `contracts/web.md`, design
+  owner duyệt 2026-12-05.
+- Tên chuỗi (bảng đầy đủ ở `contracts/web.md`, duyệt 2026-12-05): "API Tokens" / "API token", "Create Token" / "Tạo token", "Expires" / "Hết hạn", "No expiry" /
   "Không hết hạn", "Never used" / "Chưa dùng", "Expired" / "Đã hết hạn", "Copy this token now. You will not be able to
   see it again." / "Hãy chép token này ngay. Bạn sẽ không xem lại được."
 
@@ -416,7 +418,7 @@ Không hỏi ở phiên này (hết 5 câu); ba điểm đầu được hỏi v�
 - Số token tối đa mỗi user: 20, tính cả token đã hết hạn (FR-006).
 - "Lần dùng cuối" ghi nhiều nhất một lần mỗi phút cho mỗi token (FR-017).
 - Token hết hạn không tự bị xóa (Edge Cases).
-- Còn chờ duyệt sau `/speckit.plan`: ngày tự chọn hết hạn vào cuối ngày theo giờ của trình duyệt người tạo; tên không
+- Duyệt 2026-12-05 sau `/speckit.plan`: ngày tự chọn hết hạn vào cuối ngày theo giờ của trình duyệt người tạo; tên không
   cần duy nhất (Edge Cases).
 
 ### Session 2026-12-05, lần 2 (chủ dự án, `/speckit.clarify` chạy lại sau plan)
@@ -427,7 +429,7 @@ Không hỏi ở phiên này (hết 5 câu); ba điểm đầu được hỏi v�
 - Q: Token đã hết hạn thì xử lý thế nào? → A: Giữ trong danh sách với nhãn "Đã hết hạn" tới khi user hoặc admin xóa;
   tính vào giới hạn 20; không dọn tự động (FR-006, FR-009).
 
-Sau lần 2, mặc định còn chờ duyệt cùng plan: tên không cần duy nhất; ngày tự chọn hết hạn cuối ngày theo giờ trình
+Sau lần 2, hai mặc định còn lại (duyệt 2026-12-05 cùng plan): tên không cần duy nhất; ngày tự chọn hết hạn cuối ngày theo giờ trình
 duyệt.
 
 ### Sửa câu chữ khi `/speckit.plan` (2026-12-05, research R1, R2, R4, R5, R6, R11)
@@ -443,13 +445,27 @@ duyệt.
 - **Edge Cases, quyền tối thiểu của app**: đã đọc `app-access-permissions.yaml`, thay cho ghi chú [Unverified] của bản
   đầu.
 
-Các điểm chờ duyệt ở mục "Điểm chờ chủ dự án duyệt" của [plan.md](./plan.md) (ba điểm đã chốt ở clarify lần 2); recipe nháp Q-55 và bảng chuỗi ở
+Mười bốn điểm ở mục "Điểm chủ dự án duyệt" của [plan.md](./plan.md) (ba điểm đã chốt ở clarify lần 2); recipe Q-55 và bảng chuỗi ở
 [contracts/web.md](./contracts/web.md).
+
+### Duyệt 2026-12-05 (chủ dự án kiêm tech lead và design owner, sau `/speckit.plan` và clarify lần 2)
+
+"Duyệt, chạy tasks":
+
+- D-221, D-221.1, D-221.2, D-221.3 (loại `doc`).
+- Recipe Q-55 và bảng chuỗi của `contracts/web.md`.
+- Mười bốn điểm của plan.md, theo cột "Đề xuất của plan": dạng token `bo_` + 43 ký tự và lưu sha256; giữ thứ tự tra
+  của Directus; không thêm dấu vào accountability; "lần dùng cuối" tới một phút; tối đa 20 token, tạo đồng thời có thể
+  vượt một; mã lỗi 403/400/401; admin không đổi tên token của user khác; token hết hạn giữ tới khi xóa; tên không cần
+  duy nhất, ngày tự chọn hết hạn cuối ngày; sáu giới hạn biết trước; đo bằng `benchmark-items`.
+
+Không nằm trong lần duyệt (hai mục mở của `checklists/security.md`, giữ mặc định): CHK008 một câu khuyên dùng header
+trong guide Users (đưa vào task docs của lượt 2); CHK030 cảnh báo token không hết hạn lâu không dùng (không làm ở 037).
 
 ## Assumptions
 
 Mục ghi "chốt clarify" đã có câu trả lời của chủ dự án ở Clarifications; các mục còn lại là mặc định của spec (đề xuất
-2026-12-04), chờ duyệt sau `/speckit.plan`.
+2026-12-04), duyệt 2026-12-05 sau `/speckit.plan` (mục "Duyệt 2026-12-05" ở Clarifications).
 
 - Tạo token không đòi nhập lại mật khẩu: Directus cho đặt static token không cần mật khẩu; thêm passkey của 029 thì cần
   (chốt clarify 2026-12-05 câu 5). Hệ quả đã chấp nhận: ai dùng được một phiên đang mở thì tạo được token.
@@ -471,7 +487,7 @@ Mục ghi "chốt clarify" đã có câu trả lời của chủ dự án ở Cl
 - Danh sách không tự làm mới theo thời gian; tải khi mở trang và sau mỗi thao tác.
 - Không `down`: gỡ tay bằng xóa bảng và dòng migration trong `backoffice_migrations`.
 - Không biện pháp chống giả mạo request riêng cho route ghi mới: như mọi route ghi dùng cookie phiên (như 034, 036).
-- **Giới hạn biết trước** (chờ duyệt cùng plan): (1) token có tên có mọi quyền của user, gồm cả sửa chính user đó nếu
+- **Giới hạn biết trước** (duyệt 2026-12-05): (1) token có tên có mọi quyền của user, gồm cả sửa chính user đó nếu
   policy cho; (2) Directus app không có màn này và Directus không nhận token có tên; (3) token của user bị xóa ở
   Directus để lại dòng mồ côi trong bảng; (4) lần dùng cuối chính xác tới một phút; (5) tạo và xóa token không để lại
   dòng activity; (6) admin thấy giá trị token mình tạo cho user khác.
