@@ -22,6 +22,7 @@ import {
 } from './compare.ts';
 import { cpuPerRequest, snapshot } from './diag.ts';
 import { paced } from './paced.ts';
+import { flushPermissions } from './redis.ts';
 import { envValue } from './web-shared.ts';
 
 const DIRECTUS = process.env['DIRECTUS_URL'] ?? 'http://127.0.0.1:8155';
@@ -45,6 +46,9 @@ const ENDPOINTS: { path: string; directus: string; notBlocking?: string; rateSha
 ];
 
 async function measure(baseUrl: string, path: string, duration: number, overallRate?: number): Promise<Round> {
+	// Without it the app warmed first keeps the permissions in memory and the other reads Redis on every lookup
+	// (/server/specs/oas of a public caller: Backoffice CPU x1.19 on 2026-12-05, x0.99 once flushed, local profile).
+	await flushPermissions();
 	const before = await snapshot(baseUrl === DIRECTUS ? 'directus' : 'backoffice');
 	const histogram = createLatencyHistogram();
 	const url = new URL(path, baseUrl).href;
