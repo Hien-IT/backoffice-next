@@ -174,7 +174,7 @@ catalog:
   '@vitejs/plugin-vue': 6.0.1
   pinia: 2.3.1 # spec 020 (R4): the shared pinia of app extensions, same version as Directus 11.17.4
   vue-router: 4.6.3
-  vue-i18n: 11.4.14 # security patch (GHSA-83rm-6c8r-g728), Directus 11.17.4 has 11.1.12
+  vue-i18n: 11.4.19 # security patch (GHSA-83rm-6c8r-g728, GHSA-9qc3-h48f-7h96), Directus 11.17.4 has 11.1.12
   '@vue/test-utils': 2.4.6
   happy-dom: 20.8.9
   jsdom: 26.1.0 # unit tests that sanitize: DOMPurify >= 3.4.8 is a no-op under happy-dom (owner 2026-10-23)
@@ -336,6 +336,8 @@ auditConfig:
     # 2026-12-03: two more tar memory GHSAs fixed only in tar 8, same path and reason (owner 2026-12-03).
     - GHSA-xm6h-2993-3ch9
     - GHSA-9hmx-4f52-v64x
+    # 2026-12-05: one more tar memory GHSA fixed only in tar 8, same path and reason (owner rule of 2026-12-02/03).
+    - GHSA-9239-v992-p74f
     # sharp 0.34.5 and axios 1.15.0 are the Directus 11.17.4 versions. sharp decides the bytes of shared derived
     # assets (spec 007 SC-004: 0.35.5 changes avif and tiff output), axios decides URL import behaviour (R-14).
     # The owner chose to keep both on 2026-10-13; accepted in specs/007-files-assets/plan.md Complexity Tracking.
