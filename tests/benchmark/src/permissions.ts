@@ -19,6 +19,7 @@ import {
 	type Verdict,
 	RATE_SHARE,
 } from './compare.ts';
+import { PROFILE_DIR, startCpuProfile } from './cpu-profile.ts';
 import { cpuPerRequest, snapshot } from './diag.ts';
 import { paced } from './paced.ts';
 import { flushPermissions, redis } from './redis.ts';
@@ -32,8 +33,16 @@ const WARMUP = 5;
 const CONNECTIONS = 50;
 const ENDPOINTS = ['/users/me', '/permissions/me', '/users?filter[status][_eq]=active&limit=25'];
 
+let profiles = 0;
+
 async function measure(seeded: Seed, baseUrl: string, path: string, duration: number, rate?: number): Promise<Round> {
-	const before = await snapshot(baseUrl === DIRECTUS ? 'directus' : 'backoffice');
+	const app = baseUrl === DIRECTUS ? 'directus' : 'backoffice';
+	// Manual job benchmark-profile (cpu-profile.ts): the latency rounds, whose CPU per request the gate compares.
+	const profiled =
+		PROFILE_DIR && rate
+			? await startCpuProfile(app, `${++profiles}-${path.replace(/[^a-z]+/gi, '-').replace(/^-|-$/g, '')}-${app}`, duration + 1)
+			: undefined;
+	const before = await snapshot(app);
 	const histogram = createLatencyHistogram();
 	let next = 0;
 
@@ -63,16 +72,15 @@ async function measure(seeded: Seed, baseUrl: string, path: string, duration: nu
 		instance.on('response', (_client, _status, _bytes, responseTime) => recordLatency(histogram, responseTime));
 	});
 
+	const after = await snapshot(app);
+	await profiled;
+
 	return {
 		p95: percentile(histogram, 95),
 		// One decimal: at a few req/s (GET /fields without cache) a whole request is more than the 10% tolerance.
 		rps: Math.round(result.requests.average * 10) / 10,
 		errors: result.errors + result.timeouts + result.non2xx,
-		cpuMs: cpuPerRequest(
-			before,
-			await snapshot(baseUrl === DIRECTUS ? 'directus' : 'backoffice'),
-			result.requests.total,
-		),
+		cpuMs: cpuPerRequest(before, after, result.requests.total),
 	};
 }
 

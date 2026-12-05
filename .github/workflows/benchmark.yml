@@ -120,8 +120,8 @@ jobs:
       - if: always()
         run: pnpm nx run benchmark:env-down
 
-  # 2026-12-05: CPU profiles of both apps under the benchmark-permissions load (src/profile.ts), only when asked for
-  # by name (`-f job=benchmark-profile`): never part of the weekly run. Download the artifact `cpu-profiles`.
+  # 2026-12-05: benchmark-permissions with a CPU profile of every latency round (src/cpu-profile.ts), only when asked
+  # for by name (`-f job=benchmark-profile`): never part of the weekly run. Download the artifact `cpu-profiles`.
   benchmark-profile:
     if: ${{ inputs.job == 'benchmark-profile' }}
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
@@ -139,10 +139,13 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm nx run benchmark:env-up
-      - run: pnpm nx run benchmark:profile --output-style=static
+      - run: pnpm nx run benchmark:permissions --output-style=static
         env:
+          BENCH_ROUNDS: 5
           PROFILE_DIR: ${{ runner.temp }}/cpu-profiles
-      - uses: actions/upload-artifact@v4
+      # Also when the gate fails: the failing rounds are the ones to read.
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: cpu-profiles
           path: ${{ runner.temp }}/cpu-profiles
