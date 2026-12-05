@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
 	compare,
 	confirmed,
+	cpuOnly,
 	createLatencyHistogram,
 	gatePasses,
 	median,
@@ -106,6 +107,16 @@ describe('non-blocking endpoints (accepted differences)', () => {
 		expect(gatePasses([ok, slow, failing])).toBe(false);
 		expect(table([slow])).toContain('| not blocking (D-22): p95 30 ms');
 		expect(table([failing])).toContain('| FAIL: p95 30 ms');
+	});
+
+	test('cpuOnly: a failure on the CPU rule alone, not one that also has a p95, req/s or error reason', () => {
+		const cpu = (p95: number, cpuMs: number, errors = 0): Round => ({ p95, rps: 100, errors, cpuMs });
+		const d = [cpu(10, 10)];
+
+		expect(cpuOnly(compare('/x', d, [cpu(10, 12)]))).toBe(true);
+		expect(cpuOnly(compare('/x', d, [cpu(10, 10)]))).toBe(false);
+		expect(cpuOnly(compare('/x', d, [cpu(30, 12)]))).toBe(false);
+		expect(cpuOnly(compare('/x', d, [cpu(10, 12, 1)]))).toBe(false);
 	});
 });
 

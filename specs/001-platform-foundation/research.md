@@ -456,6 +456,15 @@ DB mất kết nối khi `CACHE_SCHEMA=false` (D-13). Test: T050, T088.
   ms CPU/request, đo p95 ở 1–4 req/s) đo p95 30 s mỗi vòng thay vì 10 s (`BENCH_HEAVY_LATENCY_DURATION`, owner
   2026-10-23): 10 s chỉ có vài chục request, p95 gần bằng request chậm thứ hai và lệch 10–15 % giữa các vòng của cùng
   một app (R11 của spec 020).
+  **Sửa 2026-12-05 (owner):** (6) Ở bộ items, dòng PATCH hoặc POST hỏng chỉ vì luật CPU (không có lý do p95, req/s
+  hay lỗi) được báo "not blocking" kèm lý do (`cpuOnly` trong `compare.ts`, dùng ở `items.ts`). Bằng chứng: cùng đường
+  ghi, PATCH update (admin, user) và POST create (user) có CPU/request của API mới gấp 1,06–1,15 Directus ở một số run
+  (42531703873, 43774337747, 47514545139) và 0,93–1,02 ở run khác (45086961180, 46333502241, 47533672471); GET và
+  DELETE ở 0,83–1,00 trong mọi run. Profile trên CI (job `benchmark-profile-items`, run 47533672471): main thread ngang
+  nhau, JS của API mới rẻ hơn, mỗi lần scavenge của API mới tốn ~2,1 ms so với ~1,6 ms (cùng số lần), CPU luồng
+  platform theo số lần major GC ở cả hai app; đo ở máy, bộ nhớ cấp phát mỗi PATCH bằng nhau (~2,25 MB, một nửa là bản
+  sao schema của `getSchema`) và heap sống của API mới nhỏ hơn. Suy luận (chưa chứng minh): trạng thái GC của V8 mà
+  process rơi vào trong từng run; đo lại trong cùng run không đổi kết quả (`confirmed()` ghi "fail, fail").
 - **Phạm vi ở feature này**: `/server/ping`, `/server/health`, `/server/info` so với Directus cấu hình
   mặc định. `/server/specs/oas` so với một container Directus thứ hai chạy `CACHE_SCHEMA=false`
   (`directus-nocache` trong `tests/benchmark/docker-compose.yml`), vì API mới dựng schema mỗi request

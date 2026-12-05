@@ -9,6 +9,7 @@ import autocannon from 'autocannon';
 import {
 	compare,
 	confirmed,
+	cpuOnly,
 	createLatencyHistogram,
 	gatePasses,
 	median,
@@ -32,6 +33,10 @@ const ROUNDS = Number(process.env['BENCH_ROUNDS'] ?? 3);
 const DURATION = Number(process.env['BENCH_DURATION'] ?? 10);
 const WARMUP = 5;
 const CONNECTIONS = 50;
+// Owner 2026-12-05 (FR-113, spec 001 research R18): PATCH and POST fail on CPU alone at x1.06-1.15 in some runs and
+// pass at x0.93-1.02 in others with the same write path. The gap is V8 GC work, not JS (profiles of
+// benchmark-profile-items). Such a failure is reported, not blocking; p95, req/s and errors still block.
+const WRITE_CPU_NOT_BLOCKING = 'owner 2026-12-05, R18: CPU only, V8 GC state per run';
 
 type App = 'directus' | 'backoffice';
 
@@ -345,7 +350,11 @@ try {
 				combine(throughput.backoffice, latency.backoffice),
 			);
 		});
-		verdicts.push(verdict);
+		verdicts.push(
+			(s.method === 'PATCH' || s.method === 'POST') && cpuOnly(verdict)
+				? { ...verdict, notBlocking: WRITE_CPU_NOT_BLOCKING }
+				: verdict,
+		);
 	}
 
 	for (const index of [false, true]) jsonPath.push(await jsonPathRun(seeded, index));
