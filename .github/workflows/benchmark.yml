@@ -125,7 +125,8 @@ jobs:
   benchmark-profile:
     if: ${{ inputs.job == 'benchmark-profile' }}
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
-    timeout-minutes: 60
+    # Like benchmark-permissions: an endpoint that fails the gate is measured up to three times.
+    timeout-minutes: 120
     steps:
       # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
       - uses: docker/login-action@v3

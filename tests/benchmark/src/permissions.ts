@@ -73,7 +73,7 @@ async function measure(seeded: Seed, baseUrl: string, path: string, duration: nu
 	});
 
 	const after = await snapshot(app);
-	await profiled;
+	await profiled?.done;
 
 	return {
 		p95: percentile(histogram, 95),

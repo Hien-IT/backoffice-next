@@ -24,9 +24,9 @@ const copied = new Set<DiagApp>();
 
 /**
  * Starts sampling the API process of `app` for `seconds` into PROFILE_DIR/<name>.cpuprofile; resolves once sampling
- * runs, with a promise that settles when the file is written.
+ * runs, with `done`, which settles when the file is written.
  */
-export async function startCpuProfile(app: DiagApp, name: string, seconds: number): Promise<Promise<void>> {
+export async function startCpuProfile(app: DiagApp, name: string, seconds: number): Promise<{ done: Promise<void> }> {
 	const { container, process: match } = TARGETS[app];
 
 	if (!copied.has(app)) {
@@ -47,5 +47,7 @@ export async function startCpuProfile(app: DiagApp, name: string, seconds: numbe
 	// The sampler opens the inspector and starts sampling within about a second.
 	await new Promise((resolve) => setTimeout(resolve, 1500));
 
-	return done;
+	// Wrapped: an async function that returns a promise waits for it (benchmark run 47508855684 sampled the idle app
+	// before each load).
+	return { done };
 }
