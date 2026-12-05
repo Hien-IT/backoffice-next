@@ -173,7 +173,8 @@ Không có vi phạm.
 
 ## Điểm chờ chủ dự án duyệt (cùng lượt duyệt D-221..D-221.3)
 
-Chưa điểm nào được duyệt. Cột "Đề xuất của plan" là điều `/speckit.tasks` sẽ theo nếu được duyệt nguyên.
+Điểm 5, 6, 9 chủ dự án chốt ở `/speckit.clarify` lần 2 (2026-12-05), đúng như cột "Đề xuất của plan". Mười một điểm
+còn lại chưa được duyệt. Cột "Đề xuất của plan" là điều `/speckit.tasks` sẽ theo nếu được duyệt nguyên.
 
 | # | Điểm | Đề xuất của plan | Phương án khác |
 |---|------|------------------|----------------|
@@ -181,11 +182,11 @@ Chưa điểm nào được duyệt. Cột "Đề xuất của plan" là điều
 | 2 | Dạng token và cách lưu (R2) | `bo_` + 43 ký tự base64url (46 ký tự); DB lưu sha256 và 4 ký tự cuối | argon2 (chậm ở mỗi request); lưu nguyên văn (trái FR-022) |
 | 3 | Thứ tự tra (R3) | Giữ thứ tự của DR: JWT, static token, rồi mới token có tên. Request bằng token có tên tốn thêm một lượt tra trượt trên `directus_users.token` | Thấy tiền tố `bo_` thì tra bảng mới trước: token có tên nhanh hơn một câu, nhưng đổi thứ tự của DR |
 | 4 | Nhận biết người gọi dùng token có tên (R4) | Không thêm dấu vào `Accountability`; bốn route ghi tra `req.token` trong bảng (một câu query, chỉ ở route ghi) | Thuộc tính mới trên `Accountability` hoặc `res.locals` (gợi ý của guide): sửa thêm file port và kiểu dùng chung |
-| 5 | "Dùng lần cuối" (R5; mặc định chưa hỏi ở clarify) | Ghi nhiều nhất một lần mỗi 60 giây cho mỗi token, dựa trên giá trị vừa đọc; không chờ kết quả | Ghi ở mọi request; hoặc ngưỡng khác (5 phút, 1 giờ) |
-| 6 | Số tối đa (R6; mặc định chưa hỏi ở clarify) | 20 token mỗi user, tính cả token hết hạn; quá thì 400; hai lần tạo đồng thời có thể vượt một token | Số khác; không tính token hết hạn; khóa để không bao giờ vượt |
+| 5 | "Dùng lần cuối" (R5; **chốt clarify lần 2 câu 2**) | Ghi nhiều nhất một lần mỗi 60 giây cho mỗi token, dựa trên giá trị vừa đọc; không chờ kết quả | Ghi ở mọi request; hoặc ngưỡng khác (5 phút, 1 giờ) |
+| 6 | Số tối đa (R6; **20 và tính token hết hạn: chốt clarify lần 2 câu 1, 3**; còn chờ duyệt: tạo đồng thời có thể vượt một) | 20 token mỗi user, tính cả token hết hạn; quá thì 400; hai lần tạo đồng thời có thể vượt một token | Số khác; không tính token hết hạn; khóa để không bao giờ vượt |
 | 7 | Mã lỗi (R6) | 403 cho `:id` lạ, `:pk` lạ, không phải admin, token có tên ở route ghi; 400 cho body sai và quá giới hạn; 401 khi không có user | 404 cho id lạ |
 | 8 | Admin và token của user khác | Xem, tạo, xóa; không đổi tên | Cho admin đổi tên |
-| 9 | Token hết hạn | Còn trong danh sách với nhãn "Đã hết hạn" tới khi xóa; không dọn tự động | Tự xóa sau N ngày |
+| 9 | Token hết hạn (**chốt clarify lần 2 câu 3**) | Còn trong danh sách với nhãn "Đã hết hạn" tới khi xóa; không dọn tự động | Tự xóa sau N ngày |
 | 10 | Tên và ngày tự chọn | Tên không cần duy nhất; ngày tự chọn hết hạn lúc 23:59:59 của ngày đó theo giờ trình duyệt; không trần | Tên duy nhất theo user; hết hạn đầu ngày |
 | 11 | Recipe nháp Q-55 (contracts/web.md) | Ô chọn hạn dùng (BoSelect sáu lựa chọn + `BoDatePicker` khi "Ngày tự chọn"); hộp thoại `persistent` hiện giá trị một lần với ô chỉ đọc, nút Chép, cảnh báo, nút Xong | Hiện giá trị ngay trong card tới khi rời trang (như trường Token có sẵn) |
 | 12 | Bảng chuỗi en-US, vi-VN (contracts/web.md) | 30 key `api_token*`; tên card "API Tokens" / "API token" | Tên khác |

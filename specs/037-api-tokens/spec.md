@@ -5,7 +5,8 @@
 **Created**: 2026-12-05
 **Status**: Draft (spec và clarify 2026-12-05, 5 câu: token có tên không quản lý token (403), admin tạo được token cho
 user khác, cho phép "không hết hạn" với mặc định 90 ngày, không ghi activity, không đòi mật khẩu và mọi provider tạo
-được; plan 2026-12-05. Chờ chủ dự án duyệt: D-221..D-221.3, recipe Q-55 và mười bốn điểm của plan.md. Chưa tasks.)
+được; plan 2026-12-05; clarify lần 2 sau plan, 3 câu: tối đa 20 token, "lần dùng cuối" tới một phút, token hết hạn giữ
+tới khi xóa. Chờ chủ dự án duyệt: D-221..D-221.3, recipe Q-55 và mười một điểm còn lại của plan.md. Chưa tasks.)
 **Input**: User description: "Feature 037: nhiều API token có tên và hạn dùng cho mỗi user. Bối cảnh: Directus 11.17.4
 cho mỗi user đúng một static token (directus_users.token, lưu nguyên văn trong DB, không tên, không hạn, đổi là mất
 token cũ); script, CI và Environment Sync (032, cần static token của admin) phải dùng chung một token không hết hạn. Đây
@@ -216,7 +217,8 @@ dùng token có tên của admin ở nguồn.
 - User bị xóa ở Directus (cùng DB): dòng token của user đó còn lại trong bảng (Directus không biết bảng này) nhưng không
   xác thực được vì không còn user; danh sách của admin không tới được user đã xóa.
 - Ngày tự chọn: token hết hạn vào cuối ngày đã chọn theo giờ của trình duyệt người tạo (đề xuất).
-- Token đã hết hạn không tự bị xóa; nó còn tính vào số tối đa tới khi user xóa (đề xuất).
+- Token đã hết hạn không tự bị xóa; nó còn tính vào số tối đa tới khi user hoặc admin xóa (chốt clarify 2026-12-05
+  lần 2 câu 3).
 - Hai token cùng tên của một user: được phép; vài ký tự cuối và ngày tạo phân biệt chúng (đề xuất).
 - Admin tạo token cho một user đang bị khóa: tạo được, token chỉ dùng được khi user `active`.
 - Người gọi bằng token có tên đọc danh sách phiên hoặc thu hồi phiên (036): chạy như static token (036 đã cho mọi loại
@@ -248,7 +250,7 @@ dùng token có tên của admin ở nguồn.
   nhận ra đó là token của Backoffice.
 - **FR-005**: Giá trị token PHẢI được trả đúng một lần, trong câu trả lời của lần tạo; app PHẢI hiện nó trong hộp thoại
   có nút chép và câu cảnh báo, và KHÔNG giữ nó sau khi hộp thoại đóng.
-- **FR-006**: Mỗi user có tối đa 20 token (mặc định của spec, chờ duyệt sau plan); vượt thì lần tạo bị từ chối với lý do rõ.
+- **FR-006**: Mỗi user có tối đa 20 token (chốt clarify 2026-12-05 lần 2 câu 1); vượt thì lần tạo bị từ chối với lý do rõ.
 - **FR-007**: User của mọi provider (local, LDAP, SSO) PHẢI tạo được token; tạo token KHÔNG đòi nhập lại mật khẩu (chốt
   clarify 2026-12-05 câu 5).
 - **FR-008**: User PHẢI tạo, đổi tên, xóa được token của mình mà không cần quyền sửa `directus_users`.
@@ -274,7 +276,7 @@ dùng token có tên của admin ở nguồn.
 - **FR-016**: Static token của Directus và token dạng JWT (phiên, access token) PHẢI được xử lý đúng như trước 037, theo
   đúng thứ tự cũ; 037 KHÔNG thêm lượt đọc DB nào vào đường của hai loại đó khi chúng hợp lệ.
 - **FR-017**: Hệ thống PHẢI ghi lần dùng cuối của token; để không ghi DB ở mỗi request, giá trị được cập nhật nhiều
-  nhất một lần mỗi phút cho mỗi token (mặc định của spec, chờ duyệt sau plan; plan R5: ngưỡng tính trên giá trị trong
+  nhất một lần mỗi phút cho mỗi token (chốt clarify 2026-12-05 lần 2 câu 2; plan R5: ngưỡng tính trên giá trị trong
   DB, không state trong process), và lỗi khi ghi KHÔNG làm request thất bại.
 - **FR-018**: Token có tên KHÔNG có phạm vi quyền riêng, giới hạn IP riêng hay xoay vòng tự động (Ngoài phạm vi).
 
@@ -409,12 +411,24 @@ bốn mã là đề xuất, chờ chủ dự án duyệt sau `/speckit.plan`.
 - Q: Tạo token có đòi nhập lại mật khẩu không, và user LDAP/SSO có tạo được không? → A: Không đòi mật khẩu; user của
   mọi provider tạo được (FR-007).
 
-Không hỏi ở phiên này (hết 5 câu), giữ mặc định của spec, chờ duyệt sau `/speckit.plan`:
+Không hỏi ở phiên này (hết 5 câu); ba điểm đầu được hỏi và chốt ở lần 2 bên dưới:
 
 - Số token tối đa mỗi user: 20, tính cả token đã hết hạn (FR-006).
 - "Lần dùng cuối" ghi nhiều nhất một lần mỗi phút cho mỗi token (FR-017).
-- Ngày tự chọn hết hạn vào cuối ngày theo giờ của trình duyệt người tạo; token hết hạn không tự bị xóa; tên không cần
-  duy nhất (Edge Cases).
+- Token hết hạn không tự bị xóa (Edge Cases).
+- Còn chờ duyệt sau `/speckit.plan`: ngày tự chọn hết hạn vào cuối ngày theo giờ của trình duyệt người tạo; tên không
+  cần duy nhất (Edge Cases).
+
+### Session 2026-12-05, lần 2 (chủ dự án, `/speckit.clarify` chạy lại sau plan)
+
+- Q: Mỗi user được có tối đa bao nhiêu token có tên? → A: 20 (FR-006).
+- Q: "Lần dùng cuối" của token cần chính xác tới đâu? → A: Tới một phút: ghi nhiều nhất một lần mỗi 60 giây cho mỗi
+  token (FR-017).
+- Q: Token đã hết hạn thì xử lý thế nào? → A: Giữ trong danh sách với nhãn "Đã hết hạn" tới khi user hoặc admin xóa;
+  tính vào giới hạn 20; không dọn tự động (FR-006, FR-009).
+
+Sau lần 2, mặc định còn chờ duyệt cùng plan: tên không cần duy nhất; ngày tự chọn hết hạn cuối ngày theo giờ trình
+duyệt.
 
 ### Sửa câu chữ khi `/speckit.plan` (2026-12-05, research R1, R2, R4, R5, R6, R11)
 
@@ -429,7 +443,7 @@ Không hỏi ở phiên này (hết 5 câu), giữ mặc định của spec, ch�
 - **Edge Cases, quyền tối thiểu của app**: đã đọc `app-access-permissions.yaml`, thay cho ghi chú [Unverified] của bản
   đầu.
 
-Mười bốn điểm chờ duyệt ở mục "Điểm chờ chủ dự án duyệt" của [plan.md](./plan.md); recipe nháp Q-55 và bảng chuỗi ở
+Các điểm chờ duyệt ở mục "Điểm chờ chủ dự án duyệt" của [plan.md](./plan.md) (ba điểm đã chốt ở clarify lần 2); recipe nháp Q-55 và bảng chuỗi ở
 [contracts/web.md](./contracts/web.md).
 
 ## Assumptions
@@ -442,15 +456,15 @@ Mục ghi "chốt clarify" đã có câu trả lời của chủ dự án ở Cl
 - Token có tên không tạo, đổi tên, xóa được token có tên; phiên đăng nhập và static token thì được (chốt clarify
   2026-12-05 câu 1).
 - Admin tạo được token cho user khác, không chỉ xóa (chốt clarify 2026-12-05 câu 2).
-- Tối đa 20 token mỗi user, tính cả token đã hết hạn (không hỏi ở clarify, chờ duyệt sau plan).
+- Tối đa 20 token mỗi user, tính cả token đã hết hạn (chốt clarify 2026-12-05 lần 2 câu 1, 3).
 - Cho phép "không hết hạn"; mặc định của hộp thoại là 90 ngày (chốt clarify 2026-12-05 câu 3).
 - Tạo, đổi tên, xóa token không ghi activity, như thu hồi phiên của 036; có một dòng log của máy chủ (chốt clarify
   2026-12-05 câu 4).
-- "Lần dùng cuối" được ghi nhiều nhất một lần mỗi phút cho mỗi token (không hỏi ở clarify, chờ duyệt sau plan).
+- "Lần dùng cuối" được ghi nhiều nhất một lần mỗi phút cho mỗi token (chốt clarify 2026-12-05 lần 2 câu 2).
 - User LDAP/SSO tạo token được, như static token của Directus không phân biệt provider (chốt clarify 2026-12-05 câu 5).
 - "Admin" trong spec là người có `admin_access`; không theo quyền trên `directus_users` (như 036).
 - Token có tên có đủ quyền của user; không phạm vi riêng. Nó bỏ qua TFA và sống qua lần đổi mật khẩu, như static token.
-- Token hết hạn còn trong danh sách tới khi xóa; không có việc dọn tự động.
+- Token hết hạn còn trong danh sách tới khi xóa; không có việc dọn tự động (chốt clarify 2026-12-05 lần 2 câu 3).
 - Mã (id) của token là mã không bí mật, dùng để đổi tên và xóa.
 - "Vài ký tự cuối" là 4 ký tự cuối của giá trị (plan R2).
 - Danh sách xếp theo ngày tạo, mới nhất trước; không phân trang (tối đa 20 dòng).

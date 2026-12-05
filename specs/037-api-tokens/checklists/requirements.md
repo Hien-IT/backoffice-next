@@ -47,3 +47,6 @@
   được); admin tạo được token cho user khác; cho phép "không hết hạn", mặc định 90 ngày, ngày tự chọn không trần; không
   ghi activity; không đòi mật khẩu, mọi provider. Chưa hỏi, giữ mặc định chờ duyệt sau plan: tối đa 20 token, lần dùng
   cuối một lần mỗi phút, ngày tự chọn hết hạn cuối ngày, token hết hạn không tự xóa, tên không cần duy nhất.
+- `/speckit.clarify` lần 2, 2026-12-05 sau plan (3 câu, cả ba theo đề xuất): tối đa 20 token; "lần dùng cuối" chính
+  xác tới một phút; token hết hạn giữ tới khi xóa và tính vào giới hạn. Còn chờ duyệt cùng plan: tên không cần duy
+  nhất, ngày tự chọn hết hạn cuối ngày.
