@@ -3,13 +3,16 @@
 **Feature Branch**: `037-api-tokens` (làm trên `main` như 012–036, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE=037-api-tokens`)
 **Created**: 2026-12-05
-**Status**: Draft (spec và clarify 2026-12-05, 5 câu: token có tên không quản lý token (403), admin tạo được token cho
+**Status**: Implemented (xong 2026-12-05: lượt 1 API 444630ce + b1b65549, lượt 2 web 60946985 + 8c60c6ec; CI
+47503098397 và 47514462246 xanh; `benchmark-items` 47514545139: token có tên chậm hơn static token khoảng 4 %, hai dòng
+PATCH cao hơn Directus quá 10 % về CPU, chủ dự án "Đóng 037, PATCH để riêng"; spec và clarify 2026-12-05, 5 câu: token có tên không quản lý token (403), admin tạo được token cho
 user khác, cho phép "không hết hạn" với mặc định 90 ngày, không ghi activity, không đòi mật khẩu và mọi provider tạo
 được; plan 2026-12-05; clarify lần 2 sau plan, 3 câu: tối đa 20 token, "lần dùng cuối" tới một phút, token hết hạn giữ
 tới khi xóa. D-221..D-221.3, recipe Q-55, bảng chuỗi và mười bốn điểm của plan.md chủ dự án duyệt 2026-12-05 ("Duyệt,
 chạy tasks"); tasks (61 task, hai lượt) và analyze 2026-12-05, 15 phát hiện đã sửa. Lượt 1 (API) implement 2026-12-05
 (commit 444630ce, push cùng stack tới 6a1c9e51; CI 47498066348 đỏ ở normalizer GraphQL và mốc giờ MySQL, sửa ở b1b65549, CI 47503098397 xanh); lượt 2 (web) implement 2026-12-05, thêm D-221.4
-khi chủ dự án xem giao diện (ẩn field Token tĩnh khi API là Backoffice). E2E ba cấu hình chỉ chạy ở CI.)
+khi chủ dự án xem giao diện (ẩn field Token tĩnh khi API là Backoffice). E2E ba cấu hình chỉ chạy ở CI, xanh ở
+47508811002 và 47514462246.)
 **Input**: User description: "Feature 037: nhiều API token có tên và hạn dùng cho mỗi user. Bối cảnh: Directus 11.17.4
 cho mỗi user đúng một static token (directus_users.token, lưu nguyên văn trong DB, không tên, không hạn, đổi là mất
 token cũ); script, CI và Environment Sync (032, cần static token của admin) phải dùng chung một token không hết hạn. Đây
@@ -510,7 +513,9 @@ Không mục nào đổi một quyết định đã duyệt; đều là sửa ch
 - Ảnh `docs:shots` `environment-sync-1` (vi, en) chụp lại 2026-12-05 sau khi đổi nhãn ô token, trên DB SQLite mới
   (đích và nguồn), token nguồn là một API token có tên của admin nguồn; chỉ nhãn và câu mô tả đổi, số dòng so sánh như
   ảnh cũ; `environment-sync-2` không đổi.
-- Chưa kiểm: 768/1024 px với API thật; E2E ba cấu hình (T055) chỉ chạy ở CI.
+- E2E ba cấu hình (T055) chỉ chạy ở CI: `e2e-web` proxy-api 4/4, proxy-directus 3/3, cors 1/1 xanh ở CI 47508811002 và
+  47514462246.
+- Chưa kiểm: 768/1024 px với API thật.
 - Câu hỏi mở: không còn.
 
 ## Assumptions

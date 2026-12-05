@@ -151,7 +151,8 @@ Postgres.
       .required()`), `GET users/me/tokens`, `POST users/me/tokens` (`@HttpCode(200)`, `Cache-Control: no-store`, một
       dòng log `info` nêu user gọi, user đích, id của token); mọi route đặt `res.locals['cache'] = false`. Đăng ký
       trong `api/app.module.ts`. T011 xanh.
-- [ ] T016 [US1] Chạy `TEST_DB=postgres pnpm nx run parity-tests:parity -- auth/api-tokens`: #2, #3, #4, #6 xanh.
+- [X] T016 [US1] Chạy `TEST_DB=postgres pnpm nx run parity-tests:parity -- auth/api-tokens`: #2, #3, #4, #6 xanh.
+      (Kết quả: không chạy ở máy dev; ở CI 47503098397 và 47514462246, Postgres full, MySQL và SQLite reduced: xanh.)
 
 **Checkpoint**: tạo token và gọi API bằng token chạy được qua `curl`.
 
@@ -295,7 +296,7 @@ Postgres.
 
 ### Đóng lượt 1
 
-- [ ] T038 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web`; `pnpm nx run api:test`;
+- [X] T038 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web`; `pnpm nx run api:test`;
       `pnpm nx run web:test:unit -- collections CollectionsRoute sync-docs-api`; `TEST_DB=postgres pnpm nx run
       parity-tests:parity -- auth/api-tokens auth/sessions auth/login auth/passkey schema/overview`; bộ `reduced` trên
       MySQL và SQLite (thời điểm đọc ra đúng chuỗi ISO; `expires` so đúng); MSSQL, Oracle, CockroachDB, MariaDB không
@@ -310,6 +311,9 @@ Postgres.
       `gh workflow run benchmark.yml -f job=benchmark-items` một lần, so p95 và throughput với run `benchmark-items`
       trước (`gh run list --workflow benchmark.yml`); dòng nào tệ hơn Directus quá 10 % thì dừng và hỏi chủ dự án
       (FR-040, Nguyên tắc X). `graphify update .`.
+      (Kết quả: commit 444630ce, sửa ở b1b65549, CI 47503098397 xanh. `benchmark-items` 47514545139 chạy trên 8c60c6ec
+      sau lượt 2: hai dòng PATCH update cao hơn Directus quá 10 % về CPU (admin +15 %, user +11 %), các dòng khác ok;
+      chủ dự án 2026-12-05: "Đóng 037, PATCH để riêng"; số đo ở `cl/research.md` mục "Benchmark".)
 
 **Checkpoint lượt 1**: API đầy đủ trên `main`, CI xanh; app web chưa có card.
 
@@ -426,11 +430,12 @@ Postgres.
       kia, xóa; user thường có policy đọc và sửa `directus_users` (tạo trong `beforeAll`, xóa trong `afterAll`) ở trang
       user khác: không có card; axe sáng và tối (tắt transition ngay sau khi toast hiện, bài học 034).
       `proxy-directus`: card không hiện, đúng một request nhận biết nhận 404. `cors`: tạo, thấy giá trị, xóa.
-- [ ] T055 Chạy `E2E_CONFIG=proxy-api pnpm nx run web-e2e:e2e -- --project chromium-1280 users-tokens` và hai cấu hình
+- [X] T055 Chạy `E2E_CONFIG=proxy-api pnpm nx run web-e2e:e2e -- --project chromium-1280 users-tokens` và hai cấu hình
       còn lại ở local nếu môi trường có sẵn; nếu không chạy được local thì ghi rõ "chỉ chạy ở CI" vào `cl/spec.md`.
       Kiểm các spec E2E có sẵn dễ bị ảnh hưởng: `users-sessions`, `users-*` (locator theo tên nút chung như "Delete"),
       `settings-parity-ui` (Backoffice không thêm dòng Settings nào ở 037).
-      (Kết quả 2026-12-05: không chạy được local, môi trường E2E dùng chung đang bận; chỉ chạy ở CI, ghi ở `cl/spec.md`.)
+      (Kết quả 2026-12-05: không chạy được local, môi trường E2E dùng chung đang bận; chỉ chạy ở CI, ghi ở `cl/spec.md`.
+      `e2e-web` proxy-api 4/4, proxy-directus 3/3, cors 1/1 xanh ở CI 47508811002 và 47514462246.)
 
 ---
 
@@ -452,10 +457,10 @@ Postgres.
       FR-025 (thu hồi phiên không xóa token có tên; người gọi bằng token có tên không gắn phiên); câu hỏi token trong
       lúc khóa ở bản nháp `docs/speckit/038-login-lockout.md`; `SPECKIT-GUIDE.md` (dòng 034, 035 xong; mã D kế tiếp
       D-222, recipe Q-56); `deploy/README.md` thêm mục migration `20261202A` của 035 còn thiếu.
-- [ ] T060 `CLAUDE.md`: dòng 037 ở "Active Technologies" và mục đầu "Recent Changes" (theo dạng dòng 036: route, bảng,
+- [X] T060 `CLAUDE.md`: dòng 037 ở "Active Technologies" và mục đầu "Recent Changes" (theo dạng dòng 036: route, bảng,
       migration, chỗ sửa code port, web, test, mã D); `docs/speckit/037-api-tokens.md`: đoạn "Trạng thái" và bảng cuối
       mục; `SPECKIT-GUIDE.md` mục 5: dòng 037 ghi "xong <ngày>, CI <id>".
-- [ ] T061 Đóng lượt 2: đi qua `design-system/qa/handoff-checklist.md` cho card và bốn hộp thoại (Theme, Layout,
+- [X] T061 Đóng lượt 2: đi qua `design-system/qa/handoff-checklist.md` cho card và bốn hộp thoại (Theme, Layout,
       Components, Dark mode và accessibility) và ghi kết quả vào `cl/spec.md` (mục "Handoff checklist"); `pnpm nx
       run-many -t lint,typecheck -p web,web-e2e`; `pnpm nx run web:test:unit`; `pnpm --dir apps/web exec vitest run
       --project browser --coverage.enabled=false UserTokens UserSessions`; `pnpm nx run web:build`; cập nhật
@@ -463,6 +468,9 @@ Postgres.
       tay); `git add` theo đường dẫn (không hai `project.json`); commit `feat(web): API tokens card on the user page
       (spec 037, lượt 2)` với trailer Co-Authored-By; push khi `main` rảnh và CI của commit trước xanh; theo dõi CI
       (`quality`, `e2e-web` ba cấu hình, `parity`) xanh, sửa đỏ; `graphify update .`.
+      (Kết quả: commit 60946985; CI 47508811002 đỏ ở `quality`: `users/perf.browser.test.ts` (SC-007 của 015) chưa liệt
+      kê hai request mới, `GET /backoffice/users/me/tokens` của D-221.4 và `GET /backoffice/users/:pk/tokens` của card;
+      sửa ở 8c60c6ec; CI 47514462246 xanh hết.)
 - [X] T062 (D-221.4, chủ dự án 2026-12-05 khi xem giao diện: "ẩn ui phần static Token cũ ở backoffice luôn")
       `web/composables/use-tokens.ts`: `useTokensSupport()` (một lần đọc `GET /backoffice/users/me/tokens` cho mỗi URL
       API); `UserItemRoute.vue` bỏ field `token` khi có; `UserItemRoute.test.ts` (hiện khi 404, ẩn ở user có sẵn và user

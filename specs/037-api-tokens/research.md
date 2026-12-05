@@ -184,30 +184,45 @@ supplement, benchmark). Lượt 2 web (composable, card, chuỗi, E2E, guides, r
   trường benchmark của phiên khác. `pnpm nx run api:build`: xanh.
 - Parity (`auth/api-tokens`, profile `bootstrap`, profile `sync`): không chạy trên máy dev vì một phiên khác đang
   dùng môi trường benchmark trên cùng Docker (đo song song làm lệch số của phiên đó); chạy ở CI (Postgres, MySQL,
-  SQLite; `bootstrap` trên Postgres và SQLite; `sync` trên Postgres). Kết quả ghi lại ở đây sau run CI.
+  SQLite; `bootstrap` trên Postgres và SQLite; `sync` trên Postgres). Kết quả: CI 47498066348 đỏ (normalizer GraphQL
+  chưa bỏ `backoffice_tokens`, MySQL làm tròn `expires` tới giây), sửa ở b1b65549; CI 47503098397 và 47514462246 xanh
+  ở mọi job parity (Postgres full hai phần có `bootstrap` và `sync`, SQLite reduced có `bootstrap`, MySQL reduced).
 - Docs API: `sync-docs-api.mjs` sinh 47 operation cho tài nguyên Backoffice (40 trước 037), `--missing` rỗng.
 
 Các điểm [Inference] và [Unverified]:
 
 - Environment Sync với token có tên (FR-035): ca `spec 037 FR-035` trong `parity/sync/diff.test.ts` (profile `sync`);
-  `sync/groups.test.ts` khẳng định không group nào đọc bảng `backoffice_tokens`. [Inference] tới khi ca parity xanh ở
-  CI.
+  `sync/groups.test.ts` khẳng định không group nào đọc bảng `backoffice_tokens`. Ca parity xanh ở CI 47503098397 và
+  47514462246.
 - Snapshot schema không chứa bảng token: `backoffice_tokens` là system collection trong
   `libs/system-data/src/collections/collections.yaml` (test `index.test.ts`), nên snapshot và `/collections` bỏ nó như
-  `backoffice_passkeys`; ca normalizer trong `parity/normalizers.test.ts`. [Inference] tới khi `schema/overview` và
-  `bootstrap` xanh ở CI.
+  `backoffice_passkeys`; ca normalizer trong `parity/normalizers.test.ts`. `schema/overview` và `bootstrap` xanh ở CI
+  47503098397 và 47514462246.
 - Admin đọc `token_hash` qua flow hoặc extension (đọc code): chỉ `items.controller.ts` chặn system collection
   (`isSystemCollection`, 403 trên `/items`); `ItemsService` không chặn, nên một flow chạy với quyền admin (thao tác
   `item-read`) hay một extension phía server đọc được `token_hash` và `hint`, như `public_key` của
   `backoffice_passkeys`. User không admin không có dòng quyền nào trên bảng này nên bị từ chối. sha256 của 256 bit ngẫu
   nhiên không cho ra token, và admin vốn đã tạo được token cho bất kỳ user nào (FR-019), nên không thêm chặn.
-- Cache #16: ca parity đã viết; kết quả ở CI.
+- Cache #16: ca parity xanh ở CI 47503098397 và 47514462246 (không cần guard cache mới).
 - Thời gian thêm của lượt trượt cho token có tên: dòng "GET list with a named API token" (static và named, cùng user,
-  `no-store`) trong `tests/benchmark/src/items.ts`; số đo sau khi chạy `benchmark-items` trên CI.
+  `no-store`) trong `tests/benchmark/src/items.ts`; số đo ở mục "Benchmark" bên dưới.
+
+## Benchmark
+
+`benchmark-items` 47514545139 (2026-12-05, commit 8c60c6ec, runner GitHub-hosted `ubuntu-latest`):
+
+- Token có tên so với static token, cùng user, `no-store`: named 177.9 req/s, p95 327.2 ms, 0 lỗi; static 185.7 req/s,
+  p95 324.4 ms, 0 lỗi (named chậm hơn khoảng 4 % req/s, p95 gần bằng).
+- 14 trên 16 dòng so với Directus ok. Hai dòng đỏ, cả hai vì CPU: `PATCH update (admin)` 8.184 ms/request so với
+  7.093 của Directus (+15 %, hỏng 2/2 lần), `PATCH update (user)` 10.575 so với 9.51 (+11 %, hỏng 2/3 lần). Run xanh
+  trước đó 46333502241 (2026-11-30, 6dbb5be7): hai dòng PATCH ngang Directus (CPU Backoffice/Directus 5.322/5.339 và 6.329/6.789 ms/request).
+- [Inference] Không do 037: benchmark xác thực bằng static token, nhánh token có tên chỉ chạy sau khi static token
+  không thấy, nên đường của PATCH không thêm câu query nào; các dòng GET đi cùng đường xác thực vẫn ok;
+  `benchmark-permissions` 47490369041 ở b0326408 (trước 037) đã đỏ CPU quá 10 % ở ba dòng; CI về runner
+  GitHub-hosted ngày 2026-12-05. Chưa đo lại ở commit trước 037 trên cùng loại runner.
+- Chủ dự án 2026-12-05: "Đóng 037, PATCH để riêng": 037 đóng, khoảng chênh CPU của PATCH là việc riêng.
 
 ## Chưa kiểm
 
-- [Unverified] Admin đọc được cột `token_hash` qua flow hoặc extension dùng `ItemsService` trên system collection ẩn
-  hay không (bảng passkey có cùng tính chất với `public_key`). Giá trị băm của 256 bit ngẫu nhiên không cho ra token;
-  lượt 1 ghi kết quả đọc code vào đây.
-- [Unverified] Thời gian thêm của lượt trượt trên `directus_users.token` cho token có tên: đo bằng dòng benchmark mới.
+- [Unverified] Hai dòng PATCH của `benchmark-items` có cao hơn Directus trước 037 trên runner GitHub-hosted không
+  (mục "Benchmark"); việc riêng sau 037.

@@ -12,7 +12,7 @@ dùng cuối" tới một phút, token hết hạn giữ tới khi xóa). Chủ 
 2026-12-05 ("Duyệt, chạy tasks"); `/speckit.tasks` 2026-12-05 (`tasks.md`, 61 task, hai lượt: lượt 1 API T001–T038,
 lượt 2 web T039–T061); `/speckit.analyze` 2026-12-05 (15 phát hiện: 0 CRITICAL, 0 HIGH, 6 MEDIUM, 9 LOW; đã sửa
 trong tasks, contracts, plan điểm 4 và câu chữ của spec, không đổi quyết định nào; danh sách ở spec mục "Sửa khi
-`/speckit.analyze`"). `/speckit.implement` lượt 1 (API, T001–T038) 2026-12-05 (commit 444630ce; CI 47498066348 đỏ ở normalizer GraphQL và mốc giờ MySQL, sửa ở b1b65549, CI 47503098397 xanh); lượt 2 (web, T039–T062) 2026-12-05, thêm D-221.4 (chủ dự án yêu cầu khi xem giao diện: ẩn field Token tĩnh của trang user khi API là Backoffice). Tiếp theo: theo dõi CI của lượt 2, benchmark-items, rồi ghi "xong" ở mục 5 của SPECKIT-GUIDE.md. Các
+`/speckit.analyze`"). `/speckit.implement` lượt 1 (API, T001–T038) 2026-12-05 (commit 444630ce; CI 47498066348 đỏ ở normalizer GraphQL và mốc giờ MySQL, sửa ở b1b65549, CI 47503098397 xanh); lượt 2 (web, T039–T062) 2026-12-05, thêm D-221.4 (chủ dự án yêu cầu khi xem giao diện: ẩn field Token tĩnh của trang user khi API là Backoffice); commit 60946985, CI 47508811002 đỏ ở test perf trang user (thiếu hai request token), sửa ở 8c60c6ec, CI 47514462246 xanh. `/speckit.implement` xong 2026-12-05; `benchmark-items` 47514545139: token có tên chậm hơn static token khoảng 4 %, hai dòng PATCH cao hơn Directus quá 10 % về CPU (không do 037 theo phân tích ở research mục "Benchmark"), chủ dự án "Đóng 037, PATCH để riêng"; spec Implemented. Các
 khối lệnh soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử). Thư mục: `specs/037-api-tokens/`. Làm
 trên: `main`, không tạo branch. Model: mục 8, cột "feature còn lại"; lượt 1 (sửa `get-accountability-for-token.ts`,
 chạy ở mọi request) chạy `/speckit.implement` ở effort xhigh. Không sửa constitution: bảng `backoffice_tokens` mới đi
@@ -93,7 +93,7 @@ khác, admin tạo token cho user khác, hạn dùng, activity, user LDAP/SSO, s
 
 | Câu hỏi                             | Đề xuất                                                                                      |
 | ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| Làm không                           | Có, chủ dự án chọn 2026-12-05                                                                |
+| Làm không                           | Có, chủ dự án chọn 2026-12-05; xong 2026-12-05, CI 47514462246                               |
 | Phạm vi quyền riêng cho từng token  | Không ở 037: token chạy với đủ quyền của user                                                |
 | Lưu token                           | Chỉ sha256, hiện giá trị một lần; tiền tố `bo_` để đường static token của Directus không đổi |
 | Nhập lại mật khẩu khi tạo           | Không                                                                                        |
