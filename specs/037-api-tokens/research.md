@@ -15,6 +15,9 @@
 - **Rationale**: Nguyên tắc II (3.2.0); đây là khuôn đã chạy trên 7 vendor và đã có test chạy lại.
 - **Alternatives considered**: cột `bo_*` trên `directus_users` (chỉ được một token mỗi user); bảng có khóa ngoại tới
   `directus_users` (Directus thấy một ràng buộc lạ khi xóa user, 029 đã bỏ cách này ở D-207.2).
+- **SchemaOverview dùng chung với Directus**: bảng không có dòng `directus_fields` nên không có `special` nào; cả hai
+  app dựng cùng một overview cho nó từ cột trong DB, như `backoffice_passkeys` (bài học 035: chỉ `special` trên bảng
+  `backoffice_*` mới làm overview lệch). Parity `schema/overview.test.ts` có sẵn phải xanh nguyên.
 - **Ghi chú**: `date_created` đứng trước hai cột timestamp cho phép rỗng, và hai cột đó khai `nullable()` rõ ràng
   (MySQL 5.7 không có `explicit_defaults_for_timestamp` tự đặt NOT NULL cho cột timestamp thứ hai, ghi chú ở
   `20261101A`).
@@ -27,7 +30,7 @@
 - **Rationale**: 256 bit ngẫu nhiên không dò được nên không cần hàm băm chậm; sha256 cho phép tra bằng một câu
   `WHERE token_hash = ?` trên index unique. Tiền tố cho phép bỏ qua lượt tra bảng mới với mọi token không phải của
   Backoffice. So khớp bằng index trên giá trị băm: thời gian tra không cho biết gì về giá trị token (kẻ dò chỉ điều
-  khiển được đầu vào của sha256).
+  khiển được đầu vào của sha256). `hint` lộ 4 trong 43 ký tự ngẫu nhiên; phần còn lại vẫn hơn 230 bit.
 - **Alternatives considered**: argon2 như mật khẩu (mỗi request tốn hàng chục ms và không tra được bằng index); lưu
   nguyên văn như `directus_users.token` (trái FR-022); JWT ký bằng `SECRET` (không thu hồi từng token được nếu không
   tra DB, và Directus sẽ nhận nó).

@@ -223,6 +223,12 @@ dùng token có tên của admin ở nguồn.
   token của user).
 - Cờ "phải đổi mật khẩu" (034): user đang bị giữ ở trang đổi mật khẩu không tới được trang user nên không dùng card;
   token có tên vẫn gọi API được (API không chặn, như 034).
+- Giới hạn số lần thử: token sai không có bộ đếm riêng, như static token của Directus (chỉ có rate limiter chung nếu
+  bật); 256 bit ngẫu nhiên không dò được bằng cách thử.
+- Nâng cấp cuốn chiếu: trong lúc còn replica chưa có 037, replica đó trả 401 cho token có tên và 404 cho route mới
+  [Inference]; hết khi mọi replica đã lên bản mới.
+- Snapshot schema (`/schema/snapshot`, CLI `schema snapshot`) không chứa bảng token, như các bảng `backoffice_*` khác
+  [Inference, lượt 1 kiểm bằng test có sẵn của snapshot].
 - WebSocket và GraphQL subscription: Backoffice không có transport (D-17), 037 không thêm gì.
 - Flow và extension: 037 không phát sự kiện mới; hook `authenticate` của extension vẫn chạy trước và thắng như hiện nay.
 
@@ -263,7 +269,8 @@ dùng token có tên của admin ở nguồn.
   header `Authorization: Bearer` và query `access_token`, trên REST và GraphQL; request chạy với user, role, cây role,
   quyền admin và quyền app của chủ token, y như static token của user đó.
 - **FR-015**: Token hết hạn, token đã xóa, token của user không `active` và token của user không còn tồn tại PHẢI nhận
-  401 với cùng nội dung như một token không tồn tại.
+  401 với cùng nội dung như một token không tồn tại. Cách tra token KHÔNG được để thời gian trả lời cho biết giá trị
+  token đúng tới đâu (plan R2: tra theo dạng băm).
 - **FR-016**: Static token của Directus và token dạng JWT (phiên, access token) PHẢI được xử lý đúng như trước 037, theo
   đúng thứ tự cũ; 037 KHÔNG thêm lượt đọc DB nào vào đường của hai loại đó khi chúng hợp lệ.
 - **FR-017**: Hệ thống PHẢI ghi lần dùng cuối của token; để không ghi DB ở mỗi request, giá trị được cập nhật nhiều
@@ -301,7 +308,8 @@ dùng token có tên của admin ở nguồn.
 **Song song với Directus, Environment Sync và kiểm thử**
 
 - **FR-031**: Chức năng của 037 PHẢI nằm dưới tiền tố `/backoffice/` (D-189.6); Directus trả "không tìm thấy". Mọi
-  endpoint khác PHẢI trả như Directus, trừ các điểm trong bảng khác biệt.
+  endpoint khác PHẢI trả như Directus, trừ các điểm trong bảng khác biệt. `/server/specs/oas`, introspection và SDL của
+  GraphQL KHÔNG đổi vì 037.
 - **FR-032**: App PHẢI nhận biết máy chủ có chức năng của 037 hay không; khi không có (API là Directus) card KHÔNG hiện
   và không báo lỗi.
 - **FR-033**: Bảng token PHẢI được tạo bằng migration riêng của Backoffice (chỉ `up`, mọi vendor, chạy lại được), là

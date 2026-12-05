@@ -6,7 +6,8 @@ Trạng thái: chủ dự án chọn làm 2026-12-05 (đề xuất của Claude 
 `/speckit.specify` 2026-12-05 (`specs/037-api-tokens/spec.md`, checklist `requirements.md`; spec thêm D-221.2 cho card
 và D-221.3 cho bảng theo mẫu 036 và 029); `/speckit.clarify` 2026-12-05 (5 câu, cả năm theo đề xuất, xem dòng trên bảng
 cuối mục); `/speckit.plan` 2026-12-05 (plan, research R1–R13, data-model, contracts, quickstart; recipe nháp Q-55;
-mười bốn điểm chờ duyệt ở cuối `plan.md`). Chờ chủ dự án duyệt D-221..D-221.3, Q-55 và các điểm của plan trước
+mười bốn điểm chờ duyệt ở cuối `plan.md`); `/speckit.checklist` 2026-12-05 (`checklists/security.md` 30/32,
+`checklists/api-compat.md` 34/35; mục mở: CHK008, CHK030 của security và việc duyệt mã D). Chờ chủ dự án duyệt D-221..D-221.3, Q-55 và các điểm của plan trước
 `/speckit.tasks`. Các
 khối lệnh soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử). Thư mục: `specs/037-api-tokens/`. Làm
 trên: `main`, không tạo branch. Model: mục 8, cột "feature còn lại"; lượt 1 (sửa `get-accountability-for-token.ts`,
