@@ -21,6 +21,7 @@ import { useCollection } from '../../../composables/use-collection.ts';
 import { useEditsGuard } from '../../../composables/use-edits-guard.ts';
 import { useItem } from '../../../composables/use-item/index.ts';
 import { useShortcut } from '../../../composables/use-shortcut.ts';
+import { useTokensSupport } from '../../../composables/use-tokens.ts';
 import PrivateView from '../../../layout/PrivateView.vue';
 import { useCollectionsStore } from '../../../stores/collections.ts';
 import { useFieldsStore } from '../../../stores/fields.ts';
@@ -34,6 +35,7 @@ import ContentNotFound from '../../content/routes/ContentNotFound.vue';
 import UserInfoSidebarDetail from '../components/UserInfoSidebarDetail.vue';
 import UserPasskeys from '../components/UserPasskeys.vue';
 import UserSessions from '../components/UserSessions.vue';
+import UserTokens from '../components/UserTokens.vue';
 import UsersNavigation from '../components/UsersNavigation.vue';
 
 type UserItem = User & {
@@ -152,9 +154,14 @@ const fieldsDenyList = [
 	'theme_dark_overrides',
 ];
 
+// Backoffice (owner 2026-12-05, D-221.4): with named API tokens no DR static Token field; the value stays in the database
+// and keeps signing requests at both APIs. Against a DR API (probe 404) it is shown.
+const { tokensSupported } = useTokensSupport();
+
 const fieldsFiltered = computed(() => {
 	const list = fields.value
 		.filter((field: Field) => !fieldsDenyList.includes(field.field))
+		.filter((field: Field) => !(tokensSupported.value && field.field === 'token'))
 		.map((field: Field) => {
 			// These fields should only be editable when creating new users or by administrators
 			// Backoffice: a readonly copy instead of mutating the shared field object of the store.
@@ -487,6 +494,14 @@ const notFound = computed(() => !isNew.value && !loading.value && !item.value &&
 				v-if="isNew === false && item"
 				:user-id="String(primaryKey)"
 				:is-current-user="item.id === currentUserId"
+			/>
+
+			<!-- Backoffice (spec 037, D-221.2): named API tokens, after the Sessions card. -->
+			<UserTokens
+				v-if="isNew === false && item"
+				:user-id="String(primaryKey)"
+				:is-current-user="item.id === currentUserId"
+				:user-name="userName(item as Record<string, any>)"
 			/>
 		</div>
 

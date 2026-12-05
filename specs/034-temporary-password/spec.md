@@ -186,7 +186,8 @@ không nằm trong bảng khác biệt.
   khẩu đầu tiên ở trang đổi (sửa khi checklist 2026-12-01).
 - "Kết thúc phiên" chỉ gồm phiên lưu ở máy chủ. Static token của user không bị thu hồi khi đặt hay đổi mật khẩu; access
   token dạng JSON đã phát còn dùng được tới khi hết hạn; như Directus [Inference, có ca kiểm]. Request đổi mật khẩu
-  không gắn phiên (token JSON, static token) làm mọi phiên của user kết thúc (sửa khi checklist 2026-12-01).
+  không gắn phiên (token JSON, static token) làm mọi phiên của user kết thúc (sửa khi checklist 2026-12-01). (037:
+  token có tên `bo_...` cũng không bị thu hồi khi đặt hay đổi mật khẩu, và cũng không gắn phiên như static token.)
 - `schema diff/apply` và đồng bộ môi trường (032): mỗi môi trường có cột và dòng field nhờ migration riêng nên hai bên
   giống nhau, không có khác biệt để áp; giá trị cờ là dữ liệu user, không thuộc đồng bộ cấu hình [Inference, suite schema
   có sẵn kiểm] (sửa khi checklist 2026-12-01).
@@ -398,7 +399,8 @@ Không hỏi (hết 5 câu, tác động thấp): cờ và yêu cầu cài TFA c
 ### Xác nhận 2026-12-01 (chủ dự án, sau `/speckit.checklist`)
 
 - Toggle không có ghi chú, chỉ nhãn en-US/vi-VN (FR-001).
-- Static token của user và access token JSON đã phát không bị thu hồi khi đặt mật khẩu tạm (giới hạn 5).
+- Static token của user và access token JSON đã phát không bị thu hồi khi đặt mật khẩu tạm (giới hạn 5). (037: token
+  có tên cũng vậy, specs/037-api-tokens.)
 - App không đọc được trạng thái thì cho qua, không khóa người dùng (FR-012, giới hạn 6).
 - Flow và extension nhận dữ liệu của lần cập nhật user như mọi lần cập nhật khác (giới hạn 7).
 

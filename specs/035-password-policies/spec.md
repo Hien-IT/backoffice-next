@@ -266,7 +266,8 @@ trong bảng khác biệt.
   lưu vẫn được máy chủ kiểm (như 034: không đọc được thì cho qua).
 - Giá trị rỗng (null) ở cột gán do Directus hay công cụ khác ghi: coi như không chọn. Giá trị trỏ tới policy không tồn
   tại: coi như không chọn.
-- Static token và access token JSON đã phát không bị thu hồi khi mật khẩu hết hạn (như 034).
+- Static token và access token JSON đã phát không bị thu hồi khi mật khẩu hết hạn (như 034). (037: token có tên cũng
+  vậy và vẫn gọi API được khi mật khẩu hết hạn, vì chỉ app chặn; specs/037-api-tokens.)
 - Đồng bộ môi trường kéo một access policy có gán password policy mà người dùng không tick password policy đó: policy
   được kéo theo như phụ thuộc (FR-055). Xóa một password policy qua đồng bộ cũng gỡ gán ở đích như xóa tay (FR-010).
 - Người có quyền sửa `directus_policies` hoặc `directus_settings` mà không phải admin đổi được chỗ gán password policy,

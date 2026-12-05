@@ -6,6 +6,11 @@
   layout-patterns §8), với `v-if="isNew === false && item"`, props `userId`, `isCurrentUser`.
 - Card hiện khi: (người xem là chính user hoặc `userStore.isAdmin`) và lượt `GET` đầu trả 200. 404 (API là Directus):
   ẩn, không báo lỗi. Người không phải admin ở trang của user khác: không gửi request nào.
+- D-221.4 (chủ dự án 2026-12-05, lượt web): `useTokensSupport()` của `use-tokens.ts` đọc
+  `GET /backoffice/users/me/tokens` một lần cho mỗi URL API trong phiên của app (như `usePasskeySupport`); 200 →
+  `UserItemRoute` bỏ field `token` khỏi form (trang của mình, của người khác, user mới); 404 hay lỗi → field hiện như
+  trước. Nhãn ô token nguồn của Environment Sync (`sync_source_token`) thành "Admin token of the source" / "Token admin
+  của nguồn", câu mô tả `sync_copy` nói "API token của một admin ở nguồn".
 
 ## `composables/use-tokens.ts`
 
@@ -72,6 +77,8 @@ vi phạm serious ở sáng và tối.
 ## Chuỗi mới (overlay `lang/overlay/en-US.ts`, `vi-VN.ts`)
 
 Duyệt 2026-12-05; lượt web kiểm trùng key với file dịch gốc trước khi thêm, key trùng nghĩa thì dùng key có sẵn.
+Lượt web dùng key có sẵn thay cho `api_token_name` (`name`), `api_token_copy` (`copy`) và cho các nút `done`, `cancel`,
+`save`, `delete_label`; lỗi dùng `sessions_retry` có sẵn. 28 key `api_token*` còn lại thêm vào hai overlay.
 
 | Key | en-US | vi-VN |
 |---|---|---|

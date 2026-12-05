@@ -285,12 +285,13 @@ khác đi ở những chỗ không nằm trong bảng khác biệt.
 - **FR-022**: Câu trả lời của 036 KHÔNG được lấy từ hay ghi vào cache câu trả lời dùng chung (nội dung phụ thuộc người
   gọi và phiên đang dùng).
 - **FR-023**: Thu hồi phiên KHÔNG thu hồi static token và KHÔNG làm access token dạng JSON đã phát hết hạn sớm; spec ghi
-  đây là giới hạn đã chấp nhận, giống đăng xuất và đổi mật khẩu của Directus.
+  đây là giới hạn đã chấp nhận, giống đăng xuất và đổi mật khẩu của Directus. (037: token có tên trong
+  `backoffice_tokens` cũng không bị xóa khi thu hồi phiên; user xóa nó ở card API Tokens, specs/037-api-tokens.)
 - **FR-024**: Thu hồi phiên của user LDAP/SSO chỉ kết thúc phiên ở Backoffice và Directus; 036 KHÔNG gọi nhà cung cấp
   đăng nhập (không hỏi ở clarify, duyệt 2026-12-05).
 - **FR-025**: Người gọi không gắn với phiên nào (access token dạng JSON, static token) PHẢI đọc được danh sách của mình
   mà không dòng nào là phiên hiện tại; "đăng xuất mọi phiên khác" khi đó xóa mọi phiên của user (chốt clarify
-  2026-12-05 câu 4).
+  2026-12-05 câu 4). (037: người gọi bằng token có tên `bo_...` cũng không gắn phiên nên được xử lý như static token.)
 - **FR-026**: 036 KHÔNG suy ra vị trí từ IP, không giới hạn số phiên, không gửi thông báo (Ngoài phạm vi).
 - **FR-027**: Card PHẢI dùng được hoàn toàn bằng bàn phím, có nhãn và tên truy cập cho từng nút, hộp thoại xác nhận trả
   focus về đúng chỗ, không vi phạm a11y mức serious trở lên ở chế độ sáng và tối; chuỗi có ở en-US và vi-VN.

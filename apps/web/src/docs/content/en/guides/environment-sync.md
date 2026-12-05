@@ -5,8 +5,9 @@ enabled or disabled state of extensions. Data (items, files, users) is not copie
 
 ## Who can use it
 
-Admins only, in both environments. The target environment needs the static token of an admin of the source, or a file
-exported by an admin of the source.
+Admins only, in both environments. The target environment needs an [API token](/docs/guides/users#api-tokens) of an
+admin of the source, or a file exported by an admin of the source. Create a separate token with an expiry for the sync
+and delete it when it is no longer needed.
 
 ## Requirements
 
@@ -18,7 +19,7 @@ exported by an admin of the source.
 ## Steps
 
 1. Open **Settings** → **Environment Sync**.
-2. Under **Source**, keep **Another Backoffice by URL**, enter the **Source URL** and the **Static admin token of the
+2. Under **Source**, keep **Another Backoffice by URL**, enter the **Source URL** and the **Admin token of the
    source**; choose the groups to compare.
 3. Click **Compare**. The table shows each configuration row with its state: different, only at source, only here, same.
 4. Open a row to see the values on both sides field by field.

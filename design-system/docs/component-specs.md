@@ -2297,6 +2297,37 @@ Approved by the owner and design owner on 2026-12-02.
 - Built: `modules/users/components/UserSessions.vue`, `composables/use-sessions.ts`, `utils/user-agent.ts`, BoDialog prop
   `fallbackFocus`. No new component, no new color pair.
 
+### API tokens card (Q-55; spec 037, D-221.2, D-221.4, no Directus counterpart)
+
+- Card: the Q-54 card right after the Sessions card, BoIcon `key`, `h3` `api_tokens` (`tabindex="-1"`), description
+  `api_tokens_description`, `data-testid="user-tokens"`. Same visibility rule as Q-54 (one's own page or an admin, first
+  GET 200, a 404 hides it). With the API Backoffice the DR static Token field (`system-token`) is not in the user form
+  (D-221.4, one probe per app session, `useTokensSupport`).
+- Header button: BoButton `sm` `secondary` icon `add` `api_token_create`; at 20 tokens disabled with `aria-describedby`
+  on the `api_token_limit` line (the Q-47 way at 10 passkeys).
+- List: BoTable (`caption` sr-only `api_tokens`), every token, API order; columns Name 250 px, Created 130 px, Last Used
+  130 px, Expires 140 px. The Name cell has two lines: the name (`truncate`, `title` = full name) then BoChip `sm`
+  `api_token_expired` once expired; then `text-theme-xs font-mono` "…<hint>". Dates relative with the exact date as
+  `title`; `api_token_never_used`, `api_token_no_expiry` for empty values. `item-append`: own page a ghost square
+  `more_vert` button "Token actions: <name>" opening BoMenu (`api_token_rename`, `delete_label` danger); another user's
+  page a ghost square `delete` button "Delete token: <name>". Empty slot: `key` icon, `api_tokens_none`,
+  `api_tokens_none_hint`. Loading, error with retry: as Q-54.
+- Create dialog: BoInput `name` (autofocus, max 255, invalid when empty on submit); BoSelect `api_token_expires` with
+  7, 30, 90 (preselected), 365 days, `api_token_expiry_custom`, `api_token_no_expiry`; under it a
+  `text-theme-xs text-gray-500 dark:text-gray-400` line with `api_token_expires_on` (short date) or
+  `api_token_no_expiry_hint`. Custom date: a labelled `role="group"` with BoDatePicker `type="date"` in a bordered
+  frame; empty or past is a `role="alert"` error linked by `aria-describedby`, nothing is sent; the token expires at the
+  end of the picked local day. Actions: Cancel, then primary `api_token_create` as a submit button outside the form.
+- Value dialog (the same BoDialog after the API answers): `persistent` (outside click keeps it; Esc and `done` close),
+  title `api_token_created`, warning BoNotice `api_token_copy_warning`, a readonly BoInput in mono type named "Token"
+  (selects all on focus) next to a secondary `content_copy` `copy` button (`useClipboard`, toast `api_token_copied`;
+  hidden when copy is not supported); on another user's page a `text-sm` line `api_token_acts_as`. Closing clears the
+  value from the component; focus back on the header button.
+- Rename (BoInput, `save`) and delete (`api_token_delete_title`, `api_token_delete_text`, `api_token_acts_as` on
+  another user's page; Cancel then danger) dialogs: as Q-54, a token that is gone (403) closes with the info toast
+  `api_token_gone`.
+- Built: `modules/users/components/UserTokens.vue`, `composables/use-tokens.ts`. No new component, no new color pair.
+
 ## Acceptance criteria
 
 - Recipes above copied as they are; only theme classes; `dark:` classes present.

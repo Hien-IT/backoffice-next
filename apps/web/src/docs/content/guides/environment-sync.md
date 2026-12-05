@@ -5,8 +5,9 @@ file, người dùng) không được chép.
 
 ## Ai dùng được
 
-Chỉ admin, ở cả hai môi trường. Môi trường đích cần static token của một admin ở nguồn, hoặc một file do admin của
-nguồn xuất ra.
+Chỉ admin, ở cả hai môi trường. Môi trường đích cần một [API token](/docs/guides/users#api-token) của một admin ở
+nguồn, hoặc một file do admin của nguồn xuất ra. Nên tạo một token riêng có hạn cho việc đồng bộ và xóa khi không dùng
+nữa.
 
 ## Điều kiện
 
@@ -18,7 +19,7 @@ nguồn xuất ra.
 ## Các bước
 
 1. Mở **Cài đặt** → **Đồng bộ môi trường**.
-2. Ở **Nguồn**, giữ **Backoffice khác qua URL**, nhập **URL nguồn** và **Static token admin của nguồn**; chọn các nhóm
+2. Ở **Nguồn**, giữ **Backoffice khác qua URL**, nhập **URL nguồn** và **Token admin của nguồn**; chọn các nhóm
    cần so sánh.
 3. Bấm **So sánh**. Bảng hiện từng dòng cấu hình với trạng thái: khác nhau, chỉ ở nguồn, chỉ ở đây, giống nhau.
 4. Mở một dòng để xem giá trị hai bên theo từng trường.

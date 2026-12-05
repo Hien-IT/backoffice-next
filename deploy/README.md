@@ -597,6 +597,28 @@ cờ (D-217.2).
   DELETE FROM backoffice_migrations WHERE version = '20261201A';
   ```
 
+### Password policy (spec 035)
+
+Migration `20261202A` tạo bảng `backoffice_password_policies` (một bộ luật mỗi dòng: `name` duy nhất, độ dài tối thiểu,
+chữ hoa, chữ thường, số, ký tự đặc biệt, số ngày hết hạn, số ngày tối thiểu giữa hai lần đổi, số mật khẩu cũ không được
+dùng lại, regex), bảng `backoffice_password_history` (bản sao hash argon2 của mật khẩu cũ, tối đa 10 dòng mỗi user local,
+cột hash không trả qua API) và cột uuid `bo_password_policy` trên `directus_settings` (policy mặc định của hệ thống) và
+`directus_policies` (policy theo access policy) cùng hai dòng `directus_fields`. Cả hai bảng không khóa ngoại, là system
+collection ẩn ở Backoffice và bảng không quản lý ở Directus; Directus không đọc các luật này (D-218..D-218.5). Admin quản
+lý policy ở Settings > Password Policies (`/backoffice/password-policies`).
+
+- **Gỡ tay** (Postgres), rồi `node cli.js cache clear --system`:
+
+  ```sql
+  ALTER TABLE directus_settings DROP COLUMN bo_password_policy;
+  ALTER TABLE directus_policies DROP COLUMN bo_password_policy;
+  DELETE FROM directus_fields WHERE field = 'bo_password_policy'
+    AND collection IN ('directus_settings', 'directus_policies');
+  DROP TABLE backoffice_password_history;
+  DROP TABLE backoffice_password_policies;
+  DELETE FROM backoffice_migrations WHERE version = '20261202A';
+  ```
+
 ### Phiên đăng nhập (spec 036)
 
 Migration `20261205A` thêm hai cột timestamp cho phép rỗng `bo_date_created` (lúc đăng nhập) và `bo_last_used` (lần đăng

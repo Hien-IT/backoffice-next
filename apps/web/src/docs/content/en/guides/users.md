@@ -107,9 +107,38 @@ Notes:
 
 - **Last Used** follows the last sign-in or session refresh, not every action.
 - A session created by another app on the same database shows **Unknown** for sign-in time and last use.
-- A user's static token is not a session and is not affected. An access token already given to a program keeps working
-  until it expires.
+- API tokens and a user's static token are not sessions and are not affected. An access token already given to a program
+  keeps working until it expires.
 - Signing out a session is not written to the activity log.
+
+## API tokens
+
+The **API Tokens** card of the user page, right after the Sessions card, holds named tokens for scripts, CI and
+integrations. Each token acts with exactly that user's permissions. Each row shows the name, the last characters of the
+token to recognise it, creation time, last use and expiry; an expired token is marked **Expired**.
+
+1. Open your own page (avatar menu, **Profile**).
+2. Click **Create Token**, enter a name and pick an expiry: 7, 30, 90 (the default) or 365 days, a custom date (the token
+   works until the end of that day) or no expiry.
+3. Click **Create Token**. The dialog shows the token value once: click **Copy** and keep it somewhere safe. Once the
+   dialog is closed it cannot be shown again.
+4. Send the token in the `Authorization: Bearer <token>` header or the `access_token` parameter, on REST and GraphQL.
+   Prefer the header: a parameter in the URL can stay in server and proxy logs.
+5. To rename or delete a token, open the menu at the end of its row. Once deleted, anything still using it gets a 401.
+
+An administrator sees the same card on another user's page, can create tokens for that user (a service account, for
+example) and delete them one by one. Users who are not administrators never see someone else's tokens, even when they
+may edit users.
+
+Notes:
+
+- A user has at most 20 tokens, expired ones included: delete some to create more.
+- An expired or deleted token, or one of a user who is no longer active, gets a 401 like a wrong token.
+- A request signed with an API token cannot create, rename or delete tokens: sign in to manage them.
+- **Last Used** is written at most once a minute for each token.
+- Creating and deleting tokens is not written to the activity log.
+- The static **Token** field of the user page is no longer shown; a static token set before keeps working. Use an API
+  token instead, also as the source token of [Environment Sync](/docs/guides/environment-sync).
 
 ## Related
 
@@ -120,5 +149,7 @@ Notes:
   [the password rules of a user](/docs/api/backoffice#get-the-password-rules-of-a-user).
 - API: [sessions of the current user](/docs/api/backoffice#list-the-sessions-of-the-current-user),
   [sessions of a user](/docs/api/backoffice#list-the-sessions-of-a-user).
+- API: [API tokens of the current user](/docs/api/backoffice#list-the-named-api-tokens-of-the-current-user),
+  [API tokens of a user](/docs/api/backoffice#list-the-named-api-tokens-of-a-user).
 - Configuration:
   [invite and password reset links](/docs/configuration/auth#invite-password-reset-and-registration-links).

@@ -64,7 +64,7 @@ const EN: Record<string, string> = {
 	Tạo: 'Create',
 	'Bộ lọc': 'Filter',
 	'URL nguồn': 'Source URL',
-	'Static token admin của nguồn': 'Static admin token of the source',
+	'Token admin của nguồn': 'Admin token of the source',
 	'So sánh': 'Compare',
 	Xuất: 'Export',
 	'Content: tìm kiếm, Import, Export': 'Content: Search, Import, Export',

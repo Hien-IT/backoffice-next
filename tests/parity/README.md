@@ -156,6 +156,12 @@ pnpm nx run parity-tests:env-down --vendor=postgres
   `parity()`), access token JSON đã phát còn dùng được; chuỗi gia hạn trong grace period là một phiên, thu hồi xóa cả
   chuỗi; phiên Directus tạo hay gia hạn kiểu cookie có `date_created`, `last_used` rỗng; không dòng activity. Card ở app
   Backoffice: D-220.1.
+- `src/auth/api-tokens.test.ts` (spec 037): token có tên. Bảy route `/backoffice/users/me/tokens(/:id)`,
+  `/backoffice/users/:pk/tokens(/:id)` chỉ có ở Backoffice (D-221, Directus 404); token có tên là access token ở
+  Backoffice (REST, GraphQL) và 401 ở Directus (D-221.1); static token và luật hai token so bằng `parity()`; token hết
+  hạn, đã xóa, của user không `active` → 401; giá trị chỉ ở câu trả lời của lần tạo, DB chỉ có sha256; không dòng
+  activity; token có tên gọi route quản lý token → 403. Ca token có tên làm nguồn của Environment Sync ở
+  `src/sync/diff.test.ts` (profile `sync`). Bảng ở DB dùng chung: D-221.3; giao diện: D-221.2, D-221.4.
 
 ### Test items (feature 005)
 

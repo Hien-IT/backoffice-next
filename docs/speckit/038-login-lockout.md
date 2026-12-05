@@ -36,7 +36,7 @@ drivers, token, phiên đang có, permissions engine, GraphQL.
 **2. `/speckit.clarify`**
 
 ```text
-/speckit.clarify Đặt SPECIFY_FEATURE=038-login-lockout khi chạy script .specify. Hỏi nếu spec chưa rõ: câu trả lời khi bị khóa giống sai mật khẩu hay báo "tài khoản bị khóa tới ..." (đề xuất giống sai mật khẩu, như Directus làm với user suspended; người dùng thật hỏi admin); lần đăng nhập trong lúc khóa có kéo dài thời gian khóa không (đề xuất không) và có tính vào auth_login_attempts không (đề xuất không: kiểm khóa trước bộ đếm của DR, nếu không kẻ tấn công biến khóa tạm thành suspended vĩnh viễn nhanh hơn); bộ đếm lần sai có tự về 0 sau một khoảng thời gian không có lần sai nào không (đề xuất có: bằng số phút khóa); ai được mở khóa (đề xuất chỉ admin_access; hoặc ai sửa được user như cờ của 034); admin đặt mật khẩu mới cho user có xóa khóa không (đề xuất có); OTP sai có tính là lần sai không (đề xuất có: Directus cũng tính vào auth_login_attempts vì bộ đếm chỉ về 0 khi đăng nhập xong); khóa có ghi activity không (đề xuất không, chỉ một dòng log warn không chứa email); có áp dụng cho user LDAP không (đề xuất không: chỉ provider default như mọi luật của 035). Ghi "Clarifications" vào spec; D-222.x cập nhật theo câu trả lời.
+/speckit.clarify Đặt SPECIFY_FEATURE=038-login-lockout khi chạy script .specify. Hỏi nếu spec chưa rõ: câu trả lời khi bị khóa giống sai mật khẩu hay báo "tài khoản bị khóa tới ..." (đề xuất giống sai mật khẩu, như Directus làm với user suspended; người dùng thật hỏi admin); lần đăng nhập trong lúc khóa có kéo dài thời gian khóa không (đề xuất không) và có tính vào auth_login_attempts không (đề xuất không: kiểm khóa trước bộ đếm của DR, nếu không kẻ tấn công biến khóa tạm thành suspended vĩnh viễn nhanh hơn); bộ đếm lần sai có tự về 0 sau một khoảng thời gian không có lần sai nào không (đề xuất có: bằng số phút khóa); ai được mở khóa (đề xuất chỉ admin_access; hoặc ai sửa được user như cờ của 034); admin đặt mật khẩu mới cho user có xóa khóa không (đề xuất có); OTP sai có tính là lần sai không (đề xuất có: Directus cũng tính vào auth_login_attempts vì bộ đếm chỉ về 0 khi đăng nhập xong); khóa có ghi activity không (đề xuất không, chỉ một dòng log warn không chứa email); có áp dụng cho user LDAP không (đề xuất không: chỉ provider default như mọi luật của 035); trong lúc bị khóa, phiên đang có (036), static token và token có tên của 037 có còn gọi API được không (đề xuất có: khóa tạm chỉ chặn đăng nhập, không đổi status; suspended của Directus thì cả hai loại token đều 401). Ghi "Clarifications" vào spec; D-222.x cập nhật theo câu trả lời.
 ```
 
 **3. `/speckit.plan`** (sau bước này, chủ dự án duyệt D-222+)
@@ -103,6 +103,9 @@ Ghi chú đưa vào spec và plan 038 (đọc code ngày 2026-12-05, chưa chạ
   trước chỗ đặt về 0, nên cũng để lại một điểm; kiểm ở plan.
 - User không `active` nhận `InvalidCredentialsError` sau `stall` (`:137`–`:141`): mẫu cho câu trả lời khi bị khóa.
 - Passkey gọi cùng hàm (`passkey.service.ts:372`).
+- Token có tên của 037 (`get-accountability-for-token.ts`, sau nhánh static token) chỉ nhận user `status = active` và
+  token chưa hết hạn: user suspended thì 401, cột khóa tạm của 038 thì nhánh này không đọc. Phiên đang có (036) cũng
+  không bị kết thúc khi khóa. Nếu clarify chọn chặn cả token thì sửa nhánh này và nhánh static token, ghi D-222.x.
 - Cột của `backoffice_password_policies` hiện có: `min_length`, `require_uppercase`, `require_lowercase`,
   `require_number`, `require_special`, `expiry_days`, `min_age_days`, `history_count`, `regex` (migration `20261202A`).
 - [Unverified] Cách `rules.ts` gộp luật và có cache luật hiệu lực hay không: chưa đọc lại ở lần soạn này, plan đọc.

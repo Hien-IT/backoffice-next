@@ -326,15 +326,15 @@ Postgres.
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T039 [P] [US1] `web/test-utils/fetch.ts`: thêm bảy request mới vào `KNOWN_REQUESTS` (id 252–258: `GET`, `POST`
+- [X] T039 [P] [US1] `web/test-utils/fetch.ts`: thêm bảy request mới vào `KNOWN_REQUESTS` (id 252–258: `GET`, `POST`
       của `/backoffice/users/me/tokens`; `PATCH`, `DELETE` của `/backoffice/users/me/tokens/:id`; `GET`, `POST` của
       `/backoffice/users/:pk/tokens`; `DELETE` của `/backoffice/users/:pk/tokens/:id`), comment "Spec 037
       (contracts/web.md, D-221)".
-- [ ] T040 [P] [US1] Viết `web/composables/use-tokens.test.ts` (mẫu `web/composables/use-sessions.test.ts`), chạy đỏ:
+- [X] T040 [P] [US1] Viết `web/composables/use-tokens.test.ts` (mẫu `web/composables/use-sessions.test.ts`), chạy đỏ:
       đường dẫn `me` khi `isCurrentUser`, `:pk` khi không; `load` 200 → `tokens`, `available` đúng; 404 → `available`
       sai, `error` rỗng; lỗi khác → `available` đúng, `error` có; `create(name, expires)` gửi đúng body, trả đối tượng
       có `token`, tải lại danh sách, và composable không giữ `token` trong state.
-- [ ] T041 [US1] Viết `web/modules/users/components/UserTokens.browser.test.ts` (mẫu `UserSessions.browser.test.ts`),
+- [X] T041 [US1] Viết `web/modules/users/components/UserTokens.browser.test.ts` (mẫu `UserSessions.browser.test.ts`),
       chạy đỏ: danh sách (tên, "…<hint>", "Chưa dùng", "Không hết hạn", chip "Đã hết hạn" cho `expires` quá khứ);
       trạng thái đang tải, rỗng (icon, tiêu đề, gợi ý), lỗi (BoNotice + "Thử lại"); hộp thoại tạo: 90 ngày chọn sẵn,
       dòng "Hết hạn ngày ..." đổi theo lựa chọn, "Không hết hạn" hiện câu cảnh báo và gửi `expires: null`, "Ngày tự
@@ -343,22 +343,22 @@ Postgres.
       khi tạo: hộp thoại giá trị có BoNotice cảnh báo, ô chỉ đọc chứa giá trị, nút Chép gọi
       `navigator.clipboard.writeText` với giá trị, bấm ra ngoài không đóng, Esc và "Xong" đóng, đóng rồi giá trị không
       còn trong DOM và focus về nút "Tạo token"; nút tạo tắt ở 20 token với `aria-describedby`; axe sáng và tối.
-- [ ] T042 [P] [US1] `web/modules/users/routes/UserItemRoute.test.ts`: `UserTokens` đứng sau `UserSessions`, nhận
+- [X] T042 [P] [US1] `web/modules/users/routes/UserItemRoute.test.ts`: `UserTokens` đứng sau `UserSessions`, nhận
       `userId`, `isCurrentUser`; không hiện khi tạo user mới; chạy đỏ.
 
 ### Implementation for User Story 1
 
-- [ ] T043 [US1] Viết `web/composables/use-tokens.ts` theo `cl/contracts/web.md` (phần `load`, `create`; comment đầu
+- [X] T043 [US1] Viết `web/composables/use-tokens.ts` theo `cl/contracts/web.md` (phần `load`, `create`; comment đầu
       file như `use-sessions.ts`). T040 xanh.
-- [ ] T044 [P] [US1] `web/lang/overlay/en-US.ts`, `vi-VN.ts`: 30 key `api_token*` của `cl/contracts/web.md`; trước khi
+- [X] T044 [P] [US1] `web/lang/overlay/en-US.ts`, `vi-VN.ts`: 30 key `api_token*` của `cl/contracts/web.md`; trước khi
       thêm, grep file dịch gốc để dùng key có sẵn khi trùng nghĩa (ghi key đã thay vào `cl/contracts/web.md`).
-- [ ] T045 [US1] Viết `web/modules/users/components/UserTokens.vue` (`<script setup lang="ts">`, comment đầu file như
+- [X] T045 [US1] Viết `web/modules/users/components/UserTokens.vue` (`<script setup lang="ts">`, comment đầu file như
       `UserSessions.vue`): card của Q-54 (icon `key`, `h3` `tabindex="-1"`, mô tả, `data-testid="user-tokens"`), nút
       đầu card "Tạo token", BoTable với bốn cột (250, 130, 130, 140 px), ô Tên hai dòng, ngày tương đối với `title`;
       hộp thoại tạo và hộp thoại giá trị theo recipe Q-55 (BoSelect sáu lựa chọn, `BoDatePicker` `type="date"`, BoDialog
       `persistent`, BoInput `readonly`, `useClipboard`); giá trị token chỉ nằm trong một `ref` cục bộ, xóa khi đóng;
       `visible` = (chính user hoặc admin) và `available`. T041 xanh.
-- [ ] T046 [US1] `web/modules/users/routes/UserItemRoute.vue`: thêm `<UserTokens>` sau `<UserSessions>` (`:486`) với
+- [X] T046 [US1] `web/modules/users/routes/UserItemRoute.vue`: thêm `<UserTokens>` sau `<UserSessions>` (`:486`) với
       `v-if="isNew === false && item"` và comment `Backoffice (spec 037, D-221.2)`. T042 xanh.
 
 **Checkpoint**: tạo token và chép giá trị được trong app.
@@ -373,9 +373,9 @@ Postgres.
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T047 [US2] `web/composables/use-tokens.test.ts`, chạy đỏ: `rename(id, name)` gửi `PATCH` rồi tải lại; `remove(id)`
+- [X] T047 [US2] `web/composables/use-tokens.test.ts`, chạy đỏ: `rename(id, name)` gửi `PATCH` rồi tải lại; `remove(id)`
       gửi `DELETE` rồi tải lại; 403 ở cả hai → tải lại danh sách và ném `TokenGoneError`; lỗi khác ném nguyên.
-- [ ] T048 [US2] `web/modules/users/components/UserTokens.browser.test.ts`, chạy đỏ: nút `more_vert` có tên "Thao tác
+- [X] T048 [US2] `web/modules/users/components/UserTokens.browser.test.ts`, chạy đỏ: nút `more_vert` có tên "Thao tác
       với token: <tên>", menu có "Đổi tên" và "Xóa"; đổi tên: ô có sẵn tên cũ, lưu → dòng đổi tên; xóa: hộp thoại nêu
       tên token, Hủy không đổi gì, xác nhận → dòng mất; lỗi API hiện BoNotice trong hộp thoại; token không còn (403) →
       hộp thoại đóng, danh sách tải lại, toast `api_token_gone`; focus về nút đã mở, dòng đã mất thì về nút đầu card;
@@ -383,8 +383,8 @@ Postgres.
 
 ### Implementation for User Story 2
 
-- [ ] T049 [US2] `web/composables/use-tokens.ts`: `rename`, `remove`, lớp `TokenGoneError`. T047 xanh.
-- [ ] T050 [US2] `web/modules/users/components/UserTokens.vue`: `item-append` với BoMenu, hộp thoại đổi tên và xóa
+- [X] T049 [US2] `web/composables/use-tokens.ts`: `rename`, `remove`, lớp `TokenGoneError`. T047 xanh.
+- [X] T050 [US2] `web/modules/users/components/UserTokens.vue`: `item-append` với BoMenu, hộp thoại đổi tên và xóa
       (`fallbackFocus`), toast. T048 xanh.
 
 **Checkpoint**: user tự quản lý được token của mình trong app.
@@ -399,14 +399,14 @@ Postgres.
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T051 [US3] `web/modules/users/components/UserTokens.browser.test.ts`, chạy đỏ: `isCurrentUser` sai + admin: gọi
+- [X] T051 [US3] `web/modules/users/components/UserTokens.browser.test.ts`, chạy đỏ: `isCurrentUser` sai + admin: gọi
       đường dẫn `:pk`, có nút "Tạo token", hộp thoại giá trị có dòng "Token này chạy với quyền của <tên>", mỗi dòng có
       nút `delete` tên "Xóa token: <tên>" và không có menu Đổi tên, hộp thoại xóa có thêm dòng nêu user; `isCurrentUser`
       sai + không admin: không gửi request nào, không render gì.
 
 ### Implementation for User Story 3
 
-- [ ] T052 [US3] `web/modules/users/components/UserTokens.vue`: nhánh trang user khác (nút xóa thay menu, dòng "chạy
+- [X] T052 [US3] `web/modules/users/components/UserTokens.vue`: nhánh trang user khác (nút xóa thay menu, dòng "chạy
       với quyền của" lấy tên từ prop mới `userName` hoặc từ item đang mở; `UserItemRoute.vue` truyền nó). T051 xanh;
       `UserItemRoute.test.ts` cập nhật nếu thêm prop.
 
@@ -418,8 +418,8 @@ Postgres.
 
 **Goal**: luồng thật qua trình duyệt ở `proxy-api`, `proxy-directus`, `cors` (research R12).
 
-- [ ] T053 [P] `e2e/helpers/allowed-paths.ts`: bảy request mới với id 252–258, cùng thứ tự với T039.
-- [ ] T054 Viết `e2e/users-tokens.spec.ts` (mẫu `e2e/users-sessions.spec.ts`; locator giới hạn trong
+- [X] T053 [P] `e2e/helpers/allowed-paths.ts`: bảy request mới với id 252–258, cùng thứ tự với T039.
+- [X] T054 Viết `e2e/users-tokens.spec.ts` (mẫu `e2e/users-sessions.spec.ts`; locator giới hạn trong
       `[data-testid="user-tokens"]`): `proxy-api`: mở trang của mình, tạo token (tên, 30 ngày), thấy giá trị, Chép,
       Xong, giá trị không còn trên trang, dòng mới có hint; `GET /users/me` bằng token qua `request` của Playwright →
       200; đổi tên; xóa; gọi lại → 401; admin ở trang user khác: thấy card, tạo token, token gọi `/users/me` trả user
@@ -430,22 +430,28 @@ Postgres.
       còn lại ở local nếu môi trường có sẵn; nếu không chạy được local thì ghi rõ "chỉ chạy ở CI" vào `cl/spec.md`.
       Kiểm các spec E2E có sẵn dễ bị ảnh hưởng: `users-sessions`, `users-*` (locator theo tên nút chung như "Delete"),
       `settings-parity-ui` (Backoffice không thêm dòng Settings nào ở 037).
+      (Kết quả 2026-12-05: không chạy được local, môi trường E2E dùng chung đang bận; chỉ chạy ở CI, ghi ở `cl/spec.md`.)
 
 ---
 
 ## Phase 12: Polish & Cross-Cutting (lượt 2)
 
-- [ ] T056 [P] `web/docs/content/guides/users.md` và `web/docs/content/en/guides/users.md`: mục "API token" / "API
+- [X] T056 [P] `web/docs/content/guides/users.md` và `web/docs/content/en/guides/users.md`: mục "API token" / "API
       tokens" sau mục "Phiên đăng nhập" / "Sessions" theo `cl/contracts/web.md` "Docs 033" (tạo, chép một lần, gửi bằng
       header `Authorization: Bearer`, một câu khuyên dùng header thay cho query, đổi tên, xóa, admin, giới hạn); không
       chữ "Directus"; `content.test.ts` (link, anchor, ảnh) xanh. Không thêm ảnh: mục "Phiên đăng nhập" không có ảnh (đọc `users.md` 2026-12-05).
-- [ ] T057 [P] `web/docs/content/guides/environment-sync.md` và bản `en`: một câu "token nguồn có thể là API token có
+- [X] T057 [P] `web/docs/content/guides/environment-sync.md` và bản `en`: một câu "token nguồn có thể là API token có
       tên của một admin, nên đặt hạn dùng" ở chỗ nói về token nguồn.
-- [ ] T058 [P] `design-system/docs/component-specs.md`: thêm "### API tokens card (Q-55; spec 037, D-221.2, no Directus
+- [X] T058 [P] `design-system/docs/component-specs.md`: thêm "### API tokens card (Q-55; spec 037, D-221.2, no Directus
       counterpart)" sau Q-54, chép recipe đã duyệt từ `cl/contracts/web.md` kèm dòng "Built:" với các file thật.
-- [ ] T059 [P] Ghi chú "(037: ...)" ở `specs/003-auth-session/spec.md` (token có tên được nhận sau static token),
+- [X] T059 [P] Ghi chú "(037: ...)" ở `specs/003-auth-session/spec.md` (token có tên được nhận sau static token),
       `specs/015-files-users-modules/spec.md` (card API token trên trang user), `specs/032-environment-sync/spec.md`
       (token nguồn có thể là token có tên); `tests/parity/README.md`: suite `auth/api-tokens` và D-221.
+      Thêm 2026-12-05 (chủ dự án duyệt sau khi rà spec cũ): ghi chú "(037: ...)" ở 015 (kịch bản card và kịch bản
+      field `token`), 034, 035 (token có tên không bị thu hồi khi đặt mật khẩu tạm hay mật khẩu hết hạn), 036 FR-023,
+      FR-025 (thu hồi phiên không xóa token có tên; người gọi bằng token có tên không gắn phiên); câu hỏi token trong
+      lúc khóa ở bản nháp `docs/speckit/038-login-lockout.md`; `SPECKIT-GUIDE.md` (dòng 034, 035 xong; mã D kế tiếp
+      D-222, recipe Q-56); `deploy/README.md` thêm mục migration `20261202A` của 035 còn thiếu.
 - [ ] T060 `CLAUDE.md`: dòng 037 ở "Active Technologies" và mục đầu "Recent Changes" (theo dạng dòng 036: route, bảng,
       migration, chỗ sửa code port, web, test, mã D); `docs/speckit/037-api-tokens.md`: đoạn "Trạng thái" và bảng cuối
       mục; `SPECKIT-GUIDE.md` mục 5: dòng 037 ghi "xong <ngày>, CI <id>".
@@ -457,6 +463,13 @@ Postgres.
       tay); `git add` theo đường dẫn (không hai `project.json`); commit `feat(web): API tokens card on the user page
       (spec 037, lượt 2)` với trailer Co-Authored-By; push khi `main` rảnh và CI của commit trước xanh; theo dõi CI
       (`quality`, `e2e-web` ba cấu hình, `parity`) xanh, sửa đỏ; `graphify update .`.
+- [X] T062 (D-221.4, chủ dự án 2026-12-05 khi xem giao diện: "ẩn ui phần static Token cũ ở backoffice luôn")
+      `web/composables/use-tokens.ts`: `useTokensSupport()` (một lần đọc `GET /backoffice/users/me/tokens` cho mỗi URL
+      API); `UserItemRoute.vue` bỏ field `token` khi có; `UserItemRoute.test.ts` (hiện khi 404, ẩn ở user có sẵn và user
+      mới khi 200); `use-tokens.test.ts`; nhãn `sync_source_token` và câu `sync_copy` (en-US, vi-VN) không còn nói
+      "static"; E2E: `users-tfa-token.spec.ts` ca token chỉ ở proxy-directus, `payload/users.spec.ts` bỏ ca token,
+      `settings-sync.spec.ts` và `docs-shots` theo nhãn mới, `users-tokens.spec.ts` kiểm field ẩn hay hiện; spec FR-034,
+      US5 kịch bản 3, bảng D-221.4; guide Users và Environment Sync (vi, en).
 
 ---
 

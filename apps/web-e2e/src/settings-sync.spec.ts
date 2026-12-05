@@ -84,7 +84,7 @@ async function open(page: Page) {
 
 async function compare(page: Page) {
 	await page.getByLabel('Source URL').fill(SOURCE_IN_DOCKER);
-	await page.getByLabel('Static admin token of the source').fill(SOURCE_TOKEN);
+	await page.getByLabel('Admin token of the source').fill(SOURCE_TOKEN);
 	await page.getByRole('button', { name: 'Compare', exact: true }).click();
 	await expect(page.getByText(/^Source: Backoffice/)).toBeVisible({ timeout: 30_000 });
 }
@@ -113,7 +113,7 @@ test('no Environment Sync entry and a not-found page when the API is Directus (p
 	await expect(page.locator('a[href$="/settings/sync"]')).toHaveCount(0);
 
 	await page.goto('/admin/settings/sync');
-	await expect(page.getByLabel('Static admin token of the source')).toHaveCount(0);
+	await expect(page.getByLabel('Admin token of the source')).toHaveCount(0);
 
 	// D-214.2: nor the export page.
 	await page.goto('/admin/settings/sync/export');
@@ -148,7 +148,7 @@ test('compare, tick a flow and a collection, confirm, and find them in the targe
 
 	await page.reload();
 	await expect(page.getByLabel('Source URL')).toHaveValue('');
-	await expect(page.getByLabel('Static admin token of the source')).toHaveValue('');
+	await expect(page.getByLabel('Admin token of the source')).toHaveValue('');
 });
 
 test('a ticked delete is named in the confirm dialog with a danger button and is gone after the apply', async ({

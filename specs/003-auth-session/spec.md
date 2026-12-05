@@ -182,7 +182,8 @@ với token: kết quả vẫn như request public (D-10).
    thì dùng chúng, bỏ qua cookie.
 4. **Given** chuỗi không phải JWT của Directus (không có `iss: "directus"`), **When** dùng làm token, **Then** app
    mới coi là static token và tìm user `active` có `token` bằng chuỗi đó; không có thì trả
-   `401 INVALID_CREDENTIALS`.
+   `401 INVALID_CREDENTIALS`. (037: trước lỗi đó Backoffice tra thêm token có tên `bo_...` trong `backoffice_tokens`,
+   D-221.1; static token vẫn được tra trước như ở Directus.)
 5. **Given** JWT hết hạn, **When** dùng, **Then** trả `401 TOKEN_EXPIRED`. **Given** JWT sai chữ ký hoặc thiếu claim
    `role`, `app_access`, `admin_access`, **When** dùng, **Then** trả `403 INVALID_TOKEN`. Message giống Directus.
 6. **Given** session token mà dòng session đã bị xóa hoặc hết hạn, **When** dùng, **Then** trả

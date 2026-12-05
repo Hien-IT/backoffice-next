@@ -103,9 +103,37 @@ Lưu ý:
 
 - **Dùng lần cuối** tính theo lần đăng nhập hoặc gia hạn phiên gần nhất, không theo từng thao tác.
 - Phiên do một ứng dụng khác dùng chung cơ sở dữ liệu tạo hiện **Không xác định** ở lúc đăng nhập và lần dùng cuối.
-- Token tĩnh của người dùng không phải phiên và không bị ảnh hưởng. Access token đã cấp cho một chương trình vẫn dùng
-  được tới khi hết hạn.
+- API token và token tĩnh của người dùng không phải phiên và không bị ảnh hưởng. Access token đã cấp cho một chương
+  trình vẫn dùng được tới khi hết hạn.
 - Đăng xuất một phiên không ghi vào nhật ký hoạt động.
+
+## API token
+
+Thẻ **API Tokens** ở trang người dùng, ngay sau thẻ Phiên đăng nhập, giữ các token có tên cho script, CI và tích hợp.
+Mỗi token chạy với đúng quyền của người dùng đó. Mỗi dòng có tên, vài ký tự cuối của token để nhận ra, lúc tạo, lần dùng
+cuối và lúc hết hạn; token đã hết hạn có nhãn **Expired**.
+
+1. Mở trang của chính mình (menu ảnh đại diện, **Hồ sơ**).
+2. Bấm **Create Token**, nhập tên và chọn hạn: 7, 30, 90 (mặc định) hay 365 ngày, một ngày tự chọn (token chạy tới hết
+   ngày đó) hoặc không hết hạn.
+3. Bấm **Create Token**. Hộp thoại hiện giá trị token đúng một lần: bấm **Copy** rồi lưu vào nơi an toàn. Đóng hộp
+   thoại là không xem lại được.
+4. Gửi token trong header `Authorization: Bearer <token>` hoặc tham số `access_token`, ở REST và GraphQL. Nên dùng
+   header: tham số trên URL có thể nằm lại trong log của máy chủ và proxy.
+5. Đổi tên hay xóa: mở menu ở cuối dòng. Xóa xong, mọi nơi còn dùng token đó nhận lỗi 401.
+
+Người quản trị mở trang của người dùng khác cũng thấy thẻ này, tạo được token cho người đó (ví dụ tài khoản dịch vụ) và
+xóa từng token. Người không phải quản trị viên không thấy token của người khác, kể cả khi được sửa người dùng.
+
+Lưu ý:
+
+- Mỗi người dùng có tối đa 20 token, tính cả token đã hết hạn: xóa bớt để tạo thêm.
+- Token hết hạn, đã xóa hoặc của người dùng không còn hoạt động nhận lỗi 401 như token sai.
+- Một request dùng API token không tạo, đổi tên hay xóa được token: hãy đăng nhập để quản lý token.
+- **Dùng lần cuối** được ghi nhiều nhất một lần mỗi phút cho mỗi token.
+- Tạo và xóa token không ghi vào nhật ký hoạt động.
+- Ô **Token** tĩnh của trang người dùng không còn hiện; token tĩnh đã đặt trước đó vẫn dùng được. Dùng API token thay
+  cho nó, kể cả làm token nguồn của [Đồng bộ môi trường](/docs/guides/environment-sync).
 
 ## Liên quan
 
@@ -116,4 +144,6 @@ Lưu ý:
   [luật mật khẩu của một user](/docs/api/backoffice#xem-luat-mat-khau-dang-ap-cho-mot-user).
 - API: [phiên đăng nhập của user hiện tại](/docs/api/backoffice#liet-ke-phien-dang-nhap-cua-user-hien-tai),
   [phiên đăng nhập của một user](/docs/api/backoffice#liet-ke-phien-dang-nhap-cua-mot-user).
+- API: [API token của user hiện tại](/docs/api/backoffice#liet-ke-api-token-co-ten-cua-user-hien-tai),
+  [API token của một user](/docs/api/backoffice#liet-ke-api-token-co-ten-cua-mot-user).
 - Cấu hình: [link mời và đặt lại mật khẩu](/docs/configuration/auth#link-moi-dat-lai-mat-khau-va-dang-ky).

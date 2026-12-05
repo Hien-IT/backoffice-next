@@ -303,6 +303,14 @@ export const KNOWN_REQUESTS: { id: number; method: string; path: RegExp }[] = [
 	{ id: 249, method: 'GET', path: new RegExp(`^/backoffice/users/${ID}/sessions$`) },
 	{ id: 250, method: 'DELETE', path: new RegExp(`^/backoffice/users/${ID}/sessions$`) },
 	{ id: 251, method: 'DELETE', path: new RegExp(`^/backoffice/users/${ID}/sessions/${ID}$`) },
+	// Spec 037 (contracts/web.md, D-221): the API Tokens card of the user page (the first GET is also its probe).
+	{ id: 252, method: 'GET', path: /^\/backoffice\/users\/me\/tokens$/ },
+	{ id: 253, method: 'POST', path: /^\/backoffice\/users\/me\/tokens$/ },
+	{ id: 254, method: 'PATCH', path: new RegExp(`^/backoffice/users/me/tokens/${ID}$`) },
+	{ id: 255, method: 'DELETE', path: new RegExp(`^/backoffice/users/me/tokens/${ID}$`) },
+	{ id: 256, method: 'GET', path: new RegExp(`^/backoffice/users/${ID}/tokens$`) },
+	{ id: 257, method: 'POST', path: new RegExp(`^/backoffice/users/${ID}/tokens$`) },
+	{ id: 258, method: 'DELETE', path: new RegExp(`^/backoffice/users/${ID}/tokens/${ID}$`) },
 ];
 
 /**

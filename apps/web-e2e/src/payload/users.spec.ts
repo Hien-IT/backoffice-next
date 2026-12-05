@@ -1,8 +1,8 @@
 // Feature 015 US3/US4 (T083, SC-004, SC-005, contracts/tests.md §4): the Users module sends the writes of the Directus
-// app 11.17.4: a new user, an edit of language and appearance then archive, an invite of two emails, a token generated
-// then removed, a batch delete. Each app works on its own users (run tags in the emails), deleted in afterAll. The token
-// value is random: compared as `<token>`. TFA enable needs a secret generated per run and an OTP from it; it is covered by
-// users-tfa-token.spec.ts, not here. proxy-api only.
+// app 11.17.4: a new user, an edit of language and appearance then archive, an invite of two emails, a batch delete.
+// Each app works on its own users (run tags in the emails), deleted in afterAll. No token case: with the API Backoffice
+// the Backoffice app has no static Token field (spec 037, D-221.4). TFA enable needs a secret generated per run and an
+// OTP from it; it is covered by users-tfa-token.spec.ts, not here. proxy-api only.
 import type { Browser, Page } from '@playwright/test';
 import { AdminApi } from '../helpers/api.js';
 import { apiUrl, directusUrl, e2eConfig } from '../helpers/config.js';
@@ -37,14 +37,9 @@ async function user(tag: string, name: string): Promise<string> {
 	return id;
 }
 
-/** Random token values and generated row keys out of the way: `<token>`. */
+/** The preset writes (layout, last page) out of the way. */
 function masked(writes: Write[]): Write[] {
-	return writes
-		.filter((w) => !w.path.startsWith('/presets'))
-		.map((w) => {
-			const body = w.body as { token?: unknown } | null;
-			return body && typeof body.token === 'string' ? { ...w, body: { ...body, token: '<token>' } } : w;
-		});
+	return writes.filter((w) => !w.path.startsWith('/presets'));
 }
 
 async function compare(
@@ -144,34 +139,6 @@ test('invite two emails from the invited list', async ({ browser, page }) => {
 			await p.getByRole('dialog').getByLabel('Emails').fill(`${email(tag, 'invite-1')},\n${email(tag, 'invite-2')}`);
 			await p.getByRole('dialog').getByRole('button', { name: 'Invite' }).click();
 			await expect(p.getByRole('dialog')).toBeHidden();
-		},
-	);
-
-	expect(calls(bo)).toEqual(calls(dir));
-	expect(bo).toEqual(dir);
-});
-
-test('generate a token, then remove it', async ({ browser, page }) => {
-	const [bo, dir] = await compare(
-		browser,
-		page,
-		async (tag) => {
-			const id = await user(tag, 'token');
-			return { ids: [id], path: `/users/${id}` };
-		},
-		async (p) => {
-			await p.locator('.system-token .regenerate-icon').click();
-			await expect(p.locator('.system-token .clear-icon')).toBeVisible();
-			await p.locator('.system-token .clear-icon').click();
-			await card(p).getByRole('button', { name: /Remove Token/ }).click();
-			await expect(p.locator('.system-token .clear-icon')).toHaveCount(0);
-		},
-		async (p) => {
-			await p.getByRole('button', { name: 'Generate Token' }).click();
-			await expect(p.getByRole('button', { name: 'Remove Token' })).toBeVisible();
-			await p.getByRole('button', { name: 'Remove Token' }).click();
-			await p.getByRole('dialog', { name: 'Remove Token' }).getByRole('button', { name: 'Remove Token' }).click();
-			await expect(p.getByRole('button', { name: 'Remove Token' })).toHaveCount(0);
 		},
 	);
 

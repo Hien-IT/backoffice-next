@@ -3,10 +3,12 @@
 // remove. TFA: a password user turns it on with an OTP from the shown secret and off again; an admin turns it off for
 // another user. The SSO branch (localStorage key + sign-out) is covered by SystemMfaSetup.browser.test.ts: E2E cannot
 // sign in an SSO user without the identity provider. Users are temporary admins of this configuration.
+// Spec 037 (D-221.4, owner 2026-12-05): the Token field shows only when the API is Directus, so the token test runs at
+// proxy-directus; users-tokens.spec.ts checks that it is hidden at proxy-api and cors.
 import type { Page } from '@playwright/test';
 import { authenticator } from 'otplib';
 import { AdminApi } from './helpers/api.js';
-import { ADMIN, apiUrl } from './helpers/config.js';
+import { ADMIN, apiUrl, e2eConfig } from './helpers/config.js';
 import { closeHostDb } from './helpers/db-rows.js';
 import { Fixtures, TFA_SECRET, type TestUser } from './helpers/fixtures.js';
 import { login, resetLastPage } from './helpers/login.js';
@@ -45,6 +47,7 @@ async function whoAmI(token: string) {
 }
 
 test('token: generate signs API calls, regenerate replaces it, remove clears it (FR-083)', async ({ page }) => {
+	test.skip(e2eConfig !== 'proxy-directus', 'D-221.4: no static Token field when the API is Backoffice');
 	const user: TestUser = await fixtures.user('token', { role: adminRole });
 	await signIn(page, ADMIN);
 	await openUsers(page, `/users/${user.id}`);

@@ -273,7 +273,8 @@ Directus trên cùng DB: thấy flow và collection đó, sửa được như b�
 - **FR-001**: Backoffice PHẢI có một trang trong Settings và các thao tác đồng bộ dành riêng cho admin (`admin_access`)
   của môi trường đích; user khác 403 và không thấy mục menu (duyệt 2026-11-14). Directus trả 404 cho cùng đường dẫn (D-214).
 - **FR-002**: Admin nhập đúng hai giá trị: URL của môi trường nguồn và static token của một user admin ở nguồn. Không có
-  cách xác thực khác (không email và mật khẩu, không SSO).
+  cách xác thực khác (không email và mật khẩu, không SSO). (037: token có tên của một admin ở nguồn cũng dùng được,
+  FR-035 của 037; nhãn ô thành "Admin token of the source" vì app Backoffice không còn hiện field Token, D-221.4.)
 - **FR-003**: Không lưu gì: URL, token, danh sách môi trường và lịch sử đồng bộ KHÔNG được ghi vào DB, file, log máy
   chủ, activity, revision, response cache, thông báo lỗi hay bộ nhớ trình duyệt. Tải lại trang hoặc rời trang là mất,
   phải nhập lại. URL và token chỉ được gửi trong thân request, không bao giờ trong địa chỉ request (query, đường dẫn),

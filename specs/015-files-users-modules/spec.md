@@ -260,10 +260,13 @@ với Directus app.
    2026-12-02); D-218.3, recipe Q-52, specs/035-password-policies.)
    (036: card "Sessions" ngay sau card Passkeys: phiên đăng nhập của mình (thu hồi một phiên khác hoặc mọi phiên khác)
    hoặc, với admin, của user khác; ẩn khi API là Directus; D-220.1, recipe Q-54, specs/036-user-sessions.)
+   (037: card "API Tokens" ngay sau card Sessions: token có tên của mình (tạo, đổi tên, xóa) hoặc, với admin, của user
+   khác (tạo, xóa); giá trị hiện một lần; ẩn khi API là Directus; D-221.2, recipe Q-55, specs/037-api-tokens.)
 4. **Given** field `token` (`system-token`) của user đã có, **When** bấm tạo, **Then** `GET /utils/random/string` rồi
    `PATCH /users/:id` `{ token }` ngay (không chờ lưu form), ô hiện token dạng text với nút chép và notice "đã lưu, chép
    ngay"; đã có token (`value` là `****`) thì nút "tạo lại" có hộp xác nhận, nút xóa có hộp xác nhận (`PATCH` `token:
-   null` rồi nạp lại item); user mới thì ô khóa với notice `new_user_disabled_notice`.
+   null` rồi nạp lại item); user mới thì ô khóa với notice `new_user_disabled_notice`. (037: kịch bản này chỉ còn khi
+   API là Directus; khi API là Backoffice trang user không hiện field `token`, D-221.4, FR-083.)
 5. **Given** `password` (`input-hash` của 013), `language`
    (`system-language`: danh sách `availableLanguages` của app, mục "mặc định dự án" khi `includeProjectDefault`),
    `status` (dropdown `draft|invited|unverified|active|suspended|archived`), `role` (m2o với template), `policies`
@@ -717,7 +720,8 @@ bộ so UI (như `content-parity-ui.spec.ts`) cho sub-menu, tiêu đề, số đ
   SSO đang chờ (`cancel_tfa_setup_notice` → xóa khóa, `hydrate`); `use-tfa-setup` của 012 PHẢI mở rộng với
   `disableTFA`, `adminDisableTFA`, `requestTFASetup`, `cancelTFASetup`, `requireTfaSetup` (khóa `backoffice-require_tfa_setup`,
   D-39); OTP 6 số mới bật nút; lỗi `VError` tại chỗ; focus vào ô OTP khi QR hiện.
-- **FR-083**: `system-token` (`types: hash`): ô readonly `type=password` (hoặc text khi vừa tạo) với placeholder
+- **FR-083**: (037: khi API là Backoffice trang user không hiện field `token`, card API Tokens thay, D-221.4; interface
+  vẫn có và hiện khi API là Directus.) `system-token` (`types: hash`): ô readonly `type=password` (hoặc text khi vừa tạo) với placeholder
   `value_securely_saved|placeholder`; icon chép (khi vừa tạo và hỗ trợ clipboard), tạo/tạo lại (`add|refresh`, ẩn khi
   `disabled` hoặc user mới), xóa (`clear` khi có token và không `disabled`, else `vpn_key`); tạo: `GET /utils/random/string`
   rồi `PATCH <endpoint>/<primaryKey>` `{ token }` (`getEndpoint(collection)`), hiện token và notice `token_saved_notice`

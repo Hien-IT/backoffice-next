@@ -8,6 +8,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { replaceQueue } from '../../../api/sdk.ts';
 import { logout } from '../../../auth.ts';
 import { resetNotices } from '../../../composables/use-notices.ts';
+import { _resetTokensSupport } from '../../../composables/use-tokens.ts';
 import { useCollectionsStore } from '../../../stores/collections.ts';
 import { useFieldsStore } from '../../../stores/fields.ts';
 import { usePermissionsStore } from '../../../stores/permissions.ts';
@@ -53,6 +54,23 @@ vi.mock('../components/UserSessions.vue', async () => {
 	};
 });
 
+// Spec 037 (T042): the API Tokens card has its own browser test; here only where and with what it is mounted.
+vi.mock('../components/UserTokens.vue', async () => {
+	const { defineComponent, h } = await import('vue');
+	return {
+		default: defineComponent({
+			props: { userId: String, isCurrentUser: Boolean, userName: String },
+			setup: (props) => () =>
+				h('div', {
+					'data-testid': 'tokens-stub',
+					'data-user': props.userId,
+					'data-current': String(props.isCurrentUser),
+					'data-name': props.userName,
+				}),
+		}),
+	};
+});
+
 vi.mock('../../../auth.ts', async (original) => ({
 	...(await original<typeof import('../../../auth.ts')>()),
 	logout: vi.fn(),
@@ -69,8 +87,11 @@ const snapshot = loadSnapshot();
 const userOf = (email: string) => snapshot.directoryUsers.find((u) => u['email'] === email)!;
 
 let fetch: ReturnType<typeof mockFixtureApi>;
+let answers: Record<string, unknown> = {};
 
 beforeEach(async () => {
+	answers = {};
+	_resetTokensSupport();
 	resetNavigationForTests();
 	resetNotices();
 	await replaceQueue();
@@ -89,7 +110,7 @@ async function setup(props: Record<string, unknown>, afterHydrate?: () => void) 
 		routes,
 		path: `/users/${props['primaryKey']}`,
 		async beforeMount() {
-			fetch = mockFixtureApi(loadSnapshot(), { user: 'admin' });
+			fetch = mockFixtureApi(loadSnapshot(), { user: 'admin', answers: answers as never });
 			await useUserStore().hydrate();
 			await Promise.all([
 				useFieldsStore().hydrate(),
@@ -206,8 +227,9 @@ describe('UserItemRoute', () => {
 
 		expect(document.querySelector('.user-box')).toBeNull();
 		expect(document.querySelector('main h1')!.textContent).toContain('Adding User');
-		// Spec 036: no Sessions card while creating a user.
+		// Spec 036: no Sessions card while creating a user; spec 037: no API Tokens card either.
 		expect(document.querySelector('[data-testid="sessions-stub"]')).toBeNull();
+		expect(document.querySelector('[data-testid="tokens-stub"]')).toBeNull();
 
 		fill('Email', 'new-user@example.com');
 		await flushPromises();
@@ -292,6 +314,41 @@ describe('UserItemRoute', () => {
 		await setup({ primaryKey: snapshot.users.admin.me['id'] as string });
 		expect(document.querySelector<HTMLElement>('[data-testid="sessions-stub"]')!.dataset['current']).toBe('true');
 	});
+
+	// Spec 037 (D-221.2): the API Tokens card comes right after the Sessions card.
+	test('the API Tokens card follows the Sessions card, with the user id, whether it is oneself and the name', async () => {
+		const other = userOf('bo-active@example.com');
+		await setup({ primaryKey: other['id'] });
+		const stub = document.querySelector<HTMLElement>('[data-testid="tokens-stub"]')!;
+
+		expect(stub.dataset).toMatchObject({ user: other['id'], current: 'false' });
+		expect(stub.dataset['name']).toBeTruthy();
+		expect(stub.previousElementSibling!.getAttribute('data-testid')).toBe('sessions-stub');
+	});
+
+	test('on the own page the API Tokens card gets isCurrentUser', async () => {
+		await setup({ primaryKey: snapshot.users.admin.me['id'] as string });
+		expect(document.querySelector<HTMLElement>('[data-testid="tokens-stub"]')!.dataset['current']).toBe('true');
+	});
+
+	// Owner 2026-12-05 (D-221.4): the DR static Token field only shows when the API has no named tokens (DR).
+	test('the static Token field shows against a DR API (the probe 404s)', async () => {
+		await setup({ primaryKey: userOf('bo-active@example.com')['id'] });
+
+		expect(calls(fetch)).toContain('GET /backoffice/users/me/tokens');
+		expect(labels()).toContain('Token');
+	});
+
+	test.each([['an existing user', () => userOf('bo-active@example.com')['id']], ['a new user', () => '+']])(
+		'no static Token field when the API has named tokens (%s)',
+		async (_, primaryKey) => {
+			answers['GET /backoffice/users/me/tokens'] = [];
+			await setup({ primaryKey: primaryKey() });
+
+			expect(labels()).toContain('Email');
+			expect(labels()).not.toContain('Token');
+		},
+	);
 
 	test('the provider of an SSO user is passed (the card hides itself for it)', async () => {
 		await setup({ primaryKey: userOf('bo-sso@example.com')['id'] });

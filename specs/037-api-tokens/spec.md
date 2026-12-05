@@ -7,7 +7,9 @@
 user khác, cho phép "không hết hạn" với mặc định 90 ngày, không ghi activity, không đòi mật khẩu và mọi provider tạo
 được; plan 2026-12-05; clarify lần 2 sau plan, 3 câu: tối đa 20 token, "lần dùng cuối" tới một phút, token hết hạn giữ
 tới khi xóa. D-221..D-221.3, recipe Q-55, bảng chuỗi và mười bốn điểm của plan.md chủ dự án duyệt 2026-12-05 ("Duyệt,
-chạy tasks"); tasks (61 task, hai lượt) và analyze 2026-12-05, 15 phát hiện đã sửa. Lượt 1 (API) implement 2026-12-05; lượt 2 (web) chưa làm.)
+chạy tasks"); tasks (61 task, hai lượt) và analyze 2026-12-05, 15 phát hiện đã sửa. Lượt 1 (API) implement 2026-12-05
+(commit 444630ce, push cùng stack tới 6a1c9e51; CI 47498066348 đỏ ở normalizer GraphQL và mốc giờ MySQL, sửa ở b1b65549, CI 47503098397 xanh); lượt 2 (web) implement 2026-12-05, thêm D-221.4
+khi chủ dự án xem giao diện (ẩn field Token tĩnh khi API là Backoffice). E2E ba cấu hình chỉ chạy ở CI.)
 **Input**: User description: "Feature 037: nhiều API token có tên và hạn dùng cho mỗi user. Bối cảnh: Directus 11.17.4
 cho mỗi user đúng một static token (directus_users.token, lưu nguyên văn trong DB, không tên, không hạn, đổi là mất
 token cũ); script, CI và Environment Sync (032, cần static token của admin) phải dùng chung một token không hết hạn. Đây
@@ -30,6 +32,8 @@ Directus, màn tương ứng trên Directus app." (bản đầy đủ: khối `/
 - Chủ dự án chọn làm feature này 2026-12-05. Nội dung của spec soạn từ đề xuất 2026-12-04 của Claude; các lựa chọn
   được chốt ở clarify và duyệt sau plan (mục Clarifications).
 - Khác biệt D-221, D-221.1, D-221.2, D-221.3: chủ dự án kiêm tech lead duyệt 2026-12-05 sau `/speckit.plan`.
+- D-221.4 (đổi 2026-12-05 khi xem giao diện ở lượt 2): chủ dự án yêu cầu "ẩn ui phần static Token cũ ở backoffice luôn";
+  FR-034 và kịch bản 3 của US4 sửa theo.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -184,7 +188,8 @@ dùng token có tên của admin ở nguồn.
 2. **Given** một token có tên còn hạn, **When** gửi tới Backoffice và tới Directus trên cùng DB, **Then** Backoffice
    nhận (200), Directus trả 401 như token sai (D-221.1).
 3. **Given** một user có static token của Directus, **When** dùng nó ở cả hai app trước và sau khi cài 037, **Then**
-   kết quả như nhau và như trước; field Token ở trang user và cách đặt nó không đổi.
+   kết quả như nhau và như trước. (D-221.4: khi API là Backoffice app Backoffice không hiện field Token ở trang user;
+   khi API là Directus field vẫn hiện như trước.)
 4. **Given** DB chưa có bảng token, **When** Backoffice khởi tạo hoặc nâng cấp, **Then** bảng được tạo; chạy lại không
    lỗi; Directus trên cùng DB khởi động và chạy như trước.
 5. **Given** admin ở môi trường nguồn có một token có tên, **When** môi trường đích kết nối bằng URL và token đó,
@@ -320,8 +325,12 @@ dùng token có tên của admin ở nguồn.
   system collection ẩn ở Backoffice (không đọc ghi được qua `/items`, không có trong GraphQL) và là bảng Directus không
   quản lý; Directus trên cùng DB PHẢI chạy như trước. Version của migration theo ngày viết (`20261205B` nếu viết
   2026-12-05; plan R1).
-- **FR-034**: Static token của Directus (field Token ở trang user, interface `system-token`) PHẢI giữ nguyên ở cả hai
-  app.
+- **FR-034**: Static token của Directus PHẢI chạy như trước ở cả hai app (API không đổi, giá trị giữ trong DB). (Đổi
+  2026-12-05, D-221.4.) App Backoffice KHÔNG hiện field Token (interface `system-token`) ở trang user (của mình, của
+  người khác, user mới) khi API là Backoffice, nhận biết bằng một lần đọc `GET /backoffice/users/me/tokens` cho cả
+  phiên của app; khi API là Directus (404) hoặc lần đọc lỗi, field hiện như trước. Directus app không đổi. Nhãn ô token
+  nguồn của Environment Sync đổi từ "Static admin token of the source" thành "Admin token of the source" (vi-VN "Token
+  admin của nguồn").
 - **FR-035**: Token có tên của một admin PHẢI dùng được làm token nguồn của Environment Sync (032); state của
   Environment Sync KHÔNG BAO GIỜ chứa dữ liệu của bảng token.
 - **FR-036**: Bảng "Khác biệt so với Directus" PHẢI theo dạng `tests/parity/src/spec-differences.ts` đọc được (FR-101
@@ -375,7 +384,7 @@ xác thực, ngay trước lệnh ném lỗi, nên static token hợp lệ khôn
 ## Khác biệt so với Directus *(mandatory)*
 
 Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đứng đầu, cột `Gỡ ở` cuối, như spec 021–036). Cả
-bốn mã chủ dự án duyệt 2026-12-05.
+năm mã chủ dự án duyệt 2026-12-05 (D-221.4 khi xem giao diện ở lượt 2).
 
 | Mã | Hạng mục | Directus 11.17.4 | App mới | Lý do | Loại (đổi thương hiệu / ngoài phạm vi / khác) | Gỡ ở |
 |----|----------|------------------|---------|-------|-----------------------------------------------|-------|
@@ -383,6 +392,7 @@ bốn mã chủ dự án duyệt 2026-12-05.
 | D-221.1 | Token có tên gửi làm access token (header Bearer, query `access_token`; REST, GraphQL) | 401 `INVALID_CREDENTIALS` (Directus chỉ biết `directus_users.token`) | Nhận: request chạy với quyền của chủ token; hết hạn, đã xóa, user không `active` → 401 như token sai | Cùng D-221 | khác (`doc`, duyệt 2026-12-05) | — |
 | D-221.2 | Giao diện: card API Tokens trên trang user | Không có | Card sau card Sessions, chỉ khi API là Backoffice và người xem là chính user hoặc admin; khi API là Directus app gửi một yêu cầu nhận biết và nhận 404 | Cùng D-221 | khác (`doc`, duyệt 2026-12-05) | — |
 | D-221.3 | Bảng `backoffice_tokens` trong DB dùng chung | Bảng không quản lý (không có trong `directus_collections`) | System collection ẩn: 403 trên `/items`, không có trong GraphQL, không có trong danh sách Data Model | Nguyên tắc II (3.2.0), như D-207.1 của 029 | khác (`doc`, duyệt 2026-12-05) | — |
+| D-221.4 | Field Token (static token, interface `system-token`) ở trang user | Hiện (đặt, tạo lại, xóa static token) | Không hiện khi API là Backoffice (card API Tokens thay); giá trị giữ trong DB và vẫn đăng nhập được ở hai app; muốn đặt hay xóa static token phải dùng Directus app hoặc API; khi API là Directus field vẫn hiện; user có quyền sửa `directus_users` nhưng không phải admin mất cách đặt token cho user khác ở app Backoffice | Yêu cầu chủ dự án 2026-12-05 ("ẩn ui phần static Token cũ ở backoffice luôn"), như D-219 | khác (`doc`, duyệt 2026-12-05) | — |
 
 **Cần xác nhận** (design owner, Nguyên tắc XII):
 
@@ -454,6 +464,7 @@ Mười bốn điểm ở mục "Điểm chủ dự án duyệt" của [plan.md]
 "Duyệt, chạy tasks":
 
 - D-221, D-221.1, D-221.2, D-221.3 (loại `doc`).
+- D-221.4 (loại `doc`), thêm khi xem giao diện ở lượt 2: "ẩn ui phần static Token cũ ở backoffice luôn".
 - Recipe Q-55 và bảng chuỗi của `contracts/web.md`.
 - Mười bốn điểm của plan.md, theo cột "Đề xuất của plan": dạng token `bo_` + 43 ký tự và lưu sha256; giữ thứ tự tra
   của Directus; không thêm dấu vào accountability; "lần dùng cuối" tới một phút; tối đa 20 token, tạo đồng thời có thể
@@ -481,6 +492,26 @@ Không mục nào đổi một quyết định đã duyệt; đều là sửa ch
 - **Q1, Q2** (LOW): `checklists/security.md` CHK008 đã có task (T056) nên đánh dấu xong; CHK030 ghi vào "Ngoài phạm vi".
 - **I3..I5, S1** (LOW, chỉ ở tasks.md): T013 trỏ sai task (T029), T010 và T003 nói "nếu chưa có" cho file đã có, T056
   không thêm ảnh (mục "Phiên đăng nhập" không có ảnh), T036 và T037 nằm dưới tiêu đề "Tests".
+
+### Handoff checklist (design-system `qa/handoff-checklist.md`, lượt 2, 2026-12-05)
+
+- Theme: chỉ component có sẵn (`BoTable`, `BoDialog`, `BoButton`, `BoMenu`, `BoSelect`, `BoDatePicker`, `BoInput`,
+  `BoChip`, `BoNotice`, `BoIcon`) và class của card Q-54; `web:lint` (không hex, không màu ngoài theme, không chữ
+  "Directus") xanh; không cặp màu mới.
+- Layout: card ngay sau Sessions, ngoài card form; bảng cuộn ngang trong khung riêng; browser test 20 token không làm
+  card tràn cột.
+- Components: đang tải, rỗng, lỗi tải với nút thử lại, nút "Create Token" tắt ở 20 token (`aria-describedby` vào dòng
+  giới hạn), nút xác nhận `loading`; chip "Expired" là chữ; hộp thoại giá trị `persistent`.
+- Dark mode và accessibility: browser test axe sáng và tối (card trang mình, trang admin, hộp thoại tạo, giá trị, xóa),
+  E2E axe sáng và tối; đổi tên chỉ bằng bàn phím; Esc đóng; focus về nút đã mở, dòng đã mất thì về nút đầu card (prop
+  `fallbackFocus`); lỗi ngày tự chọn gắn bằng `aria-describedby`; nút icon có `aria-label` nêu tên token.
+- Đã xem bằng mắt ở preview local (API Backoffice trên SQLite, 1280 px): card, hộp thoại tạo, hộp thoại giá trị; field
+  Token không còn trong form (D-221.4).
+- Ảnh `docs:shots` `environment-sync-1` (vi, en) chụp lại 2026-12-05 sau khi đổi nhãn ô token, trên DB SQLite mới
+  (đích và nguồn), token nguồn là một API token có tên của admin nguồn; chỉ nhãn và câu mô tả đổi, số dòng so sánh như
+  ảnh cũ; `environment-sync-2` không đổi.
+- Chưa kiểm: 768/1024 px với API thật; E2E ba cấu hình (T055) chỉ chạy ở CI.
+- Câu hỏi mở: không còn.
 
 ## Assumptions
 

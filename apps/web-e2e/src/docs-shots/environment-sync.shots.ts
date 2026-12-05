@@ -4,11 +4,11 @@ import { SOURCE_TOKEN, SOURCE_URL } from './seed.js';
 import { L } from './lang.js';
 
 test('environment sync', async ({ signedIn: page }) => {
-	test.skip(!SOURCE_TOKEN, 'DOCS_SYNC_SOURCE_TOKEN names the static token of the source API');
+	test.skip(!SOURCE_TOKEN, 'DOCS_SYNC_SOURCE_TOKEN names an admin token of the source API (an API token, spec 037)');
 	await ready(page, '/settings/sync');
 	const url = page.getByLabel(L('URL nguồn'));
 	await url.fill(SOURCE_URL);
-	await page.getByLabel(L('Static token admin của nguồn')).fill(SOURCE_TOKEN);
+	await page.getByLabel(L('Token admin của nguồn')).fill(SOURCE_TOKEN);
 	await page.getByRole('button', { name: L('So sánh'), exact: true }).click();
 	await expect(page.getByText(L('Gửi hóa đơn')).first()).toBeVisible({ timeout: 30_000 });
 	// The URL of the source and its version line name a machine: masked (FR-037); the token field shows dots only.
