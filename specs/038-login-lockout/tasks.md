@@ -403,7 +403,7 @@ Q-53, Q-54), `design-system/docs/layout-patterns.md` §8, `design-system/qa/hand
 - [X] T047 [P] Thêm ghi chú "(038: ...)" vào `specs/003-auth-session/spec.md` (đăng nhập bị từ chối khi khóa tạm),
       `specs/029-passkey-login/spec.md` (passkey theo cùng khóa), `specs/035-password-policies/spec.md` (hai luật mới;
       mặc định luôn tham gia với luật khóa).
-- [ ] T048 Đóng lượt 2: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e` và `eslint apps/web-e2e`
+- [X] T048 Đóng lượt 2: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e` và `eslint apps/web-e2e`
       (`web-e2e` không có target lint/typecheck); `pnpm nx run web:test:unit`; `pnpm --dir apps/web exec vitest run
       --project browser --coverage.enabled=false PasswordPolicyItemRoute`; `pnpm nx run web:build`; E2E của T044, T045
       xanh ở ba cấu hình. Làm tay `cl/quickstart.md` mục 4 bằng chuột và bằng bàn phím, ghi thời gian vào `cl/spec.md`

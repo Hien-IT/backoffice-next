@@ -2,7 +2,7 @@
 
 > Thuộc mục 6 của [SPECKIT-GUIDE.md](../../SPECKIT-GUIDE.md). "Mục N" trong file này là mục N của file đó.
 
-Trạng thái: đề xuất của Claude ngày 2026-12-04 (mục 3 của danh sách), bước 1, 2, 3 (specify, clarify hai phiên 10 câu, plan) chạy 2026-12-05; chủ dự án duyệt D-222..D-222.3 và 14 điểm của plan cùng ngày (bộ đếm tính từ lần sai đầu); bước 4 (checklist security, api-compat) chạy cùng ngày, thêm D-222.4; bước 5 (tasks, hai lượt) cùng ngày; bước 6 (analyze) cùng ngày, chủ dự án "Sửa hết": tasks.md 48 task, test thời gian 50 lần / 50 ms; bước 7 (implement) lượt 1 (API, T001–T036) 2026-12-05; lượt 2 (web, T037–T047) 2026-12-06, SC-004 đo bằng tay (chuột 7,2 s, bàn phím 10,2 s). Mục
+Trạng thái: đề xuất của Claude ngày 2026-12-04 (mục 3 của danh sách), bước 1, 2, 3 (specify, clarify hai phiên 10 câu, plan) chạy 2026-12-05; chủ dự án duyệt D-222..D-222.3 và 14 điểm của plan cùng ngày (bộ đếm tính từ lần sai đầu); bước 4 (checklist security, api-compat) chạy cùng ngày, thêm D-222.4; bước 5 (tasks, hai lượt) cùng ngày; bước 6 (analyze) cùng ngày, chủ dự án "Sửa hết": tasks.md 48 task, test thời gian 50 lần / 50 ms; bước 7 (implement) lượt 1 (API, T001–T036) 2026-12-05; lượt 2 (web, T037–T048) 2026-12-06, SC-004 đo bằng tay (chuột 7,2 s, bàn phím 10,2 s); xong 2026-12-06 (8d21aef4, a4692f17; CI 47544822489, 47562549346; benchmark-auth 47554781197 đạt). Mục
 này soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử); mọi dòng ở bảng cuối mục là đề xuất. Thư
 mục: `specs/038-login-lockout/`. Làm trên: `main`, không tạo branch. Model: mục 8, cột "feature còn lại"; lượt 1 (sửa
 luồng login của `authentication.service.ts`) chạy `/speckit.implement` ở effort xhigh. Không sửa constitution: hai cột

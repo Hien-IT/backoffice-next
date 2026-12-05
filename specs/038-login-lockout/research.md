@@ -208,3 +208,18 @@
 - **Profile `bootstrap`, `sync`** (Postgres): `bootstrap/*` (cli 38, cross 11, init, partial) và `sync/*` (gồm
   `password-policies.test.ts` với ca luật khóa) xanh, 104 ca. Bộ deploy (`deploy/lockout.test.ts`,
   `deploy/backoffice-migrations.test.ts`) không chạy trên máy dev: để CI job `deploy`.
+- **CI lượt 1** (8d21aef4, run 47544822489): lần 1 đỏ vì Docker Hub `429 Too Many Requests` ở mọi bước env-up; lần 2
+  chỉ `deploy` đỏ ở `tus.test.ts` (dừng replica quá 120 s, kéo theo `extension-upload.test.ts`), `deploy/lockout.test.ts`
+  xanh ở cả hai lượt chạy; lần 3 xanh. Lỗi `tus.test.ts` này cũng có ở 01b8c4ea (trước 038) và d07ecebb, nên không do 038.
+
+## Kết quả đo ở lượt 2 và lúc đóng (2026-12-06)
+
+- **benchmark-auth** (run 47554781197 trên d07ecebb, đã có lượt 1; luật của job: hỏng khi p95 tệ hơn Directus quá 10 %
+  và quá 10 ms, hoặc CPU quá 10 %): cả ba dòng `ok`. `POST /auth/login` (p95 ở 9 req/s) 505,1 / 505,6 ms (+0,1 %), CPU
+  188,4 / 189,0 ms/req (+0,3 %); `POST /auth/refresh` (138 req/s) 12,6 / 13,6 ms (+8 %), CPU 3,73 / 3,94 (+5,5 %);
+  `POST /users/me/tfa/generate` (171 req/s) 5,6 / 6,4 ms (+14 % nhưng 0,8 ms, dưới sàn 10 ms; route 038 không đổi), CPU
+  3,28 / 3,29. Không có số nào chạm ngưỡng FR-029, nên không cần cache luật hay gộp câu select.
+- **SC-004** đo bằng tay (ghi ở spec): chuột 7,2 s, bàn phím 10,2 s.
+- **Chữ** (chủ dự án 2026-12-06, sau khi xem UI): mọi chữ của phần khóa ghi rõ là khóa tạm và khác trạng thái Suspended /
+  Tạm ngưng (bảng ở `contracts/web.md`); E2E ba cấu hình chạy lại xanh sau khi build lại image web của môi trường parity.
+- **CI lượt 2** (a4692f17, run 47562549346): xanh ngay lần 1, 25 job.

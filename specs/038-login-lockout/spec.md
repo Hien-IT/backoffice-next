@@ -3,7 +3,8 @@
 **Feature Branch**: `038-login-lockout` (làm trên `main` như 012–037, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE=038-login-lockout`)
 **Created**: 2026-12-05
-**Status**: Approved 2026-12-05 (plan.md, research R1–R11, data-model, contracts, quickstart; D-222..D-222.4 và 14 điểm của plan đã duyệt; checklist security 34/34, api-compat 32/32; tasks.md 48 task, hai lượt; analyze 2026-12-05 sửa hết) (spec và clarify 2026-12-05, 5 câu, cả năm theo đề xuất: lần thử trong lúc khóa không kéo dài khóa và
+**Status**: Implemented (xong 2026-12-06: lượt 1 API 8d21aef4, lượt 2 web a4692f17; CI 47544822489 lần 3, 47562549346;
+benchmark-auth 47554781197 đạt; SC-004 đo bằng tay) (approved 2026-12-05: plan.md, research R1–R11, data-model, contracts, quickstart; D-222..D-222.4 và 14 điểm của plan đã duyệt; checklist security 34/34, api-compat 32/32; tasks.md 48 task, hai lượt; analyze 2026-12-05 sửa hết) (spec và clarify 2026-12-05, 5 câu, cả năm theo đề xuất: lần thử trong lúc khóa không kéo dài khóa và
 không tính vào `auth_login_attempts`; chỉ `admin_access` mở khóa; static token và API token có tên không bị chặn; sai
 OTP và passkey thất bại tính, thiếu OTP không tính; bộ đếm tự về 0 sau số phút khóa. Clarify lần 2 cùng ngày, 5 câu: mặc
 định hệ thống luôn tham gia gộp luật khóa (phương án C, khác đề xuất), đặt mật khẩu mới xóa khóa, đổi luật không đổi
