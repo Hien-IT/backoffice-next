@@ -3,8 +3,9 @@
 **Feature Branch**: `037-api-tokens` (làm trên `main` như 012–036, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE=037-api-tokens`)
 **Created**: 2026-12-05
-**Status**: Draft (spec viết 2026-12-05; chưa clarify, chưa plan. Mọi lựa chọn trong spec là đề xuất tới khi chủ dự án
-trả lời ở clarify và duyệt D-221.x sau plan.)
+**Status**: Draft (spec và clarify 2026-12-05, 5 câu: token có tên không quản lý token (403), admin tạo được token cho
+user khác, cho phép "không hết hạn" với mặc định 90 ngày, không ghi activity, không đòi mật khẩu và mọi provider tạo
+được; chưa plan. D-221.x và các mặc định chưa hỏi chờ duyệt sau plan.)
 **Input**: User description: "Feature 037: nhiều API token có tên và hạn dùng cho mỗi user. Bối cảnh: Directus 11.17.4
 cho mỗi user đúng một static token (directus_users.token, lưu nguyên văn trong DB, không tên, không hạn, đổi là mất
 token cũ); script, CI và Environment Sync (032, cần static token của admin) phải dùng chung một token không hết hạn. Đây
@@ -155,7 +156,7 @@ tạo: không có; gọi API bằng token hết hạn, token đã xóa, token c�
 7. **Given** người chưa đăng nhập hoặc phiên xem chia sẻ (share), **When** gọi chức năng của 037, **Then** bị từ chối.
 8. **Given** một user bị xóa, **When** xóa xong, **Then** mọi token của user đó mất và bị từ chối ở lần dùng kế tiếp.
 9. **Given** user tạo hoặc xóa token, **When** admin xem activity của user đó, **Then** không có dòng mới nào do thao
-   tác đó tạo ra (đề xuất, clarify).
+   tác đó tạo ra (chốt clarify 2026-12-05 câu 4).
 10. **Given** danh sách token của một user, **When** hai người gọi khác nhau (chủ token và admin) đọc liền nhau,
     **Then** mỗi người nhận câu trả lời của chính lần đọc đó (không lấy từ cache dùng chung).
 11. **Given** request gửi token ở cả header lẫn query, **When** máy chủ xử lý, **Then** bị từ chối như với static token
@@ -234,15 +235,16 @@ dùng token có tên của admin ở nguồn.
 - **FR-001**: Trang user của một user có sẵn PHẢI có card "API Tokens" đặt sau card Sessions, khi người xem là chính
   user đó hoặc là admin.
 - **FR-002**: User PHẢI tạo được token cho mình bằng cách nhập tên và chọn hạn dùng: 7, 30, 90, 365 ngày, một ngày tự
-  chọn trong tương lai, hoặc không hết hạn; lựa chọn mặc định là 90 ngày (đề xuất, clarify).
+  chọn trong tương lai (không có trần), hoặc không hết hạn; lựa chọn mặc định là 90 ngày (chốt clarify 2026-12-05 câu
+  3).
 - **FR-003**: Tên PHẢI có, tối đa 255 ký tự; tên không cần duy nhất.
 - **FR-004**: Giá trị token PHẢI do máy chủ sinh ngẫu nhiên, đủ dài để không đoán được, và có một tiền tố cố định để
   nhận ra đó là token của Backoffice.
 - **FR-005**: Giá trị token PHẢI được trả đúng một lần, trong câu trả lời của lần tạo; app PHẢI hiện nó trong hộp thoại
   có nút chép và câu cảnh báo, và KHÔNG giữ nó sau khi hộp thoại đóng.
-- **FR-006**: Mỗi user có tối đa 20 token (đề xuất, clarify); vượt thì lần tạo bị từ chối với lý do rõ.
-- **FR-007**: User của mọi provider (local, LDAP, SSO) PHẢI tạo được token (đề xuất, clarify); tạo token KHÔNG đòi nhập
-  lại mật khẩu (đề xuất, clarify).
+- **FR-006**: Mỗi user có tối đa 20 token (mặc định của spec, chờ duyệt sau plan); vượt thì lần tạo bị từ chối với lý do rõ.
+- **FR-007**: User của mọi provider (local, LDAP, SSO) PHẢI tạo được token; tạo token KHÔNG đòi nhập lại mật khẩu (chốt
+  clarify 2026-12-05 câu 5).
 - **FR-008**: User PHẢI tạo, đổi tên, xóa được token của mình mà không cần quyền sửa `directus_users`.
 
 **Danh sách, đổi tên, xóa**
@@ -265,13 +267,13 @@ dùng token có tên của admin ở nguồn.
 - **FR-016**: Static token của Directus và token dạng JWT (phiên, access token) PHẢI được xử lý đúng như trước 037, theo
   đúng thứ tự cũ; 037 KHÔNG thêm lượt đọc DB nào vào đường của hai loại đó khi chúng hợp lệ.
 - **FR-017**: Hệ thống PHẢI ghi lần dùng cuối của token; để không ghi DB ở mỗi request, giá trị được cập nhật nhiều
-  nhất một lần mỗi phút cho mỗi token (đề xuất, clarify), và lỗi khi ghi KHÔNG làm request thất bại.
+  nhất một lần mỗi phút cho mỗi token (mặc định của spec, chờ duyệt sau plan), và lỗi khi ghi KHÔNG làm request thất bại.
 - **FR-018**: Token có tên KHÔNG có phạm vi quyền riêng, giới hạn IP riêng hay xoay vòng tự động (Ngoài phạm vi).
 
 **Admin và user khác**
 
 - **FR-019**: Admin PHẢI xem được danh sách token của bất kỳ user nào, tạo token cho user đó (giá trị hiện cho admin
-  một lần; đề xuất, clarify) và xóa token của user đó sau một bước xác nhận. Admin KHÔNG đổi tên token của user khác.
+  một lần; chốt clarify 2026-12-05 câu 2) và xóa token của user đó sau một bước xác nhận. Admin KHÔNG đổi tên token của user khác.
 - **FR-020**: Người không phải admin KHÔNG xem, tạo, đổi tên hay xóa được token của user khác, kể cả khi policy cho đọc
   và sửa `directus_users`; app không hiện card cho họ ở trang của user khác.
 - **FR-021**: Khi admin dùng card ở trang của chính mình, luật của "token của mình" PHẢI áp dụng.
@@ -282,13 +284,14 @@ dùng token có tên của admin ở nguồn.
 - **FR-023**: Giá trị token và dạng băm của nó KHÔNG BAO GIỜ có trong câu trả lời nào ngoài lần tạo (chỉ giá trị, một
   lần), trong log, activity, revisions, cache câu trả lời dùng chung hay state của Environment Sync.
 - **FR-024**: Người gọi xác thực bằng token có tên KHÔNG tạo, đổi tên hay xóa được token có tên (403); đọc danh sách
-  thì được (đề xuất, clarify).
+  thì được (chốt clarify 2026-12-05 câu 1). Luật này áp dụng cho cả route "của mình" lẫn route của admin với user khác.
 - **FR-025**: Đổi tên hoặc xóa bằng mã không tồn tại hoặc mã của token thuộc user khác PHẢI nhận cùng một câu trả lời,
   không làm lộ mã đó có thật hay không.
 - **FR-026**: Mọi chức năng của 037 PHẢI từ chối người chưa đăng nhập và phiên share.
 - **FR-027**: Câu trả lời của 037 KHÔNG được lấy từ hay ghi vào cache câu trả lời dùng chung.
 - **FR-028**: Xóa một hay nhiều user ở Backoffice PHẢI xóa token của các user đó.
-- **FR-029**: Tạo, đổi tên và xóa token KHÔNG ghi dòng nào vào activity (đề xuất, clarify); máy chủ ghi một dòng log
+- **FR-029**: Tạo, đổi tên và xóa token KHÔNG ghi dòng nào vào activity, kể cả khi admin làm cho user khác
+  (chốt clarify 2026-12-05 câu 4); máy chủ ghi một dòng log
   không kèm giá trị token.
 - **FR-030**: Card và ba hộp thoại PHẢI dùng được hoàn toàn bằng bàn phím, có nhãn và tên truy cập cho từng nút, trả
   focus về đúng chỗ, không vi phạm a11y mức serious trở lên ở chế độ sáng và tối; chuỗi có ở en-US và vi-VN.
@@ -382,20 +385,42 @@ bốn mã là đề xuất, chờ chủ dự án duyệt sau `/speckit.plan`.
 - Chủ dự án 2026-12-05: làm feature này. Phạm vi và các lựa chọn còn là đề xuất; chúng được chốt ở `/speckit.clarify`
   và ở lần duyệt sau `/speckit.plan`.
 
+### Session 2026-12-05 (chủ dự án, `/speckit.clarify`)
+
+- Q: Một request xác thực bằng token có tên có được tạo, đổi tên, xóa token có tên không? → A: Không, 403; đọc danh
+  sách thì được. Chỉ phiên đăng nhập và static token quản lý token (FR-024).
+- Q: Admin có được tạo token có tên cho user khác không, hay chỉ xem và xóa? → A: Được tạo; giá trị hiện cho admin
+  một lần (FR-019).
+- Q: Token có bắt buộc có hạn dùng không, hay cho chọn "không hết hạn"? → A: Cho phép "không hết hạn"; hộp thoại chọn
+  sẵn 90 ngày; ngày tự chọn không có trần (FR-002).
+- Q: Tạo và xóa token có tên có ghi một dòng vào Activity không? → A: Không ghi, kể cả khi admin làm cho user khác;
+  chỉ một dòng log của máy chủ không kèm giá trị token (FR-029).
+- Q: Tạo token có đòi nhập lại mật khẩu không, và user LDAP/SSO có tạo được không? → A: Không đòi mật khẩu; user của
+  mọi provider tạo được (FR-007).
+
+Không hỏi ở phiên này (hết 5 câu), giữ mặc định của spec, chờ duyệt sau `/speckit.plan`:
+
+- Số token tối đa mỗi user: 20, tính cả token đã hết hạn (FR-006).
+- "Lần dùng cuối" ghi nhiều nhất một lần mỗi phút cho mỗi token (FR-017).
+- Ngày tự chọn hết hạn vào cuối ngày theo giờ của trình duyệt người tạo; token hết hạn không tự bị xóa; tên không cần
+  duy nhất (Edge Cases).
+
 ## Assumptions
 
-Mọi mục dưới đây là mặc định của spec (đề xuất 2026-12-04), chưa mục nào được chủ dự án chốt; mục ghi "clarify" sẽ
-được hỏi ở `/speckit.clarify`.
+Mục ghi "chốt clarify" đã có câu trả lời của chủ dự án ở Clarifications; các mục còn lại là mặc định của spec (đề xuất
+2026-12-04), chờ duyệt sau `/speckit.plan`.
 
 - Tạo token không đòi nhập lại mật khẩu: Directus cho đặt static token không cần mật khẩu; thêm passkey của 029 thì cần
-  (clarify).
-- Token có tên không tạo, đổi tên, xóa được token có tên; phiên đăng nhập và static token thì được (clarify).
-- Admin tạo được token cho user khác, không chỉ xóa (clarify).
-- Tối đa 20 token mỗi user, tính cả token đã hết hạn (clarify).
-- Cho phép "không hết hạn"; mặc định của hộp thoại là 90 ngày (clarify).
-- Tạo, đổi tên, xóa token không ghi activity, như thu hồi phiên của 036; có một dòng log của máy chủ (clarify).
-- "Lần dùng cuối" được ghi nhiều nhất một lần mỗi phút cho mỗi token (clarify).
-- User LDAP/SSO tạo token được, như static token của Directus không phân biệt provider (clarify).
+  (chốt clarify 2026-12-05 câu 5). Hệ quả đã chấp nhận: ai dùng được một phiên đang mở thì tạo được token.
+- Token có tên không tạo, đổi tên, xóa được token có tên; phiên đăng nhập và static token thì được (chốt clarify
+  2026-12-05 câu 1).
+- Admin tạo được token cho user khác, không chỉ xóa (chốt clarify 2026-12-05 câu 2).
+- Tối đa 20 token mỗi user, tính cả token đã hết hạn (không hỏi ở clarify, chờ duyệt sau plan).
+- Cho phép "không hết hạn"; mặc định của hộp thoại là 90 ngày (chốt clarify 2026-12-05 câu 3).
+- Tạo, đổi tên, xóa token không ghi activity, như thu hồi phiên của 036; có một dòng log của máy chủ (chốt clarify
+  2026-12-05 câu 4).
+- "Lần dùng cuối" được ghi nhiều nhất một lần mỗi phút cho mỗi token (không hỏi ở clarify, chờ duyệt sau plan).
+- User LDAP/SSO tạo token được, như static token của Directus không phân biệt provider (chốt clarify 2026-12-05 câu 5).
 - "Admin" trong spec là người có `admin_access`; không theo quyền trên `directus_users` (như 036).
 - Token có tên có đủ quyền của user; không phạm vi riêng. Nó bỏ qua TFA và sống qua lần đổi mật khẩu, như static token.
 - Token hết hạn còn trong danh sách tới khi xóa; không có việc dọn tự động.

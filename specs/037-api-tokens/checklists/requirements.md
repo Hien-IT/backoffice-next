@@ -43,3 +43,7 @@
   sáu "giới hạn biết trước" chờ duyệt sau `/speckit.plan`.
 - D-221.2 (card) và D-221.3 (bảng) không có trong khối `/speckit.specify`; spec thêm theo mẫu D-220.1 của 036 và
   D-207.1 của 029.
+- `/speckit.clarify` 2026-12-05 (5 câu, cả năm theo đề xuất): token có tên không quản lý token (403, đọc danh sách
+  được); admin tạo được token cho user khác; cho phép "không hết hạn", mặc định 90 ngày, ngày tự chọn không trần; không
+  ghi activity; không đòi mật khẩu, mọi provider. Chưa hỏi, giữ mặc định chờ duyệt sau plan: tối đa 20 token, lần dùng
+  cuối một lần mỗi phút, ngày tự chọn hết hạn cuối ngày, token hết hạn không tự xóa, tên không cần duy nhất.

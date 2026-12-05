@@ -4,7 +4,8 @@
 
 Trạng thái: chủ dự án chọn làm 2026-12-05 (đề xuất của Claude ngày 2026-12-04, mục 2 của danh sách). Đã chạy:
 `/speckit.specify` 2026-12-05 (`specs/037-api-tokens/spec.md`, checklist `requirements.md`; spec thêm D-221.2 cho card
-và D-221.3 cho bảng theo mẫu 036 và 029). Đang chạy: `/speckit.clarify`. Chưa câu nào ở bảng cuối mục được chốt. Các
+và D-221.3 cho bảng theo mẫu 036 và 029); `/speckit.clarify` 2026-12-05 (5 câu, cả năm theo đề xuất, xem dòng trên bảng
+cuối mục). Đang chạy: `/speckit.plan`. Các
 khối lệnh soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử). Thư mục: `specs/037-api-tokens/`. Làm
 trên: `main`, không tạo branch. Model: mục 8, cột "feature còn lại"; lượt 1 (sửa `get-accountability-for-token.ts`,
 chạy ở mọi request) chạy `/speckit.implement` ở effort xhigh. Không sửa constitution: bảng `backoffice_tokens` mới đi
@@ -78,7 +79,8 @@ Lượt 2:
 /speckit.implement Đặt SPECIFY_FEATURE=037-api-tokens khi chạy script .specify. Lượt 2: Web (use-tokens, card UserTokens sau card Sessions, hộp thoại hiện token một lần, overlay en-US/vi-VN) với E2E ba cấu hình và a11y; mục mới trong docs guides/users.md (vi và en) và ghi chú ở guide Environment Sync; cập nhật spec 003/015/032 ghi chú "(037: ...)"; đóng spec (Status, D-221.x duyệt). Commit thẳng main khi CI xanh; không stage hai project.json.
 ```
 
-Đề xuất chờ chủ dự án (chưa câu nào được chốt):
+Đề xuất của Claude. Chủ dự án chốt ở clarify 2026-12-05, đúng như đề xuất: nhập lại mật khẩu, token có tên quản lý token
+khác, admin tạo token cho user khác, hạn dùng, activity, user LDAP/SSO. Các dòng còn lại chờ duyệt sau `/speckit.plan`:
 
 | Câu hỏi                             | Đề xuất                                                                                      |
 | ----------------------------------- | -------------------------------------------------------------------------------------------- |
