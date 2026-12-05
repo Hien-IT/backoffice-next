@@ -1,0 +1,76 @@
+# Contract: web của 038
+
+Đã đọc 2026-12-05: `design-system/docs/component-specs.md` (Alert `:201`, Q-53, Q-54), `docs/layout-patterns.md` §8
+(form grid, note và lỗi của field), `qa/handoff-checklist.md`. [Unverified: chưa đọc lại `design-system/README.md` ở lần
+này; lượt web đọc trước khi code.] Không component mới, không cặp màu mới, không dependency mới.
+
+## Nhận biết API (FR-027)
+
+- Dùng `usePasswordPolicies().available` (`composables/use-password-policies.ts`): `true` chỉ khi API là Backoffice và
+  người xem có `admin_access`. Không request nhận biết mới. Directus (404) hoặc không phải admin (403) → hai ô luật và
+  thông báo khóa không hiện, không báo lỗi.
+
+## Form password policy (`PasswordPolicyItemRoute.vue`, sửa recipe Q-53)
+
+- Thêm hai field số nguyên vào danh sách field của form, bằng hàm `number(...)` có sẵn (`:82–92`):
+  `number('lockout_attempts', 'password_lockout_attempts', 100)`, `number('lockout_minutes', 'password_lockout_minutes', 1440)`.
+- Vị trí (duyệt 2026-12-05): sau Password History Count, trước Regex; hai ô nửa chiều rộng trên một hàng; lời giải
+  thích `password_lockout_note` là `note` của ô thứ hai.
+- Lỗi của API (`FAILED_VALIDATION`) hiện dưới ô và ở notice đầu form theo đường có sẵn của trang (`:145`). Không kiểm
+  thêm ở client.
+- Bảng danh sách password policy: không thêm cột (duyệt 2026-12-05).
+
+## Trang user (`UserItemRoute.vue`): thông báo khóa, recipe Q-56 (duyệt 2026-12-05)
+
+- Điều kiện hiện: `available` của mục trên, user không phải bản ghi mới, `item.bo_locked_until` > thời điểm tải trang.
+  Trang đã đọc `fields: ['*', ...]` (`:86`) nên không request mới.
+- Thành phần: `BoNotice type="warning"` (role `status` có sẵn của component), chữ `user_locked_until` với `{date}` định
+  dạng bằng hàm ngày giờ đang dùng ở trang (ngôn ngữ và múi giờ của người xem), rồi
+  `BoButton variant="secondary" size="sm" class="ms-3"` `unlock` bên trong notice, theo tiền lệ thông báo lỗi có nút
+  của Q-54 (`UserSessions.vue:172`).
+- Bấm nút: `POST /backoffice/users/:pk/unlock`; nút `loading` trong lúc chạy; 204 → bỏ `bo_locked_until` ở bản ghi đang
+  giữ (notice biến mất, không tải lại trang), toast `user_unlocked` (D-172), focus về tiêu đề trang; lỗi → toast lỗi
+  với `translateAPIError`, notice giữ nguyên.
+- Không đồng hồ đếm: notice còn hiện sau khi hết khóa cho tới lần tải lại; bấm Unlock lúc đó vẫn 204.
+- **Bốn câu hỏi của Q-56, design owner duyệt 2026-12-05 theo phương án đề xuất**:
+  1. Vị trí: trên card form (đề xuất) hay sau ba card Passkeys / Sessions / API Tokens?
+  2. Loại notice: `warning` (đề xuất) hay `info`?
+  3. Bấm Unlock chạy ngay (đề xuất: việc không phá hủy, làm lại được) hay hỏi lại bằng BoDialog?
+  4. Nút nằm trong notice sau chữ (tiền lệ Q-54, đề xuất) hay ở cuối hàng bên phải?
+
+## Không đổi
+
+- Form đăng nhập, trang `/change-password`, danh sách user (không cột, không bộ lọc "đang khóa"), checklist luật mật
+  khẩu (Q-52), Settings > Project.
+- Field `bo_locked_until` có `hidden` nên BoForm không vẽ.
+
+## Chuỗi overlay (en-US / vi-VN, duyệt 2026-12-05)
+
+| Key                         | en-US                                                                                   | vi-VN                                                                                   |
+|-----------------------------|-----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
+| `password_lockout_attempts` | Lockout After Failed Logins                                                             | Số lần đăng nhập sai trước khi khóa                                                     |
+| `password_lockout_minutes`  | Lockout Duration (Minutes)                                                              | Số phút khóa                                                                            |
+| `password_lockout_note`     | Leave both empty to set no lockout in this policy. The lockout of the default policy still applies. | Để trống cả hai nếu policy này không đặt luật khóa. Luật khóa của policy mặc định vẫn áp dụng. |
+| `user_locked_until`         | This account is locked until {date}.                                                    | Tài khoản này bị khóa tới {date}.                                                       |
+| `unlock`                    | Unlock                                                                                  | Mở khóa                                                                                 |
+| `user_unlocked`             | Account unlocked                                                                        | Đã mở khóa tài khoản                                                                    |
+
+Key `unlock` chưa có ở overlay (grep 2026-12-05); kiểm trùng với chuỗi sinh từ Directus khi làm.
+
+## Request mới của web
+
+| # | Method | Path                              | Nơi gọi           |
+|---|--------|-----------------------------------|-------------------|
+| 259 | POST | `/backoffice/users/:pk/unlock`    | nút Unlock        |
+
+Thêm vào `apps/web/src/test-utils/fetch.ts` và `apps/web-e2e/src/helpers/allowed-paths.ts` (id cuối hiện là 258).
+
+## Docs trong app (033)
+
+- `apps/web/src/docs/content/guides/users.md` và bản `en/`: mục password policy thêm đoạn khóa tạm (user bị khóa thấy
+  thông báo sai mật khẩu; admin mở khóa ở trang user; khác gì với Auth Login Attempts; nên đặt số lần khóa nhỏ hơn Auth
+  Login Attempts; luật khóa của policy mặc định áp dụng cho mọi user local). Không dùng chữ Directus (`check-brand`).
+- `apps/web/src/docs/api/supplement/backoffice.yaml` + `en.json`: `/backoffice/users/{user}/unlock`, ai được gọi; hai
+  field mới ở schema password policy; chạy `sync-docs-api.mjs` (số operation 210 → 211; test đếm số sửa theo).
+- Ảnh chụp: không thêm (đề xuất); ảnh form password policy hiện có lệch hai ô → chụp lại bằng `docs:shots` nếu trang đó
+  có ảnh (kiểm khi làm).
