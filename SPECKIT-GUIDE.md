@@ -89,6 +89,12 @@ không thêm ở đây: mỗi spec một file trong `docs/speckit/`, liệt kê 
 Từ feature 033, feature nào đổi màn hình, endpoint hay biến môi trường thì cập nhật luôn trang tài liệu của mình
 (`apps/web/src/docs`: trang hướng dẫn, phần bổ sung API, `configuration/variables.ts`) và chụp lại ảnh bằng `docs:shots`.
 
+Từ feature 037 (chủ dự án, 2026-12-05), feature nào cũng rà lại spec và tài liệu cũ trước khi đóng: tìm trong `specs/`,
+`docs/speckit/`, file này, `deploy/README.md`, `tests/parity/README.md`, `design-system/docs/` và `apps/web/src/docs`
+các route, field, màn hình, biến môi trường và mã D mà feature đổi. Câu nào không còn đúng thì thêm ghi chú
+"(<số feature>: ...)" ngay cạnh, như 026 đã làm; không viết lại spec cũ. Không có gì phải ghi thì ghi kết quả rà vào
+task. `.specify/templates/tasks-template.md` có sẵn task này ở phase cuối, nên `/speckit.tasks` tự đưa vào `tasks.md`.
+
 ---
 
 ## 3. Chuẩn bị trước khi chạy Spec Kit (đã làm sẵn)

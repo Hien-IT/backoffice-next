@@ -10,6 +10,8 @@ description: "Task list template for feature implementation"
 
 **Tests**: Tests are MANDATORY (constitution V, VI). Every change has tests, and every endpoint added or changed has a parity test that runs against both Directus and the new app and compares status, body and DB effects.
 
+**Earlier specs**: A review task is MANDATORY in the final phase (owner 2026-12-05). Search `specs/`, `docs/speckit/`, `SPECKIT-GUIDE.md`, `deploy/README.md`, `tests/parity/README.md`, `design-system/docs/` and `apps/web/src/docs` for the routes, fields, screens, env variables and D codes this feature changes. Where an earlier statement no longer holds, add a note `(NNN: ...)` next to it (NNN = this feature) instead of rewriting it. When nothing needs a note, the task records that result.
+
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
 ## Format: `[ID] [P?] [Story] Description`
@@ -156,6 +158,7 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX [P] Additional unit tests in tests/unit/
 - [ ] TXXX Security hardening
 - [ ] TXXX Run quickstart.md validation
+- [ ] TXXX Review earlier specs and docs this feature changes and add `(NNN: ...)` notes (MANDATORY, see "Earlier specs" above)
 
 ---
 
