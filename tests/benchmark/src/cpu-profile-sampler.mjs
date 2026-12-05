@@ -89,14 +89,47 @@ const ticks = () => {
 	return out;
 };
 
+// Evaluated in the app: count and main-thread pause time of its garbage collections by kind (perf_hooks 'gc' entries),
+// to tell GC work on the V8 platform threads from compile jobs.
+const evaluate = async (expression) => {
+	const { result } = await send('Runtime.evaluate', { expression });
+	if (result?.exceptionDetails) process.stderr.write(`Runtime.evaluate: ${JSON.stringify(result.exceptionDetails)}\n`);
+	return JSON.parse(result?.result?.value ?? 'null');
+};
+const GC = '__backofficeBenchmarkGc';
+
 await send('Profiler.enable');
 await send('Profiler.setSamplingInterval', { interval: 200 });
+await evaluate(`(() => {
+	const { PerformanceObserver, constants } = process.getBuiltinModule('perf_hooks');
+	const names = { [constants.NODE_PERFORMANCE_GC_MINOR]: 'minor', [constants.NODE_PERFORMANCE_GC_MAJOR]: 'major',
+		[constants.NODE_PERFORMANCE_GC_INCREMENTAL]: 'incremental', [constants.NODE_PERFORMANCE_GC_WEAKCB]: 'weakcb' };
+	const stats = {};
+	const observer = new PerformanceObserver((list) => {
+		for (const entry of list.getEntries()) {
+			const kind = names[entry.detail?.kind] ?? String(entry.detail?.kind);
+			stats[kind] ??= { count: 0, ms: 0 };
+			stats[kind].count++;
+			stats[kind].ms += entry.duration;
+		}
+	});
+	observer.observe({ entryTypes: ['gc'] });
+	globalThis['${GC}'] = { observer, stats };
+	return 'null';
+})()`);
 const before = ticks();
 await send('Profiler.start');
 await new Promise((resolve) => setTimeout(resolve, Number(seconds) * 1000));
 const { result } = await send('Profiler.stop');
 const after = ticks();
-const memory = await send('Runtime.evaluate', { expression: 'JSON.stringify(process.memoryUsage())' });
+const memory = await evaluate(`(() => {
+	const gc = globalThis['${GC}'];
+	gc?.observer.disconnect();
+	delete globalThis['${GC}'];
+	const spaces = Object.fromEntries(process.getBuiltinModule('v8').getHeapSpaceStatistics()
+		.map((s) => [s.space_name, { used: s.space_used_size, size: s.space_size }]));
+	return JSON.stringify({ ...process.memoryUsage(), gc: gc?.stats, spaces });
+})()`);
 await send('Profiler.disable');
 ws.close();
 
@@ -106,8 +139,6 @@ const threads = Object.fromEntries(
 		.filter(([, value]) => value > 0)
 		.sort((a, b) => b[1] - a[1]),
 );
-// `threadTicks` (USER_HZ, 100 per second) and `memory` (process.memoryUsage() at the end) ride along in the profile;
-// DevTools and speedscope ignore the extra keys.
-process.stdout.write(
-	JSON.stringify({ ...result.profile, threadTicks: threads, memory: JSON.parse(memory.result?.result?.value ?? 'null') }),
-);
+// `threadTicks` (USER_HZ, 100 per second) and `memory` (process.memoryUsage(), GC counts of the window and heap spaces
+// at the end) ride along in the profile; DevTools and speedscope ignore the extra keys.
+process.stdout.write(JSON.stringify({ ...result.profile, threadTicks: threads, memory }));
