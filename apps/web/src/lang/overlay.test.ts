@@ -81,7 +81,7 @@ test('033: the docs_* keys of the documentation area are in both overlays', () =
 	}
 });
 
-// Spec 040 (SC-013, FR-006a): the System Status strings never name Directus, in either language.
+// Spec 040 (SC-013, FR-006a): the System Status strings never name DR, in either language.
 test('040: the status_* strings and settings_status exist in both overlays and never say Directus', () => {
 	for (const overlay of [enUS, viVN] as Record<string, string>[]) {
 		const keys = Object.keys(overlay).filter((key) => key.startsWith('status_') || key === 'settings_status');
