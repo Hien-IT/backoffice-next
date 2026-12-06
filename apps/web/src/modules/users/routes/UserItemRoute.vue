@@ -6,7 +6,7 @@
 // recipe Q-18 (same width as the form, role badge by status). The interfaces of the form get `discardAllChanges` and
 // `refresh` by inject as in DR; BoForm provides `values`. Errors open the error dialog (D-66).
 import type { Field, PrimaryKey, User } from '@directus/types';
-import { computed, nextTick, provide, ref, toRefs, useTemplateRef } from 'vue';
+import { computed, provide, ref, toRefs, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { requestEndpoint, sdk } from '../../../api/sdk.ts';
@@ -105,6 +105,8 @@ const lockedUntil = computed(() => {
 });
 
 const unlocking = ref(false);
+// Owner 2026-12-06: Unlock and Activate ask first (BoDialog, Cancel first like Delete).
+const confirmUnlock = ref(false);
 
 async function unlock() {
 	unlocking.value = true;
@@ -113,13 +115,41 @@ async function unlock() {
 		await sdk.request(requestEndpoint(`/backoffice/users/${primaryKey.value}/unlock`, { method: 'POST' }));
 		(rawItem.value as Record<string, any>)['bo_locked_until'] = null;
 		notify({ title: t('user_unlocked') });
-		// The button is gone with the notice: the page title takes the focus.
-		await nextTick();
-		document.querySelector<HTMLElement>('h1')?.focus();
 	} catch (error) {
 		notify({ title: translateAPIError(error as never), type: 'error' });
 	} finally {
 		unlocking.value = false;
+		confirmUnlock.value = false;
+	}
+}
+
+// The notice button that opened a dialog is gone after a success: the page title takes the focus on close.
+const pageTitle = () => document.querySelector<HTMLElement>('main h1');
+
+// Backoffice (owner 2026-12-06, D-223, recipe Q-57): a suspended user (DR status, also set by auth_login_attempts) gets a
+// notice above the form at both APIs; Activate sets the status back to active for whoever may edit the Status field.
+const suspended = computed(() => !isNew.value && item.value?.status === 'suspended');
+
+const activateAllowed = computed(
+	() => updateAllowed.value !== false && fieldsFiltered.value.some((field) => field.field === 'status' && !field.meta?.readonly),
+);
+
+const activating = ref(false);
+const confirmActivate = ref(false);
+
+async function activate() {
+	activating.value = true;
+
+	try {
+		await sdk.request(requestEndpoint(`/users/${primaryKey.value}`, { method: 'PATCH', body: { status: 'active' } }));
+		(rawItem.value as Record<string, any>)['status'] = 'active';
+		revisionsSidebarDetail.value?.refresh?.();
+		notify({ title: t('user_activated') });
+	} catch (error) {
+		notify({ title: translateAPIError(error as never), type: 'error' });
+	} finally {
+		activating.value = false;
+		confirmActivate.value = false;
 	}
 }
 
@@ -504,10 +534,24 @@ const notFound = computed(() => !isNew.value && !loading.value && !item.value &&
 				</div>
 			</div>
 
+			<!-- Backoffice (owner 2026-12-06, D-223, recipe Q-57): above the form card, before the lockout notice. -->
+			<BoNotice v-if="suspended" type="danger" class="suspended-notice">
+				{{ $t('user_suspended_notice') }}
+				<BoButton
+					v-if="activateAllowed"
+					class="ms-3"
+					variant="secondary"
+					size="sm"
+					@click="confirmActivate = true"
+				>
+					{{ $t('user_activate') }}
+				</BoButton>
+			</BoNotice>
+
 			<!-- Backoffice (spec 038, D-222.3, recipe Q-56): above the form card. -->
 			<BoNotice v-if="lockedUntil" type="warning" class="lockout-notice">
 				{{ $t('user_locked_until', { date: formatDate(lockedUntil, { type: 'timestamp' }) }) }}
-				<BoButton class="ms-3" variant="secondary" size="sm" :loading="unlocking" @click="unlock">
+				<BoButton class="ms-3" variant="secondary" size="sm" @click="confirmUnlock = true">
 					{{ $t('unlock') }}
 				</BoButton>
 			</BoNotice>
@@ -561,6 +605,31 @@ const notFound = computed(() => !isNew.value && !loading.value && !item.value &&
 				<BoButton :loading="archiving" @click="toggleArchive">
 					{{ isArchived ? $t('unarchive') : $t('archive') }}
 				</BoButton>
+			</template>
+		</BoDialog>
+
+		<!-- Backoffice (owner 2026-12-06, recipes Q-56, Q-57): Unlock and Activate ask first. -->
+		<BoDialog
+			v-model:open="confirmUnlock"
+			:title="$t('user_unlock_confirm')"
+			:description="$t('user_unlock_confirm_copy')"
+			:fallback-focus="pageTitle()"
+		>
+			<template #actions>
+				<BoButton variant="secondary" @click="confirmUnlock = false">{{ $t('cancel') }}</BoButton>
+				<BoButton :loading="unlocking" @click="unlock">{{ $t('unlock') }}</BoButton>
+			</template>
+		</BoDialog>
+
+		<BoDialog
+			v-model:open="confirmActivate"
+			:title="$t('user_activate_confirm')"
+			:description="$t('user_activate_confirm_copy')"
+			:fallback-focus="pageTitle()"
+		>
+			<template #actions>
+				<BoButton variant="secondary" @click="confirmActivate = false">{{ $t('cancel') }}</BoButton>
+				<BoButton :loading="activating" @click="activate">{{ $t('user_activate') }}</BoButton>
 			</template>
 		</BoDialog>
 

@@ -438,7 +438,7 @@ user không có luật khóa và không có khóa đang ghi phải đi qua đún
 
 ## Khác biệt so với Directus *(mandatory)*
 
-Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đứng đầu, cột `Gỡ ở` cuối, như spec 021–037). Bốn mã đầu chủ dự án duyệt 2026-12-05 sau `/speckit.plan`, D-222.4 duyệt cùng ngày sau checklist (cả năm loại `doc`). D-222.3 không có trong khối `/speckit.specify`; spec thêm theo mẫu D-218.3 của 035 và D-221.2 của 037.
+Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đứng đầu, cột `Gỡ ở` cuối, như spec 021–037). Bốn mã đầu chủ dự án duyệt 2026-12-05 sau `/speckit.plan`, D-222.4 duyệt cùng ngày sau checklist (cả năm loại `doc`). D-222.3 không có trong khối `/speckit.specify`; spec thêm theo mẫu D-218.3 của 035 và D-221.2 của 037. D-223 (lời báo cho user Suspended, chỉ giao diện) chủ dự án yêu cầu và duyệt 2026-12-06 sau khi 038 xong, như D-219 của 035.
 
 | Mã | Hạng mục | Directus 11.17.4 | App mới | Lý do | Loại (đổi thương hiệu / ngoài phạm vi / khác) | Gỡ ở |
 |----|----------|------------------|---------|-------|-----------------------------------------------|-------|
@@ -447,6 +447,7 @@ Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đ
 | D-222.2 | Chức năng mở khóa một user dưới `/backoffice/` | 404 | Có, chỉ cho người có `admin_access` (chốt clarify 2026-12-05 câu 2): xóa khóa và bộ đếm; không vào cache dùng chung | Cùng D-222 | khác (`doc`, duyệt 2026-12-05) | — |
 | D-222.3 | Giao diện: hai ô luật khóa ở form password policy; thông báo khóa và nút mở khóa ở trang user | Không có | Có, chỉ khi API là Backoffice; thông báo và nút chỉ hiện cho admin (chốt clarify 2026-12-05 câu 2); form đăng nhập không đổi | Cùng D-222 | khác (`doc`, duyệt 2026-12-05) | — |
 | D-222.4 | `PATCH /users/:id` (REST, GraphQL, import) có `bo_locked_until` trong payload | Ghi như một field thường của `directus_users` theo quyền (200) | 400 `INVALID_PAYLOAD`, như `tfa_secret`: trạng thái khóa chỉ đổi qua khóa, mở khóa, đặt mật khẩu mới, đăng nhập thành công | Giữ FR-020 (chỉ admin mở khóa); tìm thấy ở checklist api-compat 2026-12-05 | khác (`doc`, duyệt 2026-12-05) | — |
+| D-223 | Trang user của một tài khoản có status `suspended` (đặt tay hoặc do `auth_login_attempts`) | Không có lời báo; Status chỉ thấy ở phần Admin Options cuối form và ở danh sách | Lời báo đỏ ở trên form (trên lời báo khóa tạm nếu có) và nút Kích hoạt (hỏi lại bằng hộp xác nhận, rồi PATCH `status: active`) cho người được sửa ô Status; hiện với cả hai API vì Suspended là của Directus; API không đổi | Chủ dự án 2026-12-06 sau khi xem lời báo khóa tạm: hai trạng thái làm user không đăng nhập được hiện cùng chỗ, chữ khác nhau | khác (`doc`, duyệt 2026-12-06) | — |
 
 **Đã xác nhận 2026-12-05** (design owner; recipe Q-56 và bảng chuỗi theo đề xuất ở `contracts/web.md`):
 

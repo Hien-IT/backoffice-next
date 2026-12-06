@@ -36,7 +36,8 @@ này; lượt web đọc trước khi code.] Không component mới, không cặ
 - **Bốn câu hỏi của Q-56, design owner duyệt 2026-12-05 theo phương án đề xuất**:
   1. Vị trí: trên card form (đề xuất) hay sau ba card Passkeys / Sessions / API Tokens?
   2. Loại notice: `warning` (đề xuất) hay `info`?
-  3. Bấm Unlock chạy ngay (đề xuất: việc không phá hủy, làm lại được) hay hỏi lại bằng BoDialog?
+  3. Bấm Unlock chạy ngay (đề xuất: việc không phá hủy, làm lại được) hay hỏi lại bằng BoDialog? (Chủ dự án đổi
+     2026-12-06 sau khi xem UI: hỏi lại bằng BoDialog, Cancel đứng trước; nút Activate của D-223 cũng vậy.)
   4. Nút nằm trong notice sau chữ (tiền lệ Q-54, đề xuất) hay ở cuối hàng bên phải?
 
 ## Không đổi
@@ -55,6 +56,13 @@ này; lượt web đọc trước khi code.] Không component mới, không cặ
 | `user_locked_until` | This account is temporarily locked after failed logins until {date}. Unlike Suspended, this lock ends by itself. | Tài khoản này bị khóa tạm do đăng nhập sai nhiều lần, tới {date}. Khác trạng thái Tạm ngưng, khóa này tự hết. |
 | `unlock`                    | Unlock                                                                                  | Mở khóa                                                                                 |
 | `user_unlocked` | Temporary lock removed | Đã gỡ khóa tạm |
+| `user_suspended_notice` (D-223) | This account is suspended: the user cannot sign in until it is activated. | Tài khoản này đang Tạm ngưng: người dùng không đăng nhập được cho tới khi được kích hoạt lại. |
+| `user_activate` (D-223) | Activate | Kích hoạt |
+| `user_activated` (D-223) | Account activated | Đã kích hoạt tài khoản |
+| `user_unlock_confirm` (2026-12-06) | Unlock this account? | Mở khóa tạm tài khoản này? |
+| `user_unlock_confirm_copy` (2026-12-06) | The user can sign in again right away. More failed logins lock the account again. | Người dùng đăng nhập lại được ngay. Đăng nhập sai tiếp thì tài khoản bị khóa tạm lại. |
+| `user_activate_confirm` (D-223) | Activate this account? | Kích hoạt tài khoản này? |
+| `user_activate_confirm_copy` (D-223) | The status changes from Suspended to Active and the user can sign in again. | Trạng thái đổi từ Tạm ngưng sang Kích hoạt và người dùng đăng nhập lại được. |
 
 Key `unlock` chưa có ở overlay (grep 2026-12-05); kiểm trùng với chuỗi sinh từ Directus khi làm.
 

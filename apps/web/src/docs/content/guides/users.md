@@ -93,6 +93,9 @@ Khóa tạm sau nhiều lần đăng nhập sai:
 - Khóa tạm chỉ chặn đăng nhập mới: phiên đang đăng nhập và API token vẫn dùng được.
 - Admin mở trang của người dùng đang bị khóa tạm sẽ thấy lời báo tài khoản bị khóa tạm tới lúc nào và nút **Mở khóa**;
   đặt mật khẩu mới cho người đó cũng mở khóa. Khóa tạm không đổi trạng thái của tài khoản (khác **Tạm ngưng**).
+- Trang của một tài khoản đang **Tạm ngưng** có lời báo đỏ ở trên form và nút **Kích hoạt** (cho người được sửa ô
+  Trạng thái); bấm nút và xác nhận thì trạng thái về **Kích hoạt** và người đó đăng nhập được, khóa tạm nếu có vẫn
+  giữ. Nút **Mở khóa** cũng hỏi lại trước khi mở.
 - Ô **Auth Login Attempts** ở trang Cài đặt vẫn chạy song song: đủ số lần đó thì tài khoản chuyển sang trạng thái
   **Tạm ngưng** cho tới khi admin kích hoạt lại. Nên đặt số lần khóa tạm nhỏ hơn số đó, để khóa tạm xảy ra trước.
 

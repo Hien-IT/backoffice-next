@@ -106,8 +106,13 @@ test('three failures lock the user; the admin sees the notice and unlocks; the u
 	const unlock = page.waitForResponse(
 		(r) => r.request().method() === 'POST' && r.url().endsWith(`/backoffice/users/${user.id}/unlock`),
 	);
+	// Owner 2026-12-06: Unlock asks first; Cancel comes first and has the focus.
 	await notice(page).getByRole('button', { name: 'Unlock', exact: true }).click();
+	const dialog = page.getByRole('dialog', { name: 'Unlock this account?' });
+	await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+	await dialog.getByRole('button', { name: 'Unlock', exact: true }).click();
 	expect((await unlock).status()).toBe(204);
+	await expect(dialog).toHaveCount(0);
 	await expect(notice(page)).toHaveCount(0);
 	await expect(page.getByText('Temporary lock removed')).toBeVisible();
 	await expect(page.getByRole('heading', { level: 1 })).toBeFocused();

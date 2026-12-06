@@ -141,6 +141,11 @@ function fill(label: string, value: string) {
 	input.dispatchEvent(new Event('input'));
 }
 
+// Owner 2026-12-06: Unlock and Activate open a confirm dialog (teleported to the body).
+const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
+const dialogButton = (name: string) =>
+	[...(dialog()?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === name);
+
 describe('UserItemRoute', () => {
 	test('loads the user with its role and avatar, shows the user box and the form without the sidebar fields', async () => {
 		const user = userOf('bo-suspended@example.com');
@@ -398,7 +403,25 @@ describe('UserItemRoute', () => {
 			expect(notice()).toBeNull();
 		});
 
-		test('Unlock: one POST, loading meanwhile, then the notice is gone, a toast and the focus on the page title', async () => {
+		test('Unlock asks first: Cancel closes the dialog and sends nothing', async () => {
+			locked(future());
+			await setup({ primaryKey: user()['id'] });
+
+			unlockButton().click();
+			await flushPromises();
+			expect(dialog()!.textContent).toContain('Unlock this account?');
+			expect(dialog()!.textContent).toContain('More failed logins lock the account again.');
+			// Cancel comes first and takes the focus, like the Delete dialog.
+			expect(document.activeElement).toBe(dialogButton('Cancel'));
+
+			dialogButton('Cancel')!.click();
+			await flushPromises();
+			expect(dialog()).toBeNull();
+			expect(calls(fetch).filter((c) => c === unlockCall())).toHaveLength(0);
+			expect(notice()).not.toBeNull();
+		});
+
+		test('Unlock confirmed: one POST, loading meanwhile, then the notice is gone, a toast and the focus on the page title', async () => {
 			locked(future());
 			let release!: () => void;
 			answers[unlockCall()] = () =>
@@ -407,8 +430,10 @@ describe('UserItemRoute', () => {
 
 			unlockButton().click();
 			await flushPromises();
-			expect(unlockButton().disabled).toBe(true);
-			unlockButton().click();
+			dialogButton('Unlock')!.click();
+			await flushPromises();
+			expect(dialogButton('Unlock')!.disabled).toBe(true);
+			dialogButton('Unlock')!.click();
 			await flushPromises();
 
 			release();
@@ -416,12 +441,13 @@ describe('UserItemRoute', () => {
 			await flushPromises();
 
 			expect(calls(fetch).filter((c) => c === unlockCall())).toHaveLength(1);
+			expect(dialog()).toBeNull();
 			expect(notice()).toBeNull();
 			expect(useNotices().queue.value.map((n) => n.title)).toContain('Temporary lock removed');
 			expect(document.activeElement).toBe(document.querySelector('main h1'));
 		});
 
-		test('Unlock refused: the notice stays, an error toast, the button works again', async () => {
+		test('Unlock refused: the dialog closes, the notice stays, an error toast, the button works again', async () => {
 			locked(future());
 			answers[unlockCall()] = () =>
 				json({ errors: [{ message: 'no', extensions: { code: 'FORBIDDEN' } }] }, 403);
@@ -429,10 +455,112 @@ describe('UserItemRoute', () => {
 
 			unlockButton().click();
 			await flushPromises();
+			dialogButton('Unlock')!.click();
+			await flushPromises();
 			await flushPromises();
 
+			expect(dialog()).toBeNull();
 			expect(notice()).not.toBeNull();
 			expect(unlockButton().disabled).toBe(false);
+			expect(useNotices().queue.value.map((n) => n.type)).toContain('error');
+		});
+	});
+
+	describe('suspended notice (D-223)', () => {
+		const user = () => userOf('bo-suspended@example.com');
+		const patchCall = () => `PATCH /users/${user()['id']}`;
+		const notice = () => document.querySelector<HTMLElement>('main .suspended-notice');
+		const activateButton = () =>
+			[...(notice()?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === 'Activate');
+
+		test('shown above the form card for a suspended user, at both APIs, with one Activate button', async () => {
+			// No password policies probe answer: the notice does not depend on it (Suspended is a DR status).
+			await setup({ primaryKey: user()['id'] });
+
+			expect(notice()!.textContent).toContain('This account is suspended');
+			expect(notice()!.getAttribute('role')).toBe('alert');
+			expect(notice()!.querySelectorAll('button')).toHaveLength(1);
+			const form = document.querySelector('main [data-field]')!;
+			expect(notice()!.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		});
+
+		test.each([
+			['an active user', () => userOf('bo-active@example.com')['id']],
+			['a new user', () => '+'],
+		])('hidden: %s', async (_name, pk) => {
+			await setup({ primaryKey: pk() });
+			expect(document.querySelector('main [data-field]')).not.toBeNull();
+			expect(notice()).toBeNull();
+		});
+
+		test('no Activate button when the Status field cannot be edited', async () => {
+			await setup({ primaryKey: user()['id'] }, () => {
+				const status = useFieldsStore().getField('directus_users', 'status')!;
+				status.meta = { ...status.meta!, readonly: true };
+			});
+
+			expect(notice()).not.toBeNull();
+			expect(activateButton()).toBeUndefined();
+		});
+
+		test('Activate asks first: Cancel closes the dialog and sends nothing', async () => {
+			await setup({ primaryKey: user()['id'] });
+
+			activateButton()!.click();
+			await flushPromises();
+			expect(dialog()!.textContent).toContain('Activate this account?');
+			expect(dialog()!.textContent).toContain('The status changes from Suspended to Active');
+			expect(document.activeElement).toBe(dialogButton('Cancel'));
+
+			dialogButton('Cancel')!.click();
+			await flushPromises();
+			expect(dialog()).toBeNull();
+			expect(calls(fetch).some((c) => c.startsWith('PATCH '))).toBe(false);
+			expect(notice()).not.toBeNull();
+		});
+
+		test('Activate confirmed: one PATCH of the status, then the notice is gone, a toast and the focus on the page title', async () => {
+			let release!: () => void;
+			answers[patchCall()] = () =>
+				new Promise<Response>(
+					(resolve) => (release = () => resolve(json({ data: { ...user(), status: 'active' } }))),
+				);
+			await setup({ primaryKey: user()['id'] });
+
+			activateButton()!.click();
+			await flushPromises();
+			dialogButton('Activate')!.click();
+			await flushPromises();
+			expect(dialogButton('Activate')!.disabled).toBe(true);
+			release();
+			await flushPromises();
+			await flushPromises();
+
+			const patches = (fetch as unknown as { mock: { calls: [RequestInfo, RequestInit?][] } }).mock.calls.filter(
+				([input, init]) => init?.method === 'PATCH' && String(input).includes(`/users/${user()['id']}`),
+			);
+			expect(patches).toHaveLength(1);
+			expect(JSON.parse(String(patches[0]![1]!.body))).toEqual({ status: 'active' });
+			expect(dialog()).toBeNull();
+			expect(notice()).toBeNull();
+			expect(document.querySelector('.role-badge')!.className).toContain('active');
+			expect(useNotices().queue.value.map((n) => n.title)).toContain('Account activated');
+			expect(document.activeElement).toBe(document.querySelector('main h1'));
+		});
+
+		test('Activate refused: the dialog closes, the notice stays and an error toast shows', async () => {
+			answers[patchCall()] = () => json({ errors: [{ message: 'no', extensions: { code: 'FORBIDDEN' } }] }, 403);
+			await setup({ primaryKey: user()['id'] });
+
+			activateButton()!.click();
+			await flushPromises();
+			dialogButton('Activate')!.click();
+			await flushPromises();
+			await flushPromises();
+
+			expect(dialog()).toBeNull();
+			expect(notice()).not.toBeNull();
+			expect(activateButton()!.disabled).toBe(false);
 			expect(useNotices().queue.value.map((n) => n.type)).toContain('error');
 		});
 	});

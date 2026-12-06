@@ -2340,12 +2340,29 @@ Approved by the owner and design owner on 2026-12-02.
   language and time zone, `formatDate` type `timestamp`), then inside the notice a BoButton `secondary` `sm` `ms-3`
   `unlock` (the notice-with-button precedent of Q-54). The texts say "temporary" and set the lock apart from the Suspended
   status (owner 2026-12-06).
-- Unlock runs at once, no dialog (not destructive, the lock can come back): the button is `loading` meanwhile; on
-  success the notice goes away without a reload, a toast `user_unlocked` (D-172) and the focus moves to the page title
-  (`h1` of PageHeader, `tabindex="-1"`, no outline); on an error the notice stays and an error toast shows the
-  translated API error.
+- Unlock asks first (owner 2026-12-06; the recipe first ran at once): a BoDialog titled `user_unlock_confirm` with the
+  description `user_unlock_confirm_copy`, actions Cancel (`secondary`, first, initial focus like Delete) and `unlock`
+  (primary, `loading` meanwhile). On success the dialog closes, the notice goes away without a reload, a toast
+  `user_unlocked` (D-172) and the focus moves to the page title (`h1` of PageHeader, `tabindex="-1"`, no outline;
+  BoDialog `fallbackFocus`, the notice button is gone); on an error the dialog closes, the notice stays, the focus goes
+  back to its button and an error toast shows the translated API error.
 - Built: `modules/users/routes/UserItemRoute.vue`, `layout/PageHeader.vue` (focusable title). No new component, no new
   color pair.
+
+### Suspended notice (Q-57; owner 2026-12-06, D-223, no Directus counterpart)
+
+- Where: the user page, above the form card and above the lockout notice (Q-56) when both show. Shown at both APIs
+  (Suspended is a DR status) on an existing user whose `status` is `suspended`, to anyone who can read the user.
+- What: BoNotice `danger` (Alert; its `role="alert"`, the red of the suspended role badge of Q-18) with the text
+  `user_suspended_notice`, then inside the notice a BoButton `secondary` `sm` `ms-3` `user_activate`, only when the
+  viewer may edit the Status field (item update allowed and the field not read-only).
+- Activate asks first (owner 2026-12-06): a BoDialog titled `user_activate_confirm` with the description
+  `user_activate_confirm_copy`, actions Cancel (first, initial focus) and `user_activate` (primary, `loading`
+  meanwhile), then one `PATCH /users/:id` with `{ status: 'active' }`. On success the dialog closes, the notice goes
+  away without a reload, the Status field and the role badge show Active, the revisions detail refreshes, a toast
+  `user_activated` and the focus moves to the page title (as Q-56); on an error the dialog closes, the notice stays and
+  an error toast shows the translated API error. Activating does not end a temporary lock (the lockout notice stays).
+- Built: `modules/users/routes/UserItemRoute.vue`. No new component, no new color pair.
 
 ## Acceptance criteria
 

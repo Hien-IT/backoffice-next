@@ -403,6 +403,15 @@ export default {
 		'This account is temporarily locked after failed logins until {date}. Unlike Suspended, this lock ends by itself.',
 	unlock: 'Unlock',
 	user_unlocked: 'Temporary lock removed',
+	// Owner 2026-12-06 (D-223, recipe Q-57): notice for a suspended user on the user page.
+	user_suspended_notice: 'This account is suspended: the user cannot sign in until it is activated.',
+	user_activate: 'Activate',
+	user_activated: 'Account activated',
+	// Owner 2026-12-06: the two notice buttons ask first.
+	user_unlock_confirm: 'Unlock this account?',
+	user_unlock_confirm_copy: 'The user can sign in again right away. More failed logins lock the account again.',
+	user_activate_confirm: 'Activate this account?',
+	user_activate_confirm_copy: 'The status changes from Suspended to Active and the user can sign in again.',
 	password_regex: 'Regex',
 	password_rules: 'Password requirements',
 	password_rule_min_length: 'At least {valid} characters',

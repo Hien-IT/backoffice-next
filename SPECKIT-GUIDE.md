@@ -305,7 +305,7 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
 - **Feature 037–040** là đề xuất của Claude ngày 2026-12-04; 037 được chọn làm và xong ngày 2026-12-05 (D-221..D-221.4,
   recipe Q-55), 038 xong ngày 2026-12-06 (D-222..D-222.4, recipe Q-56), 039–040 chủ dự án chưa chọn làm. Số feature, mã D (038 = D-222, 039 = D-223, 040 = D-224) và số recipe Q giữ
   theo thứ tự đề xuất. Làm theo thứ tự khác thì đổi số thư mục, `SPECIFY_FEATURE`, mã D và số Q trong các khối lệnh theo
-  thứ tự chạy `/speckit.specify` (mã D kế tiếp hiện là D-223, recipe kế tiếp Q-57, ngày của migration là ngày viết).
+  thứ tự chạy `/speckit.specify` (mã D kế tiếp hiện là D-224, recipe kế tiếp Q-58; D-223 và Q-57 là lời báo Suspended, chủ dự án 2026-12-06; ngày của migration là ngày viết).
   Mọi dòng ở bảng cuối từng mục 039–040 là đề xuất, chưa câu nào được chốt.
 
 Mỗi feature có một file riêng trong `docs/speckit/` (tách khỏi file này ngày 2026-12-05, nội dung giữ nguyên). Feature mới

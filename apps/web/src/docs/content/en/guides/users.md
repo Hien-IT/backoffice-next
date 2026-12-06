@@ -100,6 +100,9 @@ Temporary lockout after failed logins:
 - An admin who opens the page of a temporarily locked user sees until when the account is locked and an **Unlock**
   button; setting a new password for the user unlocks the account as well. The temporary lock does not change the status
   of the account (unlike **Suspended**).
+- The page of a **Suspended** account has a red notice above the form and an **Activate** button (for whoever may edit
+  the Status field); after you confirm, it sets the status back to **Active** so the user can sign in, a temporary lock
+  stays. The **Unlock** button also asks first.
 - **Auth Login Attempts** on the settings page still runs next to it: after that many failures the account is suspended
   until an admin activates it again. Set the lockout to fewer failures than that, so the temporary lock comes first.
 
