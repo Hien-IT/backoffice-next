@@ -14,7 +14,7 @@ Directus; plan 2026-12-06; checklist security, api-compat, ux 2026-12-06, chủ 
 plan điểm 17–29 theo đề xuất cùng ngày, gồm D-224.2 và Q-58 bổ sung câu 8–13 phương án (a)): gom trạng thái của mọi instance Backoffice vào
 một trang, có danh sách instance trên Redis để biết instance nào không trả lời, mỗi instance đủ chín phần; FR-035..FR-043
 ở mục Clarifications "Bổ sung 2026-12-06", làm thành lượt 3 (API) và lượt 4 (web) sau lượt 2. Lượt 3 (API) làm
-2026-12-06 (T042–T052; `readClusterStatus` ở `status/peers.ts`).
+2026-12-06 (c6832980, sửa 326cc9fb; CI 47650461549 xanh; `readClusterStatus` ở `status/peers.ts`).
 **Input**: User description: "Feature 040: trang trạng thái hệ thống trong Settings. Bối cảnh: Directus 11.17.4 chỉ có
 GET /server/health và /server/info dạng JSON, không có màn nào; Backoffice thêm migration riêng (022), job tạo index
 (030), extension tải lên (031), nhiều replica (019) nhưng admin muốn biết "hệ thống có ổn không" phải đọc log hoặc gọi

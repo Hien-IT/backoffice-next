@@ -147,7 +147,8 @@ FR-015..FR-017.
       (`InvalidCredentialsError` khi không có user, `ForbiddenError` khi không admin) trước khi gọi `readStatus`;
       `res.locals['cache'] = false`; trả qua `respond`. Đăng ký trong `controllers` của `api/app.module.ts` cạnh
       `BackofficeSyncController`. T009 xanh.
-- [ ] T013 [US1] Chạy `TEST_DB=postgres pnpm nx run parity-tests:parity -- server/status`: các ca US1 của T010 xanh.
+- [X] T013 [US1] Chạy `TEST_DB=postgres pnpm nx run parity-tests:parity -- server/status`: các ca US1 của T010 xanh.
+      (Máy không có Docker: chạy ở CI, job parity postgres full của 47634356817 và 47650461549 xanh.)
 
 **Checkpoint**: admin đọc được trạng thái qua API.
 
@@ -176,7 +177,7 @@ FR-015..FR-017.
       của phiên share và public policy có `admin_access`) → 401 `INVALID_CREDENTIALS`; user không admin → 403
       `FORBIDDEN`; hai trường hợp đều không gọi `readStatus` (không phép thử nào chạy); static token và API token có tên
       của admin → 200 (accountability giả có `admin: true`). Chạy đỏ.
-- [ ] T016 [US2] Thêm vào `parity/server/status.test.ts`: user không admin → 403; không token → 401; token của phiên share
+- [X] T016 [US2] Thêm vào `parity/server/status.test.ts`: user không admin → 403; không token → 401; token của phiên share
       → 401 (cách tạo share của `parity/system` 010); body không chứa giá trị nào của các biến bí mật trong env file của
       vendor đang chạy (gồm `STORAGE_LOCAL_ROOT`, `EXTENSIONS_PATH`, `DB_FILENAME` khi có), cũng không host, cổng, user,
       tên database của DB, Redis, storage. Không cache dùng chung (FR-022): gọi, tạo một flow `manual` active, gọi lại →
@@ -260,13 +261,14 @@ biệt; docs API có route mới.
 
 ### Implementation for User Story 5
 
-- [ ] T023 [US5] Chạy không sửa: `TEST_DB=postgres pnpm nx run parity-tests:parity -- server/health server/info
+- [X] T023 [US5] Chạy không sửa: `TEST_DB=postgres pnpm nx run parity-tests:parity -- server/health server/info
       server/ping server/oas` và `-- graphql` (introspection, SDL không đổi: không field mới); đỏ thì sửa code của 040,
       không sửa test.
+      (Chạy ở CI như T013, cùng các job parity mysql, sqlite3 reduced: xanh.)
 
 ### Đóng lượt 1
 
-- [ ] T024 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web`; `pnpm nx run api:test`;
+- [X] T024 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web`; `pnpm nx run api:test`;
       `pnpm nx run web:test:unit -- sync-docs-api`; `TEST_DB=postgres pnpm nx run parity-tests:parity -- server/status
       server/health server/info server/ping server/oas`; bộ `reduced` trên MySQL và SQLite (`database.version` đọc được
       trên cả hai); MariaDB, MSSQL, Oracle, CockroachDB, Redshift không đo ở 040 (`nightly.yml` chạy tay; R5 ghi
@@ -278,6 +280,7 @@ biệt; docs API có route mới.
       commit `feat(api): system status route for admins (spec 040, lượt 1)` với trailer Co-Authored-By; push khi `main`
       rảnh và CI của commit trước xanh; theo dõi CI (`quality`, `parity` Postgres/MySQL/SQLite, `bootstrap`, `deploy`,
       `e2e-web`) xanh, sửa đỏ. Không chạy benchmark (điểm duyệt 13). `graphify update .`.
+      (Đóng 2026-12-06: lint, typecheck, test ở máy; parity ở CI 47634356817 xanh; Parity matrix 47635197749 xanh.)
 
 **Checkpoint lượt 1**: API đầy đủ trên `main`, CI xanh; app web chưa có trang.
 
@@ -399,7 +402,7 @@ Card, Q-49), `design-system/docs/layout-patterns.md` §5, §8, §12, `design-sys
       (index lỗi hiện ở System Status, lỗi xem ở Data Model); thêm `server/status.test.ts` và `deploy/status.test.ts` vào
       `tests/parity/README.md`; cập nhật dòng 040 của bảng (`SPECKIT-GUIDE.md:282` trở xuống) và đoạn trạng thái
       (`:306`) của `SPECKIT-GUIDE.md` (040 xong, D-224, D-224.1, recipe Q-58).
-- [ ] T041 Đóng lượt 2: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e` và `eslint apps/web-e2e`
+- [X] T041 Đóng lượt 2: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e` và `eslint apps/web-e2e`
       (`web-e2e` không có target lint/typecheck); `pnpm nx run web:test:unit`; `pnpm --dir apps/web exec vitest run
       --project browser --coverage.enabled=false StatusRoute SettingsNavigation`; `pnpm nx run web:build`; E2E của
       T035–T037 xanh ở ba cấu hình. Làm tay `cl/quickstart.md` mục 3–4 bằng chuột và bằng bàn phím, ghi thời gian vào
@@ -408,6 +411,9 @@ Card, Q-49), `design-system/docs/layout-patterns.md` §5, §8, §12, `design-sys
       `docs/speckit/040-system-status.md`, đánh dấu task trong `cl/tasks.md`. `git add` theo đường dẫn; commit
       `feat(web): system status page in Settings (spec 040, lượt 2)` với trailer Co-Authored-By; push khi `main` rảnh và
       CI của commit trước xanh; theo dõi CI xanh, sửa đỏ. `graphify update .`.
+      (Đóng 2026-12-06: E2E ba cấu hình xanh ở CI 47639662303 (chỉ `quality` đỏ vì một comment, sửa ở 26261335) và
+      47650461549. SC-001: ca E2E đòi dưới 3 giây ở proxy-api chromium-1280 và xanh; số mili giây không in ra log nên không
+      ghi được số. Chủ dự án xem trang ở máy và duyệt cùng ngày.)
 
 **Checkpoint lượt 2**: feature đủ trên `main`, CI xanh.
 
@@ -495,12 +501,15 @@ trả lời; kill một replica → `answered: false`, rồi mất sau tối đa
 
 ### Đóng lượt 3
 
-- [ ] T053 Đóng lượt 3: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web`; `pnpm nx run api:test`;
+- [X] T053 Đóng lượt 3: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web`; `pnpm nx run api:test`;
       `vitest run` của `docs/api` (`sync-docs-api.test.ts`) ở `apps/web`; parity T051 nếu có Docker (không thì ghi là
       chưa chạy ở máy). Cập nhật `cl/spec.md` dòng "Bổ sung 2026-12-06" (lượt 3 đã làm), đánh dấu task. `git add` theo
       đường dẫn; commit `feat(api): system status of every instance (spec 040, lượt 3)` với trailer Co-Authored-By;
       push khi `main` rảnh và CI của commit trước xanh; theo dõi CI (parity, deploy, deploy-k8s) xanh, sửa đỏ.
       `graphify update .`.
+      (Đóng 2026-12-06: c6832980; CI 47645159258 đỏ ở `deploy` (replica dừng bằng SIGTERM còn trong danh sách: Redis dùng
+      chung đóng trước các tác vụ lúc tắt), sửa ở 326cc9fb (đóng Redis sau các tác vụ), CI 47650461549 xanh cả parity,
+      deploy, deploy-k8s.)
 
 **Checkpoint lượt 3**: route gom mọi instance trên `main`, CI xanh; web lượt 2 vẫn chạy với câu trả lời mới.
 
@@ -644,4 +653,4 @@ component có sẵn; ca extension thiếu file không chạy được ở cặp 
   đóng lượt 4 T062). Độ phủ: FR-035 (T042, T046), FR-036 (T043, T047), FR-037 và FR-038 (T044, T048), FR-039 (T043,
   T048), FR-040 (T043, T045, T047), FR-041 (T042, T047, T052), FR-042 (T054, T055, T057, T059), FR-043 (mọi task test);
   SC-014 và SC-015 (T052), SC-016 (T043), SC-017 (T043, T051), SC-018 (parity và blackbox của CI ở T053). Lượt 3
-  T042–T052 làm 2026-12-06; T053 chờ CI; parity T051 và deploy T052 chưa chạy ở máy (để CI chạy).
+  T042–T053 làm 2026-12-06 (c6832980, 326cc9fb; CI 47650461549 xanh); parity T051 và deploy T052 chạy ở CI.
