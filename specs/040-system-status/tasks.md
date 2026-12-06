@@ -50,7 +50,7 @@ quan xanh, commit, push khi `main` rảnh, CI xanh, `graphify update .`).
 
 **Purpose**: bảo đảm tài liệu của 040 đã ở `main` trước khi viết code.
 
-- [ ] T001 Kiểm `git status --short` và `git diff CLAUDE.md` (chỉ dòng "System status page (planned ...)" của 040): còn
+- [X] T001 Kiểm `git status --short` và `git diff CLAUDE.md` (chỉ dòng "System status page (planned ...)" của 040): còn
       `specs/040-system-status/`, `docs/speckit/040-system-status.md` hoặc dòng đó của `CLAUDE.md` chưa commit thì
       `git add` đúng ba đường dẫn đó và commit `docs(040): spec, plan and tasks for the system status page [skip ci]`
       với trailer Co-Authored-By; push khi `main` không có run CI đang chạy.
@@ -66,28 +66,28 @@ chúng.
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T002 [P] Thêm vào `api/services/server.service.test.ts` một `describe` gọi thẳng ba hàm export `testDatabase`,
+- [X] T002 [P] Thêm vào `api/services/server.service.test.ts` một `describe` gọi thẳng ba hàm export `testDatabase`,
       `testCache`, `testStorage` (R4): `testDatabase(checkID)` trả các khóa `<DB_CLIENT>:responseTime`,
       `<DB_CLIENT>:connectionsAvailable`, `<DB_CLIENT>:connectionsUsed`; `testCache` trả `{}` khi `CACHE_ENABLED` khác
       `true`, trả `cache:responseTime` khi bật; `testStorage` trả một khóa `storage:<location>:responseTime` mỗi
       location, `status: 'error'` khi `disk.write` ném lỗi. Các test có sẵn của `health()` giữ nguyên. Chạy đỏ.
-- [ ] T003 [P] Thêm ca `pending()` vào `api/services/backoffice-indexes.service.test.ts` (R7): trả dòng `creating` và
+- [X] T003 [P] Thêm ca `pending()` vào `api/services/backoffice-indexes.service.test.ts` (R7): trả dòng `creating` và
       `failed` của mọi collection, không trả dòng `ready`; dòng `creating` quá `STALE_MS` mà không có index hợp lệ đọc
       là `failed` (qua `view` có sẵn); người không phải admin bị từ chối như `list`. Chạy đỏ.
-- [ ] T004 [P] Thêm ca `loadedCount()` vào `api/flows.test.ts` (R10): 0 trước `initialize`; bằng số flow `active` sau
+- [X] T004 [P] Thêm ca `loadedCount()` vào `api/flows.test.ts` (R10): 0 trước `initialize`; bằng số flow `active` sau
       khi nạp; khi `reloadQueue` còn việc thì chờ `onIdle()` rồi mới đếm; sau `unload` là 0. Chạy đỏ.
 
 ### Implementation
 
-- [ ] T005 Sửa `api/services/server.service.ts` (file port, R4, điểm duyệt 1): đưa type `HealthCheck` và ba hàm
+- [X] T005 Sửa `api/services/server.service.ts` (file port, R4, điểm duyệt 1): đưa type `HealthCheck` và ba hàm
       `testDatabase`, `testCache`, `testStorage` ra mức module và `export`; mỗi hàm nhận `checkID` làm tham số và đọc
       `useEnv()` bên trong; nội dung còn lại không đổi một dòng; `health()` gọi lại đúng ba hàm theo thứ tự cũ trong
       `Promise.all`. Comment `// Backoffice (spec 040, R4): moved to module level so the status page can time each
       probe on its own; /server/health unchanged`. T002 và mọi test có sẵn của file xanh.
-- [ ] T006 [P] Thêm `pending()` public vào `api/services/backoffice-indexes.service.ts` (R7): kiểm quyền như `list`, đọc
+- [X] T006 [P] Thêm `pending()` public vào `api/services/backoffice-indexes.service.ts` (R7): kiểm quyền như `list`, đọc
       các dòng `status` `creating` hoặc `failed` của mọi collection, đưa qua `view`, trả `{ creating: Row[], failed:
       Row[] }`. Không chép luật `STALE_MS`. T003 xanh.
-- [ ] T007 [P] Thêm `loadedCount()` public, chỉ đọc, vào `FlowManager` trong `api/flows.ts` (file port, R10):
+- [X] T007 [P] Thêm `loadedCount()` public, chỉ đọc, vào `FlowManager` trong `api/flows.ts` (file port, R10):
       `if (this.reloadQueue.pending > 0) await this.reloadQueue.onIdle();` rồi trả `Object.keys(this.flows).length`.
       Comment `// Backoffice (spec 040, R10): ...`. T004 và các test có sẵn của file xanh.
 
@@ -105,7 +105,7 @@ FR-015..FR-017.
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T008 [P] [US1] Viết `api/status/status.test.ts` (nguồn được giả: knex mock, ba phép thử health, `checkMigrations`,
+- [X] T008 [P] [US1] Viết `api/status/status.test.ts` (nguồn được giả: knex mock, ba phép thử health, `checkMigrations`,
       `pending()`, `ExtensionsService.readAll`, `FlowManager.loadedCount`, `useRedis`; `cl/contracts/tests.md` "Unit
       API"): hệ thống khỏe → đủ chín section theo thứ tự FR-002, mỗi section có `status`, tổng `ok`, `instance` là
       `os.hostname()`; bảng ca mức độ SC-006 bằng `test.each` (đủ các dòng của `cl/contracts/tests.md`); mức tổng
@@ -115,10 +115,10 @@ FR-015..FR-017.
       câu lỗi → `version: null`, section không lỗi; chuỗi cắt 100 ký tự); `migrations` chỉ từ `boRequired`,
       `boCompleted`, `boMissing`, `boExtra` (FR-009); Redis không cấu hình → không gọi `useRedis`; `info` lỗi hoặc
       thiếu dòng `used_memory` → `memory_bytes: null`, mức không đổi; `flows.by_trigger` đếm theo `trigger`. Chạy đỏ.
-- [ ] T009 [P] [US1] Viết `api/controllers/backoffice-status.controller.test.ts` theo khuôn
+- [X] T009 [P] [US1] Viết `api/controllers/backoffice-status.controller.test.ts` theo khuôn
       `backoffice-sync.controller.test.ts`: admin → 200 `{ data }` từ `readStatus` (giả); `res.locals.cache === false`
       và header `Cache-Control: no-cache`. Chạy đỏ.
-- [ ] T010 [US1] Viết `parity/server/status.test.ts` (`cl/contracts/tests.md` "Parity"), phần US1: Directus
+- [X] T010 [US1] Viết `parity/server/status.test.ts` (`cl/contracts/tests.md` "Parity"), phần US1: Directus
       `GET /backoffice/status` với token admin → 404; Backoffice admin → 200, đủ chín section, `status` thuộc ba mức,
       `instance` không rỗng, `database.vendor` đúng vendor của lần chạy, `database.version` không rỗng,
       `migrations.applied === total` với `missing`, `unknown` rỗng; index lỗi (index unique trên dữ liệu trùng bằng
@@ -132,7 +132,7 @@ FR-015..FR-017.
 
 ### Implementation for User Story 1
 
-- [ ] T011 [US1] Viết `api/status/status.ts` (R2, R4–R11): `readStatus(context)` với context `{ knex, schema,
+- [X] T011 [US1] Viết `api/status/status.ts` (R2, R4–R11): `readStatus(context)` với context `{ knex, schema,
       accountability, extensionsService, indexesService }`; chín hàm section (`app`, `database`, `migrations`,
       `indexes`, `cache`, `redis`, `storage`, `extensions`, `flows`) gom bằng `Promise.allSettled`; ánh xạ kết quả
       health theo R4 (khóa theo `env['DB_CLIENT']`, ngưỡng và mức `warn` giữ của health; `CACHE_ENABLED` khác `true` →
@@ -142,7 +142,7 @@ FR-015..FR-017.
       `directus_flows` `status = 'active'` theo `trigger` và `getFlowManager().loadedCount()` (R10); `instance`,
       `version`, `node`, `uptime` (R11); mức tổng là mức nặng nhất. Section bị từ chối hoặc lỗi trả
       `{ status: 'error', error: 'ERROR' }` (bộ lọc mã ở T017). T008 xanh trừ các ca của US2, US3.
-- [ ] T012 [US1] Viết `api/controllers/backoffice-status.controller.ts` (R1): `@Controller('backoffice/status')`,
+- [X] T012 [US1] Viết `api/controllers/backoffice-status.controller.ts` (R1): `@Controller('backoffice/status')`,
       `@Get()`; kiểm quyền theo `private service(req, res)` của `backoffice-sync.controller.ts:53`–`:60`
       (`InvalidCredentialsError` khi không có user, `ForbiddenError` khi không admin) trước khi gọi `readStatus`;
       `res.locals['cache'] = false`; trả qua `respond`. Đăng ký trong `controllers` của `api/app.module.ts` cạnh
@@ -161,7 +161,7 @@ FR-015..FR-017.
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T014 [P] [US2] Thêm vào `api/status/status.test.ts`: lọc mã (R3): lỗi có `code` khớp `^[A-Za-z0-9_]{1,40}$` →
+- [X] T014 [P] [US2] Thêm vào `api/status/status.test.ts`: lọc mã (R3): lỗi có `code` khớp `^[A-Za-z0-9_]{1,40}$` →
       `error` là mã đó; không có `code` hoặc không khớp → `ERROR`; `message` có host và user không xuất hiện ở đâu trong
       kết quả; `output` của phép thử health chỉ cho `code`. Quét bí mật (SC-003): env giả `SECRET`, `DB_PASSWORD`,
       `DB_HOST`, `DB_USER`, `DB_DATABASE`, `REDIS`, `REDIS_PASSWORD`, `STORAGE_S3_KEY`, `STORAGE_S3_SECRET`,
@@ -172,7 +172,7 @@ FR-015..FR-017.
       chứa host → đúng một `warn` cho section đó, một chuỗi duy nhất gồm tên section và mã; không đối số là đối tượng
       lỗi, không chứa host, user, `stack`; section `warn`, `ok` không gọi logger. Index lỗi có `error` chứa host giả →
       không xuất hiện trong kết quả. Mật khẩu giả dựng từ các phần ghép (gitleaks). Chạy đỏ.
-- [ ] T015 [P] [US2] Thêm vào `api/controllers/backoffice-status.controller.test.ts`: không user (kể cả accountability
+- [X] T015 [P] [US2] Thêm vào `api/controllers/backoffice-status.controller.test.ts`: không user (kể cả accountability
       của phiên share và public policy có `admin_access`) → 401 `INVALID_CREDENTIALS`; user không admin → 403
       `FORBIDDEN`; hai trường hợp đều không gọi `readStatus` (không phép thử nào chạy); static token và API token có tên
       của admin → 200 (accountability giả có `admin: true`). Chạy đỏ.
@@ -188,7 +188,7 @@ FR-015..FR-017.
 
 ### Implementation for User Story 2
 
-- [ ] T017 [US2] Sửa `api/status/status.ts`: hàm `errorCode(err)` theo R3 dùng cho mọi section và mọi phép thử (cả
+- [X] T017 [US2] Sửa `api/status/status.ts`: hàm `errorCode(err)` theo R3 dùng cho mọi section và mọi phép thử (cả
       `output` của health); không chép `message`, `stack`; mỗi section `status: 'error'` ghi
       `useLogger().warn(\`[status] ${name} in ERROR state: ${code}\`)` (FR-019a), không truyền đối tượng lỗi. T014,
       T015, T016 xanh.
@@ -205,14 +205,14 @@ FR-015..FR-017.
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T018 [US3] Thêm vào `api/status/status.test.ts` (`vi.useFakeTimers()`): một section treo → section đó
+- [X] T018 [US3] Thêm vào `api/status/status.test.ts` (`vi.useFakeTimers()`): một section treo → section đó
       `{ status: 'error', error: 'TIMEOUT' }`, tám section kia có dữ liệu, lần gọi xong khi timer tới 5000 ms (không
       cộng dồn); một section ném lỗi đồng bộ → chỉ section đó lỗi; storage một location lỗi, location kia vẫn có số;
       phép thử chậm quá ngưỡng của health → warn kèm `ms`. Chạy đỏ.
 
 ### Implementation for User Story 3
 
-- [ ] T019 [US3] Sửa `api/status/status.ts` (R12): hằng `SECTION_TIMEOUT_MS = 5000`; mỗi section chạy trong
+- [X] T019 [US3] Sửa `api/status/status.ts` (R12): hằng `SECTION_TIMEOUT_MS = 5000`; mỗi section chạy trong
       `Promise.race` với một timer (xóa timer khi section xong); hết giờ → `TIMEOUT` và một dòng log theo T017. Comment
       `// shortcut: the work under a timed-out section is not cancelled (Knex, ioredis, storage have no common abort);
       it ends on the driver's own timeout.` T018 xanh.
@@ -229,7 +229,7 @@ FR-015..FR-017.
 
 ### Tests for User Story 4 (MANDATORY) ⚠️
 
-- [ ] T020 [US4] Viết `parity/deploy/status.test.ts` theo khuôn `parity/deploy/lockout.test.ts`: với mỗi
+- [X] T020 [US4] Viết `parity/deploy/status.test.ts` theo khuôn `parity/deploy/lockout.test.ts`: với mỗi
       `replicaUrl(i)` (`i` từ 1 tới `REPLICAS`) gọi `GET /backoffice/status` bằng `adminToken` → 200, `instance` bằng
       `docker inspect --format '{{.Config.Hostname}}'` của container replica đó (`containerName`), các `instance` khác
       nhau; qua `boLbUrl`, N lần gọi (N = 3 × `REPLICAS`) chỉ trả tên trong tập đó; `migrations.unknown` rỗng ở mọi
@@ -249,10 +249,10 @@ biệt; docs API có route mới.
 
 ### Tests for User Story 5 (MANDATORY) ⚠️
 
-- [ ] T021 [P] [US5] Thêm D-224 và D-224.1 (loại `doc`, `feature: '040'`) vào `tests/parity/accepted-differences.ts`
+- [X] T021 [P] [US5] Thêm D-224 và D-224.1 (loại `doc`, `feature: '040'`) vào `tests/parity/accepted-differences.ts`
       theo khuôn khối D-222 (`:865`); `pnpm --dir tests/parity exec vitest run src/accepted-differences.test.ts` xanh
       (bảng của `cl/spec.md` đọc được, mã khớp).
-- [ ] T022 [P] [US5] Thêm operation `GET /backoffice/status` vào `web/docs/api/supplement/backoffice.yaml` (mô tả, chỉ
+- [X] T022 [P] [US5] Thêm operation `GET /backoffice/status` vào `web/docs/api/supplement/backoffice.yaml` (mô tả, chỉ
       admin, 401/403, dạng `SystemStatus` của `cl/data-model.md`, không chữ Directus) và bản tiếng Anh vào
       `web/docs/api/supplement/en.json`; chạy `node apps/web/scripts/sync-docs-api.mjs` và
       `node apps/web/scripts/sync-docs-api.mjs --missing` (không còn mục thiếu); sửa số operation trong

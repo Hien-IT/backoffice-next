@@ -21,6 +21,7 @@ import { BackofficePasswordRulesController } from './controllers/backoffice-pass
 import { BackofficePermissionsController } from './controllers/backoffice-permissions.controller.js';
 import { BackofficeSessionsController } from './controllers/backoffice-sessions.controller.js';
 import { BackofficeTokensController } from './controllers/backoffice-tokens.controller.js';
+import { BackofficeStatusController } from './controllers/backoffice-status.controller.js';
 import { BackofficeSyncController } from './controllers/backoffice-sync.controller.js';
 import { BackofficeUsersPasswordController } from './controllers/backoffice-users-password.controller.js';
 import { PermissionsController } from './controllers/permissions.controller.js';
@@ -90,6 +91,7 @@ export class TusModule implements NestModule {
 		// Backoffice (spec 031, D-212)
 		BackofficeExtensionsController,
 		// Backoffice (spec 032, D-214): environment sync.
+		BackofficeStatusController,
 		BackofficeSyncController,
 		PoliciesController,
 		RelationsController,

@@ -7,7 +7,7 @@ import { rateLimiterGlobal } from '../middleware/rate-limiter-global.js';
 import { rateLimiter } from '../middleware/rate-limiter-ip.js';
 import * as server from '../server.js';
 import { getStorage } from '../storage/index.js';
-import { ServerService } from './server.service.js';
+import { ServerService, testCache, testDatabase, testStorage } from './server.service.js';
 
 vi.mock('@backoffice/env');
 vi.mock('../cache.js');
@@ -160,6 +160,38 @@ describe('health', () => {
 	test('server shutting down (SERVER_ONLINE=false) → error', async () => {
 		vi.mocked(server).SERVER_ONLINE = false;
 		expect(await new ServerService({}).health()).toEqual({ status: 'error' });
+	});
+});
+
+describe('health probes at module level (spec 040, R4)', () => {
+	test('testDatabase returns the three DB_CLIENT keys', async () => {
+		const checks = await testDatabase();
+		expect(Object.keys(checks)).toEqual(['pg:responseTime', 'pg:connectionsAvailable', 'pg:connectionsUsed']);
+		expect(checks['pg:responseTime']![0]!.status).toBe('ok');
+		expect(checks['pg:connectionsUsed']![0]!.observedValue).toBe(1);
+	});
+
+	test('testCache is empty unless CACHE_ENABLED, then sets and deletes the check key', async () => {
+		expect(await testCache('abcde')).toEqual({});
+
+		vi.mocked(useEnv).mockReturnValue({ CACHE_ENABLED: true });
+		const checks = await testCache('abcde');
+		expect(Object.keys(checks)).toEqual(['cache:responseTime']);
+		expect(cache.set).toHaveBeenCalledWith('directus-health-abcde', true, 5);
+		expect(cache.delete).toHaveBeenCalledWith('directus-health-abcde');
+	});
+
+	test('testStorage returns one key per location, error when the write throws', async () => {
+		vi.mocked(useEnv).mockReturnValue({ STORAGE_LOCATIONS: 'local,s3' });
+		write
+			.mockResolvedValueOnce(undefined)
+			.mockRejectedValueOnce(Object.assign(new Error('down'), { code: 'ECONNREFUSED' }));
+
+		const checks = await testStorage('abcde');
+		expect(Object.keys(checks)).toEqual(['storage:local:responseTime', 'storage:s3:responseTime']);
+		expect(checks['storage:local:responseTime']![0]!.status).toBe('ok');
+		expect(checks['storage:s3:responseTime']![0]!.status).toBe('error');
+		expect(write).toHaveBeenCalledWith('directus-health-file', expect.anything());
 	});
 });
 

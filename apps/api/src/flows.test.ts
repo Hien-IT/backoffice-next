@@ -147,4 +147,29 @@ describe('FlowManager', () => {
 
 		expect(manager.getFlow('test-flow-id')).toEqual(mockFlow);
 	});
+
+	test('loadedCount: 0 before initialize, the active flows after load, waits for a pending reload, 0 after unload (spec 040, R10)', async () => {
+		const flow = (id: string) =>
+			({ id, status: 'active', trigger: 'manual', operations: [], options: {} }) as unknown as Flow;
+		const { FlowsService } = await import('./services/flows.service.js');
+
+		vi.mocked(FlowsService).mockImplementation(
+			() => ({ readByQuery: vi.fn().mockResolvedValue([flow('a'), flow('b')]) }) as any,
+		);
+
+		const manager = getFlowManager();
+		expect(await manager.loadedCount()).toBe(0);
+
+		await manager.initialize();
+		expect(await manager.loadedCount()).toBe(2);
+
+		(manager as any).reloadQueue.add(async () => {
+			await new Promise((r) => setTimeout(r, 5));
+			(manager as any).flows['c'] = flow('c');
+		});
+		expect(await manager.loadedCount()).toBe(3);
+
+		await manager.unload();
+		expect(await manager.loadedCount()).toBe(0);
+	});
 });

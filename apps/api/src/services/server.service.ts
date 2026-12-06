@@ -140,15 +140,6 @@ export class ServerService {
 			};
 		};
 
-		type HealthCheck = {
-			componentType: 'system' | 'datastore' | 'objectstore' | 'email' | 'cache' | 'ratelimiter';
-			observedValue?: number | string | boolean;
-			observedUnit?: string;
-			status: 'ok' | 'warn' | 'error';
-			output?: any;
-			threshold?: number;
-		};
-
 		const data: HealthData = {
 			status: 'ok',
 			releaseId: DIRECTUS_COMPAT_VERSION,
@@ -156,10 +147,10 @@ export class ServerService {
 			checks: merge(
 				...(await Promise.all([
 					testDatabase(),
-					testCache(),
+					testCache(checkID),
 					testRateLimiter(),
 					testRateLimiterGlobal(),
-					testStorage(),
+					testStorage(checkID),
 					testEmail(),
 				])),
 			),
@@ -195,105 +186,6 @@ export class ServerService {
 			return { status: data.status };
 		} else {
 			return data;
-		}
-
-		async function testDatabase(): Promise<Record<string, HealthCheck[]>> {
-			const database = getDatabase();
-			const client = env['DB_CLIENT'];
-
-			const checks: Record<string, HealthCheck[]> = {};
-
-			// Response time
-			// ----------------------------------------------------------------------------------------
-			checks[`${client}:responseTime`] = [
-				{
-					status: 'ok',
-					componentType: 'datastore',
-					observedUnit: 'ms',
-					observedValue: 0,
-					threshold: env['DB_HEALTHCHECK_THRESHOLD'] ? +env['DB_HEALTHCHECK_THRESHOLD'] : 150,
-				},
-			];
-
-			const startTime = performance.now();
-
-			if (await hasDatabaseConnection()) {
-				checks[`${client}:responseTime`]![0]!.status = 'ok';
-			} else {
-				checks[`${client}:responseTime`]![0]!.status = 'error';
-				checks[`${client}:responseTime`]![0]!.output = `Can't connect to the database.`;
-			}
-
-			const endTime = performance.now();
-			checks[`${client}:responseTime`]![0]!.observedValue = +(endTime - startTime).toFixed(3);
-
-			if (
-				Number(checks[`${client}:responseTime`]![0]!.observedValue!) >
-					checks[`${client}:responseTime`]![0]!.threshold! &&
-				checks[`${client}:responseTime`]![0]!.status !== 'error'
-			) {
-				checks[`${client}:responseTime`]![0]!.status = 'warn';
-			}
-
-			checks[`${client}:connectionsAvailable`] = [
-				{
-					status: 'ok',
-					componentType: 'datastore',
-					observedValue: database.client.pool.numFree(),
-				},
-			];
-
-			checks[`${client}:connectionsUsed`] = [
-				{
-					status: 'ok',
-					componentType: 'datastore',
-					observedValue: database.client.pool.numUsed(),
-				},
-			];
-
-			return checks;
-		}
-
-		async function testCache(): Promise<Record<string, HealthCheck[]>> {
-			if (env['CACHE_ENABLED'] !== true) {
-				return {};
-			}
-
-			const { cache } = getCache();
-
-			const checks: Record<string, HealthCheck[]> = {
-				'cache:responseTime': [
-					{
-						status: 'ok',
-						componentType: 'cache',
-						observedValue: 0,
-						observedUnit: 'ms',
-						threshold: env['CACHE_HEALTHCHECK_THRESHOLD'] ? +env['CACHE_HEALTHCHECK_THRESHOLD'] : 150,
-					},
-				],
-			};
-
-			const startTime = performance.now();
-
-			try {
-				await cache!.set(`directus-health-${checkID}`, true, 5);
-				await cache!.delete(`directus-health-${checkID}`);
-			} catch (err: any) {
-				checks['cache:responseTime']![0]!.status = 'error';
-				checks['cache:responseTime']![0]!.output = err;
-			} finally {
-				const endTime = performance.now();
-				checks['cache:responseTime']![0]!.observedValue = +(endTime - startTime).toFixed(3);
-
-				if (
-					checks['cache:responseTime']![0]!.observedValue > checks['cache:responseTime']![0]!.threshold! &&
-					checks['cache:responseTime']![0]!.status !== 'error'
-				) {
-					checks['cache:responseTime']![0]!.status = 'warn';
-				}
-			}
-
-			return checks;
 		}
 
 		async function testRateLimiter(): Promise<Record<string, HealthCheck[]>> {
@@ -379,49 +271,6 @@ export class ServerService {
 			return checks;
 		}
 
-		async function testStorage(): Promise<Record<string, HealthCheck[]>> {
-			const storage = await getStorage();
-
-			const checks: Record<string, HealthCheck[]> = {};
-
-			for (const location of toArray(env['STORAGE_LOCATIONS'] as string)) {
-				const disk = storage.location(location);
-				const envThresholdKey = `STORAGE_${location}_HEALTHCHECK_THRESHOLD`.toUpperCase();
-
-				checks[`storage:${location}:responseTime`] = [
-					{
-						status: 'ok',
-						componentType: 'objectstore',
-						observedValue: 0,
-						observedUnit: 'ms',
-						threshold: env[envThresholdKey] ? +(env[envThresholdKey] as string) : 750,
-					},
-				];
-
-				const startTime = performance.now();
-
-				try {
-					await disk.write('directus-health-file', Readable.from([checkID]));
-				} catch (err: any) {
-					checks[`storage:${location}:responseTime`]![0]!.status = 'error';
-					checks[`storage:${location}:responseTime`]![0]!.output = err;
-				} finally {
-					const endTime = performance.now();
-					checks[`storage:${location}:responseTime`]![0]!.observedValue = +(endTime - startTime).toFixed(3);
-
-					if (
-						Number(checks[`storage:${location}:responseTime`]![0]!.observedValue!) >
-							checks[`storage:${location}:responseTime`]![0]!.threshold! &&
-						checks[`storage:${location}:responseTime`]![0]!.status !== 'error'
-					) {
-						checks[`storage:${location}:responseTime`]![0]!.status = 'warn';
-					}
-				}
-			}
-
-			return checks;
-		}
-
 		// D-07: no mail transport in Backoffice (Principle X), so the email component is always ok.
 		async function testEmail(): Promise<Record<string, HealthCheck[]>> {
 			return {
@@ -434,4 +283,159 @@ export class ServerService {
 			};
 		}
 	}
+}
+
+// Backoffice (spec 040, R4): HealthCheck and the database, cache and storage probes moved to module level so the
+// status page can time each probe on its own; /server/health unchanged.
+export type HealthCheck = {
+	componentType: 'system' | 'datastore' | 'objectstore' | 'email' | 'cache' | 'ratelimiter';
+	observedValue?: number | string | boolean;
+	observedUnit?: string;
+	status: 'ok' | 'warn' | 'error';
+	output?: any;
+	threshold?: number;
+};
+
+export async function testDatabase(): Promise<Record<string, HealthCheck[]>> {
+	const env = useEnv();
+	const database = getDatabase();
+	const client = env['DB_CLIENT'];
+
+	const checks: Record<string, HealthCheck[]> = {};
+
+	// Response time
+	// ----------------------------------------------------------------------------------------
+	checks[`${client}:responseTime`] = [
+		{
+			status: 'ok',
+			componentType: 'datastore',
+			observedUnit: 'ms',
+			observedValue: 0,
+			threshold: env['DB_HEALTHCHECK_THRESHOLD'] ? +env['DB_HEALTHCHECK_THRESHOLD'] : 150,
+		},
+	];
+
+	const startTime = performance.now();
+
+	if (await hasDatabaseConnection()) {
+		checks[`${client}:responseTime`]![0]!.status = 'ok';
+	} else {
+		checks[`${client}:responseTime`]![0]!.status = 'error';
+		checks[`${client}:responseTime`]![0]!.output = `Can't connect to the database.`;
+	}
+
+	const endTime = performance.now();
+	checks[`${client}:responseTime`]![0]!.observedValue = +(endTime - startTime).toFixed(3);
+
+	if (
+		Number(checks[`${client}:responseTime`]![0]!.observedValue!) > checks[`${client}:responseTime`]![0]!.threshold! &&
+		checks[`${client}:responseTime`]![0]!.status !== 'error'
+	) {
+		checks[`${client}:responseTime`]![0]!.status = 'warn';
+	}
+
+	checks[`${client}:connectionsAvailable`] = [
+		{
+			status: 'ok',
+			componentType: 'datastore',
+			observedValue: database.client.pool.numFree(),
+		},
+	];
+
+	checks[`${client}:connectionsUsed`] = [
+		{
+			status: 'ok',
+			componentType: 'datastore',
+			observedValue: database.client.pool.numUsed(),
+		},
+	];
+
+	return checks;
+}
+
+export async function testCache(checkID: string): Promise<Record<string, HealthCheck[]>> {
+	const env = useEnv();
+	if (env['CACHE_ENABLED'] !== true) {
+		return {};
+	}
+
+	const { cache } = getCache();
+
+	const checks: Record<string, HealthCheck[]> = {
+		'cache:responseTime': [
+			{
+				status: 'ok',
+				componentType: 'cache',
+				observedValue: 0,
+				observedUnit: 'ms',
+				threshold: env['CACHE_HEALTHCHECK_THRESHOLD'] ? +env['CACHE_HEALTHCHECK_THRESHOLD'] : 150,
+			},
+		],
+	};
+
+	const startTime = performance.now();
+
+	try {
+		await cache!.set(`directus-health-${checkID}`, true, 5);
+		await cache!.delete(`directus-health-${checkID}`);
+	} catch (err: any) {
+		checks['cache:responseTime']![0]!.status = 'error';
+		checks['cache:responseTime']![0]!.output = err;
+	} finally {
+		const endTime = performance.now();
+		checks['cache:responseTime']![0]!.observedValue = +(endTime - startTime).toFixed(3);
+
+		if (
+			checks['cache:responseTime']![0]!.observedValue > checks['cache:responseTime']![0]!.threshold! &&
+			checks['cache:responseTime']![0]!.status !== 'error'
+		) {
+			checks['cache:responseTime']![0]!.status = 'warn';
+		}
+	}
+
+	return checks;
+}
+
+export async function testStorage(checkID: string): Promise<Record<string, HealthCheck[]>> {
+	const env = useEnv();
+	const storage = await getStorage();
+
+	const checks: Record<string, HealthCheck[]> = {};
+
+	for (const location of toArray(env['STORAGE_LOCATIONS'] as string)) {
+		const disk = storage.location(location);
+		const envThresholdKey = `STORAGE_${location}_HEALTHCHECK_THRESHOLD`.toUpperCase();
+
+		checks[`storage:${location}:responseTime`] = [
+			{
+				status: 'ok',
+				componentType: 'objectstore',
+				observedValue: 0,
+				observedUnit: 'ms',
+				threshold: env[envThresholdKey] ? +(env[envThresholdKey] as string) : 750,
+			},
+		];
+
+		const startTime = performance.now();
+
+		try {
+			await disk.write('directus-health-file', Readable.from([checkID]));
+		} catch (err: any) {
+			checks[`storage:${location}:responseTime`]![0]!.status = 'error';
+			checks[`storage:${location}:responseTime`]![0]!.output = err;
+		} finally {
+			const endTime = performance.now();
+			checks[`storage:${location}:responseTime`]![0]!.observedValue = +(endTime - startTime).toFixed(3);
+
+			if (
+				Number(checks[`storage:${location}:responseTime`]![0]!.observedValue!) >
+					checks[`storage:${location}:responseTime`]![0]!.threshold! &&
+				checks[`storage:${location}:responseTime`]![0]!.status !== 'error'
+			) {
+				checks[`storage:${location}:responseTime`]![0]!.status = 'warn';
+			}
+		}
+	}
+
+	return checks;
 }

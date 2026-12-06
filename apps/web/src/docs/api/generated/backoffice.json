@@ -3794,6 +3794,139 @@
 			"backofficeOnly": true,
 			"access": "admin",
 			"anchor": "ap-dung-cac-dong-da-chon"
+		},
+		{
+			"id": "getSystemStatus",
+			"method": "GET",
+			"path": "/backoffice/status",
+			"summary": "Đọc trạng thái hệ thống",
+			"description": "Trạng thái của instance đã trả lời request: nhãn tổng (ok, warn, error), tên instance và chín phần (ứng dụng, database, migration, index, cache, Redis, storage, extension, flow). Phần lỗi chỉ có mã lỗi, không có thông báo, giá trị bí mật, host hay đường dẫn. Mỗi lần gọi ghi một file thử ở từng storage location và một khóa thử của cache, như `/server/health`. Câu trả lời không bao giờ lấy từ cache.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [],
+			"responses": [
+				{
+					"status": "200",
+					"description": "Thành công, kể cả khi có phần lỗi",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"type": "object",
+								"properties": {
+									"status": {
+										"type": "string",
+										"enum": [
+											"ok",
+											"warn",
+											"error"
+										],
+										"description": "Mức nặng nhất của chín phần.",
+										"example": "ok"
+									},
+									"instance": {
+										"type": "string",
+										"description": "Tên máy (hostname) của instance đã trả lời.",
+										"example": "backoffice-api-7c9d8f5b6-x2k4q"
+									},
+									"sections": {
+										"type": "object",
+										"description": "Chín phần, mỗi phần có `status` và các số của nó; phần không đọc được chỉ có `status` và `error`.",
+										"example": {
+											"database": {
+												"status": "ok",
+												"vendor": "postgres",
+												"version": "16.4",
+												"response": {
+													"status": "ok",
+													"ms": 1.2
+												},
+												"connections": {
+													"used": 1,
+													"free": 4
+												}
+											},
+											"storage": {
+												"status": "error",
+												"locations": [
+													{
+														"name": "s3",
+														"status": "error",
+														"ms": 1203.5,
+														"error": "ECONNREFUSED"
+													}
+												]
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Người gọi không phải quản trị viên"
+				}
+			],
+			"rest": "curl \"https://backoffice.example.com/backoffice/status\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"responseExample": {
+				"data": {
+					"status": "ok",
+					"instance": "backoffice-api-7c9d8f5b6-x2k4q",
+					"sections": {
+						"database": {
+							"status": "ok",
+							"vendor": "postgres",
+							"version": "16.4",
+							"response": {
+								"status": "ok",
+								"ms": 1.2
+							},
+							"connections": {
+								"used": 1,
+								"free": 4
+							}
+						},
+						"storage": {
+							"status": "error",
+							"locations": [
+								{
+									"name": "s3",
+									"status": "error",
+									"ms": 1203.5,
+									"error": "ECONNREFUSED"
+								}
+							]
+						}
+					}
+				}
+			},
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "doc-trang-thai-he-thong"
 		}
 	],
 	"schemas": {

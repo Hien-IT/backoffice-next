@@ -160,6 +160,14 @@ class FlowManager {
 		return this.flows[id];
 	}
 
+	// Backoffice (spec 040, R10): read-only count of the flows this instance has loaded, for the status page; waits
+	// for a queued reload like runOperationFlow.
+	public async loadedCount(): Promise<number> {
+		if (this.reloadQueue.pending > 0) await this.reloadQueue.onIdle();
+
+		return Object.keys(this.flows).length;
+	}
+
 	private async load(): Promise<void> {
 		const logger = useLogger();
 

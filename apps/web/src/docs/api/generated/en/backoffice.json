@@ -3794,6 +3794,139 @@
 			"backofficeOnly": true,
 			"access": "admin",
 			"anchor": "apply-the-selected-rows"
+		},
+		{
+			"id": "getSystemStatus",
+			"method": "GET",
+			"path": "/backoffice/status",
+			"summary": "Read the system status",
+			"description": "The status of the instance that answered the request: an overall level (ok, warn, error), the instance name and nine sections (app, database, migrations, indexes, cache, Redis, storage, extensions, flows). A failed part only carries an error code, never a message, secret value, host or path. Each call writes a test file in every storage location and a test cache key, like `/server/health`. The answer never comes from the cache.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [],
+			"responses": [
+				{
+					"status": "200",
+					"description": "Success, also when a section failed",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"type": "object",
+								"properties": {
+									"status": {
+										"type": "string",
+										"enum": [
+											"ok",
+											"warn",
+											"error"
+										],
+										"description": "The worst level of the nine sections.",
+										"example": "ok"
+									},
+									"instance": {
+										"type": "string",
+										"description": "The hostname of the instance that answered.",
+										"example": "backoffice-api-7c9d8f5b6-x2k4q"
+									},
+									"sections": {
+										"type": "object",
+										"description": "Nine sections, each with its `status` and its numbers; a section that could not be read only has `status` and `error`.",
+										"example": {
+											"database": {
+												"status": "ok",
+												"vendor": "postgres",
+												"version": "16.4",
+												"response": {
+													"status": "ok",
+													"ms": 1.2
+												},
+												"connections": {
+													"used": 1,
+													"free": 4
+												}
+											},
+											"storage": {
+												"status": "error",
+												"locations": [
+													{
+														"name": "s3",
+														"status": "error",
+														"ms": 1203.5,
+														"error": "ECONNREFUSED"
+													}
+												]
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "The caller is not an administrator"
+				}
+			],
+			"rest": "curl \"https://backoffice.example.com/backoffice/status\" \\\n  -H \"Authorization: Bearer <token>\"",
+			"graphql": false,
+			"responseExample": {
+				"data": {
+					"status": "ok",
+					"instance": "backoffice-api-7c9d8f5b6-x2k4q",
+					"sections": {
+						"database": {
+							"status": "ok",
+							"vendor": "postgres",
+							"version": "16.4",
+							"response": {
+								"status": "ok",
+								"ms": 1.2
+							},
+							"connections": {
+								"used": 1,
+								"free": 4
+							}
+						},
+						"storage": {
+							"status": "error",
+							"locations": [
+								{
+									"name": "s3",
+									"status": "error",
+									"ms": 1203.5,
+									"error": "ECONNREFUSED"
+								}
+							]
+						}
+					}
+				}
+			},
+			"backofficeOnly": true,
+			"access": "admin",
+			"anchor": "read-the-system-status"
 		}
 	],
 	"schemas": {

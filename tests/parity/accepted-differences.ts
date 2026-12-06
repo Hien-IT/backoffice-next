@@ -897,5 +897,19 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		kind: 'doc',
 		reason:
 			'PATCH /users/:id (REST, GraphQL, import) with bo_locked_until in the payload answers 400 INVALID_PAYLOAD at Backoffice, like tfa_secret: the lock end only changes through a lock, the unlock route, a new password or a successful login; Directus writes it like any field of directus_users (200). Migration 20261205C adds the column with a hidden, read-only directus_fields row. tests/parity/src/auth/lockout.test.ts.',
+	}, // Spec 040 (D-224, D-224.1): system status page.
+	{
+		id: 'D-224',
+		feature: '040',
+		kind: 'doc',
+		reason:
+			'GET /backoffice/status exists at Backoffice only (Directus 404), for admin_access only (401 without a user, share session included; 403 for others): an overall level, the hostname of the instance that answered and nine sections (app, database, migrations, indexes, cache, redis, storage, extensions, flows), each ok, warn or error; failures only carry a filtered error code, never a message, secret, host or path; never in the shared response cache; writes only the test file and cache key of /server/health. /server/health, /server/info and /server/ping answer as before. tests/parity/src/server/status.test.ts checks each app, deploy/status.test.ts the replicas.',
+	},
+	{
+		id: 'D-224.1',
+		feature: '040',
+		kind: 'doc',
+		reason:
+			'The Backoffice app shows a System Status row in the Settings menu and a read-only page at /settings/status with a Refresh button, only when the API is Backoffice (the probe of Environment Sync, 032) and the viewer is admin; the page never reloads by itself. E2E settings-status.spec.ts.',
 	},
 ];

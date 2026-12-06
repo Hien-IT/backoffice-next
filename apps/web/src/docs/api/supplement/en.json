@@ -295,5 +295,11 @@
 	"Xóa thời điểm hết khóa và bộ đếm lần đăng nhập sai của user, để user đăng nhập lại được ngay. Không đổi trạng thái, phiên hay token của user. User không bị khóa vẫn trả 204.": "Clears the lock end and the failed login counter of the user, so the user can sign in again at once. The status, sessions and tokens of the user do not change. A user that is not locked still answers 204.",
 	"Đã mở khóa, hoặc user không bị khóa": "Unlocked, or the user was not locked",
 	"Số lần đăng nhập sai liên tiếp trước khi khóa tạm (0 đến 100; trống hoặc 0 là không đặt). Phải đi cùng số phút khóa.": "Failed logins in a row before the account is temporarily locked (0 to 100; empty or 0 means not set). Must be set together with the lockout minutes.",
-	"Số phút khóa tạm (0 đến 1440; trống hoặc 0 là không đặt). Phải đi cùng số lần đăng nhập sai.": "Minutes of the temporary lock (0 to 1440; empty or 0 means not set). Must be set together with the failed login count."
+	"Số phút khóa tạm (0 đến 1440; trống hoặc 0 là không đặt). Phải đi cùng số lần đăng nhập sai.": "Minutes of the temporary lock (0 to 1440; empty or 0 means not set). Must be set together with the failed login count.",
+	"Đọc trạng thái hệ thống": "Read the system status",
+	"Trạng thái của instance đã trả lời request: nhãn tổng (ok, warn, error), tên instance và chín phần (ứng dụng, database, migration, index, cache, Redis, storage, extension, flow). Phần lỗi chỉ có mã lỗi, không có thông báo, giá trị bí mật, host hay đường dẫn. Mỗi lần gọi ghi một file thử ở từng storage location và một khóa thử của cache, như `/server/health`. Câu trả lời không bao giờ lấy từ cache.": "The status of the instance that answered the request: an overall level (ok, warn, error), the instance name and nine sections (app, database, migrations, indexes, cache, Redis, storage, extensions, flows). A failed part only carries an error code, never a message, secret value, host or path. Each call writes a test file in every storage location and a test cache key, like `/server/health`. The answer never comes from the cache.",
+	"Thành công, kể cả khi có phần lỗi": "Success, also when a section failed",
+	"Mức nặng nhất của chín phần.": "The worst level of the nine sections.",
+	"Tên máy (hostname) của instance đã trả lời.": "The hostname of the instance that answered.",
+	"Chín phần, mỗi phần có `status` và các số của nó; phần không đọc được chỉ có `status` và `error`.": "Nine sections, each with its `status` and its numbers; a section that could not be read only has `status` and `error`."
 }

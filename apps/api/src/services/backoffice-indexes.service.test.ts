@@ -18,7 +18,10 @@ const localSchemaCache = new Map<string, unknown>();
 vi.mock('../cache.js', () => ({
 	getCache: () => ({
 		cache: { clear: vi.fn() },
-		localSchemaCache: { get: async (k: string) => localSchemaCache.get(k), set: async (k: string, v: unknown) => void localSchemaCache.set(k, v) },
+		localSchemaCache: {
+			get: async (k: string) => localSchemaCache.get(k),
+			set: async (k: string, v: unknown) => void localSchemaCache.set(k, v),
+		},
 	}),
 	clearSystemCache: vi.fn(),
 	getCacheValue: vi.fn(),
@@ -104,7 +107,9 @@ const sqliteIndexes = async (table = 'articles') =>
 
 describe('validate (research R6)', () => {
 	test('403 for system collections, unknown collections and non-admins', async () => {
-		await expect(service().create('directus_users', { fields: ['email'] })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+		await expect(service().create('directus_users', { fields: ['email'] })).rejects.toMatchObject({
+			code: 'FORBIDDEN',
+		});
 		await expect(service().create('backoffice_permissions', { fields: ['policy'] })).rejects.toMatchObject({
 			code: 'FORBIDDEN',
 		});
@@ -222,6 +227,40 @@ describe('create and list (US1)', () => {
 	});
 });
 
+describe('pending (spec 040, R7)', () => {
+	test('creating and failed rows of every collection, never ready; a stale creating row reads failed; admin only', async () => {
+		await service().create('articles', { fields: ['name'] });
+		await settled();
+
+		const old = new Date(Date.now() - 2 * 3600_000).toISOString().slice(0, 19).replace('T', ' ');
+		const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+		const row = (id: string, collection: string, name: string, status: string, date_created = now) => ({
+			id: `3f6c1b2a-9d4e-4c8b-8a1f-2b3c4d5e6f${id}`,
+			collection,
+			name,
+			fields: JSON.stringify(['note']),
+			type: 'btree',
+			unique: false,
+			status,
+			date_created,
+		});
+		await db(TABLE).insert([
+			row('81', 'articles', 'articles_note_index', 'creating'),
+			row('82', 'articles', 'articles_old_index', 'creating', old),
+			row('83', 'other_table', 'other_table_note_index', 'failed'),
+		]);
+
+		const { creating, failed } = await service().pending();
+		expect(creating.map((r) => r.name)).toEqual(['articles_note_index']);
+		expect(failed.map((r) => r.name).sort()).toEqual(['articles_old_index', 'other_table_note_index']);
+		expect(failed.find((r) => r.name === 'articles_old_index')).toMatchObject({
+			error: expect.stringMatching(/stopped/),
+		});
+
+		await expect(service(editor).pending()).rejects.toMatchObject({ code: 'FORBIDDEN' });
+	});
+});
+
 describe('job failures, missing and stale rows (US3, US4)', () => {
 	test('a failing build sets failed with the error and keeps the row', async () => {
 		await db('articles').insert([
@@ -284,9 +323,9 @@ describe('job failures, missing and stale rows (US3, US4)', () => {
 
 		// Postgres: a build still running keeps it creating (analyze U1).
 		state.building = true;
-		expect(
-			(await service().list('articles')).data.find((r) => r.name === 'articles_note_index'),
-		).toMatchObject({ status: 'creating' });
+		expect((await service().list('articles')).data.find((r) => r.name === 'articles_note_index')).toMatchObject({
+			status: 'creating',
+		});
 	});
 
 	test('remove drops the index and the row; a creating row is refused; a missing row is just deleted', async () => {

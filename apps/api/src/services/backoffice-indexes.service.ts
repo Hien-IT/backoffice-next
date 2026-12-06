@@ -85,6 +85,25 @@ export class BackofficeIndexesService extends ItemsService {
 		return { data, meta: this.meta() };
 	}
 
+	/** Spec 040 (R7): rows still building or failed on every collection, read like `list` (stale rule included). */
+	async pending(): Promise<{ creating: IndexView[]; failed: IndexView[] }> {
+		this.assertAdmin();
+
+		const rows = await this.readByQuery({
+			filter: { status: { _in: ['creating', 'failed'] } },
+			sort: ['date_created'],
+			limit: -1,
+		});
+		const result: { creating: IndexView[]; failed: IndexView[] } = { creating: [], failed: [] };
+
+		for (const row of rows) {
+			const view = await this.view(this.normalize(row));
+			result[view.status === 'failed' ? 'failed' : 'creating'].push(view);
+		}
+
+		return result;
+	}
+
 	/** Validates, inserts the `creating` row and starts the job; the caller answers 202 with the row. */
 	async create(
 		collection: string,
@@ -215,7 +234,8 @@ export class BackofficeIndexesService extends ItemsService {
 			if (!info || info.alias) reject(`"${field}" is not a column of ${collection}`);
 
 			if (type === 'trigram') {
-				if (!TRIGRAM_TYPES.has(info!.type)) reject(`A trigram index needs a string or text field, "${field}" is ${info!.type}`);
+				if (!TRIGRAM_TYPES.has(info!.type))
+					reject(`A trigram index needs a string or text field, "${field}" is ${info!.type}`);
 			} else if (!BTREE_TYPES.has(info!.type)) {
 				reject(`Field "${field}" of type ${info!.type} cannot be indexed`);
 			} else if (info!.type === 'text' && this.client === 'mysql') {
@@ -260,7 +280,7 @@ export class BackofficeIndexesService extends ItemsService {
 		};
 	}
 
-	private async view(row: IndexRow, catalog: Map<string, CatalogIndex> | null): Promise<IndexView> {
+	private async view(row: IndexRow, catalog?: Map<string, CatalogIndex> | null): Promise<IndexView> {
 		if (row.status === 'creating' && (await this.isStale(row, catalog))) {
 			return { ...row, status: 'failed', error: 'Index build stopped (replica shut down)', missing: null };
 		}
@@ -269,7 +289,8 @@ export class BackofficeIndexesService extends ItemsService {
 
 		// Gone, or (MySQL, SQLite after DR dropped a column) still there under the same name with other columns.
 		const entry = catalog.get(row.name);
-		const changed = entry !== undefined && row.type === 'btree' && JSON.stringify(entry.columns) !== JSON.stringify(row.fields);
+		const changed =
+			entry !== undefined && row.type === 'btree' && JSON.stringify(entry.columns) !== JSON.stringify(row.fields);
 		return { ...row, missing: entry === undefined || changed };
 	}
 
@@ -303,7 +324,9 @@ function isoDate(value: unknown): string {
 	if (value instanceof Date) return value.toISOString();
 	if (typeof value === 'number') return new Date(value).toISOString();
 	const text = String(value ?? '');
-	return /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(text) ? new Date(text.replace(' ', 'T') + 'Z').toISOString() : text;
+	return /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(text)
+		? new Date(text.replace(' ', 'T') + 'Z').toISOString()
+		: text;
 }
 
 /** No directus_fields rows: cast the JSON and boolean columns on a copy of the shared SchemaOverview (as 025). */
