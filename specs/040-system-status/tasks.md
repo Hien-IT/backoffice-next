@@ -557,13 +557,15 @@ chọn dòng không gọi API).
 
 ### Đóng lượt 4
 
-- [ ] T062 Đóng lượt 4: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e`, `eslint apps/web-e2e`;
+- [X] T062 Đóng lượt 4: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e`, `eslint apps/web-e2e`;
       `pnpm nx run web:test:unit`; browser test `StatusRoute`; `pnpm nx run web:build`; E2E T060 ở ba cấu hình trên CI.
       Ghi ghi chú "(040 bổ sung: …)" ở `specs/019-deployment-packaging/spec.md` (danh sách instance trên Redis, hai kênh
       bus) và `tests/parity/README.md`; cập nhật dòng 040 của `CLAUDE.md` (Active Technologies, Recent Changes),
       `SPECKIT-GUIDE.md`, `docs/speckit/040-system-status.md`, `cl/spec.md` Status; đánh dấu task. Commit
       `feat(web): system status table of every instance (spec 040, lượt 4)`; push khi `main` rảnh; CI xanh, sửa đỏ.
       `graphify update .`; cập nhật memory `project-040-system-status.md`.
+      (Đóng 2026-12-07: lint, typecheck, unit, browser, build và E2E chromium-1280 ở máy; commit 97feb6f7, CI 47669821942
+      đỏ ở e2e-web proxy-api 1/4 và 3/4 vì locator của test, sửa 0b10177a, CI 47676485771 xanh cả 24 job.)
 
 **Checkpoint lượt 4**: bổ sung D-224.2 đủ trên `main`, CI xanh.
 
