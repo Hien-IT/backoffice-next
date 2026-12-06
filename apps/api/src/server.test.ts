@@ -84,7 +84,7 @@ describe('createServer', () => {
 		expect(logger.info).toHaveBeenCalledWith('Shutting down...');
 
 		await terminusOptions().onSignal();
-		expect(order).toEqual(['indexes.fail', 'knex.destroy', 'redis.disconnect', 'metrics.stop']);
+		expect(order).toEqual(['indexes.fail', 'knex.destroy', 'metrics.stop', 'redis.disconnect']);
 		expect(logger.info).toHaveBeenCalledWith('Database connections destroyed');
 
 		await terminusOptions().onShutdown();

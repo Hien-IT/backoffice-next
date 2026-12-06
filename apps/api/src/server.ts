@@ -126,9 +126,10 @@ export async function createServer(): Promise<http.Server> {
 
 		logger.info('Database connections destroyed');
 
-		// Backoffice: also stop the metrics job and close Redis connections before exiting (Principle VII).
-		redisCache.redis?.disconnect();
+		// Backoffice: also stop the metrics job and close Redis connections before exiting (Principle VII). The shared
+		// client closes last: shutdown tasks still use it (spec 040, D-224.2: the instance entry is removed with it).
 		await runShutdownTasks();
+		redisCache.redis?.disconnect();
 	}
 
 	async function onShutdown() {
