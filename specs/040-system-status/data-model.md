@@ -90,3 +90,62 @@ mức là error.
 - Giá trị của biến môi trường bí mật, host, cổng, user, tên database, chuỗi kết nối, tên bucket, endpoint, đường dẫn
   tuyệt đối, `message` và `stack` của lỗi.
 - `serviceId` (`PUBLIC_URL`), `releaseId`, kết quả của hai rate limiter và của email (spec điểm 10).
+
+## Bổ sung D-224.2: gom mọi instance (research R16–R18)
+
+Không bảng, cột hay migration. Dữ liệu mới chỉ ở Redis (danh sách instance) và trên bus (tin của một lần đọc).
+
+```ts
+/** Một mục của danh sách instance: khóa `backoffice:status:<bus>:instance:<id>`, `PX 30000`, ghi lại mỗi 10 giây. */
+interface InstanceEntry {
+	name: string; // os.hostname(), như `instance` của lượt 1
+	version: string; // BACKOFFICE_VERSION
+}
+
+/** Kênh `backoffice-status:ask`. */
+interface StatusAsk {
+	id: string; // nanoid, ^[A-Za-z0-9_-]{1,32}$
+	origin: string; // processId() của instance điều phối
+}
+
+/** Kênh `backoffice-status:answer`. */
+interface StatusAnswer {
+	id: string; // id của câu hỏi
+	from: string; // processId() của instance trả lời
+	name: string;
+	version: string;
+	data: { status: Level; instance: string; sections: Sections }; // giá trị của readStatus, đã lọc
+}
+
+type InstanceStatus =
+	| {
+			id: string;
+			name: string;
+			version: string;
+			coordinator: boolean;
+			answered: true;
+			status: Level; // mức nặng nhất của chín section của instance đó
+			sections: Sections;
+	  }
+	| {
+			id: string;
+			name: string;
+			version: string;
+			coordinator: false;
+			answered: false;
+			status: 'error';
+			last_seen_ms: number; // 30000 − PTTL của mục
+	  };
+
+/** SystemStatus sau bổ sung: ba khóa của lượt 1 giữ nguyên, `status` là của cả cụm. */
+interface SystemStatus {
+	status: Level; // mức nặng nhất trên instances[], `error` khi peers_unreachable
+	instance: string; // tên instance điều phối
+	sections: Sections; // chín section của instance điều phối
+	instances: InstanceStatus[]; // theo name rồi id; đúng một phần tử coordinator
+	peers_unreachable: boolean;
+}
+```
+
+Luật: một phần tử `answered: false` là `error` (FR-038). Danh sách là hợp của mục còn hạn và instance đã trả lời
+(FR-037). Không có Redis: `instances` một phần tử, `peers_unreachable: false`.

@@ -192,3 +192,94 @@ cột "Đề xuất của plan" ("Duyệt, chạy tasks"); tasks theo cột đó
 - **Kết luận của bảng hiện trạng** (R3): điểm [Unverified] về thông báo lỗi của driver thay bằng kết quả đo.
 - **US2 kịch bản 4** (R1): chưa đăng nhập và phiên share nhận 401, không phải admin nhận 403.
 - **Status**: thêm "plan 2026-12-06, chờ duyệt".
+
+## Bổ sung D-224.2: gom mọi instance (plan 2026-12-06, chủ dự án duyệt điểm 17–29 theo đề xuất cùng ngày)
+
+Spec: mục Clarifications "Bổ sung 2026-12-06" (FR-035..FR-043, SC-014..SC-018). Research R16–R22. Contracts: mục
+"Bổ sung D-224.2" ở [api.md](./contracts/api.md), [web.md](./contracts/web.md), [tests.md](./contracts/tests.md); data
+model và quickstart mục 8.
+
+### Summary
+
+Mỗi instance có Redis ghi một mục có hạn của mình lên Redis (một khóa `PX 30000` mỗi instance và một set các `<id>`,
+ghi mỗi 10 giây, R16) và đăng ký hai kênh bus `backoffice-status:ask` / `:answer` (R17). Khi admin đọc trạng thái,
+instance nhận request đọc danh sách, gửi câu hỏi, đọc chính nó như lượt 1 và gom câu trả lời trong tối đa 6 giây, xong
+sớm khi mọi instance của danh sách đã trả lời. Câu trả lời giữ ba khóa của lượt 1 và thêm `instances`,
+`peers_unreachable` (R18). Web lượt 4 thêm bảng instance × chín section và chọn instance để xem chín card (Q-58 bổ sung
+câu 8–13, R20).
+
+### Technical Context (phần đổi)
+
+- **Primary Dependencies**: không dependency mới. Thêm dùng: `useBus()`, `useRedis()`, `redisConfigAvailable()`,
+  `processId()` (`@backoffice/utils/node`), `getSchema()`, `nanoid` (đã dùng ở `status.ts`).
+- **Storage**: không DDL, không migration, không bảng hay cột. Redis thêm một khóa có hạn mỗi instance và một set
+  (`backoffice:status:<bus>:…`); bus thêm hai kênh. Không lock.
+- **Performance**: mỗi instance hai lệnh Redis mỗi 10 giây (một pipeline). Một lần đọc: một `SMEMBERS`, một pipeline
+  `GET` + `PTTL` theo số instance, hai tin bus mỗi instance, và chín section trên mỗi instance (N file thử storage, N
+  khóa cache thử). Thời gian trả lời tối đa 6 giây cộng phần xử lý; khỏe thì bằng instance chậm nhất. Không benchmark
+  [Inference: không scenario nào gọi route này; heartbeat là hai lệnh mỗi 10 giây].
+- **Constraints**: không biến env mới: 10 giây, 30 giây, 6 giây là hằng số (VIII); tên khóa và kênh bắt đầu bằng
+  `backoffice`, Directus không đăng ký kênh nào như vậy (II, IV); không sửa file port.
+- **Scale/Scope**: API 2 module mới (`status/registry.ts`, `status/peers.ts`, kèm test) + sửa `status.ts`, controller,
+  `app.ts` (kèm test); parity 1 file sửa + `accepted-differences.ts`; deploy 1 file sửa; docs supplement; web
+  `StatusRoute.vue` (kèm hai test), overlay ×2, `overlay.test.ts`; E2E 1 spec sửa; guide vi/en và 2 ảnh;
+  `component-specs.md` (Q-58 bổ sung); D-224.2.
+
+### Constitution Check (bổ sung)
+
+- [x] I. PASS: không sửa `directus/`, không sửa file port trong bổ sung này.
+- [x] II. PASS: không DDL; khóa Redis và kênh bus mới có tên riêng của Backoffice, Directus không đọc, không ghi.
+- [x] III. PASS với D-224.2 (route của D-224 có thêm `instances`; Directus vẫn 404).
+- [x] IV. PASS: Directus trên cùng Redis không đăng ký kênh `backoffice-status:*`, không đọc khóa `backoffice:status:*`
+  [Inference, R17]; parity và blackbox của Directus phải xanh nguyên văn (SC-018).
+- [x] V. PASS: parity `server/status.test.ts` thêm ca; deploy ba replica thêm ca kill và dừng êm.
+- [x] VI. PASS: logic ở module thuần (`status/*`), controller mỏng; không provider mới.
+- [x] VII. PASS: danh sách instance ở Redis (state chung); timer heartbeat và map câu hỏi đang chờ là state tạm, dừng
+  cùng shutdown task; không lock; route vẫn không vào cache dùng chung. Câu "trang nói rõ số liệu là của một instance"
+  của lượt 1 thay bằng FR-035..FR-043.
+- [x] VIII. PASS: không biến env mới.
+- [x] IX. PASS: comment "DR"; khóa của câu trả lời và chuỗi mới không có chữ Directus. Tên khóa Redis có namespace của bus
+  (mặc định `directus:bus`): giá trị cấu hình, không phải chuỗi giao diện.
+- [x] X. PASS: tiếng Việt cho spec/plan; D-224.2 duyệt 2026-12-06 cùng plan; benchmark không đổi [Inference].
+- [x] XI. PASS.
+- [x] XII. PASS: Q-58 bổ sung (câu 8–13) duyệt 2026-12-06, phương án (a) cả sáu câu (điểm 26); ghép từ Table recipe,
+  Badge recipe, Q-58 lượt 2; lượt 4 chép vào `component-specs.md` trước khi code.
+
+### Source Code (bổ sung)
+
+```text
+apps/api/src/
+├── status/registry.ts (+ .test.ts, mới)          # mục của danh sách instance (R16)
+├── status/peers.ts (+ .test.ts, mới)             # hai kênh bus, trả lời, gom câu trả lời (R17)
+├── status/status.ts (+ .test.ts)                 # accountability null; readClusterStatus (R18)
+├── controllers/backoffice-status.controller.ts (+ .test.ts)
+└── app.ts (+ app.test.ts)                        # startSchedules() gọi startStatusPeers() (R19)
+apps/web/src/
+├── modules/settings/routes/status/StatusRoute.vue (+ .test.ts, .browser.test.ts)   # bảng instance (R20)
+├── lang/overlay/en-US.ts, vi-VN.ts (+ overlay.test.ts)                              # 10 chuỗi mới, 1 chuỗi đổi
+└── docs/content/guides/system-status.md, en/…, images, api/supplement               # guide, ảnh, supplement
+apps/web-e2e/src/settings-status.spec.ts, docs-shots/system-status.shots.ts
+tests/parity/accepted-differences.ts, src/server/status.test.ts, src/deploy/status.test.ts
+design-system/docs/component-specs.md                                                 # Q-58 bổ sung
+```
+
+### Điểm chủ dự án duyệt (bổ sung D-224.2)
+
+Chủ dự án duyệt cả mười ba điểm 2026-12-06 theo cột "Đề xuất của plan" ("Duyệt như đề xuất"); tasks T042–T062 theo
+cột đó.
+
+| # | Điểm | Đề xuất của plan | Phương án khác |
+|---|------|------------------|----------------|
+| 17 | Cách giữ danh sách (R16) | Một khóa `PX 30000` mỗi instance + một set các `<id>`; đọc bằng `SMEMBERS` + `GET`/`PTTL`; "thấy lần cuối" theo đồng hồ của Redis | Hash có mốc thời gian (so đồng hồ hai máy); `SCAN` theo tiền tố (quét Redis dùng chung) |
+| 18 | Ba con số (R16, R17) | Ghi mục mỗi 10 giây, mục hết hạn sau 30 giây, chờ câu trả lời tối đa 6 giây; hằng số, không biến env | Số khác; biến env (trái VIII nếu không cần) |
+| 19 | Phạm vi của danh sách (R16) | Theo `REDIS_BUS_NAMESPACE`: đúng các instance nhận được câu hỏi; cụm khác namespace không thấy nhau | Một danh sách chung cho cả Redis |
+| 20 | Dạng câu trả lời (R18) | Giữ `status` (giờ là của cả cụm), `instance`, `sections` (instance điều phối), thêm `instances`, `peers_unreachable`; web lượt 2 vẫn đọc được | Dạng mới thay hẳn (web cũ trong lúc nâng cấp cuốn chiếu hỏng) |
+| 21 | Context khi trả lời qua bus (R17) | `accountability: null` (quyền hệ thống) để đọc index và extension như admin thấy | Dựng một accountability admin giả |
+| 22 | Xong sớm (R17) | Dừng chờ khi mọi `<id>` của danh sách đã trả lời | Luôn chờ đủ 6 giây (trang chậm 6 giây mỗi lần) |
+| 23 | Instance lỗi trước khi đọc (R17) | Không trả lời; trang ghi "không trả lời" | Gửi một câu trả lời chỉ có section lỗi |
+| 24 | Dừng êm (R19) | Xóa mục trong một shutdown task, sau task của bus; một lần đọc đúng lúc đó có thể thấy "không trả lời" | Đổi thứ tự task của bus (đụng `use-bus.ts`, file port) |
+| 25 | Lỗi Redis khi ghi mục (R16) | Bỏ qua, không log mỗi 10 giây | Log `warn` một lần cho mỗi đợt lỗi |
+| 26 | Q-58 bổ sung (contracts/web.md câu 8–13) | (a) ở cả sáu câu: bảng 11 cột cuộn ngang dưới `xl`, chọn mặc định instance nặng nhất, dòng theo tên, vẫn hiện bảng khi một instance, tên là nút `aria-pressed`, dòng không trả lời gộp chín ô | (b) ở từng câu |
+| 27 | Chuỗi (contracts/web.md) | 10 chuỗi mới, `status_instance_note` đổi nội dung, tổng 65 | Sửa từng chuỗi |
+| 28 | Lượt (R22) | Lượt 2 push trước; lượt 3 API; lượt 4 web sau khi duyệt điểm 26 | Gộp lượt 3 và 4 |
+| 29 | Benchmark | Không chạy | `benchmark-items` một lần sau lượt 3 |

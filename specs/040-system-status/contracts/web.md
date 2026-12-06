@@ -171,3 +171,69 @@ tổng 55 chuỗi. Câu vi của `status_flows_mismatch` theo tên nút: "Bấm 
 
 - Trang Environment Sync, các trang Settings khác, `use-environment-sync.ts`.
 - Không auto refresh, không nút hành động nào khác Refresh và thử lại.
+
+## Bổ sung D-224.2: gom mọi instance (lượt 4, research R20)
+
+### Hành vi thêm
+
+- Vẫn một `GET /backoffice/status` khi mở trang và mỗi lần bấm Refresh; chọn instance khác không gọi lại API.
+- Câu trả lời không có `instances` (replica chưa có bổ sung): trang dựng một phần tử từ `instance` và `sections`, coi
+  là instance điều phối đã trả lời (R18).
+- Nhãn tổng ở hàng tổng là `status` của câu trả lời (cả cụm). Chín card là của instance đang chọn; tiêu đề vùng chín card
+  là `status_details_of` với `{name}`.
+- Instance chọn mặc định, thứ tự dòng, bảng khi chỉ có một instance: theo câu 9, 10, 11 của Q-58 bổ sung. Sau Refresh,
+  instance đang chọn vẫn được chọn nếu `id` của nó còn trong câu trả lời và đã trả lời; nếu không, chọn lại theo câu 9.
+- `peers_unreachable`: một `BoNotice type="danger"` ngay trên bảng với `status_peers_unreachable`.
+- Instance `answered: false`: dòng của nó không chọn được; chữ `status_no_answer` và `status_last_seen` với `{time}`
+  (`last_seen_ms` làm tròn giây, định dạng theo ngôn ngữ như `uptime`).
+- Mọi tên (`name`, `version`) vẽ bằng nội suy chữ, `break-words`, như lượt 2.
+
+### Recipe Q-58, bổ sung câu 8–13 (design owner duyệt 2026-12-06: phương án (a) cả sáu câu, Nguyên tắc XII)
+
+Ghép từ Table recipe (`component-specs.md:275`: khung, `overflow-x-auto custom-scrollbar`, `caption` `sr-only`,
+`th scope="col"`, hành động của dòng là nút thật ở ô đầu), Badge recipe (`:181`) và Q-58 lượt 2. Thứ tự từ trên xuống
+của thân trang: hàng tổng (thêm `status_instances_count`), `BoNotice` khi `peers_unreachable`, bảng instance, tiêu đề
+`h2` `status_details_of`, lưới chín card như lượt 2.
+
+**Câu hỏi** (đề xuất đứng trước):
+
+8. Bảng instance: (a) bảng với cột Instance (tên, dưới tên là phiên bản `text-theme-xs text-gray-500`, và
+   `status_coordinator` cho instance đã nhận request), cột Chung (Badge Light có icon, như hàng tổng), rồi chín cột
+   section với Badge Light chỉ chữ, không icon, cỡ `sm`, để chín cột vừa ở `xl`; dưới `xl` cuộn ngang trong khung bảng,
+   cột Instance dính bên trái (`sticky start-0` cùng nền của card). Hay (b) danh sách card, mỗi instance một card nhỏ:
+   tên, nhãn chung và tên các section không ổn kèm chữ của mức.
+9. Instance chọn mặc định: (a) instance có mức nặng nhất, bằng nhau thì instance điều phối, rồi theo thứ tự dòng. Hay
+   (b) luôn là instance điều phối.
+10. Thứ tự dòng: (a) theo tên (như API, giữ nguyên giữa các lần Refresh để so). Hay (b) nặng nhất trước.
+11. Chỉ có một instance: (a) vẫn hiện bảng một dòng (một cách hiện, và "1 instance" cho admin biết chỉ có một). Hay (b)
+    ẩn bảng, trang như lượt 2.
+12. Chọn instance: (a) tên ở ô đầu là `button` với `aria-pressed`, cả dòng được chọn có nền `bg-brand-50`
+    (`dark:bg-brand-500/15`) và viền đầu dòng `border-s-2 border-brand-500`; tiêu điểm ở lại nút sau khi chọn. Hay (b)
+    một nhóm radio ở cột đầu.
+13. Instance không trả lời: (a) ô Chung là Badge Lỗi với chữ `status_no_answer`, chín ô section gộp một ô
+    (`colspan="9"`) chữ `status_last_seen`; tên không phải nút. Hay (b) dòng riêng dưới bảng.
+
+### Chuỗi overlay thêm (đề xuất; không chuỗi nào có chữ Directus)
+
+| Key | en-US | vi-VN |
+|-----|-------|-------|
+| `status_instances` | Instances | Các instance |
+| `status_instances_count` | 1 instance: {ok} OK, {warn} warning, {error} error \| {count} instances: {ok} OK, {warn} warning, {error} error | {count} instance: {ok} ổn, {warn} cảnh báo, {error} lỗi |
+| `status_col_instance` | Instance | Instance |
+| `status_col_overall` | Overall | Chung |
+| `status_coordinator` | Answered this request | Đã nhận request này |
+| `status_no_answer` | No answer | Không trả lời |
+| `status_last_seen` | Last seen {time} ago | Thấy lần cuối {time} trước |
+| `status_peers_unreachable` | Could not ask the other instances. Only the figures of this instance are shown. | Không hỏi được các instance khác. Chỉ có số liệu của instance này. |
+| `status_details_of` | Details: {name} | Chi tiết: {name} |
+| `status_show_details` | Show the details of {name} | Xem chi tiết của {name} |
+
+Đổi nội dung: `status_instance_note` (lượt 2: "Figures of the instance {instance} only." / "Số liệu chỉ của instance
+{instance}.") thành "Answered by {instance}." / "Instance {instance} đã trả lời." Tổng sau bổ sung: 65 chuỗi.
+
+### Tài liệu trong app
+
+- Guide vi, en: bỏ "số liệu là của một instance"; thêm bảng instance, nghĩa của "không trả lời" (instance còn ghi mục
+  nhưng không trả lời trong 6 giây: treo, bus của nó hỏng hoặc quá chậm; xem log của replica đó), "không hỏi được các
+  instance khác", và việc mỗi lần đọc chạy phép thử ghi trên mọi instance.
+- Ảnh chụp lại bằng `docs:shots` (môi trường chụp có một instance: bảng một dòng nếu câu 11 chọn (a)).

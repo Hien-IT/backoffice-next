@@ -413,12 +413,157 @@ Card, Q-49), `design-system/docs/layout-patterns.md` §5, §8, §12, `design-sys
 
 ---
 
+## Bổ sung D-224.2: gom mọi instance (lượt 3 API, lượt 4 web)
+
+**Input**: spec mục Clarifications "Bổ sung 2026-12-06" (FR-035..FR-043, kịch bản nghiệm thu 1–7, SC-014..SC-018),
+plan mục "Bổ sung D-224.2" (điểm 17–29), research R16–R22, các mục "Bổ sung D-224.2" của `cl/contracts/*`,
+`cl/data-model.md`, `cl/quickstart.md` mục 8. **[US6]** trong các task dưới đây là phần bổ sung (spec không có tiêu đề
+User Story 6; kịch bản nghiệm thu nằm trong mục bổ sung).
+
+**Điều kiện bắt đầu**: T041 xong (lượt 2 trên `main`, CI xanh). Chủ dự án duyệt plan điểm 17–29 và D-224.2 2026-12-06
+("Duyệt như đề xuất"), gồm điểm 26: Q-58 bổ sung câu 8–13 phương án (a); lượt 4 dựng theo phương án đó.
+
+## Phase 12: Gom mọi instance, phần API (lượt 3)
+
+**Goal**: `GET /backoffice/status` trả `instances` của mọi instance Backoffice cùng namespace bus, mỗi instance chín
+section hoặc "không trả lời", trong tối đa 6 giây.
+
+**Independent Test**: deploy ba replica (`cl/quickstart.md` mục 8): mọi câu trả lời qua load balancer có đủ ba tên đã
+trả lời; kill một replica → `answered: false`, rồi mất sau tối đa 40 giây.
+
+### Tests (MANDATORY) ⚠️
+
+- [ ] T042 [P] [US6] Viết `api/status/registry.test.ts` (`cl/contracts/tests.md` "Bổ sung D-224.2"; Redis giả có
+      `pipeline`, `smembers`, `srem`, `del`): ghi `SET … PX 30000` + `SADD` trong một pipeline; đọc trả mục còn hạn với
+      `last_seen_ms = 30000 − PTTL`; `<id>` hết hạn bị `SREM`; dừng gọi `DEL` + `SREM`; tên khóa có namespace của bus
+      (mặc định `directus:bus` và một `REDIS_BUS_NAMESPACE` riêng); lỗi Redis khi ghi không ném ra ngoài.
+- [ ] T043 [P] [US6] Viết `api/status/peers.test.ts` (hai instance trong một tiến trình trên `createBus({ type: 'local'
+      })` của `@backoffice/memory`, danh sách giả, `vi.useFakeTimers()`): mọi instance trả lời → xong sớm, không chờ 6
+      giây; một instance im lặng → `answered: false` kèm `last_seen_ms` sau 6 giây; câu trả lời muộn bị bỏ; câu hỏi sai
+      dạng và câu hỏi của chính mình không được trả lời; một `id` được trả lời một lần; `getSchema` lỗi → không trả lời;
+      danh sách hoặc `publish` lỗi → `peers_unreachable: true` và chỉ instance điều phối; không Redis → không đăng ký
+      kênh, không timer; quét bí mật trên tin của kênh trả lời bằng bộ giá trị của test bí mật lượt 1 (`status.test.ts`).
+- [ ] T044 [US6] Thêm vào `api/status/status.test.ts`: `readClusterStatus` xếp theo `name` rồi `id`, đúng một
+      `coordinator`, hợp của mục còn hạn và instance đã trả lời, `status` là mức nặng nhất (một `answered: false` →
+      `error`, `peers_unreachable` → `error`), `instance` và `sections` là của instance điều phối; `readStatus` chạy với
+      `accountability: null`.
+- [ ] T045 [US6] Sửa `api/controllers/backoffice-status.controller.test.ts`: controller gọi `readClusterStatus`; người
+      bị từ chối (401, 403) không làm phát câu hỏi nào (mock `peers`). Sửa `api/app.test.ts`: `startSchedules()` gọi
+      `startStatusPeers()` (mock module `status/peers`).
+
+### Implementation
+
+- [ ] T046 [US6] Viết `api/status/registry.ts` (R16): hằng `HEARTBEAT_MS = 10_000`, `ENTRY_TTL_MS = 30_000`; khóa
+      `backoffice:status:<bus>:instance:<id>` và set `backoffice:status:<bus>:instances` với `<bus>` =
+      `env.REDIS_BUS_NAMESPACE ?? 'directus:bus'` (cùng giá trị `use-bus.ts:27` dùng), `<id>` = `processId()`; hàm
+      `writeEntry()`, `listEntries()` (`SMEMBERS`, pipeline `GET` + `PTTL`, `SREM` mục hết hạn), `removeEntry()`; dùng
+      `useRedis()`. T042 xanh.
+- [ ] T047 [US6] Viết `api/status/peers.ts` (R17, R19): hằng `PEER_WAIT_MS = 6_000`; kênh `backoffice-status:ask`,
+      `backoffice-status:answer` trên `useBus()`; `startStatusPeers()` (chỉ khi `redisConfigAvailable()`: `writeEntry`
+      ngay, `setInterval(HEARTBEAT_MS).unref()`, đăng ký hai kênh, `onServerShutdown` dừng timer và `removeEntry`);
+      trả lời câu hỏi đúng dạng (`id` khớp `^[A-Za-z0-9_-]{1,32}$`, `origin` khác `processId()`, `id` chưa gặp trong 100
+      `id` gần nhất) bằng `readStatus({ knex: getDatabase(), schema: await getSchema(), accountability: null })`;
+      `askPeers(id)` trả `{ answers, entries, unreachable }`, dừng khi mọi `<id>` khác của danh sách đã trả lời hoặc hết
+      `PEER_WAIT_MS`. Comment "DR" nếu nhắc Directus. T043 xanh.
+- [ ] T048 [US6] Sửa `api/status/status.ts` (R18): `StatusContext.accountability` nhận `null`; thêm
+      `readClusterStatus(context)` chạy `readStatus(context)` cùng `askPeers`, dựng `instances` theo
+      `cl/data-model.md` "Bổ sung D-224.2" và `status` của cả cụm; không Redis → một phần tử. T044 xanh.
+- [ ] T049 [US6] Sửa `api/controllers/backoffice-status.controller.ts` gọi `readClusterStatus` sau bước kiểm admin; sửa
+      `api/app.ts` `startSchedules()` gọi `startStatusPeers()` sau `metricsSchedule()` (R19). T045 xanh.
+- [ ] T050 [P] [US6] Sửa operation `GET /backoffice/status` trong `web/docs/api/supplement/backoffice.yaml` và
+      `supplement/en.json` (`instances`, `peers_unreachable`, `status` là của cả cụm; không chữ Directus), chạy
+      `node apps/web/scripts/sync-docs-api.mjs`, `sync-docs-api.test.ts` xanh. Thêm D-224.2 (loại `doc`,
+      `feature: '040'`) vào `tests/parity/accepted-differences.ts`.
+
+### Parity và deploy
+
+- [ ] T051 [US6] Thêm vào `parity/server/status.test.ts` (`cl/contracts/tests.md` "Bổ sung D-224.2"): phần tử
+      `coordinator: true` có tên bằng `instance` và chín section; mọi phần tử `answered: true`; `peers_unreachable:
+      false`; quét bí mật trên toàn body; `hasProfile('multi')` (`parity/items/blackbox/common/config.ts:60`) → có tên
+      của `backoffice-api-2`; `hasProfile('cache-config')` → không có node của profile đó. Không so số phần tử. Chạy
+      `TEST_DB=postgres pnpm nx run parity-tests:parity -- server/status` nếu máy có Docker, không thì để CI chạy.
+- [ ] T052 [US6] Thêm vào `parity/deploy/status.test.ts`: qua `boLbUrl`, `3 × REPLICAS` lần đọc, mỗi lần `instances` có
+      đủ tên ba container (`docker inspect … .Config.Hostname`), cả ba `answered: true`; `docker('kill',
+      containerName('backoffice-api', 3))` → lần đọc kế tiếp có replica đó `answered: false`, rồi chờ (tối đa 45 giây,
+      hỏi lại mỗi 5 giây) tới lúc nó không còn trong `instances`; dựng lại bằng `compose('up', '-d', '--wait',
+      'backoffice-api')`; `docker('kill', '-s', 'TERM', …)` một replica, chờ nó dừng, lần đọc kế tiếp không còn nó; dựng
+      lại. Ca cũ của T020 giữ nguyên.
+
+### Đóng lượt 3
+
+- [ ] T053 Đóng lượt 3: `pnpm nx run-many -t lint,typecheck -p api,parity-tests,web`; `pnpm nx run api:test`;
+      `vitest run` của `docs/api` (`sync-docs-api.test.ts`) ở `apps/web`; parity T051 nếu có Docker (không thì ghi là
+      chưa chạy ở máy). Cập nhật `cl/spec.md` dòng "Bổ sung 2026-12-06" (lượt 3 đã làm), đánh dấu task. `git add` theo
+      đường dẫn; commit `feat(api): system status of every instance (spec 040, lượt 3)` với trailer Co-Authored-By;
+      push khi `main` rảnh và CI của commit trước xanh; theo dõi CI (parity, deploy, deploy-k8s) xanh, sửa đỏ.
+      `graphify update .`.
+
+**Checkpoint lượt 3**: route gom mọi instance trên `main`, CI xanh; web lượt 2 vẫn chạy với câu trả lời mới.
+
+## Phase 13: Gom mọi instance, phần web (lượt 4)
+
+**Goal**: trang hiện bảng instance × chín section và chín card của instance được chọn.
+
+**Independent Test**: E2E `settings-status.spec.ts` ở `proxy-api`; làm tay `cl/quickstart.md` mục 8 (bảng ba dòng,
+chọn dòng không gọi API).
+
+### Tests (MANDATORY) ⚠️
+
+- [ ] T054 [P] [US6] Thêm vào `set/routes/status/StatusRoute.test.ts` (`cl/contracts/tests.md` "Bổ sung D-224.2"):
+      bảng theo `instances`; câu trả lời không có `instances` → một dòng; chọn mặc định theo câu 9 đã duyệt; chọn dòng
+      khác đổi chín card và tiêu đề `status_details_of`, không gọi `apiFetch`; dòng `answered: false` có
+      `status_no_answer`, `status_last_seen`, không có nút; `peers_unreachable` → `BoNotice`; sau Refresh giữ instance
+      đang chọn nếu `id` còn và đã trả lời.
+- [ ] T055 [P] [US6] Thêm vào `set/routes/status/StatusRoute.browser.test.ts`: axe sáng và tối với ba dòng (ok, warn,
+      không trả lời); Tab tới nút chọn của từng dòng, Enter đổi chi tiết, tiêu điểm ở lại nút; 768 px: bảng cuộn ngang
+      trong khung, cột Instance dính.
+- [ ] T056 [P] [US6] Sửa `web/lang/overlay.test.ts`: 65 chuỗi `status_*` và `settings_status` ở mỗi overlay, không chuỗi
+      nào khớp `/directus/i`.
+
+### Implementation
+
+- [ ] T057 [P] [US6] Chép Q-58 bổ sung (câu 8–13 theo phương án đã duyệt) vào mục "System status page (Q-58; …)" của
+      `design-system/docs/component-specs.md` trước khi code (Nguyên tắc XII).
+- [ ] T058 [P] [US6] Thêm 10 chuỗi và đổi `status_instance_note` theo bảng ở `cl/contracts/web.md` "Bổ sung D-224.2"
+      trong `web/lang/overlay/en-US.ts`, `vi-VN.ts` (chỉ khối của 040; không chạy prettier cả file). T056 xanh.
+- [ ] T059 [US6] Sửa `set/routes/status/StatusRoute.vue` theo `cl/contracts/web.md` "Bổ sung D-224.2" và Q-58 bổ sung:
+      dựng `instances` (hoặc một phần tử từ câu trả lời cũ), `selectedId` (chọn mặc định, giữ sau Refresh), bảng theo
+      Table recipe (`caption` `sr-only`, `th scope`), dòng không trả lời, `BoNotice` khi `peers_unreachable`, hàng tổng
+      thêm `status_instances_count`, chín card của instance được chọn dưới `h2` `status_details_of`. T054, T055 xanh.
+
+### E2E, docs
+
+- [ ] T060 [US6] Sửa `e2e/settings-status.spec.ts`: bảng có ít nhất một dòng, mọi dòng đã trả lời, đúng một dòng
+      `status_coordinator`; có hơn một dòng thì chọn dòng khác, tiêu đề `status_details_of` đổi, số request
+      `/backoffice/status` không đổi; axe sáng và tối với bảng. Chạy local bằng cặp API/web của
+      `cl/quickstart.md` như lượt 2 (`--project=chromium-1280`).
+- [ ] T061 [P] [US6] Sửa guide `web/docs/content/guides/system-status.md` và `content/en/guides/system-status.md` theo
+      `cl/contracts/web.md` "Tài liệu trong app" của bổ sung (không chạy prettier trên Markdown của docs); chụp lại hai
+      ảnh bằng `e2e/docs-shots/system-status.shots.ts` (vi, `DOCS_LANG=en`), sửa mask nếu bảng thêm tên instance;
+      `content.test.ts` xanh.
+
+### Đóng lượt 4
+
+- [ ] T062 Đóng lượt 4: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e`, `eslint apps/web-e2e`;
+      `pnpm nx run web:test:unit`; browser test `StatusRoute`; `pnpm nx run web:build`; E2E T060 ở ba cấu hình trên CI.
+      Ghi ghi chú "(040 bổ sung: …)" ở `specs/019-deployment-packaging/spec.md` (danh sách instance trên Redis, hai kênh
+      bus) và `tests/parity/README.md`; cập nhật dòng 040 của `CLAUDE.md` (Active Technologies, Recent Changes),
+      `SPECKIT-GUIDE.md`, `docs/speckit/040-system-status.md`, `cl/spec.md` Status; đánh dấu task. Commit
+      `feat(web): system status table of every instance (spec 040, lượt 4)`; push khi `main` rảnh; CI xanh, sửa đỏ.
+      `graphify update .`; cập nhật memory `project-040-system-status.md`.
+
+**Checkpoint lượt 4**: bổ sung D-224.2 đủ trên `main`, CI xanh.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase
 
 - Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7 (lượt 1, một commit).
 - Lượt 2 chỉ bắt đầu khi T024 xong và CI xanh: Phase 8 → Phase 9 → Phase 10 → Phase 11.
+- Bổ sung D-224.2: lượt 3 (Phase 12) bắt đầu khi T041 xong và plan điểm 17–29 được duyệt; lượt 4 (Phase 13) khi
+  T053 xong, CI xanh và điểm 26 (Q-58 bổ sung) được duyệt.
 
 ### User story
 
@@ -435,6 +580,9 @@ Card, Q-49), `design-system/docs/layout-patterns.md` §5, §8, §12, `design-sys
   `api/controllers/backoffice-status.controller.test.ts` do T009, T015 cùng sửa; `parity/server/status.test.ts` do T010,
   T016 cùng sửa: làm tuần tự.
 - T031 cần T028 (recipe Q-58 đã chép vào `component-specs.md`, Nguyên tắc XII), T029 (chuỗi) và T030 (route).
+- Bổ sung: T046 trước T047 (peers dùng registry), T047 trước T048, T048 trước T049; `api/status/status.test.ts` do
+  T044 sửa sau T008, T014, T018; `parity/server/status.test.ts` (T051) và `parity/deploy/status.test.ts` (T052) sau T049;
+  T059 cần T057, T058; `StatusRoute.test.ts`, `StatusRoute.vue`, `settings-status.spec.ts` của lượt 4 sửa sau lượt 2.
 - `set/routes/status/StatusRoute.test.ts` do T026, T032 cùng sửa; `set/routes/status/StatusRoute.vue` do T031, T033 cùng
   sửa; `e2e/settings-status.spec.ts` do T035, T036, T037 cùng sửa: làm tuần tự.
 
@@ -488,3 +636,8 @@ component có sẵn; ca extension thiếu file không chạy được ở cặp 
   thử cache bằng flow thêm vào giữa hai lần gọi (U1) và thêm static token (G4); T014, T016 thêm ba biến đường dẫn (G2);
   T026 thêm ghi chú bộ nhớ Redis (G3); T035 đo mốc 3 giây của SC-001 (G1); T040 thêm `SPECKIT-GUIDE.md` (I2); thứ tự
   T028, T029 trước T031 (O1); quy ước "phần = section" (I3).
+- Bổ sung D-224.2 (2026-12-06): 21 task T042–T062, 9 có [P]; [US6]: 19 (API 11, web 8), không nhãn: 2 (đóng lượt 3 T053,
+  đóng lượt 4 T062). Độ phủ: FR-035 (T042, T046), FR-036 (T043, T047), FR-037 và FR-038 (T044, T048), FR-039 (T043,
+  T048), FR-040 (T043, T045, T047), FR-041 (T042, T047, T052), FR-042 (T054, T055, T057, T059), FR-043 (mọi task test);
+  SC-014 và SC-015 (T052), SC-016 (T043), SC-017 (T043, T051), SC-018 (parity và blackbox của CI ở T053). Chưa task nào
+  của bổ sung chạy.

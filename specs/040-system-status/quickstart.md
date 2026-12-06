@@ -53,3 +53,13 @@ curl -s -H "Authorization: Bearer $TOKEN" "$API/backoffice/status" | grep -ci "d
 ## 7. Đo SC-001
 
 - Từ Settings tới lúc đọc được nhãn tổng, bằng chuột và bằng bàn phím; ghi số đo vào spec khi đóng lượt web.
+
+## 8. Bổ sung D-224.2: gom mọi instance (deploy/compose, `BACKOFFICE_REPLICAS=3`)
+
+- Gọi route qua load balancer nhiều lần: mỗi câu trả lời có `instances` ba phần tử, đủ ba tên container, cả ba
+  `answered: true`; đúng một phần tử `coordinator: true` và tên của nó bằng `instance`.
+- `redis-cli SMEMBERS backoffice:status:directus:bus:instances` → ba `<id>`; `PTTL` của từng khóa mục từ 20000 đến 30000.
+- `docker kill <một replica>` rồi gọi lại ngay: phần tử của nó `answered: false` với `last_seen_ms`; sau tối đa 40 giây
+  nó không còn trong `instances`.
+- `docker stop <một replica>`: lần gọi sau khi nó dừng không còn phần tử của nó.
+- Trang: bảng ba dòng; chọn một dòng → chín card của instance đó, không có request mới trong tab Network.

@@ -18,7 +18,8 @@ dùng làm lần gọi nhận biết (FR-029).
 - `res.locals.cache = false`: không đọc và không ghi cache câu trả lời dùng chung (FR-022); `respond` khi đó đặt
   `Cache-Control: no-cache` và `Vary: Origin, Cache-Control` (`middleware/respond.ts:78`–`:79`), như các route
   `/backoffice/` khác.
-- Không ghi activity, revision; không bảng, khóa Redis hay lock mới; không gửi tin nào lên bus (FR-023).
+- Không ghi activity, revision; không bảng, khóa Redis hay lock mới; không gửi tin nào lên bus (FR-023). (Bổ sung D-224.2:
+  thêm mục danh sách instance và hai kênh bus, mục "Bổ sung D-224.2" bên dưới.)
 - Kiểm quyền chạy trước mọi thứ: người gọi bị từ chối không làm chạy phép thử nào (không file thử, không khóa cache).
 - Log (FR-019a): mỗi section `error` ghi một dòng mức `warn`, chuỗi cố định gồm tên section và mã đã lọc (ví dụ
   `[status] storage in ERROR state: ECONNREFUSED`); không đối tượng lỗi, không `message`, không `stack`. Section `warn`
@@ -104,3 +105,82 @@ Không sửa: extension manager, `validate-migrations.ts`, `cache.ts`, `redis/*`
 Một operation mới trong `apps/web/src/docs/api/supplement/backoffice.yaml` (nhóm route chỉ có ở Backoffice): mô tả, ai
 được gọi (chỉ admin), dạng `SystemStatus`; bản dịch trong `supplement/en.json`; chạy `sync-docs-api.mjs` trong cùng
 commit với route. Chữ trong mô tả không nhắc Directus (luật thương hiệu của 033).
+
+## Bổ sung D-224.2: gom mọi instance (research R16–R19)
+
+Không route mới; `GET /backoffice/status` giữ quyền, cache và log như trên. Thời gian trả lời tối đa `PEER_WAIT_MS`
+(6 giây) cộng phần xử lý; xong sớm khi mọi instance của danh sách đã trả lời (SC-016).
+
+### Câu trả lời
+
+Ba khóa cũ giữ nguyên ý nghĩa, trừ `status` (giờ là của cả cụm); thêm `instances` và `peers_unreachable`:
+
+```json
+{
+  "data": {
+    "status": "error",
+    "instance": "backoffice-api-7c9d8f5b6-x2k4q",
+    "sections": { "app": { "status": "ok", "...": "chín section của instance điều phối, như lượt 1" } },
+    "peers_unreachable": false,
+    "instances": [
+      {
+        "id": "5f0c2a9e4b7d1c3e8a6f0b2d4c6e8a1f",
+        "name": "backoffice-api-7c9d8f5b6-x2k4q",
+        "version": "1.38.0",
+        "coordinator": true,
+        "answered": true,
+        "status": "ok",
+        "sections": { "...": "chín section" }
+      },
+      {
+        "id": "9a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d",
+        "name": "backoffice-api-7c9d8f5b6-m8n2p",
+        "version": "1.38.0",
+        "coordinator": false,
+        "answered": false,
+        "status": "error",
+        "last_seen_ms": 12400
+      }
+    ]
+  }
+}
+```
+
+Các số và mã trong ví dụ là minh họa.
+
+- `status` = mức nặng nhất của mọi phần tử `instances[].status`, và `error` khi `peers_unreachable` (FR-038, FR-039).
+- `instances` xếp theo `name` rồi `id`; luôn có đúng một phần tử `coordinator: true`, phần tử đó luôn `answered: true`.
+- `instances[].sections` có dạng và luật như `sections` của lượt 1 (lọc lỗi, giới hạn danh sách, không bí mật).
+- `answered: false` chỉ có `id`, `name`, `version`, `coordinator`, `answered`, `status`, `last_seen_ms`.
+- Không có Redis: `instances` có một phần tử, `peers_unreachable: false`.
+- Replica chưa có bổ sung trả câu trả lời không có `instances`; web dựng một phần tử từ `instance` và `sections` (R18).
+
+### Redis và bus (không route; Directus không đọc, không ghi, không trả lời)
+
+| Tên | Loại | Ai ghi | Nội dung |
+|-----|------|--------|----------|
+| `backoffice:status:<bus>:instance:<id>` | string, `PX 30000` | instance `<id>`, mỗi 10 giây | `{ "name", "version" }` |
+| `backoffice:status:<bus>:instances` | set | mỗi instance (`SADD`); instance điều phối `SREM` mục hết hạn | các `<id>` |
+| kênh `backoffice-status:ask` | bus | instance điều phối | `{ "id", "origin" }` |
+| kênh `backoffice-status:answer` | bus | instance được hỏi | `{ "id", "from", "name", "version", "data" }` |
+
+- `<bus>` = `REDIS_BUS_NAMESPACE` (mặc định `directus:bus`); `<id>` = `processId()`.
+- `data` là đúng giá trị `readStatus` của instance đó (`status`, `instance`, `sections`), đã lọc như câu trả lời HTTP.
+- Không lock, không bảng, không cột. Dừng êm xóa khóa và `SREM`; chết đột ngột thì khóa hết hạn sau 30 giây.
+
+### Code bị sửa thêm
+
+| File | Sửa |
+|------|-----|
+| `apps/api/src/status/registry.ts` (mới) | ghi, đọc, xóa mục của danh sách (R16) |
+| `apps/api/src/status/peers.ts` (mới) | đăng ký hai kênh, trả lời câu hỏi, gom câu trả lời (R17) |
+| `apps/api/src/status/status.ts` | `accountability` nhận `null`; `readClusterStatus` gộp câu trả lời (R18) |
+| `apps/api/src/controllers/backoffice-status.controller.ts` | gọi `readClusterStatus` |
+| `apps/api/src/app.ts` | `startSchedules()` gọi `startStatusPeers()` (R19) |
+
+Không sửa file port nào trong bổ sung này.
+
+### Tài liệu API (033)
+
+Operation `GET /backoffice/status` trong `supplement/backoffice.yaml` và `en.json`: thêm `instances`,
+`peers_unreachable`, đổi mô tả `status` (cả cụm); chạy `sync-docs-api.mjs` trong cùng commit.

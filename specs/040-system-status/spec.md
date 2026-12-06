@@ -10,6 +10,10 @@ E2E, docs; chủ dự án xem giao diện trên API cục bộ và duyệt cùng
 Flows riêng là phần thứ chín, luật mức độ theo đề xuất, thêm dòng bộ nhớ Redis; chủ dự án cùng ngày: trang không có phần nào về
 Directus; plan 2026-12-06; checklist security, api-compat, ux 2026-12-06, chủ dự án chốt lỗi index và log theo cách
 (a))
+**Bổ sung 2026-12-06** (chủ dự án, D-224.2; plan, research R16–R22, contracts, tasks T042–T062 viết 2026-12-06; chủ dự án duyệt
+plan điểm 17–29 theo đề xuất cùng ngày, gồm D-224.2 và Q-58 bổ sung câu 8–13 phương án (a)): gom trạng thái của mọi instance Backoffice vào
+một trang, có danh sách instance trên Redis để biết instance nào không trả lời, mỗi instance đủ chín phần; FR-035..FR-043
+ở mục Clarifications "Bổ sung 2026-12-06", làm thành lượt 3 (API) và lượt 4 (web) sau lượt 2.
 **Input**: User description: "Feature 040: trang trạng thái hệ thống trong Settings. Bối cảnh: Directus 11.17.4 chỉ có
 GET /server/health và /server/info dạng JSON, không có màn nào; Backoffice thêm migration riêng (022), job tạo index
 (030), extension tải lên (031), nhiều replica (019) nhưng admin muốn biết "hệ thống có ổn không" phải đọc log hoặc gọi
@@ -339,7 +343,8 @@ test hiện có của `/server/health` và `/server/info` xanh nguyên văn); E2
 **Nhiều replica**
 
 - **FR-026**: Mỗi câu trả lời PHẢI mang tên của instance đã trả lời; trang PHẢI ghi rõ số liệu là của riêng instance đó.
-  040 KHÔNG gom trạng thái của các instance khác.
+  040 KHÔNG gom trạng thái của các instance khác. (Bổ sung 2026-12-06, D-224.2: câu sau thay bằng FR-035..FR-043; câu
+  trả lời vẫn mang tên của instance đã nhận request.)
 
 **Song song với Directus và kiểm thử**
 
@@ -421,6 +426,7 @@ của 035 và D-222.3 của 038 (khác biệt giao diện ghi riêng).
 |----|----------|------------------|---------|-------|-----------------------------------------------|-------|
 | D-224 | Route đọc trạng thái hệ thống `/backoffice/status` | 404 | Có, chỉ cho người có `admin_access`: nhãn tổng, tên instance và chín phần (ứng dụng, database, migration, index, cache, Redis, storage, extensions, flows); không chứa giá trị bí mật; không vào cache dùng chung; `/server/health`, `/server/info` và `/server/ping` giống Directus như trước | Đề xuất 2026-12-04; chủ dự án chạy specify 2026-12-06 | khác (`doc`, duyệt 2026-12-06) | — |
 | D-224.1 | Giao diện: dòng menu và trang Settings > System Status | Không có | Có, chỉ khi API là Backoffice và người xem là admin (nhận biết bằng cách đã có của 032, chốt clarify 2026-12-06 câu 1); trang chỉ đọc với nút Refresh, không tự đọc lại | Cùng D-224 | khác (`doc`, duyệt 2026-12-06) | — |
+| D-224.2 | `/backoffice/status` gom mọi instance Backoffice; trang thêm bảng instance × chín phần | 404 (route của D-224) | Có: instance nhận request hỏi các instance khác qua bus dùng chung, chờ có hạn, trả danh sách instance (mỗi instance chín phần, hoặc "không trả lời" theo danh sách instance có hạn trên Redis); kênh bus và khóa của danh sách có tên riêng của Backoffice, Directus không đọc, không ghi, không trả lời; trang thêm bảng instance × chín phần (bổ sung recipe Q-58) | Yêu cầu chủ dự án 2026-12-06 | khác (`doc`, chủ dự án yêu cầu và duyệt cùng plan 2026-12-06) | — |
 
 ## Clarifications
 
@@ -466,6 +472,110 @@ Phiên clarify ở trên không hỏi các điểm sau vì Input đã nêu: mộ
 `admin_access` (mục tiêu 5), không tự refresh (mục tiêu 3). Hết 5 câu; ba điểm còn lại của Assumptions (10, 12, 13) giữ
 theo đề xuất của spec và được duyệt cùng plan.
 
+### Bổ sung 2026-12-06 (chủ dự án): gom mọi instance (D-224.2)
+
+Yêu cầu: "tôi muốn mở rộng spec thêm gom mọi instance" (sau khi lượt 2 đã commit, trước khi push). Chủ dự án chốt cùng
+ngày ba câu: (1) ghi vào 040 thành bổ sung, làm thành lượt 3 (API) và lượt 4 (web), lượt 2 vẫn push như đã duyệt; (2) có
+danh sách instance trên Redis để trang biết instance nào không trả lời; (3) mỗi instance gửi đủ chín phần, bằng đúng hàm
+đọc hiện có. Không bảng, cột, migration hay dependency mới. Con số ghi "đề xuất" là mặc định của spec; plan chốt và chủ
+dự án duyệt 2026-12-06 ("Duyệt như đề xuất": plan điểm 17–29, research R16–R22): 10 giây, 30 giây, 6 giây; bảng
+instance theo Q-58 bổ sung câu 8–13 phương án (a). Đọc code 2026-12-06: bus dùng chung có `publish`/`subscribe` trên Redis (namespace
+`REDIS_BUS_NAMESPACE`, chung với Directus) hoặc chỉ trong tiến trình khi không có Redis (`apps/api/src/bus/lib/use-bus.ts`);
+đã có mẫu hỏi đáp qua bus (`schemaCache--done` trong `apps/api/src/schema/get-database-schema.ts`); mã riêng của tiến
+trình đã có (`processId` của `@backoffice/utils/node`, extension manager dùng); kv trên Redis ghi được khóa có hạn (`ttl`
+của `libs/memory/src/kv/lib/redis.ts`) nhưng không có phép liệt kê khóa.
+
+- **FR-035** (Danh sách instance): Mỗi instance Backoffice PHẢI ghi một mục của chính nó vào danh sách instance dùng
+  chung trên Redis khi khởi động và ghi lại định kỳ; mỗi mục có hạn (đề xuất: ghi mỗi 10 giây, hết hạn sau 30 giây).
+  Instance dừng êm PHẢI xóa mục của nó trước khi đóng kết nối Redis; instance chết đột ngột thì mục tự hết hạn. Mỗi mục
+  nhận diện theo mã riêng của tiến trình, không theo tên máy, nên hai replica trùng tên máy là hai mục. Mục chỉ gồm mã,
+  tên instance (như FR-026), phiên bản Backoffice và mốc ghi gần nhất; KHÔNG có giá trị nào của danh sách cấm ở FR-018.
+  Không có Redis thì danh sách chỉ có chính instance đó.
+- **FR-036** (Hỏi các instance): Khi admin đọc trạng thái, instance nhận request (instance điều phối) PHẢI gửi một câu
+  hỏi tới mọi instance qua bus dùng chung, đọc trạng thái của chính nó cùng lúc, và chờ câu trả lời trong một thời hạn
+  cố định (đề xuất 6 giây: giới hạn 5 giây của một phần cộng 1 giây). Mỗi instance nhận câu hỏi PHẢI chạy đúng hàm đọc
+  chín phần hiện có (cùng giới hạn thời gian, luật mức độ, việc lọc và log của FR-015..FR-019a) rồi gửi kết quả qua bus.
+  Câu trả lời đến sau thời hạn bị bỏ.
+- **FR-037** (Câu trả lời): Câu trả lời PHẢI có nhãn tổng, thời điểm đọc, tên instance điều phối và danh sách instance.
+  Mỗi instance trong danh sách có mã, tên, phiên bản, nhãn tổng của nó, và hoặc chín phần (đã trả lời) hoặc trạng thái
+  "không trả lời" kèm mốc ghi gần nhất của mục. Danh sách là hợp của mọi mục còn hạn và mọi instance đã trả lời (một
+  instance vừa khởi động có thể trả lời trước khi mục của nó được đọc). Instance điều phối luôn có trong danh sách.
+- **FR-038** (Mức độ): Nhãn tổng của một instance là mức nặng nhất trong chín phần của nó (FR-003). "Không trả lời" là
+  lỗi. Nhãn tổng của trang là mức nặng nhất trên mọi instance.
+- **FR-039** (Không hỏi được): Khi không dùng được bus hoặc danh sách instance (ví dụ Redis có cấu hình nhưng không tới
+  được), câu trả lời PHẢI vẫn có trạng thái của instance điều phối, kèm cờ "không hỏi được các instance khác" ở mức lỗi;
+  trang PHẢI ghi rõ điều đó. Không có Redis (một instance, FR-017) không phải trường hợp này.
+- **FR-040** (Bảo mật, chạy cạnh Directus): Câu hỏi qua bus chỉ mang mã câu hỏi và mã instance điều phối; câu trả lời
+  qua bus mang đúng dữ liệu đã lọc như câu trả lời HTTP (FR-018, FR-019). Kênh bus và khóa của danh sách instance PHẢI có
+  tên riêng của Backoffice, không trùng kênh hay khóa nào Directus dùng; Directus không đọc, không ghi chúng và không
+  trả lời. Một instance chỉ trả lời câu hỏi đúng dạng, mỗi mã câu hỏi một lần. Câu hỏi chỉ phát ra từ route chỉ admin
+  (FR-020); người gọi bị từ chối không làm phát câu hỏi.
+- **FR-041** (Việc ghi): FR-023 thêm hai việc ghi: mục của chính instance trong danh sách (định kỳ, kể cả khi không ai
+  mở trang) và các tin trên bus của một lần đọc. Mỗi lần đọc, mỗi instance chạy phép thử ghi của storage và cache một
+  lần: N instance là N lần. Không lock Redis mới, không bảng, không cột.
+- **FR-042** (Giao diện, bổ sung recipe Q-58; design owner duyệt ở plan): Trang PHẢI hiện nhãn tổng, số instance theo
+  mức (ví dụ "3 instance: 2 ổn, 1 lỗi"), một bảng instance × chín phần với nhãn bằng chữ ở mỗi ô (instance không trả
+  lời: một ô "Không trả lời" kèm mốc thấy lần cuối), và chín thẻ chi tiết của một instance được chọn. Chọn instance bằng
+  bàn phím được; bảng có tiêu đề hàng và cột cho trình đọc màn hình; đổi instance không gọi lại API. Instance được chọn
+  mặc định, thứ tự các dòng, cách hiện một instance duy nhất và bố cục ở màn hẹp: câu hỏi mở của plan, không tự chọn.
+  Nút Refresh và luật "không tự đọc lại" giữ nguyên (FR-004, SC-011).
+- **FR-043** (Kiểm thử, tài liệu): unit API cho phần điều phối (thời hạn, câu trả lời muộn, câu hỏi sai dạng, mã câu hỏi
+  trùng, mục hết hạn, không Redis); parity: route trả danh sách instance và không có giá trị bí mật trong câu trả lời
+  của instance nào (plan chọn profile có hai node Backoffice trên cùng Redis nếu có); bộ kiểm thử triển khai (019) trên
+  ba replica: mỗi câu trả lời qua load balancer liệt kê đủ ba replica với chín phần, một replica bị kill hiện "không trả
+  lời" ở lần đọc kế tiếp rồi mất khỏi danh sách sau hạn của mục, một replica dừng êm không còn ở lần đọc kế tiếp; unit và
+  browser test của bảng và việc chọn instance (axe sáng và tối); E2E `settings-status.spec.ts` cập nhật ở ba cấu hình;
+  hướng dẫn trong app (vi, en) đổi "số liệu là của một instance" thành gom mọi instance và nêu nghĩa của "không trả
+  lời", ảnh chụp mới; API supplement cập nhật câu trả lời.
+- Kịch bản nghiệm thu:
+  1. **Given** ba replica khỏe sau load balancer, **When** admin mở trang và bấm Refresh nhiều lần, **Then** mỗi lần
+     trang hiện nhãn tổng "ổn", "3 instance: 3 ổn" và một bảng ba dòng mang tên ba replica, bất kể replica nào nhận
+     request.
+  2. **Given** một replica có phần không ổn (ví dụ bản cũ thấy migration "không biết", hoặc phép thử storage của riêng
+     nó lỗi), **When** trang hiện, **Then** dòng của replica đó mang nhãn tương ứng, nhãn tổng theo mức nặng nhất, và
+     chọn dòng đó thì thấy chín thẻ của nó.
+  3. **Given** một replica bị kill, **When** admin bấm Refresh trong hạn của mục, **Then** dòng của nó ghi "Không trả
+     lời" (lỗi) kèm mốc thấy lần cuối; sau hạn của mục, dòng đó không còn.
+  4. **Given** một replica còn chạy và còn ghi mục nhưng không nhận được tin trên bus, **When** admin đọc trạng thái,
+     **Then** dòng của nó ghi "Không trả lời" và cả trang có kết quả trong thời hạn chờ cộng 2 giây.
+  5. **Given** một instance không có Redis, **When** admin mở trang, **Then** danh sách có đúng một instance.
+  6. **Given** Redis có cấu hình nhưng không tới được, **When** admin đọc trạng thái, **Then** trang hiện trạng thái của
+     instance điều phối và dòng "không hỏi được các instance khác" (lỗi).
+  7. **Given** Directus chạy trên cùng Redis, **When** admin đọc trạng thái nhiều lần, **Then** Directus không có trên
+     trang và không test đối chiếu hay blackbox nào của Directus đổi kết quả.
+- Edge cases của bổ sung:
+  - Nâng cấp cuốn chiếu: replica bản trước bổ sung không ghi mục và không trả lời câu hỏi nên không có trên trang; khi
+    chính nó nhận request HTTP thì câu trả lời có dạng một instance như trước bổ sung, và trang PHẢI hiện được dạng đó
+    (plan chốt cách web đọc cả hai dạng).
+  - Hai replica trùng tên máy: hai dòng cùng tên, khác mã (FR-035).
+  - Nhiều instance (HPA): mọi instance có trên trang; câu trả lời lớn dần theo số instance; plan đặt thứ tự dòng.
+  - Đồng hồ các máy lệch nhau: mốc "thấy lần cuối" và việc hết hạn của mục không được dựa vào việc so đồng hồ giữa hai
+    máy (plan chốt cách tính).
+  - Hai admin đọc cùng lúc: hai mã câu hỏi; mỗi instance trả lời từng câu (mỗi câu một lần chạy phép thử).
+  - Instance đang dừng (SIGTERM): mục bị xóa khi dừng; một lần đọc đúng lúc đó có thể thấy nó "không trả lời" một lần.
+  - "Không trả lời" không phân biệt được instance treo, bus của nó hỏng hay nó quá chậm; hướng dẫn trong app chỉ cách
+    xem log của replica đó.
+- Các yêu cầu cũ đọc cùng bổ sung này: FR-026 (câu "KHÔNG gom") thay bằng FR-035..FR-043; FR-023 và US5 kịch bản 4
+  ("không khóa Redis mới, không dữ liệu nào bị ghi ngoài health") có thêm mục danh sách instance và tin trên bus
+  (FR-041); FR-002, FR-003 áp cho từng instance, nhãn tổng của trang theo FR-038; FR-024 và SC-005 áp trong từng
+  instance, thời hạn chờ của FR-036 giới hạn cả câu trả lời; FR-032 và SC-007 mở rộng theo FR-043; FR-034 ("số liệu là
+  của một instance") đổi theo FR-043; US4 kịch bản 1 và 2 thay bằng kịch bản nghiệm thu 1 và 3 ở trên; Assumptions
+  điểm 1, "Giới hạn biết trước" (1) và dòng "gom trạng thái của mọi replica" ở phần ngoài phạm vi không còn đúng; D-224
+  và D-224.1 đọc cùng D-224.2.
+- Tiêu chí thành công thêm:
+  - **SC-014**: Trên ba replica, 100% lần đọc qua load balancer liệt kê đủ ba replica theo tên, mỗi replica có chín
+    phần, bất kể replica nào nhận request.
+  - **SC-015**: Replica bị kill hiện "không trả lời" ở lần đọc kế tiếp trong hạn của mục và không còn trên trang sau hạn
+    của mục cộng một chu kỳ ghi; replica dừng êm không còn ở lần đọc kế tiếp.
+  - **SC-016**: Cả câu trả lời có trong không quá thời hạn chờ của FR-036 cộng 2 giây, kể cả khi một replica không trả
+    lời.
+  - **SC-017**: 0 giá trị bí mật của môi trường test trong câu trả lời của mọi instance và trong tin trên bus (đo như
+    SC-003).
+  - **SC-018**: 0 test đối chiếu và blackbox của Directus trên cùng Redis đổi kết quả; 0 dòng nào về Directus trên trang.
+- Giới hạn biết trước thêm: (7) replica bản cũ không có trên trang trong lúc nâng cấp cuốn chiếu; (8) "không trả lời"
+  không nói nguyên nhân; (9) mỗi lần đọc chạy phép thử trên mọi instance, nên N replica là N file thử và N khóa thử mỗi
+  lần bấm Refresh.
+
 ## Assumptions
 
 Mục ghi "Input" đã có trong mô tả của chủ dự án; mục ghi "Chốt clarify" đã có câu trả lời ở Clarifications; các mục còn
@@ -475,7 +585,7 @@ là điểm 8, 9, 10 của bảng duyệt trong plan.md).
 **Điểm đã chốt** (trước đây "Điểm chờ `/speckit.clarify`"; bảy điểm đầu theo khối clarify của
 `docs/speckit/040-system-status.md`; sáu điểm sau tìm thấy khi đọc code 2026-12-06; cả mười ba đã chốt 2026-12-06):
 
-1. Nhiều replica: hiện instance đã trả lời kèm tên; gom mọi instance để sau (Input mục tiêu 6 và phần ngoài phạm vi).
+1. Nhiều replica: hiện instance đã trả lời kèm tên; gom mọi instance để sau (Input mục tiêu 6 và phần ngoài phạm vi). (Bổ sung 2026-12-06: gom mọi instance, D-224.2.)
 2. Không có nút hành động ở 040 (Input phần ngoài phạm vi).
 3. Phần Database không hiện tên database và host; chỉ loại và phiên bản (host: Input mục tiêu 4; tên database: **chốt
    clarify 2026-12-06 câu 5**).
@@ -512,14 +622,14 @@ là điểm 8, 9, 10 của bảng duyệt trong plan.md).
 - Dòng menu đặt ở đâu trong Settings, tên icon, bố cục chín phần: theo recipe mà design owner duyệt ở plan (Q-58).
 - Không giới hạn tần suất riêng cho chức năng trạng thái: chỉ admin gọi được, nút Refresh khóa trong lúc tải.
 - **Giới hạn biết trước** (chấp nhận nếu chủ dự án duyệt): (1) trang chỉ nói về instance đã trả lời, admin có ba replica
-  phải bấm Refresh nhiều lần mới có thể gặp cả ba, và không chọn được replica; (2) extension có file nhưng nạp lỗi không
+  phải bấm Refresh nhiều lần mới có thể gặp cả ba, và không chọn được replica; (bỏ bởi bổ sung D-224.2) (2) extension có file nhưng nạp lỗi không
   hiện trên trang (hiện trạng 12); (3) database không tới được thì trang không tải được, vì đăng nhập cũng cần database;
   (4) mỗi lần đọc ghi một file thử vào từng storage location, như `/server/health`, và một storage ghi được mà
   không đọc được không bị phát hiện (chốt clarify 2026-12-06 câu 2); (5) trang không nói gì về Directus
   chạy cạnh; (6) lệch migration của Directus sau khi instance đã chạy không hiện trên trang, chỉ thấy ở log của lần khởi
   động kế tiếp (chủ dự án 2026-12-06).
 - Ngoài phạm vi: nút hành động (xóa cache, chạy lại index, chạy migration, bật tắt extension), gom trạng thái của mọi
-  replica vào một trang, biểu đồ theo thời gian, metric (đã có `/metrics`), cảnh báo qua email hay thông báo, xem log,
+  replica vào một trang (bỏ bởi bổ sung D-224.2), biểu đồ theo thời gian, metric (đã có `/metrics`), cảnh báo qua email hay thông báo, xem log,
   xem biến môi trường, trạng thái của Directus chạy cạnh, tự refresh, sửa `/server/health`, sửa extension manager để giữ
   danh sách lỗi.
 

@@ -190,3 +190,114 @@ chưa có nguồn kiểm. Các mục còn lại có nguồn là file và dòng g
 - Lượt 1 (API): R1–R12, parity, deploy, API supplement của docs, bảng D-224 trong `accepted-differences.ts`.
 - Lượt 2 (web): R13, E2E, a11y, guide vi/en và ảnh, recipe Q-58 vào `component-specs.md`, đóng spec.
 - Lượt 2 không bắt đầu trước khi Q-58 được duyệt.
+
+## Bổ sung D-224.2: gom mọi instance (2026-12-06)
+
+Đọc code 2026-12-06 sau khi chủ dự án chốt ba câu của bổ sung (spec, mục Clarifications "Bổ sung 2026-12-06"). Chưa chạy
+thử phần nào dưới đây.
+
+## R16. Danh sách instance trên Redis
+
+- **Decision**: mỗi instance một khóa `backoffice:status:<bus>:instance:<id>` (giá trị JSON `{ name, version }`, ghi bằng
+  `SET … PX 30000`) và một set `backoffice:status:<bus>:instances` chứa các `<id>` (`SADD`); hai lệnh đi chung một
+  pipeline mỗi 10 giây, lần đầu ngay khi khởi động. `<id>` = `processId()` của `@backoffice/utils/node` (md5 của tên máy,
+  pid và mốc khởi động; extension manager đã dùng, `apps/api/src/extensions/manager.ts:170`), nên hai replica trùng tên
+  máy là hai mục và một instance khởi động lại là mục mới. `<bus>` = `REDIS_BUS_NAMESPACE` (mặc định `directus:bus`,
+  `apps/api/src/bus/lib/use-bus.ts:27`): danh sách có đúng phạm vi của bus, instance nào có trên danh sách thì nhận được
+  câu hỏi (FR-036), và hai cụm dùng chung Redis nhưng khác namespace của bus không thấy nhau.
+- Đọc: `SMEMBERS`, rồi một pipeline `GET` + `PTTL` cho từng `<id>`. Khóa còn giá trị là mục còn hạn; "thấy lần cuối" =
+  `30000 − PTTL` ms, tính bằng đồng hồ của Redis, không so đồng hồ hai máy (Edge Cases của bổ sung). `<id>` có khóa đã
+  hết hạn bị `SREM` khỏi set ngay lúc đọc. Dừng êm: `DEL` khóa và `SREM` (FR-035).
+- Dùng kết nối `useRedis()` sẵn có (`apps/api/src/redis/index.ts`), không mở kết nối mới; không shutdown task nào của
+  Backoffice đóng kết nối đó (`grep onServerShutdown`, 2026-12-06), nên việc xóa mục lúc dừng không phụ thuộc thứ tự task.
+- Không có Redis (`redisConfigAvailable()` sai): không ghi gì, không timer; câu trả lời chỉ có chính instance đó.
+- Lỗi khi ghi mục (Redis không tới được): bỏ qua, không log mỗi 10 giây; phần Redis của trang đã báo lỗi. Trong lúc đó
+  instance này mất khỏi danh sách sau 30 giây.
+- **Alternatives**: một khóa mỗi instance và `SCAN` theo tiền tố (quét toàn bộ khóa trên Redis dùng chung với Directus,
+  lý do spec đã bỏ việc đếm khóa); một hash với mốc thời gian trong giá trị (phải so đồng hồ hai máy, hoặc Lua `TIME`);
+  `HEXPIRE` theo field (cần Redis ≥ 7.4 [Unverified] cho mọi nơi triển khai); kv của `@backoffice/memory` (`ttl` theo
+  instance của kv, không có phép liệt kê khóa: `libs/memory/src/kv/types/class.ts`).
+
+## R17. Hỏi và trả lời qua bus
+
+- **Decision**: hai kênh trên `useBus()` (bus tự thêm namespace): `backoffice-status:ask` và `backoffice-status:answer`.
+  Directus không đăng ký kênh nào bắt đầu bằng `backoffice` [Inference: kênh của bus trong code port là `schemaChanged`,
+  `schemaCache--done`, kênh nạp lại của extension manager và của flows, `websocket.event`, khóa máy của đồng bộ
+  extension; Directus 11.17.4 dùng cùng bộ đó]. Mỗi instance có Redis đăng ký cả hai kênh khi khởi động.
+- Câu hỏi `{ id, origin }`: `id` là `nanoid` của lần đọc, `origin` là `<id>` của instance điều phối. Instance nhận câu
+  hỏi bỏ qua câu hỏi sai dạng (`id` không khớp `^[A-Za-z0-9_-]{1,32}$`, `origin` không phải chuỗi), câu hỏi của chính nó,
+  và `id` đã gặp (giữ 100 `id` gần nhất). Nó đọc trạng thái bằng `readStatus` với context hệ thống
+  (`getDatabase()`, `await getSchema()`, `accountability: null`; `ExtensionsService` và `BackofficeIndexesService` nhận
+  `null`, `apps/api/src/services/extensions.service.ts:46`, `backoffice-indexes.service.ts:61`) rồi gửi
+  `{ id, from, name, version, data }` lên kênh trả lời; `data` là đúng giá trị `readStatus` trả (đã lọc, FR-018, FR-019).
+  Lỗi trước khi đọc (ví dụ `getSchema` lỗi) thì không trả lời: instance điều phối ghi "không trả lời".
+- Instance điều phối: đọc danh sách (R16), gửi câu hỏi, đọc chính nó bằng context của người gọi như lượt 1, và gom câu
+  trả lời có đúng `id` vào một map theo `from` (mỗi `from` một lần). Dừng chờ khi mọi `<id>` khác của danh sách đã trả
+  lời, hoặc sau `PEER_WAIT_MS = 6000` (hằng số, không biến môi trường, Nguyên tắc VIII); câu trả lời đến sau bị bỏ. Kết
+  thúc sớm giữ SC-001 (3 giây) khi mọi instance khỏe.
+- Đọc danh sách hoặc gửi câu hỏi lỗi → `peers_unreachable: true` và chỉ có chính instance điều phối (FR-039).
+- Câu hỏi chỉ phát ra sau bước kiểm admin của controller (FR-040). Ai ghi được lên Redis cũng phát được câu hỏi và làm
+  mọi instance chạy phép thử; Redis là hạ tầng tin cậy (như mọi kênh bus khác), không thêm chữ ký.
+- **Alternatives**: một kênh trả lời riêng theo từng câu hỏi (mỗi lần đọc một lệnh `SUBSCRIBE`/`UNSUBSCRIBE` lên Redis);
+  gọi HTTP thẳng tới từng instance (cần địa chỉ nội bộ của từng pod và token: không có ở compose, Helm phải thêm Service
+  headless); mỗi instance tự ghi trạng thái lên Redis theo chu kỳ (chạy phép thử ghi storage và cache liên tục, trái
+  FR-004 và Giới hạn (4)).
+
+## R18. Câu trả lời mở rộng, tương thích với lượt 1 và lượt 2
+
+- **Decision**: giữ ba khóa của lượt 1 và thêm hai khóa:
+  - `status`: mức nặng nhất trên mọi instance và cờ `peers_unreachable` (FR-038, FR-039);
+  - `instance`, `sections`: tên và chín section của instance điều phối, như lượt 1;
+  - `instances`: mỗi instance một phần tử, xếp theo `name` rồi `id`;
+  - `peers_unreachable`: `true` khi không hỏi được (R17).
+- Phần tử của `instances`: `{ id, name, version, coordinator, answered: true, status, sections }` hoặc
+  `{ id, name, version, coordinator: false, answered: false, status: "error", last_seen_ms }`. `last_seen_ms` là số ms kể
+  từ lần ghi gần nhất của mục (R16).
+- Web lượt 2 đọc câu trả lời mới vẫn chạy (đọc `status`, `instance`, `sections`); trong lúc FE cũ chạy cùng BE mới, nhãn
+  tổng của trang cũ có thể nặng hơn chín thẻ nó hiện (nhãn tổng là của cả cụm). Web lượt 4 đọc câu trả lời cũ (replica
+  chưa có bổ sung) bằng cách dựng `instances` một phần tử từ `instance` và `sections` (Edge Cases của bổ sung).
+- `id` là md5 hex, không chứa giá trị nào của danh sách cấm FR-018; tên trường không có chữ Directus (FR-006a).
+
+## R19. Khởi động và dừng
+
+- **Decision**: `startStatusPeers()` trong `startSchedules()` (`apps/api/src/app.ts`, sau `metricsSchedule`): khi có
+  Redis thì ghi mục ngay, đặt `setInterval` 10 giây (`unref`), đăng ký hai kênh, và thêm một shutdown task: dừng timer,
+  `DEL` + `SREM` mục của mình. Task của bus (`bus.disconnect`) đăng ký trước, ở lần gọi `useBus()` đầu tiên
+  (`subscribeSchemaChanged`, `app.ts:29`), nên khi dừng instance ngừng nhận câu hỏi trước khi xóa mục; một lần đọc đúng
+  lúc đó thấy nó "không trả lời" một lần (Edge Cases của bổ sung).
+- Constitution VII: timer và map câu hỏi đang chờ là state tạm của tiến trình, danh sách instance nằm ở Redis; không
+  lock. Không đổi hành vi SIGTERM ngoài một task tối đa `SHUTDOWN_TASK_TIMEOUT` (1 giây).
+- `app.test.ts` gọi `startSchedules()`: test đó cần mock `startStatusPeers` hoặc chạy không Redis.
+
+## R20. Web (lượt 4)
+
+- **Decision**: `StatusRoute.vue` đọc `instances` (hoặc dựng một phần tử từ câu trả lời cũ, R18), hiện bảng instance ×
+  chín section và chín thẻ của instance được chọn; chọn instance không gọi lại API. Bố cục chưa có mẫu: bổ sung recipe
+  Q-58, câu 8 đến 13 ở [contracts/web.md](./contracts/web.md), design owner duyệt 2026-12-06 phương án (a) cả sáu
+  câu (Nguyên tắc XII).
+- Chuỗi mới ở overlay (bảng ở contracts/web.md); `status_instance_note` đổi nội dung.
+- Không composable mới; không đổi request: vẫn một `GET /backoffice/status` khi mở và mỗi lần Refresh.
+
+## R21. Kiểm thử
+
+- Unit API: `status/registry.test.ts` (Redis giả có pipeline), `status/peers.test.ts` (hai instance trong một tiến
+  trình trên bus `local` của `@backoffice/memory`, timer giả), `status/status.test.ts` (gộp câu trả lời), controller.
+- Parity: trong môi trường parity mọi node Backoffice của cặp chính dùng chung `redis://redis:6379` và namespace mặc định
+  của bus (`tests/parity/env/postgres.env:18`), nên một lần đọc ở `backoffice-api` liệt kê mọi node Backoffice đang chạy
+  của các profile được bật. Test chỉ đòi: instance điều phối có trong `instances` với chín section, mọi phần tử đều trả
+  lời, không phần tử nào chứa giá trị bí mật; khi profile `multi` chạy thì có tên của `backoffice-api-2`
+  (`tests/parity/docker-compose.yml:501`); khi profile `cache-config` chạy thì không có node của nó (namespace bus riêng,
+  `env/profile-cache-config.env`).
+- Deploy: `deploy/status.test.ts` thêm hai ca trên ba replica: mọi câu trả lời qua load balancer có đủ ba tên đã trả
+  lời; `docker kill` (SIGKILL) một replica → lần đọc kế tiếp có nó với `answered: false`, sau tối đa 40 giây thì mất;
+  `docker kill -s TERM` một replica → mất ở lần đọc sau khi nó dừng; cuối file `compose up -d --wait backoffice-api`
+  (cách của `shutdown.test.ts:81`, `tus.test.ts:94`).
+- E2E: môi trường `web` có thể có hơn một node Backoffice trên cùng Redis (`backoffice-api-passkey`), nên test đòi ít
+  nhất một dòng, mọi dòng đã trả lời, dòng của instance điều phối được đánh dấu.
+
+## R22. Hai lượt của bổ sung
+
+- Lượt 2 push trước, như đã duyệt (CI lượt 1 xanh).
+- Lượt 3 (API): R16–R19, parity, deploy, API supplement của docs, contracts.
+- Lượt 4 (web): R20, E2E, guide vi/en và ảnh, recipe Q-58 bổ sung vào `component-specs.md`. Không bắt đầu trước khi câu
+  8–13 của Q-58 được duyệt.

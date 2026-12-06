@@ -108,3 +108,48 @@
 ## Đo tay khi đóng lượt web
 
 - SC-001: từ Settings tới lúc đọc được nhãn tổng, bằng chuột và bằng bàn phím; ghi số đo vào spec như SC-004 của 038.
+
+## Bổ sung D-224.2: gom mọi instance (research R21)
+
+### Unit API (lượt 3)
+
+- **`status/registry.test.ts`** (Redis giả có `pipeline`, `smembers`, `srem`, `del`): ghi `SET … PX 30000` và `SADD`
+  trong một pipeline; đọc trả mục còn hạn với `last_seen_ms = 30000 − PTTL`; `<id>` hết hạn bị `SREM`; dừng gọi `DEL` và
+  `SREM`; tên khóa có namespace của bus (mặc định và `REDIS_BUS_NAMESPACE` riêng); lỗi Redis khi ghi bị bỏ qua.
+- **`status/peers.test.ts`** (hai instance trong một tiến trình trên bus `local`, danh sách giả, timer giả): mọi instance
+  trả lời thì xong sớm, không chờ 6 giây; một instance im lặng → `answered: false` sau 6 giây; câu trả lời đến sau thời
+  hạn bị bỏ; câu hỏi sai dạng và câu hỏi của chính mình không được trả lời; một `id` được trả lời một lần; instance có
+  `getSchema` lỗi không trả lời; danh sách hoặc `publish` lỗi → `peers_unreachable: true` và chỉ instance điều phối;
+  không có Redis → không đăng ký kênh, không timer; quét bí mật trên tin của kênh trả lời (như test bí mật của lượt 1).
+- **`status/status.test.ts`**: `readClusterStatus` gộp: thứ tự theo `name` rồi `id`, đúng một `coordinator`, hợp của mục
+  còn hạn và instance đã trả lời, `status` là mức nặng nhất (một phần tử `answered: false` → `error`), ba khóa của lượt 1
+  giữ nguyên; `readStatus` chạy với `accountability: null`.
+- **`backoffice-status.controller.test.ts`**: gọi `readClusterStatus`; người bị từ chối không làm phát câu hỏi nào.
+- **`app.test.ts`**: `startSchedules()` gọi `startStatusPeers()`.
+
+### Parity (lượt 3)
+
+- **`src/server/status.test.ts`** thêm: `instances` có phần tử `coordinator: true` mang tên bằng `instance` và chín
+  section; mọi phần tử `answered: true` (môi trường khỏe); `peers_unreachable: false`; quét bí mật trên toàn body (gồm
+  mọi phần tử). Khi profile `multi` chạy: có tên của `backoffice-api-2`. Khi profile `cache-config` chạy: không có node
+  của nó (namespace bus riêng). Không so số phần tử (số node Backoffice trên cùng Redis tùy profile được bật).
+- `accepted-differences.ts`: D-224.2 loại `doc`, `feature: '040'`.
+
+### Deploy (lượt 3)
+
+- **`status.test.ts`** thêm: qua load balancer, mọi câu trả lời có đủ ba tên container trong `instances`, cả ba đã trả
+  lời; `docker kill` một replica → lần đọc kế tiếp có nó `answered: false`, sau tối đa 40 giây thì mất; `docker kill -s
+  TERM` một replica → không còn ở lần đọc sau khi nó dừng; cuối file dựng lại replica (`compose up -d --wait
+  backoffice-api`).
+
+### Unit web, E2E, docs (lượt 4)
+
+- **`StatusRoute.test.ts`**: bảng theo `instances`; câu trả lời cũ (không `instances`) thành một dòng; chọn mặc định theo
+  câu 9; chọn dòng khác đổi chín card và không gọi API; dòng `answered: false` có `status_no_answer`,
+  `status_last_seen`, không có nút; `peers_unreachable` hiện `BoNotice`; sau Refresh giữ instance đang chọn nếu còn.
+- **`StatusRoute.browser.test.ts`**: axe sáng và tối với ba dòng (ok, warn, không trả lời); Tab tới nút chọn của từng
+  dòng, Enter đổi chi tiết và tiêu điểm ở lại; 768 px bảng cuộn ngang, cột Instance dính.
+- **`settings-status.spec.ts`**: bảng có ít nhất một dòng, mọi dòng đã trả lời, đúng một dòng `status_coordinator`;
+  có hơn một dòng thì chọn dòng khác và kiểm tiêu đề `status_details_of`, số request không đổi; axe sáng và tối.
+- **`overlay.test.ts`**: 65 chuỗi `status_*` và `settings_status` ở mỗi overlay.
+- Docs: `content.test.ts`, `sync-docs-api.test.ts`, `check-brand` như lượt 2.

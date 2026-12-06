@@ -5,7 +5,7 @@
 Trạng thái: đề xuất của Claude ngày 2026-12-04 (mục 5 của danh sách, ý tưởng từ bản fork Scalabus); chủ dự án chọn làm
 và chạy specify, clarify, plan, checklist (security, api-compat, ux), tasks, analyze ngày 2026-12-06, duyệt D-224, D-224.1,
 Q-58 và 16 điểm của plan cùng ngày; implement 2026-12-06 hai lượt trên `main` (lượt 1 API 7e2812c6, lượt 2 web, E2E, docs), chủ dự án xem giao diện và duyệt
-cùng ngày. `/speckit.specify` và `/speckit.clarify` chạy 2026-12-06 (khối plan, tasks, implement bên dưới đã sửa theo spec
+cùng ngày. Bổ sung 2026-12-06 (chủ dự án, D-224.2): gom mọi instance, có danh sách instance trên Redis, mỗi instance đủ chín phần; FR-035..FR-043 trong spec; plan (điểm 17–29), research R16–R22, tasks T042–T062 viết cùng ngày; chủ dự án duyệt điểm 17–29 theo đề xuất cùng ngày (lượt 3 API, lượt 4 web). `/speckit.specify` và `/speckit.clarify` chạy 2026-12-06 (khối plan, tasks, implement bên dưới đã sửa theo spec
 cùng ngày: chín section, không probe riêng, không phần nào về Directus trên trang). Mục này soạn 2026-12-05 từ code đọc cùng ngày (phần "Ghi chú", chưa chạy thử); mọi dòng ở bảng
 cuối mục là đề xuất. Thư mục: `specs/040-system-status/`. Làm trên: `main`, không tạo branch. Model: mục 8, cột "feature
 còn lại". Không sửa constitution, không DDL, không migration, không dependency mới, không biến môi trường mới. Khác biệt
