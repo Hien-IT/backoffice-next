@@ -16,6 +16,7 @@ import { onServerShutdown } from './shutdown.js';
 import metricsSchedule from './schedules/metrics.js';
 import retentionSchedule from './schedules/retention.js';
 import tusSchedule from './schedules/tus.js';
+import { startStatusPeers } from './status/peers.js';
 import { registerWebSocketEvents } from './websocket/controllers/hooks.js';
 
 export interface App {
@@ -64,12 +65,14 @@ export async function createApp(options: ExpressAppOptions = {}): Promise<App> {
 
 /**
  * The scheduled jobs, in the order of the end of DR' createApp (retention, telemetry, tus, metrics, project;
- * telemetry and project are out of scope). Each job stops with the shutdown tasks.
+ * telemetry and project are out of scope). Each job stops with the shutdown tasks. Then the status peers of spec 040
+ * (D-224.2): the instance list entry and the status channels on the bus.
  */
 export async function startSchedules(): Promise<void> {
 	await retentionSchedule();
 	await tusSchedule();
 	await metricsSchedule();
+	startStatusPeers();
 }
 
 /**

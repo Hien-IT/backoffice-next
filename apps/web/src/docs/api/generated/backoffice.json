@@ -3800,7 +3800,7 @@
 			"method": "GET",
 			"path": "/backoffice/status",
 			"summary": "Đọc trạng thái hệ thống",
-			"description": "Trạng thái của instance đã trả lời request: nhãn tổng (ok, warn, error), tên instance và chín phần (ứng dụng, database, migration, index, cache, Redis, storage, extension, flow). Phần lỗi chỉ có mã lỗi, không có thông báo, giá trị bí mật, host hay đường dẫn. Mỗi lần gọi ghi một file thử ở từng storage location và một khóa thử của cache, như `/server/health`. Câu trả lời không bao giờ lấy từ cache.",
+			"description": "Trạng thái của mọi instance: nhãn tổng của cả cụm (ok, warn, error), tên và chín phần (ứng dụng, database, migration, index, cache, Redis, storage, extension, flow) của instance đã trả lời request, và danh sách `instances`. Instance đã trả lời hỏi các instance khác qua bus và chờ tối đa 6 giây; một instance đang chạy mà không trả lời kịp có `answered: false`. Phần lỗi chỉ có mã lỗi, không có thông báo, giá trị bí mật, host hay đường dẫn. Mỗi lần gọi, mỗi instance ghi một file thử ở từng storage location và một khóa thử của cache, như `/server/health`. Câu trả lời không bao giờ lấy từ cache.",
 			"lang": "vi",
 			"query": [],
 			"pathParams": [],
@@ -3821,7 +3821,7 @@
 											"warn",
 											"error"
 										],
-										"description": "Mức nặng nhất của chín phần.",
+										"description": "Mức nặng nhất của mọi instance; `error` khi không đọc được danh sách instance.",
 										"example": "ok"
 									},
 									"instance": {
@@ -3829,9 +3829,48 @@
 										"description": "Tên máy (hostname) của instance đã trả lời.",
 										"example": "backoffice-api-7c9d8f5b6-x2k4q"
 									},
+									"peers_unreachable": {
+										"type": "boolean",
+										"description": "Không đọc được danh sách instance hoặc không gửi được câu hỏi qua bus; khi đó `instances` chỉ có instance đã trả lời.",
+										"example": false
+									},
+									"instances": {
+										"type": "array",
+										"items": {
+											"type": "object"
+										},
+										"description": "Mọi instance, xếp theo tên rồi `id`; instance đã trả lời request có `coordinator: true`. Instance trả lời kịp có `status` và `sections` như trên; instance không trả lời có `answered: false`, `status: error` và `last_seen_ms` (số mili giây từ lần cuối nó báo còn chạy).",
+										"example": [
+											{
+												"id": "5f0c2a9e4b7d1c3e8a6f0b2d4c6e8a1f",
+												"name": "backoffice-api-7c9d8f5b6-x2k4q",
+												"version": "1.38.0",
+												"coordinator": true,
+												"answered": true,
+												"status": "ok",
+												"sections": {
+													"app": {
+														"status": "ok",
+														"version": "1.38.0",
+														"node": "22.23.1",
+														"uptime": 3600
+													}
+												}
+											},
+											{
+												"id": "9a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d",
+												"name": "backoffice-api-7c9d8f5b6-m8n2p",
+												"version": "1.38.0",
+												"coordinator": false,
+												"answered": false,
+												"status": "error",
+												"last_seen_ms": 12400
+											}
+										]
+									},
 									"sections": {
 										"type": "object",
-										"description": "Chín phần, mỗi phần có `status` và các số của nó; phần không đọc được chỉ có `status` và `error`.",
+										"description": "Chín phần của instance đã trả lời, mỗi phần có `status` và các số của nó; phần không đọc được chỉ có `status` và `error`.",
 										"example": {
 											"database": {
 												"status": "ok",
@@ -3896,6 +3935,34 @@
 				"data": {
 					"status": "ok",
 					"instance": "backoffice-api-7c9d8f5b6-x2k4q",
+					"peers_unreachable": false,
+					"instances": [
+						{
+							"id": "5f0c2a9e4b7d1c3e8a6f0b2d4c6e8a1f",
+							"name": "backoffice-api-7c9d8f5b6-x2k4q",
+							"version": "1.38.0",
+							"coordinator": true,
+							"answered": true,
+							"status": "ok",
+							"sections": {
+								"app": {
+									"status": "ok",
+									"version": "1.38.0",
+									"node": "22.23.1",
+									"uptime": 3600
+								}
+							}
+						},
+						{
+							"id": "9a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d",
+							"name": "backoffice-api-7c9d8f5b6-m8n2p",
+							"version": "1.38.0",
+							"coordinator": false,
+							"answered": false,
+							"status": "error",
+							"last_seen_ms": 12400
+						}
+					],
 					"sections": {
 						"database": {
 							"status": "ok",

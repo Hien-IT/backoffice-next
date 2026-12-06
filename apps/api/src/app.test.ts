@@ -11,6 +11,7 @@ const order = vi.hoisted(() => [] as string[]);
 vi.mock('./schedules/retention.js', () => ({ default: vi.fn(async () => order.push('retention')) }));
 vi.mock('./schedules/tus.js', () => ({ default: vi.fn(async () => order.push('tus')) }));
 vi.mock('./schedules/metrics.js', () => ({ default: vi.fn(async () => order.push('metrics')) }));
+vi.mock('./status/peers.js', () => ({ startStatusPeers: vi.fn(() => order.push('status')) }));
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -27,8 +28,9 @@ test.each([
 	expect(vi.mocked(registerWebSocketEvents).mock.calls.length).toBe(registered ? 1 : 0);
 });
 
-// Feature 008 (research R5): the jobs start in the order of DR' createApp, retention first.
-test('schedules start in the order of Directus: retention, tus, metrics', async () => {
+// Feature 008 (research R5): the jobs start in the order of DR' createApp, retention first. Spec 040 (D-224.2, R19):
+// the status peers start last.
+test('schedules start in the order of Directus: retention, tus, metrics, then the status peers', async () => {
 	await startSchedules();
-	expect(order).toEqual(['retention', 'tus', 'metrics']);
+	expect(order).toEqual(['retention', 'tus', 'metrics', 'status']);
 });

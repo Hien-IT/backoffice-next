@@ -1,5 +1,6 @@
-// Backoffice (spec 040, D-224, contracts/api.md): GET /backoffice/status through the real app on the SQLite auth test
-// database; readStatus is mocked (status.test.ts covers it). Parity with DR (404) is tests/parity/src/server/status.
+// Backoffice (spec 040, D-224, D-224.2, contracts/api.md): GET /backoffice/status through the real app on the SQLite auth
+// test database; readClusterStatus is mocked (peers.test.ts and status.test.ts cover it). Parity with DR (404) is
+// tests/parity/src/server/status.
 import * as env from '@backoffice/env';
 import { createInspector } from '@backoffice/schema';
 import jwt from 'jsonwebtoken';
@@ -9,13 +10,13 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createAuthDb } from '../../test/directus-db.js';
 import { type App, createApp } from '../app.js';
 import { clearSystemCache } from '../cache.js';
-import { readStatus } from '../status/status.js';
+import { readClusterStatus } from '../status/peers.js';
 
 const state = vi.hoisted(() => ({ db: undefined as unknown as Knex }));
 
 vi.mock('../flows.js', async () => (await import('../test-utils/flows.js')).mockFlowManager());
 
-vi.mock('../status/status.js', () => ({ readStatus: vi.fn() }));
+vi.mock('../status/peers.js', () => ({ readClusterStatus: vi.fn(), startStatusPeers: vi.fn() }));
 
 vi.mock('@backoffice/env', async (importOriginal) => {
 	const actual = await importOriginal<typeof env>();
@@ -49,6 +50,7 @@ const ADMIN = 'd0000000-0000-4000-8000-000000000009';
 const ADMIN_POLICY = 'b0000000-0000-4000-8000-000000000009';
 const SHARE = 'e0000000-0000-4000-8000-000000000001';
 const STATIC = ['static-', 'admin-', 'token'].join('');
+const STATUS = { status: 'ok', instance: 'node-1', sections: {}, instances: [], peers_unreachable: false };
 
 let app: App;
 
@@ -79,7 +81,7 @@ beforeEach(async () => {
 	await state
 		.db('directus_sessions')
 		.insert({ token: 'sess-share', share: SHARE, expires: new Date(Date.now() + 3_600_000) });
-	vi.mocked(readStatus).mockResolvedValue({ status: 'ok', instance: 'node-1', sections: {} } as any);
+	vi.mocked(readClusterStatus).mockResolvedValue(STATUS as any);
 });
 
 afterEach(async () => {
@@ -95,12 +97,14 @@ test('admin by session JWT or static token: 200 { data } with no-cache', async (
 	for (const auth of [admin(), `Bearer ${STATIC}`]) {
 		const res = await agent.get('/backoffice/status').set('Authorization', auth);
 		expect(res.status).toBe(200);
-		expect(res.body).toEqual({ data: { status: 'ok', instance: 'node-1', sections: {} } });
+		expect(res.body).toEqual({ data: STATUS });
 		expect(res.headers['cache-control']).toBe('no-cache');
 	}
 
-	expect(readStatus).toHaveBeenCalledTimes(2);
-	expect(vi.mocked(readStatus).mock.calls[0]![0]).toMatchObject({ accountability: { user: ADMIN, admin: true } });
+	expect(readClusterStatus).toHaveBeenCalledTimes(2);
+	expect(vi.mocked(readClusterStatus).mock.calls[0]![0]).toMatchObject({
+		accountability: { user: ADMIN, admin: true },
+	});
 });
 
 test('401 without a user (no token, share session, public policy with admin_access), 403 for a non-admin; nothing runs', async () => {
@@ -125,5 +129,5 @@ test('401 without a user (no token, share session, public policy with admin_acce
 	await clearSystemCache();
 	expect((await agent.get('/backoffice/status')).status).toBe(401);
 
-	expect(readStatus).not.toHaveBeenCalled();
+	expect(readClusterStatus).not.toHaveBeenCalled();
 });

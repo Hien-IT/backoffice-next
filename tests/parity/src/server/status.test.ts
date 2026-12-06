@@ -1,5 +1,6 @@
-// Spec 040 (T010, T016, contracts/tests.md "Parity"): GET /backoffice/status lives at Backoffice only (D-224, Directus
-// 404), so it is called on each app on its own. Rows are read or written on the host DB only where the vendor allows it
+// Spec 040 (T010, T016, T051, contracts/tests.md "Parity"): GET /backoffice/status lives at Backoffice only (D-224,
+// Directus 404), so it is called on each app on its own. D-224.2: the answer also lists every Backoffice node on the same
+// Redis and bus namespace. Rows are read or written on the host DB only where the vendor allows it
 // (SQLite on Linux CI belongs to the containers: SELECT only).
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -12,6 +13,7 @@ import { adminToken, appRequest } from '../directus-api.js';
 import { getDbsToTest } from '../get-dbs-to-test.js';
 import { capture, type Captured } from '../parity.js';
 import { cleanup, createUserCollection } from '../permissions/fixtures.js';
+import { profileUrls } from '../profiles.js';
 
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -173,6 +175,47 @@ describe('admin (US1)', () => {
 			await hostDb()('directus_extensions').where({ id }).delete();
 		}
 	});
+});
+
+describe('every instance (D-224.2, US6)', () => {
+	const nameAt = async (url: string) => {
+		const res = await capture(url, { path: PATH, headers: { authorization: `Bearer ${admin}` } });
+		expect(res.status, res.text).toBe(200);
+		return data(res).instance as string;
+	};
+
+	it('one coordinator, the instance that answered, with its nine sections; every listed node answers', async () => {
+		// A node stopped by an earlier test file without a clean shutdown stays listed up to 30 s (FR-041).
+		const answer = await until(status, (a: any) => a.instances.every((i: any) => i.answered), 45_000);
+		const coordinators = answer.instances.filter((i: any) => i.coordinator);
+
+		expect(answer.peers_unreachable).toBe(false);
+		expect(coordinators).toHaveLength(1);
+		expect(coordinators[0]).toMatchObject({ name: answer.instance, answered: true });
+		expect(coordinators[0].sections).toEqual(answer.sections);
+
+		for (const instance of answer.instances) {
+			expect(Object.keys(instance.sections), instance.name).toEqual(SECTIONS);
+			expect(LEVELS).toContain(instance.status);
+		}
+	});
+
+	it.skipIf(!process.env['BACKOFFICE_URL_2'])(
+		'the second Backoffice of profile multi is listed by its hostname',
+		async () => {
+			const name = await nameAt(process.env['BACKOFFICE_URL_2']!);
+			const answer = await until(status, (a: any) => a.instances.some((i: any) => i.name === name && i.answered));
+			expect(answer.instances.find((i: any) => i.name === name).coordinator).toBe(false);
+		},
+	);
+
+	it.skipIf(!profileUrls('cache-config'))(
+		'a node on another bus namespace (cache-config) is never listed',
+		async () => {
+			const other = await nameAt(profileUrls('cache-config')!.backofficeUrl!);
+			expect((await status()).instances.map((i: any) => i.name)).not.toContain(other);
+		},
+	);
 });
 
 describe('who may call, and nothing secret (US2)', () => {

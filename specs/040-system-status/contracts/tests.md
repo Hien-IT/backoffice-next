@@ -121,9 +121,11 @@
   hạn bị bỏ; câu hỏi sai dạng và câu hỏi của chính mình không được trả lời; một `id` được trả lời một lần; instance có
   `getSchema` lỗi không trả lời; danh sách hoặc `publish` lỗi → `peers_unreachable: true` và chỉ instance điều phối;
   không có Redis → không đăng ký kênh, không timer; quét bí mật trên tin của kênh trả lời (như test bí mật của lượt 1).
-- **`status/status.test.ts`**: `readClusterStatus` gộp: thứ tự theo `name` rồi `id`, đúng một `coordinator`, hợp của mục
-  còn hạn và instance đã trả lời, `status` là mức nặng nhất (một phần tử `answered: false` → `error`), ba khóa của lượt 1
-  giữ nguyên; `readStatus` chạy với `accountability: null`.
+- **`status/peers.test.ts`** (lượt 3 đặt ở đây, không ở `status.test.ts`, vì `readClusterStatus` ở `peers.ts`):
+  `readClusterStatus` gộp: thứ tự theo `name` rồi `id`, đúng một `coordinator`, hợp của mục còn hạn và instance đã trả
+  lời, `status` là mức nặng nhất (một phần tử `answered: false` → `error`), ba khóa của lượt 1 giữ nguyên; `readStatus`
+  của instance được hỏi chạy với `accountability: null`. Tin trả lời được so đúng từng khóa (`id`, `from`, `name`,
+  `version`, `data` = giá trị `readStatus`), nên không gì khác đi trên bus; quét bí mật của giá trị đó là test lượt 1.
 - **`backoffice-status.controller.test.ts`**: gọi `readClusterStatus`; người bị từ chối không làm phát câu hỏi nào.
 - **`app.test.ts`**: `startSchedules()` gọi `startStatusPeers()`.
 

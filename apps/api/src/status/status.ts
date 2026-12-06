@@ -33,11 +33,12 @@ export interface Probe {
 export interface StatusContext {
 	knex: Knex;
 	schema: SchemaOverview;
-	accountability: Accountability;
+	/** null: the system context of an instance answering another one (D-224.2, R17). */
+	accountability: Accountability | null;
 }
 
 const RANK: Record<Level, number> = { ok: 0, warn: 1, error: 2 };
-const worst = (levels: Level[]): Level => levels.reduce<Level>((a, b) => (RANK[b] > RANK[a] ? b : a), 'ok');
+export const worst = (levels: Level[]): Level => levels.reduce<Level>((a, b) => (RANK[b] > RANK[a] ? b : a), 'ok');
 
 /** R3: the error's `code` when it looks like one, else ERROR; never its message. */
 export function errorCode(err: unknown): string {

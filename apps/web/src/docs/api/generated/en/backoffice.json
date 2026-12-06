@@ -3800,7 +3800,7 @@
 			"method": "GET",
 			"path": "/backoffice/status",
 			"summary": "Read the system status",
-			"description": "The status of the instance that answered the request: an overall level (ok, warn, error), the instance name and nine sections (app, database, migrations, indexes, cache, Redis, storage, extensions, flows). A failed part only carries an error code, never a message, secret value, host or path. Each call writes a test file in every storage location and a test cache key, like `/server/health`. The answer never comes from the cache.",
+			"description": "The status of every instance: the overall level of the whole cluster (ok, warn, error), the name and the nine sections (app, database, migrations, indexes, cache, Redis, storage, extensions, flows) of the instance that answered the request, and the `instances` list. The instance that answered asks the other instances on the bus and waits up to 6 seconds; a running instance that does not answer in time has `answered: false`. A failed section only carries an error code, never a message, secret value, host or path. On each call, every instance writes a test file to each storage location and a test cache key, like `/server/health`. The answer never comes from a cache.",
 			"lang": "en",
 			"query": [],
 			"pathParams": [],
@@ -3821,7 +3821,7 @@
 											"warn",
 											"error"
 										],
-										"description": "The worst level of the nine sections.",
+										"description": "The worst level of every instance; `error` when the instance list cannot be read.",
 										"example": "ok"
 									},
 									"instance": {
@@ -3829,9 +3829,48 @@
 										"description": "The hostname of the instance that answered.",
 										"example": "backoffice-api-7c9d8f5b6-x2k4q"
 									},
+									"peers_unreachable": {
+										"type": "boolean",
+										"description": "The instance list could not be read or the question could not be sent on the bus; `instances` then only holds the instance that answered.",
+										"example": false
+									},
+									"instances": {
+										"type": "array",
+										"items": {
+											"type": "object"
+										},
+										"description": "Every instance, sorted by name then `id`; the instance that answered the request has `coordinator: true`. An instance that answered in time has `status` and `sections` as above; one that did not has `answered: false`, `status: error` and `last_seen_ms` (milliseconds since it last reported that it runs).",
+										"example": [
+											{
+												"id": "5f0c2a9e4b7d1c3e8a6f0b2d4c6e8a1f",
+												"name": "backoffice-api-7c9d8f5b6-x2k4q",
+												"version": "1.38.0",
+												"coordinator": true,
+												"answered": true,
+												"status": "ok",
+												"sections": {
+													"app": {
+														"status": "ok",
+														"version": "1.38.0",
+														"node": "22.23.1",
+														"uptime": 3600
+													}
+												}
+											},
+											{
+												"id": "9a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d",
+												"name": "backoffice-api-7c9d8f5b6-m8n2p",
+												"version": "1.38.0",
+												"coordinator": false,
+												"answered": false,
+												"status": "error",
+												"last_seen_ms": 12400
+											}
+										]
+									},
 									"sections": {
 										"type": "object",
-										"description": "Nine sections, each with its `status` and its numbers; a section that could not be read only has `status` and `error`.",
+										"description": "The nine sections of the instance that answered, each with its `status` and its numbers; a section that could not be read only has `status` and `error`.",
 										"example": {
 											"database": {
 												"status": "ok",
@@ -3896,6 +3935,34 @@
 				"data": {
 					"status": "ok",
 					"instance": "backoffice-api-7c9d8f5b6-x2k4q",
+					"peers_unreachable": false,
+					"instances": [
+						{
+							"id": "5f0c2a9e4b7d1c3e8a6f0b2d4c6e8a1f",
+							"name": "backoffice-api-7c9d8f5b6-x2k4q",
+							"version": "1.38.0",
+							"coordinator": true,
+							"answered": true,
+							"status": "ok",
+							"sections": {
+								"app": {
+									"status": "ok",
+									"version": "1.38.0",
+									"node": "22.23.1",
+									"uptime": 3600
+								}
+							}
+						},
+						{
+							"id": "9a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d",
+							"name": "backoffice-api-7c9d8f5b6-m8n2p",
+							"version": "1.38.0",
+							"coordinator": false,
+							"answered": false,
+							"status": "error",
+							"last_seen_ms": 12400
+						}
+					],
 					"sections": {
 						"database": {
 							"status": "ok",

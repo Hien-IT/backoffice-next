@@ -433,56 +433,60 @@ trả lời; kill một replica → `answered: false`, rồi mất sau tối đa
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T042 [P] [US6] Viết `api/status/registry.test.ts` (`cl/contracts/tests.md` "Bổ sung D-224.2"; Redis giả có
+- [X] T042 [P] [US6] Viết `api/status/registry.test.ts` (`cl/contracts/tests.md` "Bổ sung D-224.2"; Redis giả có
       `pipeline`, `smembers`, `srem`, `del`): ghi `SET … PX 30000` + `SADD` trong một pipeline; đọc trả mục còn hạn với
       `last_seen_ms = 30000 − PTTL`; `<id>` hết hạn bị `SREM`; dừng gọi `DEL` + `SREM`; tên khóa có namespace của bus
       (mặc định `directus:bus` và một `REDIS_BUS_NAMESPACE` riêng); lỗi Redis khi ghi không ném ra ngoài.
-- [ ] T043 [P] [US6] Viết `api/status/peers.test.ts` (hai instance trong một tiến trình trên `createBus({ type: 'local'
+- [X] T043 [P] [US6] Viết `api/status/peers.test.ts` (hai instance trong một tiến trình trên `createBus({ type: 'local'
       })` của `@backoffice/memory`, danh sách giả, `vi.useFakeTimers()`): mọi instance trả lời → xong sớm, không chờ 6
       giây; một instance im lặng → `answered: false` kèm `last_seen_ms` sau 6 giây; câu trả lời muộn bị bỏ; câu hỏi sai
       dạng và câu hỏi của chính mình không được trả lời; một `id` được trả lời một lần; `getSchema` lỗi → không trả lời;
       danh sách hoặc `publish` lỗi → `peers_unreachable: true` và chỉ instance điều phối; không Redis → không đăng ký
       kênh, không timer; quét bí mật trên tin của kênh trả lời bằng bộ giá trị của test bí mật lượt 1 (`status.test.ts`).
-- [ ] T044 [US6] Thêm vào `api/status/status.test.ts`: `readClusterStatus` xếp theo `name` rồi `id`, đúng một
+- [X] T044 [US6] Thêm vào `api/status/status.test.ts`: `readClusterStatus` xếp theo `name` rồi `id`, đúng một
       `coordinator`, hợp của mục còn hạn và instance đã trả lời, `status` là mức nặng nhất (một `answered: false` →
       `error`, `peers_unreachable` → `error`), `instance` và `sections` là của instance điều phối; `readStatus` chạy với
-      `accountability: null`.
-- [ ] T045 [US6] Sửa `api/controllers/backoffice-status.controller.test.ts`: controller gọi `readClusterStatus`; người
+      `accountability: null`. (Làm 2026-12-06 trong `peers.test.ts`: `readClusterStatus` ở `peers.ts`, xem T048.)
+- [X] T045 [US6] Sửa `api/controllers/backoffice-status.controller.test.ts`: controller gọi `readClusterStatus`; người
       bị từ chối (401, 403) không làm phát câu hỏi nào (mock `peers`). Sửa `api/app.test.ts`: `startSchedules()` gọi
       `startStatusPeers()` (mock module `status/peers`).
 
 ### Implementation
 
-- [ ] T046 [US6] Viết `api/status/registry.ts` (R16): hằng `HEARTBEAT_MS = 10_000`, `ENTRY_TTL_MS = 30_000`; khóa
+- [X] T046 [US6] Viết `api/status/registry.ts` (R16): hằng `HEARTBEAT_MS = 10_000`, `ENTRY_TTL_MS = 30_000`; khóa
       `backoffice:status:<bus>:instance:<id>` và set `backoffice:status:<bus>:instances` với `<bus>` =
       `env.REDIS_BUS_NAMESPACE ?? 'directus:bus'` (cùng giá trị `use-bus.ts:27` dùng), `<id>` = `processId()`; hàm
       `writeEntry()`, `listEntries()` (`SMEMBERS`, pipeline `GET` + `PTTL`, `SREM` mục hết hạn), `removeEntry()`; dùng
       `useRedis()`. T042 xanh.
-- [ ] T047 [US6] Viết `api/status/peers.ts` (R17, R19): hằng `PEER_WAIT_MS = 6_000`; kênh `backoffice-status:ask`,
+- [X] T047 [US6] Viết `api/status/peers.ts` (R17, R19): hằng `PEER_WAIT_MS = 6_000`; kênh `backoffice-status:ask`,
       `backoffice-status:answer` trên `useBus()`; `startStatusPeers()` (chỉ khi `redisConfigAvailable()`: `writeEntry`
       ngay, `setInterval(HEARTBEAT_MS).unref()`, đăng ký hai kênh, `onServerShutdown` dừng timer và `removeEntry`);
       trả lời câu hỏi đúng dạng (`id` khớp `^[A-Za-z0-9_-]{1,32}$`, `origin` khác `processId()`, `id` chưa gặp trong 100
       `id` gần nhất) bằng `readStatus({ knex: getDatabase(), schema: await getSchema(), accountability: null })`;
       `askPeers(id)` trả `{ answers, entries, unreachable }`, dừng khi mọi `<id>` khác của danh sách đã trả lời hoặc hết
       `PEER_WAIT_MS`. Comment "DR" nếu nhắc Directus. T043 xanh.
-- [ ] T048 [US6] Sửa `api/status/status.ts` (R18): `StatusContext.accountability` nhận `null`; thêm
+- [X] T048 [US6] Sửa `api/status/status.ts` (R18): `StatusContext.accountability` nhận `null`; thêm
       `readClusterStatus(context)` chạy `readStatus(context)` cùng `askPeers`, dựng `instances` theo
-      `cl/data-model.md` "Bổ sung D-224.2" và `status` của cả cụm; không Redis → một phần tử. T044 xanh.
-- [ ] T049 [US6] Sửa `api/controllers/backoffice-status.controller.ts` gọi `readClusterStatus` sau bước kiểm admin; sửa
+      `cl/data-model.md` "Bổ sung D-224.2" và `status` của cả cụm; không Redis → một phần tử. T044 xanh. (Làm 2026-12-06:
+      `readClusterStatus` đặt ở `peers.ts` vì `peers.ts` đã import `status.ts`; `status.ts` export `worst`.)
+- [X] T049 [US6] Sửa `api/controllers/backoffice-status.controller.ts` gọi `readClusterStatus` sau bước kiểm admin; sửa
       `api/app.ts` `startSchedules()` gọi `startStatusPeers()` sau `metricsSchedule()` (R19). T045 xanh.
-- [ ] T050 [P] [US6] Sửa operation `GET /backoffice/status` trong `web/docs/api/supplement/backoffice.yaml` và
+- [X] T050 [P] [US6] Sửa operation `GET /backoffice/status` trong `web/docs/api/supplement/backoffice.yaml` và
       `supplement/en.json` (`instances`, `peers_unreachable`, `status` là của cả cụm; không chữ Directus), chạy
       `node apps/web/scripts/sync-docs-api.mjs`, `sync-docs-api.test.ts` xanh. Thêm D-224.2 (loại `doc`,
       `feature: '040'`) vào `tests/parity/accepted-differences.ts`.
 
 ### Parity và deploy
 
-- [ ] T051 [US6] Thêm vào `parity/server/status.test.ts` (`cl/contracts/tests.md` "Bổ sung D-224.2"): phần tử
+- [X] T051 [US6] Thêm vào `parity/server/status.test.ts` (`cl/contracts/tests.md` "Bổ sung D-224.2"): phần tử
       `coordinator: true` có tên bằng `instance` và chín section; mọi phần tử `answered: true`; `peers_unreachable:
       false`; quét bí mật trên toàn body; `hasProfile('multi')` (`parity/items/blackbox/common/config.ts:60`) → có tên
-      của `backoffice-api-2`; `hasProfile('cache-config')` → không có node của profile đó. Không so số phần tử. Chạy
+      của `backoffice-api-2`; `hasProfile('cache-config')` → không có node của profile đó. (Làm 2026-12-06: `multi` không
+      có cặp nên `hasProfile('multi')` luôn sai; test dùng `BACKOFFICE_URL_2` của `global-setup.ts` và `profileUrls`; tên
+      node lấy từ `instance` khi gọi thẳng node đó; ca "mọi phần tử `answered: true`" chờ tối đa 45 giây cho mục của node
+      đã dừng ở file test trước.) Không so số phần tử. Chạy
       `TEST_DB=postgres pnpm nx run parity-tests:parity -- server/status` nếu máy có Docker, không thì để CI chạy.
-- [ ] T052 [US6] Thêm vào `parity/deploy/status.test.ts`: qua `boLbUrl`, `3 × REPLICAS` lần đọc, mỗi lần `instances` có
+- [X] T052 [US6] Thêm vào `parity/deploy/status.test.ts`: qua `boLbUrl`, `3 × REPLICAS` lần đọc, mỗi lần `instances` có
       đủ tên ba container (`docker inspect … .Config.Hostname`), cả ba `answered: true`; `docker('kill',
       containerName('backoffice-api', 3))` → lần đọc kế tiếp có replica đó `answered: false`, rồi chờ (tối đa 45 giây,
       hỏi lại mỗi 5 giây) tới lúc nó không còn trong `instances`; dựng lại bằng `compose('up', '-d', '--wait',
@@ -639,5 +643,5 @@ component có sẵn; ca extension thiếu file không chạy được ở cặp 
 - Bổ sung D-224.2 (2026-12-06): 21 task T042–T062, 9 có [P]; [US6]: 19 (API 11, web 8), không nhãn: 2 (đóng lượt 3 T053,
   đóng lượt 4 T062). Độ phủ: FR-035 (T042, T046), FR-036 (T043, T047), FR-037 và FR-038 (T044, T048), FR-039 (T043,
   T048), FR-040 (T043, T045, T047), FR-041 (T042, T047, T052), FR-042 (T054, T055, T057, T059), FR-043 (mọi task test);
-  SC-014 và SC-015 (T052), SC-016 (T043), SC-017 (T043, T051), SC-018 (parity và blackbox của CI ở T053). Chưa task nào
-  của bổ sung chạy.
+  SC-014 và SC-015 (T052), SC-016 (T043), SC-017 (T043, T051), SC-018 (parity và blackbox của CI ở T053). Lượt 3
+  T042–T052 làm 2026-12-06; T053 chờ CI; parity T051 và deploy T052 chưa chạy ở máy (để CI chạy).

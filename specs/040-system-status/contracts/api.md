@@ -173,8 +173,8 @@ Các số và mã trong ví dụ là minh họa.
 | File | Sửa |
 |------|-----|
 | `apps/api/src/status/registry.ts` (mới) | ghi, đọc, xóa mục của danh sách (R16) |
-| `apps/api/src/status/peers.ts` (mới) | đăng ký hai kênh, trả lời câu hỏi, gom câu trả lời (R17) |
-| `apps/api/src/status/status.ts` | `accountability` nhận `null`; `readClusterStatus` gộp câu trả lời (R18) |
+| `apps/api/src/status/peers.ts` (mới) | đăng ký hai kênh, trả lời câu hỏi, gom câu trả lời; `readClusterStatus` (R17, R18; ở đây, không ở `status.ts`: `peers.ts` đã import `status.ts`) |
+| `apps/api/src/status/status.ts` | `accountability` nhận `null`; export `worst` |
 | `apps/api/src/controllers/backoffice-status.controller.ts` | gọi `readClusterStatus` |
 | `apps/api/src/app.ts` | `startSchedules()` gọi `startStatusPeers()` (R19) |
 

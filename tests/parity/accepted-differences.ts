@@ -912,4 +912,11 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The Backoffice app shows a System Status row in the Settings menu and a read-only page at /settings/status with a Refresh button, only when the API is Backoffice (the probe of Environment Sync, 032) and the viewer is admin; the page never reloads by itself. E2E settings-status.spec.ts.',
 	},
+	{
+		id: 'D-224.2',
+		feature: '040',
+		kind: 'doc',
+		reason:
+			'GET /backoffice/status also lists every instance (Directus has no such route): the instance that answers asks the others on the shared bus (channels backoffice-status:ask and backoffice-status:answer) and waits up to 6 s; each one reads its own nine sections and answers with the same filtered status. A list of running instances in Redis (backoffice:status:<bus namespace>:instance:<id>, 30 s life, written every 10 s, plus a set of ids) names the ones that do not answer (answered: false, status error, last_seen_ms). The overall status is the worst of every instance, error when the list cannot be read (peers_unreachable). No lock, table or column; Directus never reads, writes or answers these keys and channels. tests/parity/src/server/status.test.ts, deploy/status.test.ts.',
+	},
 ];

@@ -251,7 +251,7 @@ câu 8–13, R20).
 apps/api/src/
 ├── status/registry.ts (+ .test.ts, mới)          # mục của danh sách instance (R16)
 ├── status/peers.ts (+ .test.ts, mới)             # hai kênh bus, trả lời, gom câu trả lời (R17)
-├── status/status.ts (+ .test.ts)                 # accountability null; readClusterStatus (R18)
+├── status/status.ts (+ .test.ts)                 # accountability null, export worst (readClusterStatus ở peers.ts, R18)
 ├── controllers/backoffice-status.controller.ts (+ .test.ts)
 └── app.ts (+ app.test.ts)                        # startSchedules() gọi startStatusPeers() (R19)
 apps/web/src/
