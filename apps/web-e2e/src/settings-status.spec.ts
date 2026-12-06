@@ -137,10 +137,11 @@ test('the instance table: every row answered, one coordinator, choosing another 
 	const details = page.getByRole('heading', { level: 2, name: /^Details: / });
 	const pressed = table.locator('button[aria-pressed="true"]');
 	await expect(pressed).toHaveCount(1);
-	const other = table.locator('button[aria-pressed="false"]').first();
 
 	if ((await rows.count()) > 1) {
-		const name = (await other.textContent())!.trim();
+		// A stable locator: `[aria-pressed="false"]` would point at the previous row once this one is chosen.
+		const name = (await table.locator('button[aria-pressed="false"]').first().textContent())!.trim();
+		const other = table.getByRole('button', { name: `Show the details of ${name}`, exact: true });
 		await other.click();
 		await expect(other).toHaveAttribute('aria-pressed', 'true');
 		await expect(details).toHaveText(`Details: ${name}`);
