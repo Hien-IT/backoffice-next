@@ -281,7 +281,7 @@ Làm theo thứ tự. Mỗi dòng là một lần `/speckit.specify`.
 | 037 | Nhiều API token có tên và hạn dùng cho mỗi user (bảng backoffice_tokens); chỉ Backoffice (xong 2026-12-05, CI 47514462246) | 003, 012, 015, 029, 032, 033, 036 | BE, FE |
 | 038 | Khóa tài khoản tạm thời sau N lần đăng nhập sai, tự mở sau X phút (luật của password policy); chỉ Backoffice (xong 2026-12-06, CI 47562549346) | 003, 029, 033, 034, 035 | BE, FE |
 | 039 | Import, Export XLSX (định dạng mới của /items, /utils/import, /utils/export và quyền 025); chỉ Backoffice (đề xuất 2026-12-04, chưa chọn làm) | 005, 010, 014, 024, 025, 033 | BE, FE |
-| 040 | Trang trạng thái hệ thống trong Settings (migration, index job, cache, Redis, storage, extension, flow); chỉ Backoffice (xong 2026-12-06: D-224, D-224.1, recipe Q-58) | 001, 016, 020, 021, 022, 030, 032, 033 | BE, FE |
+| 040 | Trang trạng thái hệ thống trong Settings (migration, index job, cache, Redis, storage, extension, flow); chỉ Backoffice (xong 2026-12-06: D-224, D-224.1, recipe Q-58; bổ sung D-224.2 gom mọi instance, lượt 3 và 4 xong cùng ngày) | 001, 016, 020, 021, 022, 030, 032, 033 | BE, FE |
 
 **Mẹo:** API mới giống hệt Directus, nên FE (012–018) có thể bắt đầu ngay, trỏ vào Directus thật. Khi BE xong thì đổi
 URL sang NestJS. Hai mảng chạy song song được.
@@ -304,7 +304,7 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
   phải nguyên văn lệnh đã chạy.
 - **Feature 037–040** là đề xuất của Claude ngày 2026-12-04; 037 được chọn làm và xong ngày 2026-12-05 (D-221..D-221.4,
   recipe Q-55), 038 xong ngày 2026-12-06 (D-222..D-222.4, recipe Q-56), 040 xong ngày 2026-12-06 (D-224, D-224.1,
-  recipe Q-58), 039 chủ dự án chưa chọn làm. Số feature, mã D (038 = D-222, 039 = D-223, 040 = D-224) và số recipe Q giữ
+  recipe Q-58; bổ sung D-224.2 gom mọi instance xong cùng ngày), 039 chủ dự án chưa chọn làm. Số feature, mã D (038 = D-222, 039 = D-223, 040 = D-224) và số recipe Q giữ
   theo thứ tự đề xuất. Làm theo thứ tự khác thì đổi số thư mục, `SPECIFY_FEATURE`, mã D và số Q trong các khối lệnh theo
   thứ tự chạy `/speckit.specify` (mã D kế tiếp hiện là D-225, recipe kế tiếp Q-59; D-223 và Q-57 là lời báo Suspended, chủ dự án 2026-12-06; ngày của migration là ngày viết).
   Mọi dòng ở bảng cuối mục 039 là đề xuất, chưa câu nào được chốt.

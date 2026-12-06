@@ -522,35 +522,35 @@ chọn dòng không gọi API).
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T054 [P] [US6] Thêm vào `set/routes/status/StatusRoute.test.ts` (`cl/contracts/tests.md` "Bổ sung D-224.2"):
+- [X] T054 [P] [US6] Thêm vào `set/routes/status/StatusRoute.test.ts` (`cl/contracts/tests.md` "Bổ sung D-224.2"):
       bảng theo `instances`; câu trả lời không có `instances` → một dòng; chọn mặc định theo câu 9 đã duyệt; chọn dòng
       khác đổi chín card và tiêu đề `status_details_of`, không gọi `apiFetch`; dòng `answered: false` có
       `status_no_answer`, `status_last_seen`, không có nút; `peers_unreachable` → `BoNotice`; sau Refresh giữ instance
       đang chọn nếu `id` còn và đã trả lời.
-- [ ] T055 [P] [US6] Thêm vào `set/routes/status/StatusRoute.browser.test.ts`: axe sáng và tối với ba dòng (ok, warn,
+- [X] T055 [P] [US6] Thêm vào `set/routes/status/StatusRoute.browser.test.ts`: axe sáng và tối với ba dòng (ok, warn,
       không trả lời); Tab tới nút chọn của từng dòng, Enter đổi chi tiết, tiêu điểm ở lại nút; 768 px: bảng cuộn ngang
       trong khung, cột Instance dính.
-- [ ] T056 [P] [US6] Sửa `web/lang/overlay.test.ts`: 65 chuỗi `status_*` và `settings_status` ở mỗi overlay, không chuỗi
+- [X] T056 [P] [US6] Sửa `web/lang/overlay.test.ts`: 65 chuỗi `status_*` và `settings_status` ở mỗi overlay, không chuỗi
       nào khớp `/directus/i`.
 
 ### Implementation
 
-- [ ] T057 [P] [US6] Chép Q-58 bổ sung (câu 8–13 theo phương án đã duyệt) vào mục "System status page (Q-58; …)" của
+- [X] T057 [P] [US6] Chép Q-58 bổ sung (câu 8–13 theo phương án đã duyệt) vào mục "System status page (Q-58; …)" của
       `design-system/docs/component-specs.md` trước khi code (Nguyên tắc XII).
-- [ ] T058 [P] [US6] Thêm 10 chuỗi và đổi `status_instance_note` theo bảng ở `cl/contracts/web.md` "Bổ sung D-224.2"
+- [X] T058 [P] [US6] Thêm 10 chuỗi và đổi `status_instance_note` theo bảng ở `cl/contracts/web.md` "Bổ sung D-224.2"
       trong `web/lang/overlay/en-US.ts`, `vi-VN.ts` (chỉ khối của 040; không chạy prettier cả file). T056 xanh.
-- [ ] T059 [US6] Sửa `set/routes/status/StatusRoute.vue` theo `cl/contracts/web.md` "Bổ sung D-224.2" và Q-58 bổ sung:
+- [X] T059 [US6] Sửa `set/routes/status/StatusRoute.vue` theo `cl/contracts/web.md` "Bổ sung D-224.2" và Q-58 bổ sung:
       dựng `instances` (hoặc một phần tử từ câu trả lời cũ), `selectedId` (chọn mặc định, giữ sau Refresh), bảng theo
       Table recipe (`caption` `sr-only`, `th scope`), dòng không trả lời, `BoNotice` khi `peers_unreachable`, hàng tổng
       thêm `status_instances_count`, chín card của instance được chọn dưới `h2` `status_details_of`. T054, T055 xanh.
 
 ### E2E, docs
 
-- [ ] T060 [US6] Sửa `e2e/settings-status.spec.ts`: bảng có ít nhất một dòng, mọi dòng đã trả lời, đúng một dòng
+- [X] T060 [US6] Sửa `e2e/settings-status.spec.ts`: bảng có ít nhất một dòng, mọi dòng đã trả lời, đúng một dòng
       `status_coordinator`; có hơn một dòng thì chọn dòng khác, tiêu đề `status_details_of` đổi, số request
       `/backoffice/status` không đổi; axe sáng và tối với bảng. Chạy local bằng cặp API/web của
       `cl/quickstart.md` như lượt 2 (`--project=chromium-1280`).
-- [ ] T061 [P] [US6] Sửa guide `web/docs/content/guides/system-status.md` và `content/en/guides/system-status.md` theo
+- [X] T061 [P] [US6] Sửa guide `web/docs/content/guides/system-status.md` và `content/en/guides/system-status.md` theo
       `cl/contracts/web.md` "Tài liệu trong app" của bổ sung (không chạy prettier trên Markdown của docs); chụp lại hai
       ảnh bằng `e2e/docs-shots/system-status.shots.ts` (vi, `DOCS_LANG=en`), sửa mask nếu bảng thêm tên instance;
       `content.test.ts` xanh.

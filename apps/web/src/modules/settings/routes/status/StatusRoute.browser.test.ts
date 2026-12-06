@@ -1,6 +1,8 @@
-// Backoffice (spec 040, T027, contracts/web.md, recipe Q-58): the System Status page in chromium: no serious axe
+// Backoffice (spec 040, T027, T055, contracts/web.md, recipe Q-58): the System Status page in chromium: no serious axe
 // violation with the three levels in light and dark, badges named by their word, names with HTML characters drawn as
-// text, the status region kept while loading, the focus back on Refresh after a reload, one column at 768 px.
+// text, the status region kept while loading, the focus back on Refresh after a reload, one column at 768 px. D-224.2:
+// the instance table with three rows (ok, warn, no answer) in light and dark, choosing by keyboard, and at 768 px the
+// table scrolls in its frame with the Instance column kept in view.
 import { page, userEvent } from '@vitest/browser/context';
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import axe from 'axe-core';
@@ -54,8 +56,8 @@ const STATUS = {
 	},
 };
 
-async function mountPage() {
-	vi.mocked(apiFetch).mockResolvedValue(answer({ data: STATUS }));
+async function mountPage(data: unknown = STATUS) {
+	vi.mocked(apiFetch).mockResolvedValue(answer({ data }));
 	const result = await mountLayout(StatusRoute, { path: '/settings/status' });
 	await flushPromises();
 	return result;
@@ -131,4 +133,85 @@ test('two columns from xl, one column at 768 px', async () => {
 	await page.viewport(768, 1024);
 	await flushPromises();
 	expect(lefts().size).toBe(1);
+});
+
+const okApp = { ...STATUS.sections, app: { status: 'ok', version: '1.5.0', node: '22.0.0', uptime: 60 } };
+const CLUSTER = {
+	...STATUS,
+	peers_unreachable: false,
+	instances: [
+		{
+			id: 'a',
+			name: 'backoffice-api-7c9d8f5b6-a1',
+			version: '1.5.0',
+			coordinator: false,
+			answered: true,
+			status: 'ok',
+			sections: okApp,
+		},
+		{
+			id: 'b',
+			name: 'backoffice-api-7c9d8f5b6-b2',
+			version: '1.4.0',
+			coordinator: true,
+			answered: true,
+			status: 'warn',
+			sections: STATUS.sections,
+		},
+		{
+			id: 'c',
+			name: 'backoffice-api-7c9d8f5b6-c3',
+			version: '1.4.0',
+			coordinator: false,
+			answered: false,
+			status: 'error',
+			last_seen_ms: 12_400,
+		},
+	],
+};
+const rowButton = (id: string) => document.querySelector<HTMLButtonElement>(`[data-instance-row="${id}"] button`)!;
+const detailsTitle = () => [...main().querySelectorAll('h2')].find((h) => h.textContent?.includes('Details:'))!;
+
+test.each(['light', 'dark'])('the instance table with ok, warn and no answer: axe clean (%s)', async (theme) => {
+	if (theme === 'dark') document.documentElement.classList.add('dark');
+	await mountPage(CLUSTER);
+
+	expect(document.querySelectorAll('[data-instance-row]')).toHaveLength(3);
+	await new Promise((r) => setTimeout(r, 300));
+	expect(await seriousViolations(main())).toEqual([]);
+});
+
+test('keyboard: Tab reaches the button of each answered row; Enter shows its details and keeps the focus', async () => {
+	await mountPage(CLUSTER);
+
+	refresh().focus();
+	await userEvent.tab();
+	expect(document.activeElement).toBe(rowButton('a'));
+	await userEvent.tab();
+	expect(document.activeElement).toBe(rowButton('b'));
+
+	await userEvent.tab({ shift: true });
+	await userEvent.keyboard('{Enter}');
+	await flushPromises();
+	expect(document.activeElement).toBe(rowButton('a'));
+	expect(rowButton('a').getAttribute('aria-pressed')).toBe('true');
+	expect(detailsTitle().textContent).toContain('backoffice-api-7c9d8f5b6-a1');
+	expect(document.querySelector('[data-section="app"]')!.textContent).toContain('1.5.0');
+	expect(vi.mocked(apiFetch)).toHaveBeenCalledTimes(1);
+});
+
+test('768 px: the table scrolls inside its frame, the Instance column stays in view', async () => {
+	await page.viewport(768, 1024);
+	await mountPage(CLUSTER);
+
+	const frame = document.querySelector<HTMLElement>('[data-instances]')!;
+	const scroller = frame.querySelector<HTMLElement>('.overflow-x-auto')!;
+	expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+	expect(frame.getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+
+	const cell = rowButton('a').closest('td')!;
+	const left = cell.getBoundingClientRect().left;
+	scroller.scrollLeft = 300;
+	await new Promise((r) => requestAnimationFrame(r));
+	expect(Math.abs(cell.getBoundingClientRect().left - left)).toBeLessThanOrEqual(1);
 });

@@ -1,6 +1,7 @@
-// Backoffice (spec 040, T026, T032, contracts/web.md, recipe Q-58): the System Status page: one GET /backoffice/status
-// after the probe, nine cards in order with their level in words, lists cut with "and N more", no auto reload, hidden
-// at DR; loading skeleton, a failed section in place, a failed call with a retry.
+// Backoffice (spec 040, T026, T032, T054, contracts/web.md, recipe Q-58): the System Status page: one GET
+// /backoffice/status after the probe, nine cards in order with their level in words, lists cut with "and N more", no
+// auto reload, hidden at DR; loading skeleton, a failed section in place, a failed call with a retry. D-224.2: the
+// instance table, the default choice, choosing without a request, a silent instance, peers_unreachable.
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import { afterEach, expect, test, vi } from 'vitest';
 import { apiFetch } from '../../../../api/sdk.ts';
@@ -252,4 +253,140 @@ test.each([
 	expect(statusCalls()).toBe(before + 1);
 	expect(wrapper.find('[role="alert"]').exists()).toBe(false);
 	expect(wrapper.findAll('section[data-section]')).toHaveLength(9);
+});
+
+// D-224.2 (contracts/web.md "Bổ sung D-224.2", Q-58 questions 8–13).
+const okSections = Object.fromEntries(
+	ORDER.map((key) => [
+		key,
+		key === 'app'
+			? { status: 'ok', version: '1.5.0', node: '22.0.0', uptime: 60 }
+			: STATUS.sections[key as keyof typeof STATUS.sections],
+	]),
+);
+const node = (id: string, name: string, extra: Record<string, unknown>) => ({
+	id,
+	name,
+	version: '1.4.0',
+	coordinator: false,
+	answered: true,
+	status: 'ok',
+	sections: okSections,
+	...extra,
+});
+const CLUSTER = {
+	...STATUS,
+	status: 'error',
+	peers_unreachable: false,
+	instances: [
+		node('a', 'node-a', { version: '1.5.0' }),
+		node('b', 'node-<b>1</b>', { coordinator: true, status: 'warn', sections: STATUS.sections }),
+		{
+			id: 'c',
+			name: 'node-c',
+			version: '1.3.0',
+			coordinator: false,
+			answered: false,
+			status: 'error',
+			last_seen_ms: 12_400,
+		},
+	],
+};
+
+const rows = (wrapper: Awaited<ReturnType<typeof mountPage>>) => wrapper.findAll('[data-instance-row]');
+const row = (wrapper: Awaited<ReturnType<typeof mountPage>>, id: string) => wrapper.get(`[data-instance-row="${id}"]`);
+const details = (wrapper: Awaited<ReturnType<typeof mountPage>>) =>
+	wrapper.findAll('h2').find((h) => h.text().startsWith(t('status_details_of', { name: '' })))!;
+
+test('the instance table: API order, the coordinator marked, a silent row merged, the worst answered one chosen', async () => {
+	const wrapper = await mountPage({ data: CLUSTER });
+
+	expect(wrapper.get('[data-instances] caption').text()).toBe(t('status_instances'));
+	expect(wrapper.findAll('[data-instances] th[scope="col"]')).toHaveLength(11);
+	expect(rows(wrapper).map((r) => r.attributes('data-instance-row'))).toEqual(['a', 'b', 'c']);
+
+	expect(row(wrapper, 'b').text()).toContain(t('status_coordinator'));
+	expect(row(wrapper, 'a').text()).not.toContain(t('status_coordinator'));
+	expect(row(wrapper, 'b').find('b').exists()).toBe(false);
+	expect(row(wrapper, 'b').get('button').attributes('aria-pressed')).toBe('true');
+	expect(row(wrapper, 'a').get('button').attributes('aria-pressed')).toBe('false');
+	expect(row(wrapper, 'a').get('button').attributes('aria-label')).toBe(t('status_show_details', { name: 'node-a' }));
+	expect(row(wrapper, 'a').findAll('td')).toHaveLength(11);
+
+	const silent = row(wrapper, 'c');
+	expect(silent.find('button').exists()).toBe(false);
+	expect(silent.text()).toContain(t('status_no_answer'));
+	expect(silent.text()).toContain(t('status_last_seen', { time: '12 seconds' }));
+	expect(silent.find('td[colspan="9"]').exists()).toBe(true);
+
+	expect(details(wrapper).text()).toBe(t('status_details_of', { name: 'node-<b>1</b>' }));
+	expect(card(wrapper, 'app').text()).toContain('1.4.0');
+	expect(wrapper.get('[data-status-region]').text()).toContain(
+		t('status_instances_count', { count: 3, ok: 1, warn: 1, error: 1 }, 3),
+	);
+	expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+});
+
+test('choosing another instance changes the title and the nine cards, with no request; the focus stays', async () => {
+	const wrapper = await mountPage({ data: CLUSTER });
+	const button = row(wrapper, 'a').get('button');
+
+	(button.element as HTMLButtonElement).focus();
+	await button.trigger('click');
+
+	expect(statusCalls()).toBe(1);
+	expect(button.attributes('aria-pressed')).toBe('true');
+	expect(row(wrapper, 'b').get('button').attributes('aria-pressed')).toBe('false');
+	expect(details(wrapper).text()).toBe(t('status_details_of', { name: 'node-a' }));
+	expect(card(wrapper, 'app').text()).toContain('1.5.0');
+	expect(card(wrapper, 'app').text()).toContain('node-a');
+	expect(document.activeElement).toBe(button.element);
+});
+
+test('a tie goes to the instance that answered the request', async () => {
+	const instances = [
+		node('a', 'node-a', { status: 'warn' }),
+		node('b', 'node-b', { status: 'warn', coordinator: true }),
+	];
+	const wrapper = await mountPage({ data: { ...CLUSTER, instances } });
+	expect(row(wrapper, 'b').get('button').attributes('aria-pressed')).toBe('true');
+});
+
+test('an answer without instances: one row of the instance that answered, chosen', async () => {
+	const wrapper = await mountPage();
+
+	expect(rows(wrapper)).toHaveLength(1);
+	expect(rows(wrapper)[0]!.text()).toContain('node-<b>1</b>');
+	expect(rows(wrapper)[0]!.text()).toContain(t('status_coordinator'));
+	expect(rows(wrapper)[0]!.get('button').attributes('aria-pressed')).toBe('true');
+	expect(details(wrapper).text()).toBe(t('status_details_of', { name: 'node-<b>1</b>' }));
+});
+
+test('peers_unreachable: a danger notice above the table', async () => {
+	const wrapper = await mountPage({ data: { ...CLUSTER, peers_unreachable: true, instances: [CLUSTER.instances[1]] } });
+
+	const notice = wrapper.get('[role="alert"]');
+	expect(notice.text()).toContain(t('status_peers_unreachable'));
+	expect(notice.element.compareDocumentPosition(wrapper.get('[data-instances]').element)).toBe(
+		Node.DOCUMENT_POSITION_FOLLOWING,
+	);
+});
+
+test('after Refresh the chosen instance stays while it answers; otherwise the default again', async () => {
+	const wrapper = await mountPage({ data: CLUSTER });
+	await row(wrapper, 'a').get('button').trigger('click');
+
+	refresh().click();
+	await flushPromises();
+	expect(statusCalls()).toBe(2);
+	expect(row(wrapper, 'a').get('button').attributes('aria-pressed')).toBe('true');
+
+	const silentA = { ...CLUSTER.instances[0], answered: false, status: 'error', last_seen_ms: 4000 };
+	vi.mocked(apiFetch).mockResolvedValue(
+		answer(200, { data: { ...CLUSTER, instances: [silentA, ...CLUSTER.instances.slice(1)] } }),
+	);
+	refresh().click();
+	await flushPromises();
+	expect(row(wrapper, 'a').find('button').exists()).toBe(false);
+	expect(row(wrapper, 'b').get('button').attributes('aria-pressed')).toBe('true');
 });

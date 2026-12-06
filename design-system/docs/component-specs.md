@@ -2416,6 +2416,37 @@ Approved by the design owner on 2026-12-06 (seven questions as proposed in specs
 - Built: `modules/settings/routes/status/StatusRoute.vue`, `modules/settings/components/SettingsNavigation.vue`. No new
   component, no new color pair (the error line pairs `error-700` on white and `error-400` on gray-900 are in the
   contrast table of `migration-guide.md`).
+- Every instance (D-224.2; questions 8–13 approved by the design owner on 2026-12-06, option (a) of each, in
+  specs/040-system-status/contracts/web.md). Still one request on open and one per Refresh; choosing an instance never
+  calls the API. Body order: the overall row (the badge is the level of the whole cluster; then `status_instances_count`,
+  `status_instance_note`, `status_read_at`), a danger BoNotice `status_peers_unreachable` when the answer has
+  `peers_unreachable`, the instance table, an `h2` `status_details_of` with the chosen name
+  (`m-0 text-lg font-semibold break-words text-gray-800 dark:text-white/90`), then the nine Cards of the chosen instance.
+  - Table recipe: frame, scroller `max-w-full overflow-x-auto custom-scrollbar`, `caption.sr-only` `status_instances`,
+    `th scope="col"` `status_col_instance`, `status_col_overall`, then the nine section titles in FR-002 order. Rows in
+    the order of the API (name, then id), kept between reads; the table shows even with one instance.
+  - Instance cell: `sticky start-0` with an opaque background (`bg-white dark:bg-gray-900`), `border-s-2` (transparent,
+    `border-brand-500` on the chosen row). The name is a `button type="button"` with `aria-pressed` and the accessible name
+    `status_show_details` (`block rounded text-start text-theme-sm font-medium break-words text-gray-800
+    dark:text-white/90 FOCUS`); under it the version and, for the instance that answered the request,
+    `status_coordinator` (`block text-theme-xs text-gray-600 dark:text-gray-400`: gray-500 on brand-50 is 4.46:1). The
+    focus stays on the button after choosing.
+  - Chosen row: `bg-brand-50 dark:bg-brand-500/15`; its sticky cell `bg-brand-50` and, in dark, gray-900 under a
+    brand-500/15 layer (`dark:bg-linear-to-r dark:from-brand-500/15 dark:to-brand-500/15`), so scrolled cells never show
+    through.
+  - Overall cell: the status badge with its icon (size `sm`). Section cells (`px-3 py-4`): the Light badge with the word
+    only, no icon, `text-theme-xs`, so nine columns fit from `xl`; below `xl` the table scrolls inside its frame. In
+    dark the table badges sit on gray-900 under their 500/15 layer (`dark:bg-gray-900 dark:bg-linear-to-r
+    dark:from-<level>-500/15 dark:to-<level>-500/15`): on the chosen row's tint the translucent card badge drops
+    error-400 to 4.48:1 (axe).
+  - An instance that did not answer: the name is plain text, not a button; the overall cell is the Error badge with
+    `status_no_answer`; the nine section cells are one cell (`colspan="9"`) with `status_last_seen` (seconds of
+    `last_seen_ms` in the app language, as uptime) in `text-theme-sm text-gray-500 dark:text-gray-400`.
+  - Default choice: the answered instance with the worst level, the one that answered the request on a tie, then the row
+    order. After Refresh the chosen instance stays when its id is still there and answered; otherwise the default again.
+  - An answer without `instances` (a replica before D-224.2): one row built from `instance` and `sections`.
+  - No new component, no new color pair: gray-800 (13.18:1) and gray-600 (6.89:1) on brand-50, gray-400 on brand-500
+    tint (6.15:1 at 0.12) are in the contrast table of `migration-guide.md`.
 
 ## Acceptance criteria
 

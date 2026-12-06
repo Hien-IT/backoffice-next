@@ -122,8 +122,11 @@ load balancer xoay vòng giữa các replica.
 User đăng nhập; các request tiếp theo rơi vào replica bất kỳ (BE hoặc Directus) mà không mất phiên, không cần sticky
 session.
 
-(040: admin xem trạng thái của từng replica ở Settings > System Status: mỗi lần đọc là của replica đã trả lời, tên ghi ở
-đầu trang; không gom các replica; `tests/parity/src/deploy/status.test.ts`; spec 040 D-224.)
+(040: admin xem trạng thái của từng replica ở Settings > System Status; `tests/parity/src/deploy/status.test.ts`; spec
+040 D-224. 040 bổ sung (D-224.2): mỗi replica ghi một mục vào danh sách instance trên Redis
+(`backoffice:status:<REDIS_BUS_NAMESPACE>:instance:<id>` và tập `...:instances`, sống 30 giây, ghi lại mỗi 10 giây, xóa
+khi tắt đúng cách); replica nhận request hỏi các replica khác trên bus dùng chung (kênh `backoffice-status:ask`,
+`backoffice-status:answer`) và chờ tối đa 6 giây, nên trang gom mọi replica và chỉ ra replica không trả lời.)
 
 **Why this priority**: Tiêu chí chấp nhận 1 của người yêu cầu; không đạt thì load balancer phải dùng sticky session.
 

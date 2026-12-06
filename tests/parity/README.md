@@ -66,8 +66,12 @@ pnpm nx run parity-tests:env-down --vendor=postgres
   nạp; dòng extension thiếu thư mục (không chạy trên SQLite: test không ghi được file DB ở CI); câu trả lời không chứa
   giá trị nhạy cảm nào của `env/<vendor>.env` và `env/extensions.env`; hai lần gọi không đổi dòng nào trong DB.
   `/server/health`, `/server/info`, `/server/ping` vẫn so bằng các file có sẵn.
+  040 bổ sung (D-224.2): `instances` có đúng một instance điều phối (instance trả lời, cùng chín phần), mọi node trong
+  danh sách đều trả lời; node thứ hai của profile `multi` (`BACKOFFICE_URL_2`) có tên trong danh sách, node của profile
+  `cache-config` (bus namespace khác) thì không.
 - `src/deploy/status.test.ts` (bộ deploy, 3 replica): `instance` của từng replica là hostname của container đó; gọi qua
-  lb chỉ trả các tên đó.
+  lb chỉ trả các tên đó. 040 bổ sung: qua lb mọi replica đều có tên và đã trả lời; replica bị `kill` hiện "không trả
+  lời" rồi rời danh sách trong 45 giây, replica dừng bằng SIGTERM rời danh sách ngay.
 
 ### Đồng bộ môi trường (spec 032)
 

@@ -9,10 +9,11 @@ Admins only. Other users do not see the menu row, and opening the address direct
 ## Open the page
 
 1. Open **Settings** → **System Status** (right below **Environment Sync**).
-2. Read the **Overall status** label at the top, then the parts labelled **Warning** or **Error**.
-3. Click **Refresh** to read again. The page never reloads by itself.
+2. Read the **Overall status** label at the top, then the instance table: the rows labelled **Warning** or **Error**.
+3. Click the name of an instance in the table to see its nine cards below the table.
+4. Click **Refresh** to read again. The page never reloads by itself.
 
-![The System Status page: the Overall status label, the instance name, the read time and the Application, Database, Migrations, Indexes, Cache, Redis, Storage, Extensions and Flows cards](./images/system-status-1.png)
+![The System Status page: the Overall status label, the instance count, an instance table of one row with its Overall label and the labels of the nine parts, then the Application, Database, Migrations and Indexes cards of that instance](./images/system-status-1.png)
 
 ## Levels
 
@@ -22,8 +23,27 @@ Admins only. Other users do not see the menu row, and opening the address direct
 | **Warning** | It still works but something needs a look: a test slower than the threshold, a failed index, an extension without files, an unknown migration, flows not all loaded. | Read the note of that part; fix it when convenient. |
 | **Error** | The part cannot be used or did not answer within 5 seconds. | Act now: read the server logs or call `/server/health` for the full error. |
 
-**Overall status** is the worst level of the parts. A failed part does not hide the others: it shows its error code in
-place and the other parts keep their figures.
+**Overall status** is the worst level of every instance; next to it is the number of instances at each level. The
+**Overall** label of a row is the worst level of the parts of that instance. A failed part does not hide the others: it
+shows its error code in place and the other parts keep their figures.
+
+## The instance table
+
+Each row is one running Backoffice instance (one row per replica), sorted by name: the name, the version, the
+**Overall** label and the label of each part. The row marked **Answered this request** is the instance that received
+that read and asked the others.
+
+- Click the name of an instance to see its nine cards under the heading **Details: instance name**. Choosing an instance
+  does not read again; when the page opens, the instance with the worst level is chosen. **Refresh** keeps the chosen
+  instance while it still answers.
+- **No answer**: the instance is still in the instance list but did not answer within 6 seconds, usually because it
+  hangs, its link to the other instances is broken, or it is too slow. The **Overall** cell of its row reads **No
+  answer**, counted as **Error**, with the time it was last seen; read the logs of that replica. A stopped instance
+  leaves the table as soon as it shuts down cleanly, or after about 30 seconds when it was killed.
+- **Could not ask the other instances**: the instance that received the read could not read the instance list or send
+  the question (usually a Redis failure). The page only has the figures of that instance and **Overall status** is
+  **Error**.
+- Without Redis the system runs a single instance: the table has one row.
 
 ## The parts
 
@@ -47,10 +67,8 @@ Long lists show the first 20 names and how many more there are.
 
 ## Notes
 
-- The figures are those of one instance: the one that answered that read, named at the top of the page. With several
-  replicas each **Refresh** may be answered by another instance.
-- Each read (opening the page or clicking **Refresh**) runs the **write test**: it writes and deletes a test file on
-  each storage location and a test key of the cache, as `/server/health` does.
+- Each read (opening the page or clicking **Refresh**) runs the **write test** on every instance: each instance writes
+  and deletes a test file on each storage location and a test key of the cache, as `/server/health` does.
 - The page never shows a secret: no environment variables, connection strings, hosts, user names, passwords or tokens.
   A failed part only carries an error code.
 

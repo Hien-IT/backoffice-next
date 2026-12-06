@@ -3,7 +3,8 @@
 // label and nine cards with their level in words, Refresh sends one request and the read time changes, axe is clean in
 // light and dark, other Settings pages never call the route; a non-admin gets the app's not-found page. At
 // proxy-directus (the API is Directus) there is no row and the route is the Settings not-found page. No request to
-// /backoffice/status is a probe.
+// /backoffice/status is a probe. D-224.2 (T060): the instance table lists every Backoffice node of the environment, all
+// answered, one marked as the one that answered the request; choosing another sends no request.
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { AdminApi } from './helpers/api.js';
@@ -111,6 +112,42 @@ test('the row, nine cards with words, one request per Refresh, axe in light and 
 	await expect(levels(page)).toHaveCount(9);
 	expect(statusCalls(apiRequests)).toHaveLength(2);
 
+	expect(await scan(page)).toEqual([]);
+	await page.evaluate(() => document.documentElement.classList.add('dark'));
+	expect(await scan(page)).toEqual([]);
+	await page.evaluate(() => document.documentElement.classList.remove('dark'));
+});
+
+test('the instance table: every row answered, one coordinator, choosing another row sends no request (D-224.2)', async ({
+	page,
+	apiRequests,
+}) => {
+	test.skip(!BACKOFFICE_API, 'the page exists at Backoffice only');
+
+	await signIn(page);
+	await page.goto('/admin/settings/status');
+	await expect(levels(page)).toHaveCount(9, { timeout: 15_000 });
+
+	const table = page.getByRole('table', { name: 'Instances' });
+	const rows = table.locator('[data-instance-row]');
+	expect(await rows.count()).toBeGreaterThanOrEqual(1);
+	await expect(table).not.toContainText('No answer');
+	await expect(rows.filter({ hasText: 'Answered this request' })).toHaveCount(1);
+
+	const details = page.getByRole('heading', { level: 2, name: /^Details: / });
+	const pressed = table.locator('button[aria-pressed="true"]');
+	await expect(pressed).toHaveCount(1);
+	const other = table.locator('button[aria-pressed="false"]').first();
+
+	if ((await rows.count()) > 1) {
+		const name = (await other.textContent())!.trim();
+		await other.click();
+		await expect(other).toHaveAttribute('aria-pressed', 'true');
+		await expect(details).toHaveText(`Details: ${name}`);
+		await expect(other).toBeFocused();
+	}
+
+	expect(statusCalls(apiRequests)).toHaveLength(1);
 	expect(await scan(page)).toEqual([]);
 	await page.evaluate(() => document.documentElement.classList.add('dark'));
 	expect(await scan(page)).toEqual([]);
