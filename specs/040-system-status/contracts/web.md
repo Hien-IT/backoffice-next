@@ -148,9 +148,16 @@ lượt web chép recipe này vào `design-system/docs/component-specs.md` trư�
 | `status_flows` | Flows | Flows |
 | `status_flows_active` | Active | Đang active |
 | `status_flows_loaded` | Loaded by this instance | Instance này đang nạp |
-| `status_flows_mismatch` | This instance has not loaded the same flows as the database. Refresh in a moment. | Instance này chưa nạp đúng các flow trong database. Thử Refresh sau giây lát. |
+| `status_flows_mismatch` | This instance has not loaded the same flows as the database. Refresh in a moment. | Instance này chưa nạp đúng các flow trong database. Bấm Làm mới sau giây lát. |
 
-Tên trigger của flow dùng chuỗi có sẵn của trình soạn flow (017). `refresh` và `retry` dùng chuỗi có sẵn.
+Tên trigger của flow dùng chuỗi có sẵn của trình soạn flow (017). Sửa khi code lượt 2 (2026-12-06): bản dịch sinh
+từ Directus không có `refresh`, `retry` ở vi-VN (chỉ `deployment.provider.runs.refresh`, `ai.retry`, chỉ tiếng Anh), nên
+nút Refresh dùng chuỗi mới `status_refresh` (Refresh / Làm mới) và nút thử lại dùng `sessions_retry` có sẵn (036);
+tổng 55 chuỗi. Câu vi của `status_flows_mismatch` theo tên nút: "Bấm Làm mới sau giây lát."
+
+| Key | en-US | vi-VN |
+|-----|-------|-------|
+| `status_refresh` | Refresh | Làm mới |
 
 ## Tài liệu trong app (033)
 

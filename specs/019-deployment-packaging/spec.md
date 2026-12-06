@@ -122,6 +122,9 @@ load balancer xoay vòng giữa các replica.
 User đăng nhập; các request tiếp theo rơi vào replica bất kỳ (BE hoặc Directus) mà không mất phiên, không cần sticky
 session.
 
+(040: admin xem trạng thái của từng replica ở Settings > System Status: mỗi lần đọc là của replica đã trả lời, tên ghi ở
+đầu trang; không gom các replica; `tests/parity/src/deploy/status.test.ts`; spec 040 D-224.)
+
 **Why this priority**: Tiêu chí chấp nhận 1 của người yêu cầu; không đạt thì load balancer phải dùng sticky session.
 
 **Independent Test**: Với BE 3 replica cộng 1 Directus, đăng nhập ở replica 1, gọi `/users/me` lần lượt trên cả 4

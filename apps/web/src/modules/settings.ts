@@ -237,6 +237,12 @@ export default defineModule({
 			path: 'sync/export',
 			component: () => import('./settings/routes/sync/SyncExportRoute.vue'),
 		},
+		// Backoffice (spec 040, D-224.1): System Status; the page shows the not-found page when the API is DR.
+		{
+			name: 'settings-status',
+			path: 'status',
+			component: () => import('./settings/routes/status/StatusRoute.vue'),
+		},
 		{
 			name: 'settings-extensions',
 			path: 'extensions',

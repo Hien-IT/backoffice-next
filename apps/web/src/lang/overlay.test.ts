@@ -80,3 +80,12 @@ test('033: the docs_* keys of the documentation area are in both overlays', () =
 		expect(enUS, key).not.toHaveProperty(key);
 	}
 });
+
+// Spec 040 (SC-013, FR-006a): the System Status strings never name Directus, in either language.
+test('040: the status_* strings and settings_status exist in both overlays and never say Directus', () => {
+	for (const overlay of [enUS, viVN] as Record<string, string>[]) {
+		const keys = Object.keys(overlay).filter((key) => key.startsWith('status_') || key === 'settings_status');
+		expect(keys).toHaveLength(55);
+		for (const key of keys) expect(overlay[key]).not.toMatch(/directus/i);
+	}
+});

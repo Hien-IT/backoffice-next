@@ -2364,6 +2364,59 @@ Approved by the owner and design owner on 2026-12-02.
   an error toast shows the translated API error. Activating does not end a temporary lock (the lockout notice stays).
 - Built: `modules/users/routes/UserItemRoute.vue`. No new component, no new color pair.
 
+### System status page (Q-58; spec 040, D-224.1, no Directus counterpart)
+
+Approved by the design owner on 2026-12-06 (seven questions as proposed in specs/040-system-status/contracts/web.md).
+
+- Route `/settings/status` with the Settings sub-menu; the row `settings_status` (icon `monitor_heart`) comes right
+  after Environment Sync in the first group, under the same probe (`useEnvironmentSync().available`: hidden at Directus
+  and for a non-admin; the route then shows the Settings not-found page). One `GET /backoffice/status` on open and one
+  per Refresh, never by itself (no timer: each call runs the write tests of storage and cache).
+- Page header: title `settings_status`; action a secondary BoButton `refresh` `status_refresh` with `loading` and
+  `disabled` while loading. Once loaded the focus goes back to it when the user pressed it (a disabled button drops
+  the focus). Tab order: Refresh, then the retry button of a failed call (the page has no other control).
+- Body `max-w-6xl`, top to bottom:
+  1. A region `role="status"` always in the DOM (never removed and added again, so a screen reader reads each new
+     result): while loading only `loading` (`sr-only`); once loaded the overall row `flex flex-wrap items-center gap-3`:
+     `status_overall` (`text-sm font-medium text-gray-800 dark:text-white/90`), the overall badge (size `md`), then
+     `status_instance_note` and `status_read_at` in `text-sm text-gray-500 dark:text-gray-400`.
+  2. A failed call (network, 5xx, 404 of a replica before 040, 401, 403): a danger BoNotice (`role="alert"`) with
+     `status_load_failed` and the translated API error, then a secondary `sm` `ms-3` BoButton `sessions_retry`; the
+     data of the last read is not shown.
+  3. A grid `grid gap-4 md:gap-6 xl:grid-cols-2` (one column below `xl`) with nine Cards in the order of FR-002 (app,
+     database, migrations, indexes, cache, redis, storage, extensions, flows); `aria-busy="true"` while loading.
+- Card of a section (Card recipe): a `section` with `aria-labelledby` its title. Header
+  `flex items-center justify-between gap-3 px-6 py-5`: `h2` `text-base font-medium text-gray-800 dark:text-white/90`,
+  the status badge (size `sm`) at the end. Body `space-y-5 border-t border-gray-100 p-4 sm:p-6 dark:border-gray-800`:
+  a statement line (cache on or off, Redis configured or not) `text-sm text-gray-800 dark:text-white/90`; a `dl` of rows
+  `flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm` (`dt` `text-gray-500 dark:text-gray-400`, `dd`
+  `text-end text-gray-800 dark:text-white/90`); name lists (migrations missing or unknown, failed indexes as
+  `collection · name`, extensions without files) as a `ul` `font-mono text-sm` with a `text-sm text-gray-500` label, and
+  `status_more` with the count left when the API cut the list; notes (`status_indexes_see_data_model`,
+  `status_redis_memory_note`, `status_flows_mismatch`) in `text-sm text-gray-500 dark:text-gray-400`. A field the API
+  left out draws no row. Every name from the answer is Vue text (no `v-html`) with `break-words`.
+- A failed section: its badge reads Error and the body is one line `text-sm text-error-700 dark:text-error-400`:
+  `status_error_timeout` for `TIMEOUT`, else `status_error_code` with the code. The other cards stay as they are.
+- Probe rows (database response time, cache write test, Redis ping, each storage location): the level in words, then
+  the time rounded to 1 ms (`Intl.NumberFormat` unit `millisecond`); a warn adds `status_slow`; an error puts the
+  reason in place of the time, joined by ` · `. Uptime in days, hours and minutes of the app language; Redis memory
+  through `formatFilesize`. The level is never told by color alone.
+- Status badge (Badge recipe, Light, with an icon `aria-hidden`; the accessible name is the word):
+
+  | Level | Color   | Icon           | Text           |
+  | ----- | ------- | -------------- | -------------- |
+  | ok    | success | `check_circle` | `status_ok`    |
+  | warn  | warning | `warning`      | `status_warn`  |
+  | error | error   | `error`        | `status_error` |
+
+- Loading: the nine Cards with their real titles and three skeleton rows each
+  (`h-4 animate-pulse rounded bg-gray-200 dark:bg-gray-800`, layout-patterns §8); no overall row.
+- No link to the guide on the page (what to do per level is in the in-app documentation, FR-034); no action button
+  other than Refresh and retry.
+- Built: `modules/settings/routes/status/StatusRoute.vue`, `modules/settings/components/SettingsNavigation.vue`. No new
+  component, no new color pair (the error line pairs `error-700` on white and `error-400` on gray-900 are in the
+  contrast table of `migration-guide.md`).
+
 ## Acceptance criteria
 
 - Recipes above copied as they are; only theme classes; `dark:` classes present.

@@ -72,6 +72,8 @@ describe('settings module routes', () => {
 			'/settings/translations/7': 'settings-translations-item',
 			'/settings/flows': 'settings-flows-collection',
 			'/settings/extensions': 'settings-extensions',
+			// Spec 040 (D-224.1): the System Status page.
+			'/settings/status': 'settings-status',
 			// Spec 020 T175: the DR marketplace routes.
 			'/settings/marketplace': 'marketplace-registry',
 			'/settings/marketplace/account/acc-1': 'marketplace-account',

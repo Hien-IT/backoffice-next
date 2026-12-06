@@ -23,7 +23,13 @@ const groups = computed<Link[][]>(() => [
 	[
 		{ icon: 'database', name: t('settings_data_model'), to: '/settings/data-model' },
 		{ icon: 'bolt', name: t('settings_flows'), to: '/settings/flows' },
-		...(syncAvailable.value ? [{ icon: 'sync_alt', name: t('settings_sync'), to: '/settings/sync' }] : []),
+		...(syncAvailable.value
+			? [
+					{ icon: 'sync_alt', name: t('settings_sync'), to: '/settings/sync' },
+					// Spec 040 (D-224.1): System Status shares the probe of Environment Sync (Backoffice API, admin).
+					{ icon: 'monitor_heart', name: t('settings_status'), to: '/settings/status' },
+				]
+			: []),
 	],
 	[
 		{ icon: 'group', name: t('settings_roles'), to: '/settings/roles' },

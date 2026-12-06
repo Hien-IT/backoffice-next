@@ -22,7 +22,7 @@ pnpm nx run parity-tests:env-down --vendor=postgres
   `TEST_DB` và thắng biến có sẵn. Mỗi vendor một compose project `parity-<vendor>`, cấu hình chung cho cả hai app ở
   `env/<vendor>.env`.
 - `PARITY_SUITE=full` (mặc định): mọi file test. `PARITY_SUITE=reduced`: chỉ
-  `src/server/{ping,health,info,errors,methods,conditional}.test.ts`, `src/schema/overview.test.ts` và
+  `src/server/{ping,health,info,errors,methods,conditional,status}.test.ts`, `src/schema/overview.test.ts` và
   `src/auth/{login,login-db,refresh,logout,password}.test.ts` và
   `src/permissions/{matrix-reduced,accountability,users,roles,write-rules}.test.ts`, bỏ các ca cần dừng container hoặc
   profile riêng. `PARITY_SUITE=matrix`: ma trận quyền (xem dưới). `PARITY_SUITE=blackbox` và `PARITY_SUITE=cache`:
@@ -57,6 +57,17 @@ pnpm nx run parity-tests:env-down --vendor=postgres
 - Chạy một file: `pnpm nx run parity-tests:parity --vendor=postgres -- src/server/info.test.ts`.
 - So với một API đang chạy ngoài Docker: đặt `BACKOFFICE_URL` (hoặc `DIRECTUS_URL`) trước khi chạy.
 - Unit test của chính bộ so sánh (không cần Docker): `pnpm nx test parity-tests`.
+
+### Trạng thái hệ thống (spec 040)
+
+- `src/server/status.test.ts` (cặp chính, cả bộ `reduced`): `GET /backoffice/status` chỉ có ở Backoffice (D-224,
+  Directus 404); admin (JWT, static token, token có tên) 200 với chín phần và tên vendor; không token, phiên share → 401,
+  không admin → 403; index unique lỗi trên dữ liệu trùng hiện chỉ `collection` và `name`; flow manual mới khớp số đã
+  nạp; dòng extension thiếu thư mục (không chạy trên SQLite: test không ghi được file DB ở CI); câu trả lời không chứa
+  giá trị nhạy cảm nào của `env/<vendor>.env` và `env/extensions.env`; hai lần gọi không đổi dòng nào trong DB.
+  `/server/health`, `/server/info`, `/server/ping` vẫn so bằng các file có sẵn.
+- `src/deploy/status.test.ts` (bộ deploy, 3 replica): `instance` của từng replica là hostname của container đó; gọi qua
+  lb chỉ trả các tên đó.
 
 ### Đồng bộ môi trường (spec 032)
 

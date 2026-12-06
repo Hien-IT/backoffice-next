@@ -51,11 +51,11 @@ describe.each(LANGS)('docs content (%s)', (lang) => {
 	const guides = nav.sections.find((section) => section.id === 'guides')!.groups.flatMap((group) => group.pages);
 	const images = imagesOf(lang);
 
-	test('17 guides: 9 modules, then 8 features only Backoffice has', () => {
+	test('18 guides: 9 modules, then 9 features only Backoffice has (040: System Status)', () => {
 		const [modules, features] = nav.sections.find((section) => section.id === 'guides')!.groups;
 
 		expect(modules!.pages).toHaveLength(9);
-		expect(features!.pages).toHaveLength(8);
+		expect(features!.pages).toHaveLength(9);
 		expect(features!.pages.every((page) => page.backofficeOnly)).toBe(true);
 		expect(guides.every((page) => page.kind === 'markdown' && page.source === page.path)).toBe(true);
 	});

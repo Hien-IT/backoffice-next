@@ -154,6 +154,15 @@ const FEATURE_GUIDES = [
 		},
 		true,
 	),
+	// Spec 040 (FR-034): the System Status page.
+	guide(
+		'system-status',
+		{
+			vi: { title: 'Trạng thái hệ thống', lead: 'Xem nhanh hệ thống có ổn không, từng phần một.' },
+			en: { title: 'System Status', lead: 'See at a glance whether the system is fine, part by part.' },
+		},
+		true,
+	),
 ];
 
 /** A page of the API part: the title is the resource name (technical, as in the API). */

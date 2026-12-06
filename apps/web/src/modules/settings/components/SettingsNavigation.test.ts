@@ -51,9 +51,23 @@ describe('SettingsNavigation', () => {
 		const wrapper = await setup('/settings/sync');
 		const first = wrapper.findAll('ul')[0]!;
 
-		expect(first.findAll('a').map(label)).toEqual(['Data Model', 'Flows', 'Environment Sync']);
+		expect(first.findAll('a').map(label)).toEqual(['Data Model', 'Flows', 'Environment Sync', 'System Status']);
 		expect(first.find('a[href="/settings/sync"]').attributes('aria-current')).toBe('page');
 		sync.available.value = false;
+	});
+
+	// Spec 040 (D-224.1): System Status follows the same probe, right after Environment Sync.
+	test('spec 040: System Status comes after Environment Sync only when the API is Backoffice', async () => {
+		sync.available.value = true;
+		const wrapper = await setup('/settings/status');
+		const row = wrapper.find('a[href="/settings/status"]');
+
+		expect(row.attributes('aria-current')).toBe('page');
+		expect(row.text()).toContain('monitor_heart');
+		sync.available.value = false;
+
+		const hidden = await setup('/settings/data-model');
+		expect(hidden.find('a[href="/settings/status"]').exists()).toBe(false);
 	});
 
 	test('the active row follows the route prefix', async () => {

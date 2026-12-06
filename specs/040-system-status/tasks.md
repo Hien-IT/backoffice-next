@@ -294,11 +294,11 @@ Card, Q-49), `design-system/docs/layout-patterns.md` §5, §8, §12, `design-sys
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T025 [P] [US1] Thêm ca vào `set/components/SettingsNavigation.test.ts`: dòng `settings_status` (icon
+- [X] T025 [P] [US1] Thêm ca vào `set/components/SettingsNavigation.test.ts`: dòng `settings_status` (icon
       `monitor_heart`, tới `/settings/status`) ngay sau Environment Sync khi `useEnvironmentSync().available` là
       `true`; không có khi `false` (API Directus hoặc không admin). Thêm ca route `settings-status` (`path: 'status'`)
       vào `web/modules/settings.test.ts`. Chạy đỏ.
-- [ ] T026 [P] [US1] Viết `set/routes/status/StatusRoute.test.ts` (`cl/contracts/tests.md` "Unit web"): chờ `ready` rồi
+- [X] T026 [P] [US1] Viết `set/routes/status/StatusRoute.test.ts` (`cl/contracts/tests.md` "Unit web"): chờ `ready` rồi
       đúng một `GET /backoffice/status`; có dữ liệu → chữ `status_overall` và nhãn tổng, chín card đúng thứ tự FR-002,
       mỗi card có tiêu đề `h2` và nhãn bằng chữ (`status_ok`/`status_warn`/`status_error`), hàng phép thử có chữ của
       mức và thời gian, warn thêm `status_slow`; `status_instance_note` có `instance`; `status_read_at` có thời điểm;
@@ -306,7 +306,7 @@ Card, Q-49), `design-system/docs/layout-patterns.md` §5, §8, §12, `design-sys
       `status_indexes_see_data_model`, không chuỗi lỗi nào; không chữ "Directus" trong DOM; bấm Refresh → một request
       mới; timer giả chạy 5 phút không có request nào (SC-011); `available` sai → `ContentNotFound`, không request
       `/backoffice/status`. Thêm request `#260` vào `KNOWN_REQUESTS` của `web/test-utils/fetch.ts`. Chạy đỏ.
-- [ ] T027 [P] [US1] Viết `set/routes/status/StatusRoute.browser.test.ts` (khuôn `set/routes/sync/SyncRoute.browser.test.ts`):
+- [X] T027 [P] [US1] Viết `set/routes/status/StatusRoute.browser.test.ts` (khuôn `set/routes/sync/SyncRoute.browser.test.ts`):
       dữ liệu có đủ ba mức; axe không có vi phạm serious trở lên ở sáng và tối; nhãn đọc được bằng tên truy cập (icon
       `aria-hidden`); Tab tới nút Refresh; Enter → sau khi tải xong tiêu điểm ở nút Refresh; vùng `role="status"` có
       trong DOM trước, trong và sau lúc tải; tên index và tên extension có ký tự HTML vẽ như chữ; ở 768 px lưới một cột.
@@ -314,15 +314,15 @@ Card, Q-49), `design-system/docs/layout-patterns.md` §5, §8, §12, `design-sys
 
 ### Implementation for User Story 1
 
-- [ ] T028 [P] [US1] Chép recipe Q-58 vào `design-system/docs/component-specs.md` (mục mới "System status page (Q-58;
+- [X] T028 [P] [US1] Chép recipe Q-58 vào `design-system/docs/component-specs.md` (mục mới "System status page (Q-58;
       spec 040, D-224.1, no Directus counterpart)", sau Q-57) theo `cl/contracts/web.md` và bảy câu trả lời đã duyệt.
-- [ ] T029 [P] [US1] Thêm 54 chuỗi của bảng ở `cl/contracts/web.md` vào `web/lang/overlay/en-US.ts` và
+- [X] T029 [P] [US1] Thêm 54 chuỗi của bảng ở `cl/contracts/web.md` vào `web/lang/overlay/en-US.ts` và
       `web/lang/overlay/vi-VN.ts`; tên trigger của flow và `refresh`, `retry`, `loading` dùng chuỗi có sẵn;
       `web/lang/keys.test.ts`, `overlay.test.ts` xanh; thêm kiểm không chuỗi `status_*` nào chứa "Directus" (SC-013).
-- [ ] T030 [US1] Sửa `set/components/SettingsNavigation.vue` (dòng sau Environment Sync, cùng điều kiện `syncAvailable`)
+- [X] T030 [US1] Sửa `set/components/SettingsNavigation.vue` (dòng sau Environment Sync, cùng điều kiện `syncAvailable`)
       và `web/modules/settings.ts` (route `settings-status` cạnh `settings-sync`, component lazy
       `set/routes/status/StatusRoute.vue`). T025 xanh.
-- [ ] T031 [US1] Viết `set/routes/status/StatusRoute.vue` theo recipe Q-58 và `cl/contracts/web.md` "Hành vi của trang":
+- [X] T031 [US1] Viết `set/routes/status/StatusRoute.vue` theo recipe Q-58 và `cl/contracts/web.md` "Hành vi của trang":
       `useEnvironmentSync()`, `ContentNotFound module="settings"` khi `available` sai (khuôn
       `set/routes/sync/SyncRoute.vue:32`–`:34`, `:94`); `apiFetch('GET /backoffice/status')` khi mount và khi bấm
       Refresh, bỏ dữ liệu cũ khi bắt đầu tải; page header với `BoButton variant="secondary" icon="refresh"` có `loading`,
@@ -343,7 +343,7 @@ Card, Q-49), `design-system/docs/layout-patterns.md` §5, §8, §12, `design-sys
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T032 [US3] Thêm vào `set/routes/status/StatusRoute.test.ts`: đang tải → chín card với tiêu đề thật và skeleton,
+- [X] T032 [US3] Thêm vào `set/routes/status/StatusRoute.test.ts`: đang tải → chín card với tiêu đề thật và skeleton,
       lưới `aria-busy="true"`, nút Refresh `disabled`; section `error: 'TIMEOUT'` → chữ `status_error_timeout` tại card
       đó, mã khác → `status_error_code` với `{code}`, các card khác vẫn có số và trường vắng không vẽ dòng; lần gọi thất
       bại (mạng, 500, 404 của replica bản trước 040, 401, 403) → `BoNotice type="danger"` với `status_load_failed` và
@@ -351,7 +351,7 @@ Card, Q-49), `design-system/docs/layout-patterns.md` §5, §8, §12, `design-sys
 
 ### Implementation for User Story 3
 
-- [ ] T033 [US3] Sửa `set/routes/status/StatusRoute.vue`: skeleton theo `cl/contracts/web.md` "Đang tải"; notice lỗi tải
+- [X] T033 [US3] Sửa `set/routes/status/StatusRoute.vue`: skeleton theo `cl/contracts/web.md` "Đang tải"; notice lỗi tải
       (`translateAPIError`) và nút thử lại; dòng lỗi của card `text-sm text-error-700 dark:text-error-400`. T032 xanh.
 
 **Checkpoint**: trang dùng được khi một phần hỏng hoặc lần gọi thất bại.
@@ -362,10 +362,10 @@ Card, Q-49), `design-system/docs/layout-patterns.md` §5, §8, §12, `design-sys
 
 **Purpose**: FR-033, SC-004, SC-009, SC-010, SC-011 ở ba cấu hình.
 
-- [ ] T034 [P] Thêm request `#260` (`GET /backoffice/status`) vào `e2e/helpers/allowed-paths.ts`; thêm `'System Status'`
+- [X] T034 [P] Thêm request `#260` (`GET /backoffice/status`) vào `e2e/helpers/allowed-paths.ts`; thêm `'System Status'`
       vào bộ lọc dòng menu chỉ có ở Backoffice của `e2e/settings-parity-ui.spec.ts` (`:284`, cạnh Environment Sync và
       Password Policies) và cập nhật comment ở đó.
-- [ ] T035 [US1] Viết `e2e/settings-status.spec.ts` (`cl/contracts/tests.md` "E2E"; khuôn `e2e/settings-sync.spec.ts`):
+- [X] T035 [US1] Viết `e2e/settings-status.spec.ts` (`cl/contracts/tests.md` "E2E"; khuôn `e2e/settings-sync.spec.ts`):
       `proxy-api`: Settings có dòng "System Status"; mở các trang Settings khác không có request `/backoffice/status`;
       mở trang → nhãn tổng và chín card, mỗi card có nhãn bằng chữ; bấm Refresh → đúng một request mới và thời điểm đọc
       đổi; axe sạch ở sáng và tối (cách gọi axe của `e2e/users-sessions.spec.ts`). SC-001 (chỉ `proxy-api`, project
@@ -373,9 +373,9 @@ Card, Q-49), `design-system/docs/layout-patterns.md` §5, §8, §12, `design-sys
       `performance.now()` của trình duyệt, dưới 3000 ms; ghi số đo vào `cl/spec.md` khi đóng lượt. Đỏ do runner chậm
       thì dừng và hỏi chủ dự án trước khi nới mốc. `cors`: mở trang, đủ chín card.
       Locator theo role + tên.
-- [ ] T036 [US2] Thêm vào `e2e/settings-status.spec.ts`: user không admin (tạo trong test, dọn sau) mở thẳng
+- [X] T036 [US2] Thêm vào `e2e/settings-status.spec.ts`: user không admin (tạo trong test, dọn sau) mở thẳng
       `/admin/settings/status` → trang not-found của app, không request `/backoffice/status`, không dòng menu.
-- [ ] T037 [US5] Thêm vào `e2e/settings-status.spec.ts`: `proxy-directus`: không dòng menu; mở thẳng
+- [X] T037 [US5] Thêm vào `e2e/settings-status.spec.ts`: `proxy-directus`: không dòng menu; mở thẳng
       `/admin/settings/status` → trang not-found của Settings; không request `/backoffice/status`. Chạy
       `E2E_CONFIG=proxy-api pnpm nx run web-e2e:e2e -- --project chromium-1280 settings-status settings-parity-ui` và
       hai cấu hình còn lại cho `settings-status`.
@@ -384,17 +384,17 @@ Card, Q-49), `design-system/docs/layout-patterns.md` §5, §8, §12, `design-sys
 
 ## Phase 11: Polish + đóng lượt 2
 
-- [ ] T038 [P] Viết trang hướng dẫn `web/docs/content/guides/system-status.md` và
+- [X] T038 [P] Viết trang hướng dẫn `web/docs/content/guides/system-status.md` và
       `web/docs/content/en/guides/system-status.md` (FR-034, khuôn `environment-sync.md`): từng phần nghĩa là gì; mỗi
       mức nghĩa là gì và nên làm gì; số liệu là của một instance; trang không hiện bí mật; "phép thử ghi" ghi một file
       thử vào từng storage location và một khóa cache; lỗi của index xem ở Data Model; muốn xem lỗi đầy đủ của database,
       cache, storage thì gọi `/server/health` hoặc đọc log. Thêm mục `system-status` ở hai ngôn ngữ vào `web/docs/nav.ts`
       cạnh `environment-sync`. Không chữ Directus (`check-brand`).
-- [ ] T039 [P] Viết `e2e/docs-shots/system-status.shots.ts` (khuôn `environment-sync.shots.ts`), chạy
+- [X] T039 [P] Viết `e2e/docs-shots/system-status.shots.ts` (khuôn `environment-sync.shots.ts`), chạy
       `pnpm --filter @backoffice/web-e2e docs:shots` và với `DOCS_LANG=en` để có một ảnh mỗi ngôn ngữ trong
       `web/docs/content/images/` và `images/en/`; dẫn ảnh trong hai trang guide; `web/docs/content.test.ts` xanh. Sau khi
       chạy, kiểm ngôn ngữ của admin trở lại en-US (bài học 033).
-- [ ] T040 [P] Thêm ghi chú "(040: ...)" vào `specs/016-settings-module/spec.md` (dòng menu System Status),
+- [X] T040 [P] Thêm ghi chú "(040: ...)" vào `specs/016-settings-module/spec.md` (dòng menu System Status),
       `specs/019-deployment-packaging/spec.md` (trạng thái của từng replica ở Settings), `specs/030-collection-indexes/spec.md`
       (index lỗi hiện ở System Status, lỗi xem ở Data Model); thêm `server/status.test.ts` và `deploy/status.test.ts` vào
       `tests/parity/README.md`; cập nhật dòng 040 của bảng (`SPECKIT-GUIDE.md:282` trở xuống) và đoạn trạng thái

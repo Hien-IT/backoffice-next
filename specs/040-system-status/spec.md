@@ -5,7 +5,8 @@
 **Created**: 2026-12-06
 **Status**: Approved (duyệt 2026-12-06: plan.md, research R1–R15, data-model, contracts, quickstart; D-224, D-224.1,
 recipe Q-58 bảy câu theo đề xuất và 16 điểm của plan; checklist security 27/27, api-compat 24/24, ux 30/30; tasks.md
-41 task, hai lượt; analyze 2026-12-06 sửa hết 14 phát hiện; chưa làm task nào) (spec và clarify 2026-12-06, 5 câu: nhận biết bằng probe của 032, phép thử có sẵn của health, phần
+41 task, hai lượt; analyze 2026-12-06 sửa hết 14 phát hiện; implement 2026-12-06 hai lượt trên `main`: lượt 1 API 7e2812c6, lượt 2 web,
+E2E, docs; chủ dự án xem giao diện trên API cục bộ và duyệt cùng ngày) (spec và clarify 2026-12-06, 5 câu: nhận biết bằng probe của 032, phép thử có sẵn của health, phần
 Flows riêng là phần thứ chín, luật mức độ theo đề xuất, thêm dòng bộ nhớ Redis; chủ dự án cùng ngày: trang không có phần nào về
 Directus; plan 2026-12-06; checklist security, api-compat, ux 2026-12-06, chủ dự án chốt lỗi index và log theo cách
 (a))

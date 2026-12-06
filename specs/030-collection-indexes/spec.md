@@ -122,7 +122,8 @@ trình ghi liên tục: ghi không bị chặn quá ngưỡng; tắt tùy chọn
 3. **Given** `?concurrentIndexCreation=false`, **When** tạo, **Then** tạo theo cách thường trên mọi vendor.
 4. **Given** Postgres, tạo không khóa bị gián đoạn (mất kết nối, dữ liệu trùng với unique), **When** job nhận lỗi,
    **Then** index dở dang (INVALID) bị xóa, dòng chuyển `failed` với thông điệp lỗi; card hiện lỗi, cho xóa dòng và
-   tạo lại.
+   tạo lại. (040: index `creating` và `failed` của mọi collection cũng hiện ở Settings > System Status, chỉ tên
+   collection và tên index; thông điệp lỗi vẫn chỉ ở card này; spec 040 FR-010.)
 6. **Given** replica đang chạy job nhận SIGTERM giữa chừng, **When** admin mở card sau đó, **Then** dòng là `failed`
    "Server shutdown" (job đánh dấu trước khi kết nối DB đóng, không chờ DDL xong; sửa khi plan 2026-11-03); replica
    chết không SIGTERM: dòng `creating` quá 1 giờ mà index không có (hoặc INVALID) trên DB hiện `failed` "tiến trình tạo

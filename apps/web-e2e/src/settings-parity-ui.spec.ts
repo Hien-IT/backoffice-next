@@ -280,8 +280,9 @@ async function backofficeScreen(page: Page, path: string): Promise<Screen> {
 			}),
 		)
 	)
-		// Spec 032 (D-214.1) and spec 035 (D-218.3): Backoffice-only rows of the sub-menu, not in the Directus app.
-		.filter((row) => row !== 'Environment Sync' && row !== 'Password Policies');
+		// Spec 032 (D-214.1), spec 035 (D-218.3) and spec 040 (D-224.1): Backoffice-only rows of the sub-menu, not in the
+		// Directus app.
+		.filter((row) => !['Environment Sync', 'Password Policies', 'System Status'].includes(row));
 
 	const sections = (await page.locator('#sidebar h3').allTextContents())
 		.map((t) => t.replace(/expand_more|[a-z_]+(?=[A-Z])/g, '').trim())
