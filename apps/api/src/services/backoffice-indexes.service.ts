@@ -87,7 +87,8 @@ export class BackofficeIndexesService extends ItemsService {
 
 	/** Spec 040 (R7): rows still building or failed on every collection, read like `list` (stale rule included). */
 	async pending(): Promise<{ creating: IndexView[]; failed: IndexView[] }> {
-		this.assertAdmin();
+		// null = system context: an instance answering the status question of another one (D-224.2) has no caller.
+		if (this.caller) this.assertAdmin();
 
 		const rows = await this.readByQuery({
 			filter: { status: { _in: ['creating', 'failed'] } },

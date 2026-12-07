@@ -228,7 +228,7 @@ describe('create and list (US1)', () => {
 });
 
 describe('pending (spec 040, R7)', () => {
-	test('creating and failed rows of every collection, never ready; a stale creating row reads failed; admin only', async () => {
+	test('creating and failed rows of every collection, never ready; a stale creating row reads failed; admin or system only', async () => {
 		await service().create('articles', { fields: ['name'] });
 		await settled();
 
@@ -258,6 +258,8 @@ describe('pending (spec 040, R7)', () => {
 		});
 
 		await expect(service(editor).pending()).rejects.toMatchObject({ code: 'FORBIDDEN' });
+		// D-224.2: a peer reads its own status in the system context.
+		expect((await service(null).pending()).failed).toHaveLength(2);
 	});
 });
 

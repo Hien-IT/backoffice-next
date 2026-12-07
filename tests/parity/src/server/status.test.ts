@@ -197,6 +197,8 @@ describe('every instance (D-224.2, US6)', () => {
 		for (const instance of answer.instances) {
 			expect(Object.keys(instance.sections), instance.name).toEqual(SECTIONS);
 			expect(LEVELS).toContain(instance.status);
+			// A peer reads its sections in the system context: no section may lack rights (Indexes did, 040 lượt 4).
+			for (const key of SECTIONS) expect(instance.sections[key].error, `${instance.name} ${key}`).not.toBe('FORBIDDEN');
 		}
 	});
 
