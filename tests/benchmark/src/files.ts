@@ -19,6 +19,7 @@ import {
 	type Verdict,
 	RATE_SHARE,
 } from './compare.ts';
+import { PROFILE_DIR, startCpuProfile } from './cpu-profile.ts';
 import { cpuPerRequest, snapshot } from './diag.ts';
 import { paced } from './paced.ts';
 import { flushPermissions, redis } from './redis.ts';
@@ -35,6 +36,8 @@ const RAW_CONNECTIONS = 20;
 const WIDTHS = Array.from({ length: 20 }, (_, i) => 120 + i * 37);
 
 type App = 'directus' | 'backoffice';
+
+let profiles = 0;
 
 interface Scenario {
 	name: string;
@@ -95,6 +98,12 @@ async function measure(seeded: FilesSeed, s: Scenario, app: App, duration: numbe
 	await s.reset?.();
 	// Without it the app warmed first keeps the permissions in memory and the other reads Redis on every lookup.
 	await flushPermissions();
+	// Manual job benchmark-profile-files (cpu-profile.ts): the upload latency rounds, whose CPU per request was 23-29%
+	// above Directus on 2026-12-07 (47726662898, 47759598120) against 4-19% before, with no change on the upload path.
+	const profiled =
+		PROFILE_DIR && rate && s.method === 'POST'
+			? await startCpuProfile(app, `${++profiles}-${s.name}-${app}`, duration + 1)
+			: undefined;
 	const before = await snapshot(app);
 	const histogram = createLatencyHistogram();
 	let next = 0;
@@ -127,6 +136,9 @@ async function measure(seeded: FilesSeed, s: Scenario, app: App, duration: numbe
 		instance.on('response', (_client, _status, _bytes, responseTime) => recordLatency(histogram, responseTime));
 	});
 
+	const after = await snapshot(app);
+	await profiled?.done;
+
 	// Which kind of failure a round had: the gate only sees their sum.
 	if (result.errors + result.timeouts + result.non2xx > 0) {
 		process.stdout.write(
@@ -139,7 +151,7 @@ async function measure(seeded: FilesSeed, s: Scenario, app: App, duration: numbe
 		// One decimal: at a few req/s (GET /fields without cache) a whole request is more than the 10% tolerance.
 		rps: Math.round(result.requests.average * 10) / 10,
 		errors: result.errors + result.timeouts + result.non2xx,
-		cpuMs: cpuPerRequest(before, await snapshot(app), result.requests.total),
+		cpuMs: cpuPerRequest(before, after, result.requests.total),
 	};
 }
 

@@ -346,6 +346,39 @@ jobs:
       - if: always()
         run: pnpm nx run benchmark:env-down
 
+  # 2026-12-07: benchmark-files with a CPU profile of each upload latency round (src/cpu-profile.ts, like
+  # benchmark-profile), only when asked for by name (`-f job=benchmark-profile-files`). Artifact `cpu-profiles-files`.
+  benchmark-profile-files:
+    if: ${{ inputs.job == 'benchmark-profile-files' }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
+    timeout-minutes: 120
+    steps:
+      # Docker Hub pulls logged in: anonymous pulls hit the Docker Hub rate limit on the self-hosted runner.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm nx run benchmark:env-up
+      - run: pnpm nx run benchmark:files --output-style=static
+        env:
+          BENCH_ROUNDS: 5
+          PROFILE_DIR: ${{ runner.temp }}/cpu-profiles
+      # Also when the gate fails: the failing rounds are the ones to read.
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpu-profiles-files
+          path: ${{ runner.temp }}/cpu-profiles
+          retention-days: 14
+      - if: always()
+        run: pnpm nx run benchmark:env-down
+
   benchmark-history:
     if: ${{ !inputs.job || inputs.job == 'benchmark-history' }}
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64"]') }}
