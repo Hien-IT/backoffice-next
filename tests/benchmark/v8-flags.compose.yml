@@ -1,0 +1,12 @@
+# Owner 2026-12-08 (research R18 (7) of spec 001): both apps run with V8's memory reducer off in every benchmark. The
+# suites measure Directus and Backoffice in turn, so each app sits idle for the other's round; the memory reducer then
+# shrank the idle app's heap at random, and that app ran its next round with a major GC every few seconds on the V8
+# platform threads (files-upload at x1.30 the Directus CPU per request in run 47764502463, x0.97 with the flag in run
+# 47773687627). The flag is the same for both apps; their images and the parity environment keep the V8 defaults.
+services:
+  directus:
+    volumes:
+      - ./directus-ecosystem.config.cjs:/directus/ecosystem.config.cjs:ro
+  backoffice-api:
+    # The image CMD with the flag on `start`.
+    command: ['/bin/sh', '-c', 'node cli.js bootstrap && exec node --no-memory-reducer cli.js start']

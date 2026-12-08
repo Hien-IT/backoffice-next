@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { keepOtherWarm, mergeResults, paced, splitAmount } from './paced.ts';
+import { mergeResults, paced, splitAmount } from './paced.ts';
 
 let server: Server;
 let url: string;
@@ -59,41 +59,4 @@ test('a rate arrives spread over the second, not as one burst', async () => {
 	expect(first[9]).toBeGreaterThan(700);
 	const gaps = first.slice(1).map((t, i) => t - first[i]!);
 	expect(Math.max(...gaps)).toBeLessThan(250);
-});
-
-test('while one app is measured the other gets /server/info, and nothing once the round ends', async () => {
-	const hits: string[] = [];
-	const other = createServer((req, res) => {
-		hits.push(`${req.url} ${req.headers['cache-control']}`);
-		res.end('{}');
-	});
-	await new Promise<void>((resolve) => other.listen(0, '127.0.0.1', resolve));
-	const otherUrl = `http://127.0.0.1:${(other.address() as AddressInfo).port}`;
-	const env = { directus: process.env['DIRECTUS_URL'], backoffice: process.env['BACKOFFICE_URL'] };
-	process.env['DIRECTUS_URL'] = url;
-	process.env['BACKOFFICE_URL'] = otherUrl;
-
-	try {
-		await new Promise((resolve, reject) =>
-			paced({ url, overallRate: 10, amount: 10 }, (err, res) => (err ? reject(err) : resolve(res))),
-		);
-		expect(hits.length).toBeGreaterThan(4);
-		expect(new Set(hits)).toEqual(new Set(['/server/info no-store']));
-
-		// Nothing after the round, nor for a URL that is neither app.
-		const atEnd = hits.length;
-		const stop = keepOtherWarm('http://127.0.0.1:1');
-		await new Promise((resolve) => setTimeout(resolve, 300));
-		stop();
-		expect(hits.length).toBe(atEnd);
-	} finally {
-		for (const [key, value] of [
-			['DIRECTUS_URL', env.directus],
-			['BACKOFFICE_URL', env.backoffice],
-		] as const) {
-			if (value === undefined) delete process.env[key];
-			else process.env[key] = value;
-		}
-		await new Promise<void>((resolve) => other.close(() => resolve()));
-	}
 });

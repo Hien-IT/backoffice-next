@@ -6,7 +6,7 @@
 		"env-up": {
 			"executor": "nx:run-commands",
 			"options": {
-				"command": "docker compose -p benchmark -f docker-compose.yml --profile postgres up -d --build --wait",
+				"command": "docker compose -p benchmark -f docker-compose.yml -f v8-flags.compose.yml --profile postgres up -d --build --wait",
 				"cwd": "tests/benchmark",
 				"env": {
 					"PARITY_EXTENSIONS_ENV": "no-extensions"
@@ -23,7 +23,7 @@
 		"env-up-auth": {
 			"executor": "nx:run-commands",
 			"options": {
-				"command": "docker compose -p benchmark -f docker-compose.yml -f auth.compose.yml --profile postgres up -d --build --wait",
+				"command": "docker compose -p benchmark -f docker-compose.yml -f auth.compose.yml -f v8-flags.compose.yml --profile postgres up -d --build --wait",
 				"cwd": "tests/benchmark",
 				"env": {
 					"PARITY_EXTENSIONS_ENV": "no-extensions"
@@ -33,7 +33,7 @@
 		"env-up-web": {
 			"executor": "nx:run-commands",
 			"options": {
-				"command": "docker compose -p benchmark -f docker-compose.yml --profile postgres --profile bench-web up -d --build --wait",
+				"command": "docker compose -p benchmark -f docker-compose.yml -f v8-flags.compose.yml --profile postgres --profile bench-web up -d --build --wait",
 				"cwd": "tests/benchmark",
 				"env": {
 					"PARITY_EXTENSIONS_ENV": "no-extensions"

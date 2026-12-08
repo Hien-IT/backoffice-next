@@ -37,48 +37,7 @@ export function mergeResults(results: autocannon.Result[]): autocannon.Result {
 	} as unknown as autocannon.Result;
 }
 
-const KEEP_WARM_INTERVAL_MS = 100;
-
-/**
- * While one app is measured, the other gets GET /server/info (public, no-store) about every 100 ms until the returned
- * stop is called (owner 2026-12-07, research R18 (7) of spec 001). Idle for the whole round of the other app, an app had
- * its heap shrunk by V8's memory reducer and then ran its own round with a major GC every few seconds on the V8
- * platform threads: files-upload at x1.30 the Directus CPU per request (run 47764502463), x0.97 with the Backoffice API
- * on `--no-memory-reducer` (run 47773687627); Directus fell into the same state in other runs. Both apps get the same
- * load, so neither waits idle. URLs other than the two apps get none; the Redis GET counts of diag.ts include these.
- */
-export function keepOtherWarm(url: string): () => void {
-	const origin = new URL(url).origin;
-	const [directus, backoffice] = [
-		process.env['DIRECTUS_URL'] ?? 'http://127.0.0.1:8155',
-		process.env['BACKOFFICE_URL'] ?? 'http://127.0.0.1:8156',
-	].map((app) => new URL(app).origin);
-	const other = origin === directus ? backoffice : origin === backoffice ? directus : undefined;
-	let stopped = false;
-
-	if (other) {
-		void (async () => {
-			while (!stopped) {
-				await fetch(`${other}/server/info`, { headers: { 'cache-control': 'no-store' } })
-					.then((res) => res.arrayBuffer())
-					.catch(() => undefined);
-				await new Promise((resolve) => setTimeout(resolve, KEEP_WARM_INTERVAL_MS));
-			}
-		})();
-	}
-
-	return () => {
-		stopped = true;
-	};
-}
-
-export function paced(options: autocannon.Options, measured: Callback): EventEmitter {
-	const stop = keepOtherWarm(String(options.url));
-	const callback: Callback = (err, result) => {
-		stop();
-		measured(err, result);
-	};
-
+export function paced(options: autocannon.Options, callback: Callback): EventEmitter {
 	if (!options.overallRate) return autocannon(options, callback) as unknown as EventEmitter;
 
 	const rate = Math.max(1, Math.round(options.overallRate));

@@ -11,7 +11,7 @@ on:
         required: false
         default: ''
       node_flags:
-        description: 'Node flags of the Backoffice API in benchmark-profile-files only (e.g. --no-memory-reducer)'
+        description: 'Node flags of the Backoffice API in benchmark-profile-files only, in place of --no-memory-reducer'
         required: false
         default: ''
   schedule:
@@ -369,8 +369,8 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm nx run benchmark:env-up
-      # 2026-12-07 experiment: the upload gap is V8 GC on the platform threads (30 major GCs against 4 at Directus, run
-      # 47764502463); restarts the API with extra V8 flags, the database and uploads stay. Bootstrap ran at env-up.
+      # Experiments (2026-12-07): restarts the API with these Node flags in place of the --no-memory-reducer of
+      # v8-flags.compose.yml; the database and uploads stay. Bootstrap ran at env-up.
       - if: ${{ inputs.node_flags != '' }}
         working-directory: tests/benchmark
         env:
@@ -378,7 +378,7 @@ jobs:
           PARITY_EXTENSIONS_ENV: no-extensions
         run: |
           printf '%s\n' 'services:' '  backoffice-api:' "    command: ['/bin/sh', '-c', 'exec node \${NODE_FLAGS} cli.js start']" > "$RUNNER_TEMP/node-flags.yml"
-          docker compose -p benchmark -f docker-compose.yml -f "$RUNNER_TEMP/node-flags.yml" --profile postgres up -d --wait --no-deps backoffice-api
+          docker compose -p benchmark -f docker-compose.yml -f v8-flags.compose.yml -f "$RUNNER_TEMP/node-flags.yml" --profile postgres up -d --wait --no-deps backoffice-api
           docker top benchmark-backoffice-api-1
       - run: pnpm nx run benchmark:files --output-style=static
         env:

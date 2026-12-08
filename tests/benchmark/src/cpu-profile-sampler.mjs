@@ -128,7 +128,7 @@ const memory = await evaluate(`(() => {
 	delete globalThis['${GC}'];
 	const spaces = Object.fromEntries(process.getBuiltinModule('v8').getHeapSpaceStatistics()
 		.map((s) => [s.space_name, { used: s.space_used_size, size: s.space_size }]));
-	return JSON.stringify({ ...process.memoryUsage(), gc: gc?.stats, spaces });
+	return JSON.stringify({ ...process.memoryUsage(), gc: gc?.stats, spaces, execArgv: process.execArgv });
 })()`);
 await send('Profiler.disable');
 ws.close();
@@ -139,6 +139,6 @@ const threads = Object.fromEntries(
 		.filter(([, value]) => value > 0)
 		.sort((a, b) => b[1] - a[1]),
 );
-// `threadTicks` (USER_HZ, 100 per second) and `memory` (process.memoryUsage(), GC counts of the window and heap spaces
-// at the end) ride along in the profile; DevTools and speedscope ignore the extra keys.
+// `threadTicks` (USER_HZ, 100 per second) and `memory` (process.memoryUsage(), GC counts of the window, heap spaces at
+// the end and the Node flags of the app) ride along in the profile; DevTools and speedscope ignore the extra keys.
 process.stdout.write(JSON.stringify({ ...result.profile, threadTicks: threads, memory }));
