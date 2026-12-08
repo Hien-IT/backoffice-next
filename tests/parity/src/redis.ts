@@ -81,7 +81,7 @@ export type TracedCommand = { client: string; command: string; key: string };
 
 /** Commands with a key or channel as first argument that the apps send (MONITOR shows all of them). */
 const KEYED =
-	/^(get|getbuffer|set|setex|psetex|del|unlink|exists|incrby|incr|keys|scan|publish|subscribe|unsubscribe|evalsha|eval|pexpire|expire)$/;
+	/^(get|getbuffer|set|setex|psetex|del|unlink|exists|incrby|incr|keys|scan|publish|subscribe|unsubscribe|evalsha|eval|pexpire|expire|sadd|srem|smembers|pttl)$/;
 
 /**
  * Parses one MONITOR line, e.g. `1700000000.123456 [0 172.18.0.5:41234] "INCRBY" "directus:lock:x" "1"`.

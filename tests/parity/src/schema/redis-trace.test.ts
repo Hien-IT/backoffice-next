@@ -20,6 +20,9 @@ const pair = profileUrls('cache-config');
 const NS = { busNs: 'parity:bus', permNs: 'parity-permissions' };
 // Connection set-up and subscriptions depend on when a process started, not on the request: compared separately.
 const SESSION = new Set(['info', 'client', 'select', 'ping', 'quit', 'subscribe', 'unsubscribe', 'hello', 'auth']);
+// D-224.2 (spec 040): the instance list of the status page, Backoffice only, written every 10 s whatever the request,
+// so a trace catches it or not; it must follow the configured bus namespace.
+const STATUS_REGISTRY = / backoffice:status:/;
 
 /** `<command> <key>` of the commands `service` sent while serving the same requests. */
 async function commandsOf(service: string, url: string, clearSystemCache: () => Promise<void>): Promise<Set<string>> {
@@ -51,7 +54,10 @@ describe.runIf(suite === 'full' && pair)('Redis keys and channels (US4, profile 
 			clearSystemCacheIn('backoffice-api-cache-config', { forced: true });
 		});
 
-		expect([...backoffice].filter((c) => !directus.has(c))).toEqual([]);
+		expect([...backoffice].filter((c) => !directus.has(c) && !STATUS_REGISTRY.test(c))).toEqual([]);
+		expect(
+			[...backoffice].filter((c) => STATUS_REGISTRY.test(c) && !c.includes(' backoffice:status:parity:bus:')),
+		).toEqual([]);
 
 		for (const commands of [directus, backoffice]) {
 			const all = [...commands];

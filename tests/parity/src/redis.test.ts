@@ -34,6 +34,7 @@ test('parseMonitorLine keeps the client address, the command and its key or chan
 	const unlink = parseMonitorLine('1.2 [0 10.0.0.2:5] "UNLINK" "p:b" "p:a"')!;
 	expect(expandKeys(unlink)).toEqual(['unlink p:a', 'unlink p:b']);
 	expect(parseMonitorLine('1.2 [0 10.0.0.2:5] "SCAN" "13" "MATCH" "p:*" "COUNT" "100"')).toMatchObject({ key: 'p:*' });
+	expect(parseMonitorLine('1.2 [0 10.0.0.2:5] "SADD" "p:s" "id"')).toMatchObject({ command: 'sadd', key: 'p:s' });
 	expect(parseMonitorLine('1.2 [0 10.0.0.2:5] "PING"')).toEqual({ client: '10.0.0.2', command: 'ping', key: '' });
 	expect(parseMonitorLine('OK')).toBeUndefined();
 });
