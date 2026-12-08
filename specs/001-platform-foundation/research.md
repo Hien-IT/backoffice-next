@@ -466,6 +466,17 @@ DB mất kết nối khi `CACHE_SCHEMA=false` (D-13). Test: T050, T088.
   platform theo số lần major GC ở cả hai app; đo ở máy, bộ nhớ cấp phát mỗi PATCH bằng nhau (~2,25 MB, một nửa là bản
   sao schema của `getSchema`) và heap sống của API mới nhỏ hơn. Suy luận (chưa chứng minh): trạng thái GC của V8 mà
   process rơi vào trong từng run; đo lại trong cùng run không đổi kết quả (`confirmed()` ghi "fail, fail").
+  **Sửa 2026-12-07 (owner):** (7) Trong lúc đo một app, app kia nhận `GET /server/info` (public, `no-store`) khoảng
+  100 ms một lần, tối đa 10 req/s, cho tới hết vòng (`keepOtherWarm` trong `src/paced.ts`, mọi bộ đi qua `paced`). Hai
+  app nhận cùng tải đó, nên không app nào đứng yên suốt vòng của app kia. Bằng chứng: POST files-upload đỏ ở 5 trong 8
+  run theo lịch (CPU/request của API mới gấp 1,04–1,19 Directus từ 2026-10-25 đến 2026-11-30, rồi 1,23, 1,29, 1,235 ngày
+  2026-12-07) dù đường upload không đổi. Job `benchmark-profile-files` (run 47764502463, x1,30) cho thấy main thread
+  ngang nhau (+3,5%), phần chênh nằm ở luồng platform của V8 (2.626 so với 465 tick trong 10 vòng), 30 major GC so với
+  4, old space của API mới luôn ~150 MB còn Directus lên ~500 MB mới dọn. Chạy lại với API mới bật
+  `--no-memory-reducer` (input `node_flags` của job, run 47773687627): x0,97, p95 ngang, 1 major GC mỗi vòng thay vì
+  3; ở run đó chính Directus rơi vào heap nhỏ (11 major GC trong 5 vòng). Kết luận: memory reducer của V8 thu nhỏ heap
+  của app đứng yên ~11 s giữa các vòng, app đó vào vòng sau với ngưỡng GC thấp; production có tải liên tục ít gặp cảnh
+  này. Số GET Redis mỗi request của dòng `diag` tính cả các request giữ ấm này.
 - **Phạm vi ở feature này**: `/server/ping`, `/server/health`, `/server/info` so với Directus cấu hình
   mặc định. `/server/specs/oas` so với một container Directus thứ hai chạy `CACHE_SCHEMA=false`
   (`directus-nocache` trong `tests/benchmark/docker-compose.yml`), vì API mới dựng schema mỗi request
