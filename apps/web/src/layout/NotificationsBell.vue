@@ -6,13 +6,14 @@
 // announces a changed count (DR has none). No avatar or sign-out here: those are the UserMenu (D-45). Owner
 // 2026-10-21 (D-132): the button opens the NotificationsPanel popover (latest inbox, mark as read), whose "View all"
 // opens the drawer. At the bottom of the sidebar next to the user menu since 2026-10-22 (D-157).
-import { useEventListener, useThrottleFn } from '@vueuse/core';
+import { useIntervalFn, useThrottleFn } from '@vueuse/core';
 import { storeToRefs } from 'pinia';
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
-import { ref, watch } from 'vue';
+import { onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BoIcon from '../components/BoIcon.vue';
 import NotificationsPanel from '../components/NotificationsPanel.vue';
+import { emitter, Events } from '../events.ts';
 import { useAppStore } from '../stores/app.ts';
 import { useNotificationsStore } from '../stores/notifications.ts';
 
@@ -26,13 +27,26 @@ const { unread } = storeToRefs(useNotificationsStore());
 const announcement = ref('');
 watch(unread, (count) => (announcement.value = t('notifications_unread_count', { count })));
 
-// Backoffice (D-116, owner 2026-10-18): DR never refreshes the count by itself (R-52). Here it is recounted when
-// the browser tab becomes visible again, at most once a minute (no polling while the tab stays open in front).
+// Backoffice (D-116, owner 2026-10-18, revised 2026-12-09): DR never refreshes the count by itself (R-52). Here it
+// is recounted every minute while the tab is in use and when it is used again. The timer follows the idle tracker
+// (hidden tab, or 5 minutes without input) like the auth refresh, so an idle session still ends by itself.
 const notificationsStore = useNotificationsStore();
 // A failed recount keeps the old count: an ended session is handled by the auth refresh on the same event.
-const recount = useThrottleFn(() => notificationsStore.refreshUnreadCount().catch(() => {}), 60_000, false, true);
-useEventListener(document, 'visibilitychange', () => {
-	if (document.visibilityState === 'visible') recount();
+const count = () => notificationsStore.refreshUnreadCount().catch(() => {});
+const recount = useThrottleFn(count, 60_000, false, true);
+const { pause, resume } = useIntervalFn(count, 60_000);
+
+function onActive() {
+	recount();
+	resume();
+}
+
+emitter.on(Events.tabIdle, pause);
+emitter.on(Events.tabActive, onActive);
+
+onUnmounted(() => {
+	emitter.off(Events.tabIdle, pause);
+	emitter.off(Events.tabActive, onActive);
 });
 
 function viewAll() {

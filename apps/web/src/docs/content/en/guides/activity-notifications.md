@@ -4,7 +4,7 @@ when a flow sends a notification.
 
 ## Viewing notifications
 
-1. Click the bell at the bottom of the sidebar. The number on the bell is the number of unread notifications.
+1. Click the bell at the bottom of the sidebar. The number on the bell is the number of unread notifications. It updates by itself every minute while you use the app.
 2. The notification panel shows the latest messages. Click the check mark to mark one as read, or **Mark all as read**.
 3. Click a message to open the item it refers to.
 4. Click **View all** to open the notifications drawer with its inbox and archive.

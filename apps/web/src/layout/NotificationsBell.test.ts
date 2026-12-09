@@ -4,6 +4,7 @@
 import { enableAutoUnmount } from '@vue/test-utils';
 import { afterEach, expect, test, vi } from 'vitest';
 import { nextTick } from 'vue';
+import { emitter, Events } from '../events.ts';
 import { useAppStore } from '../stores/app.ts';
 import { useNotificationsStore } from '../stores/notifications.ts';
 import { mountLayout } from '../test-utils/layout.ts';
@@ -55,21 +56,51 @@ test('more than 99 shows 99+, the label keeps the number', async () => {
 	expect(bell().getAttribute('aria-label')).toBe('Notifications, 120 unread');
 });
 
-// D-116 (owner 2026-10-18): the count is recounted when the browser tab becomes visible again, at most once a minute.
-test('the unread count is recounted when the tab becomes visible, throttled', async () => {
+// D-116 (owner 2026-10-18, revised 2026-12-09): the count is recounted when the tab is used again (at most once a
+// minute) and every minute while it is in use; the timer stops while the tab is idle.
+test('the unread count is recounted when the tab is used again, throttled', async () => {
 	let refresh!: ReturnType<typeof vi.spyOn>;
 	await mountLayout(NotificationsBell, {
 		beforeMount: () => {
 			refresh = vi.spyOn(useNotificationsStore(), 'refreshUnreadCount').mockResolvedValue();
 		},
 	});
-	const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
 
-	document.dispatchEvent(new Event('visibilitychange'));
-	document.dispatchEvent(new Event('visibilitychange'));
+	emitter.emit(Events.tabActive);
+	emitter.emit(Events.tabActive);
 	expect(refresh).toHaveBeenCalledTimes(1);
+});
 
-	visible.mockRestore();
+test('the unread count is recounted every minute, not while the tab is idle, not after unmount', async () => {
+	vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+	let refresh!: ReturnType<typeof vi.spyOn>;
+	const { wrapper } = await mountLayout(NotificationsBell, {
+		beforeMount: () => {
+			refresh = vi.spyOn(useNotificationsStore(), 'refreshUnreadCount').mockResolvedValue();
+		},
+	});
+
+	vi.advanceTimersByTime(59_000);
+	expect(refresh).toHaveBeenCalledTimes(0);
+	vi.advanceTimersByTime(61_000);
+	expect(refresh).toHaveBeenCalledTimes(2);
+
+	emitter.emit(Events.tabIdle);
+	vi.advanceTimersByTime(180_000);
+	expect(refresh).toHaveBeenCalledTimes(2);
+
+	// Used again: one recount now, then the timer runs again.
+	emitter.emit(Events.tabActive);
+	expect(refresh).toHaveBeenCalledTimes(3);
+	vi.advanceTimersByTime(60_000);
+	expect(refresh).toHaveBeenCalledTimes(4);
+
+	wrapper.unmount();
+	emitter.emit(Events.tabActive);
+	vi.advanceTimersByTime(120_000);
+	expect(refresh).toHaveBeenCalledTimes(4);
+
+	vi.useRealTimers();
 });
 
 // An ended session makes the recount fail (401); that is no unhandled rejection (the auth refresh signs out).
@@ -82,13 +113,11 @@ test('a failed recount is swallowed', async () => {
 	});
 	const unhandled = vi.fn();
 	process.on('unhandledRejection', unhandled);
-	const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
 
-	document.dispatchEvent(new Event('visibilitychange'));
+	emitter.emit(Events.tabActive);
 	await new Promise((resolve) => setTimeout(resolve));
 	expect(refresh).toHaveBeenCalledTimes(1);
 	expect(unhandled).not.toHaveBeenCalled();
 
-	visible.mockRestore();
 	process.off('unhandledRejection', unhandled);
 });

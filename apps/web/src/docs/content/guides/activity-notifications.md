@@ -3,7 +3,7 @@
 
 ## Xem thông báo
 
-1. Bấm chuông ở cuối thanh bên. Số trên chuông là số thông báo chưa đọc.
+1. Bấm chuông ở cuối thanh bên. Số trên chuông là số thông báo chưa đọc. Số này tự cập nhật mỗi phút khi bạn đang dùng ứng dụng.
 2. Bảng thông báo hiện các tin mới nhất. Bấm dấu tích để đánh dấu một tin đã đọc, hoặc **Đánh dấu tất cả đã xem**.
 3. Bấm một tin để mở bản ghi nó nhắc tới.
 4. Bấm **Xem tất cả** để mở ngăn thông báo với hai mục hộp thư và lưu trữ.
