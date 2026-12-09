@@ -92,6 +92,19 @@ export function sortIntrospectionTypes(body: unknown): unknown {
 	return { ...body, data: { ...body['data'], __schema: { ...schema, types } } };
 }
 
+/**
+ * The rows of a `/fields` list by collection and field. On MySQL the catalog query of `columnInfo()` has no ORDER BY
+ * and its row order follows the plan of the moment (measured 2026-12-10: by ordinal position or by column name), and
+ * each app caches its own answer, so the two lists hold the same rows in two orders (CI 43171046446, 48355601524).
+ */
+export function sortFieldRows(body: unknown): unknown {
+	if (!isObject(body) || !Array.isArray(body['data'])) return body;
+
+	const key = (row: unknown) => (isObject(row) ? `${String(row['collection'])}\n${String(row['field'])}` : '');
+	const data = [...body['data']].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+	return { ...body, data };
+}
+
 /** Spec 022 D-181: `server_specs_graphql` (the SDL through /graphql/system) without backoffice_migrations. */
 function withoutBackofficeSpecs(body: unknown): unknown {
 	if (!isObject(body) || !isObject(body['data']) || typeof body['data']['server_specs_graphql'] !== 'string')

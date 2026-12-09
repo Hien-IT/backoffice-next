@@ -346,6 +346,37 @@ describe('compare()', () => {
 			{ kind: 'header', location: 'etag', directus: 'W/"2-aaa"', backoffice: 'W/"2-bbb"' },
 		]);
 	});
+
+	// CI 48355601524: on MySQL each app lists the columns in the row order of its own catalog plan.
+	test('MySQL: /fields lists are compared by collection and field without the ETag, verbatim elsewhere', () => {
+		const list = (fields: string[], etag: string) => {
+			const captured = {
+				...base,
+				isJson: true,
+				headers: { etag },
+				json: { data: fields.map((field) => ({ collection: 't', field, meta: { field } })) },
+			};
+			return { ...captured, text: JSON.stringify(captured.json) };
+		};
+		const byName = list(['id', 'secret', 'title'], 'W/"9-a"');
+		const byPosition = list(['id', 'title', 'secret'], 'W/"9-b"');
+		const head = (etag: string) => ({ ...base, headers: { etag } });
+
+		vi.stubEnv('TEST_DB', 'mysql');
+		expect(compare('GET /fields', byName, byPosition)).toEqual([]);
+		expect(compare('GET /fields/t', byName, byPosition)).toEqual([]);
+		expect(compare('GET /fields/t?limit=-1', byName, byPosition)).toEqual([]);
+		expect(compare('HEAD /fields/t', head('W/"9-a"'), head('W/"9-b"'))).toEqual([]);
+		// Another row is still a difference, and so is the order of any other list.
+		expect(compare('GET /fields/t', byName, list(['id', 'title', 'other'], 'W/"9-b"'))).not.toEqual([]);
+		expect(compare('GET /fields/t/title', head('W/"9-a"'), head('W/"9-b"'))).toHaveLength(1);
+		expect(compare('GET /collections', byName, byPosition)).not.toEqual([]);
+
+		vi.stubEnv('TEST_DB', 'postgres');
+		expect(compare('GET /fields/t', byName, byPosition)).not.toEqual([]);
+		expect(compare('HEAD /fields/t', head('W/"9-a"'), head('W/"9-b"'))).toHaveLength(1);
+		vi.unstubAllEnvs();
+	});
 });
 
 describe('diffJson()', () => {

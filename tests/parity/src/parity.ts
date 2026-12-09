@@ -11,6 +11,7 @@ import {
 	normalizeBody,
 	normalizeHeader,
 	normalizeText,
+	sortFieldRows,
 	sortIntrospectionTypes,
 } from './normalizers.js';
 
@@ -210,8 +211,13 @@ export function compare(endpoint: string, directus: Captured, backoffice: Captur
 		) ||
 		(/^\/server\/specs\/graphql(\/system)?$/.test(path) && directus.text === '' && backoffice.text === '');
 
+	// MySQL only (compared verbatim elsewhere): the `/fields` lists hold the same rows in the row order of each app's
+	// own catalog plan (sortFieldRows), so the rows are compared by collection and field and the ETag is left out.
+	const fieldsByName = /^\/fields(\/[^/?]+)?\/?(\?|$)/.test(path) && getDbsToTest()[0] === 'mysql';
+
 	for (const name of [...names].sort()) {
 		if (name === 'etag' && NO_ETAG.some((r) => r.test(path))) continue;
+		if (name === 'etag' && fieldsByName) continue;
 		if (name === 'etag' && backofficeCollections) continue;
 		// Spec 025 D-189: /permissions/me and permissions_me carry import/export at Backoffice, so the ETags differ.
 		if (name === 'etag' && (path === '/permissions/me' || backoffice.text.includes('"permissions_me"'))) continue;
@@ -236,6 +242,11 @@ export function compare(endpoint: string, directus: Captured, backoffice: Captur
 		// scope where the catalog has no table order (MySQL, CI 40298326039; not Postgres or SQLite, compared verbatim
 		// there): with them left out, the types are compared by name.
 		const systemByName = /^\/graphql\/system(\?|$)/.test(path) && !['postgres', 'sqlite3'].includes(getDbsToTest()[0]!);
+
+		if (fieldsByName) {
+			a = sortFieldRows(a);
+			b = sortFieldRows(b);
+		}
 
 		if (backofficeCollections && (/^\/graphql(\?|$)/.test(path) || systemByName)) {
 			a = sortIntrospectionTypes(a);
