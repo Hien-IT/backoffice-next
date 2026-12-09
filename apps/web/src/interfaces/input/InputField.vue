@@ -301,7 +301,7 @@ const greyed = computed(() => props.disabled && !props.nonEditable);
 
 // component-specs FIELD / FIELD_INVALID / FIELD_DISABLED on the frame (focus-within instead of focus).
 const FRAME =
-	'flex h-11 w-full items-center gap-2 rounded-lg border px-4 text-sm shadow-theme-xs focus-within:ring-3 dark:bg-gray-900 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2';
+	'flex h-11 w-full items-center gap-2 rounded-lg border px-4 text-sm shadow-theme-xs focus-within:ring-3 dark:bg-gray-900 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1';
 const FRAME_VALID =
 	'border-gray-300 focus-within:border-brand-500 focus-within:ring-brand-500/10 has-[input:focus-visible]:outline-brand-500 dark:border-gray-700 dark:focus-within:border-brand-400 dark:has-[input:focus-visible]:outline-brand-400';
 const FRAME_INVALID =

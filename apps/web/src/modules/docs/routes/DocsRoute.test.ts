@@ -10,6 +10,7 @@ import { i18n } from '../../../lang/index.ts';
 import { useUserStore } from '../../../stores/user.ts';
 import { mountLayout } from '../../../test-utils/layout.ts';
 import type { AppUser } from '../../../types/user.ts';
+import { _resetDocsLang } from '../use-docs-lang.ts';
 import DocsRoute from './DocsRoute.vue';
 
 // The renderer is the real one, wrapped so a test can make a load fail.
@@ -43,6 +44,7 @@ let reducedMotion = false;
 // The content in Vietnamese (the app language vi-VN); one test below opens the English content.
 beforeEach(() => {
 	i18n.global.locale.value = 'vi-VN';
+	_resetDocsLang();
 	scrollIntoView.mockReset();
 	reducedMotion = false;
 	Element.prototype.scrollIntoView = scrollIntoView;
@@ -144,6 +146,26 @@ describe('DocsRoute', () => {
 		await vi.waitFor(() => expect(title()).toBe('Chung'));
 		await vi.waitFor(() => expect(wrapper.findAll('h2').map((h2) => h2.attributes('id'))[0]).toBe('chung'));
 		expect(wrapper.find('[data-docs-lead]').attributes('lang')).toBe('vi');
+	});
+
+	// Owner 2026-12-10: the switch in the page header; the choice wins over the app language and stays in the browser.
+	test('the language button shows the same page in the other language and keeps the choice', async () => {
+		const { wrapper } = await open('/docs/configuration/general');
+		const button = () => wrapper.get('[data-docs-lang]');
+
+		expect(title()).toBe('Chung');
+		expect(button().text()).toContain('English');
+		expect(button().attributes('lang')).toBe('en');
+
+		await button().trigger('click');
+		await vi.waitFor(() => expect(title()).toBe('General'));
+		expect(wrapper.find('[data-docs-lead]').attributes('lang')).toBe('en');
+		expect(button().text()).toContain('Tiếng Việt');
+		expect(button().attributes('lang')).toBe('vi');
+		await vi.waitFor(() => expect(localStorage.getItem('backoffice-docs-lang')).toBe('en'));
+
+		await button().trigger('click');
+		await vi.waitFor(() => expect(title()).toBe('Chung'));
 	});
 
 	test('an API page: the resource, one card per endpoint, "On this page" lists the endpoints', async () => {

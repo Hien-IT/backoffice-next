@@ -77,6 +77,24 @@ test('an admin whose language is vi-VN reads the Vietnamese content (amendment 2
 	}
 });
 
+// Amendment 2026-12-10: the switch in the page header. The choice stays in the browser and wins over the app language
+// (English here).
+test('the language button shows the page in the other language; the choice survives a reload', async ({ page }) => {
+	await signIn(page);
+	await page.goto('/admin/docs/configuration/general');
+	await expect(title(page)).toHaveText('General');
+
+	await page.locator('[data-docs-lang]').click();
+	await expect(title(page)).toHaveText('Chung');
+	await expect(page.locator('[data-docs-lead]')).toHaveAttribute('lang', 'vi');
+
+	await page.reload();
+	await expect(title(page)).toHaveText('Chung');
+
+	await page.locator('[data-docs-lang]').click();
+	await expect(title(page)).toHaveText('General');
+});
+
 test('a link with an anchor opens at that heading (FR-007)', async ({ page }) => {
 	await signIn(page);
 	await page.goto('/admin/docs/configuration/general#first-admin-account');

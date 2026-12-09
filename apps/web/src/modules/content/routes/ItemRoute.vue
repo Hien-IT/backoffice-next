@@ -66,7 +66,7 @@ const props = withDefaults(defineProps<Props>(), {
 const { t, te } = useI18n();
 
 const router = useRouter();
-const { collectionRoute, backRoute } = useItemNavigation();
+const { collectionRoute } = useItemNavigation();
 
 const userStore = useUserStore();
 
@@ -606,17 +606,9 @@ function useItemNavigation() {
 		return collectionPath;
 	});
 
-	// If there's in-app navigation history, use browser back
-	// Otherwise fall back to collection route
-	const backRoute = computed(() => {
-		if (history.state?.back) {
-			return true as const;
-		}
-
-		return collectionRoute.value;
-	});
-
-	return { collectionRoute, backRoute };
+	// Backoffice (D-225, owner 2026-12-10): the back button always opens the collection page, like the file page.
+	// DR uses the browser history when there is one, which opens the login page right after a sign-in.
+	return { collectionRoute };
 }
 </script>
 
@@ -632,7 +624,7 @@ function useItemNavigation() {
 		:title="collectionInfo.meta?.singleton ? collectionInfo.name : title"
 		:fill="livePreviewActive"
 		:tab-title="tabTitle"
-		:back="collectionInfo.meta?.singleton ? undefined : backRoute"
+		:back="collectionInfo.meta?.singleton ? undefined : collectionRoute"
 		:icon="collectionInfo.meta?.singleton ? (collectionInfo.icon ?? undefined) : undefined"
 		:breadcrumb="collectionInfo.meta?.singleton ? [{ name: $t('content'), to: '/content' }] : breadcrumb"
 	>

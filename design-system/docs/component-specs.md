@@ -46,7 +46,14 @@ focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-err
 
 brand-500 is ≥ 4.63:1 on white and gray-50, brand-400 ≥ 5.12:1 on gray-900, gray-800 and gray-dark. The `menu-item` and
 `menu-dropdown-item` utilities in `theme.css` already include `FOCUS`. Text inputs also get `focus:outline-hidden` so
-mouse focus shows only the border change.
+mouse focus shows only the border change. Measured in chromium 2026-12-10 (BoInput, BoTextarea): `focus:outline-hidden`
+sets `--tw-outline-style: none`, so `FOCUS` draws no outline on a `FIELD` at all, with the keyboard too; its focus is
+the brand border and ring.
+
+Frame controls (a bordered frame around a bare input: the `input` interface, the shim `v-input`) have no
+`outline-hidden` on the frame, so its outline does show. It sits on the border:
+`has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1`, one 2px line (owner 2026-12-10;
+with `outline-offset-2` the focused field showed two lines, the brand border and the outline).
 
 ### Shared form classes
 
@@ -884,8 +891,9 @@ Shared parts (each component declares the constants it uses locally; there is no
   `cursor-not-allowed text-gray-300 dark:text-gray-600`. Dragging is mouse only, as Directus; the keyboard path is the
   row menu of the caller (SortableList row menu items).
 - Resize handle (`th` `relative`, Directus `showResize`):
-  `absolute -end-1 top-0 z-1 h-full w-2 cursor-col-resize after:absolute after:inset-y-2 after:start-1/2 after:w-px after:bg-gray-200 hover:after:bg-brand-500 dark:after:bg-gray-800 dark:hover:after:bg-brand-400`,
-  `aria-hidden`, pointer only (minimum 32px, RTL aware).
+  `absolute -end-1 top-0 z-1 h-full w-2 cursor-col-resize after:absolute after:inset-y-2 after:start-1/2 after:w-px after:bg-gray-300 hover:after:bg-brand-500 dark:after:bg-gray-700 dark:hover:after:bg-brand-400`,
+  `aria-hidden`, pointer only (minimum 32px, RTL aware). The line is the control border color (gray-300 / dark
+  gray-700, owner 2026-12-10): gray-200 / gray-800 could not be seen on the header, so nothing showed where to drag.
 - Open: keyboard resize is not built (Directus has none). The draft proposal (`role="separator"`
   `aria-orientation="vertical"` `tabindex="0"` + `FOCUS`, Left/Right ± 10px) needs an owner decision and a D-xx if
   wanted.

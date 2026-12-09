@@ -108,6 +108,17 @@ describe('ItemRoute', () => {
 		expect(button('Delete')).toBeNull();
 	});
 
+	// D-225 (owner 2026-12-10): never the browser history (DR: `history.state.back`), which is /login after a sign-in.
+	test('the back button is a link to the collection page, also with a browser history entry', async () => {
+		history.replaceState({ back: '/login' }, '');
+		await setup({ collection: 'bo_content', primaryKey: '1' }, 'admin', '/content/bo_content/1');
+		await flushPromises();
+
+		expect(document.body.querySelector('a[aria-label="Back"]')!.getAttribute('href')).toBe('/content/bo_content');
+		expect(button('Back')).toBeNull();
+		history.replaceState(null, '');
+	});
+
 	test('singleton: its name, no back, delete or archive; save PATCHes the collection endpoint (FR-058)', async () => {
 		const { wrapper } = await setup({ collection: 'bo_singleton', singleton: true }, 'admin', '/content/bo_singleton');
 		await flushPromises();

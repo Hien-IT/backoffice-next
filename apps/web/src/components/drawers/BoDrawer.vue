@@ -202,10 +202,12 @@ const FOCUS =
 					</div>
 				</header>
 
+				<!-- --bo-sticky-top: a sticky box of the body (the cards layout header) stops at the body padding, so it
+				     sticks that far higher; without it the scrolled content shows in the padding above the box. -->
 				<div v-if="$slots['sidebar']" class="flex min-h-0 flex-1 flex-col xl:flex-row">
 					<main
 						ref="scroll-container"
-						class="custom-scrollbar order-2 min-h-0 flex-1 overflow-y-auto px-6 py-6 xl:order-1"
+						class="custom-scrollbar order-2 min-h-0 flex-1 overflow-y-auto px-6 py-6 [--bo-sticky-top:-1.5rem] xl:order-1"
 					>
 						<slot />
 					</main>
@@ -232,7 +234,11 @@ const FOCUS =
 					v-else
 					ref="scroll-container"
 					class="min-h-0 flex-1"
-					:class="flush ? 'flex flex-col overflow-hidden' : 'custom-scrollbar overflow-y-auto px-6 py-6'"
+					:class="
+						flush
+							? 'flex flex-col overflow-hidden'
+							: 'custom-scrollbar overflow-y-auto px-6 py-6 [--bo-sticky-top:-1.5rem]'
+					"
 				>
 					<slot />
 				</main>

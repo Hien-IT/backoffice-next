@@ -128,6 +128,18 @@ test('leaving with edits asks first (FR-084 of 013, FR-060)', { tag: '@core' }, 
 	await expect(page).toHaveURL(/\/admin\/content\/bo_content$/);
 });
 
+// D-225 (owner 2026-12-10): the back button opens the collection page, never the browser history, which is the login
+// page right after a sign-in that led to the item.
+test('after a sign-in that leads to the item, the back button opens the collection (D-225)', async ({ page }) => {
+	await page.goto('/admin/content/bo_content/2');
+	await expect(page).toHaveURL(/\/admin\/login\?redirect=/);
+	await login(page, ADMIN);
+	await expect(page).toHaveURL(/\/admin\/content\/bo_content\/2$/);
+
+	await page.getByRole('link', { name: 'Back' }).click();
+	await expect(page).toHaveURL(/\/admin\/content\/bo_content$/);
+});
+
 test(
 	'archive, unarchive and delete with confirmations (FR-054, FR-055, FR-115d)',
 	{ tag: '@core' },

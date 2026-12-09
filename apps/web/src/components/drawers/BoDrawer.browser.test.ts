@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { defineComponent, h, onMounted, ref } from 'vue';
 import { i18n } from '../../lang/index.ts';
 import '../../styles/index.css';
+import CardsHeader from '../../layouts/cards/components/CardsHeader.vue';
 import BoDrawer from './BoDrawer.vue';
 
 // Focus trap, Esc and focus return need real focus handling (chromium).
@@ -154,3 +155,30 @@ test('focus returns to the opener when the drawer content focuses itself on moun
 	await vi.waitFor(() => expect(dialogCount()).toBe(0));
 	await vi.waitFor(() => expect(active()).toBe('opener'));
 });
+
+// Owner 2026-12-10: the body is padded, and a sticky box stops at that padding; the scrolled cards showed above the header.
+test.each([false, true])(
+	'the sticky cards header covers the top of the scrolled body (sidebar: %s)',
+	async (sidebar) => {
+		mount(BoDrawer, {
+			props: { title: 'Select Item', modelValue: true },
+			slots: {
+				default: () => [
+					h(CardsHeader, { fields: [], size: 4, sort: [] }),
+					h('div', { style: 'height: 3000px' }, 'cards'),
+				],
+				...(sidebar ? { sidebar: () => h('div', 'Folders') } : {}),
+			},
+			global: { plugins: [i18n] },
+			attachTo: document.body,
+		});
+
+		const body = await vi.waitUntil(() => document.querySelector<HTMLElement>('[role="dialog"] main'));
+		const header = body.querySelector<HTMLElement>('.sticky')!;
+		body.scrollTop = 600;
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+
+		expect(body.scrollTop).toBe(600);
+		expect(Math.round(header.getBoundingClientRect().top)).toBe(Math.round(body.getBoundingClientRect().top));
+	},
+);

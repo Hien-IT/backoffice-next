@@ -419,7 +419,10 @@ surface changes.
     the file drawer), then the save Button. Deviation: save is an icon-only primary Button `check` with `aria-label`
     "Save" (Directus v-drawer), not "check + text"; disabled while nothing changed (DrawerItem: not savable;
     DrawerCollection: selection unchanged); DrawerBatch keeps it enabled; no loading state on it.
-- Body: `<main>` `custom-scrollbar min-h-0 flex-1 overflow-y-auto px-6 py-6`.
+- Body: `<main>` `custom-scrollbar min-h-0 flex-1 overflow-y-auto px-6 py-6 [--bo-sticky-top:-1.5rem]`. The
+  variable is the body padding for sticky boxes inside (the cards layout header sticks at
+  `top-(--bo-sticky-top,0px)`): a sticky box stops at the padding of its scroller, so without it the scrolled
+  content shows in the padding above the box (2026-12-10).
 - Sidebar (014, FR-029; used by `DrawerCollection` for the layout options and the folders of the files drawer): an
   `aside` (`aria-label` "Sidebar") of `w-60` on the end side from `xl`
   (`border-s border-gray-200 dark:border-gray-800 overflow-y-auto`, the drawer grows to `xl:w-[880px]`); below `xl` it

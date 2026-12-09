@@ -59,7 +59,11 @@ const dir = (lang: DocsLang) => (lang === 'en' ? 'en/' : '');
 
 const route = useRoute();
 const { t } = useI18n();
-const { lang, nav } = useDocsLang();
+const { lang, nav, setLang } = useDocsLang();
+
+// The switch names the other language in that language (owner 2026-12-10), so it needs no translation.
+const LANG_NAMES: Record<DocsLang, string> = { vi: 'Tiếng Việt', en: 'English' };
+const otherLang = computed<DocsLang>(() => (lang.value === 'vi' ? 'en' : 'vi'));
 
 const path = computed(() => normalizePath(route.params['path'] as string | string[] | undefined));
 const page = computed(() => findPage(path.value, nav.value));
@@ -215,6 +219,12 @@ watch(
 	<PrivateView :title="title">
 		<template #navigation>
 			<DocsNavigation />
+		</template>
+
+		<template #actions>
+			<BoButton variant="secondary" icon="translate" :lang="otherLang" data-docs-lang @click="setLang(otherLang)">
+				{{ LANG_NAMES[otherLang] }}
+			</BoButton>
 		</template>
 
 		<div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_14rem]" data-docs>

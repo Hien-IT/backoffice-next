@@ -634,7 +634,8 @@ của SC-002.
   bằng `/` → đường dẫn đó; khác → không có nút.
 - **FR-073**: `refreshUnreadCount` PHẢI chạy khi hydrate, sau archive/unarchive/xóa, sau chạy flow thủ công (014); không
   thăm dò định kỳ và không WebSocket (như Directus 11.17.4; D-41). Thông báo mới đến từ người khác chỉ thấy sau một
-  trong các lúc trên hoặc tải lại (R-52).
+  trong các lúc trên hoặc tải lại (R-52). Thay bởi D-116: chuông đếm lại mỗi phút khi tab đang dùng và khi tab được
+  dùng lại (sửa 2026-12-09); vẫn không WebSocket.
 - **FR-074**: `message` PHẢI hiện markdown đã làm sạch như `utils/md.ts:13-30` Directus (`marked` + DOMPurify, `ADD_ATTR
   ['target']`, link mặc định `target="_self"`, `_blank` thêm `rel="noopener noreferrer"`); `md()` 013 kiểm cùng cấu hình
   (T001); `subject` tô từ khóa tìm (chữ thuần). Link do API ghi trong `message` của mention (`/admin/content/<collection>/

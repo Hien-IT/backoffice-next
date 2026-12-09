@@ -452,7 +452,7 @@ function onPointerUp() {
 							<span
 								v-if="showResize"
 								aria-hidden="true"
-								class="absolute -end-1 top-0 z-1 h-full w-2 cursor-col-resize after:absolute after:inset-y-2 after:start-1/2 after:w-px after:bg-gray-200 hover:after:bg-brand-500 dark:after:bg-gray-800 dark:hover:after:bg-brand-400"
+								class="absolute -end-1 top-0 z-1 h-full w-2 cursor-col-resize after:absolute after:inset-y-2 after:start-1/2 after:w-px after:bg-gray-300 hover:after:bg-brand-500 dark:after:bg-gray-700 dark:hover:after:bg-brand-400"
 								data-resize-handle
 								@pointerdown="onResizeHandleDown(column, $event)"
 							/>

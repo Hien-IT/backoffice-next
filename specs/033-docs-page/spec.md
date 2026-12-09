@@ -340,7 +340,10 @@ API của Directus.
 
 - **FR-038**: Nội dung tài liệu có hai bản, tiếng Việt và tiếng Anh, theo ngôn ngữ của user: vi-VN đọc bản tiếng Việt,
   mọi ngôn ngữ khác đọc bản tiếng Anh; đổi ngôn ngữ thì trang đang mở hiện lại bằng ngôn ngữ mới (sửa đổi 2026-11-18,
-  trước đó chỉ có tiếng Việt). Bản tiếng Anh gồm hướng dẫn, trang mở đầu, tên và câu dẫn của menu, mô tả biến cấu hình,
+  trước đó chỉ có tiếng Việt). Sửa đổi 2026-12-10 (chủ dự án): đầu trang tài liệu có nút chuyển sang ngôn ngữ kia
+  (nhãn là tên ngôn ngữ đó: "English" hoặc "Tiếng Việt"); lựa chọn lưu trong trình duyệt (`backoffice-docs-lang`) và
+  từ đó thắng ngôn ngữ của user, chỉ cho nội dung tài liệu (khung app vẫn theo ngôn ngữ của user). Bản tiếng Anh
+  gồm hướng dẫn, trang mở đầu, tên và câu dẫn của menu, mô tả biến cấu hình,
   văn bản của phần bổ sung API và giá trị mẫu trong ví dụ; ảnh của bản tiếng Anh chụp app ở en-US với dữ liệu mẫu tiếng
   Anh. Trong bản tiếng Việt, mô tả endpoint, tham số và schema lấy từ mô tả API tĩnh hiện nguyên văn tiếng Anh (sửa khi
   checklist 2026-11-17). Chuỗi của khung (mục menu, "Trên trang này", trước, sau, chép, thông báo lỗi, không tìm thấy)

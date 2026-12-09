@@ -20,3 +20,22 @@ test('the right icon gives way to the character counter on focus', async () => {
 	wrapper.get('input').element.focus();
 	await vi.waitFor(() => expect(getComputedStyle(icon).display).toBe('none'));
 });
+
+// Owner 2026-12-10: the focused field shows one line. The frame outline sits on its border (2px, offset -1px, same
+// color); with the 2px offset it was a second line around the brand border.
+test('the focus outline of the frame is on its border', () => {
+	const wrapper = mount(InterfaceInput, {
+		props: { value: 'abc' },
+		global: { plugins: [i18n] },
+		attachTo: document.body,
+	});
+	const input = wrapper.get('input').element;
+	input.focus();
+
+	const frame = getComputedStyle(input.parentElement!);
+	expect(input.matches(':focus-visible')).toBe(true);
+	expect(frame.outlineStyle).toBe('solid');
+	expect(frame.outlineWidth).toBe('2px');
+	expect(frame.outlineOffset).toBe('-1px');
+	expect(frame.outlineColor).toBe(frame.borderTopColor);
+});
