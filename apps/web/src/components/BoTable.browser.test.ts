@@ -167,3 +167,16 @@ test('manual sort emits { item, to } with the keys of the moved row and of its n
 
 	await vi.waitFor(() => expect(wrapper.emitted('manual-sort')).toEqual([[{ item: 1, to: 3 }]]));
 });
+
+test('showResize: the resize line is drawn inside the header cell, which clips its overflow (truncate)', () => {
+	const wrapper = mountTable({ showResize: true });
+
+	const handle = wrapper.get('[data-resize-handle]').element as HTMLElement;
+	const box = handle.getBoundingClientRect();
+	const line = getComputedStyle(handle, '::after');
+	const x = box.left + parseFloat(line.left) + parseFloat(line.width) / 2;
+
+	expect(line.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+	// elementFromPoint honours overflow clipping: a line outside the th would hit the next header cell.
+	expect(document.elementFromPoint(x, box.top + box.height / 2)).toBe(handle);
+});

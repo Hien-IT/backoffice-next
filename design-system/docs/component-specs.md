@@ -891,9 +891,11 @@ Shared parts (each component declares the constants it uses locally; there is no
   `cursor-not-allowed text-gray-300 dark:text-gray-600`. Dragging is mouse only, as Directus; the keyboard path is the
   row menu of the caller (SortableList row menu items).
 - Resize handle (`th` `relative`, Directus `showResize`):
-  `absolute -end-1 top-0 z-1 h-full w-2 cursor-col-resize after:absolute after:inset-y-2 after:start-1/2 after:w-px after:bg-gray-300 hover:after:bg-brand-500 dark:after:bg-gray-700 dark:hover:after:bg-brand-400`,
+  `absolute end-0 top-0 z-1 h-full w-2 cursor-col-resize after:absolute after:inset-y-2 after:end-0 after:w-px after:bg-gray-300 hover:after:bg-brand-500 dark:after:bg-gray-700 dark:hover:after:bg-brand-400`,
   `aria-hidden`, pointer only (minimum 32px, RTL aware). The line is the control border color (gray-300 / dark
   gray-700, owner 2026-12-10): gray-200 / gray-800 could not be seen on the header, so nothing showed where to drag.
+  Handle and line stay inside the `th` (2026-12-11): the `th` is `truncate` (overflow hidden), so the earlier
+  `-end-1` + `after:start-1/2` line sat just past its edge and was clipped away.
 - Open: keyboard resize is not built (Directus has none). The draft proposal (`role="separator"`
   `aria-orientation="vertical"` `tabindex="0"` + `FOCUS`, Left/Right ± 10px) needs an owner decision and a D-xx if
   wanted.
