@@ -1,6 +1,6 @@
 // Feature 015 US1 (T036; US1-1 to US1-6, FR-001 to FR-019): the file library on the fixture set (`bo-files` tree), its
 // folder tree in the sub-menu, the special views, the folder cards, folder create / rename / download / delete and the
-// empty state. Tagged @core: chromium, firefox and webkit (SC-001).
+// empty state; the card size (D-228). Tagged @core: chromium, firefox and webkit (SC-001).
 import type { Page } from '@playwright/test';
 import { AdminApi } from './helpers/api.js';
 import { ADMIN, DATA_PREFIX } from './helpers/config.js';
@@ -149,4 +149,36 @@ test('a search without match shows No Results; Clear Filters brings the files ba
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(
 		true,
 	);
+});
+
+test('every card keeps the card size, in a folder of many files as in one of a single file (D-228)', async ({
+	page,
+}) => {
+	// Two folders of this run: 12 files are more than one row at 768 and 1280 px, where DR stretched the columns.
+	const folder = (name: string) =>
+		api.call<{ id: string }>('POST', '/folders', { data: { name: `${DATA_PREFIX} ${name}` } });
+	const many = await folder('cards many');
+	const single = await folder('cards single');
+	const upload = (folder: string, n: number) =>
+		api.uploadFile(
+			{ name: `${DATA_PREFIX}-card-${n}.txt`, mimeType: 'text/plain', buffer: Buffer.from(`card ${n}`) },
+			{ folder, title: `${DATA_PREFIX} card ${n}` },
+		);
+	for (let n = 0; n < 12; n++) await upload(many.id, n);
+	await upload(single.id, 12);
+
+	for (const [id, count] of [
+		[many.id, 12],
+		[single.id, 1],
+	] as const) {
+		await openFiles(page, `/files/folders/${id}`);
+		const cards = page
+			.getByRole('main')
+			.getByRole('link')
+			.filter({ hasText: `${DATA_PREFIX} card` });
+		await expect(cards).toHaveCount(count);
+		// Size 4 of the directus_files default preset: 4 × 40 px; the link sits in the card box.
+		const widths = await cards.evaluateAll((links) => links.map((link) => link.parentElement!.offsetWidth));
+		expect(widths).toEqual(Array(count).fill(160));
+	}
 });

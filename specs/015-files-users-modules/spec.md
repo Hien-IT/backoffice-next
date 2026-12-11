@@ -890,7 +890,7 @@ Gỡ ở 015: D-40 (phần Files, Users), D-48 (012; D-44 giữ, Q2); D-57 (sáu
 | D-153 | `utils/form-column.ts` (dùng chung với 014) | Owner yêu cầu (2026-10-22) |
 | D-154 | `components/files/FilePreviewReplace.vue`; component-specs (File page) | Owner yêu cầu (2026-10-22) |
 | D-227 | `components/LayoutError.vue` trong slot `error` của `UsersCollectionRoute.vue`, `FilesCollectionRoute.vue`, `ActivityCollectionRoute.vue`, `PresetsCollectionRoute.vue`, `TranslationsCollectionRoute.vue` và `content/routes/CollectionRoute.vue`; test ô lỗi và Reset ở test của sáu trang (helper `test-utils/layout-error.ts`), E2E `users-layout-error.spec.ts` (preset sắp xếp theo field không có, ba cấu hình) | Owner chọn (2026-12-11) |
-| D-228 | `layouts/cards/Cards.vue` (`gridColumns`, bỏ prop `isSingleRow`, state `isSingleRow` của `layouts/cards/index.ts` giữ như DR); test bề rộng thẻ trong `Cards.browser.test.ts`; component-specs (Cards grid) | Owner yêu cầu (2026-12-12) |
+| D-228 | `layouts/cards/Cards.vue` (`gridColumns`, bỏ prop `isSingleRow`, state `isSingleRow` của `layouts/cards/index.ts` giữ như DR); test bề rộng thẻ trong `Cards.browser.test.ts` và E2E `files-library.spec.ts` (thư mục 12 file và thư mục 1 file, chromium 768/1280); component-specs (Cards grid) | Owner yêu cầu (2026-12-12) |
 
 Bộ so payload `files` và `users` (T048, T083) khớp Directus app; hai chỗ khác chỉ là thời điểm preset tự lưu (đã có bộ
 `presets` của 014) và chuỗi token ngẫu nhiên. Hành vi số đếm sau xóa hàng loạt là R-38 của 014.
