@@ -20,7 +20,7 @@ import { calls, json, mockFixtureApi } from '../../test-utils/fetch.ts';
 import { loadSnapshot } from '../../test-utils/fixtures.ts';
 import { saveAsCSV } from '../../utils/save-as-csv.ts';
 import { createLayoutWrapper } from '../use-layout.ts';
-import calendar from './index.ts';
+import calendar, { getEventStyling } from './index.ts';
 
 const fc = vi.hoisted(() => ({ options: null as any, instance: null as any }));
 
@@ -57,6 +57,7 @@ vi.mock('@fullcalendar/list', () => ({ default: { name: 'list' } }));
 vi.mock('@fullcalendar/interaction', () => ({ default: { name: 'interaction' } }));
 vi.mock('../../utils/save-as-csv.ts', () => ({ saveAsCSV: vi.fn() }));
 
+const NAVY = '#1d2b64'; // raw-color-allowed: test data of a color field
 const START = formatISO(new Date(2026, 8, 27));
 const END = formatISO(new Date(2026, 10, 8));
 
@@ -77,9 +78,19 @@ function snapshotWithDateEnd(): Snapshot {
 		meta: { ...published.meta!, field: 'date_end', sort: 50 },
 	});
 
+	// D-233: a select-color field, set on the first item only.
+	snapshot.fields.push({
+		...published,
+		field: 'color',
+		type: 'string',
+		schema: { ...published.schema!, name: 'color', data_type: 'character varying' },
+		meta: { ...published.meta!, field: 'color', interface: 'select-color', sort: 51 },
+	});
+
 	for (const row of snapshot.items['bo_content']!) {
 		const day = Number(String(row['date_published']).slice(8, 10)) + 2;
 		row['date_end'] = `2026-10-${String(day).padStart(2, '0')}`;
+		row['color'] = row['id'] === 1 ? NAVY : null;
 	}
 
 	return snapshot;
@@ -396,4 +407,37 @@ test('createCalendar does nothing once the element left the page', async () => {
 
 	await state()['createCalendar'](host);
 	expect(fc.instance).toBeNull();
+});
+
+// Backoffice (spec 014 D-233, DR 12 PR 28366): events colored by a select-color field.
+test('colorField: only select-color fields are offered; the field is read and colors its events', async () => {
+	const { state } = await mountCalendar({ layoutOptions: { startDateField: 'date_published', colorField: 'color' } });
+
+	expect(state()['colorFields'].map((field: { field: string }) => field.field)).toEqual(['color']);
+	expect(await listWith('fields=id,date_published,color')).toBeDefined();
+
+	const [colored, plain] = fc.options.events;
+	expect(colored).toMatchObject({ id: 1, color: NAVY, textColor: 'var(--color-white)', display: 'block' });
+	expect(plain.color).toBeUndefined();
+	expect(plain.display).toBeUndefined();
+});
+
+test('colorField that is not a select-color field is ignored', async () => {
+	await mountCalendar({ layoutOptions: { startDateField: 'date_published', colorField: 'title' } });
+
+	expect(await listWith('fields=id,date_published,')).not.toContain(',title');
+	expect(fc.options.events[0].color).toBeUndefined();
+});
+
+test('getEventStyling: the text color that contrasts more, the page text on translucent colors, nothing else', () => {
+	const style = (color: unknown) => getEventStyling({ color }, 'color');
+
+	expect(style(NAVY)).toEqual({ color: NAVY, textColor: 'var(--color-white)', display: 'block' });
+	// raw-color-allowed: test data, a light yellow
+	expect(style('#fde68a').textColor).toBe('var(--color-gray-900)');
+	// raw-color-allowed: test data, a 40 % black: dark text on white, white text on gray-900
+	expect(style('#00000066').textColor).toBe('inherit');
+	expect(style('not a color')).toEqual({});
+	expect(style(null)).toEqual({});
+	expect(getEventStyling({ color: NAVY }, undefined)).toEqual({});
 });

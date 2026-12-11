@@ -16,7 +16,7 @@ collection và các trường mà vai trò của bạn được đọc.
 - **Lọc**: bấm nút **Bộ lọc**, chọn **Thêm bộ lọc**, chọn trường, phép so sánh và giá trị. Có thể ghép nhiều điều kiện
   bằng nhóm "và", "hoặc".
 - **Bố cục**: mở thanh bên phải (nút **i**) để đổi bố cục giữa bảng, thẻ, lịch, kanban và bản đồ, chọn cột và cách sắp
-  xếp.
+  xếp. Bố cục lịch có thêm **Trường màu**: chọn một trường kiểu chọn màu để tô mỗi sự kiện bằng màu của bản ghi.
 - **Dấu trang**: sau khi lọc, bấm biểu tượng dấu trang cạnh tiêu đề để lưu cách xem này với một tên; dấu trang hiện
   trong menu bên trái.
 

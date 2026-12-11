@@ -16,7 +16,8 @@ delete. You only see the collections and fields your role is allowed to read.
 - **Filter**: click the **Filter** button, choose **Add Filter**, then pick a field, an operator and a value. Several
   conditions can be combined with "and" and "or" groups.
 - **Layout**: open the right sidebar (the **i** button) to switch the layout between table, cards, calendar, kanban and
-  map, and to choose columns and sorting.
+  map, and to choose columns and sorting. The calendar layout also has **Color Field**: pick a color picker field to
+  paint each event in the color of its item.
 - **Bookmarks**: after filtering, click the bookmark icon next to the title to save this view under a name; the bookmark
   shows in the menu on the left.
 

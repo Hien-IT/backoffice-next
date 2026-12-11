@@ -231,7 +231,8 @@
 .bo-calendar.select-mode .fc .fc-event.fc-daygrid-event .fc-event-main-frame::before,
 .bo-calendar.select-mode .fc .fc-event.fc-daygrid-dot-event::before {
 	content: 'check_box_outline_blank';
-	color: var(--fc-event-text-color);
+	/* D-233: the text color of the event, which a color field may set (DR 12 PR 28366). */
+	color: inherit;
 	vertical-align: -0.25em;
 	margin-inline-end: 0.1em;
 	font-family: 'Material Symbols Rounded';

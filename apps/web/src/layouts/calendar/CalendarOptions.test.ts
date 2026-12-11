@@ -41,7 +41,7 @@ test('selects emit the field, undefined for "Deselect" and the first day as a nu
 		global,
 	});
 
-	const [start, end, firstDay] = wrapper.findAllComponents({ name: 'BoSelect' });
+	const [start, end, , firstDay] = wrapper.findAllComponents({ name: 'BoSelect' });
 
 	expect(start!.props('items')).toEqual([
 		{ text: 'Deselect', value: '__deselect__' },
@@ -59,4 +59,24 @@ test('selects emit the field, undefined for "Deselect" and the first day as a nu
 	expect(wrapper.emitted('update:endDateField')).toEqual([['test']]);
 	expect(wrapper.emitted('update:firstDay')).toEqual([[1]]);
 	expect(wrapper.emitted('update:template')).toEqual([['{{ title }}']]);
+});
+
+// Backoffice (D-233, DR 12 PR 28366): the Color Field select lists the select-color fields, with Deselect once chosen.
+test('the color field select: the color fields, Deselect when one is chosen, emits the field', () => {
+	const colorFields = [{ ...dateFields[0]!, field: 'color', name: 'Color', type: 'string' as const }];
+	const wrapper = mount(Options, {
+		props: { collection: 'test', dateFields, colorFields, colorField: 'color' },
+		shallow: true,
+		global,
+	});
+
+	const color = wrapper.findAllComponents({ name: 'BoSelect' })[2]!;
+	expect(color.props('label')).toBe('Color Field');
+	expect(color.props('items')).toEqual([
+		{ text: 'Deselect', value: '__deselect__' },
+		{ text: 'Color', value: 'color' },
+	]);
+
+	color.vm.$emit('update:modelValue', '__deselect__');
+	expect(wrapper.emitted('update:colorField')).toEqual([[undefined]]);
 });

@@ -19,6 +19,7 @@ import type {
 import type { EventImpl } from '@fullcalendar/core/internal';
 import { format, formatISO, isValid, parse } from 'date-fns';
 import { useMediaQuery } from '@vueuse/core';
+import Color from 'color';
 import { computed, defineAsyncComponent, ref, shallowRef, toRefs, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { requestEndpoint, sdk } from '../../api/sdk.ts';
@@ -139,6 +140,15 @@ export default defineLayout<LayoutOptions>({
 
 		const firstDay = syncRefProperty(layoutOptions, 'firstDay', undefined);
 
+		// Backoffice (spec 014 D-233, DR 12 PR 28366): events take the color of a `select-color` field.
+		const colorFields = computed(() =>
+			fieldsInCollection.value.filter((field: Field) => field.meta?.interface === 'select-color'),
+		);
+
+		const colorField = syncRefProperty(layoutOptions, 'colorField', undefined);
+
+		const colorFieldInfo = computed(() => colorFields.value.find((field: Field) => field.field === colorField.value));
+
 		const queryFields = computed(() => {
 			if (!primaryKeyField.value) return [];
 
@@ -146,6 +156,7 @@ export default defineLayout<LayoutOptions>({
 			if (template.value) fields.push(...getFieldsFromTemplate(template.value));
 			if (startDateField.value) fields.push(startDateField.value);
 			if (endDateField.value) fields.push(endDateField.value);
+			if (colorFieldInfo.value) fields.push(colorFieldInfo.value.field);
 
 			return [...fields, ...adjustFieldsForDisplays(fields, collection.value!)];
 		});
@@ -306,6 +317,8 @@ export default defineLayout<LayoutOptions>({
 			dateFields,
 			startDateField,
 			endDateField,
+			colorFields,
+			colorField,
 			firstDay,
 			showingCount,
 			createCalendar,
@@ -400,6 +413,7 @@ export default defineLayout<LayoutOptions>({
 				end: endDate,
 				allDay,
 				className: selection.value.includes(primaryKey) ? 'selected' : undefined,
+				...getEventStyling(item, colorFieldInfo.value?.field),
 			} as EventInput;
 		}
 
@@ -421,3 +435,52 @@ export default defineLayout<LayoutOptions>({
 		}
 	},
 });
+
+// The gray-900 and white of theme.css, as contrast data (D-163).
+const GRAY_900 = '#101828'; // raw-color-allowed: contrast data of theme.css
+const WHITE = '#ffffff'; // raw-color-allowed: contrast data of theme.css
+const textColors = new Map<string, string | null>();
+
+/**
+ * The text color of an event on `color`: gray-900 or white, whichever contrasts more (WCAG, as D-163; DR 12 uses
+ * YIQ). A translucent color whose answer depends on the page (light or dark) keeps the text color of the page.
+ * Null for a value that is not a color.
+ */
+function eventTextColor(color: string): string | null {
+	if (!textColors.has(color)) {
+		let text: string | null = null;
+
+		try {
+			const parsed = Color(color);
+			const [gray900, white] = [Color(GRAY_900), Color(WHITE)];
+
+			const darkTextOn = (page: typeof white) => {
+				const background = page.mix(parsed.alpha(1), parsed.alpha());
+				return background.contrast(gray900) > background.contrast(white);
+			};
+
+			const [onLight, onDark] = [darkTextOn(white), darkTextOn(gray900)];
+			text = onLight !== onDark ? 'inherit' : onLight ? 'var(--color-gray-900)' : 'var(--color-white)';
+		} catch {
+			// not a color
+		}
+
+		textColors.set(color, text);
+	}
+
+	return textColors.get(color)!;
+}
+
+/** FullCalendar `color`, `textColor` and block display of an item from its color field; none without a color. */
+export function getEventStyling(
+	item: Record<string, any>,
+	colorField?: string | null,
+): { color?: string; textColor?: string; display?: 'block' } {
+	const color = colorField ? item[colorField] : undefined;
+	if (typeof color !== 'string' || !color) return {};
+
+	const textColor = eventTextColor(color);
+	if (!textColor) return {};
+
+	return { color, textColor, display: 'block' };
+}

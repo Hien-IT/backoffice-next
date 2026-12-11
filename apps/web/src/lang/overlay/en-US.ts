@@ -512,4 +512,6 @@ export default {
 	// D-231 (DR 12 PR 28321): the header buttons of the Flows page for the selected flows.
 	set_flows_active: 'Set Flows to Active',
 	set_flows_inactive: 'Set Flows to Inactive',
+	// D-233 (DR 12 PR 28366): the calendar layout option that colors the events.
+	calendar_color_field: 'Color Field',
 };

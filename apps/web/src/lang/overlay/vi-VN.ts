@@ -500,4 +500,6 @@ export default {
 	// D-231 (DR 12 PR 28321): the header buttons of the Flows page for the selected flows.
 	set_flows_active: 'Bật các flow đã chọn',
 	set_flows_inactive: 'Tắt các flow đã chọn',
+	// D-233 (DR 12 PR 28366): the calendar layout option that colors the events.
+	calendar_color_field: 'Trường màu',
 };

@@ -21,12 +21,17 @@ const props = withDefaults(
 		template?: string | undefined;
 		startDateField?: string | undefined;
 		endDateField?: string | undefined;
+		/** Backoffice (D-233, DR 12 PR 28366): the `select-color` fields and the chosen one. */
+		colorFields?: Field[];
+		colorField?: string | undefined;
 		firstDay?: number | undefined;
 	}>(),
 	{
 		template: undefined,
 		startDateField: undefined,
 		endDateField: undefined,
+		colorFields: () => [],
+		colorField: undefined,
 		firstDay: 0,
 	},
 );
@@ -35,6 +40,7 @@ const emit = defineEmits<{
 	'update:template': [value: string];
 	'update:startDateField': [value: string | undefined];
 	'update:endDateField': [value: string | undefined];
+	'update:colorField': [value: string | undefined];
 	'update:firstDay': [value: number];
 }>();
 
@@ -51,9 +57,11 @@ const firstDayOptions: { text: string; value: number }[] = [...Array(7).keys()].
 
 const dateFieldItems = computed(() => props.dateFields.map((field) => ({ text: field.name, value: field.field })));
 
-function fieldItems(selected: string | undefined) {
-	return selected ? [{ text: t('deselect'), value: DESELECT }, ...dateFieldItems.value] : dateFieldItems.value;
+function fieldItems(selected: string | undefined, fields = dateFieldItems.value) {
+	return selected ? [{ text: t('deselect'), value: DESELECT }, ...fields] : fields;
 }
+
+const colorFieldItems = computed(() => props.colorFields.map((field) => ({ text: field.name, value: field.field })));
 
 const fromSelect = (value: string) => (value === DESELECT ? undefined : value);
 
@@ -81,6 +89,14 @@ defineExpose({ firstDayOptions });
 			:model-value="endDateField ?? null"
 			:items="fieldItems(endDateField)"
 			@update:model-value="emit('update:endDateField', fromSelect($event))"
+		/>
+
+		<BoSelect
+			:label="$t('calendar_color_field')"
+			:placeholder="$t('layouts.calendar.optional')"
+			:model-value="colorField ?? null"
+			:items="fieldItems(colorField, colorFieldItems)"
+			@update:model-value="emit('update:colorField', fromSelect($event))"
 		/>
 
 		<BoSelect
