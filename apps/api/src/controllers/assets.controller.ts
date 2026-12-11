@@ -22,6 +22,7 @@ import type { ServiceFactory } from '../providers.js';
 import { AssetsService } from '../services/assets.service.js';
 import { FilesService } from '../services/files.service.js';
 import { PayloadService } from '../services/payload.service.js';
+import { destroyOnDisconnect } from '../utils/destroy-on-disconnect.js';
 import { getCacheControlHeader } from '../utils/get-cache-headers.js';
 import { getConfigFromEnv } from '../utils/get-config-from-env.js';
 import { getMilliseconds } from '../utils/get-milliseconds.js';
@@ -53,13 +54,13 @@ export class AssetsController {
 		const folderName = `folder-${metadata['name'] ? metadata['name'] : 'unknown'}-${getDateTimeFormatted()}.zip`;
 		res.setHeader('Content-Disposition', contentDisposition(folderName, { type: 'attachment' }));
 
-		// Clean up the archive stream if the client disconnects
-		res.on('close', () => {
-			if (!res.writableEnded) {
-				archive.destroy();
-				archive.abort();
-			}
+		// Clean up the archive stream if the client disconnects, or left while the request awaited (DR 12 #28076)
+		const gone = destroyOnDisconnect(res, () => {
+			archive.destroy();
+			archive.abort();
 		});
+
+		if (gone) return;
 
 		archive.pipe(res);
 
@@ -118,13 +119,13 @@ export class AssetsController {
 		res.setHeader('Content-Type', 'application/zip');
 		res.setHeader('Content-Disposition', `attachment; filename="files-${getDateTimeFormatted()}.zip"`);
 
-		// Clean up the archive stream if the client disconnects
-		res.on('close', () => {
-			if (!res.writableEnded) {
-				archive.destroy();
-				archive.abort();
-			}
+		// Clean up the archive stream if the client disconnects, or left while the request awaited (DR 12 #28076)
+		const gone = destroyOnDisconnect(res, () => {
+			archive.destroy();
+			archive.abort();
 		});
+
+		if (gone) return;
 
 		archive.pipe(res);
 
@@ -446,12 +447,8 @@ export class AssetsController {
 
 		const sourceStream = await stream();
 
-		// Clean up the source stream if the client disconnects
-		res.on('close', () => {
-			if (!res.writableEnded) {
-				sourceStream.destroy();
-			}
-		});
+		// Clean up the source stream if the client disconnects, or left while the stream was opened (DR 12 #28076)
+		if (destroyOnDisconnect(res, () => sourceStream.destroy())) return;
 
 		sourceStream
 			.on('error', (error) => {

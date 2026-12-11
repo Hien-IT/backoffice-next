@@ -1,6 +1,8 @@
 // Ported from directus/api/src/services/assets.test.ts
+import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { Readable } from 'node:stream';
+import { useEnv } from '@backoffice/env';
 import { ForbiddenError, InvalidPayloadError } from '@backoffice/errors';
 import type { Driver, StorageManager } from '@backoffice/storage';
 import type { Accountability } from '@backoffice/types';
@@ -106,6 +108,45 @@ describe('AssetsService', () => {
 				accessAllowed: true,
 				allowedRootFields: ['*'],
 			});
+		});
+
+		it('fails a transform whose source stream errors instead of hanging (DR 12 #28076)', async () => {
+			vi.mocked(useEnv).mockReturnValue({
+				ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION: 6000,
+				ASSETS_INVALID_IMAGE_SENSITIVITY_LEVEL: 'warning',
+			});
+
+			service = new AssetsService({ knex: db, schema: { collections: {}, relations: [] } });
+
+			vi.mocked(FilesService.prototype.readOne).mockResolvedValue({
+				...mockFile,
+				type: 'image/jpeg',
+				filename_disk: 'photo.jpg',
+			} as any);
+
+			// The original exists, its transform is not cached yet
+			vi.mocked(mockDriver.exists!).mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+
+			const source = new Readable({
+				read() {
+					this.destroy(new Error('storage down'));
+				},
+			});
+
+			vi.mocked(mockDriver.read!).mockResolvedValue(source);
+
+			mockDriver.write = vi.fn(async (_filepath: string, stream: Readable) => {
+				for await (const _chunk of stream);
+			});
+
+			mockDriver.delete = vi.fn();
+
+			await expect(service.getAsset(mockFileId, { transformationParams: { width: 10 } })).rejects.toThrow(
+				'storage down',
+			);
+
+			expect(source.destroyed).toBe(true);
+			vi.mocked(useEnv).mockReturnValue({});
 		});
 
 		describe('field filtering for non-admin users', () => {
@@ -395,11 +436,11 @@ describe('AssetsService', () => {
 		beforeEach(() => {
 			vi.resetAllMocks();
 
-			mockArchiver = {
+			mockArchiver = Object.assign(new EventEmitter(), {
 				append: vi.fn(),
 				finalize: vi.fn().mockResolvedValue(undefined),
 				destroyed: false,
-			};
+			}) as unknown as Partial<Archiver>;
 
 			mockDriver = {
 				read: vi.fn().mockResolvedValue(Readable.from(['stream'])),
@@ -595,6 +636,64 @@ describe('AssetsService', () => {
 				name: '1.txt',
 			});
 		});
+
+		describe('storage streams of an archive that stops (DR 12 #28076)', () => {
+			const archive = () => mockArchiver as unknown as Archiver;
+
+			const zipOneFile = async () => {
+				vi.spyOn(FilesService.prototype, 'readByQuery').mockResolvedValue([
+					{ id: '1', folder: null, filename_download: 'file.txt' },
+				] as File[]);
+
+				vi.spyOn(FilesService.prototype, 'readOne').mockResolvedValue({
+					id: '1',
+					filename_download: 'file.txt',
+				} as File);
+
+				const stream = new PassThrough();
+				vi.mocked(mockDriver.read!).mockResolvedValue(stream);
+
+				return { stream, result: await new AssetsService({ schema: mockSchema }).zipFiles(['1']) };
+			};
+
+			test('destroys a stream the archive did not read when it closes (client gone)', async () => {
+				vi.mocked(mockArchiver.finalize!).mockImplementation(() => {
+					queueMicrotask(() => archive().emit('close'));
+					return new Promise(() => {});
+				});
+
+				const { stream, result } = await zipOneFile();
+
+				await expect(result.complete()).resolves.toBeUndefined();
+				expect(stream.destroyed).toBe(true);
+			});
+
+			test('rejects on an archive error instead of waiting for finalize forever', async () => {
+				vi.mocked(mockArchiver.finalize!).mockImplementation(() => {
+					queueMicrotask(() => archive().emit('error', new Error('zip failed')));
+					return new Promise(() => {});
+				});
+
+				const { stream, result } = await zipOneFile();
+
+				await expect(result.complete()).rejects.toThrow('zip failed');
+				expect(stream.destroyed).toBe(true);
+			});
+
+			test('destroys a stream opened after the archive stopped, without appending it', async () => {
+				const { stream, result } = await zipOneFile();
+
+				vi.mocked(mockDriver.read!).mockImplementation(async () => {
+					(mockArchiver as { destroyed: boolean }).destroyed = true;
+					return stream;
+				});
+
+				await result.complete();
+
+				expect(stream.destroyed).toBe(true);
+				expect(mockArchiver.append).not.toHaveBeenCalled();
+			});
+		});
 	});
 
 	describe('zipFiles', () => {
@@ -611,11 +710,11 @@ describe('AssetsService', () => {
 		beforeEach(() => {
 			vi.resetAllMocks();
 
-			mockArchiver = {
+			mockArchiver = Object.assign(new EventEmitter(), {
 				append: vi.fn(),
 				finalize: vi.fn().mockResolvedValue(undefined),
 				destroyed: false,
-			};
+			}) as unknown as Partial<Archiver>;
 
 			mockDriver = {
 				read: vi.fn().mockResolvedValue(Readable.from(['stream'])),
@@ -701,11 +800,11 @@ describe('AssetsService', () => {
 		beforeEach(() => {
 			vi.resetAllMocks();
 
-			mockArchiver = {
+			mockArchiver = Object.assign(new EventEmitter(), {
 				append: vi.fn(),
 				finalize: vi.fn().mockResolvedValue(undefined),
 				destroyed: false,
-			};
+			}) as unknown as Partial<Archiver>;
 
 			mockDriver = {
 				read: vi.fn().mockResolvedValue(Readable.from(['stream'])),

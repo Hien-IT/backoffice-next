@@ -817,6 +817,22 @@ describe('Service / Files', () => {
 			expect(uploadOneSpy).not.toHaveBeenCalled();
 		});
 
+		test('destroys the body of a refused import, so its connection is released (DR 12 #28076)', async () => {
+			const body = new PassThrough();
+
+			mockAxiosGet.mockResolvedValue({
+				headers: { 'content-type': 'image/png' },
+				data: body,
+				request: { res: { responseUrl: 'https://example.com/image.png' } },
+			});
+
+			await expect(
+				service.importOne('https://example.com/image.png', {}, { filterMimeType: ['image/jpeg'] }),
+			).rejects.toBeInstanceOf(InvalidPayloadError);
+
+			expect(body.destroyed).toBe(true);
+		});
+
 		test('succeeds when MIME type matches an filterMimeType glob pattern', async () => {
 			mockAxiosGet.mockResolvedValue({
 				headers: { 'content-type': 'image/png' },

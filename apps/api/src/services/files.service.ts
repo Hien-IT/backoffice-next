@@ -297,32 +297,41 @@ export class FilesService extends ItemsService<File> {
 			});
 		}
 
-		const parsedURL = url.parse(fileResponse.request.res.responseUrl);
-		const filename = decodeURI(path.basename(parsedURL.pathname as string));
+		let filename: string;
+		let mimeType: string;
 
-		const mimeType = fileResponse.headers['content-type']?.split(';')[0]?.trim() || 'application/octet-stream';
+		try {
+			const parsedURL = url.parse(fileResponse.request.res.responseUrl);
+			filename = decodeURI(path.basename(parsedURL.pathname as string));
 
-		// Check against global MIME type allow list from env
-		const globalAllowedPatterns = toArray(env['FILES_MIME_TYPE_ALLOW_LIST'] as string | string[]);
-		const globalMimeTypeAllowed = globalAllowedPatterns.some((pattern) => minimatch(mimeType, pattern));
+			mimeType = fileResponse.headers['content-type']?.split(';')[0]?.trim() || 'application/octet-stream';
 
-		if (globalMimeTypeAllowed === false) {
-			throw new InvalidPayloadError({
-				reason: `File content type "${mimeType}" is not allowed for upload by your global file type restrictions`,
-			});
-		}
+			// Check against global MIME type allow list from env
+			const globalAllowedPatterns = toArray(env['FILES_MIME_TYPE_ALLOW_LIST'] as string | string[]);
+			const globalMimeTypeAllowed = globalAllowedPatterns.some((pattern) => minimatch(mimeType, pattern));
 
-		const { filterMimeType } = options;
-
-		// Check against interface-level MIME type restrictions if provided
-		if (filterMimeType && filterMimeType.length > 0) {
-			const interfaceMimeTypeAllowed = filterMimeType.some((pattern: string) => minimatch(mimeType, pattern));
-
-			if (interfaceMimeTypeAllowed === false) {
+			if (globalMimeTypeAllowed === false) {
 				throw new InvalidPayloadError({
-					reason: `File content type "${mimeType}" is not allowed for upload by this field's file type restrictions`,
+					reason: `File content type "${mimeType}" is not allowed for upload by your global file type restrictions`,
 				});
 			}
+
+			const { filterMimeType } = options;
+
+			// Check against interface-level MIME type restrictions if provided
+			if (filterMimeType && filterMimeType.length > 0) {
+				const interfaceMimeTypeAllowed = filterMimeType.some((pattern: string) => minimatch(mimeType, pattern));
+
+				if (interfaceMimeTypeAllowed === false) {
+					throw new InvalidPayloadError({
+						reason: `File content type "${mimeType}" is not allowed for upload by this field's file type restrictions`,
+					});
+				}
+			}
+		} catch (error) {
+			// Nothing reads the body of a refused import, and it holds its connection open (DR 12 #28076)
+			fileResponse.data.destroy();
+			throw error;
 		}
 
 		const payload = {

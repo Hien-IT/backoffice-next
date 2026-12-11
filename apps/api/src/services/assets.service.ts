@@ -81,44 +81,71 @@ export class AssetsService {
 
 		const archive = archiver('zip');
 
+		// Backoffice (DR 12 #28076): each storage stream holds a storage connection until it is read to the end or
+		// destroyed. Streams handed to the archive and not read yet are destroyed once it stops; finalize() never settles
+		// after an error or a destroy (client gone), so it races with them.
+		const unread = new Set<Readable>();
+
+		const stopped = new Promise<void>((resolve, reject) => {
+			archive.on('error', reject);
+			archive.once('close', resolve);
+		});
+
+		stopped.catch(() => {});
+
 		const complete = async () => {
 			const deduper = new NameDeduper();
 			const storage = await getStorage();
 
-			for (const { id, folder, filename_download } of options.files) {
-				if (archive.destroyed) break;
-
-				const file = await this.sudoFilesService.readOne(id, {
-					fields: ['id', 'storage', 'filename_disk', 'filename_download', 'modified_on', 'type'],
-				});
-
-				const exists = await storage.location(file.storage).exists(file.filename_disk);
-
-				if (!exists) throw new ForbiddenError();
-
-				const version = file.modified_on ? (new Date(file.modified_on).getTime() / 1000).toFixed() : undefined;
-
-				const assetStream = await storage.location(file.storage).read(file.filename_disk, { version });
-
-				const fileExtension = path.extname(file.filename_download) || (file.type && '.' + extension(file.type)) || '';
-
-				const dedupedFileName = deduper.add(filename_download, { group: folder, fallback: file.id + fileExtension });
-
-				const folderName = folder ? options.folders?.get(folder) : undefined;
-
-				archive.append(assetStream, { name: dedupedFileName, prefix: folderName });
-			}
-
-			// add any empty folders, does not override already filled folder
-			if (options.folders) {
-				for (const [, folder] of options.folders) {
+			try {
+				for (const { id, folder, filename_download } of options.files) {
 					if (archive.destroyed) break;
 
-					archive.append('', { name: folder + '/' });
-				}
-			}
+					const file = await this.sudoFilesService.readOne(id, {
+						fields: ['id', 'storage', 'filename_disk', 'filename_download', 'modified_on', 'type'],
+					});
 
-			await archive.finalize();
+					const exists = await storage.location(file.storage).exists(file.filename_disk);
+
+					if (!exists) throw new ForbiddenError();
+
+					const version = file.modified_on ? (new Date(file.modified_on).getTime() / 1000).toFixed() : undefined;
+
+					const assetStream = await storage.location(file.storage).read(file.filename_disk, { version });
+
+					// The archive may have stopped while the file was opened: nothing would read the stream
+					if (archive.destroyed) {
+						assetStream.destroy();
+						break;
+					}
+
+					unread.add(assetStream);
+					assetStream.once('close', () => unread.delete(assetStream));
+
+					const fileExtension =
+						path.extname(file.filename_download) || (file.type && '.' + extension(file.type)) || '';
+
+					const dedupedFileName = deduper.add(filename_download, { group: folder, fallback: file.id + fileExtension });
+
+					const folderName = folder ? options.folders?.get(folder) : undefined;
+
+					archive.append(assetStream, { name: dedupedFileName, prefix: folderName });
+				}
+
+				// add any empty folders, does not override already filled folder
+				if (options.folders) {
+					for (const [, folder] of options.folders) {
+						if (archive.destroyed) break;
+
+						archive.append('', { name: folder + '/' });
+					}
+				}
+
+				await Promise.race([archive.finalize(), stopped]);
+			} finally {
+				for (const stream of unread) stream.destroy();
+				unread.clear();
+			}
 		};
 
 		return { archive, complete };
@@ -317,11 +344,13 @@ export class AssetsService {
 
 			if (exists) {
 				const assetStream = () => storage.location(file.storage).read(assetFilename, { range });
+				// Before the stream: a failing stat must not leave an open stream behind (DR 12 #28076)
+				const stat = await storage.location(file.storage).stat(assetFilename);
 
 				return {
 					stream: deferStream ? assetStream : await assetStream(),
 					file: this.sanitizeFields(file, allowedFields),
-					stat: await storage.location(file.storage).stat(assetFilename),
+					stat,
 				};
 			}
 
@@ -373,12 +402,17 @@ export class AssetsService {
 
 			readStream.on('error', (e: Error) => {
 				logger.error(e, `Couldn't transform file ${file.id}`);
-				readStream.unpipe(transformer);
+				// Fail the transform: after an unpipe the write below never settled and the request hung (DR 12 #28076)
+				transformer.destroy(e);
 			});
 
 			try {
 				await storage.location(file.storage).write(assetFilename, readStream.pipe(transformer), type);
 			} catch (error) {
+				// Nothing reads either stream any more, and the read stream holds a storage connection
+				readStream.destroy();
+				transformer.destroy();
+
 				try {
 					await storage.location(file.storage).delete(assetFilename);
 				} catch {
@@ -393,10 +427,12 @@ export class AssetsService {
 			}
 
 			const assetStream = () => storage.location(file.storage).read(assetFilename, { range, version });
+			// Before the stream, as above
+			const stat = await storage.location(file.storage).stat(assetFilename);
 
 			return {
 				stream: deferStream ? assetStream : await assetStream(),
-				stat: await storage.location(file.storage).stat(assetFilename),
+				stat,
 				file: this.sanitizeFields(file, allowedFields),
 			};
 		} else {

@@ -188,6 +188,34 @@ describe('GET /assets/:pk without transformation', () => {
 		expect(res.status).toBe(500);
 		expect(res.body.errors[0].extensions.code).toBe('INTERNAL_SERVER_ERROR');
 	});
+
+	test('a client gone while the file opened: the stream is destroyed, not leaked (DR 12 #28076)', async () => {
+		const source = new PassThrough();
+		let open!: (stream: Readable) => void;
+		let opening!: () => void;
+		const opened = new Promise<void>((resolve) => (opening = resolve));
+
+		assets.getAsset.mockImplementation(async () => ({
+			stream: () => {
+				opening();
+				return new Promise<Readable>((resolve) => (open = resolve));
+			},
+			file,
+			stat: { size: 10, modified: new Date() },
+		}));
+
+		const request = (await agent()).get(`/assets/${ID}`).set('Authorization', admin());
+		const aborted = request.then(() => null).catch(() => null);
+		await opened;
+		request.abort();
+		await aborted;
+		// The server sees the socket close on a later turn of the event loop
+		await new Promise((resolve) => setTimeout(resolve, 50));
+
+		open(source);
+
+		await vi.waitFor(() => expect(source.destroyed).toBe(true));
+	});
 });
 
 describe('ASSETS_CACHE_REVALIDATE', () => {

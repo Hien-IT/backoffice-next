@@ -24,6 +24,7 @@ import { respond } from '../middleware/respond.js';
 import type { ServiceFactory } from '../providers.js';
 import { getExtensionManager } from '../extensions/index.js';
 import { ExtensionReadError, ExtensionsService } from '../services/extensions.service.js';
+import { destroyOnDisconnect } from '../utils/destroy-on-disconnect.js';
 import { getCacheControlHeader } from '../utils/get-cache-headers.js';
 import { getMilliseconds } from '../utils/get-milliseconds.js';
 import { uuidParam } from '../utils/uuid-param.js';
@@ -270,6 +271,10 @@ export class ExtensionsController {
 		);
 
 		res.setHeader('Vary', 'Origin, Cache-Control');
+
+		// The chunk file was opened while the request awaited; a client gone by now never reads it (DR 12 #28076)
+		if (destroyOnDisconnect(res, () => source.destroy())) return;
+
 		source.pipe(res);
 	}
 }
