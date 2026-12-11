@@ -132,7 +132,7 @@ describe('VInput', () => {
 
 		expect(wrapper.text()).toBe('prepend-outer:v:trueprepend:v:true$kgappend:v:trueappend-outer:v:true');
 		expect(wrapper.get('input').attributes('disabled')).toBeDefined();
-		expect(wrapper.get('[data-input-frame]').classes()).toContain('bg-gray-50');
+		expect(wrapper.get('[data-input-frame]').classes()).toContain('bg-gray-100');
 
 		const custom = mount(VInput, { slots: { input: '<textarea data-custom />' }, global });
 		expect(custom.find('input').exists()).toBe(false);
@@ -141,7 +141,7 @@ describe('VInput', () => {
 
 	test('nonEditable keeps a disabled input from being greyed; active forces the focus look', () => {
 		const wrapper = mount(VInput, { props: { disabled: true, nonEditable: true, active: true }, global });
-		expect(wrapper.get('[data-input-frame]').classes()).not.toContain('bg-gray-50');
+		expect(wrapper.get('[data-input-frame]').classes()).not.toContain('bg-gray-100');
 		expect(wrapper.get('[data-input-frame]').classes()).not.toContain('ring-3');
 
 		const active = mount(VInput, { props: { active: true }, global });

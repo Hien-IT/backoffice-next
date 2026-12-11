@@ -9,6 +9,7 @@ import { getApiUrl } from '../../api/sdk.ts';
 import BoDrawer from '../../components/drawers/BoDrawer.vue';
 import BoUpload from '../../components/files/BoUpload.vue';
 import { i18n } from '../../lang/index.ts';
+import '../../styles/index.css';
 import { useCollectionsStore } from '../../stores/collections.ts';
 import { fieldsOf, itemOf } from '../../test-utils/fixtures.ts';
 import InputBlockEditor from './InputBlockEditor.vue';
@@ -31,6 +32,7 @@ beforeEach(() => {
 afterEach(() => {
 	wrapper?.unmount();
 	wrapper = undefined;
+	document.documentElement.classList.remove('dark');
 });
 
 async function mountEditor(props: Record<string, unknown>) {
@@ -92,6 +94,42 @@ test('a null value shows the placeholder; disabled is read-only', async () => {
 	expect(wrapper.get('.ce-paragraph').attributes('data-placeholder-active')).toBe('Write blocks');
 	await settle();
 	expect(wrapper.emitted('input')).toBeUndefined();
+});
+
+// Owner 2026-12-11: the toolbox and block menus open below the block, so the frame must not clip them.
+test('the frame does not clip the Editor.js menus', async () => {
+	const wrapper = await mountEditor({ value: null, bordered: true });
+
+	expect(getComputedStyle(wrapper.get('.bo-editor-frame').element).overflow).toBe('visible');
+});
+
+// Owner 2026-12-11: the tune icons use the font the app ships (the DR name 'Material Symbols' showed the icon name as
+// text) and the menu separator is the menu border color (Editor.js #eff0f1 was a white line in dark mode).
+test('dark: tune icons draw in Material Symbols Rounded; the menu separator is the border color', async () => {
+	document.documentElement.classList.add('dark');
+	const wrapper = await mountEditor({ value: null });
+	const menu = document.createElement('div');
+	menu.innerHTML =
+		'<div class="ce-popover-item"><div class="ce-popover-item__icon ce-popover-item__icon--tool"><i>open_in_new</i></div><div class="ce-popover-item__title">Open Image</div></div><div class="ce-popover-item-separator"><div class="ce-popover-item-separator__line"></div></div>';
+	wrapper.get('.codex-editor').element.append(menu);
+
+	const icon = getComputedStyle(menu.querySelector('i')!);
+	expect(icon.fontFamily).toContain('Material Symbols Rounded');
+	expect(icon.fontSize).toBe('18px');
+	expect(getComputedStyle(menu.querySelector('.ce-popover-item-separator__line')!).backgroundColor).toBe(
+		'rgb(52, 64, 84)',
+	);
+});
+
+// Owner 2026-12-11: white on the dark --bo-ej-primary (brand-400) was 2.87:1; the button keeps the primary Button
+// colors, brand-500 (found by ui-invariants.browser.test.ts).
+test('dark: the Editor.js button (image upload) is white on brand-500', async () => {
+	document.documentElement.classList.add('dark');
+	const wrapper = await mountEditor({ value: { blocks: [{ id: 'img', type: 'image', data: {} }] } });
+	const button = getComputedStyle(wrapper.get('.image-tool .cdx-button').element);
+
+	expect(button.color).toBe('rgb(255, 255, 255)');
+	expect(button.backgroundColor).toBe('rgb(70, 95, 255)');
 });
 
 test('the image tool takes a file from the upload drawer (fileId, fileURL, url on the API URL)', async () => {

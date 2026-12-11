@@ -8,7 +8,7 @@
 // their console warning until the notifications store has snackbars (D-45).
 import type { Field, PrimaryKey, Relation } from '@directus/types';
 import { getEndpoint } from '@directus/utils';
-import { cloneDeep, isEmpty, set } from 'lodash-es';
+import { cloneDeep, isEmpty, isEqual, set } from 'lodash-es';
 import { DialogTitle } from 'reka-ui';
 import { computed, defineAsyncComponent, type Ref, ref, toRefs, unref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -60,6 +60,8 @@ export interface DrawerItemProps {
 	preventCancelWithEdits?: boolean;
 	/** Reads this content version of the item when the collection is versioned (overlay-item.vue; spec 020 shim). */
 	version?: string | null | undefined;
+	/** Owner 2026-12-11 (D-226): a centred popup (BoDrawer `popup`); false keeps the end-side drawer. */
+	popup?: boolean;
 }
 
 const props = withDefaults(defineProps<DrawerItemProps>(), {
@@ -76,6 +78,7 @@ const props = withDefaults(defineProps<DrawerItemProps>(), {
 	applyShortcut: 'meta+enter',
 	preventCancelWithEdits: true,
 	version: null,
+	popup: true,
 });
 
 const emit = defineEmits<{
@@ -502,7 +505,9 @@ function useCancelGuard() {
 	const confirmCancel = ref(false);
 
 	const confirmCancellation = computed(() => {
-		if (!hasEdits.value) return false;
+		// Backoffice: only changes made in this drawer are lost on cancel. A relational field passes its current value
+		// as `edits` (select-dropdown-m2o hands over the related item it read), which is not a change to ask about.
+		if (!hasEdits.value || isEqual(internalEdits.value, props.edits ?? {})) return false;
 
 		return props.preventCancelWithEdits;
 	});
@@ -652,6 +657,7 @@ defineExpose({ save, cancel, hasEdits });
 		:subtitle="collectionInfo?.name ?? null"
 		:icon="collectionInfo?.meta?.icon ?? 'box'"
 		persistent
+		:popup="popup"
 		:apply-shortcut="applyShortcut"
 		@apply="save"
 		@cancel="cancel"

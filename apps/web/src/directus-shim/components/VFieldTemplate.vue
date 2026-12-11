@@ -322,14 +322,14 @@ function setContent() {
 const FIELD =
 	'relative flex h-11 w-full items-center gap-2 rounded-lg border border-gray-300 bg-transparent ps-4 pe-1.5 text-sm text-gray-800 shadow-theme-xs focus-within:border-brand-500 focus-within:ring-3 focus-within:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus-within:border-brand-400';
 const DISABLED =
-	'cursor-not-allowed border-gray-100 bg-gray-50 text-gray-500 dark:border-gray-800 dark:bg-white/[0.03]';
+	'cursor-not-allowed border-gray-200 bg-gray-100 text-gray-500 dark:border-gray-800 dark:bg-white/[0.03]';
 // DR `.content` and `:deep(.selected-field)`: monospace text spans and the field chips (danger on hover).
 const CONTENT =
 	'block min-w-0 flex-1 overflow-hidden py-2.5 font-mono text-theme-xs whitespace-nowrap outline-hidden [&>*]:inline-block [&>*]:whitespace-nowrap [&_br]:hidden [&_span]:min-h-[1em] [&_span]:min-w-px [&_span]:whitespace-pre [&_.selected-field]:mx-1 [&_.selected-field]:rounded-md [&_.selected-field]:bg-brand-50 [&_.selected-field]:px-1 [&_.selected-field]:text-brand-600 [&_.selected-field:not(:disabled)]:hover:bg-error-600 [&_.selected-field:not(:disabled)]:hover:text-white dark:[&_.selected-field]:bg-brand-500/15 dark:[&_.selected-field]:text-brand-400';
 const ICON_BTN =
 	'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300';
 const POPOVER =
-	'z-99999 max-h-(--reka-popover-content-available-height) w-(--reka-popover-trigger-width) min-w-72 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark';
+	'z-99999 max-h-(--reka-popover-content-available-height) w-(--reka-popover-trigger-width) min-w-72 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800';
 </script>
 
 <template>

@@ -213,6 +213,7 @@ const wide = useMediaQuery('(min-width: 1024px)');
 <template>
 	<BoDrawer
 		v-model="internalActive"
+		popup
 		:title="modalTitle"
 		icon="admin_panel_settings"
 		class="new-collection"
@@ -225,7 +226,12 @@ const wide = useMediaQuery('(min-width: 1024px)');
 			<BoButton icon="check" :aria-label="$t('save')" :title="$t('save')" @click="save" />
 		</template>
 
-		<div v-if="!loading && permission && policy" class="content p-6">
+		<!-- Owner 2026-12-11 (D-226): one height for every tab, so the popup does not jump when a tab is chosen; a longer
+		     tab scrolls inside. 10rem = popup margin, header and body padding. -->
+		<div
+			v-if="!loading && permission && policy"
+			class="content custom-scrollbar h-[min(40rem,calc(100dvh-10rem))] overflow-y-auto p-6"
+		>
 			<BoTabs
 				v-model="currentTab"
 				:items="tabsValue"

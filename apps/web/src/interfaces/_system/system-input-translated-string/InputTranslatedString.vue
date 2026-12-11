@@ -221,7 +221,7 @@ const ROW = `flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px
 					:side-offset="4"
 					align="start"
 					:collision-padding="8"
-					class="z-99999 max-h-(--reka-popover-content-available-height) w-(--reka-popover-trigger-width) min-w-60 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark"
+					class="z-99999 max-h-(--reka-popover-content-available-height) w-(--reka-popover-trigger-width) min-w-60 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800"
 				>
 					<div v-if="searchValue !== null || filteredTranslationKeys.length >= 25" class="search px-1 pb-2">
 						<BoInput

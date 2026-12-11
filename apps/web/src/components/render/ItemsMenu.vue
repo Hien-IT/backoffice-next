@@ -14,7 +14,7 @@ defineProps<{
 const TRIGGER =
 	'inline-flex items-center gap-1 rounded text-theme-sm text-gray-700 underline decoration-dotted underline-offset-4 hover:text-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:pointer-events-none disabled:text-gray-500 disabled:no-underline dark:text-gray-400 dark:hover:text-gray-300 dark:focus-visible:outline-brand-400';
 const POPOVER =
-	'z-99999 max-h-(--reka-popover-content-available-height) min-w-48 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark';
+	'z-99999 max-h-(--reka-popover-content-available-height) min-w-48 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800';
 
 // Reka's own auto focus targets the popper wrapper, which has no tabindex: focus the content so Tab reaches the links
 // inside (same fix as UserPopover).
@@ -40,7 +40,7 @@ function onOpenAutoFocus(event: Event) {
 				@open-auto-focus="onOpenAutoFocus"
 			>
 				<slot />
-				<PopoverArrow class="fill-white dark:fill-gray-dark" />
+				<PopoverArrow class="fill-white dark:fill-gray-800" />
 			</PopoverContent>
 		</PopoverPortal>
 	</PopoverRoot>

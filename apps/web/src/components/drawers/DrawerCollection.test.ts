@@ -15,6 +15,7 @@ import { assertOnlyKnownRequests, calls, json, mockFixtureApi } from '../../test
 import { loadSnapshot } from '../../test-utils/fixtures.ts';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import SearchInput from '../SearchInput.vue';
+import BoDrawer from './BoDrawer.vue';
 import DrawerCollection from './DrawerCollection.vue';
 
 enableAutoUnmount(afterEach);
@@ -83,6 +84,15 @@ describe('DrawerCollection', () => {
 		mount(DrawerCollection, { props: { collection: 'bo_rel_target' }, global: { plugins: [i18n] } });
 		await flushPromises();
 		expect(drawerCalls()).toEqual([]);
+	});
+
+	// D-226: a centred popup by default; `drawerProps` can keep the end-side drawer (Insights Relational Variable panel).
+	test('opens as a popup by default; drawerProps popup false keeps the drawer', async () => {
+		const wrapper = await mountDrawer();
+		expect(wrapper.findComponent(BoDrawer).props('popup')).toBe(true);
+
+		await wrapper.setProps({ drawerProps: { popup: false } });
+		expect(wrapper.findComponent(BoDrawer).props('popup')).toBe(false);
 	});
 
 	// Spec 023 (D-187): the drawer filter offers the JSON path entry, like the Content page.

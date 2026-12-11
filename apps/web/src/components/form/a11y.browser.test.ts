@@ -19,6 +19,7 @@ import { useUserStore } from '../../stores/user.ts';
 import '../../styles/index.css';
 import { assertOnlyKnownRequests, calls, mockFixtureApi } from '../../test-utils/fetch.ts';
 import { loadSnapshot } from '../../test-utils/fixtures.ts';
+import { animationsDone } from '../../test-utils/ui-invariants.ts';
 import { adjustFieldsForDisplays } from '../../utils/adjust-fields-for-displays.ts';
 import BoTable from '../BoTable.vue';
 import RenderDisplay from '../render/RenderDisplay.vue';
@@ -96,11 +97,12 @@ async function violations(): Promise<string[]> {
 		);
 }
 
-/** Lets the async interfaces and displays load (relations, files, editors) before axe runs. */
+/** Lets the async interfaces and displays load (relations, files, editors) and their fade-ins end before axe runs. */
 async function settle() {
 	await flushPromises();
 	await new Promise((resolve) => setTimeout(resolve, 300));
 	await flushPromises();
+	await animationsDone();
 }
 
 /** One field per registered display, with its first seeded value read with the display fields (FR-073). */

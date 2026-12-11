@@ -414,7 +414,7 @@ function onPointerUp() {
 										<DropdownMenuContent
 											align="start"
 											:side-offset="4"
-											class="z-99999 max-h-(--reka-dropdown-menu-content-available-height) min-w-40 space-y-1 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark"
+											class="z-99999 max-h-(--reka-dropdown-menu-content-available-height) min-w-40 space-y-1 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800"
 										>
 											<!-- Backoffice: capped to the room left in the window and scrollable, so the last entry (Hide Field) stays
 											     reachable on a short window. -->
@@ -452,7 +452,7 @@ function onPointerUp() {
 							<span
 								v-if="showResize"
 								aria-hidden="true"
-								class="absolute end-0 top-0 z-1 h-full w-2 cursor-col-resize after:absolute after:inset-y-2 after:end-0 after:w-px after:bg-gray-300 hover:after:bg-brand-500 dark:after:bg-gray-700 dark:hover:after:bg-brand-400"
+								class="absolute end-0 top-0 z-1 h-full w-2 cursor-col-resize after:absolute after:top-1/2 after:end-0 after:h-4 after:w-px after:-translate-y-1/2 after:bg-gray-300 hover:after:bg-brand-500 dark:after:bg-gray-700 dark:hover:after:bg-brand-400"
 								data-resize-handle
 								@pointerdown="onResizeHandleDown(column, $event)"
 							/>

@@ -217,9 +217,12 @@ const FONTS = {
 
 <template>
 	<div class="input-block-editor">
+		<!-- The frame clips for its toolbar corners; this editor has none, and the Editor.js toolbox and block menus
+		     open below the block, so they may overflow the frame (owner 2026-12-11: the toolbox was cut off). -->
 		<component
 			:is="bordered ? BoEditorFrame : 'div'"
 			v-bind="bordered ? { disabled: disabled && !nonEditable, invalid: a11y?.invalid } : {}"
+			class="[&>.bo-editor-frame]:overflow-visible"
 		>
 			<div
 				ref="editorElement"
@@ -239,6 +242,7 @@ const FONTS = {
 
 		<template v-if="haveFilesAccess && !disabled">
 			<BoDrawer
+				popup
 				:model-value="fileHandler !== null"
 				icon="image"
 				:title="t('upload_from_device')"

@@ -76,7 +76,7 @@ const FOCUS =
 				:side-offset="4"
 				align="end"
 				:collision-padding="8"
-				class="z-99999 max-h-80 w-80 overflow-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark"
+				class="z-99999 max-h-80 w-80 overflow-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800"
 			>
 				<p class="px-2 py-1.5 text-theme-xs font-medium text-gray-500 dark:text-gray-400">
 					{{ $t('map_items_in_view') }}

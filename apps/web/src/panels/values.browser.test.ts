@@ -230,7 +230,11 @@ test('label renders the text as plain text with the user color', () => {
 
 const DrawerStub = defineComponent({
 	name: 'DrawerItem',
-	props: { active: { type: Boolean, default: false }, primaryKey: { type: [String, Number], default: null } },
+	props: {
+		active: { type: Boolean, default: false },
+		primaryKey: { type: [String, Number], default: null },
+		popup: { type: Boolean, default: true },
+	},
 	emits: ['input', 'update:active'],
 	setup: (props) => () => h('div', { 'data-drawer': props.active ? `open:${props.primaryKey}` : 'closed' }),
 });
@@ -265,6 +269,8 @@ test('list with linkToItem opens the item drawer, PATCHes the edits and refreshe
 
 	await wrapper.findAll('button[data-list-row]')[1]!.trigger('click');
 	expect(wrapper.get('[data-drawer]').attributes('data-drawer')).toBe('open:2');
+	// D-226: the panel keeps the end-side drawer, not the popup of relational fields.
+	expect(wrapper.findComponent(DrawerStub).props('popup')).toBe(false);
 
 	wrapper.findComponent(DrawerStub).vm.$emit('input', { name: 'Deux' });
 	await vi.waitFor(() => expect(refresh).toHaveBeenCalledWith('d1'));

@@ -284,7 +284,7 @@ function setToNow() {
 const FOCUS =
 	'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400';
 const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300 ${FOCUS}`;
-const CELL = `flex h-9 w-9 items-center justify-center rounded-lg text-theme-sm text-gray-700 outline-hidden hover:bg-gray-100 ${FOCUS} data-[today]:font-semibold data-[today]:text-brand-600 data-[today]:underline data-[today]:underline-offset-4 data-[selected]:bg-brand-500 data-[selected]:text-white data-[outside-view]:text-gray-500 data-[unavailable]:line-through data-[disabled]:pointer-events-none data-[disabled]:text-gray-300 dark:text-gray-300 dark:hover:bg-white/5 dark:data-[today]:text-brand-400 dark:data-[selected]:text-white dark:data-[outside-view]:text-gray-400 dark:data-[disabled]:text-white/15`;
+const CELL = `flex h-9 w-9 items-center justify-center rounded-lg text-theme-sm text-gray-700 outline-hidden hover:bg-gray-100 ${FOCUS} data-[today]:font-semibold data-[today]:text-brand-600 data-[today]:underline data-[today]:underline-offset-4 data-[selected]:bg-brand-500 data-[selected]:text-white data-[outside-view]:text-gray-500 data-[unavailable]:line-through data-[disabled]:pointer-events-none data-[disabled]:text-gray-300 dark:text-gray-300 dark:hover:bg-white/5 dark:data-[today]:text-brand-400 dark:data-[today]:hover:text-brand-300 dark:data-[selected]:text-white dark:data-[outside-view]:text-gray-400 dark:data-[disabled]:text-white/15`;
 </script>
 
 <template>
@@ -358,6 +358,8 @@ const CELL = `flex h-9 w-9 items-center justify-center rounded-lg text-theme-sm 
 						</CalendarGridBody>
 					</CalendarGrid>
 				</template>
+				<!-- Backoffice: a Reka time segment prevents the default of every key but Tab, so the popover does not see
+				Escape as a dismiss; the picker asks its popover to close instead (owner 2026-12-11). -->
 				<div v-if="hasTime" class="time-picker">
 					<TimeFieldRoot
 						v-slot="{ segments }"
@@ -369,6 +371,7 @@ const CELL = `flex h-9 w-9 items-center justify-center rounded-lg text-theme-sm 
 						:dir="isRTL ? 'rtl' : 'ltr'"
 						class="mt-3 flex h-11 items-center gap-0.5 rounded-lg border border-gray-300 px-4 text-sm text-gray-800 shadow-theme-xs focus-within:border-brand-500 focus-within:ring-3 focus-within:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus-within:border-brand-400"
 						@update:model-value="handleTimeChange"
+						@keydown.escape="emit('close')"
 					>
 						<template v-for="item in segments" :key="item.part">
 							<TimeFieldInput v-if="item.part === 'literal'" :part="item.part" class="text-gray-500 dark:text-gray-400">

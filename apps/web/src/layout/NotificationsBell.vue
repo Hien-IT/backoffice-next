@@ -81,7 +81,7 @@ function viewAll() {
 				align="end"
 				:side-offset="8"
 				:collision-padding="16"
-				class="z-99999 rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
+				class="z-99999 rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800"
 			>
 				<NotificationsPanel @close="open = false" @view-all="viewAll" />
 			</PopoverContent>

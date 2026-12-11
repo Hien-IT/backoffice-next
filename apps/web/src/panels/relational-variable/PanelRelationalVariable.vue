@@ -96,6 +96,7 @@ function onSelection(data: (number | string)[] | null) {
 		<!-- Backoffice: `eager` loads the items while the drawer is closed, as DR (owner 2026-10-18, T002 baseline). -->
 		<DrawerCollection
 			eager
+			:drawer-props="{ popup: false }"
 			:active="selectModalOpen"
 			:collection="collection"
 			:selection="value ?? []"

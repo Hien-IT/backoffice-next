@@ -47,3 +47,17 @@ describe('getTools', () => {
 		expect(getTools(uploader, ['paragraph'], false)['paragraph']).not.toHaveProperty('tunes');
 	});
 });
+
+// Owner 2026-12-11: the image tunes are built by hand; their icons carry Editor.js' `--tool` class (the 4px gap of
+// its own tunes) and the Material Symbols ligature name.
+test('image tunes: "Open Image" first, every icon with the Editor.js tool class', () => {
+	const settings = DirectusImageTool.prototype.renderSettings.call({ data: { file: {} }, _data: {} } as never);
+	const items = [...settings.querySelectorAll('.ce-popover-item')];
+
+	expect(items[0]!.textContent).toBe('open_in_newOpen Image');
+	for (const item of items)
+		expect([...item.querySelector('.ce-popover-item__icon')!.classList]).toEqual([
+			'ce-popover-item__icon',
+			'ce-popover-item__icon--tool',
+		]);
+});

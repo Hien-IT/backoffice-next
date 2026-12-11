@@ -231,8 +231,11 @@
 	z-index: 100000;
 }
 
+/* Background (owner 2026-12-11): in the form the editor is transparent so the frame background shows; full screen
+   covers the window, so it needs its own or the page shows through it. */
 .tox.tox-tinymce.tox-fullscreen {
 	z-index: 99999;
+	background: var(--bo-tx-bg);
 }
 
 .tox .tox-dialog {

@@ -307,7 +307,7 @@ const FRAME_VALID =
 const FRAME_INVALID =
 	'border-error-600 focus-within:border-error-600 focus-within:ring-error-500/10 has-[input:focus-visible]:outline-error-600 dark:border-error-400 dark:focus-within:border-error-400 dark:has-[input:focus-visible]:outline-error-400';
 const FRAME_DISABLED =
-	'cursor-not-allowed border-gray-100 bg-gray-50 text-gray-500 dark:border-gray-800 dark:bg-white/[0.03]';
+	'cursor-not-allowed border-gray-200 bg-gray-100 text-gray-500 dark:border-gray-800 dark:bg-white/[0.03]';
 const INPUT =
 	'h-full min-w-0 flex-1 bg-transparent outline-hidden placeholder:text-gray-500 disabled:cursor-not-allowed dark:placeholder:text-gray-400 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
 const ARROW = 'flex h-4 items-center text-gray-500 dark:text-gray-400';

@@ -103,7 +103,7 @@ function toggle() {
 			<DropdownMenuContent
 				align="start"
 				:side-offset="4"
-				class="z-99999 max-h-(--reka-dropdown-menu-content-available-height) min-w-(--reka-dropdown-menu-trigger-width) space-y-1 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
+				class="z-99999 max-h-(--reka-dropdown-menu-content-available-height) min-w-(--reka-dropdown-menu-trigger-width) space-y-1 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800"
 			>
 				<DropdownMenuItem
 					v-for="(item, index) in items"

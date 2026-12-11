@@ -220,7 +220,7 @@ const ICON_BTN =
 			class="item-row relative flex min-h-11 w-full items-center gap-1 rounded-lg border py-1 ps-4 pe-2 text-sm shadow-theme-xs"
 			:class="[
 				disabled && !nonEditable
-					? 'border-gray-100 bg-gray-50 text-gray-500 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400'
+					? 'border-gray-200 bg-gray-100 text-gray-500 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400'
 					: 'border-gray-300 bg-transparent text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90',
 				{ 'border-error-600 dark:border-error-400': a11y?.invalid },
 			]"

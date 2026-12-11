@@ -148,7 +148,7 @@ without Backdrop (section 7, owner 2026-10-20).
 | Right block             | `flex items-center justify-between w-full gap-4 px-5 py-4 xl:flex xl:justify-end xl:px-0 xl:shadow-none`, holding `ThemeToggler` + `NotificationMenu` (`flex items-center gap-2 2xsm:gap-3`) and `UserMenu`                                                                                                                                                                                                                                                          |
 | Round icon buttons      | Theme toggle and notifications: `relative flex items-center justify-center h-11 w-11 rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white`                                                                                                                                                       |
 | Notification dot        | `absolute right-0 top-0.5 z-1 h-2 w-2 rounded-full bg-orange-400` with an `animate-ping` halo                                                                                                                                                                                                                                                                                                                                                                        |
-| Notification panel      | `absolute mt-4.25 flex h-120 w-87.5 sm:w-90.25 flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark z-50`; title `text-lg font-semibold text-gray-800 dark:text-white/90`; list `custom-scrollbar`; items `flex gap-3 rounded-lg border-b border-gray-100 px-4.5 py-3 hover:bg-gray-100 dark:border-gray-800 dark:hover:bg-white/5`; footer link styled as the outline button                             |
+| Notification panel      | `absolute mt-4.25 flex h-120 w-87.5 sm:w-90.25 flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800 z-50`; title `text-lg font-semibold text-gray-800 dark:text-white/90`; list `custom-scrollbar`; items `flex gap-3 rounded-lg border-b border-gray-100 px-4.5 py-3 hover:bg-gray-100 dark:border-gray-800 dark:hover:bg-white/5`; footer link styled as the outline button                             |
 
 ### User menu (`header/UserMenu.vue`)
 
@@ -156,7 +156,7 @@ without Backdrop (section 7, owner 2026-10-20).
   name `block font-medium text-theme-sm me-1`; chevron `size-5 text-gray-500 dark:text-gray-400`, `rotate-180` when
   open.
 - Panel:
-  `absolute end-0 z-50 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark`.
+  `absolute end-0 z-50 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800`.
 - Identity: full name `block font-medium text-gray-700 text-theme-sm dark:text-gray-400`, email
   `mt-0.5 block text-theme-xs text-gray-500 dark:text-gray-400`.
 - Items: `ul.flex.flex-col.gap-1.pt-4.pb-3.border-b.border-gray-200 dark:border-gray-800`; each link
@@ -276,9 +276,9 @@ settings, permissions), not by this pack.
   stays usable). No inline column, no drawer, no resize.
 - Width 333px like Directus: `w-[333px] max-w-[calc(100vw-2rem)]`, height up to the available space
   (`max-h-(--reka-popover-content-available-height) overflow-y-auto`).
-- Look: dropdown surface `z-99999 rounded-2xl border border-gray-200 bg-white shadow-theme-lg dark:border-gray-800
-  dark:bg-gray-dark`; sections as collapsible blocks
-  (`px-5 py-4 border-b border-gray-200 dark:border-gray-800`, title
+- Look: dropdown surface `z-99999 rounded-2xl border border-gray-200 bg-white shadow-theme-lg dark:border-gray-700
+  dark:bg-gray-800`; sections as collapsible blocks
+  (`px-5 py-4 border-b border-gray-200 dark:border-gray-700`, title
   `text-theme-sm font-medium text-gray-800 dark:text-white/90`, toggle `<button aria-expanded>` with `FOCUS`), content
   text `text-theme-sm text-gray-500 dark:text-gray-400`.
 - `<aside aria-label="…">` (Directus label of the panel, for example "Item details").
@@ -403,6 +403,21 @@ surface changes.
   `--project-tint` in `base.css`, the header and the tab list on white, like the Directus drawer)
   (640px from `xl`; below `xl` full width like the L-4 drawer). Enter / exit: slide from the end side (250 ms in, 200 ms
   out, mirrored in RTL) and overlay fade, both off under `prefers-reduced-motion: reduce`.
+- Popup (`popup`, D-226, owner 2026-12-11): the drawers of relational fields (`DrawerItem`, `DrawerCollection`,
+  `DrawerFiles`: Create New, Add Existing, a row's edit, file select) are a centred box as high as their content,
+  `top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl dark:border dark:border-gray-700`
+  (Modal position and radius; the dark border is gray-700 so a popup shows on the dimmed popup below it), sized by style: width `calc(100% - 2rem)`, at most 700px (880px with a sidebar, 64rem when `wide`), height
+  at most `calc(100dvh - 2rem)`; same header, body and overlay; enter / exit fade and grow from 96 % (`scale`,
+  200 / 150 ms), off under reduced motion. Nested popup (a Create New inside a Create New): its overlay dims the popup
+  below (`bg-gray-900/40 dark:bg-gray-950/70`, owner 2026-12-11: at /50 the title below stayed bright in dark mode; a
+  nested end-side drawer keeps a transparent overlay) and each level is
+  3rem narrower, 1rem lower and 2rem less high, so the popups below show as a dimmed stack. The Insights List and
+  Relational Variable panels pass `popup: false` and keep the end-side drawer. The other drawers opened from a form field
+  are popups too (owner 2026-12-11): the `list` (repeater) row, the WYSIWYG source code, image and media, the block
+  editor upload, the module bar custom link, the project owner, the collection name translations and the permission
+  detail (`wide`; its tab content keeps one height, `h-[min(40rem,calc(100dvh-10rem))]` scrolling inside, so choosing
+  a tab does not resize the popup); `popup-scope.test.ts` lists them. `DrawerBatch` and the module drawers (new collection, field
+  detail, flows, panel configuration, activity, notifications, image editor, extension `VDrawer`) stay drawers.
 - Header: `flex items-center gap-3 border-b border-gray-200 px-6 py-4 dark:border-gray-800`:
   - Close first (when `cancelable`): Modal close classes without `absolute`
     (`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700 dark:bg-white/[0.05] dark:text-gray-400 dark:hover:bg-white/[0.07] dark:hover:text-gray-300 FOCUS`),

@@ -409,7 +409,7 @@ function hasVersionEdits(version: ContentVersionMaybeNew | null) {
 				<DropdownMenuContent
 					align="start"
 					:side-offset="4"
-					class="version-list z-99999 max-w-64 min-w-40 space-y-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
+					class="version-list z-99999 max-w-64 min-w-40 space-y-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800"
 				>
 					<DropdownMenuRadioGroup :model-value="checkedValue">
 						<DropdownMenuRadioItem :value="MAIN" :class="['version-item', VERSION_ITEM]" @select="switchVersion(null)">
@@ -454,7 +454,7 @@ function hasVersionEdits(version: ContentVersionMaybeNew | null) {
 					</DropdownMenuRadioGroup>
 
 					<template v-if="createVersionsAllowed">
-						<DropdownMenuSeparator class="my-1 border-t border-gray-200 dark:border-gray-800" />
+						<DropdownMenuSeparator class="my-1 border-t border-gray-200 dark:border-gray-700" />
 
 						<DropdownMenuItem :class="ITEM" @select="createDialogActive = true">
 							<BoIcon name="add" size="sm" class="text-gray-500 dark:text-gray-400" />
@@ -463,7 +463,7 @@ function hasVersionEdits(version: ContentVersionMaybeNew | null) {
 					</template>
 
 					<template v-if="currentVersion !== null">
-						<DropdownMenuSeparator class="my-1 border-t border-gray-200 dark:border-gray-800" />
+						<DropdownMenuSeparator class="my-1 border-t border-gray-200 dark:border-gray-700" />
 
 						<DropdownMenuItem
 							v-if="updateAllowed"

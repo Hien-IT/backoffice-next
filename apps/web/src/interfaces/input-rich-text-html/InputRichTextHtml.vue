@@ -505,6 +505,7 @@ const storageAssetPresetItems = computed(() =>
 
 		<BoDrawer
 			v-model="codeDrawerOpen"
+			popup
 			:title="t('wysiwyg_options.source_code')"
 			icon="code"
 			@cancel="closeCodeDrawer"
@@ -519,6 +520,7 @@ const storageAssetPresetItems = computed(() =>
 
 		<BoDrawer
 			v-model="imageDrawerOpen"
+			popup
 			:title="t('wysiwyg_options.image')"
 			icon="image"
 			@cancel="closeImageDrawer"
@@ -577,6 +579,7 @@ const storageAssetPresetItems = computed(() =>
 
 		<BoDrawer
 			v-model="mediaDrawerOpen"
+			popup
 			:title="t('wysiwyg_options.media')"
 			icon="slideshow"
 			@cancel="closeMediaDrawer"
@@ -589,7 +592,10 @@ const storageAssetPresetItems = computed(() =>
 					{ value: 'embed', label: t('embed') },
 				]"
 				:label="t('wysiwyg_options.media')"
+				content-class="min-h-47"
 			>
+				<!-- Owner 2026-12-11: min-h-47 = the Embed tab (label + textarea), so the popup keeps its height when the tab
+				changes (the upload area of Media is 30px lower; found by ui-invariants.browser.test.ts). -->
 				<template #content="{ item }">
 					<template v-if="item.value === 'video'">
 						<template v-if="mediaSelection">

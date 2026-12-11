@@ -231,13 +231,13 @@ function canMoveGroup(index: number, offset: -1 | 1) {
 const ICON_BTN =
 	'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400';
 const MENU =
-	'z-99999 min-w-40 space-y-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark';
+	'z-99999 min-w-40 space-y-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800';
 const ITEM =
 	'flex w-full cursor-pointer items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-start text-theme-sm font-medium text-gray-700 outline-hidden data-[disabled]:pointer-events-none data-[disabled]:text-gray-300 data-[highlighted]:bg-gray-100 data-[highlighted]:text-gray-800 dark:text-gray-400 dark:data-[disabled]:text-white/15 dark:data-[highlighted]:bg-white/5 dark:data-[highlighted]:text-gray-300';
 const DANGER =
 	'flex w-full cursor-pointer items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-start text-theme-sm font-medium text-error-600 outline-hidden data-[disabled]:pointer-events-none data-[disabled]:text-gray-300 data-[highlighted]:bg-error-50 dark:text-error-400 dark:data-[disabled]:text-white/15 dark:data-[highlighted]:bg-error-500/15';
 const ITEM_ICON = 'text-gray-500 dark:text-gray-400';
-const SEPARATOR = 'my-1 border-t border-gray-200 dark:border-gray-800';
+const SEPARATOR = 'my-1 border-t border-gray-200 dark:border-gray-700';
 </script>
 
 <template>

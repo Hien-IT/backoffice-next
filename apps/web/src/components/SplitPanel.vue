@@ -82,8 +82,10 @@ function onKeydown(event: KeyboardEvent) {
 		:ui="{
 			// Room for the 3px focus ring of the form inputs, which the scrolling pane clipped at its left edge; the negative
 			// margins keep the content where it was. `!`: the library's unlayered `.sp-start { overflow: hidden }` beats
-			// utilities; the panes scroll on their own as Directus routes/item.vue:1069-1077.
-			start: 'overflow-auto! -ms-1 -mt-1 ps-1 pe-1 pt-1 pb-1',
+			// utilities; the panes scroll on their own as Directus routes/item.vue:1069-1077. Collapsed (no live preview) the
+			// pane is as high as the form and the page scrolls, so it clips nothing: a menu that opens below the last field
+			// (the block editor toolbox) shows (owner 2026-12-11).
+			start: 'overflow-auto! -ms-1 -mt-1 ps-1 pe-1 pt-1 pb-1 [.sp-collapsed>&]:overflow-visible!',
 			divider:
 				'group touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400 [.sp-collapsed>&]:hidden',
 			end: 'overflow-y-auto!',

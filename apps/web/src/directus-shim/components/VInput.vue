@@ -321,7 +321,7 @@ const FRAME_INVALID =
 	'border-error-600 text-gray-800 focus-within:border-error-600 focus-within:ring-error-500/10 has-[input:focus-visible]:outline-error-600 dark:border-error-400 dark:text-white/90 dark:focus-within:border-error-400 dark:has-[input:focus-visible]:outline-error-400';
 const FRAME_ACTIVE = 'border-brand-500 ring-3 ring-brand-500/10 dark:border-brand-400';
 const FRAME_DISABLED =
-	'cursor-not-allowed border-gray-100 bg-gray-50 text-gray-500 dark:border-gray-800 dark:bg-white/[0.03]';
+	'cursor-not-allowed border-gray-200 bg-gray-100 text-gray-500 dark:border-gray-800 dark:bg-white/[0.03]';
 const INPUT =
 	'h-full min-w-0 flex-1 bg-transparent outline-hidden placeholder:text-gray-500 disabled:cursor-not-allowed dark:placeholder:text-gray-400 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
 // DR v-input.vue:561-567: a clickable input is not selectable.

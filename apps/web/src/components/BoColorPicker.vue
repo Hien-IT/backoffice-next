@@ -111,7 +111,7 @@ function isHex(hex: string): boolean {
 // `--theme--form--field--input--background` and `--theme--popover--menu--background`.
 const isDark = () => document.documentElement.classList.contains('dark');
 const fieldBackground = () => cssVar(isDark() ? '--color-gray-900' : '--color-white');
-const popoverBackground = () => cssVar(isDark() ? '--color-gray-dark' : '--color-white');
+const popoverBackground = () => cssVar(isDark() ? '--color-gray-800' : '--color-white');
 
 const isCssVar = computed(() => {
 	if (!props.modelValue) return false;
@@ -387,7 +387,7 @@ const FOCUS =
 	'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400';
 // No width here: the channel inputs are w-16 and `w-full` would win over it (slider squeezed to 0).
 const FIELD =
-	'rounded-lg border bg-transparent text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-500 focus:outline-hidden focus:ring-3 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-400 disabled:cursor-not-allowed disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-500 disabled:placeholder:text-gray-300 dark:disabled:border-gray-800 dark:disabled:bg-white/[0.03] dark:disabled:placeholder:text-white/15 read-only:bg-gray-50 dark:read-only:bg-white/[0.03]';
+	'rounded-lg border bg-transparent text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-500 focus:outline-hidden focus:ring-3 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-400 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-500 disabled:placeholder:text-gray-300 dark:disabled:border-gray-800 dark:disabled:bg-white/[0.03] dark:disabled:placeholder:text-white/15 read-only:bg-gray-50 dark:read-only:bg-white/[0.03]';
 const FIELD_VALID = `border-gray-300 focus:border-brand-500 focus:ring-brand-500/10 ${FOCUS} dark:border-gray-700 dark:focus:border-brand-400`;
 const FIELD_INVALID =
 	'border-error-600 focus:border-error-600 focus:ring-error-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error-600 dark:focus-visible:outline-error-400 dark:border-error-400 dark:focus:border-error-400';
@@ -460,7 +460,7 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 				:side-offset="4"
 				align="start"
 				:collision-padding="8"
-				class="z-99999 max-h-(--reka-popover-content-available-height) w-72 space-y-3 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark"
+				class="z-99999 max-h-(--reka-popover-content-available-height) w-72 space-y-3 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800"
 			>
 				<BoSelect
 					:model-value="colorType"
@@ -487,7 +487,7 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 						class="relative flex h-5 w-full touch-none items-center select-none"
 						@update:model-value="setValue(channel.type, channel.index, $event?.[0] ?? Number.NaN)"
 					>
-						<SliderTrack class="relative h-1.5 grow overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
+						<SliderTrack class="relative h-1.5 grow overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
 							<SliderRange class="absolute h-full rounded-full bg-brand-500 dark:bg-brand-400" />
 						</SliderTrack>
 						<SliderThumb
@@ -553,7 +553,7 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 							:class="[
 								FOCUS,
 								selectedHex !== null && presetHex(preset.color) === selectedHex
-									? 'ring-2 ring-brand-500 ring-offset-2 ring-offset-white dark:ring-brand-400 dark:ring-offset-gray-dark'
+									? 'ring-2 ring-brand-500 ring-offset-2 ring-offset-white dark:ring-brand-400 dark:ring-offset-gray-800'
 									: getPresetContrast(preset.color)
 										? 'low-contrast ring-1 ring-gray-500 ring-inset'
 										: '',

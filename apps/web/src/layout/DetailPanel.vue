@@ -50,7 +50,7 @@ function onOpen(open: boolean) {
 				align="end"
 				:side-offset="8"
 				:collision-padding="16"
-				class="z-99999 max-h-(--reka-popover-content-available-height) w-[333px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-gray-200 bg-white text-gray-800 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark dark:text-white/90"
+				class="z-99999 max-h-(--reka-popover-content-available-height) w-[333px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-gray-200 bg-white text-gray-800 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800 dark:text-white/90"
 				@focus-outside.prevent
 			>
 				<aside id="sidebar" :aria-label="$t('sidebar')">

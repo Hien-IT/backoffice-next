@@ -14,7 +14,7 @@ export const BO_DRAWER_DEPTH: InjectionKey<number> = Symbol('bo-drawer-depth');
 // 240 px panel on the end side from `xl`, a collapsible section at the top of the body below `xl`; not resizeable. No
 // "nudge" animation of a persistent drawer.
 import { DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui';
-import { computed, inject, provide, ref, useTemplateRef, watch } from 'vue';
+import { computed, inject, provide, ref, useSlots, useTemplateRef, watch } from 'vue';
 import BoIcon from '../BoIcon.vue';
 
 export type ApplyShortcut = 'meta+enter' | 'meta+s';
@@ -37,6 +37,8 @@ export interface Props {
 	wide?: boolean;
 	/** Spec 020 (DR v-drawer `sidebarLabel`): name of the sidebar, "Sidebar" when unset. */
 	sidebarLabel?: string | undefined;
+	/** Owner 2026-12-11 (D-226): a centred dialog as high as its content instead of the end-side panel. */
+	popup?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -50,6 +52,7 @@ const props = withDefaults(defineProps<Props>(), {
 	flush: false,
 	wide: false,
 	sidebarLabel: undefined,
+	popup: false,
 });
 
 const emit = defineEmits(['cancel', 'apply', 'update:modelValue']);
@@ -62,6 +65,23 @@ provide('main-element', scrollContainer);
 
 const depth = inject(BO_DRAWER_DEPTH, 0);
 provide(BO_DRAWER_DEPTH, depth + 1);
+
+const slots = useSlots();
+
+// D-226: each nested level is 3rem narrower and 1rem lower, so the popups below show as a dimmed stack.
+const popupStyle = computed(() => {
+	if (!props.popup) return undefined;
+
+	const max = props.wide ? '64rem' : slots['sidebar'] ? '880px' : '700px';
+	const inset = depth * 3;
+
+	return {
+		width: `calc(100% - ${2 + inset}rem)`,
+		maxWidth: `calc(${max} - ${inset}rem)`,
+		maxHeight: `calc(100dvh - ${2 + depth * 2}rem)`,
+		marginTop: `${depth}rem`,
+	};
+});
 
 const internalActive = computed({
 	get() {
@@ -139,11 +159,25 @@ const FOCUS =
 		<DialogPortal>
 			<DialogOverlay
 				class="bo-drawer-overlay fixed inset-0 z-99999"
-				:class="depth > 0 ? 'bg-transparent' : 'bg-gray-900/50 dark:bg-gray-950/80'"
+				:class="
+					depth === 0
+						? 'bg-gray-900/50 dark:bg-gray-950/80'
+						: popup
+							? 'bg-gray-900/40 dark:bg-gray-950/70'
+							: 'bg-transparent'
+				"
 			/>
 			<DialogContent
-				class="bo-drawer fixed inset-y-0 end-0 z-99999 flex w-full flex-col bg-white shadow-theme-xl outline-hidden dark:border-s dark:border-gray-800 dark:bg-gray-900"
-				:class="wide ? 'max-w-5xl' : flush ? '' : $slots['sidebar'] ? 'xl:w-[880px]' : 'xl:w-[640px]'"
+				class="bo-drawer fixed z-99999 flex flex-col bg-white shadow-theme-xl outline-hidden dark:bg-gray-900"
+				:class="
+					popup
+						? 'bo-popup top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl dark:border dark:border-gray-700'
+						: [
+								'inset-y-0 end-0 w-full dark:border-s dark:border-gray-800',
+								wide ? 'max-w-5xl' : flush ? '' : $slots['sidebar'] ? 'xl:w-[880px]' : 'xl:w-[640px]',
+							]
+				"
+				:style="popupStyle"
 				:data-depth="depth"
 				v-bind="subtitle ? {} : { 'aria-describedby': undefined }"
 				@escape-key-down="onEscape"
@@ -257,6 +291,29 @@ const FOCUS =
 	animation: bo-drawer-out 200ms ease-in;
 }
 
+/* Popup: fade and grow from 96 %; `scale`, since the centring uses `translate`. */
+.bo-drawer.bo-popup[data-state='open'] {
+	animation: bo-popup-in 200ms ease-out;
+}
+
+.bo-drawer.bo-popup[data-state='closed'] {
+	animation: bo-popup-out 150ms ease-in;
+}
+
+@keyframes bo-popup-in {
+	from {
+		opacity: 0;
+		scale: 0.96;
+	}
+}
+
+@keyframes bo-popup-out {
+	to {
+		opacity: 0;
+		scale: 0.96;
+	}
+}
+
 .bo-drawer-overlay[data-state='open'] {
 	animation: bo-drawer-fade-in 250ms ease-out;
 }
@@ -295,6 +352,7 @@ const FOCUS =
 
 @media (prefers-reduced-motion: reduce) {
 	.bo-drawer[data-state],
+	.bo-drawer.bo-popup[data-state],
 	.bo-drawer-overlay[data-state] {
 		animation: none;
 	}

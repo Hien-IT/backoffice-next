@@ -14,6 +14,7 @@ import DrawerFiles from '../../components/drawers/DrawerFiles.vue';
 import BoUpload from '../../components/files/BoUpload.vue';
 import { FORM_FIELD_A11Y } from '../../components/form/types.ts';
 import { i18n } from '../../lang/index.ts';
+import '../../styles/index.css';
 import { useSettingsStore } from '../../stores/settings.ts';
 import { fieldsOf, itemOf } from '../../test-utils/fixtures.ts';
 import InterfaceInputCode from '../input-code/InputCode.vue';
@@ -235,6 +236,24 @@ describe('input-rich-text-html in chromium', () => {
 
 		expect(editor.options.get('link_default_protocol')).toBe('http');
 		expect(editor.options.get('paste_data_images')).toBe(true);
+	});
+
+	// Owner 2026-12-11: in the form the editor is transparent (the frame draws the background); full screen covers the
+	// window, so it has the editor background or the page showed through it.
+	test('full screen covers the window with the editor background, light and dark', async () => {
+		const { editor } = await mountField('<p>Hello</p>');
+		const container = editor.getContainer() as HTMLElement;
+		expect(getComputedStyle(container).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+
+		editor.execCommand('mceFullScreen');
+		expect(container.classList).toContain('tox-fullscreen');
+		expect(getComputedStyle(container).position).toBe('fixed');
+		expect(getComputedStyle(container).backgroundColor).toBe('rgb(255, 255, 255)');
+
+		document.documentElement.classList.add('dark');
+		expect(getComputedStyle(container).backgroundColor).toBe('rgb(16, 24, 40)');
+		document.documentElement.classList.remove('dark');
+		editor.execCommand('mceFullScreen');
 	});
 
 	test('option:input-rich-text-html.font sets the content font', async () => {

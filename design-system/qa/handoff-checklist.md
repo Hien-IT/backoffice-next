@@ -51,6 +51,13 @@
 - [ ] Drawers and dialogs trap focus while open.
 - [ ] Labels, hints and errors linked (`for`, `aria-describedby`, `aria-invalid`); status never by color alone.
 - [ ] `prefers-reduced-motion` respected for sidebar and sub-menu transitions.
+- [ ] UI sweep green (owner 2026-12-11): `apps/web/src/components/form/ui-invariants.browser.test.ts` opens every
+      menu, select, picker, relational popup, WYSIWYG dialog and full screen of the fixture forms `bo_std`, `bo_groups`,
+      `bo_rel`, light and dark, and checks with `src/test-utils/ui-invariants.ts`: no layer cut off or outside the
+      window, no icon name drawn as text, no window-covering layer you can see through, AA contrast on the form and
+      in each open layer, Escape closes the layer, no height jump between the tabs of a dialog. A new interface or
+      popup gets a field in the fixture set so the sweep reaches it; an accepted problem goes into `KNOWN` with its
+      reason. Not covered: the Editor.js toolbar menus, colors that only look wrong to the eye.
 
 ## Attribution and release
 

@@ -111,7 +111,7 @@ const ITEM =
 				side="bottom"
 				align="start"
 				:side-offset="4"
-				class="z-99999 min-w-40 space-y-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
+				class="z-99999 min-w-40 space-y-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800"
 			>
 				<DropdownMenuItem v-if="!localDisabledOptions.has('edit-raw')" :class="ITEM" @select="$emit('edit-raw')">
 					<BoIcon name="code" size="sm" class="text-gray-500 dark:text-gray-400" />
@@ -134,7 +134,7 @@ const ITEM =
 					<BoIcon name="content_paste" size="sm" class="text-gray-500 dark:text-gray-400" />
 					{{ $t('paste_raw_value') }}
 				</DropdownMenuItem>
-				<DropdownMenuSeparator v-if="showDivider" class="my-1 border-t border-gray-200 dark:border-gray-800" />
+				<DropdownMenuSeparator v-if="showDivider" class="my-1 border-t border-gray-200 dark:border-gray-700" />
 				<DropdownMenuItem
 					v-if="!localDisabledOptions.has('reset-to-default')"
 					:disabled="modelValue === defaultValue"

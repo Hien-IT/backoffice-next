@@ -106,11 +106,11 @@ const SEARCH =
 				:side="side"
 				:align="align"
 				:side-offset="4"
-				class="custom-scrollbar z-99999 max-h-(--reka-dropdown-menu-content-available-height) min-w-40 space-y-1 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
+				class="custom-scrollbar z-99999 max-h-(--reka-dropdown-menu-content-available-height) min-w-40 space-y-1 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800"
 				@focusin="onContentFocusin"
 			>
 				<!-- Sticky over the content padding, so the items scroll under it. -->
-				<div v-if="showSearch" class="sticky -top-2 -mx-2 -mt-2 bg-white p-2 dark:bg-gray-dark">
+				<div v-if="showSearch" class="sticky -top-2 -mx-2 -mt-2 bg-white p-2 dark:bg-gray-800">
 					<div class="relative">
 						<input
 							ref="searchInput"
@@ -160,7 +160,7 @@ const SEARCH =
 							<BoIcon v-if="item.active" name="check" size="sm" class="ms-auto text-brand-500 dark:text-brand-400" />
 						</template>
 					</DropdownMenuItem>
-					<DropdownMenuSeparator v-if="item.divider" class="my-1 h-px bg-gray-200 dark:bg-gray-800" />
+					<DropdownMenuSeparator v-if="item.divider" class="my-1 h-px bg-gray-200 dark:bg-gray-700" />
 				</template>
 			</DropdownMenuContent>
 		</DropdownMenuPortal>

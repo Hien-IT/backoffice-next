@@ -541,12 +541,12 @@ describe('input states', () => {
 	test('disabled greys the frame and disables the input', () => {
 		const wrapper = mountInput({ ...fieldProps('input_string'), disabled: true });
 		expect(wrapper.find('input').attributes('disabled')).toBeDefined();
-		expect(wrapper.find('[data-input-frame]').classes()).toContain('bg-gray-50');
+		expect(wrapper.find('[data-input-frame]').classes()).toContain('bg-gray-100');
 	});
 
 	test('nonEditable keeps the normal look and hides the step arrows', () => {
 		const wrapper = mountInput({ ...fieldProps('input_integer'), disabled: true, nonEditable: true });
-		expect(wrapper.find('[data-input-frame]').classes()).not.toContain('bg-gray-50');
+		expect(wrapper.find('[data-input-frame]').classes()).not.toContain('bg-gray-100');
 		expect(wrapper.find('[data-step-up]').exists()).toBe(false);
 	});
 

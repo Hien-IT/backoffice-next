@@ -202,7 +202,7 @@ const PREVIEW =
 const INPUT =
 	'max-w-[40ch] border-0 border-b bg-transparent p-0 font-mono text-theme-sm text-brand-500 placeholder:text-gray-400 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-brand-400 dark:placeholder:text-gray-500 dark:focus-visible:outline-brand-400';
 const POPOVER =
-	'z-99999 max-h-(--reka-popover-content-available-height) overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark';
+	'z-99999 max-h-(--reka-popover-content-available-height) overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800';
 </script>
 
 <template>

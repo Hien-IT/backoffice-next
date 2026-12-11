@@ -22,7 +22,8 @@ element has the focus-visible recipe. "Changed" lines say what differs from Tail
   the visible `*` is `aria-hidden`.
 - Never convey state by color alone: status, validation and selection also have text or an icon shape.
 - Theme classes only (README, Rules). Every recipe includes its `dark:` classes.
-- Disabled controls are exempt from contrast (WCAG); they keep the TailAdmin disabled colors.
+- Disabled controls are exempt from contrast (WCAG). Light disabled fields are `border-gray-200 bg-gray-100` (owner
+  2026-12-11: the TailAdmin `border-gray-100 bg-gray-50` vanished on a white popup or card); dark keeps the TailAdmin colors.
 - TailAdmin writes `dark:bg-dark-900` and `hover:text-dark-900`: not theme colors, no effect. Do not copy them.
 - Global CSS that styles classes the app's own templates also carry goes in a layer below `utilities` (the Material
   Symbols font rule in `base`, the shim `.type-*` / `.form-grid` in `components`): unlayered CSS beats every utility, so
@@ -69,7 +70,7 @@ w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text
   `border-success-600 focus:border-success-600 focus:ring-success-500/10 dark:border-success-400 dark:focus:border-success-400`
   (+ `FOCUS`)
 - `FIELD_DISABLED`:
-  `disabled:cursor-not-allowed disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-500 disabled:placeholder:text-gray-300 dark:disabled:border-gray-800 dark:disabled:bg-white/[0.03] dark:disabled:placeholder:text-white/15`
+  `disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-500 disabled:placeholder:text-gray-300 dark:disabled:border-gray-800 dark:disabled:bg-white/[0.03] dark:disabled:placeholder:text-white/15`
 - Label: `mb-1.5 block text-sm font-semibold text-gray-800 dark:text-white/90`; disabled label
   `text-gray-300 dark:text-white/15`. Changed from TailAdmin (owner, 2026-10-17, feature 017): a field label is semibold
   gray-800 and an option label (Checkbox, Radio, Toggle, CheckboxTree row) normal gray-700 / dark gray-300, so a field
@@ -140,10 +141,10 @@ w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text
   `flex h-11 items-center justify-between gap-2 text-start FIELD data-[placeholder]:text-gray-500 dark:data-[placeholder]:text-gray-400`
   (+ `FIELD_INVALID` / `FIELD_DISABLED`); chevron 20px `text-gray-500 dark:text-gray-400`, `aria-hidden`
 - Content:
-  `z-99999 min-w-(--reka-select-trigger-width) max-h-(--reka-select-content-available-height) overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark`,
+  `z-99999 min-w-(--reka-select-trigger-width) max-h-(--reka-select-content-available-height) overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800`,
   `position="popper"`, `side-offset` 4; viewport `custom-scrollbar`
 - Item:
-  `relative flex cursor-pointer select-none items-center justify-between gap-2 rounded-lg px-3 py-2 text-theme-sm font-medium text-gray-700 outline-hidden data-[highlighted]:bg-gray-100 data-[state=checked]:bg-brand-50 data-[state=checked]:text-brand-600 data-[disabled]:pointer-events-none data-[disabled]:text-gray-300 dark:text-gray-300 dark:data-[highlighted]:bg-white/5 dark:data-[state=checked]:bg-brand-500/15 dark:data-[state=checked]:text-brand-400 dark:data-[disabled]:text-white/15`;
+  `relative flex cursor-pointer select-none items-center justify-between gap-2 rounded-lg px-3 py-2 text-theme-sm font-medium text-gray-700 outline-hidden data-[highlighted]:bg-gray-100 data-[state=checked]:bg-brand-50 data-[state=checked]:text-brand-600 data-[disabled]:pointer-events-none data-[disabled]:text-gray-300 dark:text-gray-300 dark:data-[highlighted]:bg-white/5 dark:data-[state=checked]:bg-brand-500/10 dark:data-[state=checked]:text-brand-400 dark:data-[disabled]:text-white/15`;
   checked item shows a check icon (`SelectItemIndicator`)
 - Empty: `px-3 py-2 text-theme-sm text-gray-500 dark:text-gray-400` "No options".
 - Choices of `select-dropdown` as the Directus v-select (2026-10-23/24): a choice whose value is `null` (the appearance
@@ -234,8 +235,12 @@ w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text
 - Icon trigger: `rounded-lg text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 FOCUS` +
   `aria-label`
 - Content:
-  `z-99999 min-w-40 space-y-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark`
+  `z-99999 min-w-40 space-y-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800`
   (user menu: `w-[260px] p-3`)
+- Dark surface (owner 2026-12-11): every floating surface (select, menu, popover, panel) is `gray-800` with a `gray-700`
+  border, and dividers inside it are `gray-700`. The TailAdmin `gray-dark` + `gray-800` border matched the dark card
+  (`white/[0.03]` on gray-900, #192130) and the menu could not be told from the form under it. Checked tints are
+  `brand-500/10` (brand-400 text 4.68:1; at /15 it is 4.44:1 on gray-800) and the hovered calendar today is `brand-300`.
 - Item:
   `flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-start text-theme-sm font-medium text-gray-700 outline-hidden data-[highlighted]:bg-gray-100 data-[highlighted]:text-gray-800 data-[disabled]:pointer-events-none data-[disabled]:text-gray-300 dark:text-gray-400 dark:data-[highlighted]:bg-white/5 dark:data-[highlighted]:text-gray-300`;
   item icon `text-gray-500 dark:text-gray-400`, `aria-hidden`
@@ -348,7 +353,7 @@ Shared parts (each component declares the constants it uses locally; there is no
 
 - `POPOVER` (panel of popover pickers): Reka `PopoverRoot` / `PopoverTrigger` / `PopoverPortal` / `PopoverContent`
   (`side-offset` 4, `align="start"`, `collision-padding` 8),
-  `z-99999 max-h-(--reka-popover-content-available-height) overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark`.
+  `z-99999 max-h-(--reka-popover-content-available-height) overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800`.
   Focus moves into the content, Esc and outside click close, focus returns to the trigger (Reka). Where Reka's auto
   focus lands on the popper wrapper (no `tabindex`), the component focuses the `[role="dialog"]` content itself
   (ItemsMenu, UserPopover). Used by Datetime, ColorPicker, IconPicker, UserPopover, ItemsMenu and the markdown table
@@ -542,7 +547,9 @@ Shared parts (each component declares the constants it uses locally; there is no
   `text-theme-xs text-gray-500 dark:text-gray-400`. Types `dateTime`, `date`, `time` show no zone. Deviation: no clear
   button in the footer (clear is on the trigger, as Directus).
 - Keyboard (Reka): arrows move days, PageUp/PageDown months, Home/End week, Enter/Space select; segments: arrows change,
-  digits type, Tab next; Esc closes, focus returns to the trigger.
+  digits type, Tab next; Esc closes, focus returns to the trigger. A Reka time segment prevents the default of every key
+  but Tab, so the popover would not dismiss on Esc there: the TimeField root emits `close` on Esc (owner 2026-12-11,
+  `BoDatePicker.test.ts`).
 
 ### Slider (`BoSlider`; Directus `slider`)
 
@@ -646,7 +653,7 @@ Shared parts (each component declares the constants it uses locally; there is no
   and by `VCollectionFieldTemplate`.
 - Field: `relative flex h-11 w-full items-center gap-2 rounded-lg border border-gray-300 ps-4 pe-1.5 text-sm
   shadow-theme-xs focus-within:border-brand-500 focus-within:ring-3 focus-within:ring-brand-500/10` (dark
-  `border-gray-700 bg-gray-900 text-white/90`); disabled `border-gray-100 bg-gray-50 text-gray-500`.
+  `border-gray-700 bg-gray-900 text-white/90`); disabled `border-gray-200 bg-gray-100 text-gray-500`.
 - Content: a `contenteditable` `role="textbox"` in `font-mono text-theme-xs`, one line; the text between fields stays
   text, each `{{ field }}` is a chip button `.selected-field` `mx-1 rounded-md bg-brand-50 px-1 text-brand-600` (dark
   `bg-brand-500/15 text-brand-400`) with the field name, `data-field` the path; hover `bg-error-600 text-white` (a
@@ -733,7 +740,7 @@ Shared parts (each component declares the constants it uses locally; there is no
     `#0023C4`, Ocean `#0B6E99`, Teal `#00796B`, Forest `#2E7D32`, Burgundy `#8B1E3F`, Magenta `#B5179E`, Burnt Orange
     `#C2410C`, white text 5.1:1 or more on each): `grid grid-cols-8 gap-2`; button `h-6 w-6 rounded-md FOCUS`, color by `style`, Tooltip
     and `aria-label` = preset name or value, `aria-pressed`; selected adds
-    `ring-2 ring-brand-500 ring-offset-2 ring-offset-white dark:ring-brand-400 dark:ring-offset-gray-dark`, low contrast
+    `ring-2 ring-brand-500 ring-offset-2 ring-offset-white dark:ring-brand-400 dark:ring-offset-gray-800`, low contrast
     with the popover adds `ring-1 ring-gray-500 ring-inset`.
 - Deviation: the mode Select is the Tier 1 `h-11` size (the draft said `h-9`); since D-201 (owner 2026-10-31) the
   native picker button is icon-only (it had the text label) and the default presets drop Directus Yellow, Orange and
@@ -774,7 +781,7 @@ Shared parts (each component declares the constants it uses locally; there is no
   `border-gray-300 bg-transparent focus-within:border-brand-500 focus-within:ring-3 focus-within:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:focus-within:border-brand-400`;
   invalid
   `border-error-600 bg-transparent focus-within:border-error-600 focus-within:ring-3 focus-within:ring-error-500/10 dark:border-error-400 dark:bg-gray-900`;
-  disabled `border-gray-100 bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03]`.
+  disabled `border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-white/[0.03]`.
 - Toolbar row: Reka `ToolbarRoot` (`aria-label`, `aria-controls` = editor)
   `flex flex-wrap items-center gap-0.5 border-b border-gray-200 bg-gray-50 px-2 py-1.5 dark:border-gray-800 dark:bg-white/[0.03]`;
   buttons use the exported `EDITOR_TOOLBAR_BUTTON` = `ICON_BTN` +
@@ -817,13 +824,21 @@ Shared parts (each component declares the constants it uses locally; there is no
   gray-400, border gray-300 / gray-700, primary brand-500 / brand-400, danger error-600 / error-400, tooltips gray-900 /
   gray-800 with white); `bordered` → BoEditorFrame, else a plain block; content
   `rounded-lg px-[1.8125rem] py-3 text-sm text-gray-800 dark:text-white/90`, `role="group"` labelled by the field label.
-  Image upload: a Drawer with a preview and the Upload, library through DrawerFiles.
+  Image upload: a popup (D-226) with a preview and the Upload, library through DrawerFiles. Owner 2026-12-11: the frame
+  of this editor does not clip (`[&>.bo-editor-frame]:overflow-visible`, it has no toolbar to round), so the toolbox and
+  block menus show below the last block, and the collapsed Content split pane (`SplitPanel`, no live preview) is
+  `overflow-visible` for the same reason; tune icons use `'Material Symbols Rounded'` 18px (DR's `'Material Symbols'`
+  showed the icon name as text) with the Editor.js `ce-popover-item__icon--tool` gap; the menu separator is
+  `--bo-ej-border`; the Editor.js `.cdx-button` (image upload) has the primary Button colors in both themes, white on
+  brand-500, hover brand-600 (white on the dark `--bo-ej-primary` brand-400 was 2.87:1).
 - Rich text HTML (TinyMCE 6.8.6, 013, duyệt 2026-10-15): the editor sits in BoEditorFrame (the frame draws the FIELD
   border and focus ring; TinyMCE's own border and inner ring are removed); skin `oxide` with `tinymce-overrides.css`
   mapping its colors to tokens through `--bo-tx-*` variables (light and `html.dark`, transparent toolbar), icons
   Material Symbols; content iframe CSS from `get-editor-styles.ts` on tokens via `cssVar()` (read at init, a theme
   switch applies on remount, as in Directus). Link: BoDialog form (Enter saves); source code, image and media: BoDrawer
-  (media tabs with BoTabs); uploads with BoUpload and DrawerFiles. TinyMCE popups use z-index 100000, fullscreen 99999.
+  popups (D-226; media tabs with BoTabs, content `min-h-47` = the Embed tab, so the popup keeps its height between the tabs); uploads with BoUpload and DrawerFiles. TinyMCE popups use z-index 100000,
+  fullscreen 99999 with the editor background `--bo-tx-bg` (owner 2026-12-11: the editor is transparent in the form, so
+  full screen showed the page through it).
 - Soft-length counter (Directus `softLength`), markdown (BoEditorFrame `data-remaining`):
   `mt-1.5 flex justify-end text-theme-xs tabular-nums`, `text-gray-500 dark:text-gray-400`; below 10 % remaining
   `text-warning-700 dark:text-warning-400`, below 5 % `text-error-600 dark:text-error-400` (Directus thresholds; the
@@ -891,11 +906,12 @@ Shared parts (each component declares the constants it uses locally; there is no
   `cursor-not-allowed text-gray-300 dark:text-gray-600`. Dragging is mouse only, as Directus; the keyboard path is the
   row menu of the caller (SortableList row menu items).
 - Resize handle (`th` `relative`, Directus `showResize`):
-  `absolute end-0 top-0 z-1 h-full w-2 cursor-col-resize after:absolute after:inset-y-2 after:end-0 after:w-px after:bg-gray-300 hover:after:bg-brand-500 dark:after:bg-gray-700 dark:hover:after:bg-brand-400`,
+  `absolute end-0 top-0 z-1 h-full w-2 cursor-col-resize after:absolute after:top-1/2 after:end-0 after:h-4 after:w-px after:-translate-y-1/2 after:bg-gray-300 hover:after:bg-brand-500 dark:after:bg-gray-700 dark:hover:after:bg-brand-400`,
   `aria-hidden`, pointer only (minimum 32px, RTL aware). The line is the control border color (gray-300 / dark
   gray-700, owner 2026-12-10): gray-200 / gray-800 could not be seen on the header, so nothing showed where to drag.
   Handle and line stay inside the `th` (2026-12-11): the `th` is `truncate` (overflow hidden), so the earlier
-  `-end-1` + `after:start-1/2` line sat just past its edge and was clipped away.
+  `-end-1` + `after:start-1/2` line sat just past its edge and was clipped away. The line is a centred 16 px mark (owner 2026-12-11: the
+  line over most of the header height read as heavy column dividers; DR draws 60 %); the hit area keeps the full height.
 - Open: keyboard resize is not built (Directus has none). The draft proposal (`role="separator"`
   `aria-orientation="vertical"` `tabindex="0"` + `FOCUS`, Left/Right ± 10px) needs an owner decision and a D-xx if
   wanted.
@@ -995,7 +1011,7 @@ Shared parts (each component declares the constants it uses locally; there is no
 - Icon variant (`triggerClass`, translations display):
   `flex shrink-0 rounded text-gray-500 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100 FOCUS motion-reduce:transition-none dark:text-gray-400`
   with an `aria-label`.
-- Content: `POPOVER min-w-48 p-2` + `PopoverArrow` `fill-white dark:fill-gray-dark`; focus moves into the content.
+- Content: `POPOVER min-w-48 p-2` + `PopoverArrow` `fill-white dark:fill-gray-800`; focus moves into the content.
   related-values rows `flex items-center gap-2 px-3 py-2 text-theme-sm text-gray-700 dark:text-gray-400` with the
   rendered template and an icon link `launch` (`aria-label` `open`,
   `rounded text-gray-500 hover:text-brand-500 FOCUS dark:text-gray-400 dark:hover:text-brand-400`) to the item
@@ -1105,7 +1121,7 @@ design owner reviews them before 014 closes (SC-009; review checklist
 pair in 014).
 
 Shared menu classes (Reka `DropdownMenu`, declared locally in each component): panel
-`z-99999 min-w-40 space-y-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark`;
+`z-99999 min-w-40 space-y-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800`;
 item
 `flex w-full cursor-pointer items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-start text-theme-sm font-medium text-gray-700 outline-hidden data-[highlighted]:bg-gray-100 data-[highlighted]:text-gray-800 data-[disabled]:text-gray-300 dark:text-gray-400 dark:data-[highlighted]:bg-white/5 dark:data-[highlighted]:text-gray-300`
 with a `sm` icon `text-gray-500 dark:text-gray-400`; checked radio item `menu-dropdown-item-active`; danger item
@@ -1999,7 +2015,7 @@ approved by the owner and design owner on 2026-10-21 (SC-008, T201). Tokens and 
   a Bo* component exists the shim wraps it (optional props added to the Bo* component keep their old default); where
   none exists the shim is built on the Reka primitive named below with the same tokens, `FOCUS` and states.
 - `BoPopover` (new shared component, Reka `PopoverRoot`/`PopoverTrigger`/`PopoverContent`): panel
-  `rounded-xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark`, offset 8 px,
+  `rounded-xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800`, offset 8 px,
   `side`/`align` from the Directus `placement`, Esc closes and focus returns to the activator; `v-model:open`. `VMenu`
   sits on it; its content lists use the menu item recipe of `BoMenu`.
 - Dialog without a title (`VDialog`): the `BoDialog` panel without the header row, `aria-label` from the first heading

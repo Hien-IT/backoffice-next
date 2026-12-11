@@ -419,7 +419,7 @@ const PROSE =
 								:side-offset="4"
 								align="start"
 								:collision-padding="8"
-								class="table-options z-99999 grid w-64 grid-cols-2 gap-3 rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
+								class="table-options z-99999 grid w-64 grid-cols-2 gap-3 rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800"
 							>
 								<BoInput v-model="table.rows" type="number" :label="t('rows')" min="1" />
 								<BoInput v-model="table.columns" type="number" :label="t('columns')" min="1" />

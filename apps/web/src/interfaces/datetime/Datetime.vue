@@ -110,7 +110,7 @@ onUnmounted(() => {
 // component-specs FIELD / FIELD_DISABLED / FOCUS / ICON_BTN, POPOVER.
 const FOCUS =
 	'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400';
-const FIELD = `flex h-11 w-full items-center gap-2 rounded-lg border bg-transparent px-4 pe-20 text-start text-sm text-gray-800 shadow-theme-xs focus:outline-hidden focus:ring-3 dark:bg-gray-900 dark:text-white/90 disabled:cursor-not-allowed disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-500 dark:disabled:border-gray-800 dark:disabled:bg-white/[0.03] ${FOCUS}`;
+const FIELD = `flex h-11 w-full items-center gap-2 rounded-lg border bg-transparent px-4 pe-20 text-start text-sm text-gray-800 shadow-theme-xs focus:outline-hidden focus:ring-3 dark:bg-gray-900 dark:text-white/90 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-500 dark:disabled:border-gray-800 dark:disabled:bg-white/[0.03] ${FOCUS}`;
 const FIELD_VALID =
 	'border-gray-300 focus:border-brand-500 focus:ring-brand-500/10 data-[state=open]:border-brand-500 data-[state=open]:ring-3 data-[state=open]:ring-brand-500/10 dark:border-gray-700 dark:focus:border-brand-400 dark:data-[state=open]:border-brand-400';
 const FIELD_INVALID =
@@ -169,7 +169,7 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 				:side-offset="4"
 				align="start"
 				:collision-padding="8"
-				class="z-99999 max-h-(--reka-popover-content-available-height) w-auto overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark"
+				class="z-99999 max-h-(--reka-popover-content-available-height) w-auto overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800"
 			>
 				<BoDatePicker
 					:type="type"

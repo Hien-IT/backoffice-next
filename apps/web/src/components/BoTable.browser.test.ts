@@ -177,6 +177,8 @@ test('showResize: the resize line is drawn inside the header cell, which clips i
 	const x = box.left + parseFloat(line.left) + parseFloat(line.width) / 2;
 
 	expect(line.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+	// Owner 2026-12-11: a centred 16px mark, not a line over the header height.
+	expect(line.height).toBe('16px');
 	// elementFromPoint honours overflow clipping: a line outside the th would hit the next header cell.
 	expect(document.elementFromPoint(x, box.top + box.height / 2)).toBe(handle);
 });

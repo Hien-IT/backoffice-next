@@ -268,7 +268,7 @@ function selectIcon(icon: string) {
 const FOCUS =
 	'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400';
 const FIELD =
-	'w-full rounded-lg border bg-transparent text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-500 focus:outline-hidden focus:ring-3 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-400 disabled:cursor-not-allowed disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-500 dark:disabled:border-gray-800 dark:disabled:bg-white/[0.03]';
+	'w-full rounded-lg border bg-transparent text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-500 focus:outline-hidden focus:ring-3 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-gray-400 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-500 dark:disabled:border-gray-800 dark:disabled:bg-white/[0.03]';
 const FIELD_VALID = `border-gray-300 focus:border-brand-500 focus:ring-brand-500/10 ${FOCUS} dark:border-gray-700 dark:focus:border-brand-400`;
 const FIELD_INVALID =
 	'border-error-600 focus:border-error-600 focus:ring-error-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error-600 dark:focus-visible:outline-error-400 dark:border-error-400 dark:focus:border-error-400';
@@ -326,7 +326,7 @@ const ICON = `flex h-10 w-10 items-center justify-center rounded-lg text-gray-70
 				:side-offset="4"
 				align="start"
 				:collision-padding="8"
-				class="z-99999 max-h-(--reka-popover-content-available-height) w-[min(28rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-gray-200 bg-white p-0 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark"
+				class="z-99999 max-h-(--reka-popover-content-available-height) w-[min(28rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-gray-200 bg-white p-0 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800"
 			>
 				<div class="relative m-3">
 					<label :for="`${triggerId}-search`" class="sr-only">{{ t('search') }}</label>

@@ -125,6 +125,54 @@ test('the panel is full width below xl and 640px from xl', async () => {
 	expect(Math.round(panel.getBoundingClientRect().width)).toBe(expected);
 });
 
+// D-226: the drawers of relational fields are a centred popup as high as their content, at most 700px wide.
+test('popup: centred in the window, as high as its content, at most 700px wide', async () => {
+	mount(BoDrawer, {
+		props: { title: 'Popup', modelValue: true, popup: true },
+		slots: { default: () => h('p', 'Short body') },
+		global: { plugins: [i18n] },
+		attachTo: document.body,
+	});
+	await vi.waitFor(() => expect(dialogCount()).toBe(1));
+	// The open animation scales the box from 96 %.
+	await new Promise((resolve) => setTimeout(resolve, 300));
+
+	const box = document.querySelector<HTMLElement>('[role="dialog"]')!.getBoundingClientRect();
+	expect(Math.abs(box.left + box.width / 2 - window.innerWidth / 2)).toBeLessThan(1);
+	expect(Math.abs(box.top + box.height / 2 - window.innerHeight / 2)).toBeLessThan(1);
+	expect(box.width).toBeLessThanOrEqual(700);
+	expect(box.height).toBeLessThan(window.innerHeight / 2);
+});
+
+// D-226: a nested popup dims the one below and is 3rem narrower and 1rem lower, so the stack shows.
+test('nested popup: dims the popup below, 48px narrower and 16px lower', async () => {
+	mount(
+		{
+			render: () =>
+				h(
+					BoDrawer,
+					{ title: 'Outer', modelValue: true, popup: true },
+					{
+						default: () => [
+							h('p', 'Outer body'),
+							h(BoDrawer, { title: 'Inner', modelValue: true, popup: true }, { default: () => h('p', 'Inner') }),
+						],
+					},
+				),
+		},
+		{ global: { plugins: [i18n] }, attachTo: document.body },
+	);
+	await vi.waitFor(() => expect(dialogCount()).toBe(2));
+	await new Promise((resolve) => setTimeout(resolve, 300));
+
+	const [outer, inner] = [...document.querySelectorAll<HTMLElement>('[role="dialog"]')];
+	expect(outer!.getBoundingClientRect().width - inner!.getBoundingClientRect().width).toBeCloseTo(48, 0);
+	expect(getComputedStyle(inner!).marginTop).toBe('16px');
+
+	const overlays = [...document.querySelectorAll<HTMLElement>('.bo-drawer-overlay')];
+	expect(getComputedStyle(overlays[1]!).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+});
+
 // T094: a body child that takes the focus on mount (BoForm autofocus in the list and item drawers) ran before Reka's
 // FocusScope recorded the opener, so the focus went to the body on close.
 test('focus returns to the opener when the drawer content focuses itself on mount', async () => {

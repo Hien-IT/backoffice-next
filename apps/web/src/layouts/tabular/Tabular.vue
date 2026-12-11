@@ -233,9 +233,9 @@ const ROW_BTN = ICON_BTN.replace('h-8 w-8', 'h-7 w-7');
 const ITEM =
 	'flex w-full cursor-pointer items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-start text-theme-sm font-medium text-gray-700 outline-hidden data-[disabled]:pointer-events-none data-[disabled]:text-gray-300 data-[highlighted]:bg-gray-100 data-[highlighted]:text-gray-800 data-[state=checked]:menu-dropdown-item-active dark:text-gray-400 dark:data-[disabled]:text-white/15 dark:data-[highlighted]:bg-white/5 dark:data-[highlighted]:text-gray-300';
 const ITEM_ICON = 'text-gray-500 dark:text-gray-400';
-const SEPARATOR = 'my-1 border-t border-gray-200 dark:border-gray-800';
+const SEPARATOR = 'my-1 border-t border-gray-200 dark:border-gray-700';
 const POPOVER =
-	'z-99999 max-h-(--reka-popover-content-available-height) w-80 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark';
+	'z-99999 max-h-(--reka-popover-content-available-height) w-80 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800';
 </script>
 
 <template>

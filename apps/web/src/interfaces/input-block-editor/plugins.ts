@@ -198,7 +198,8 @@ export class ImageTool extends BaseImageTool {
 			tuneElement.classList.add('ce-popover-item');
 
 			const iconElement = document.createElement('div');
-			iconElement.classList.add('ce-popover-item__icon');
+			// `--tool`: Editor.js' 4px gap between icon and title, which its own tunes (Move up, Delete) have.
+			iconElement.classList.add('ce-popover-item__icon', 'ce-popover-item__icon--tool');
 			const iElement = document.createElement('i');
 			iElement.innerHTML = tune.icon;
 			iconElement.appendChild(iElement);

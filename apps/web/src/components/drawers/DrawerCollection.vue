@@ -193,6 +193,7 @@ function useActions() {
 			:title="t('select_item')"
 			:subtitle="collectionInfo?.name ?? null"
 			:icon="collectionInfo?.icon ?? 'box'"
+			popup
 			v-bind="drawerProps"
 			@cancel="cancel"
 			@apply="save"

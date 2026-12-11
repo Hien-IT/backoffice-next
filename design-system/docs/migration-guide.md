@@ -67,7 +67,9 @@ were rewritten. `apps/web` still has its own copy of the old tokens (`src/styles
 - Every color class has its `dark:` partner in the same `class` attribute: `bg-white dark:bg-gray-900`,
   `text-gray-800 dark:text-white/90`, `border-gray-200 dark:border-gray-800`. No separate dark stylesheet.
 - Dark surfaces are layered with white at low opacity on `gray-900`: card `white/[0.03]`, subtle fill `white/5`, hover
-  `white/5` or `white/[0.07]`; popovers use `gray-dark`.
+  `white/5` or `white/[0.07]`; popovers use `gray-800` with a `gray-700` border (owner 2026-12-11: `gray-dark` matched the
+  card). Rows below measured "over `gray-dark`" are about 8 % lower on `gray-800`; all text pairs stay at or above 4.5:1
+  except the two fixed in code (checked tint `brand-500/10`, hovered calendar today `brand-300`).
 - Tints become the 500 color at 12–15 % (`dark:bg-brand-500/[0.12]`, `dark:bg-success-500/15`) and text moves one step
   lighter (`brand-500` → `brand-400`).
 - Images with a dark variant use the `dark:hidden` / `hidden dark:block` pair (logo, 404 illustration).
@@ -150,7 +152,7 @@ points of feature 013 for the design owner, and the control border rows marked "
 | dark  | `brand-400`      | `brand-500/0.12`      | Active menu item                                                                                          | 5.52:1  | 4.5:1  | pass   |
 | dark  | `brand-400`      | `gray-900`            | Link                                                                                                      | 6.18:1  | 4.5:1  | pass   |
 | dark  | `gray-400`       | `white/0.03`          | Secondary text in card                                                                                    | 6.41:1  | 4.5:1  | pass   |
-| dark  | `gray-400`       | `gray-dark`           | Dropdown item                                                                                             | 6.19:1  | 4.5:1  | pass   |
+| dark  | `gray-400`       | `gray-800`            | Dropdown item                                                                                             | 5.71:1  | 4.5:1  | pass   |
 | dark  | `gray-400`       | `gray-800`            | Outline button, avatar fallback icon                                                                      | 5.71:1  | 4.5:1  | pass   |
 | dark  | `gray-400`       | `white/0.05`          | Modal close icon                                                                                          | 6.07:1  | 4.5:1  | pass   |
 | dark  | `error-400`      | `gray-900`            | Field error message                                                                                       | 6.37:1  | 4.5:1  | pass   |

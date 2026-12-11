@@ -48,7 +48,7 @@ const {
 				:side-offset="sideOffset"
 				:align-offset="alignOffset"
 				:arrow-padding="arrowPadding"
-				class="bo-popover z-99999 rounded-xl border border-gray-200 bg-white text-theme-sm text-gray-700 shadow-theme-lg outline-hidden dark:border-gray-800 dark:bg-gray-dark dark:text-gray-400"
+				class="bo-popover z-99999 rounded-xl border border-gray-200 bg-white text-theme-sm text-gray-700 shadow-theme-lg outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
 			>
 				<div
 					class="custom-scrollbar max-h-(--reka-popover-content-available-height) overflow-y-auto rounded-[inherit]"
@@ -56,7 +56,7 @@ const {
 				>
 					<slot :close="() => (open = false)" />
 				</div>
-				<PopoverArrow v-if="arrow" :width="12" :height="6" class="fill-white dark:fill-gray-dark" />
+				<PopoverArrow v-if="arrow" :width="12" :height="6" class="fill-white dark:fill-gray-800" />
 			</PopoverContent>
 		</PopoverPortal>
 	</PopoverRoot>

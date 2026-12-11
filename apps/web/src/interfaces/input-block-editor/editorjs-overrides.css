@@ -162,12 +162,22 @@
 	border-radius: 0.25rem;
 }
 
+/* Editor.js draws it in its light border color (#eff0f1), a white line in dark mode. */
+.codex-editor .ce-popover-item-separator__line {
+	background: var(--bo-ej-border);
+}
+
 .codex-editor .ce-popover-item--active .ce-popover-item__icon {
 	color: var(--bo-ej-primary);
 }
 
+/* Owner 2026-12-11: DR names the font 'Material Symbols'; the app ships 'Material Symbols Rounded' (styles/fonts.css), so
+   the "Open Image" tune showed its icon name as text. 18px fits the 26px icon box. */
 .codex-editor .ce-popover-item__icon i {
-	font-family: 'Material Symbols', sans-serif;
+	font-family: 'Material Symbols Rounded', sans-serif;
+	font-size: 1.125rem;
+	line-height: 1;
+	font-feature-settings: 'liga';
 	font-style: normal;
 	font-variant: normal;
 	text-rendering: auto;
@@ -291,23 +301,24 @@
 	border-block-start-color: var(--bo-ej-border);
 }
 
-/* Buttons */
+/* Buttons: the primary Button colors in both themes (owner 2026-12-11; white on the dark --bo-ej-primary, brand-400,
+   was 2.87:1, found by ui-invariants.browser.test.ts). */
 
 .codex-editor .cdx-button {
-	color: var(--bo-ej-on-inverted);
+	color: var(--color-white);
 	font-weight: 600;
 	font-size: 0.875rem;
 	text-decoration: none;
-	background-color: var(--bo-ej-primary);
-	border: var(--bo-ej-border-width) solid var(--bo-ej-primary);
+	background-color: var(--color-brand-500);
+	border: var(--bo-ej-border-width) solid var(--color-brand-500);
 	border-radius: var(--bo-ej-radius);
 	cursor: pointer;
 }
 
 .codex-editor .cdx-button:hover {
-	color: var(--bo-ej-on-inverted);
-	background-color: var(--bo-ej-primary-accent);
-	border-color: var(--bo-ej-primary-accent);
+	color: var(--color-white);
+	background-color: var(--color-brand-600);
+	border-color: var(--color-brand-600);
 }
 
 /* Paragraph */

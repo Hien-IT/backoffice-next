@@ -221,7 +221,7 @@ const ADD_BTN =
 const MENU_ITEM =
 	'menu-dropdown-item menu-dropdown-item-inactive min-h-9 w-full cursor-pointer gap-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400';
 const POPOVER =
-	'z-99999 max-h-(--reka-popover-content-available-height) w-80 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark';
+	'z-99999 max-h-(--reka-popover-content-available-height) w-80 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800';
 </script>
 
 <template>
@@ -305,7 +305,7 @@ const POPOVER =
 							<button type="button" class="add-group" :class="MENU_ITEM" @click="addNode('$group')">
 								{{ $t('interfaces.filter.add_group') }}
 							</button>
-							<hr class="border-gray-200 dark:border-gray-800" />
+							<hr class="border-gray-200 dark:border-gray-700" />
 						</template>
 					</FieldList>
 
@@ -313,7 +313,7 @@ const POPOVER =
 						<button type="button" class="add-group" :class="MENU_ITEM" @click="addNode('$group')">
 							{{ $t('interfaces.filter.add_group') }}
 						</button>
-						<hr class="border-gray-200 dark:border-gray-800" />
+						<hr class="border-gray-200 dark:border-gray-700" />
 						<input
 							v-model="newKey"
 							class="w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-theme-sm text-gray-800 placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-hidden dark:border-gray-700 dark:text-white/90 dark:placeholder:text-white/30"

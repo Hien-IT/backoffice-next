@@ -14,6 +14,7 @@ import { useRelationsStore } from '../../stores/relations.ts';
 import { useUserStore } from '../../stores/user.ts';
 import { assertOnlyKnownRequests, calls, mockFixtureApi } from '../../test-utils/fetch.ts';
 import { type FixtureUser, loadSnapshot } from '../../test-utils/fixtures.ts';
+import BoDrawer from './BoDrawer.vue';
 import DrawerItem from './DrawerItem.vue';
 
 enableAutoUnmount(afterEach);
@@ -148,6 +149,15 @@ describe('edit an existing item', () => {
 });
 
 describe('create', () => {
+	// D-226: relational fields open a centred popup; `popup: false` keeps the end-side drawer (Insights List panel).
+	test('opens as a popup by default; popup false keeps the drawer', async () => {
+		const wrapper = await mountItem({ primaryKey: '+' });
+		expect(wrapper.findComponent(BoDrawer).props('popup')).toBe(true);
+
+		await wrapper.setProps({ popup: false });
+		expect(wrapper.findComponent(BoDrawer).props('popup')).toBe(false);
+	});
+
 	test('enables save for a new item without edits; title "Creating Item in"', async () => {
 		await mountItem({ primaryKey: '+' });
 
@@ -262,6 +272,25 @@ describe('unsaved-changes dialog (FR-084)', () => {
 		(other.vm as unknown as { cancel: () => void }).cancel();
 		await flushPromises();
 		expect(other.emitted('update:active')).toEqual([[false]]);
+	});
+
+	// Owner 2026-12-11: select-dropdown-m2o passes the related item it read as `edits`; Escape on an untouched drawer
+	// asked "Discard All Changes" (found by ui-invariants.browser.test.ts).
+	test('cancel closes at once when only the `edits` given by the field are there; a change made here asks', async () => {
+		const wrapper = await mountItem({ primaryKey: 2, edits: { id: 2, name: 'Target two' } });
+		(wrapper.vm as unknown as { cancel: () => void }).cancel();
+		await flushPromises();
+		const asks = () =>
+			[...document.querySelectorAll('[role="dialog"]')].some((d) => d.textContent?.includes('Discard All Changes'));
+		expect(asks()).toBe(false);
+		expect(wrapper.emitted('update:active')).toEqual([[false]]);
+
+		const changed = await mountItem({ primaryKey: 2, edits: { id: 2, name: 'Target two' } });
+		await type('name', 'Dirty');
+		(changed.vm as unknown as { cancel: () => void }).cancel();
+		await flushPromises();
+		expect(asks()).toBe(true);
+		expect(changed.emitted('update:active')).toBeUndefined();
 	});
 });
 

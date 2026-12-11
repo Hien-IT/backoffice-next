@@ -95,6 +95,7 @@ async function saveEdits(item: Record<string, any>) {
 			</li>
 		</ul>
 		<DrawerItem
+			:popup="false"
 			:active="!!currentlyEditing"
 			:collection="collection"
 			:primary-key="currentlyEditing ?? '+'"

@@ -386,7 +386,7 @@ const TEXT_BTN =
 </script>
 
 <template>
-	<BoDrawer v-model="active" :title="drawerTitle" icon="translate" @cancel="active = false">
+	<BoDrawer v-model="active" popup :title="drawerTitle" icon="translate" @cancel="active = false">
 		<div class="flex flex-col gap-4.5 p-6">
 			<section>
 				<p class="m-0 mb-2.5 text-sm font-medium text-gray-700 dark:text-gray-400">

@@ -313,6 +313,7 @@ const ROW_BUTTON =
 		</div>
 
 		<BoDrawer
+			popup
 			:model-value="drawerOpen"
 			:title="displayValue || headerPlaceholder || t('empty_item')"
 			persistent

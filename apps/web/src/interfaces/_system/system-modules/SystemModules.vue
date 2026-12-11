@@ -272,6 +272,7 @@ const LINK_BUTTON =
 		</div>
 
 		<BoDrawer
+			popup
 			:title="$t('custom_link')"
 			:model-value="!!editing"
 			icon="link"

@@ -59,7 +59,7 @@ function folderParentPath(folder: Folder, folders: Folder[]) {
 const INPUT =
 	'h-11 w-full min-w-0 flex-1 rounded-lg border border-gray-300 bg-transparent px-4 ps-11 text-sm text-gray-800 shadow-theme-xs focus:outline-hidden dark:border-gray-700 dark:text-white/90';
 const POPOVER =
-	'z-99999 max-h-(--reka-popover-content-available-height) w-80 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-800 dark:bg-gray-dark';
+	'z-99999 max-h-(--reka-popover-content-available-height) w-80 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg custom-scrollbar dark:border-gray-700 dark:bg-gray-800';
 </script>
 
 <template>

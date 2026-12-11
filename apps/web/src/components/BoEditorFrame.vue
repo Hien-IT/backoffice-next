@@ -46,7 +46,7 @@ const percRemaining = computed(() => {
 			class="bo-editor-frame overflow-hidden rounded-lg border shadow-theme-xs"
 			:class="
 				disabled
-					? 'border-gray-100 bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03]'
+					? 'border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-white/[0.03]'
 					: invalid
 						? 'border-error-600 bg-transparent focus-within:border-error-600 focus-within:ring-3 focus-within:ring-error-500/10 dark:border-error-400 dark:bg-gray-900'
 						: 'border-gray-300 bg-transparent focus-within:border-brand-500 focus-within:ring-3 focus-within:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:focus-within:border-brand-400'

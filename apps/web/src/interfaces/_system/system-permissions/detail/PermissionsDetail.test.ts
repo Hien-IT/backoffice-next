@@ -126,6 +126,16 @@ describe('loading, title and tabs', () => {
 		]);
 	});
 
+	// D-226: a popup with one height for every tab, so choosing a tab does not resize it; a longer tab scrolls inside.
+	test('opens as a popup whose tab content has a fixed, scrolling height', async () => {
+		const wrapper = await render();
+
+		expect(wrapper.findComponent({ name: 'BoDrawer' }).props('popup')).toBe(true);
+		expect(document.querySelector('[role="dialog"] .content')!.className).toMatch(
+			/h-\[min\(40rem,calc\(100dvh-10rem\)\)\] overflow-y-auto/,
+		);
+	});
+
 	test.each([
 		['create', ['field_permissions', 'field_validation', 'field_presets']],
 		['read', ['item_permissions', 'field_permissions']],

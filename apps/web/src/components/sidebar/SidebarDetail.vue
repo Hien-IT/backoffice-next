@@ -47,7 +47,7 @@ function onUpdate(value: string | string[] | undefined) {
 		:model-value="sidebarStore.activeAccordionItem === id ? id : ''"
 		@update:model-value="onUpdate"
 	>
-		<AccordionItem :value="id" class="border-b border-gray-200 dark:border-gray-800">
+		<AccordionItem :value="id" class="border-b border-gray-200 dark:border-gray-700">
 			<AccordionHeader>
 				<AccordionTrigger
 					class="group flex w-full cursor-pointer items-center gap-3 px-5 py-4 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400"

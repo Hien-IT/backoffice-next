@@ -23,7 +23,7 @@ describe('BoEditorFrame', () => {
 		expect(frame(invalid).attributes('data-invalid')).toBe('true');
 
 		const disabled = mount(BoEditorFrame, { props: { disabled: true, invalid: true } });
-		expect(frame(disabled).classes()).toEqual(expect.arrayContaining(['border-gray-100', 'bg-gray-50']));
+		expect(frame(disabled).classes()).toEqual(expect.arrayContaining(['border-gray-200', 'bg-gray-100']));
 		expect(frame(disabled).classes()).not.toContain('border-error-600');
 		expect(frame(disabled).attributes('data-disabled')).toBe('true');
 	});

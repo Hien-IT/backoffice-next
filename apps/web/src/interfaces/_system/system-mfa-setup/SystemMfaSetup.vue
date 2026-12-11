@@ -221,7 +221,7 @@ const checkboxDisabled = computed(() => props.disabled || (!isCurrentUser.value 
 			class="flex h-11 items-center gap-3 rounded-lg border px-4 shadow-theme-xs"
 			:class="
 				checkboxDisabled
-					? 'border-gray-100 bg-gray-50 dark:border-gray-800 dark:bg-white/[0.03]'
+					? 'border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-white/[0.03]'
 					: 'border-gray-300 dark:border-gray-700 dark:bg-gray-900'
 			"
 		>

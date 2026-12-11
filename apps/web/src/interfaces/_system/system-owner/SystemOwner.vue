@@ -79,7 +79,14 @@ async function reset() {
 		/>
 	</div>
 
-	<BoDrawer v-model="editing" :title="$t('interfaces.system-owner.update')" icon="link" @cancel="reset" @apply="save">
+	<BoDrawer
+		v-model="editing"
+		popup
+		:title="$t('interfaces.system-owner.update')"
+		icon="link"
+		@cancel="reset"
+		@apply="save"
+	>
 		<template #actions>
 			<BoButton
 				icon="check"

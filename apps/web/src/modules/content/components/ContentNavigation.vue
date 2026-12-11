@@ -269,7 +269,7 @@ const MENU_ITEM =
 			</ContextMenuTrigger>
 			<ContextMenuPortal>
 				<ContextMenuContent
-					class="z-99999 min-w-40 space-y-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
+					class="z-99999 min-w-40 space-y-1 rounded-2xl border border-gray-200 bg-white p-2 shadow-theme-lg dark:border-gray-700 dark:bg-gray-800"
 				>
 					<ContextMenuItem v-if="contextCollection" as-child :class="MENU_ITEM">
 						<RouterLink :to="`/settings/data-model/${contextCollection.collection}`">

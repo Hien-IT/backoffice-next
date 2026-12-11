@@ -1505,4 +1505,18 @@ describe('BoDatePicker rendering', () => {
 		expect(date.find('.time-zone').exists()).toBe(false);
 		date.unmount();
 	});
+
+	// Owner 2026-12-11: a Reka time segment prevents the default of Escape, so the popover stayed open (found by
+	// ui-invariants.browser.test.ts).
+	it('Escape in a time segment asks the popover to close; other keys do not', async () => {
+		const wrapper = mountReal({ type: 'time', modelValue: '10:00:00' });
+		const hour = wrapper.get('.time-picker [data-reka-time-field-segment="hour"]');
+
+		await hour.trigger('keydown', { key: 'ArrowUp' });
+		expect(wrapper.emitted('close')).toBeUndefined();
+
+		await hour.trigger('keydown', { key: 'Escape' });
+		expect(wrapper.emitted('close')).toHaveLength(1);
+		wrapper.unmount();
+	});
 });

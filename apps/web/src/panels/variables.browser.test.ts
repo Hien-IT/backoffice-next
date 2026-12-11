@@ -123,6 +123,8 @@ test('relational-variable in single mode stores a scalar', async () => {
 
 	await wrapper.get('button').trigger('click');
 	expect(wrapper.findComponent(DrawerCollection).props('active')).toBe(true);
+	// D-226: the panel keeps the end-side drawer, not the popup of relational fields.
+	expect(wrapper.findComponent(DrawerCollection).props('drawerProps')).toEqual({ popup: false });
 	wrapper.findComponent(DrawerCollection).vm.$emit('input', [3]);
 
 	expect(store.getVariable('ids')).toBe(3);
