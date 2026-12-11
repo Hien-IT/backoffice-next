@@ -8,6 +8,7 @@ import { mergeFilters } from '@directus/utils';
 import { computed, ref } from 'vue';
 import { RouterView } from 'vue-router';
 import BoInfo from '../../../components/BoInfo.vue';
+import LayoutError from '../../../components/LayoutError.vue';
 import SearchInput from '../../../components/SearchInput.vue';
 import LayoutSidebarDetail from '../../../components/sidebar/LayoutSidebarDetail.vue';
 import { usePreset } from '../../../composables/use-preset.ts';
@@ -20,7 +21,7 @@ defineProps<{
 	primaryKey?: string;
 }>();
 
-const { layout, layoutOptions, layoutQuery, filter, search } = usePreset(ref('directus_activity'));
+const { layout, layoutOptions, layoutQuery, filter, search, resetPreset } = usePreset(ref('directus_activity'));
 
 const { layoutWrapper } = useLayout(layout);
 
@@ -41,6 +42,7 @@ const roleFilter = ref<Filter | null>(null);
 		:filter-system="roleFilter"
 		:search="search"
 		show-select="none"
+		:reset-preset="resetPreset"
 		collection="directus_activity"
 	>
 		<PrivateView fill :title="$t('activity_feed')" icon="access_time">
@@ -65,6 +67,11 @@ const roleFilter = ref<Filter | null>(null);
 					<BoInfo :title="$t('item_count', 0)" icon="access_time">
 						{{ $t('no_items_copy') }}
 					</BoInfo>
+				</template>
+
+				<!-- Backoffice: D-227, DR shows a blank page here. -->
+				<template #error="{ error, reset }">
+					<LayoutError :error="error" :reset="reset" />
 				</template>
 			</component>
 

@@ -46,6 +46,10 @@ vi.mock('../../../layouts/index.ts', () => {
 						onClick: () => (attrs['onUpdate:selection'] as (v: unknown) => void)((window as any).__select ?? []),
 					}),
 					slots['no-items']?.(),
+					// A failed list request (`window.__error`): the layout's error slot with its reset.
+					(window as any).__error
+						? slots['error']?.({ error: (window as any).__error, reset: attrs['resetPreset'] })
+						: null,
 				]),
 	});
 
@@ -92,6 +96,7 @@ beforeEach(async () => {
 	resetNotices();
 	localStorage.clear();
 	(window as any).__select = [];
+	(window as any).__error = undefined;
 	await replaceQueue();
 });
 
@@ -173,6 +178,33 @@ describe('directory views', () => {
 		expect(named(t('not_allowed'))).toBeDefined();
 		// The invite dialog is not mounted, so its role list (`fields=id,name`) is never read (US6-3).
 		expect(calls(fetch).filter((call) => call.startsWith('GET /roles?fields=id,name&'))).toEqual([]);
+	});
+});
+
+describe('a failed list request (D-227)', () => {
+	test('shows the error code and Reset Page Preferences, which saves the tabular defaults', async () => {
+		(window as any).__error = { errors: [{ message: 'no field', extensions: { code: 'FORBIDDEN' } }] };
+		await setup();
+
+		expect(document.body.textContent).toContain(t('unexpected_error'));
+		expect(document.querySelector('code')!.textContent!.trim()).toBe('FORBIDDEN');
+
+		const reset = [...document.querySelectorAll('button')].find(
+			(b) => b.textContent?.trim() === t('reset_page_preferences'),
+		)!;
+		reset.click();
+		await flushPromises();
+
+		const saved = calls(fetch).filter((call) => call.startsWith('POST /presets'));
+		expect(saved).toHaveLength(1);
+		const init = vi
+			.mocked(fetch)
+			.mock.calls.find(([url, req]) => String(url).endsWith('/presets') && req?.method === 'POST')![1]!;
+		expect(JSON.parse(String(init.body))).toMatchObject({
+			collection: 'directus_users',
+			layout: 'tabular',
+			layout_query: null,
+		});
 	});
 });
 

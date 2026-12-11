@@ -17,6 +17,7 @@ import { apiFetch, requestEndpoint, sdk } from '../../../api/sdk.ts';
 import BoButton from '../../../components/BoButton.vue';
 import BoDialog from '../../../components/BoDialog.vue';
 import BoInfo from '../../../components/BoInfo.vue';
+import LayoutError from '../../../components/LayoutError.vue';
 import BoNotice from '../../../components/BoNotice.vue';
 import BoProgressLinear from '../../../components/BoProgressLinear.vue';
 import SearchInput from '../../../components/SearchInput.vue';
@@ -560,6 +561,11 @@ const DROP_BAR = 'pointer-events-none fixed z-99999 bg-brand-500';
 								</BoButton>
 							</template>
 						</BoInfo>
+					</template>
+
+					<!-- Backoffice: D-227, DR shows a blank page here. -->
+					<template #error="{ error, reset }">
+						<LayoutError :error="error" :reset="reset" />
 					</template>
 				</component>
 

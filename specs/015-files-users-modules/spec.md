@@ -868,6 +868,7 @@ Gỡ ở 015: D-40 (phần Files, Users), D-48 (012; D-44 giữ, Q2); D-57 (sáu
 | D-153 | Vị trí cột của màn file và màn user | Canh trái, chỉ có `--content-padding` (`modules/files/routes/item.vue`) | Cột (preview file / hộp user và card form) canh trái vùng nội dung, bỏ căn giữa (D-153 của 014) | Owner 2026-10-22 | khác | — |
 | D-154 | Khung preview ở màn file | Ảnh nằm sát nền `background-normal`, không đệm (chỉ SVG và ảnh nhỏ có đệm 3.625rem, `file-preview.vue`) | Khung preview có đệm như card form (`p-4 sm:p-6`), ảnh không chạm mép khung | Owner 2026-10-22 | khác | — |
 | D-176 | Thẻ folder trong layout cards của File Library | `v-card` với icon `folder` trên nền xám như thẻ file, không có dòng phụ | Thẻ folder có ô hình nền brand nhạt (`bg-brand-50`, dark `bg-brand-500/10`), icon `folder` tô đặc màu brand-500 / dark brand-300 (brand-400 chỉ 2,6:1 trên nền ô tối khi màu project tối như UAT `#18222F`; brand-300 ≥ 4,4:1) và dòng phụ "Folder" (`$t('folder')`), nên phân biệt với thẻ file bằng hình, màu và chữ; tên link thành "<tên> Folder" (Card prop `folder`, `FolderSection.vue`) | Owner 2026-10-24: folder khó phân biệt với file | khác | — |
+| D-227 | Danh sách lỗi khi nạp (ví dụ preset sắp xếp theo field đã xóa, API trả 403) ở trang Users, File Library (và Activity của 018, Presets, Translations của 016) | Trang trắng: route `users/routes/collection.vue`, `files/routes/collection.vue` không có slot `error` của layout (chỉ route Content có) | Ô "Unexpected Error" có mã lỗi và nút Reset Page Preferences như trang Content (`components/LayoutError.vue`, dùng chung cả trang Content); Activity và Presets truyền `resetPreset` cho layout để nút có tác dụng | UAT 2026-12-11: preset Users sắp xếp theo `last_password_change` đã xóa, trang trắng không có cách sửa trong app; owner chọn sửa 2026-12-11 | khác | — |
 
 **Cần xác nhận** (tên chưa chắc có ảnh hưởng luồng hay không, đang giữ nguyên):
 
@@ -887,6 +888,7 @@ Gỡ ở 015: D-40 (phần Files, Users), D-48 (012; D-44 giữ, Q2); D-57 (sáu
 | D-150 | `modules/files/routes/FileItemRoute.vue`, `modules/users/routes/UserItemRoute.vue` (`BoForm card`, nền hộp user); `utils/form-column.ts`; `design-system/docs/layout-patterns.md` §8 (Form card) | Owner duyệt (2026-10-22) |
 | D-153 | `utils/form-column.ts` (dùng chung với 014) | Owner yêu cầu (2026-10-22) |
 | D-154 | `components/files/FilePreviewReplace.vue`; component-specs (File page) | Owner yêu cầu (2026-10-22) |
+| D-227 | `components/LayoutError.vue` trong slot `error` của `UsersCollectionRoute.vue`, `FilesCollectionRoute.vue`, `ActivityCollectionRoute.vue`, `PresetsCollectionRoute.vue`, `TranslationsCollectionRoute.vue` và `content/routes/CollectionRoute.vue` (`UsersCollectionRoute.test.ts`) | Owner chọn (2026-12-11) |
 
 Bộ so payload `files` và `users` (T048, T083) khớp Directus app; hai chỗ khác chỉ là thời điểm preset tự lưu (đã có bộ
 `presets` của 014) và chuỗi token ngẫu nhiên. Hành vi số đếm sau xóa hàng loạt là R-38 của 014.

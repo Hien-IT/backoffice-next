@@ -10,6 +10,7 @@ import { requestEndpoint, sdk } from '../../../../api/sdk.ts';
 import BoButton from '../../../../components/BoButton.vue';
 import BoDialog from '../../../../components/BoDialog.vue';
 import BoInfo from '../../../../components/BoInfo.vue';
+import LayoutError from '../../../../components/LayoutError.vue';
 import SearchInput from '../../../../components/SearchInput.vue';
 import DrawerBatch from '../../../../components/drawers/DrawerBatch.vue';
 import ExportSidebarDetail from '../../../../components/sidebar/ExportSidebarDetail.vue';
@@ -184,6 +185,11 @@ function clearFilters() {
 							</BoButton>
 						</template>
 					</BoInfo>
+				</template>
+
+				<!-- Backoffice: D-227, DR shows a blank page here. -->
+				<template #error="{ error, reset }">
+					<LayoutError :error="error" :reset="reset" />
 				</template>
 			</component>
 

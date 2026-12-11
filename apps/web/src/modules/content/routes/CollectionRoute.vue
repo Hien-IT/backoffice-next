@@ -16,6 +16,7 @@ import DrawerBatch from '../../../components/drawers/DrawerBatch.vue';
 import BoButton from '../../../components/BoButton.vue';
 import BoIcon from '../../../components/BoIcon.vue';
 import BoInfo from '../../../components/BoInfo.vue';
+import LayoutError from '../../../components/LayoutError.vue';
 import SearchInput from '../../../components/SearchInput.vue';
 import ArchiveSidebarDetail from '../../../components/sidebar/ArchiveSidebarDetail.vue';
 import ExportSidebarDetail from '../../../components/sidebar/ExportSidebarDetail.vue';
@@ -35,7 +36,6 @@ import { getLayout } from '../../../layouts/index.ts';
 import { useLayout } from '../../../layouts/use-layout.ts';
 import { usePermissionsStore } from '../../../stores/permissions.ts';
 import { useUserStore } from '../../../stores/user.ts';
-import { extractErrorCode } from '../../../utils/extract-error-code.ts';
 import { getCollectionRoute, getItemRoute, isSystemCollection } from '../../../utils/get-item-route.ts';
 import BookmarkAdd from '../components/BookmarkAdd.vue';
 import ContentNavigation from '../components/ContentNavigation.vue';
@@ -543,22 +543,7 @@ function clearFilters() {
 				</template>
 
 				<template #error="{ error, reset }">
-					<BoInfo type="danger" :title="$t('unexpected_error')" icon="error">
-						{{ $t('unexpected_error_copy') }}
-
-						<template #append>
-							<!-- Backoffice: v-error shows the error code; the full error stays in the console. -->
-							<code
-								class="rounded-lg bg-gray-100 px-3 py-1 text-theme-xs text-gray-700 dark:bg-white/5 dark:text-white/80"
-							>
-								{{ extractErrorCode(error) }}
-							</code>
-
-							<BoButton variant="secondary" @click="reset">
-								{{ $t('reset_page_preferences') }}
-							</BoButton>
-						</template>
-					</BoInfo>
+					<LayoutError :error="error" :reset="reset" />
 				</template>
 			</component>
 

@@ -14,6 +14,7 @@ import { logout } from '../../../auth.ts';
 import BoButton from '../../../components/BoButton.vue';
 import BoDialog from '../../../components/BoDialog.vue';
 import BoInfo from '../../../components/BoInfo.vue';
+import LayoutError from '../../../components/LayoutError.vue';
 import BoNotice from '../../../components/BoNotice.vue';
 import SearchInput from '../../../components/SearchInput.vue';
 import DrawerBatch from '../../../components/drawers/DrawerBatch.vue';
@@ -315,6 +316,11 @@ const createUserVisible = computed(() => canInviteUsers.value && (!props.status 
 							</BoButton>
 						</template>
 					</BoInfo>
+				</template>
+
+				<!-- Backoffice: D-227, DR shows a blank page here. -->
+				<template #error="{ error, reset }">
+					<LayoutError :error="error" :reset="reset" />
 				</template>
 			</component>
 

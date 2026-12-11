@@ -9,6 +9,7 @@ import { computed, ref } from 'vue';
 import BoButton from '../../../../components/BoButton.vue';
 import BoDialog from '../../../../components/BoDialog.vue';
 import BoInfo from '../../../../components/BoInfo.vue';
+import LayoutError from '../../../../components/LayoutError.vue';
 import SearchInput from '../../../../components/SearchInput.vue';
 import DrawerBatch from '../../../../components/drawers/DrawerBatch.vue';
 import ExportSidebarDetail from '../../../../components/sidebar/ExportSidebarDetail.vue';
@@ -29,7 +30,7 @@ import PresetsInfoSidebarDetail from './PresetsInfoSidebarDetail.vue';
 const layout = ref<string | null>('tabular');
 const collection = ref('directus_presets');
 
-const { layoutOptions, layoutQuery, filter, search, refreshInterval } = usePreset(collection);
+const { layoutOptions, layoutQuery, filter, search, refreshInterval, resetPreset } = usePreset(collection);
 
 const layoutRef = ref();
 
@@ -119,6 +120,7 @@ function clearFilters() {
 		:search="search"
 		:collection="collection"
 		:clear-filters="clearFilters"
+		:reset-preset="resetPreset"
 	>
 		<PrivateView
 			fill
@@ -186,6 +188,11 @@ function clearFilters() {
 							</BoButton>
 						</template>
 					</BoInfo>
+				</template>
+
+				<!-- Backoffice: D-227, DR shows a blank page here. -->
+				<template #error="{ error, reset }">
+					<LayoutError :error="error" :reset="reset" />
 				</template>
 			</component>
 
