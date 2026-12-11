@@ -10,7 +10,7 @@ catalog:
   # Workspace and tooling
   nx: 23.3.0
   '@nx/js': 23.3.0
-  '@nx/nest': 23.3.0
+  '@nx/nest': 24.1.1
   '@nx/vite': 23.3.0
   '@nx/vitest': 23.3.0
   '@nx/eslint': 23.3.0
