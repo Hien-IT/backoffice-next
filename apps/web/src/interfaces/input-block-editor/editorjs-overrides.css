@@ -162,7 +162,7 @@
 	border-radius: 0.25rem;
 }
 
-/* Editor.js draws it in its light border color (#eff0f1), a white line in dark mode. */
+/* Editor.js draws it in its light border color, a white line in dark mode. */
 .codex-editor .ce-popover-item-separator__line {
 	background: var(--bo-ej-border);
 }
