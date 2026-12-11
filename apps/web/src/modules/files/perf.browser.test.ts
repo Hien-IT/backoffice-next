@@ -166,7 +166,6 @@ test('the cards layout with 100 file cards and 20 folder cards renders in under 
 				size: 4,
 				icon: 'insert_drive_file',
 				imageFit: 'crop',
-				isSingleRow: false,
 				width: 1200,
 				totalPages: 1,
 				page: 1,

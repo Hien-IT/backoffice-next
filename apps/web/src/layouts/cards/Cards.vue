@@ -1,9 +1,10 @@
 <!-- Ported from directus/app/src/layouts/cards/cards.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Cards grid (Q-3)": the grid columns are `size × 40` px (DR `size × 2.25rem`; 40 px is the
-// width `isSingleRow` already uses) with `gap-6`; 12 skeleton cards while loading instead of v-progress-circular; the
-// per page select sits in the header bar (recipe) with the tabular rule (shown when items >= 25 or limit < 25); the
-// footer is BoPagination (no skeleton while the count loads, as tabular); no own padding (PrivateView pads the content).
+// width `isSingleRow` uses) with `gap-6`; D-228 (owner 2026-12-12): every card keeps that width, the columns never
+// stretch (DR `minmax(size, 1fr)` unless the items fit one row, so the card size followed the page width and the
+// item count); 12 skeleton cards while loading instead of v-progress-circular; the per page select sits in the header
+// bar (recipe) with the tabular rule (shown when items >= 25 or limit < 25); the footer is BoPagination (no skeleton while the count loads, as tabular); no own padding (PrivateView pads the content).
 // `prepend` slot, `hasPrependContent` and `extraSelection` are the Files module's folder cards (feature 015, FR-012):
 // while loading with prepend content the grid keeps the prepend cards and shows skeletons for the items (DR keeps
 // the old items and no spinner).
@@ -30,7 +31,6 @@ const props = withDefaults(
 		size: number;
 		icon: string;
 		imageFit: string;
-		isSingleRow: boolean;
 		width: number;
 		totalPages: number;
 		page: number;
@@ -105,9 +105,8 @@ const { width: innerWidth } = useElementSize(layoutElement);
 
 const columnSize = computed(() => `${props.size * 40}px`);
 
-const gridColumns = computed(() =>
-	props.isSingleRow ? `repeat(auto-fit, ${columnSize.value})` : `repeat(auto-fill, minmax(${columnSize.value}, 1fr))`,
-);
+// A card only shrinks when the layout is narrower than one card.
+const gridColumns = computed(() => `repeat(auto-fill, minmax(0, ${columnSize.value}))`);
 
 const { sizes: pageSizes, selected: selectedSize } = usePageSize<{ text: string; value: string }>(
 	[25, 50, 100, 250, 500, 1000],

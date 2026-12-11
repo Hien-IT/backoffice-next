@@ -167,6 +167,8 @@ test('renders the cards with image, fallback icon and title template, the header
 
 	// Grid of size 4: 160 px columns.
 	expect((cardLinks()[0]!.closest('.grid') as HTMLElement).style.gridTemplateColumns).toContain('160px');
+	// D-228: every card keeps 160 px, the columns do not stretch to the layout width.
+	expect(cardLinks().map((link) => link.closest('.group')!.getBoundingClientRect().width)).toEqual(Array(25).fill(160));
 
 	expect(document.querySelector('[role="status"]')!.textContent).toContain(
 		i18n.global.t('start_end_of_count_items', { start: 1, end: 25, count: 30 }),

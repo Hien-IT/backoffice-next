@@ -1177,9 +1177,11 @@ Built: `components/BoTable.vue`, `components/BoPagination.vue`,
 
 Built: `layouts/cards/{Cards,CardsActions,CardsOptions}.vue`, `layouts/cards/components/{Card,CardsHeader}.vue`.
 
-- Grid `grid gap-6` with `grid-template-columns: repeat(auto-fill, minmax(<size × 40>px, 1fr))` (inline style from the
+- Grid `grid gap-6` with `grid-template-columns: repeat(auto-fill, minmax(0, <size × 40>px))` (inline style from the
   `size` option). Deviation: `size × 40` px instead of the Directus `size × 2.25rem` (40 px is the width its
-  `isSingleRow` already uses).
+  `isSingleRow` already uses). D-228 (owner 2026-12-12): every card keeps that width whatever the page width and item
+  count, the space left goes after the last column; a card only shrinks when the layout is narrower than one card
+  (Directus stretches the columns with `minmax(size, 1fr)` unless the items fit one row).
 - Card:
   `group relative flex flex-col rounded-2xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/[0.03]`;
   the body is a link (`href` from the router, `flex flex-col gap-2 rounded-xl FOCUS`; Enter opens, Space and click
