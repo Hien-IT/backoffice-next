@@ -198,11 +198,15 @@ export default {
 	indexes_empty: 'Chưa có index',
 	index_help_title: 'Index hoạt động thế nào',
 	index_help_intro: 'Index giúp DB tìm bản ghi theo các field này nhanh hơn; nếu unique thì từ chối bản ghi trùng.',
-	index_help_fields: 'Fields: thêm theo thứ tự câu truy vấn hay lọc (field đầu quan trọng nhất); kéo hoặc dùng menu dòng để đổi thứ tự.',
-	index_help_unique: 'Unique: tổ hợp tất cả field không được lặp giữa các bản ghi; dữ liệu đang trùng làm index thất bại.',
-	index_help_trigram: 'Trigram (PostgreSQL): một field chữ, tăng tốc filter "contains" trên field đó (không phân biệt hoa thường, từ 3 ký tự). Ô tìm kiếm dò mọi field chữ và sắp theo ID nên trên bảng lớn vẫn có thể quét bảng.',
+	index_help_fields:
+		'Fields: thêm theo thứ tự câu truy vấn hay lọc (field đầu quan trọng nhất); kéo hoặc dùng menu dòng để đổi thứ tự.',
+	index_help_unique:
+		'Unique: tổ hợp tất cả field không được lặp giữa các bản ghi; dữ liệu đang trùng làm index thất bại.',
+	index_help_trigram:
+		'Trigram (PostgreSQL): một field chữ, tăng tốc filter "contains" trên field đó (không phân biệt hoa thường, từ 3 ký tự). Ô tìm kiếm dò mọi field chữ và sắp theo ID nên trên bảng lớn vẫn có thể quét bảng.',
 	index_help_concurrent: 'Tạo không khóa bảng: DB vẫn nhận ghi trong lúc tạo index (chậm hơn trên bảng lớn).',
-	index_help_status: 'Index tạo ở nền: dòng hiện Đang tạo, rồi Sẵn sàng hoặc Thất bại kèm lý do. Xóa field sẽ gỡ các index của nó.',
+	index_help_status:
+		'Index tạo ở nền: dòng hiện Đang tạo, rồi Sẵn sàng hoặc Thất bại kèm lý do. Xóa field sẽ gỡ các index của nó.',
 	// Spec 031 (D-212): hộp thoại Tải extension lên của Settings > Extensions và chip nguồn của gói tải lên.
 	upload_extension: 'Tải extension lên',
 	upload_extension_copy:
@@ -213,7 +217,7 @@ export default {
 	upload_extension_too_large: 'File lớn hơn giới hạn tải lên ({max}).',
 	upload_extension_success: 'Đã cài extension "{name}".',
 	upload_extension_submit: 'Tải lên',
-	extension_source_upload: 'Đã tải lên',	// Spec 032 (D-214): Settings > Đồng bộ môi trường (kéo cấu hình từ một Backoffice khác; không lưu gì).
+	extension_source_upload: 'Đã tải lên', // Spec 032 (D-214): Settings > Đồng bộ môi trường (kéo cấu hình từ một Backoffice khác; không lưu gì).
 	settings_sync: 'Đồng bộ môi trường',
 	sync_copy:
 		'Kéo cấu hình từ một môi trường Backoffice khác vào môi trường này. Nhập URL và API token của một admin ở nguồn, hoặc chọn file đã xuất từ nguồn khi môi trường này không gọi được tới nguồn, so sánh, tick các dòng cần lấy rồi áp dụng. URL, token và file không bao giờ được lưu.',
@@ -396,7 +400,8 @@ export default {
 		'Tài khoản này bị khóa tạm do đăng nhập sai nhiều lần, tới {date}. Khác trạng thái Tạm ngưng, khóa này tự hết.',
 	unlock: 'Mở khóa',
 	user_unlocked: 'Đã gỡ khóa tạm',
-	user_suspended_notice: 'Tài khoản này đang Tạm ngưng: người dùng không đăng nhập được cho tới khi được kích hoạt lại.',
+	user_suspended_notice:
+		'Tài khoản này đang Tạm ngưng: người dùng không đăng nhập được cho tới khi được kích hoạt lại.',
 	user_activate: 'Kích hoạt',
 	user_activated: 'Đã kích hoạt tài khoản',
 	user_unlock_confirm: 'Mở khóa tạm tài khoản này?',
@@ -486,4 +491,10 @@ export default {
 	status_flows_active: 'Đang active',
 	status_flows_loaded: 'Instance này đang nạp',
 	status_flows_mismatch: 'Instance này chưa nạp đúng các flow trong database. Bấm Làm mới sau giây lát.',
+	// D-230 (DR 12 PR 28310, 28311): the Public policy notice and the save confirmation.
+	public_policy_warning: 'Thay đổi ở đây ảnh hưởng đến những gì người dùng chưa đăng nhập có thể xem và làm.',
+	public_policy_dialog_title: 'Đổi quyền truy cập công khai vào collection hệ thống?',
+	public_policy_dialog_copy:
+		'Bạn sắp đổi quyền của Public policy trên các collection hệ thống dưới đây. Người dùng chưa đăng nhập sẽ làm được các thao tác này:',
+	public_policy_dialog_unfiltered_read: 'Quyền đọc không có bộ lọc để lộ mọi bản ghi của collection.',
 };

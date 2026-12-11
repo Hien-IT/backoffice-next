@@ -202,12 +202,18 @@ export default {
 	indexes_dropped_with_field: 'These indexes will be dropped:',
 	indexes_empty: 'No indexes yet',
 	index_help_title: 'How indexes work',
-	index_help_intro: 'An index makes the database find rows by these fields faster and, when unique, rejects duplicates.',
-	index_help_fields: 'Fields: add them in the order queries filter by them (the first field matters most); drag or use the row menu to reorder.',
-	index_help_unique: 'Unique: the combination of all fields must not repeat across rows; rows that already repeat it make the index fail.',
-	index_help_trigram: 'Trigram (PostgreSQL): one text field, speeds up "contains" filters on it (case-insensitive, 3 characters or more). The search box checks every text field and sorts by ID, so on large tables it may still scan.',
-	index_help_concurrent: 'Create without locking the table: the database keeps accepting writes while the index builds (slower on big tables).',
-	index_help_status: 'The index builds in the background: the row shows Creating, then Ready or Failed with the reason. Deleting a field drops its indexes.',
+	index_help_intro:
+		'An index makes the database find rows by these fields faster and, when unique, rejects duplicates.',
+	index_help_fields:
+		'Fields: add them in the order queries filter by them (the first field matters most); drag or use the row menu to reorder.',
+	index_help_unique:
+		'Unique: the combination of all fields must not repeat across rows; rows that already repeat it make the index fail.',
+	index_help_trigram:
+		'Trigram (PostgreSQL): one text field, speeds up "contains" filters on it (case-insensitive, 3 characters or more). The search box checks every text field and sorts by ID, so on large tables it may still scan.',
+	index_help_concurrent:
+		'Create without locking the table: the database keeps accepting writes while the index builds (slower on big tables).',
+	index_help_status:
+		'The index builds in the background: the row shows Creating, then Ready or Failed with the reason. Deleting a field drops its indexes.',
 	// Spec 031 (D-212): the Upload extension dialog of Settings > Extensions and the source chip of an uploaded package.
 	upload_extension: 'Upload extension',
 	upload_extension_copy:
@@ -218,7 +224,7 @@ export default {
 	upload_extension_too_large: 'The file is larger than the upload limit ({max}).',
 	upload_extension_success: 'Extension "{name}" installed.',
 	upload_extension_submit: 'Upload',
-	extension_source_upload: 'Uploaded',	// Spec 032 (D-214): Settings > Environment Sync (pull config from another Backoffice; nothing is stored).
+	extension_source_upload: 'Uploaded', // Spec 032 (D-214): Settings > Environment Sync (pull config from another Backoffice; nothing is stored).
 	settings_sync: 'Environment Sync',
 	sync_copy:
 		'Pull config from another Backoffice environment into this one. Enter the URL and an API token of a source admin, or pick a file exported from it when this environment cannot reach it, compare, tick the rows to take, then apply. The URL, the token and the file are never stored.',
@@ -296,7 +302,8 @@ export default {
 	sync_index_creating: 'creating',
 	sync_index_done: 'deleted',
 	sync_index_failed: 'failed',
-	sync_post_commit_warning: 'The changes are saved, but the step "{step}" after saving failed. Reload the app to see them.',
+	sync_post_commit_warning:
+		'The changes are saved, but the step "{step}" after saving failed. Reload the app to see them.',
 	sync_duplicate_key: 'Two rows share this key on one side',
 	sync_duplicate_name: 'A password policy with this name already exists here',
 	sync_extension_missing: 'The extension is installed on one side only',
@@ -439,7 +446,8 @@ export default {
 	status_instance_note: 'Answered by {instance}.',
 	// D-224.2 (contracts/web.md "Bổ sung D-224.2"): the instance table.
 	status_instances: 'Instances',
-	status_instances_count: '1 instance: {ok} OK, {warn} warning, {error} error | {count} instances: {ok} OK, {warn} warning, {error} error',
+	status_instances_count:
+		'1 instance: {ok} OK, {warn} warning, {error} error | {count} instances: {ok} OK, {warn} warning, {error} error',
 	status_col_instance: 'Instance',
 	status_col_overall: 'Overall',
 	status_coordinator: 'Answered this request',
@@ -495,4 +503,10 @@ export default {
 	status_flows_active: 'Active',
 	status_flows_loaded: 'Loaded by this instance',
 	status_flows_mismatch: 'This instance has not loaded the same flows as the database. Refresh in a moment.',
+	// D-230 (DR 12 PR 28310, 28311): the Public policy notice and the save confirmation.
+	public_policy_warning: 'Changes here affect what unauthenticated users can access and the actions they can perform.',
+	public_policy_dialog_title: 'Change Public Access to System Collections?',
+	public_policy_dialog_copy:
+		"You're about to change Public policy permissions on the following system collections. These actions will be available to unauthenticated users:",
+	public_policy_dialog_unfiltered_read: 'Read access without a filter exposes every record in the collection.',
 };

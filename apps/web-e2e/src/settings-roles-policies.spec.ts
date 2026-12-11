@@ -129,6 +129,35 @@ test('the Public page: the notice and the public policies field, only a save but
 	await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
 });
 
+// Backoffice (D-230, DR 12 PR 28310, 28311): the Public policy warns, and a save that adds a permission on a system
+// collection asks first. Cancel writes nothing, so the shared Public policy is left as it was.
+test('the Public policy: the warning; a system collection permission asks before saving (D-230)', async ({ page }) => {
+	const PUBLIC_POLICY = 'abf8a154-5b1c-4a46-ac9c-7300570f4f17';
+	const before = await permissionsOf(PUBLIC_POLICY);
+	await signIn(page, `/settings/policies/${PUBLIC_POLICY}`);
+
+	await expect(page.getByText('Changes here affect what unauthenticated users can access')).toBeVisible();
+
+	const matrix = page.locator('[data-permissions-matrix]');
+	await expect(matrix).toBeVisible();
+	await page.getByRole('button', { name: 'Add Collection' }).click();
+	await page.getByRole('menuitem', { name: 'backoffice_comments', exact: true }).click();
+	const row = matrix.locator('tr[data-collection="directus_comments"]');
+	await row.getByRole('button', { name: 'No Read Access' }).click();
+	await page.getByRole('menuitem', { name: 'All Access' }).click();
+	await expect(row.getByRole('button', { name: 'Full Read Access' })).toBeVisible();
+
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	const dialog = page.getByRole('dialog', { name: 'Change Public Access to System Collections?' });
+	await expect(dialog.getByRole('row', { name: /backoffice_comments/ })).toContainText('Read');
+	await expect(dialog.getByText('Read access without a filter exposes every record')).toBeVisible();
+
+	await dialog.getByRole('button', { name: 'Cancel' }).click();
+	await expect(dialog).toBeHidden();
+	await expect(page).toHaveURL(new RegExp(`/admin/settings/policies/${PUBLIC_POLICY}$`));
+	expect(await permissionsOf(PUBLIC_POLICY)).toEqual(before);
+});
+
 test('create a policy with app access: the minimal app permissions are written with it (US4-5)', async ({ page }) => {
 	await signIn(page, '/settings/policies');
 	await expect(page.getByRole('heading', { level: 1, name: 'Access Policies' })).toBeVisible();

@@ -28,6 +28,10 @@ users. A user can also be given policies directly.
 The **Import** and **Export** columns of the permissions table only exist in Backoffice: see
 [Import and Export Permissions](/docs/guides/import-export-permissions).
 
+The **Public** policy applies to users who are not signed in. Its page shows a warning above the form. A save that adds
+or changes a permission on a system collection asks first: the dialog lists the collections and actions, and warns when
+a read has no filter.
+
 > [!NOTE] The last admin policy cannot be deleted; Backoffice always keeps at least one admin.
 
 ## Related

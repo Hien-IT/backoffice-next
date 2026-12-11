@@ -322,6 +322,7 @@ describe('PolicyItemRoute', () => {
 			expect(calls(fetch)).toContain('GET /policies/p-editor');
 			expect(document.querySelector('main h1')!.textContent).toContain(t('editing_policy', { policy: 'Editor' }));
 			expect(button(t('invite_users'))).toBeUndefined();
+			expect(document.querySelector('.public-policy-notice')).toBeNull();
 
 			wrapper.findComponent(BoForm).vm.$emit('update:modelValue', { permissions });
 			await flushPromises();
@@ -489,6 +490,136 @@ describe('PolicyItemRoute', () => {
 			SLOW,
 		);
 	});
+});
+
+// Backoffice (D-230, DR 12 PR 28310, 28311): the Public policy notice and the confirmation before a save that adds or
+// changes permissions on system collections (the staged import/export rows too).
+describe('PolicyItemRoute: Public policy (D-230)', () => {
+	const PUBLIC = 'abf8a154-5b1c-4a46-ac9c-7300570f4f17';
+	const policy = { id: PUBLIC, name: '$t:public_label', icon: 'public', permissions: [] };
+
+	const answers = {
+		[`GET /policies/${PUBLIC}`]: policy,
+		[`PATCH /policies/${PUBLIC}`]: (args: { init: RequestInit }) =>
+			json({ data: { ...policy, ...JSON.parse(String(args.init.body)) } }),
+		'GET /policies': POLICIES,
+		'GET /backoffice/permissions': [],
+	};
+
+	const read = (collection: string, filter: unknown = null) => ({
+		policy: PUBLIC,
+		collection,
+		action: 'read',
+		fields: ['*'],
+		permissions: filter,
+	});
+
+	const notice = () => document.querySelector('.public-policy-notice');
+	const confirmDialog = () =>
+		[...document.querySelectorAll('[role="dialog"]')].find((d) =>
+			d.textContent?.includes(t('public_policy_dialog_title')),
+		);
+
+	test(
+		'the notice shows on the Public policy only',
+		async () => {
+			await setup(`/settings/policies/${PUBLIC}`, answers);
+			expect(notice()!.textContent).toContain(t('public_policy_warning'));
+		},
+		SLOW,
+	);
+
+	test(
+		'a system collection read asks first: Cancel writes nothing, Save writes the PATCH',
+		async () => {
+			const { router, wrapper } = await setup(`/settings/policies/${PUBLIC}`, answers);
+			const permissions = {
+				create: [read('directus_users'), read('articles')],
+				update: [{ id: 7, collection: 'directus_files', action: 'read', permissions: { folder: { _null: false } } }],
+				delete: [],
+			};
+
+			wrapper.findComponent(BoForm).vm.$emit('update:modelValue', { permissions });
+			await flushPromises();
+			button(t('save'))!.click();
+			await flushPromises();
+
+			const dialog = confirmDialog()!;
+			const cells = [...dialog.querySelectorAll('tbody tr')].map((r) =>
+				[...r.querySelectorAll('td')].map((td) => td.textContent!.trim()),
+			);
+			expect(cells).toEqual([
+				['backoffice_users', t('read')],
+				['backoffice_files', t('read')],
+			]);
+			expect(dialog.textContent).toContain(t('public_policy_dialog_unfiltered_read'));
+
+			dialogButton(t('cancel')).click();
+			await flushPromises();
+			expect(confirmDialog()).toBeUndefined();
+			expect(calls(fetch).filter((c) => c.startsWith('PATCH'))).toEqual([]);
+
+			await shortcut('Control', 's');
+			dialogButton(t('save')).click();
+			await flushPromises();
+			await flushPromises();
+
+			expect(bodyOf('PATCH', `/policies/${PUBLIC}`)).toEqual([{ permissions }]);
+			expect(router.currentRoute.value.fullPath).toBe(`/settings/policies/${PUBLIC}`);
+		},
+		SLOW,
+	);
+
+	test(
+		'user collections, filtered reads only and deletions save without asking',
+		async () => {
+			const { router, wrapper } = await setup(`/settings/policies/${PUBLIC}`, answers);
+
+			wrapper
+				.findComponent(BoForm)
+				.vm.$emit('update:modelValue', { permissions: { create: [read('articles')], update: [], delete: [3] } });
+			await flushPromises();
+			button(t('save'))!.click();
+			await flushPromises();
+			await flushPromises();
+
+			expect(confirmDialog()).toBeUndefined();
+			expect(calls(fetch)).toContain(`PATCH /policies/${PUBLIC}`);
+			expect(router.currentRoute.value.name).toBe('settings-policies-collection');
+		},
+		SLOW,
+	);
+
+	test(
+		'a staged export of a system collection asks too; another policy never does',
+		async () => {
+			const { wrapper } = await setup(`/settings/policies/${PUBLIC}`, answers);
+			const staging = (
+				wrapper.findComponent(PolicyItemRoute).vm.$ as unknown as {
+					provides: Record<symbol, BoPermissionsStaging>;
+				}
+			).provides[BO_PERMISSIONS as symbol]!;
+
+			staging.create({
+				policy: PUBLIC,
+				collection: 'directus_users',
+				action: 'export',
+				permissions: null,
+				validation: null,
+				presets: null,
+				fields: ['*'],
+				options: null,
+			});
+			await flushPromises();
+			button(t('save'))!.click();
+			await flushPromises();
+
+			const dialog = confirmDialog()!;
+			expect(dialog.querySelector('tbody')!.textContent).toContain(t('export'));
+			expect(dialog.textContent).not.toContain(t('public_policy_dialog_unfiltered_read'));
+		},
+		SLOW,
+	);
 });
 
 // Backoffice (spec 035, T061, D-218.3, research [Inference] #6): the access policy form passes its own field list to

@@ -10,6 +10,7 @@ import { useRouter } from 'vue-router';
 import BoButton from '../../../../components/BoButton.vue';
 import BoDialog from '../../../../components/BoDialog.vue';
 import BoForm from '../../../../components/form/BoForm.vue';
+import BoNotice from '../../../../components/BoNotice.vue';
 import SaveOptions from '../../../../components/SaveOptions.vue';
 import RevisionsSidebarDetail from '../../../../components/sidebar/RevisionsSidebarDetail.vue';
 import { useEditsGuard } from '../../../../composables/use-edits-guard.ts';
@@ -24,9 +25,11 @@ import {
 import PrivateView from '../../../../layout/PrivateView.vue';
 import { useFieldsStore } from '../../../../stores/fields.ts';
 import { useUserStore } from '../../../../stores/user.ts';
+import { displayCollectionKey } from '../../../../utils/display-collection-key.ts';
 import SettingsNavigation from '../../components/SettingsNavigation.vue';
 import { withoutStalePolicy, withPasswordPolicyField } from '../password-policies/field.ts';
 import PolicyInfoSidebarDetail from './PolicyInfoSidebarDetail.vue';
+import { getSystemPermissionChanges, groupByCollection, PUBLIC_POLICY_ID } from './public-policy.ts';
 
 const props = defineProps<{
 	primaryKey: string;
@@ -87,12 +90,51 @@ async function save() {
 
 const confirmDelete = ref(false);
 
+// Backoffice (D-230, DR 12 PR 28310, 28311): the Public policy reaches unauthenticated users, so a save that adds or
+// changes permissions on system collections (the staged import/export rows too) waits for a confirmation.
+const isPublicPolicy = computed(() => primaryKey.value === PUBLIC_POLICY_ID);
+
+const systemPermissionChanges = computed(() =>
+	isPublicPolicy.value ? getSystemPermissionChanges(edits.value['permissions'], boPermissions.displayItems.value) : [],
+);
+
+const systemPermissionRows = computed(() => groupByCollection(systemPermissionChanges.value));
+const hasUnfilteredRead = computed(() => systemPermissionChanges.value.some(({ unfilteredRead }) => unfilteredRead));
+
+const pendingSave = ref<(() => Promise<void>) | null>(null);
+
+const confirmSystemPermissions = computed({
+	get: () => pendingSave.value !== null,
+	set: (value) => {
+		if (!value) pendingSave.value = null;
+	},
+});
+
+function guardSave(saveFn: () => Promise<void>) {
+	if (saving.value) return;
+
+	if (systemPermissionChanges.value.length === 0) {
+		saveFn();
+		return;
+	}
+
+	pendingSave.value = saveFn;
+}
+
+async function confirmSave() {
+	const saveFn = pendingSave.value;
+	if (!saveFn || saving.value) return;
+
+	await saveFn();
+	pendingSave.value = null;
+}
+
 useShortcut('meta+s', () => {
-	if (hasEdits.value) saveAndStay();
+	if (hasEdits.value) guardSave(saveAndStay);
 });
 
 useShortcut('meta+shift+s', () => {
-	if (hasEdits.value) saveAndAddNew();
+	if (hasEdits.value) guardSave(saveAndAddNew);
 });
 
 const { confirmLeave, leaveTo } = useEditsGuard(hasEdits);
@@ -146,6 +188,10 @@ async function deleteAndQuit() {
 	}
 }
 
+// The Q-2 table header look, as the permission matrix (PermissionsHeader.vue).
+const TH =
+	'bg-gray-50 px-3 py-2 text-start text-theme-xs font-medium text-gray-500 dark:bg-white/[0.03] dark:text-gray-400';
+
 function discardAndLeave() {
 	if (!leaveTo.value) return;
 	edits.value = {};
@@ -186,13 +232,13 @@ function discardAndStay() {
 					:title="$t('save')"
 					:loading="saving"
 					:disabled="!hasEdits"
-					@click="saveAndQuit"
+					@click="guardSave(saveAndQuit)"
 				/>
 				<SaveOptions
 					v-if="hasEdits"
 					:disabled-options="['save-as-copy']"
-					@save-and-stay="saveAndStay"
-					@save-and-add-new="saveAndAddNew"
+					@save-and-stay="guardSave(saveAndStay)"
+					@save-and-add-new="guardSave(saveAndAddNew)"
 					@discard-and-stay="discardAndStay"
 				/>
 			</div>
@@ -203,6 +249,11 @@ function discardAndStay() {
 		</template>
 
 		<div class="content flex max-w-5xl flex-col gap-6">
+			<!-- Backoffice (D-230): DR links its security guide here; Backoffice links nowhere outside the app. -->
+			<BoNotice v-if="isPublicPolicy" type="warning" class="public-policy-notice max-w-[47.375rem]">
+				{{ $t('public_policy_warning') }}
+			</BoNotice>
+
 			<!-- Backoffice (spec 035, D-218.3): the fields of directus_policies with the password policy select. -->
 			<BoForm
 				v-model="edits"
@@ -219,6 +270,48 @@ function discardAndStay() {
 			<template #actions>
 				<BoButton variant="secondary" @click="confirmDelete = false">{{ $t('cancel') }}</BoButton>
 				<BoButton variant="danger" :loading="deleting" @click="deleteAndQuit">{{ $t('delete_label') }}</BoButton>
+			</template>
+		</BoDialog>
+
+		<BoDialog
+			v-model:open="confirmSystemPermissions"
+			:title="$t('public_policy_dialog_title')"
+			:description="$t('public_policy_dialog_copy')"
+		>
+			<div class="system-permissions-confirm flex flex-col gap-4">
+				<div class="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800">
+					<table class="w-full text-sm">
+						<thead>
+							<tr>
+								<th scope="col" :class="TH">{{ $t('collection') }}</th>
+								<th scope="col" :class="TH">{{ $t('actions') }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr
+								v-for="{ collection, actions } in systemPermissionRows"
+								:key="collection"
+								class="border-t border-gray-100 first:border-t-0 dark:border-gray-800"
+							>
+								<td class="px-3 py-2 font-mono text-gray-800 dark:text-white/90">
+									{{ displayCollectionKey(collection) }}
+								</td>
+								<td class="px-3 py-2 text-gray-500 dark:text-gray-400">
+									{{ actions.map((action) => $t(action)).join(', ') }}
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<BoNotice v-if="hasUnfilteredRead" type="danger">
+					{{ $t('public_policy_dialog_unfiltered_read') }}
+				</BoNotice>
+			</div>
+
+			<template #actions>
+				<BoButton variant="secondary" @click="confirmSystemPermissions = false">{{ $t('cancel') }}</BoButton>
+				<BoButton :loading="saving" @click="confirmSave">{{ $t('save') }}</BoButton>
 			</template>
 		</BoDialog>
 
