@@ -416,8 +416,11 @@ surface changes.
   are popups too (owner 2026-12-11): the `list` (repeater) row, the WYSIWYG source code, image and media, the block
   editor upload, the module bar custom link, the project owner, the collection name translations and the permission
   detail (`wide`; its tab content keeps one height, `h-[min(40rem,calc(100dvh-10rem))]` scrolling inside, so choosing
-  a tab does not resize the popup); `popup-scope.test.ts` lists them. `DrawerBatch` and the module drawers (new collection, field
-  detail, flows, panel configuration, activity, notifications, image editor, extension `VDrawer`) stay drawers.
+  a tab does not resize the popup), the batch edit of `list-o2m` and `list-m2m` (`DrawerBatch` `popup`), the image editor
+  of `file-image` (`ImageEditor` `popup`; a `flush` popup is 64rem wide at most and as high as the window allows) and the
+  extension `VDrawer` inside a form field (it sees `FORM_FIELD_A11Y`); `popup-scope.test.ts` lists them. The batch edit
+  of a collection page and the module drawers (new collection, field detail, flows, panel configuration, activity,
+  notifications, image editor of the file page, extension `VDrawer` outside a form field) stay drawers.
 - Header: `flex items-center gap-3 border-b border-gray-200 px-6 py-4 dark:border-gray-800`:
   - Close first (when `cancelable`): Modal close classes without `absolute`
     (`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700 dark:bg-white/[0.05] dark:text-gray-400 dark:hover:bg-white/[0.07] dark:hover:text-gray-300 FOCUS`),

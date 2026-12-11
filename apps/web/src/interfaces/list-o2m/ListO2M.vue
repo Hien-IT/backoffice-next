@@ -876,6 +876,7 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 			:primary-keys="selectedKeys"
 			:collection="relationInfo.relatedCollection.collection"
 			stage-on-save
+			popup
 			@input="stageBatchEdits"
 		/>
 	</div>

@@ -26,8 +26,10 @@ const props = withDefaults(
 		active?: boolean | undefined;
 		edits?: Record<string, any> | undefined;
 		stageOnSave?: boolean;
+		/** D-226: a centred popup when opened from a form field (list-o2m, list-m2m). */
+		popup?: boolean;
 	}>(),
-	{ active: undefined, edits: undefined },
+	{ active: undefined, edits: undefined, popup: false },
 );
 
 const emit = defineEmits<{
@@ -263,6 +265,7 @@ defineExpose({ save, cancel });
 		v-model="internalActive"
 		:title="t('editing_in_batch', { count: primaryKeys.length })"
 		persistent
+		:popup="popup"
 		@cancel="cancel"
 		@apply="save"
 	>

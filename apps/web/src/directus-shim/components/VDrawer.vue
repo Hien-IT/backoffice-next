@@ -3,8 +3,11 @@
 // Backoffice (spec 020, data-model §7 #39): v-drawer on BoDrawer, which is already its port (v-drawer-header folded
 // in, same slots and emits; extended with `sidebarLabel`). Every slot is forwarded. An unset `applyShortcut` takes the
 // BoDrawer default meta+enter, as v-dialog does in DR. Not honoured: `sidebarResizeable` (the BoDrawer sidebar is
-// a fixed 240 px panel on the end side, 014 FR-029).
+// a fixed 240 px panel on the end side, 014 FR-029). D-226: inside a form field (an extension interface) it is a
+// centred popup like the drawers of the built-in interfaces; elsewhere (modules, panels) the end-side drawer.
+import { inject } from 'vue';
 import BoDrawer from '../../components/drawers/BoDrawer.vue';
+import { FORM_FIELD_A11Y } from '../../components/form/types.ts';
 
 interface Props {
 	title: string;
@@ -34,6 +37,8 @@ withDefaults(defineProps<Props>(), {
 });
 
 defineEmits(['cancel', 'apply', 'update:modelValue']);
+
+const popup = inject(FORM_FIELD_A11Y, null) !== null;
 </script>
 
 <template>
@@ -47,6 +52,7 @@ defineEmits(['cancel', 'apply', 'update:modelValue']);
 		:cancelable="cancelable"
 		v-bind="applyShortcut ? { applyShortcut } : {}"
 		:sidebar-label="sidebarLabel"
+		:popup="popup"
 		@cancel="$emit('cancel')"
 		@apply="$emit('apply')"
 		@update:model-value="$emit('update:modelValue', $event)"

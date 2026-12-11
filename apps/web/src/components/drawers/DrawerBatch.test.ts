@@ -46,6 +46,15 @@ async function mountDrawerBatch(props: Record<string, any> = {}) {
 
 const panel = () => document.querySelector<HTMLElement>('[role="dialog"]')!;
 
+// D-226: the batch edit of list-o2m and list-m2m is a centred popup; the module pages keep the end-side drawer.
+it('is an end-side drawer by default and a popup with `popup`', async () => {
+	const wrapper = await mountDrawerBatch();
+	expect(panel().classList.contains('bo-popup')).toBe(false);
+
+	await wrapper.setProps({ popup: true });
+	expect(panel().classList.contains('bo-popup')).toBe(true);
+});
+
 describe('stageOnSave with translations', () => {
 	it('emits raw edits without translations merging when stageOnSave is true', async () => {
 		const wrapper = await mountDrawerBatch({

@@ -1,6 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, test } from 'vitest';
-import { h } from 'vue';
+import { computed, h } from 'vue';
+import { FORM_FIELD_A11Y } from '../../components/form/types.ts';
 import { i18n } from '../../lang/index.ts';
 import VCard from './VCard.vue';
 import VCardTitle from './VCardTitle.vue';
@@ -185,5 +186,25 @@ describe('VDrawer', () => {
 		await flushPromises();
 		expect(dialog()).not.toBeNull();
 		expect(wrapper.emitted('update:modelValue')).toEqual([[true]]);
+	});
+
+	// D-226: an extension interface (inside a form field) opens a popup; a module or panel keeps the end-side drawer.
+	test('a popup inside a form field, the end-side drawer elsewhere', async () => {
+		const field = computed(() => ({ inputId: 'f', labelId: 'f-label', describedBy: undefined, invalid: false }));
+		const open = (provide: Record<symbol, unknown> = {}) =>
+			mount(VDrawer, {
+				props: { title: 'Edit', modelValue: true },
+				global: { ...global, provide },
+				attachTo: document.body,
+			});
+
+		const module = open();
+		await flushPromises();
+		expect(dialog()!.classList.contains('bo-popup')).toBe(false);
+		module.unmount();
+
+		open({ [FORM_FIELD_A11Y as symbol]: field });
+		await flushPromises();
+		expect(dialog()!.classList.contains('bo-popup')).toBe(true);
 	});
 });

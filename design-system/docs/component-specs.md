@@ -1592,7 +1592,8 @@ code (T006, T007, FR-110) and compared with the code at the end of the feature; 
 
 ### Image editor (Q-16; Directus `views/private/components/image-editor.vue`)
 
-- BoDrawer (013) full width (`w-full` at every breakpoint), title `editing_image`, subtitle `changes_are_permanent` in
+- BoDrawer (013) full width (`w-full` at every breakpoint; from the `file-image` field a popup, D-226: 64rem wide at
+  most and as high as the window allows), title `editing_image`, subtitle `changes_are_permanent` in
   `text-warning-600 dark:text-warning-500`; header actions: primary save icon Button (`check`, disabled without edits)
   with a menu button (`more_vert`) holding `save_as_new_file` when create is allowed.
 - Canvas area `flex-1 bg-gray-900` holding the Cropper.js view; Cropper colors set from the theme (crop box and handles

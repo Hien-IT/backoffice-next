@@ -365,6 +365,7 @@ const FOCUS =
 				:id="image.id"
 				v-model="editImageEditor"
 				:create-allowed="createAllowed"
+				popup
 				@refresh="refresh"
 				@new-file="update"
 			/>

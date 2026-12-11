@@ -31,7 +31,10 @@ export interface Props {
 	iconColor?: string | undefined;
 	cancelable?: boolean;
 	applyShortcut?: ApplyShortcut;
-	/** Feature 015 (recipe Q-16, image editor): full width at every breakpoint and a body without padding or scroll. */
+	/**
+	 * Feature 015 (recipe Q-16, image editor): full width at every breakpoint and a body without padding or scroll; as a
+	 * popup 64rem wide and as high as the window allows.
+	 */
 	flush?: boolean;
 	/** Feature 016 (recipe Q-22, field drawer): as wide as the window up to `max-w-5xl`. */
 	wide?: boolean;
@@ -72,13 +75,16 @@ const slots = useSlots();
 const popupStyle = computed(() => {
 	if (!props.popup) return undefined;
 
-	const max = props.wide ? '64rem' : slots['sidebar'] ? '880px' : '700px';
+	const max = props.wide || props.flush ? '64rem' : slots['sidebar'] ? '880px' : '700px';
 	const inset = depth * 3;
+	const maxHeight = `calc(100dvh - ${2 + depth * 2}rem)`;
 
 	return {
 		width: `calc(100% - ${2 + inset}rem)`,
 		maxWidth: `calc(${max} - ${inset}rem)`,
-		maxHeight: `calc(100dvh - ${2 + depth * 2}rem)`,
+		maxHeight,
+		// A flush body (image editor) fills the box and has no height of its own.
+		height: props.flush ? maxHeight : undefined,
 		marginTop: `${depth}rem`,
 	};
 });

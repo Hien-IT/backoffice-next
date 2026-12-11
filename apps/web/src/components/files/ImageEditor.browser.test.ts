@@ -205,3 +205,15 @@ test('an image that does not load shows the error notice and keeps save disabled
 	await vi.waitFor(() => expect(document.body.textContent).toContain(t('unexpected_error')));
 	expect(button(t('save')).disabled).toBe(true);
 });
+
+// D-226: from the file-image field it is a popup; a flush popup takes the full height, so the cropper has room.
+test('as a popup it is 64rem wide at most and as high as the window allows', async () => {
+	mountEditor({ popup: true });
+	await ready();
+
+	const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+	expect(dialog.classList.contains('bo-popup')).toBe(true);
+	// offsetHeight: the open animation scales the box (`scale` from 96 %).
+	expect(dialog.offsetHeight).toBe(window.innerHeight - 32);
+	expect(document.querySelector<HTMLElement>('.editor')!.offsetHeight).toBeGreaterThan(100);
+});

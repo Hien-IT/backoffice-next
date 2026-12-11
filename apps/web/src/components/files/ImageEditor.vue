@@ -38,11 +38,16 @@ const imageFields = [
 
 type Image = Pick<File, (typeof imageFields)[number]>;
 
-const props = defineProps<{
-	id: string;
-	modelValue?: boolean;
-	createAllowed?: boolean;
-}>();
+const props = withDefaults(
+	defineProps<{
+		id: string;
+		modelValue?: boolean;
+		createAllowed?: boolean;
+		/** D-226: a centred popup when opened from a form field (file-image). */
+		popup?: boolean;
+	}>(),
+	{ popup: false },
+);
 
 const emit = defineEmits<{
 	(e: 'update:modelValue', value: boolean): void;
@@ -563,6 +568,7 @@ const PRESSED = 'bg-white text-gray-800 shadow-theme-xs dark:bg-gray-700 dark:te
 		icon="tune"
 		persistent
 		flush
+		:popup="popup"
 		@cancel="internalActive = false"
 		@apply="save"
 	>
