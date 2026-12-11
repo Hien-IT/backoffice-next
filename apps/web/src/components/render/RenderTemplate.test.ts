@@ -6,6 +6,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { i18n } from '../../lang/index.ts';
+import { useCollectionsStore } from '../../stores/collections.ts';
 import { useFieldsStore } from '../../stores/fields.ts';
 import { useRelationsStore } from '../../stores/relations.ts';
 import RenderTemplate from './RenderTemplate.vue';
@@ -18,7 +19,14 @@ beforeEach(() => {
 });
 
 function field(name: string, type: string, meta: Record<string, unknown> = {}, collection = 'articles'): Field {
-	return { collection, field: name, name, type, schema: null, meta: { display: null, display_options: null, ...meta } } as unknown as Field;
+	return {
+		collection,
+		field: name,
+		name,
+		type,
+		schema: null,
+		meta: { display: null, display_options: null, ...meta },
+	} as unknown as Field;
 }
 
 function mountTemplate(props: Record<string, unknown> & { template: string }) {
@@ -113,5 +121,44 @@ describe('RenderTemplate', () => {
 		await nextTick();
 		expect(wrapper.text()).toBe('A kept');
 		warn.mockRestore();
+	});
+});
+
+// Backoffice (spec 014 D-232, DR 12 PR 28078): the collection name before the value in item and drawer headers.
+describe('RenderTemplate showCollectionName (D-232)', () => {
+	const projects = (props: Record<string, unknown> = {}) =>
+		mountTemplate({ template: '{{ title }}', collection: 'projects', item: { title: 'Acme redesign' }, ...props });
+
+	beforeEach(() => {
+		useCollectionsStore().collections = [{ collection: 'projects', name: 'Projects' }] as never;
+	});
+
+	test('off by default: the vertical aligner, no name', () => {
+		const wrapper = projects();
+
+		expect(wrapper.find('.collection-name').exists()).toBe(false);
+		expect(wrapper.classes()).not.toContain('has-collection-name');
+		expect(wrapper.text()).toBe('Acme redesign');
+	});
+
+	test('the collection name with a no-break space before the value, in place of the aligner', () => {
+		const wrapper = projects({ showCollectionName: true });
+
+		expect(wrapper.get('.collection-name').text()).toBe('Projects:');
+		expect(wrapper.text()).toBe('Projects:\u00a0Acme redesign');
+		expect(wrapper.classes()).toContain('has-collection-name');
+		expect(wrapper.find('span.w-0').exists()).toBe(false);
+	});
+
+	test('the singular translation wins over the collection name', () => {
+		i18n.global.mergeLocaleMessage('en-US', { collection_names_singular: { projects: 'Project' } });
+
+		expect(projects({ showCollectionName: true }).get('.collection-name').text()).toBe('Project:');
+		i18n.global.mergeLocaleMessage('en-US', { collection_names_singular: { projects: undefined } });
+	});
+
+	test('no name without a collection or for an unknown one', () => {
+		expect(projects({ showCollectionName: true, collection: undefined }).find('.collection-name').exists()).toBe(false);
+		expect(projects({ showCollectionName: true, collection: 'nope' }).find('.collection-name').exists()).toBe(false);
 	});
 });

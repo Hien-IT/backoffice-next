@@ -671,7 +671,12 @@ defineExpose({ save, cancel, hasEdits });
 			</div>
 
 			<DialogTitle v-else class="m-0 min-w-0 truncate text-lg font-semibold text-gray-800 dark:text-white/90">
-				<RenderTemplate :collection="templateCollection?.collection" :item="templateData" :template="template" />
+				<RenderTemplate
+					:collection="templateCollection?.collection"
+					:item="templateData"
+					:template="template"
+					show-collection-name
+				/>
 			</DialogTitle>
 		</template>
 
