@@ -3,7 +3,7 @@ Thông số `{"color": "đỏ", "weight": 260}`.
 
 ## Ai dùng được
 
-Mọi người dùng đọc được trường JSON đó. Bộ lọc dùng được ở trang collection và trong ngăn chọn bản ghi.
+Mọi người dùng đọc được trường JSON đó. Bộ lọc dùng được ở trang collection và trong cửa sổ chọn bản ghi.
 
 ## Các bước
 

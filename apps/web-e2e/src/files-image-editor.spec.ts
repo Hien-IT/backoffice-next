@@ -92,6 +92,10 @@ test('file page: crop and rotate saves over the file (FR-040 to FR-043)', async 
 	await openFiles(page, `/files/${file.id}`);
 
 	await page.getByRole('button', { name: 'Edit', exact: true }).click();
+	// D-226: from the file page the editor stays the end-side drawer.
+	const dialog = page.getByRole('dialog', { name: 'Editing Image' });
+	await expect(dialog).toBeVisible();
+	await expect(dialog).not.toHaveClass(/\bbo-popup\b/);
 	await editInBackoffice(page);
 
 	await expect.poll(async () => [(await row(file.id)).width, (await row(file.id)).height]).toEqual([200, 100]);
@@ -125,6 +129,8 @@ test('file-image of bo_rel: the edit image button opens the editor; the saved fi
 
 	await page.goto(`/admin/content/bo_rel/${id}`);
 	await page.getByRole('button', { name: 'Edit Image' }).click();
+	// D-226: from a form field the editor is a centred popup.
+	await expect(page.getByRole('dialog', { name: 'Editing Image' })).toHaveClass(/\bbo-popup\b/);
 	await editInBackoffice(page);
 
 	await expect.poll(async () => [(await row(file.id)).width, (await row(file.id)).height]).toEqual([200, 100]);

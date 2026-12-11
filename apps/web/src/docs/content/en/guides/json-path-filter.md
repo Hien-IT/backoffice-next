@@ -3,7 +3,7 @@ Specs field `{"color": "red", "weight": 260}`.
 
 ## Who can use it
 
-Every user who can read that JSON field. The filter works on the collection page and in the item picker drawer.
+Every user who can read that JSON field. The filter works on the collection page and in the item picker popup.
 
 ## Steps
 
