@@ -199,9 +199,14 @@ describe.each(['light', 'dark'] as const)('%s', (scheme) => {
 				await settle(50);
 
 				try {
-					await userEvent.click(opener, { timeout: 2000 });
-				} catch {
-					problems.push(`${label}: could not be clicked (covered or hidden)`);
+					// 10 s: on a busy CI runner the first click waited over 2 s for Playwright to find the button.
+					await userEvent.click(opener, { timeout: 10_000 });
+				} catch (error) {
+					const box = opener.getBoundingClientRect();
+					const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+					const cover = top && !opener.contains(top) ? `covered by ${describeElement(top)}` : 'not covered';
+					const reason = String(error).split('\n').slice(0, 2).join(' ');
+					problems.push(`${label}: could not be clicked (${cover}): ${reason}`);
 					continue;
 				}
 
