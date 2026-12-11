@@ -50,7 +50,7 @@ test('a preset sorted by a missing field: the error notice, then Reset Page Pref
 	await openUsers(page);
 
 	const main = page.getByRole('main');
-	await expect(main.getByText('Unexpected Error')).toBeVisible();
+	await expect(main.getByRole('heading', { name: 'Unexpected Error' })).toBeVisible();
 	await expect(main.locator('code', { hasText: 'FORBIDDEN' })).toBeVisible();
 
 	const saved = page.waitForResponse(
@@ -59,7 +59,7 @@ test('a preset sorted by a missing field: the error notice, then Reset Page Pref
 	await main.getByRole('button', { name: 'Reset Page Preferences' }).click();
 	expect((await saved).status()).toBe(200);
 
-	await expect(main.getByText('Unexpected Error')).toHaveCount(0);
+	await expect(main.getByRole('heading', { name: 'Unexpected Error' })).toHaveCount(0);
 	// The list of active users is back (page 1 of the default sort; the fresh user need not be on it).
 	await expect(main.locator('tbody tr').first()).toBeVisible();
 	const stored = await api.call<{ layout: string; layout_query: unknown }>(
