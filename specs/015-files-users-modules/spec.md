@@ -888,7 +888,7 @@ Gỡ ở 015: D-40 (phần Files, Users), D-48 (012; D-44 giữ, Q2); D-57 (sáu
 | D-150 | `modules/files/routes/FileItemRoute.vue`, `modules/users/routes/UserItemRoute.vue` (`BoForm card`, nền hộp user); `utils/form-column.ts`; `design-system/docs/layout-patterns.md` §8 (Form card) | Owner duyệt (2026-10-22) |
 | D-153 | `utils/form-column.ts` (dùng chung với 014) | Owner yêu cầu (2026-10-22) |
 | D-154 | `components/files/FilePreviewReplace.vue`; component-specs (File page) | Owner yêu cầu (2026-10-22) |
-| D-227 | `components/LayoutError.vue` trong slot `error` của `UsersCollectionRoute.vue`, `FilesCollectionRoute.vue`, `ActivityCollectionRoute.vue`, `PresetsCollectionRoute.vue`, `TranslationsCollectionRoute.vue` và `content/routes/CollectionRoute.vue` (`UsersCollectionRoute.test.ts`) | Owner chọn (2026-12-11) |
+| D-227 | `components/LayoutError.vue` trong slot `error` của `UsersCollectionRoute.vue`, `FilesCollectionRoute.vue`, `ActivityCollectionRoute.vue`, `PresetsCollectionRoute.vue`, `TranslationsCollectionRoute.vue` và `content/routes/CollectionRoute.vue`; test ô lỗi và Reset ở test của sáu trang (helper `test-utils/layout-error.ts`), E2E `users-layout-error.spec.ts` (preset sắp xếp theo field không có, ba cấu hình) | Owner chọn (2026-12-11) |
 
 Bộ so payload `files` và `users` (T048, T083) khớp Directus app; hai chỗ khác chỉ là thời điểm preset tự lưu (đã có bộ
 `presets` của 014) và chuỗi token ngẫu nhiên. Hành vi số đếm sau xóa hàng loạt là R-38 của 014.

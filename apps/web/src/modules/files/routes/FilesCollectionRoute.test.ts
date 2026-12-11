@@ -18,6 +18,7 @@ import { useServerStore } from '../../../stores/server.ts';
 import { useUserStore } from '../../../stores/user.ts';
 import { assertOnlyKnownRequests, calls, mockFixtureApi } from '../../../test-utils/fetch.ts';
 import { loadSnapshot } from '../../../test-utils/fixtures.ts';
+import { forbidden, expectLayoutErrorReset } from '../../../test-utils/layout-error.ts';
 import { mountLayout } from '../../../test-utils/layout.ts';
 import FilesCollectionRoute from './FilesCollectionRoute.vue';
 import PageHeader from '../../../layout/PageHeader.vue';
@@ -57,6 +58,10 @@ vi.mock('../../../layouts/index.ts', () => {
 						h('button', { 'data-test': 'select-all', onClick: () => (attrs['onSelectAll'] as () => void)() }),
 						h('div', { 'data-prepend': '' }, slots['prepend']?.()),
 						slots['no-items']?.(),
+						// D-227: a failed list request (`window.__layoutError`) renders the error slot with its reset.
+						(window as any).__layoutError
+							? slots['error']?.({ error: (window as any).__layoutError, reset: attrs['resetPreset'] })
+							: null,
 					],
 				),
 	});
@@ -70,7 +75,10 @@ vi.mock('../../../layouts/index.ts', () => {
 		setup: () => ({}),
 	};
 
-	return { getLayouts: () => [cards], getLayout: (id: string) => (id === 'cards' ? cards : undefined) };
+	// The same stand-in as tabular: Reset Page Preferences (D-227) switches the preset to the tabular layout.
+	const layouts = [cards, { ...cards, id: 'tabular', name: 'Table', icon: 'table_rows' }];
+
+	return { getLayouts: () => layouts, getLayout: (id: string) => layouts.find((layout) => layout.id === id) };
 });
 
 enableAutoUnmount(afterEach);
@@ -88,6 +96,7 @@ beforeEach(async () => {
 	resetFoldersForTests();
 	resetNotices();
 	localStorage.clear();
+	(window as any).__layoutError = undefined;
 	await replaceQueue();
 });
 
@@ -126,6 +135,14 @@ const buttonNamed = (name: string) =>
 // The card titles (D-176: the card also shows the "Folder" subtitle).
 const folderCards = () =>
 	[...document.querySelectorAll('[data-prepend] a > div[id]')].map((title) => title.textContent?.trim());
+
+describe('a failed list request (D-227)', () => {
+	test('shows the error code and Reset Page Preferences, which saves the tabular defaults', async () => {
+		(window as any).__layoutError = forbidden;
+		await setup();
+		await expectLayoutErrorReset(fetch, 'directus_files');
+	});
+});
 
 describe('library views', () => {
 	test('root: File Library, no breadcrumb, files without folder, the root folders as cards', async () => {

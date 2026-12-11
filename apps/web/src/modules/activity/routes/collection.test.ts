@@ -19,8 +19,9 @@ import { usePresetsStore } from '../../../stores/presets.ts';
 import { useRelationsStore } from '../../../stores/relations.ts';
 import { useServerStore } from '../../../stores/server.ts';
 import { useUserStore } from '../../../stores/user.ts';
-import { assertOnlyKnownRequests, calls, mockFixtureApi } from '../../../test-utils/fetch.ts';
+import { assertOnlyKnownRequests, calls, json, mockFixtureApi } from '../../../test-utils/fetch.ts';
 import { loadSnapshot, type Snapshot } from '../../../test-utils/fixtures.ts';
+import { forbidden, expectLayoutErrorReset } from '../../../test-utils/layout-error.ts';
 import { mountLayout } from '../../../test-utils/layout.ts';
 import { systemCollections, systemFields, systemRelations } from '../../settings/test-system-data.ts';
 import ActivityCollectionRoute from './ActivityCollectionRoute.vue';
@@ -89,14 +90,14 @@ function activitySnapshot(edit?: (snapshot: Snapshot) => void) {
 	return snapshot;
 }
 
-async function setup(snapshot = activitySnapshot()) {
+async function setup(snapshot = activitySnapshot(), answers: Record<string, unknown> = {}) {
 	const mounted = await mountLayout(
 		{ render: () => h(RouterView) },
 		{
 			routes,
 			path: '/activity',
 			async beforeMount() {
-				fetch = mockFixtureApi(snapshot, { user: 'admin' });
+				fetch = mockFixtureApi(snapshot, { user: 'admin', answers: answers as never });
 				await useUserStore().hydrate();
 				await Promise.all([
 					useFieldsStore().hydrate(),
@@ -210,6 +211,17 @@ describe('activity list (US5-1)', () => {
 			expect(rows()).toHaveLength(0);
 			expect(document.querySelector('main')!.textContent).toContain(t('item_count', 0));
 			expect(document.querySelector('main')!.textContent).toContain(t('no_items_copy'));
+		},
+		SLOW,
+	);
+});
+
+describe('a failed list request (D-227)', () => {
+	test(
+		'shows the error code and Reset Page Preferences, which saves the tabular defaults',
+		async () => {
+			await setup(activitySnapshot(), { 'GET /activity': () => json(forbidden, 403) });
+			await expectLayoutErrorReset(fetch, 'directus_activity');
 		},
 		SLOW,
 	);

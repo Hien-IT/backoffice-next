@@ -19,6 +19,7 @@ import { useServerStore } from '../../../stores/server.ts';
 import { useUserStore } from '../../../stores/user.ts';
 import { assertOnlyKnownRequests, calls, json, mockFixtureApi } from '../../../test-utils/fetch.ts';
 import { loadSnapshot } from '../../../test-utils/fixtures.ts';
+import { forbidden, expectLayoutErrorReset } from '../../../test-utils/layout-error.ts';
 import { mountLayout, press } from '../../../test-utils/layout.ts';
 import { resetNavigationForTests } from '../composables/use-navigation.ts';
 import users from '../../users.ts';
@@ -46,6 +47,10 @@ vi.mock('../../../layouts/index.ts', () => {
 						onClick: () => (attrs['onUpdate:selection'] as (v: unknown) => void)((window as any).__select ?? []),
 					}),
 					slots['no-items']?.(),
+					// D-227: a failed list request (`window.__layoutError`) renders the error slot with its reset.
+					(window as any).__layoutError
+						? slots['error']?.({ error: (window as any).__layoutError, reset: attrs['resetPreset'] })
+						: null,
 					// A failed list request (`window.__error`): the layout's error slot with its reset.
 					(window as any).__error
 						? slots['error']?.({ error: (window as any).__error, reset: attrs['resetPreset'] })
@@ -96,7 +101,7 @@ beforeEach(async () => {
 	resetNotices();
 	localStorage.clear();
 	(window as any).__select = [];
-	(window as any).__error = undefined;
+	(window as any).__layoutError = undefined;
 	await replaceQueue();
 });
 
@@ -183,28 +188,9 @@ describe('directory views', () => {
 
 describe('a failed list request (D-227)', () => {
 	test('shows the error code and Reset Page Preferences, which saves the tabular defaults', async () => {
-		(window as any).__error = { errors: [{ message: 'no field', extensions: { code: 'FORBIDDEN' } }] };
+		(window as any).__layoutError = forbidden;
 		await setup();
-
-		expect(document.body.textContent).toContain(t('unexpected_error'));
-		expect(document.querySelector('code')!.textContent!.trim()).toBe('FORBIDDEN');
-
-		const reset = [...document.querySelectorAll('button')].find(
-			(b) => b.textContent?.trim() === t('reset_page_preferences'),
-		)!;
-		reset.click();
-		await flushPromises();
-
-		const saved = calls(fetch).filter((call) => call.startsWith('POST /presets'));
-		expect(saved).toHaveLength(1);
-		const init = vi
-			.mocked(fetch)
-			.mock.calls.find(([url, req]) => String(url).endsWith('/presets') && req?.method === 'POST')![1]!;
-		expect(JSON.parse(String(init.body))).toMatchObject({
-			collection: 'directus_users',
-			layout: 'tabular',
-			layout_query: null,
-		});
+		await expectLayoutErrorReset(fetch, 'directus_users');
 	});
 });
 

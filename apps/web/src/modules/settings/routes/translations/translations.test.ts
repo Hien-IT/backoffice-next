@@ -26,6 +26,7 @@ import { useRelationsStore } from '../../../../stores/relations.ts';
 import { useUserStore } from '../../../../stores/user.ts';
 import { assertOnlyKnownRequests, calls, mockFixtureApi } from '../../../../test-utils/fetch.ts';
 import { loadSnapshot } from '../../../../test-utils/fixtures.ts';
+import { forbidden, expectLayoutErrorReset } from '../../../../test-utils/layout-error.ts';
 import { mountLayout } from '../../../../test-utils/layout.ts';
 import TranslationItemRoute from './TranslationItemRoute.vue';
 import TranslationsCollectionRoute from './TranslationsCollectionRoute.vue';
@@ -51,6 +52,10 @@ vi.mock('../../../../layouts/index.ts', () => {
 							onClick: () => (attrs['onUpdate:selection'] as (v: unknown) => void)((window as any).__select),
 						}),
 						slots['no-items']?.(),
+						// D-227: a failed list request (`window.__layoutError`) renders the error slot with its reset.
+						(window as any).__layoutError
+							? slots['error']?.({ error: (window as any).__layoutError, reset: attrs['resetPreset'] })
+							: null,
 					]),
 		}),
 		slots: { options: slot('options'), sidebar: slot('sidebar'), actions: slot('actions') },
@@ -75,6 +80,7 @@ beforeEach(async () => {
 	resetNotices();
 	localStorage.clear();
 	(window as any).__select = [];
+	(window as any).__layoutError = undefined;
 	await replaceQueue();
 });
 
@@ -209,6 +215,14 @@ describe('TranslationsCollectionRoute', () => {
 		},
 		SLOW,
 	);
+});
+
+describe('a failed list request (D-227)', () => {
+	test('shows the error code and Reset Page Preferences, which saves the tabular defaults', async () => {
+		(window as any).__layoutError = forbidden;
+		await setup('/settings/translations');
+		await expectLayoutErrorReset(fetch, 'directus_translations');
+	});
 });
 
 describe('TranslationItemRoute', () => {

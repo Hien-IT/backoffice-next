@@ -5,6 +5,7 @@ import { enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { mockApi } from '../../../test-utils/fetch.ts';
+import { forbidden, expectLayoutErrorReset } from '../../../test-utils/layout-error.ts';
 import { mountLayout } from '../../../test-utils/layout.ts';
 import { useSidebarStore } from '../../../layout/stores/sidebar.ts';
 import { useCollectionsStore, type Collection } from '../../../stores/collections.ts';
@@ -28,6 +29,10 @@ vi.mock('../../../layouts/index.ts', () => {
 			() =>
 				h('div', { 'data-layout': '', 'data-filter-system': JSON.stringify(attrs['filterSystem'] ?? null) }, [
 					slots['no-items']?.(),
+					// D-227: a failed list request (`window.__layoutError`) renders the error slot with its reset.
+					(window as any).__layoutError
+						? slots['error']?.({ error: (window as any).__layoutError, reset: attrs['resetPreset'] })
+						: null,
 				]),
 	});
 
@@ -71,6 +76,7 @@ function setup(props: Record<string, unknown>, permissions: CollectionAccess | n
 beforeEach(() => {
 	mockApi({});
 	localStorage.clear();
+	(window as any).__layoutError = undefined;
 });
 
 describe('CollectionRoute', () => {
@@ -142,6 +148,15 @@ describe('CollectionRoute', () => {
 });
 
 // Spec 022 D-179: the toggles of directus_collections (bo_show_*); null or missing means shown (FR-007).
+describe('a failed list request (D-227)', () => {
+	test('shows the error code and Reset Page Preferences, which saves the tabular defaults', async () => {
+		const fetch = mockApi({ 'POST /presets': { id: 1 } });
+		(window as any).__layoutError = forbidden;
+		await setup({});
+		await expectLayoutErrorReset(fetch, 'articles');
+	});
+});
+
 describe('CollectionRoute toggles', () => {
 	async function mountWith(meta: Record<string, unknown>) {
 		return mountLayout(CollectionRoute, {
