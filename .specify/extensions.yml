@@ -1,0 +1,59 @@
+installed:
+- backoffice
+settings:
+  auto_execute_hooks: true
+hooks:
+  after_specify:
+  - extension: backoffice
+    command: speckit.backoffice.handoff-specify
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.backoffice.handoff-specify?
+    description: Offer the next step
+    condition: null
+  after_plan:
+  - extension: backoffice
+    command: speckit.backoffice.handoff-plan
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.backoffice.handoff-plan?
+    description: Offer the next step
+    condition: null
+  before_tasks:
+  - extension: backoffice
+    command: speckit.backoffice.tests-rule
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.backoffice.tests-rule?
+    description: Tests are mandatory (constitution V, VI)
+    condition: null
+  after_tasks:
+  - extension: backoffice
+    command: speckit.backoffice.handoff-tasks
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.backoffice.handoff-tasks?
+    description: Offer the next step
+    condition: null
+  before_analyze:
+  - extension: backoffice
+    command: speckit.backoffice.analyze-checklists
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.backoffice.analyze-checklists?
+    description: Add the checklist quality pass
+    condition: null
+  after_constitution:
+  - extension: backoffice
+    command: speckit.backoffice.sync-templates
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.backoffice.sync-templates?
+    description: Sync the template overrides
+    condition: null

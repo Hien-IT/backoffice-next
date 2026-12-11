@@ -209,7 +209,7 @@ Quick-mode constraints while running `/speckit.plan`:
 
 - If tech stack is missing, infer it from repository context; only ask if a wrong choice would materially derail the plan.
 - Prefer defaults aligned to existing project patterns.
-- `/speckit.plan` updates agent context as part of its canonical workflow.
+- `/speckit.plan` no longer updates agent context files (Spec Kit 1.5.0); update `CLAUDE.md` by hand when the plan adds technology.
 
 ### Step 6: Generate Tasks
 

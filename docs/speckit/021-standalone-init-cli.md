@@ -29,37 +29,37 @@ Cập nhật Sync Impact Report, .specify/templates/plan-template.md (dòng II, 
 **1. `/speckit.specify`**
 
 ```text
-/speckit.specify Làm trên main, không tạo branch (không chạy git checkout -b): tạo thư mục specs/021-standalone-init-cli và đặt SPECIFY_FEATURE=021-standalone-init-cli khi chạy script .specify. Backoffice chạy độc lập: tự khởi tạo DB, chạy migration và có CLI giống Directus 11.17.4. Khởi động: image API chạy bootstrap rồi start giống directus/Dockerfile, không hỏi gì. DB trống: chờ DB 5 lần x 5 giây, chạy 15 seed yaml, migrate latest, createAdmin từ ADMIN_EMAIL/ADMIN_PASSWORD/ADMIN_TOKEN, ghi PROJECT_NAME, setOwner khi PROJECT_OWNER là email (không gửi report, D-38). DB đã cài: chỉ migrate latest. Không có lock, giống Directus. Vendor: Backoffice tự khởi tạo và migrate với Postgres và SQLite; vendor khác thì DB do Directus khởi tạo và migrate, Backoffice chỉ kiểm tra directus_migrations như hiện nay (ghi thành khác biệt). CLI cho apps/api, port directus/api/src/cli với cùng lệnh, option, log và exit code: start, init, bootstrap [--skipAdminInit], database install, database migrate:latest|up|down, users create|passwd, roles create, cache clear [--system|--data], count <collection>, schema snapshot|apply, security key:generate|secret:generate. Lệnh init chỉ hiện các vendor Backoffice hỗ trợ khởi tạo (Postgres, SQLite) và không chạy npm install driver vì driver đã có trong image (ghi thành khác biệt); dùng DB khác thì khởi tạo bằng Directus. Migration: port nguyên văn directus/api/src/database/migrations/run.ts và 101 file của 11.17.4, cùng custom migration trong MIGRATIONS_PATH; ghim 11.17.4. Tương thích: DB do Backoffice bootstrap thì Directus 11.17.4 khởi động, đăng nhập và migrate được, và ngược lại; validate-migrations.ts vẫn đạt. Deploy chế độ độc lập: compose có service chạy bootstrap một lần rồi mới start các replica API, không có Directus; Helm có Job hook pre-install/pre-upgrade tạo pod riêng chạy bootstrap một lần, Deployment chỉ tạo sau khi Job xong và pod API chỉ chạy start, ConfigMap/Secret mà Job cần phải có trước Job, không cần ConfigMap, Secret hay PVC của Directus; chế độ chạy chung của 019 giữ nguyên. Ngoài phạm vi khi chạy độc lập: gửi email, WebSocket, SAML, storage ngoài Local/S3 và các mục XI khác; liệt kê trong "Khác biệt so với Directus". Test đối chiếu trên Postgres và SQLite: bootstrap DB trống bằng Directus và bằng Backoffice rồi so sánh schema, các hàng hệ thống (bỏ qua uuid, thời gian, hash) và directus_migrations; chạy migrate latest/up/down với bộ custom migration mẫu ở cả hai app; so sánh output và exit code của từng lệnh CLI; acceptance deploy độc lập trên compose và kind (install, rồi upgrade có custom migration mới).
+/speckit.specify Làm trên main, không tạo branch (không chạy git checkout -b): tạo thư mục specs/021-standalone-init-cli và đặt SPECIFY_FEATURE_DIRECTORY=specs/021-standalone-init-cli khi chạy script .specify. Backoffice chạy độc lập: tự khởi tạo DB, chạy migration và có CLI giống Directus 11.17.4. Khởi động: image API chạy bootstrap rồi start giống directus/Dockerfile, không hỏi gì. DB trống: chờ DB 5 lần x 5 giây, chạy 15 seed yaml, migrate latest, createAdmin từ ADMIN_EMAIL/ADMIN_PASSWORD/ADMIN_TOKEN, ghi PROJECT_NAME, setOwner khi PROJECT_OWNER là email (không gửi report, D-38). DB đã cài: chỉ migrate latest. Không có lock, giống Directus. Vendor: Backoffice tự khởi tạo và migrate với Postgres và SQLite; vendor khác thì DB do Directus khởi tạo và migrate, Backoffice chỉ kiểm tra directus_migrations như hiện nay (ghi thành khác biệt). CLI cho apps/api, port directus/api/src/cli với cùng lệnh, option, log và exit code: start, init, bootstrap [--skipAdminInit], database install, database migrate:latest|up|down, users create|passwd, roles create, cache clear [--system|--data], count <collection>, schema snapshot|apply, security key:generate|secret:generate. Lệnh init chỉ hiện các vendor Backoffice hỗ trợ khởi tạo (Postgres, SQLite) và không chạy npm install driver vì driver đã có trong image (ghi thành khác biệt); dùng DB khác thì khởi tạo bằng Directus. Migration: port nguyên văn directus/api/src/database/migrations/run.ts và 101 file của 11.17.4, cùng custom migration trong MIGRATIONS_PATH; ghim 11.17.4. Tương thích: DB do Backoffice bootstrap thì Directus 11.17.4 khởi động, đăng nhập và migrate được, và ngược lại; validate-migrations.ts vẫn đạt. Deploy chế độ độc lập: compose có service chạy bootstrap một lần rồi mới start các replica API, không có Directus; Helm có Job hook pre-install/pre-upgrade tạo pod riêng chạy bootstrap một lần, Deployment chỉ tạo sau khi Job xong và pod API chỉ chạy start, ConfigMap/Secret mà Job cần phải có trước Job, không cần ConfigMap, Secret hay PVC của Directus; chế độ chạy chung của 019 giữ nguyên. Ngoài phạm vi khi chạy độc lập: gửi email, WebSocket, SAML, storage ngoài Local/S3 và các mục XI khác; liệt kê trong "Khác biệt so với Directus". Test đối chiếu trên Postgres và SQLite: bootstrap DB trống bằng Directus và bằng Backoffice rồi so sánh schema, các hàng hệ thống (bỏ qua uuid, thời gian, hash) và directus_migrations; chạy migrate latest/up/down với bộ custom migration mẫu ở cả hai app; so sánh output và exit code của từng lệnh CLI; acceptance deploy độc lập trên compose và kind (install, rồi upgrade có custom migration mới).
 ```
 
 **2. `/speckit.clarify`**
 
 ```text
-/speckit.clarify Đặt SPECIFY_FEATURE=021-standalone-init-cli khi chạy script .specify. Tập trung: vendor ngoài Postgres/SQLite, chạy bootstrap nhiều replica, Helm Job, output và exit code của CLI.
+/speckit.clarify Đặt SPECIFY_FEATURE_DIRECTORY=specs/021-standalone-init-cli khi chạy script .specify. Tập trung: vendor ngoài Postgres/SQLite, chạy bootstrap nhiều replica, Helm Job, output và exit code của CLI.
 ```
 
 **3. `/speckit.plan`**
 
 ```text
-/speckit.plan Đặt SPECIFY_FEATURE=021-standalone-init-cli khi chạy script .specify. Node 22, pnpm 10, Nx monorepo, apps/api là NestJS (TypeScript strict), truy cập DB bằng Knex với các dialect như directus/api/src/database/helpers, cache và bus bằng Redis (ioredis) theo đúng key và kênh của Directus, validate bằng Joi hoặc Zod giống directus/packages/validation. Port logic từ file tương ứng trong directus/api/src, ghi đường dẫn file gốc ở đầu file. Thư viện nội bộ đặt tên @backoffice/*. Cấu hình đọc bằng thư viện env port từ directus/packages/env, không đổi tên biến. Mỗi service Directus thành một provider NestJS, controller mỏng. Test: Vitest cho unit, test đối chiếu chạy cùng request với Directus 11.17.4 thật và API mới (copy từ directus/tests/blackbox), Docker Compose cho Postgres, MySQL, SQLite và Redis. CI trên GitHub Actions, coverage BE tối thiểu 80%. Feature 021: port directus/api/src/cli (commander 14.0.2, inquirer 12.11.0, chalk 5.6.2, liquidjs 10.27.2); apps/api/cli.js; image CMD node cli.js bootstrap && exec node cli.js start dưới tini; 15 seed yaml + seeds/run.ts; 101 migration 11.17.4 port nguyên văn + migrations/run.ts (port.test.ts kiểm); bootstrap, install, migrate chỉ Postgres và SQLite (D-145); compose override docker-compose.standalone.yml, Helm mode: standalone với Job pre-install/pre-upgrade; profile bootstrap.
+/speckit.plan Đặt SPECIFY_FEATURE_DIRECTORY=specs/021-standalone-init-cli khi chạy script .specify. Node 22, pnpm 10, Nx monorepo, apps/api là NestJS (TypeScript strict), truy cập DB bằng Knex với các dialect như directus/api/src/database/helpers, cache và bus bằng Redis (ioredis) theo đúng key và kênh của Directus, validate bằng Joi hoặc Zod giống directus/packages/validation. Port logic từ file tương ứng trong directus/api/src, ghi đường dẫn file gốc ở đầu file. Thư viện nội bộ đặt tên @backoffice/*. Cấu hình đọc bằng thư viện env port từ directus/packages/env, không đổi tên biến. Mỗi service Directus thành một provider NestJS, controller mỏng. Test: Vitest cho unit, test đối chiếu chạy cùng request với Directus 11.17.4 thật và API mới (copy từ directus/tests/blackbox), Docker Compose cho Postgres, MySQL, SQLite và Redis. CI trên GitHub Actions, coverage BE tối thiểu 80%. Feature 021: port directus/api/src/cli (commander 14.0.2, inquirer 12.11.0, chalk 5.6.2, liquidjs 10.27.2); apps/api/cli.js; image CMD node cli.js bootstrap && exec node cli.js start dưới tini; 15 seed yaml + seeds/run.ts; 101 migration 11.17.4 port nguyên văn + migrations/run.ts (port.test.ts kiểm); bootstrap, install, migrate chỉ Postgres và SQLite (D-145); compose override docker-compose.standalone.yml, Helm mode: standalone với Job pre-install/pre-upgrade; profile bootstrap.
 ```
 
 **4. `/speckit.checklist`** (tùy chọn)
 
 ```text
-/speckit.checklist Đặt SPECIFY_FEATURE=021-standalone-init-cli khi chạy script .specify. pre-tasks: kiểm yêu cầu trước khi chia task (bootstrap, migrate, CLI, deploy độc lập)
+/speckit.checklist Đặt SPECIFY_FEATURE_DIRECTORY=specs/021-standalone-init-cli khi chạy script .specify. pre-tasks: kiểm yêu cầu trước khi chia task (bootstrap, migrate, CLI, deploy độc lập)
 ```
 
 **5. `/speckit.tasks`**
 
 ```text
-/speckit.tasks Đặt SPECIFY_FEATURE=021-standalone-init-cli khi chạy script .specify. Xếp task theo 3 lượt commit: Lượt 1 = Phase 1 đến 6; Lượt 2 = Phase 7, 8; Lượt 3 = Phase 9 đến 11. Mỗi lượt kết thúc bằng task "đóng lượt" (lint, typecheck, test, build, E2E hiện có + mới xanh, commit, push, CI xanh, graphify update .).
+/speckit.tasks Đặt SPECIFY_FEATURE_DIRECTORY=specs/021-standalone-init-cli khi chạy script .specify. Xếp task theo 3 lượt commit: Lượt 1 = Phase 1 đến 6; Lượt 2 = Phase 7, 8; Lượt 3 = Phase 9 đến 11. Mỗi lượt kết thúc bằng task "đóng lượt" (lint, typecheck, test, build, E2E hiện có + mới xanh, commit, push, CI xanh, graphify update .).
 ```
 
 **6. `/speckit.analyze`**
 
 ```text
-/speckit.analyze Đặt SPECIFY_FEATURE=021-standalone-init-cli khi chạy script .specify.
+/speckit.analyze Đặt SPECIFY_FEATURE_DIRECTORY=specs/021-standalone-init-cli khi chạy script .specify.
 ```
 
 **7. `/speckit.implement`** (mỗi lượt một lần chạy)
@@ -67,19 +67,19 @@ Cập nhật Sync Impact Report, .specify/templates/plan-template.md (dòng II, 
 Lượt 1:
 
 ```text
-/speckit.implement Đặt SPECIFY_FEATURE=021-standalone-init-cli khi chạy script .specify. Lượt 1 (Phase 1 đến 6). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
+/speckit.implement Đặt SPECIFY_FEATURE_DIRECTORY=specs/021-standalone-init-cli khi chạy script .specify. Lượt 1 (Phase 1 đến 6). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
 ```
 
 Lượt 2:
 
 ```text
-/speckit.implement Đặt SPECIFY_FEATURE=021-standalone-init-cli khi chạy script .specify. Lượt 2 (Phase 7, 8). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
+/speckit.implement Đặt SPECIFY_FEATURE_DIRECTORY=specs/021-standalone-init-cli khi chạy script .specify. Lượt 2 (Phase 7, 8). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
 ```
 
 Lượt 3:
 
 ```text
-/speckit.implement Đặt SPECIFY_FEATURE=021-standalone-init-cli khi chạy script .specify. Lượt 3 (Phase 9 đến 11). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
+/speckit.implement Đặt SPECIFY_FEATURE_DIRECTORY=specs/021-standalone-init-cli khi chạy script .specify. Lượt 3 (Phase 9 đến 11). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
 ```
 
 Quyết định của owner (2026-10-22): chạy độc lập nhưng DB vẫn dùng được với Directus 11.17.4; port toàn bộ CLI của

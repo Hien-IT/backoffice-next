@@ -69,8 +69,7 @@ This command MUST orchestrate the workflow by running these commands in order (w
 │  4. PLANNING PHASE (/speckit.plan logic)                                │
 │     ├── Run plan command                                                │
 │     ├── Generate architectural artifacts as needed                      │
-│     ├── ⏸️  CHECKPOINT: User reviews plan                                │
-│     └── Update agent context files                                      │
+│     └── ⏸️  CHECKPOINT: User reviews plan                                │
 │                                                                         │
 │  5. TASK GENERATION (/speckit.tasks logic)                              │
 │     ├── Run tasks command                                               │
@@ -353,7 +352,7 @@ Orchestration-only behavior:
 
 Orchestration-only behavior:
 
-- `/speckit.plan` will update AI agent context files as part of its canonical workflow.
+- `/speckit.plan` no longer updates agent context files (Spec Kit 1.5.0); update `CLAUDE.md` by hand when the plan adds technology.
 
 1. **⏸️ CHECKPOINT - Plan Review**:
 

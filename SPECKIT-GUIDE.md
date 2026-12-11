@@ -22,6 +22,7 @@ không thêm ở đây: mỗi spec một file trong `docs/speckit/`, liệt kê 
 - [9. Mẹo khi chạy](#9-mẹo-khi-chạy)
 - [10. Rủi ro cần lưu ý](#10-rủi-ro-cần-lưu-ý)
 - [11. Hoãn tới khi xong mọi spec](#11-hoãn-tới-khi-xong-mọi-spec)
+- [12. Nâng cấp Spec Kit](#12-nâng-cấp-spec-kit)
 
 ---
 
@@ -67,6 +68,7 @@ không thêm ở đây: mỗi spec một file trong `docs/speckit/`, liệt kê 
         ▼  lặp lại cho từng feature, theo thứ tự ở mục 5
 /speckit.specify  →  /speckit.clarify  →  /speckit.plan  →  /speckit.checklist
         →  /speckit.tasks  →  /speckit.analyze  →  /speckit.implement
+        →  (/speckit.converge  →  /speckit.implement, khi còn phần chưa làm)
 ```
 
 | Lệnh                 | Làm gì                                        | Ghi chú                                                               |
@@ -78,6 +80,34 @@ không thêm ở đây: mỗi spec một file trong `docs/speckit/`, liệt kê 
 | `/speckit.tasks`     | Chia plan thành task có thứ tự                |                                                                       |
 | `/speckit.analyze`   | Kiểm tra spec, plan, tasks có khớp nhau không | Chạy trước khi implement.                                             |
 | `/speckit.implement` | Code theo tasks                               |                                                                       |
+| `/speckit.converge`  | So code với spec, plan, tasks; thêm task còn thiếu vào `tasks.md` | Tùy chọn, từ Spec Kit 1.5.0. Chạy xong thì chạy lại `/speckit.implement`. |
+
+**Cách chạy lệnh (Spec Kit 1.5.0, từ 2026-12-12; nâng cấp xem mục 12):**
+
+- Gõ lệnh dạng `/speckit.<tên>` như trước. Lệnh nằm ở `.claude/commands/` (integration `generic`), không phải skill
+  `/speckit-<tên>` như mặc định của Spec Kit cho Claude.
+- **Mỗi prompt đặt thư mục feature:** "Đặt `SPECIFY_FEATURE_DIRECTORY=specs/<NNN-tên>` khi chạy script .specify." Các
+  khối lệnh ở `docs/speckit/` đã có câu này. Script không đọc tên branch nữa. Thiếu biến này thì script đọc
+  `.specify/feature.json`, file mà `/speckit.specify` ghi và session khác dùng chung checkout có thể vừa ghi đè; không có
+  file thì script báo `Feature directory not found`. `SPECIFY_FEATURE=<NNN-tên>` cũ không còn tác dụng.
+- `/speckit.specify` tự tạo `specs/<NNN-tên>/` (số kế tiếp, vì `feature_numbering` là `sequential`) và không tạo branch.
+  Muốn đúng số và tên thì ghi sẵn `SPECIFY_FEATURE_DIRECTORY` trong prompt.
+- **Hook tự chạy:** extension `backoffice` gắn thêm các bước riêng của dự án vào lệnh lõi. Không cần gõ các lệnh này.
+  Khi tới hook, lệnh in khối `## Extension Hooks` với dòng `EXECUTE_COMMAND: speckit.backoffice.<tên>` rồi chạy nó. Nếu
+  model in khối đó mà không chạy, gõ tay `/speckit.backoffice.<tên>`.
+
+  | Hook                 | Lệnh                                     | Làm gì                                                                          |
+  | -------------------- | ---------------------------------------- | ------------------------------------------------------------------------------- |
+  | `after_specify`      | `speckit.backoffice.handoff-specify`     | Đề xuất bước kế tiếp sau spec.                                                  |
+  | `after_plan`         | `speckit.backoffice.handoff-plan`        | Đề xuất bước kế tiếp sau plan.                                                  |
+  | `before_tasks`       | `speckit.backoffice.tests-rule`          | Test là bắt buộc (thay luật "Tests are OPTIONAL" của lõi).                     |
+  | `after_tasks`        | `speckit.backoffice.handoff-tasks`       | Đề xuất bước kế tiếp sau tasks.                                                 |
+  | `before_analyze`     | `speckit.backoffice.analyze-checklists`  | Thêm bước rà các file trong `checklists/` vào báo cáo analyze.                  |
+  | `after_constitution` | `speckit.backoffice.sync-templates`      | Cập nhật template ở `.specify/templates/overrides/` theo constitution mới.      |
+
+- `/speckit.plan` không tự cập nhật `CLAUDE.md` nữa: plan thêm công nghệ thì sửa tay mục "Active Technologies".
+  `/speckit.taskstoissues` đã bỏ.
+- Lệnh riêng `/speckit.build`, `/speckit.quick`, `/speckit.status` vẫn gõ như cũ.
 
 **Ba nguyên tắc khi viết spec:**
 
@@ -93,13 +123,15 @@ Từ feature 037 (chủ dự án, 2026-12-05), feature nào cũng rà lại spec
 `docs/speckit/`, file này, `deploy/README.md`, `tests/parity/README.md`, `design-system/docs/` và `apps/web/src/docs`
 các route, field, màn hình, biến môi trường và mã D mà feature đổi. Câu nào không còn đúng thì thêm ghi chú
 "(<số feature>: ...)" ngay cạnh, như 026 đã làm; không viết lại spec cũ. Không có gì phải ghi thì ghi kết quả rà vào
-task. `.specify/templates/tasks-template.md` có sẵn task này ở phase cuối, nên `/speckit.tasks` tự đưa vào `tasks.md`.
+task. `.specify/templates/overrides/tasks-template.md` có sẵn task này ở phase cuối, nên `/speckit.tasks` tự đưa vào
+`tasks.md`.
 
 ---
 
 ## 3. Chuẩn bị trước khi chạy Spec Kit (đã làm sẵn)
 
-1. **Git ở thư mục gốc**, nhánh `main`. Spec Kit tạo một branch cho mỗi feature (`001-...`, `002-...`). `directus/` được
+1. **Git ở thư mục gốc**, nhánh `main`. Spec Kit bản cũ tạo một branch cho mỗi feature (`001-...`, `002-...`); từ 012
+   làm thẳng trên `main`, và Spec Kit 1.5.0 không tạo branch nữa (mục 6). `directus/` được
    đưa vào repo để Claude tìm kiếm được trong code mẫu. File bị `.gitignore` sẽ không hiện khi tìm kiếm.
 2. **Chưa tạo Nx workspace.** Việc tạo workspace bằng `create-nx-workspace` nằm trong feature `001`, để Spec Kit ghi lại
    đầy đủ.
@@ -297,15 +329,19 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
 - **`/speckit.plan`** đã gồm phần chung ở mục 7 và phần riêng của feature. Sửa phần chung thì sửa ở mục 7 rồi chép lại
   vào các khối plan.
 - **Feature 001–011** làm trên branch do Spec Kit tạo, xong thì merge vào `main`. **Từ 012** làm trên `main`, không tạo
-  branch: `create-new-feature.sh` chạy `git checkout -b`, sẽ đổi branch của các session dùng chung checkout. Mỗi khối
-  lệnh đã có sẵn câu đặt `SPECIFY_FEATURE` (`.specify/scripts/bash/common.sh`).
-- **Feature đã xong**: khối `/speckit.specify` là prompt đã chạy (thêm câu `SPECIFY_FEATURE` từ 012). Các khối còn lại
+  branch: `create-new-feature.sh` chạy `git checkout -b`, sẽ đổi branch của các session dùng chung checkout. Từ Spec Kit
+  1.5.0 (2026-12-12, mục 12) script không tạo branch nữa và tìm thư mục feature bằng `SPECIFY_FEATURE_DIRECTORY`, nếu
+  không có thì đọc `.specify/feature.json` (riêng mỗi checkout, không commit, các session dùng chung checkout ghi đè
+  nhau). Mỗi khối lệnh đã có sẵn câu đặt `SPECIFY_FEATURE_DIRECTORY=specs/<NNN-tên>` (trước 2026-12-12 là
+  `SPECIFY_FEATURE=<NNN-tên>`, script 1.5.0 không nhận).
+- **Feature đã xong**: khối `/speckit.specify` là prompt đã chạy (thêm câu `SPECIFY_FEATURE` từ 012, đổi thành
+  `SPECIFY_FEATURE_DIRECTORY` ngày 2026-12-12). Các khối còn lại
   soạn lại từ kết quả trong `specs/<feature>/` (tasks.md, checklists/) và CLAUDE.md, để tham khảo hoặc chạy lại; không
   phải nguyên văn lệnh đã chạy.
 - **Feature 037–040** là đề xuất của Claude ngày 2026-12-04; 037 được chọn làm và xong ngày 2026-12-05 (D-221..D-221.4,
   recipe Q-55), 038 xong ngày 2026-12-06 (D-222..D-222.4, recipe Q-56), 040 xong ngày 2026-12-06 (D-224, D-224.1,
   recipe Q-58; bổ sung D-224.2 gom mọi instance xong cùng ngày), 039 chủ dự án chưa chọn làm. Số feature, mã D (038 = D-222, 039 = D-223, 040 = D-224) và số recipe Q giữ
-  theo thứ tự đề xuất. Làm theo thứ tự khác thì đổi số thư mục, `SPECIFY_FEATURE`, mã D và số Q trong các khối lệnh theo
+  theo thứ tự đề xuất. Làm theo thứ tự khác thì đổi số thư mục, `SPECIFY_FEATURE_DIRECTORY`, mã D và số Q trong các khối lệnh theo
   thứ tự chạy `/speckit.specify` (mã D kế tiếp hiện là D-225, recipe kế tiếp Q-59; D-223 và Q-57 là lời báo Suspended, chủ dự án 2026-12-06; ngày của migration là ngày viết).
   Mọi dòng ở bảng cuối mục 039 là đề xuất, chưa câu nào được chốt.
 
@@ -405,6 +441,7 @@ khuôn có sẵn thì dùng model rẻ hơn.
 | `/speckit.tasks`        | Opus 5.5, effort high                                                                                                                      | Sonnet 5.5                                                                     | Feature lõi có nhiều phụ thuộc, cần sắp thứ tự cẩn thận.                       |
 | `/speckit.analyze`      | **Opus 5.5, effort xhigh**                                                                                                                 | Opus 5.5, effort high                                                          | Bắt chỗ spec, plan, tasks không khớp nhau trước khi code.                      |
 | `/speckit.implement`    | **Opus 5.5, effort xhigh**. Tăng lên max cho phần port logic phức tạp (apply-query, run-ast, payload, permissions, flows, GraphQL schema). | Opus 5.5, effort high. Sonnet 5.5 cho component FE, boilerplate, test lặp lại. | Đọc nhiều code gốc và phải giữ hành vi giống hệt.                              |
+| `/speckit.converge`     | Opus 5.5, effort high                                                                                                                      | Opus 5.5, effort high                                                          | Đọc code và so với spec, plan để tìm phần chưa làm.                            |
 | Sửa lỗi test đối chiếu  | Opus 5.5, effort xhigh, tăng lên max nếu sửa 2 lần chưa được                                                                               | Opus 5.5, effort high                                                          | So khác biệt với Directus cần đọc kỹ cả hai bên.                               |
 | `/speckit.status`       | Haiku 4.5                                                                                                                                  | Haiku 4.5                                                                      | Chỉ đọc trạng thái.                                                            |
 
@@ -437,7 +474,9 @@ khuôn có sẵn thì dùng model rẻ hơn.
 - **Feature lớn (004, 013, 014) nên chia lượt** nếu tasks.md quá dài (trên khoảng 60 task), như 004 chia hai lượt
   implement, mỗi lượt commit và đối chiếu xanh.
 - **Theo dõi tiến độ:** `/speckit.status` cho biết feature hiện tại đang ở bước nào.
-- **Mỗi feature làm xong** thì chạy test đối chiếu, rồi merge branch trước khi sang feature sau.
+- **Mỗi feature làm xong** thì chạy test đối chiếu, rồi commit thẳng `main` và chờ CI xanh trước khi sang feature sau
+  (001–011 làm trên branch thì merge branch).
+- **Nghi implement bỏ sót** (task đánh dấu xong mà code chưa có) thì chạy `/speckit.converge` rồi `/speckit.implement`.
 
 ---
 
@@ -496,3 +535,44 @@ mọi spec (đến 019) đã xong.
   nhận cùng truy vấn một lúc và đọc cache của nhau (`x-cache-status` HIT so với MISS); `capture()` giờ gửi
   `Cache-Control: no-store` cho POST /graphql. `system.test.ts` trên MySQL: `INFORMATION_SCHEMA.COLUMNS` không có ORDER
   BY (như Directus), nên `fields_in_collection` được so theo tên field. Các run 39107695073 và 39112828931 xanh.
+
+---
+
+## 12. Nâng cấp Spec Kit
+
+Từ 2026-12-12 repo dùng Spec Kit 1.5.0 (`specify-cli`, cài bằng `uv tool`), integration `generic` với thư mục lệnh
+`.claude/commands/`, nên tên lệnh vẫn là `/speckit.*`. Nguyên tắc: không sửa tay file lõi, mọi phần riêng của dự án nằm ở
+chỗ Spec Kit chừa ra, nâng cấp bằng lệnh của Spec Kit.
+
+**File lõi** (CLI quản lý, ghi hash trong `.specify/integrations/*.manifest.json`, không sửa tay):
+`.claude/commands/speckit.{analyze,checklist,clarify,constitution,converge,implement,plan,specify,tasks}.md`,
+`.specify/scripts/bash/*`, `.specify/templates/*.md`, `.specify/integration.json`, `.specify/init-options.json`,
+`.specify/memory/.constitution-template.json`, `.specify/workflows/`, `.specify/.gitignore`.
+
+**Phần của dự án:**
+
+- `.specify/memory/constitution.md`.
+- `.specify/templates/overrides/{spec,plan,tasks}-template.md`: thay hẳn template lõi cùng tên (Constitution Check,
+  "Khác biệt so với Directus", test bắt buộc, task rà spec cũ). Sửa template thì sửa ở đây.
+- Extension `backoffice`: nguồn ở `.specify/extensions-src/backoffice/`, bản cài ở `.specify/extensions/backoffice/`,
+  `.specify/extensions.yml` và `.claude/commands/speckit.backoffice.*.md` (CLI sinh). Lệnh lõi gọi nó qua hook:
+  `after_specify`, `after_plan`, `after_tasks` hiện bảng chọn bước tiếp (Proactive Handoff); `before_tasks` đặt luật test
+  bắt buộc; `before_analyze` thêm bước rà checklist; `after_constitution` nhắc sửa các file overrides. Sửa nguồn rồi cài
+  lại: `specify extension add --dev .specify/extensions-src/backoffice --force`, rồi
+  `specify integration upgrade generic` (`add --dev` tạo symlink trong `.claude/commands/`, upgrade đổi lại thành file thường).
+- Lệnh riêng `speckit.build.md`, `speckit.quick.md`, `speckit.status.md`: CLI không đụng tới.
+
+Bỏ khi lên 1.5.0: `update-agent-context.sh` và `agent-file-template.md` (CLAUDE.md cập nhật tay), `/speckit.taskstoissues`
+(cần thì cài extension `github`). Không dùng preset: có preset thì `resolve-template.sh` cần PyYAML trong `python3` của
+máy (đo 2026-12-12 trên macOS, không có sẵn).
+
+**Nâng cấp lần sau** (đọc changelog trước: `gh release list -R github/spec-kit`, `gh release view <tag> -R github/spec-kit`):
+
+1. `specify self upgrade`, rồi `specify version`.
+2. `specify integration upgrade generic`. Nếu lệnh dừng vì file lõi bị sửa, chuyển chỗ sửa đó vào overrides hoặc extension
+   `backoffice` rồi mới chạy lại với `--force`. Không chạy `specify init --here --force` trong repo.
+3. `specify integration status`: phải báo `Modified managed files: 0` và `Missing managed files: 0`.
+4. `git diff -- .specify/templates/*.md`: chép thay đổi cần giữ của template lõi sang `.specify/templates/overrides/`.
+5. Nếu lệnh lõi đổi tên hay bỏ hook mà `extension.yml` dùng, sửa nguồn extension và cài lại.
+6. Chạy thử: `SPECIFY_FEATURE_DIRECTORY=specs/<NNN-tên> .specify/scripts/bash/check-prerequisites.sh --json --paths-only`
+   và `.specify/scripts/bash/resolve-template.sh plan-template` (phải ra bản overrides).

@@ -1,0 +1,63 @@
+schema_version: "1.0"
+
+# Backoffice additions to the core Spec Kit commands. Source of the installed copy in
+# .specify/extensions/backoffice/; after editing, reinstall with
+#   specify extension add --dev .specify/extensions-src/backoffice --force
+#   specify integration upgrade generic   # turns the symlinks add --dev makes into plain files
+extension:
+  id: backoffice
+  name: "Backoffice project rules"
+  version: "1.0.0"
+  description: "Next-step handoff, checklist quality pass, mandatory tests and template sync for the core commands"
+  author: "Backoffice"
+  license: "UNLICENSED"
+
+requires:
+  speckit_version: ">=1.5.0"
+
+provides:
+  commands:
+    - name: speckit.backoffice.handoff-specify
+      file: commands/handoff-specify.md
+      description: "Offer the next step after /speckit.specify"
+    - name: speckit.backoffice.handoff-plan
+      file: commands/handoff-plan.md
+      description: "Offer the next step after /speckit.plan"
+    - name: speckit.backoffice.handoff-tasks
+      file: commands/handoff-tasks.md
+      description: "Offer the next step after /speckit.tasks"
+    - name: speckit.backoffice.tests-rule
+      file: commands/tests-rule.md
+      description: "Tests are mandatory in /speckit.tasks"
+    - name: speckit.backoffice.analyze-checklists
+      file: commands/analyze-checklists.md
+      description: "Checklist quality pass for /speckit.analyze"
+    - name: speckit.backoffice.sync-templates
+      file: commands/sync-templates.md
+      description: "Sync the template overrides after /speckit.constitution"
+
+hooks:
+  after_specify:
+    command: speckit.backoffice.handoff-specify
+    optional: false
+    description: "Offer the next step"
+  after_plan:
+    command: speckit.backoffice.handoff-plan
+    optional: false
+    description: "Offer the next step"
+  before_tasks:
+    command: speckit.backoffice.tests-rule
+    optional: false
+    description: "Tests are mandatory (constitution V, VI)"
+  after_tasks:
+    command: speckit.backoffice.handoff-tasks
+    optional: false
+    description: "Offer the next step"
+  before_analyze:
+    command: speckit.backoffice.analyze-checklists
+    optional: false
+    description: "Add the checklist quality pass"
+  after_constitution:
+    command: speckit.backoffice.sync-templates
+    optional: false
+    description: "Sync the template overrides"

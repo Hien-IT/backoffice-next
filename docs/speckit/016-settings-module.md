@@ -7,37 +7,37 @@ Trạng thái: Đã xong 2026-10-17 (năm lượt, 953c64b). Thư mục: `specs/
 **1. `/speckit.specify`**
 
 ```text
-/speckit.specify Làm trên main, không tạo branch (không chạy git checkout -b): tạo thư mục specs/016-settings-module và đặt SPECIFY_FEATURE=016-settings-module khi chạy script .specify. Module Settings cho admin, giống Directus: data model (tạo và sửa collection, field, relation, sắp xếp và nhóm field, cấu hình interface và display, điều kiện, validation), roles và policies (gán quyền theo collection, action, field, điều kiện lọc), cài đặt dự án (tên, logo, màu, theme, ngôn ngữ, bản đồ, giới hạn file), presets và bookmarks, translations, thông tin hệ thống. Tham chiếu directus/app/src/modules/settings. Giao diện theo design-system/ (TailAdmin: theme, component-specs, layout-patterns; dùng khung app của 012); màn chưa có mẫu thì ghi câu hỏi mở. Tiêu chí chấp nhận: data model và quyền tạo trên app mới dùng được ngay trên Directus.
+/speckit.specify Làm trên main, không tạo branch (không chạy git checkout -b): tạo thư mục specs/016-settings-module và đặt SPECIFY_FEATURE_DIRECTORY=specs/016-settings-module khi chạy script .specify. Module Settings cho admin, giống Directus: data model (tạo và sửa collection, field, relation, sắp xếp và nhóm field, cấu hình interface và display, điều kiện, validation), roles và policies (gán quyền theo collection, action, field, điều kiện lọc), cài đặt dự án (tên, logo, màu, theme, ngôn ngữ, bản đồ, giới hạn file), presets và bookmarks, translations, thông tin hệ thống. Tham chiếu directus/app/src/modules/settings. Giao diện theo design-system/ (TailAdmin: theme, component-specs, layout-patterns; dùng khung app của 012); màn chưa có mẫu thì ghi câu hỏi mở. Tiêu chí chấp nhận: data model và quyền tạo trên app mới dùng được ngay trên Directus.
 ```
 
 **2. `/speckit.clarify`**
 
 ```text
-/speckit.clarify Đặt SPECIFY_FEATURE=016-settings-module khi chạy script .specify. Tập trung: drawer field, ma trận quyền, màn chưa có mẫu, các link từ Content và Users.
+/speckit.clarify Đặt SPECIFY_FEATURE_DIRECTORY=specs/016-settings-module khi chạy script .specify. Tập trung: drawer field, ma trận quyền, màn chưa có mẫu, các link từ Content và Users.
 ```
 
 **3. `/speckit.plan`**
 
 ```text
-/speckit.plan Đặt SPECIFY_FEATURE=016-settings-module khi chạy script .specify. Node 22, pnpm 10, Nx monorepo, apps/web là Vue 3 (Composition API, script setup, TypeScript strict), Vite, Pinia, Vue Router, Reka UI 2.8.2 (headless, MIT, cùng bản Directus app) + Tailwind CSS 4.3 (style và bố cục khung theo design-system/ dựa trên TailAdmin: theme design-system/tokens/theme.css chép bằng @theme, dùng tên brand-*, gray-*, success-*..., không dùng hex thô hay màu palette ngoài theme; bố cục theo docs/layout-patterns.md, component theo docs/component-specs.md; theme là mặc định, settings áp lên trên như directus/app/src/app.vue: project_color vào --project-color cho logo, trang public/share, favicon, theme_light_overrides/theme_dark_overrides đè biến theme có ánh xạ), vue-i18n dùng file dịch copy từ directus/app/src/lang (đổi chữ Directus thành Backoffice), gọi API bằng @directus/sdk. Được copy composable hoặc utils từ directus/app/src khi cần, nhưng viết lại component bằng Reka UI. Test: Vitest + Vue Test Utils cho component, Playwright cho luồng E2E chạy với cả Directus thật và API mới. CI trên GitHub Actions, coverage FE tối thiểu 60%. Feature 016: /settings/{data-model,roles,policies,project,appearance,presets,translations} port từ directus/app/src/modules/settings (store field-detail + 10 alteration, ma trận system-permissions, ExtensionOptions), 18 interface _system còn lại, helper ghi trên store collections/fields/relations, dữ liệu quyền tĩnh đồng bộ từ Directus (web:sync-permissions-data); E2E settings-* ba cấu hình, bộ dùng chéo trên Directus app.
+/speckit.plan Đặt SPECIFY_FEATURE_DIRECTORY=specs/016-settings-module khi chạy script .specify. Node 22, pnpm 10, Nx monorepo, apps/web là Vue 3 (Composition API, script setup, TypeScript strict), Vite, Pinia, Vue Router, Reka UI 2.8.2 (headless, MIT, cùng bản Directus app) + Tailwind CSS 4.3 (style và bố cục khung theo design-system/ dựa trên TailAdmin: theme design-system/tokens/theme.css chép bằng @theme, dùng tên brand-*, gray-*, success-*..., không dùng hex thô hay màu palette ngoài theme; bố cục theo docs/layout-patterns.md, component theo docs/component-specs.md; theme là mặc định, settings áp lên trên như directus/app/src/app.vue: project_color vào --project-color cho logo, trang public/share, favicon, theme_light_overrides/theme_dark_overrides đè biến theme có ánh xạ), vue-i18n dùng file dịch copy từ directus/app/src/lang (đổi chữ Directus thành Backoffice), gọi API bằng @directus/sdk. Được copy composable hoặc utils từ directus/app/src khi cần, nhưng viết lại component bằng Reka UI. Test: Vitest + Vue Test Utils cho component, Playwright cho luồng E2E chạy với cả Directus thật và API mới. CI trên GitHub Actions, coverage FE tối thiểu 60%. Feature 016: /settings/{data-model,roles,policies,project,appearance,presets,translations} port từ directus/app/src/modules/settings (store field-detail + 10 alteration, ma trận system-permissions, ExtensionOptions), 18 interface _system còn lại, helper ghi trên store collections/fields/relations, dữ liệu quyền tĩnh đồng bộ từ Directus (web:sync-permissions-data); E2E settings-* ba cấu hình, bộ dùng chéo trên Directus app.
 ```
 
 **4. `/speckit.checklist`** (tùy chọn)
 
 ```text
-/speckit.checklist Đặt SPECIFY_FEATURE=016-settings-module khi chạy script .specify. release-gate: kiểm yêu cầu trước khi đóng feature FE (design-system, a11y, ba cấu hình)
+/speckit.checklist Đặt SPECIFY_FEATURE_DIRECTORY=specs/016-settings-module khi chạy script .specify. release-gate: kiểm yêu cầu trước khi đóng feature FE (design-system, a11y, ba cấu hình)
 ```
 
 **5. `/speckit.tasks`**
 
 ```text
-/speckit.tasks Đặt SPECIFY_FEATURE=016-settings-module khi chạy script .specify. Xếp task theo 5 lượt commit: Lượt 1 = Phase 1 đến 4; Lượt 2 = Phase 5; Lượt 3 = Phase 6; Lượt 4 = Phase 7, 8; Lượt 5 = Phase 9, 10. Mỗi lượt kết thúc bằng task "đóng lượt" (lint, typecheck, test, build, E2E hiện có + mới xanh, commit, push, CI xanh, graphify update .).
+/speckit.tasks Đặt SPECIFY_FEATURE_DIRECTORY=specs/016-settings-module khi chạy script .specify. Xếp task theo 5 lượt commit: Lượt 1 = Phase 1 đến 4; Lượt 2 = Phase 5; Lượt 3 = Phase 6; Lượt 4 = Phase 7, 8; Lượt 5 = Phase 9, 10. Mỗi lượt kết thúc bằng task "đóng lượt" (lint, typecheck, test, build, E2E hiện có + mới xanh, commit, push, CI xanh, graphify update .).
 ```
 
 **6. `/speckit.analyze`**
 
 ```text
-/speckit.analyze Đặt SPECIFY_FEATURE=016-settings-module khi chạy script .specify.
+/speckit.analyze Đặt SPECIFY_FEATURE_DIRECTORY=specs/016-settings-module khi chạy script .specify.
 ```
 
 **7. `/speckit.implement`** (mỗi lượt một lần chạy)
@@ -45,31 +45,31 @@ Trạng thái: Đã xong 2026-10-17 (năm lượt, 953c64b). Thư mục: `specs/
 Lượt 1:
 
 ```text
-/speckit.implement Đặt SPECIFY_FEATURE=016-settings-module khi chạy script .specify. Lượt 1 (Phase 1 đến 4). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
+/speckit.implement Đặt SPECIFY_FEATURE_DIRECTORY=specs/016-settings-module khi chạy script .specify. Lượt 1 (Phase 1 đến 4). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
 ```
 
 Lượt 2:
 
 ```text
-/speckit.implement Đặt SPECIFY_FEATURE=016-settings-module khi chạy script .specify. Lượt 2 (Phase 5). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
+/speckit.implement Đặt SPECIFY_FEATURE_DIRECTORY=specs/016-settings-module khi chạy script .specify. Lượt 2 (Phase 5). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
 ```
 
 Lượt 3:
 
 ```text
-/speckit.implement Đặt SPECIFY_FEATURE=016-settings-module khi chạy script .specify. Lượt 3 (Phase 6). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
+/speckit.implement Đặt SPECIFY_FEATURE_DIRECTORY=specs/016-settings-module khi chạy script .specify. Lượt 3 (Phase 6). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
 ```
 
 Lượt 4:
 
 ```text
-/speckit.implement Đặt SPECIFY_FEATURE=016-settings-module khi chạy script .specify. Lượt 4 (Phase 7, 8). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
+/speckit.implement Đặt SPECIFY_FEATURE_DIRECTORY=specs/016-settings-module khi chạy script .specify. Lượt 4 (Phase 7, 8). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
 ```
 
 Lượt 5:
 
 ```text
-/speckit.implement Đặt SPECIFY_FEATURE=016-settings-module khi chạy script .specify. Lượt 5 (Phase 9, 10). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
+/speckit.implement Đặt SPECIFY_FEATURE_DIRECTORY=specs/016-settings-module khi chạy script .specify. Lượt 5 (Phase 9, 10). Test xanh, graphify update ., commit lên main theo Conventional Commits, xem CI.
 ```
 
 Ghi chú từ 013 (đưa vào spec 016): làm form options của interface và display (`options` trong `index.ts` của 013 giữ sẵn

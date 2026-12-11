@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "extensions": {
+    "backoffice": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:e387c637da5a4584d62c666d688f29e402a960806c963011b5822252fc5f09be",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "generic": [
+          "speckit.backoffice.handoff-specify",
+          "speckit.backoffice.handoff-plan",
+          "speckit.backoffice.handoff-tasks",
+          "speckit.backoffice.tests-rule",
+          "speckit.backoffice.analyze-checklists",
+          "speckit.backoffice.sync-templates"
+        ]
+      },
+      "registered_skills": [],
+      "generic_artifact_hashes": {
+        ".claude/commands/speckit.backoffice.handoff-specify.md": "0f90e9c8b81c9b26bb2cc8133b53ebdf7c46576ad4e148744994cc7df6dbfb76",
+        ".claude/commands/speckit.backoffice.handoff-plan.md": "b1d68d1800c758a5f1a1c4d3928520fe37f08f4fd2db83e21abd0845ae720b56",
+        ".claude/commands/speckit.backoffice.handoff-tasks.md": "6f4655267a0ae3e221ce8bce1ce23468ba2fa2e2038293325e488efa6dcfd9e5",
+        ".claude/commands/speckit.backoffice.tests-rule.md": "f8841c61782d50bb01ed6527cf7ce2838b6447c76a16bdda3930d226409f4e60",
+        ".claude/commands/speckit.backoffice.analyze-checklists.md": "d1f16686ef83cb9410aa742b66b8e227d5ee453c47e5a536f2f4fda033314c77",
+        ".claude/commands/speckit.backoffice.sync-templates.md": "9daaf6e8aa027dbe2b074f601886235d225bbc0552f4f9fc3850eb8c015b8f4b"
+      },
+      "installed_at": "2026-12-11T18:32:26.742122+00:00"
+    }
+  }
+}
