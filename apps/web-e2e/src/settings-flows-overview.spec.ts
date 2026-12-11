@@ -57,7 +57,8 @@ const drawer = (page: Page) => page.getByRole('dialog');
 test('the list: the fixture flows sorted by name, their status, the Settings sub-menu (US1-1)', async ({ page }) => {
 	await openFlows(page);
 
-	const names = await page.locator('main tbody tr td:nth-child(3)').allInnerTexts();
+	// The fourth cell: select (D-231), icon, status, name.
+	const names = await page.locator('main tbody tr td:nth-child(4)').allInnerTexts();
 	const fixture = names.filter((name) => (Object.values(FLOWS) as string[]).includes(name.trim()));
 	expect(fixture).toEqual([...fixture].sort());
 	expect(fixture).toHaveLength(Object.values(FLOWS).length);
@@ -143,6 +144,27 @@ test('row menu: set inactive, edit the description, delete (US1-6)', async ({ pa
 	await dialog.getByRole('button', { name: 'Delete' }).click();
 	await expect(flowRow(page, name)).toHaveCount(0);
 	await expect.poll(() => flowByName(name)).toBeUndefined();
+});
+
+// Backoffice (D-231, DR 12 PR 28321): select flows, then set them inactive or active with the header buttons.
+test('selected flows: Set Flows to Inactive, then to Active (D-231)', async ({ page }) => {
+	const names = [tempFlowName('overview', 'bulk-a'), tempFlowName('overview', 'bulk-b')];
+	for (const name of names) await createTempFlow(api, name);
+	await openFlows(page);
+
+	await expect(page.getByRole('button', { name: 'Set Flows to Inactive' })).toHaveCount(0);
+	for (const name of names) await flowRow(page, name).getByRole('checkbox', { name: 'Select Item' }).click();
+
+	await expect(page.getByRole('button', { name: 'Set Flows to Active' })).toHaveCount(0);
+	await page.getByRole('button', { name: 'Set Flows to Inactive' }).click();
+	for (const name of names) {
+		await expect(flowRow(page, name)).toContainText('Inactive');
+		await expect.poll(async () => (await flowByName(name))!.status).toBe('inactive');
+	}
+
+	await expect(page.getByRole('button', { name: 'Set Flows to Inactive' })).toHaveCount(0);
+	await page.getByRole('button', { name: 'Set Flows to Active' }).click();
+	for (const name of names) await expect.poll(async () => (await flowByName(name))!.status).toBe('active');
 });
 
 test('a save error keeps the drawer open with its values (FR-012, CHK001)', async ({ page }) => {

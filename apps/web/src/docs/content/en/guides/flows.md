@@ -7,6 +7,9 @@ data, calling a URL or sending a notification.
 1. Click the **Settings** tile in the module block.
 2. Choose **Flows** in the sidebar. The table lists the flows with their active or inactive status.
 
+To turn several flows on or off at once, select their rows, then click **Set Flows to Active** (check mark) or **Set
+Flows to Inactive** (block icon) in the page header. Each button shows only when a selected flow can change.
+
 ## Creating a flow
 
 1. Click the **+** button and set a name and an icon.

@@ -497,4 +497,7 @@ export default {
 	public_policy_dialog_copy:
 		'Bạn sắp đổi quyền của Public policy trên các collection hệ thống dưới đây. Người dùng chưa đăng nhập sẽ làm được các thao tác này:',
 	public_policy_dialog_unfiltered_read: 'Quyền đọc không có bộ lọc để lộ mọi bản ghi của collection.',
+	// D-231 (DR 12 PR 28321): the header buttons of the Flows page for the selected flows.
+	set_flows_active: 'Bật các flow đã chọn',
+	set_flows_inactive: 'Tắt các flow đã chọn',
 };

@@ -751,6 +751,7 @@ dụng cho mọi màn của 017, không lặp. Gỡ ở 017: D-92 (016), D-72 (p
 |----|----------|------------------|---------|-------|-----------------------------------------------|------|
 | D-194 | Bề ngang cột tab dọc của drawer flow (từ 1024 px) | Tab dọc trong sidebar của `v-drawer`, rộng 198 px, nội dung ở phần còn lại của drawer | Cột 160 px thay cho 224 px của `BoTabs` dọc; drawer vẫn 640 px từ `xl`, nên năm thẻ trigger và form Flow Setup rộng thêm 64 px (mô tả dài nhất của trigger, Manual, không còn bị cắt); dưới 1024 px tab ngang như cũ | Owner yêu cầu (2026-10-29) | khác | — |
 | D-106 | Form options của operation `mail` trong drawer operation | Chỉ các field của `operations/mail/index.ts` | Thêm `BoNotice` info ở đầu form: Backoffice không gửi email, operation chỉ ghi log và trả thành công (D-34); field và giá trị ghi giữ nguyên | Nguyên tắc X (không gửi email); người dùng cần biết trước khi cấu hình; owner chọn B (Clarifications 2026-10-17) | khác | — |
+| D-231 | Chọn nhiều flow ở `/settings/flows` | Bảng không có cột chọn; trạng thái chỉ đổi từng flow qua menu dòng (`PATCH /flows/<id>`) | Cột chọn nhiều dòng; khi chọn có flow đổi được thì hiện nút header "Set Flows to Active" (`check`) và/hoặc "Set Flows to Inactive" (`block`), tắt khi không có quyền update `directus_flows` hoặc đang gửi; một `PATCH /flows` `{keys, data: {status}}` chỉ với các flow đổi trạng thái, rồi `GET /flows`; menu dòng đi cùng đường đó; không xoá nhiều, không thư mục | Như Directus 12 (#28321), owner duyệt 2026-12-12 | khác | — |
 
 **Cần xác nhận** (tên chưa chắc có ảnh hưởng luồng hay không, đang giữ nguyên; tech lead xác nhận khi duyệt bảng khác
 biệt, SC-010):
@@ -781,6 +782,7 @@ biệt, SC-010):
 |----|-------------------|-------|
 | D-194 | `routes/flows/FlowDrawer.vue` (`:list-class="wide ? 'w-40!' : undefined"`; `BoTabs` dùng chung không đổi, các drawer khác giữ 224 px); E2E `settings-flows-overview.spec.ts` (tablist 160 px và mô tả Manual không cắt ở 1280 px, tab ngang ở 768 px) | Owner yêu cầu (2026-10-29) |
 | D-106 | `routes/flows/OperationDetail.vue`: `BoNotice` info `operations_mail_not_sent_notice` (overlay en-US, vi-VN) trên form options khi loại là `mail`; field và giá trị ghi giữ nguyên (bộ so payload T090, E2E `settings-flows-operations`) | Owner chọn B (Clarifications); duyệt (tech lead, 2026-10-17) |
+| D-231 | `routes/flows/FlowsOverviewRoute.vue` (`show-select="multiple"`, `setFlowsStatus`); chuỗi overlay `set_flows_active`, `set_flows_inactive`; hàng 179 của `contracts/api-calls.md` và allowlist `test-utils/fetch.ts`; `flows.test.ts`, E2E `settings-flows-overview.spec.ts` | Owner duyệt (2026-12-12) |
 | R-43 | `use-flow-editor.ts` port `deletePanel` của `flow.vue`: không hộp xác nhận, con thành panel lẻ (`flow.test.ts`, payload (4)) | Duyệt (tech lead, 2026-10-17) |
 | R-44 | `use-flow-editor.ts`: guard sửa dở chỉ xét `stagedPanels`/`panelsToBeDeleted` như Directus | Duyệt (tech lead, 2026-10-17) |
 | R-45 | `components/LogsDrawer.vue`: Options của bước Trigger lấy `flow.options` hiện tại như Directus | Duyệt (tech lead, 2026-10-17) |

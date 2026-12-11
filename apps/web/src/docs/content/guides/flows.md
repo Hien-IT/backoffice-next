@@ -7,6 +7,9 @@ gửi thông báo.
 1. Bấm ô **Cài đặt** trong khối module.
 2. Chọn **Flows** ở thanh bên. Bảng liệt kê các flow với trạng thái bật hay tắt.
 
+Để bật hoặc tắt nhiều flow cùng lúc, đánh dấu các dòng rồi bấm nút **Bật các flow đã chọn** (dấu tích) hoặc **Tắt các
+flow đã chọn** (biểu tượng cấm) ở đầu trang. Mỗi nút chỉ hiện khi trong các dòng đã chọn có flow đổi được.
+
 ## Tạo flow
 
 1. Bấm nút **+**, đặt tên và icon.

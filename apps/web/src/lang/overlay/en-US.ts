@@ -509,4 +509,7 @@ export default {
 	public_policy_dialog_copy:
 		"You're about to change Public policy permissions on the following system collections. These actions will be available to unauthenticated users:",
 	public_policy_dialog_unfiltered_read: 'Read access without a filter exposes every record in the collection.',
+	// D-231 (DR 12 PR 28321): the header buttons of the Flows page for the selected flows.
+	set_flows_active: 'Set Flows to Active',
+	set_flows_inactive: 'Set Flows to Inactive',
 };

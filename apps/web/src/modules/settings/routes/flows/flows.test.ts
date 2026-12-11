@@ -64,12 +64,13 @@ async function setup(answers: Record<string, unknown> = {}, { hydrated = true } 
 	return mounted;
 }
 
+// The cells after the select column (D-231): icon, status, name.
 const rowNames = () =>
-	[...document.querySelectorAll('main tbody tr')].map((r) => r.querySelectorAll('td')[2]?.textContent?.trim());
+	[...document.querySelectorAll('main tbody tr')].map((r) => r.querySelectorAll('td')[3]?.textContent?.trim());
 const rowStatus = (name: string) =>
 	[...document.querySelectorAll('main tbody tr')]
 		.find((r) => r.textContent?.includes(name))!
-		.querySelectorAll('td')[1]!
+		.querySelectorAll('td')[2]!
 		.textContent!.trim();
 const button = (label: string) =>
 	[...document.querySelectorAll<HTMLButtonElement>('button')].find((el) => el.getAttribute('aria-label') === label);
@@ -132,15 +133,53 @@ describe('FlowsOverviewRoute', () => {
 	);
 
 	test(
-		'row menu: set inactive sends PATCH {status} then GET /flows; an error keeps the badge',
+		'row menu: set inactive sends PATCH /flows {keys, data} then GET /flows (D-231)',
 		async () => {
 			await setup();
+			const id = useFlowsStore().flows.find((f) => f.name === 'bo_webhook')!.id;
 			await openRowMenu('bo_webhook');
 			await chooseMenu(t('set_flow_inactive'));
 
-			expect(bodies('PATCH', /^\/flows\/[^/]+$/)).toEqual([{ status: 'inactive' }]);
+			expect(bodies('PATCH', /^\/flows$/)).toEqual([{ keys: [id], data: { status: 'inactive' } }]);
 			expect(calls(fetch).at(-1)).toMatch(/^GET \/flows\?/);
 			expect(rowStatus('bo_webhook')).toBe(t('inactive'));
+		},
+		SLOW,
+	);
+
+	// Backoffice (D-231, DR 12 PR 28321): select flows, then set them active or inactive with one request.
+	test(
+		'selected flows: the header buttons that apply; one PATCH /flows with the flows that change',
+		async () => {
+			await setup();
+			const flows = useFlowsStore().flows;
+			const id = (name: string) => flows.find((f) => f.name === name)!.id;
+			const select = (name: string) =>
+				[...document.querySelectorAll<HTMLElement>('main tbody tr')]
+					.find((r) => r.textContent?.includes(name))!
+					.querySelector<HTMLElement>(`[aria-label="${t('select_item')}"]`)!
+					.click();
+
+			expect(button(t('set_flows_active'))).toBeUndefined();
+			expect(button(t('set_flows_inactive'))).toBeUndefined();
+
+			select('bo_webhook');
+			await flushPromises();
+			expect(button(t('set_flows_active'))).toBeUndefined();
+			expect(button(t('set_flows_inactive'))).toBeDefined();
+
+			select('bo_schedule');
+			await flushPromises();
+			button(t('set_flows_active'))!.click();
+			await flushPromises();
+			await flushPromises();
+
+			expect(bodies('PATCH', /^\/flows$/)).toEqual([{ keys: [id('bo_schedule')], data: { status: 'active' } }]);
+			expect(calls(fetch).at(-1)).toMatch(/^GET \/flows\?/);
+			expect(rowStatus('bo_schedule')).toBe(t('active'));
+			// Both selected flows are active now: only the other button is left.
+			expect(button(t('set_flows_active'))).toBeUndefined();
+			expect(button(t('set_flows_inactive'))).toBeDefined();
 		},
 		SLOW,
 	);

@@ -28,7 +28,7 @@ const { t } = useI18n();
 
 const router = useRouter();
 
-const { createAllowed } = useCollectionPermissions('directus_flows');
+const { createAllowed, updateAllowed } = useCollectionPermissions('directus_flows');
 
 const confirmDelete = ref<FlowRaw | null>(null);
 const deletingFlow = ref(false);
@@ -82,18 +82,31 @@ async function deleteFlow() {
 	}
 }
 
-async function toggleFlowStatusById(id: string, value: string) {
-	try {
-		await sdk.request(
-			requestEndpoint(`/flows/${id}`, {
-				method: 'PATCH',
-				body: { status: value === 'active' ? 'inactive' : 'active' },
-			}),
-		);
+// Backoffice (spec 017 D-231, DR 12 PR 28321): rows can be selected and set active or inactive together through one
+// PATCH /flows; the row menu goes through the same function.
+const selectedKeys = ref<string[]>([]);
+const selectedFlows = computed(() => flowsStore.flows.filter(({ id }) => selectedKeys.value.includes(id)));
+const canActivateSelected = computed(() => selectedFlows.value.some(({ status }) => status !== 'active'));
+const canDeactivateSelected = computed(() => selectedFlows.value.some(({ status }) => status === 'active'));
+const updatingStatus = ref(false);
 
+async function setFlowsStatus(keys: string[], status: 'active' | 'inactive') {
+	// Only the flows whose status changes
+	const changedKeys = flowsStore.flows
+		.filter((flow) => keys.includes(flow.id) && flow.status !== status)
+		.map(({ id }) => id);
+
+	if (changedKeys.length === 0 || updatingStatus.value) return;
+
+	updatingStatus.value = true;
+
+	try {
+		await sdk.request(requestEndpoint('/flows', { method: 'PATCH', body: { keys: changedKeys, data: { status } } }));
 		await flowsStore.hydrate();
 	} catch (error) {
 		showUnexpectedError(error);
+	} finally {
+		updatingStatus.value = false;
 	}
 }
 
@@ -107,9 +120,12 @@ function onFlowDrawerCompletion(id: string) {
 
 function menuItems(flow: FlowRaw) {
 	return [
-		flow.status === 'active'
-			? { text: t('set_flow_inactive'), icon: 'block', onSelect: () => toggleFlowStatusById(flow.id, flow.status) }
-			: { text: t('set_flow_active'), icon: 'check', onSelect: () => toggleFlowStatusById(flow.id, flow.status) },
+		{
+			text: t(flow.status === 'active' ? 'set_flow_inactive' : 'set_flow_active'),
+			icon: flow.status === 'active' ? 'block' : 'check',
+			disabled: updateAllowed.value !== true || updatingStatus.value,
+			onSelect: () => setFlowsStatus([flow.id], flow.status === 'active' ? 'inactive' : 'active'),
+		},
 		{ text: t('edit_flow'), icon: 'edit', onSelect: () => (editFlow.value = flow.id) },
 		{ text: t('delete_flow'), icon: 'delete', danger: true, onSelect: () => (confirmDelete.value = flow) },
 	];
@@ -139,6 +155,24 @@ const FOCUS =
 
 		<template #actions>
 			<BoButton
+				v-if="canActivateSelected"
+				variant="secondary"
+				icon="check"
+				:aria-label="updateAllowed ? $t('set_flows_active') : $t('not_allowed')"
+				:title="updateAllowed ? $t('set_flows_active') : $t('not_allowed')"
+				:disabled="updateAllowed !== true || updatingStatus"
+				@click="setFlowsStatus(selectedKeys, 'active')"
+			/>
+			<BoButton
+				v-if="canDeactivateSelected"
+				variant="secondary"
+				icon="block"
+				:aria-label="updateAllowed ? $t('set_flows_inactive') : $t('not_allowed')"
+				:title="updateAllowed ? $t('set_flows_inactive') : $t('not_allowed')"
+				:disabled="updateAllowed !== true || updatingStatus"
+				@click="setFlowsStatus(selectedKeys, 'inactive')"
+			/>
+			<BoButton
 				icon="add"
 				:aria-label="createAllowed ? $t('create_flow') : $t('not_allowed')"
 				:title="createAllowed ? $t('create_flow') : $t('not_allowed')"
@@ -158,8 +192,10 @@ const FOCUS =
 		<BoTable
 			v-else
 			v-model:columns="columns"
+			v-model="selectedKeys"
 			:rows="flows"
 			row-key="id"
+			show-select="multiple"
 			:sort="internalSort"
 			show-resize
 			fixed-header
