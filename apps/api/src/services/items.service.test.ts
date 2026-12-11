@@ -172,6 +172,15 @@ describe('Integration Tests', () => {
 			});
 		});
 
+		describe('getKeysByQuery', () => {
+			it("reads the keys through the caller's own service, so its read permission applies (D-229)", async () => {
+				const read = vi.spyOn(service, 'readByQuery').mockResolvedValue([{ id: 1 }, { id: null }]);
+
+				await expect(service.getKeysByQuery({ filter: { id: { _gt: 0 } } })).resolves.toEqual([1]);
+				expect(read).toHaveBeenCalledWith({ filter: { id: { _gt: 0 } }, fields: ['id'] });
+			});
+		});
+
 		describe('updateMany', () => {
 			it('should validate user count if requested', async () => {
 				await service.updateMany([1], {}, { userIntegrityCheckFlags: UserIntegrityCheckFlag.All });

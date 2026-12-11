@@ -113,15 +113,10 @@ export class ItemsService<Item extends AnyItem = AnyItem, Collection extends str
 		const readQuery = cloneDeep(query);
 		readQuery.fields = [primaryKeyField];
 
-		// Allow unauthenticated access
-		const itemsService = new ItemsService(this.collection, {
-			knex: this.knex,
-			schema: this.schema,
-		});
-
-		// We read the IDs of the items based on the query, and then run `updateMany`. `updateMany` does it's own
-		// permissions check for the keys, so we don't have to make this an authenticated read
-		const items = await itemsService.readByQuery(readQuery);
+		// Backoffice (D-229, DR 12 GHSA-2xcm-7h22-3m66): read the keys with the caller's own read permission. DR 11 read
+		// them unauthenticated, so a filter on fields the caller may not read told which rows matched (the number of rows
+		// updated or deleted) and the write reached rows the caller could not read.
+		const items = await this.readByQuery(readQuery);
 		return items.map((item: AnyItem) => item[primaryKeyField]).filter((pk) => pk);
 	}
 
