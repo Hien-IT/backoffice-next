@@ -83,7 +83,7 @@ async function deleteFlow() {
 }
 
 // Backoffice (spec 017 D-231, DR 12 PR 28321): rows can be selected and set active or inactive together through one
-// PATCH /flows; the row menu keeps the DR 11 request PATCH /flows/:id (payload parity with the Directus app).
+// PATCH /flows; the row menu keeps the DR 11 request PATCH /flows/:id (payload parity with the DR app).
 const selectedKeys = ref<string[]>([]);
 const selectedFlows = computed(() => flowsStore.flows.filter(({ id }) => selectedKeys.value.includes(id)));
 const canActivateSelected = computed(() => selectedFlows.value.some(({ status }) => status !== 'active'));
