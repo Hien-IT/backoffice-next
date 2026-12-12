@@ -83,14 +83,14 @@ async function deleteFlow() {
 }
 
 // Backoffice (spec 017 D-231, DR 12 PR 28321): rows can be selected and set active or inactive together through one
-// PATCH /flows; the row menu goes through the same function.
+// PATCH /flows; the row menu keeps the DR 11 request PATCH /flows/:id (payload parity with the Directus app).
 const selectedKeys = ref<string[]>([]);
 const selectedFlows = computed(() => flowsStore.flows.filter(({ id }) => selectedKeys.value.includes(id)));
 const canActivateSelected = computed(() => selectedFlows.value.some(({ status }) => status !== 'active'));
 const canDeactivateSelected = computed(() => selectedFlows.value.some(({ status }) => status === 'active'));
 const updatingStatus = ref(false);
 
-async function setFlowsStatus(keys: string[], status: 'active' | 'inactive') {
+async function setFlowsStatus(keys: string[], status: 'active' | 'inactive', byId = false) {
 	// Only the flows whose status changes
 	const changedKeys = flowsStore.flows
 		.filter((flow) => keys.includes(flow.id) && flow.status !== status)
@@ -101,7 +101,11 @@ async function setFlowsStatus(keys: string[], status: 'active' | 'inactive') {
 	updatingStatus.value = true;
 
 	try {
-		await sdk.request(requestEndpoint('/flows', { method: 'PATCH', body: { keys: changedKeys, data: { status } } }));
+		await sdk.request(
+			byId
+				? requestEndpoint(`/flows/${changedKeys[0]}`, { method: 'PATCH', body: { status } })
+				: requestEndpoint('/flows', { method: 'PATCH', body: { keys: changedKeys, data: { status } } }),
+		);
 		await flowsStore.hydrate();
 	} catch (error) {
 		showUnexpectedError(error);
@@ -124,7 +128,7 @@ function menuItems(flow: FlowRaw) {
 			text: t(flow.status === 'active' ? 'set_flow_inactive' : 'set_flow_active'),
 			icon: flow.status === 'active' ? 'block' : 'check',
 			disabled: updateAllowed.value !== true || updatingStatus.value,
-			onSelect: () => setFlowsStatus([flow.id], flow.status === 'active' ? 'inactive' : 'active'),
+			onSelect: () => setFlowsStatus([flow.id], flow.status === 'active' ? 'inactive' : 'active', true),
 		},
 		{ text: t('edit_flow'), icon: 'edit', onSelect: () => (editFlow.value = flow.id) },
 		{ text: t('delete_flow'), icon: 'delete', danger: true, onSelect: () => (confirmDelete.value = flow) },

@@ -133,14 +133,15 @@ describe('FlowsOverviewRoute', () => {
 	);
 
 	test(
-		'row menu: set inactive sends PATCH /flows {keys, data} then GET /flows (D-231)',
+		'row menu: set inactive sends PATCH /flows/<id> {status} then GET /flows',
 		async () => {
 			await setup();
 			const id = useFlowsStore().flows.find((f) => f.name === 'bo_webhook')!.id;
 			await openRowMenu('bo_webhook');
 			await chooseMenu(t('set_flow_inactive'));
 
-			expect(bodies('PATCH', /^\/flows$/)).toEqual([{ keys: [id], data: { status: 'inactive' } }]);
+			expect(bodies('PATCH', new RegExp(`^/flows/${id}$`))).toEqual([{ status: 'inactive' }]);
+			expect(bodies('PATCH', /^\/flows$/)).toEqual([]);
 			expect(calls(fetch).at(-1)).toMatch(/^GET \/flows\?/);
 			expect(rowStatus('bo_webhook')).toBe(t('inactive'));
 		},
