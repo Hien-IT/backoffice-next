@@ -19,6 +19,16 @@ Constitution principle XII (2.0.0). `design-system/` is the visual source of tru
 - The theme is the default; settings branding layers on top as in Directus (`directus/app/src/app.vue`): `project_color` drives `--project-color` (logo, the sidebar module block, public/share pages, favicon, meta theme-color, the light page background tint `color-mix(in srgb, white, var(--project-color) 5%)` like the Directus Color Match theme, 7% there; dark keeps gray-900) and, since 2026-10-22 (D-158), the app primary: the `brand-*` scale is derived from it in `theme/use-app-head.ts` like the Directus `primary: var(--project-color)`; without a project color the TailAdmin brand scale stays; `theme_light_overrides`/`theme_dark_overrides` override the mapped theme variables.
 - What the design-system does not cover yet (CMS screens without a TailAdmin pattern) is an open question in the spec: do not pick silently.
 
+## Spec Kit guidance
+
+When asked to write the Spec Kit commands for a feature ("hướng dẫn viết speckit"), follow the Spec Kit version the repo uses at that moment (owner, 2026-12-13), not the layout of an older feature file.
+
+- Read `SPECKIT-GUIDE.md` sections 2 (how commands run now), 6 (file convention) and 12 (current Spec Kit version) first.
+- The command blocks go in a new `docs/speckit/<NNN>-<spec folder>.md`; `SPECKIT-GUIDE.md` only gets the row in section 5 and the link and note in section 6.
+- Every block follows section 2 as it reads then, and the file has every command of the section 2 flow, the optional ones too (`/speckit.checklist`, `/speckit.converge`).
+- Before answering, run `SPECIFY_FEATURE_DIRECTORY=specs/<NNN-name> .specify/scripts/bash/check-prerequisites.sh --json --paths-only` and check each block against section 2; say which Spec Kit version the guide was checked against.
+- Take the next feature number, D code and Q recipe from the repo (`specs/`, the difference tables, `design-system/docs/component-specs.md`), not from the notes in section 6.
+
 ## Active Technologies
 - TypeScript 5.9.3 (strict flags of @directus/tsconfig 4.0.0), Node.js 22 LTS, ESM, pnpm 10.27, Nx 23; API: NestJS 12 (Express 5) + Knex 3.1, ioredis, pino, prom-client; Web: Vue 3.5 + Pinia + Vue Router (Reka UI + Tailwind CSS 4 from feature 012); tests: Vitest 3.2.4, Playwright, autocannon (001-platform-foundation)
 - Shared DB with Directus 11.17.4 (Postgres, MySQL/MariaDB, SQLite, MSSQL, Oracle, CockroachDB), read-only in 001; shared Redis and storage (local, S3) (001-platform-foundation)
