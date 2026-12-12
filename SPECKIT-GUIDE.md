@@ -349,7 +349,7 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
   trong file của feature); chủ dự án chưa chọn làm. Mã D kế tiếp lúc soạn là D-234 (D-225..D-233 đã dùng cho các thay
   đổi giao diện và bản port Directus 12), recipe kế tiếp Q-59. Cách dùng: đọc phần "Trạng thái" và bảng đề xuất cuối
   file, sửa các câu không đồng ý ngay trong khối lệnh, rồi dán từng khối theo thứ tự 1 → 7, mỗi bước một session mới
-  (mục 8). Feature này có một lượt chỉ đo và viết parity trước lượt web: số đo của lượt 1 khác đề xuất thì dừng để
+  (mục 8); khối 8 là `/speckit.converge`, tùy chọn (file feature đầu tiên có khối này). Feature này có một lượt chỉ đo và viết parity trước lượt web: số đo của lượt 1 khác đề xuất thì dừng để
   chủ dự án quyết lại.
 
 Mỗi feature có một file riêng trong `docs/speckit/` (tách khỏi file này ngày 2026-12-05, nội dung giữ nguyên). Feature mới

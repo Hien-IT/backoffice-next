@@ -78,6 +78,19 @@ Lượt 2:
 /speckit.implement Đặt SPECIFY_FEATURE_DIRECTORY=specs/041-field-type-change khi chạy script .specify. Lượt 2: Web (mở ô Type theo điều kiện của plan, payload có schema khi kiểu đổi, hộp xác nhận Q-59, lỗi trong drawer, overlay en-US/vi-VN) với unit, test trình duyệt, E2E ba cấu hình và a11y; mục mới trong docs guides/data-model.md (vi và en), ảnh docs:shots; comment theo Nguyên tắc IX ("DR"), mỗi chỗ sửa code port ghi `Backoffice (spec 041, D-234)`; cập nhật spec 006/016 ghi chú "(041: ...)" ở phần /fields và form field; cập nhật CLAUDE.md; đóng spec (Status, D-234.x duyệt). Commit thẳng main khi CI xanh; không stage hai project.json.
 ```
 
+**8. `/speckit.converge`** (tùy chọn, từ Spec Kit 1.5.0: chạy sau một lượt implement khi nghi còn phần chưa làm; lệnh so
+code với spec, plan, tasks và thêm task còn thiếu vào `tasks.md`, xong thì chạy lại `/speckit.implement`)
+
+```text
+/speckit.converge Đặt SPECIFY_FEATURE_DIRECTORY=specs/041-field-type-change khi chạy script .specify. Chỉ thêm task cho phần spec, plan đã ghi mà code chưa có; không thêm yêu cầu mới, không sửa spec hay plan. Lượt 1 không sửa code trong apps/api: thiếu số đo hay thiếu ca parity thì thêm task đo, không thêm task sửa API.
+```
+
+Chạy lại sau converge:
+
+```text
+/speckit.implement Đặt SPECIFY_FEATURE_DIRECTORY=specs/041-field-type-change khi chạy script .specify. Làm các task converge vừa thêm vào tasks.md. Commit thẳng main khi CI xanh; không stage hai project.json.
+```
+
 Quyết định của chủ dự án (mọi dòng là đề xuất của Claude ngày 2026-12-13, chưa câu nào được chốt):
 
 | Câu hỏi                          | Đề xuất                                                                                              |
