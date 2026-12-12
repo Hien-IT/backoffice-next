@@ -14,7 +14,9 @@ describe.skipIf(getDbsToTest()[0] !== 'mysql')('vendor gate on MySQL (D-145)', (
 		const logs = serviceLogs('backoffice-api');
 
 		expect(logs).toContain(SKIP);
-		expect(logs).not.toContain('Applying');
+		// The Backoffice migrations (spec 022) run on every vendor and also log "Applying <name>..." when this container
+		// is the one that takes their lock.
+		expect(logs.replace(/Running Backoffice migrations\.\.\.[\s\S]*?INFO: Done/g, '')).not.toContain('Applying');
 	});
 
 	test('database migrate:latest stops with exit code 1', () => {
