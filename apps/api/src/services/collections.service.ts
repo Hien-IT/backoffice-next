@@ -685,6 +685,7 @@ export class CollectionsService {
 						{
 							bypassEmitAction: (params) =>
 								opts?.bypassEmitAction ? opts.bypassEmitAction(params) : nestedActionEvents.push(params),
+							bypassKeysReadCheck: true,
 						},
 					);
 

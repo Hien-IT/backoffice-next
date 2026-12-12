@@ -102,6 +102,13 @@ export type MutationOptions = {
 	 */
 	bypassPasswordMinAge?: boolean | undefined;
 
+	/**
+	 * Backoffice (spec 005, D-229): read the keys of `updateByQuery`/`deleteByQuery` without the caller's read permission,
+	 * like DR 11. Set by the cascades whose filter the server builds (role delete, nested o2m, field, collection and
+	 * extension cleanup); a query sent by the client is read with the caller's read permission.
+	 */
+	bypassKeysReadCheck?: boolean | undefined;
+
 	bypassAutoIncrementSequenceReset?: boolean;
 
 	/**

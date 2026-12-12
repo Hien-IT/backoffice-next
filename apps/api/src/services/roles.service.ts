@@ -67,14 +67,14 @@ export class RolesService extends ItemsService {
 				{
 					filter: { role: { _in: keys } },
 				},
-				{ ...opts, bypassLimits: true },
+				{ ...opts, bypassLimits: true, bypassKeysReadCheck: true },
 			);
 
 			await presetsService.deleteByQuery(
 				{
 					filter: { role: { _in: keys } },
 				},
-				{ ...opts, bypassLimits: true },
+				{ ...opts, bypassLimits: true, bypassKeysReadCheck: true },
 			);
 
 			await usersService.updateByQuery(
@@ -85,7 +85,7 @@ export class RolesService extends ItemsService {
 					status: 'suspended',
 					role: null,
 				},
-				{ ...opts, bypassLimits: true },
+				{ ...opts, bypassLimits: true, bypassKeysReadCheck: true },
 			);
 
 			// If the about to be deleted roles are the parent of other roles set those parents to null
@@ -95,6 +95,7 @@ export class RolesService extends ItemsService {
 					filter: { parent: { _in: keys } },
 				},
 				{ parent: null },
+				{ bypassKeysReadCheck: true },
 			);
 
 			await rolesItemsService.deleteMany(keys, opts);

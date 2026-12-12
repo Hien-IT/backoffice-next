@@ -847,7 +847,7 @@ export class FieldsService {
 							field: { _eq: field },
 						},
 					},
-					{ emitEvents: false },
+					{ emitEvents: false, bypassKeysReadCheck: true },
 				);
 
 				// cleanup permissions for deleted field

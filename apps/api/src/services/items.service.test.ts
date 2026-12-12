@@ -179,6 +179,26 @@ describe('Integration Tests', () => {
 				await expect(service.getKeysByQuery({ filter: { id: { _gt: 0 } } })).resolves.toEqual([1]);
 				expect(read).toHaveBeenCalledWith({ filter: { id: { _gt: 0 } }, fields: ['id'] });
 			});
+
+			it('reads the keys of a cascade (bypassKeysReadCheck) without accountability, like DR 11 (D-229)', async () => {
+				const readers: (ItemsService | undefined)[] = [];
+
+				const read = vi.spyOn(ItemsService.prototype, 'readByQuery').mockImplementation(async function (
+					this: ItemsService,
+				) {
+					readers.push(this);
+					return [{ id: 2 }];
+				});
+
+				await expect(
+					service.getKeysByQuery({ filter: { id: { _eq: 2 } } }, { bypassKeysReadCheck: true }),
+				).resolves.toEqual([2]);
+
+				expect(readers).toHaveLength(1);
+				expect(readers[0]).not.toBe(service);
+				expect(readers[0]!.accountability).toBeNull();
+				read.mockRestore();
+			});
 		});
 
 		describe('updateMany', () => {

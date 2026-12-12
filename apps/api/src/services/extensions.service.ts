@@ -160,15 +160,18 @@ export class ExtensionsService {
 			// Best effort: the original error is the one the caller gets.
 			await this.extensionsItemService
 				// A settings pass of another node may have written a row for the folder with an id of its own.
-				.deleteByQuery({
-					filter: {
-						_or: [
-							{ id: { _eq: id } },
-							{ bundle: { _eq: id } },
-							{ _and: [{ folder: { _eq: id } }, { source: { _eq: 'upload' } }] },
-						],
+				.deleteByQuery(
+					{
+						filter: {
+							_or: [
+								{ id: { _eq: id } },
+								{ bundle: { _eq: id } },
+								{ _and: [{ folder: { _eq: id } }, { source: { _eq: 'upload' } }] },
+							],
+						},
 					},
-				})
+					{ bypassKeysReadCheck: true },
+				)
 				.then(
 					() => undefined,
 					() => undefined,
@@ -352,7 +355,7 @@ export class ExtensionsService {
 
 	async deleteOne(id: string) {
 		await this.extensionsItemService.deleteOne(id);
-		await this.extensionsItemService.deleteByQuery({ filter: { bundle: { _eq: id } } });
+		await this.extensionsItemService.deleteByQuery({ filter: { bundle: { _eq: id } } }, { bypassKeysReadCheck: true });
 	}
 
 	/**

@@ -92,7 +92,12 @@ describe('Integration Tests', () => {
 
 				await service.deleteMany(keys);
 
-				const opts: MutationOptions = { userIntegrityCheckFlags: UserIntegrityCheckFlag.All, bypassLimits: true };
+				// Backoffice (D-229): the cascade keys are read like DR 11.
+				const opts: MutationOptions = {
+					userIntegrityCheckFlags: UserIntegrityCheckFlag.All,
+					bypassLimits: true,
+					bypassKeysReadCheck: true,
+				};
 
 				expect(accessDeleteByQuerySpy).toHaveBeenCalledWith(
 					{
@@ -131,6 +136,7 @@ describe('Integration Tests', () => {
 						filter: { parent: { _in: keys } },
 					},
 					{ parent: null },
+					{ bypassKeysReadCheck: true },
 				);
 
 				expect(itemsDeleteManySpy).toHaveBeenCalledWith(keys, { userIntegrityCheckFlags: UserIntegrityCheckFlag.All });

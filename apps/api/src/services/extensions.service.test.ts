@@ -140,7 +140,10 @@ describe('ExtensionsService', () => {
 			await service().uninstall('x');
 
 			expect(items.deleteOne).toHaveBeenCalledWith('x');
-			expect(items.deleteByQuery).toHaveBeenCalledWith({ filter: { bundle: { _eq: 'x' } } });
+			expect(items.deleteByQuery).toHaveBeenCalledWith(
+				{ filter: { bundle: { _eq: 'x' } } },
+				{ bypassKeysReadCheck: true },
+			);
 			expect(manager.uninstall).toHaveBeenCalledWith('v', 'registry');
 		});
 
@@ -234,7 +237,10 @@ describe('ExtensionsService', () => {
 		await service().deleteOne('x');
 
 		expect(items.deleteOne).toHaveBeenCalledWith('x');
-		expect(items.deleteByQuery).toHaveBeenCalledWith({ filter: { bundle: { _eq: 'x' } } });
+		expect(items.deleteByQuery).toHaveBeenCalledWith(
+			{ filter: { bundle: { _eq: 'x' } } },
+			{ bypassKeysReadCheck: true },
+		);
 	});
 
 	// Backoffice (spec 031, D-212, research R5).
@@ -354,21 +360,27 @@ describe('ExtensionsService', () => {
 			expect(items.createOne).not.toHaveBeenCalled();
 			expect(installation.activateUpload).not.toHaveBeenCalled();
 			expect(installation.uninstall).toHaveBeenCalledWith(id, 'upload');
-			expect(items.deleteByQuery).toHaveBeenCalledWith({
-				filter: {
-					_or: [
-						{ id: { _eq: id } },
-						{ bundle: { _eq: id } },
-						{ _and: [{ folder: { _eq: id } }, { source: { _eq: 'upload' } }] },
-					],
+			expect(items.deleteByQuery).toHaveBeenCalledWith(
+				{
+					filter: {
+						_or: [
+							{ id: { _eq: id } },
+							{ bundle: { _eq: id } },
+							{ _and: [{ folder: { _eq: id } }, { source: { _eq: 'upload' } }] },
+						],
+					},
 				},
-			});
+				{ bypassKeysReadCheck: true },
+			);
 			expect(manager.installed).not.toHaveBeenCalled();
 		});
 
 		test('MARKETPLACE_TRUST=sandbox: a package with an API part must be sandboxed, an app-only one is accepted', async () => {
 			vi.mocked(useEnv).mockReturnValue({ MARKETPLACE_TRUST: 'sandbox' });
-			const unsandboxed = { ...endpoint, 'directus:extension': { ...endpoint['directus:extension'], sandbox: undefined } };
+			const unsandboxed = {
+				...endpoint,
+				'directus:extension': { ...endpoint['directus:extension'], sandbox: undefined },
+			};
 			returns(unsandboxed);
 
 			await expect(service().installUpload(stream)).rejects.toMatchObject({

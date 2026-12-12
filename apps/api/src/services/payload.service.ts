@@ -921,6 +921,7 @@ export class PayloadService {
 						overwriteDefaults: opts?.overwriteDefaults?.[relation.meta!.one_field!],
 						onItemCreate: opts?.onItemCreate,
 						mutationTracker: opts?.mutationTracker,
+						bypassKeysReadCheck: true,
 					});
 				} else {
 					await service.updateByQuery(
@@ -938,6 +939,7 @@ export class PayloadService {
 							overwriteDefaults: opts?.overwriteDefaults?.[relation.meta!.one_field!],
 							onItemCreate: opts?.onItemCreate,
 							mutationTracker: opts?.mutationTracker,
+							bypassKeysReadCheck: true,
 						},
 					);
 				}
@@ -1057,6 +1059,7 @@ export class PayloadService {
 							overwriteDefaults: opts?.overwriteDefaults?.[relation.meta!.one_field!]?.['delete'],
 							onItemCreate: opts?.onItemCreate,
 							mutationTracker: opts?.mutationTracker,
+							bypassKeysReadCheck: true,
 						});
 					} else {
 						await service.updateByQuery(
@@ -1074,6 +1077,7 @@ export class PayloadService {
 								overwriteDefaults: opts?.overwriteDefaults?.[relation.meta!.one_field!]?.['delete'],
 								onItemCreate: opts?.onItemCreate,
 								mutationTracker: opts?.mutationTracker,
+								bypassKeysReadCheck: true,
 							},
 						);
 					}

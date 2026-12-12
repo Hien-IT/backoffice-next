@@ -40,7 +40,6 @@ import { validateUserCountIntegrity } from '../utils/validate-user-count-integri
 import { handleVersion } from '../utils/versioning/handle-version.js';
 import { PayloadService } from './payload.service.js';
 
-
 export class ItemsService<Item extends AnyItem = AnyItem, Collection extends string = string>
 	implements AbstractService<Item>
 {
@@ -108,15 +107,18 @@ export class ItemsService<Item extends AnyItem = AnyItem, Collection extends str
 		};
 	}
 
-	async getKeysByQuery(query: Query): Promise<PrimaryKey[]> {
+	async getKeysByQuery(query: Query, opts?: MutationOptions): Promise<PrimaryKey[]> {
 		const primaryKeyField = this.schema.collections[this.collection]!.primary;
 		const readQuery = cloneDeep(query);
 		readQuery.fields = [primaryKeyField];
 
-		// Backoffice (D-229, DR 12 GHSA-2xcm-7h22-3m66): read the keys with the caller's own read permission. DR 11 read
-		// them unauthenticated, so a filter on fields the caller may not read told which rows matched (the number of rows
-		// updated or deleted) and the write reached rows the caller could not read.
-		const items = await this.readByQuery(readQuery);
+		// Backoffice (D-229, DR 12 GHSA-2xcm-7h22-3m66): a client query is read with the caller's own read permission. DR 11
+		// read it unauthenticated, so a filter on fields the caller may not read told which rows matched (the number of rows
+		// updated or deleted) and the write reached rows the caller could not read. A filter the server builds (cascades)
+		// is still read unauthenticated like DR 11: `updateMany`/`deleteMany` check each key.
+		const items = opts?.bypassKeysReadCheck
+			? await new ItemsService(this.collection, { knex: this.knex, schema: this.schema }).readByQuery(readQuery)
+			: await this.readByQuery(readQuery);
 		return items.map((item: AnyItem) => item[primaryKeyField]).filter((pk) => pk);
 	}
 
@@ -637,7 +639,7 @@ export class ItemsService<Item extends AnyItem = AnyItem, Collection extends str
 	 * Uses `this.updateMany` under the hood.
 	 */
 	async updateByQuery(query: Query, data: Partial<Item>, opts?: MutationOptions): Promise<PrimaryKey[]> {
-		const keys = await this.getKeysByQuery(query);
+		const keys = await this.getKeysByQuery(query, opts);
 
 		return keys.length ? await this.updateMany(keys, data, opts) : [];
 	}
@@ -1046,7 +1048,7 @@ export class ItemsService<Item extends AnyItem = AnyItem, Collection extends str
 	 * Uses `this.deleteMany` under the hood.
 	 */
 	async deleteByQuery(query: Query, opts?: MutationOptions): Promise<PrimaryKey[]> {
-		const keys = await this.getKeysByQuery(query);
+		const keys = await this.getKeysByQuery(query, opts);
 
 		const primaryKeyField = this.schema.collections[this.collection]!.primary;
 		validateKeys(this.schema, this.collection, primaryKeyField, keys);

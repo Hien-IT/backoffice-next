@@ -625,7 +625,7 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		feature: '005',
 		kind: 'doc',
 		reason:
-			'PATCH/DELETE with a `query` reads the matching keys with the read permission of the caller at Backoffice (a filter on a field the caller may not read answers 403, rows the caller cannot read are left alone); Directus 11 reads them unauthenticated (GHSA-2xcm-7h22-3m66, fixed in Directus 12.4). Admins see no difference.',
+			'PATCH/DELETE with a `query` reads the matching keys with the read permission of the caller at Backoffice (a filter on a field the caller may not read answers 403, rows the caller cannot read are left alone); Directus 11 reads them unauthenticated (GHSA-2xcm-7h22-3m66, fixed in Directus 12.4). Admins see no difference. Cascades whose filter the server builds (role delete, nested o2m, field, collection and extension cleanup) still read their keys unauthenticated at Backoffice, like Directus 11.',
 	},
 	// Spec 030 (D-210..D-210.4): composite and trigram indexes of user collections, backoffice_indexes.
 	{
