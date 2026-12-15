@@ -13,6 +13,7 @@ import { DialogTitle } from 'reka-ui';
 import { computed, defineAsyncComponent, type Ref, ref, toRefs, unref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { requestEndpoint, sdk } from '../../api/sdk.ts';
+import { systemFormFields, systemFormValues } from '../../composables/system-form.ts';
 import { useCollection } from '../../composables/use-collection.ts';
 import { useFlows } from '../../composables/use-run-manual-flow.ts';
 import { useTemplateData } from '../../composables/use-template-data.ts';
@@ -542,7 +543,7 @@ function usePermissions(collection: Ref<string | null>, isNew: Ref<boolean>) {
 
 		if (!collectionValue) return [];
 
-		let fields = cloneDeep(rawFields.value);
+		let fields = systemFormFields(collectionValue, cloneDeep(rawFields.value));
 
 		if (userStore.isAdmin) return fields;
 
@@ -595,7 +596,7 @@ function usePermissions(collection: Ref<string | null>, isNew: Ref<boolean>) {
 // overlay-item-content.vue useInitialValues
 function useInitialValues() {
 	const mainInitialValues = computed(() => {
-		const values = initialValues.value;
+		const values = systemFormValues(props.collection, initialValues.value);
 		const field = relatedPrimaryKeyField.value?.field;
 		if (!values) return null;
 		if (!props.junctionField || !values[props.junctionField] || !field) return values;
@@ -608,7 +609,7 @@ function useInitialValues() {
 
 	const junctionInitialValues = computed(() => {
 		if (!initialValues.value || !props.junctionField || !initialValues.value[props.junctionField]) return null;
-		return initialValues.value[props.junctionField];
+		return systemFormValues(relatedCollection.value, initialValues.value[props.junctionField]);
 	});
 
 	return { mainInitialValues, junctionInitialValues };

@@ -6,6 +6,8 @@ import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { replaceQueue } from '../../api/sdk.ts';
+import { _resetPasswordPolicies } from '../../composables/use-password-policies.ts';
+import { _resetTokensSupport } from '../../composables/use-tokens.ts';
 import { i18n } from '../../lang/index.ts';
 import { useCollectionsStore } from '../../stores/collections.ts';
 import { useFieldsStore } from '../../stores/fields.ts';
@@ -26,11 +28,11 @@ const snapshot = loadSnapshot();
 let fetch: ReturnType<typeof mockFixtureApi>;
 let hydrateCalls = 0;
 
-async function setup(user: FixtureUser = 'admin') {
+async function setup(user: FixtureUser = 'admin', answers: Record<string, unknown> = {}) {
 	vi.unstubAllGlobals();
 	await replaceQueue();
 	setActivePinia(createPinia());
-	fetch = mockFixtureApi(snapshot, { user });
+	fetch = mockFixtureApi(snapshot, { user, answers });
 	await useUserStore().hydrate();
 
 	await Promise.all([
@@ -309,6 +311,98 @@ describe('permissions', () => {
 
 		expect(field('name')).not.toBeNull();
 		expect(field('status')).toBeNull();
+	});
+});
+
+// Backoffice (spec 035, D-218.3): the popup of a role's or user's Policies field shows the access policy form, where
+// `bo_password_policy` (directus_fields row, interface input) is the select of the policy page.
+describe('access policy form: password policy select (spec 035)', () => {
+	const policyField = (name: string, type: string, meta: Record<string, unknown>) => ({
+		collection: 'directus_policies',
+		field: name,
+		name,
+		type,
+		schema: { is_primary_key: name === 'id' },
+		meta: { collection: 'directus_policies', field: name, hidden: false, readonly: false, group: null, ...meta },
+	});
+
+	async function open(answers: Record<string, unknown>, primaryKey = '+') {
+		_resetPasswordPolicies();
+		await setup('admin', answers);
+		useFieldsStore().fields.push(
+			...([
+				policyField('id', 'uuid', { hidden: true }),
+				policyField('enforce_tfa', 'boolean', { interface: 'boolean', width: 'half', sort: 2, system: true }),
+				policyField('description', 'string', { interface: 'input', sort: 3, system: true }),
+				policyField('bo_password_policy', 'uuid', { interface: 'input', width: 'half', sort: null }),
+			] as any[]),
+		);
+		await mountItem({ collection: 'directus_policies', primaryKey });
+	}
+
+	const order = () => [...panel()!.querySelectorAll('[data-field]')].map((el) => el.getAttribute('data-field'));
+
+	test('a select right after enforce_tfa, not a uuid box at the end of the form', async () => {
+		await open({ 'GET /backoffice/password-policies': [{ id: 'pp-a', name: 'Admins' }] });
+
+		expect(order()[order().indexOf('enforce_tfa') + 1]).toBe('bo_password_policy');
+		expect(field('bo_password_policy')!.querySelector('input')).toBeNull();
+		expect(field('bo_password_policy')!.querySelector('[role="combobox"]')).not.toBeNull();
+	});
+
+	test.each([
+		['a stored policy shows its name', { id: 'pp-a', name: 'Admins' }, 'Admins'],
+		['the id of a deleted policy shows empty, not the uuid', { id: 'pp-b', name: 'Basic' }, 'Select an item'],
+	])('%s', async (_name, policy, text) => {
+		const stored = { id: 'p-editor', enforce_tfa: false, description: null, bo_password_policy: 'pp-a' };
+		await open({ 'GET /backoffice/password-policies': [policy], 'GET /policies/p-editor': stored }, 'p-editor');
+
+		expect(field('bo_password_policy')!.textContent).toContain(text);
+		expect(field('bo_password_policy')!.textContent).not.toContain('pp-a');
+	});
+
+	test('without the Password Policies pages (probe 404) the field is left out', async () => {
+		await open({});
+
+		expect(order()).toContain('enforce_tfa');
+		expect(order()).not.toContain('bo_password_policy');
+	});
+});
+
+// Backoffice (D-168, D-221.4, spec 034 FR-001): the popup of a user (Users in Role, a user field) follows the user page.
+describe('user form in a popup', () => {
+	const flag = {
+		collection: 'directus_users',
+		field: 'bo_password_change_required',
+		name: 'bo_password_change_required',
+		type: 'boolean',
+		schema: {},
+		meta: { collection: 'directus_users', field: 'bo_password_change_required', interface: 'boolean', group: null },
+	};
+
+	const order = () => [...panel()!.querySelectorAll('[data-field]')].map((el) => el.getAttribute('data-field'));
+
+	async function open(answers: Record<string, unknown>) {
+		_resetTokensSupport();
+		await setup('admin', answers);
+		useFieldsStore().fields.push(flag as any);
+		await mountItem({ collection: 'directus_users', primaryKey: '+' });
+	}
+
+	test('no DR theme fields, no static Token with named tokens, the temporary password toggle after Password', async () => {
+		await open({ 'GET /backoffice/users/me/tokens': [] });
+
+		expect(order()).not.toContain('theme_light');
+		expect(order()).not.toContain('theme_dark_overrides');
+		expect(order()).not.toContain('token');
+		expect(order()[order().indexOf('password') + 1]).toBe('bo_password_change_required');
+	});
+
+	test('against a DR API (probe 404) the static Token field stays', async () => {
+		await open({});
+
+		expect(order()).toContain('token');
+		expect(order()).not.toContain('theme_light');
 	});
 });
 

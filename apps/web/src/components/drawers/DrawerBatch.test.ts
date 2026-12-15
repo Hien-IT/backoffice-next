@@ -4,6 +4,7 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { _resetTokensSupport } from '../../composables/use-tokens.ts';
 import { i18n } from '../../lang/index.ts';
 import { useFieldsStore } from '../../stores/fields.ts';
 import { useRelationsStore } from '../../stores/relations.ts';
@@ -53,6 +54,18 @@ it('is an end-side drawer by default and a popup with `popup`', async () => {
 
 	await wrapper.setProps({ popup: true });
 	expect(panel().classList.contains('bo-popup')).toBe(true);
+});
+
+// Backoffice (D-168, D-221.4): batch edit of users follows the user page (composables/system-form.ts).
+it('directus_users: no DR theme fields, no static Token field when the API has named tokens', async () => {
+	_resetTokensSupport();
+	fetch = mockFixtureApi(loadSnapshot(), { answers: { 'GET /backoffice/users/me/tokens': [] } });
+	await mountDrawerBatch({ collection: 'directus_users', primaryKeys: ['a', 'b'] });
+
+	const names = [...panel().querySelectorAll('[data-field]')].map((el) => el.getAttribute('data-field'));
+	expect(names).toContain('password');
+	expect(names).not.toContain('token');
+	expect(names).not.toContain('theme_light');
 });
 
 describe('stageOnSave with translations', () => {

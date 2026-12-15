@@ -85,6 +85,8 @@ export const ALLOWED_CALLS: AllowedCall[] = [
 	{ id: 103, method: 'GET', path: /^\/roles$/ },
 	{ id: 135, method: 'GET', path: new RegExp(`^/roles/${ID}$`) },
 	{ id: 136, method: 'GET', path: /^\/access$/ },
+	// The popup of a policy in the Policies field of a role or a user reads its junction row (DrawerItem).
+	{ id: 136, method: 'GET', path: new RegExp(`^/access/${ID}$`) },
 	{ id: 105, method: 'GET', path: /^\/utils\/random\/string$/ },
 	{ id: 110, method: 'POST', path: /^\/(folders|users|users\/invite)$/ },
 	{ id: 111, method: 'PATCH', path: new RegExp(`^/(folders|files|users)(/${ID})?$`) },

@@ -36,6 +36,7 @@ import { formColumnClass } from '../../../utils/form-column.ts';
 import { formatDate } from '../../../utils/format-date.ts';
 import { getAssetUrl } from '../../../utils/get-asset-url.ts';
 import { withPasswordRuleCollection } from '../../../utils/password-rule-errors.ts';
+import { userFormFields } from '../user-form-fields.ts';
 import { userName } from '../../../utils/user-name.ts';
 import ContentNotFound from '../../content/routes/ContentNotFound.vue';
 import UserInfoSidebarDetail from '../components/UserInfoSidebarDetail.vue';
@@ -203,8 +204,6 @@ const title = computed(() => {
 });
 
 // These fields will be shown in the sidebar instead
-// Backoffice (owner 2026-10-23, D-168): and no DR theme choice nor theme overrides, which do not change the
-// Backoffice look (D-43, D-88); the values stay in the database for the DR app.
 const fieldsDenyList = [
 	'id',
 	'last_page',
@@ -213,20 +212,15 @@ const fieldsDenyList = [
 	'modified_by',
 	'modified_on',
 	'last_access',
-	'theme_light',
-	'theme_light_overrides',
-	'theme_dark',
-	'theme_dark_overrides',
 ];
 
-// Backoffice (owner 2026-12-05, D-221.4): with named API tokens no DR static Token field; the value stays in the database
-// and keeps signing requests at both APIs. Against a DR API (probe 404) it is shown.
+// Backoffice (D-168, D-221.4, spec 034): the theme fields, the DR static Token field and the place of the temporary
+// password toggle are rules of the user form, shared with the item popup (user-form-fields.ts).
 const { tokensSupported } = useTokensSupport();
 
 const fieldsFiltered = computed(() => {
 	const list = fields.value
 		.filter((field: Field) => !fieldsDenyList.includes(field.field))
-		.filter((field: Field) => !(tokensSupported.value && field.field === 'token'))
 		.map((field: Field) => {
 			// These fields should only be editable when creating new users or by administrators
 			// Backoffice: a readonly copy instead of mutating the shared field object of the store.
@@ -237,30 +231,8 @@ const fieldsFiltered = computed(() => {
 			return field;
 		});
 
-	return passwordFlagAfterPassword(list);
+	return userFormFields(list, tokensSupported.value);
 });
-
-// Backoffice (spec 034, D-217.3, FR-001): the temporary password toggle is a directus_fields row (not system), so
-// BoForm (DR get-form-fields: system fields by sort, a divider, then the others) would show it last. A copy placed among
-// the system fields right after Password puts it there; DR shows it at the end of the form.
-function passwordFlagAfterPassword(list: Field[]): Field[] {
-	const password = list.find((field) => field.field === 'password');
-	if (!password) return list;
-
-	return list.map((field) =>
-		field.field === 'bo_password_change_required' && field.meta
-			? {
-					...field,
-					meta: {
-						...field.meta,
-						system: true,
-						group: password.meta?.group ?? null,
-						sort: Number(password.meta?.sort ?? 0) + 0.5,
-					},
-				}
-			: field,
-	);
-}
 
 // Backoffice (owner 2026-10-18): the body is centred, the page header keeps the full width (layout-patterns §5).
 const formColumn = computed(() => formColumnClass(fieldsFiltered.value));

@@ -87,6 +87,11 @@ Helper `withPasswordPolicyField(fields, after, choices, available)`:
 
 Giá trị đang lưu trỏ tới policy không còn: ô hiện trống (không chọn).
 
+Form access policy ngoài trang của nó (popup `DrawerItem` mở từ field Policies của role hoặc user; bổ sung 2026-12-16)
+dùng cùng luật qua `composables/system-form.ts` (`systemFormFields`, `systemFormValues`); form user trong popup và
+`DrawerBatch` cũng qua đó (`modules/users/user-form-fields.ts`: D-168, D-221.4, vị trí toggle của 034). Chọn trong popup
+chỉ được ghi khi lưu trang chứa nó.
+
 Settings > Project (chủ dự án 2026-12-02, D-219): khi `available` true, `auth_password_policy` bị bỏ khỏi form sau khi
 đặt ô mặc định (neo vẫn là nó, nên ô mặc định đứng đúng chỗ của nó, trước Auth Login Attempts); khi `available` false
 ô đó vẫn hiện như Directus app. Từ D-219.1 API Backoffice không kiểm regex đó nữa (chỉ Directus kiểm).

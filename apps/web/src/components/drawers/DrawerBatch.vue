@@ -9,6 +9,7 @@ import { omit } from 'lodash-es';
 import { computed, ref, toRefs } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { requestEndpoint, sdk } from '../../api/sdk.ts';
+import { systemFormFields } from '../../composables/system-form.ts';
 import { useCollection } from '../../composables/use-collection.ts';
 import { showUnexpectedError as unexpectedError } from '../../composables/use-notices.ts';
 import { VALIDATION_TYPES } from '../../constants.ts';
@@ -51,6 +52,11 @@ const { t } = useI18n();
 
 const { collection } = toRefs(props);
 const { primaryKeyField } = useCollection(collection);
+
+const fieldsStore = useFieldsStore();
+const formFields = computed(() =>
+	systemFormFields(props.collection, fieldsStore.getFieldsForCollection(props.collection)),
+);
 
 const { internalEdits } = useEdits();
 const { internalActive } = useActiveState();
@@ -166,7 +172,6 @@ function useActions() {
 }
 
 function useTranslationsFields() {
-	const fieldsStore = useFieldsStore();
 	const relationsStore = useRelationsStore();
 
 	return { getTranslationsFields, saveBatchWithTranslations };
@@ -275,7 +280,7 @@ defineExpose({ save, cancel });
 
 		<BoForm
 			v-model="internalEdits"
-			:collection="collection"
+			:fields="formFields"
 			batch-mode
 			primary-key="+"
 			:validation-errors="validationErrors"

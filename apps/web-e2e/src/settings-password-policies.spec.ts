@@ -165,6 +165,62 @@ test('create a policy with the fields of the mockup; server errors land under th
 	await expect(page).toHaveURL(/\/settings\/password-policies\/\+$/);
 });
 
+// The popups of the role page (a policy, a new user) follow the policy page and the user page (composables/system-form.ts,
+// 2026-12-16).
+test('role page popups: a policy has the select after Enforce TFA, saved with the role; a user follows the user page', async ({
+	page,
+}) => {
+	test.skip(!BACKOFFICE_API, 'the pages exist at Backoffice only');
+	const role = await api.call<{ id: string }>('POST', '/roles', {
+		data: { name: `${DATA_PREFIX} pp-role ${run}`, icon: 'badge', policies: [{ policy: accessPolicy }] },
+	});
+
+	try {
+		await open(page, `/settings/roles/${role.id}`);
+		await field(page, 'policies').getByText(`${DATA_PREFIX} pp-access ${run}`).click();
+
+		const popup = page.getByRole('dialog');
+		const select = popup.locator('[data-field="bo_password_policy"]');
+		await expect(select.getByRole('combobox')).toBeVisible();
+		expect(
+			await popup
+				.locator('[data-field="enforce_tfa"]')
+				.evaluate((el) => el.nextElementSibling?.getAttribute('data-field')),
+		).toBe('bo_password_policy');
+
+		await select.getByRole('combobox').click();
+		await page.getByRole('option', { name: NAME, exact: true }).click();
+		await popup.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(popup).toHaveCount(0);
+		await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+		await expect
+			.poll(
+				async () =>
+					(await api.call<Record<string, unknown>>('GET', `/policies/${accessPolicy}?fields=bo_password_policy`))[
+						'bo_password_policy'
+					],
+			)
+			.toBe(created[0]);
+
+		// Users in Role > Create New: no static Token nor theme fields, the temporary password toggle after Password.
+		await page.goto(`/admin/settings/roles/${role.id}`);
+		await field(page, 'users').getByRole('button', { name: 'Create New' }).click();
+		await expect(popup.locator('[data-field="password"]')).toBeVisible();
+		await expect(popup.locator('[data-field="token"]')).toHaveCount(0);
+		await expect(popup.locator('[data-field^="theme_"]')).toHaveCount(0);
+		expect(
+			await popup
+				.locator('[data-field="password"]')
+				.evaluate((el) => el.nextElementSibling?.getAttribute('data-field')),
+		).toBe('bo_password_change_required');
+	} finally {
+		// The next test picks it on the policy page itself.
+		await api.call('PATCH', `/policies/${accessPolicy}`, { data: { bo_password_policy: null } });
+		await api.call('DELETE', `/roles/${role.id}`);
+	}
+});
+
 test('pick it as the system default and on an access policy right after Enforce TFA; delete it while in use', async ({
 	page,
 }) => {
