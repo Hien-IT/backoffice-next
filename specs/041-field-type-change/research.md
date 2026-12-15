@@ -44,7 +44,8 @@ Phần "Số đo lượt 1" (R10) liệt kê những gì phải đo trước khi
   (`apps/api/src/status/status.ts:72`, `:102`) nhưng route đó chạy chín phép thử và hỏi các instance khác, và 040 đã
   quy định không dùng nó làm probe. Đề xuất: lượt 1 chạy lại bộ đo 156 cặp trên vendor `maria` và `mysql5` của môi
   trường parity; giống MySQL 8 thì MariaDB và MySQL 5.7 dùng chung danh sách `mysql` và FR-004 sửa theo; khác thì dừng,
-  báo chủ dự án (khi đó phải thêm `version` vào một câu trả lời của API, tức sửa API).
+  báo chủ dự án (khi đó phải thêm `version` vào một câu trả lời của API, tức sửa API). **Kết quả (M9, D3)**: cùng nhóm
+  với MySQL 8 ở mọi cặp; chủ dự án chọn (a) 2026-12-15: dùng chung danh sách `mysql`, không sửa API.
 - **Alternatives**: thêm `vendor` vào `/server/info` (đổi câu trả lời của route Directus, vi phạm III); gọi
   `/backoffice/status` (nặng, trái quy định của 040).
 
@@ -109,6 +110,12 @@ Phần "Số đo lượt 1" (R10) liệt kê những gì phải đo trước khi
   - Dòng `backoffice_indexes` của 030 không bị `updateField` đụng tới (chỉ `deleteField` gọi `dropForField`,
     `fields.service.ts:723`–`:729`). `list` của 030 so dòng với catalog và báo `missing` khi database mất index
     (`backoffice-indexes.service.ts:284`–`:295`).
+- **Kết quả M1 (2026-12-15)**: nhánh 1 cho unique, index thường, index ghép 030 và trigram 030 ở mọi ALTER database
+  chạy được, trên ba vendor; nhánh 2 và 3 không dùng. Index database không tạo được trên kiểu đích (Postgres `json`;
+  MySQL `text`, `json`) làm cả ALTER bị từ chối: web bỏ hẳn index đó trước PATCH bằng request riêng (bỏ trong cùng
+  PATCH không được) và không tạo lại (FR-026). Trigram trên đích không phải `string`, `text`: database giữ (viết lại
+  thành `lower((col)::text)`), web vẫn bỏ vì không có ích trên kiểu không phải chuỗi (D2, chủ dự án chọn (a) 2026-12-15;
+  [Inference: `?search=` không tìm chuỗi trên field số, chưa đo]). Bảng theo vendor: "Kết quả đo lượt 1", M1.
 - **Decision (theo số đo M1, ba nhánh cho từng loại index và từng vendor)**:
   1. Database giữ index → web không làm gì; sau khi lưu, thẻ Indexes tải lại.
   2. Database bỏ index mà ALTER vẫn chạy → sau PATCH thành công, web tạo lại: unique và index thường bằng
@@ -117,8 +124,8 @@ Phần "Số đo lượt 1" (R10) liệt kê những gì phải đo trước khi
      `generateIndexName` sinh từ cùng đầu vào nên giống tên cũ, `backoffice-indexes.service.ts:119`).
   3. Index chặn ALTER → trước PATCH, web bỏ index đó (`DELETE` của 030, hoặc `is_unique: false` / `is_indexed: false`
      trong cùng PATCH), sau PATCH tạo lại như nhánh 2.
-  Index không tồn tại được trên kiểu mới (trigram khi đích không phải `string` hoặc `text`): luôn bỏ trước PATCH, nêu tên
-  trong hộp xác nhận, không tạo lại (FR-026).
+  Index bị bỏ hẳn (FR-026: index database không tạo được trên kiểu đích, trigram khi đích không phải `string` hoặc
+  `text`): luôn bỏ trước PATCH, nêu tên trong hộp xác nhận, không tạo lại.
 - **Thứ tự gọi và lỗi giữa chừng** (áp cho nhánh 2 và 3):
   1. Bỏ index trước PATCH: trước hết các index sẽ tạo lại (nhánh 3), sau cùng các index không tồn tại được trên kiểu
      mới. Một lần bỏ lỗi → dừng, web tạo lại các index đã bỏ, báo lỗi, drawer mở; kiểu chưa đổi.
@@ -289,4 +296,216 @@ nhận của 041 gồm cả trường hợp này thì là mở rộng phạm vi,
 
 ## Kết quả đo lượt 1
 
-Chưa đo. Lượt 1 ghi tại đây.
+Đo ngày 2026-12-15 (lượt 1 của implement) trên môi trường parity (`env-up --vendor=<vendor>`), Directus 11.17.4 và image
+`backoffice-api:local` của máy (mã `apps/api` không đổi từ 61f21886, `main` ở 92289ce1). Script đo nằm ngoài repo, không commit. Mỗi phép đo trên `/fields` chạy ở Directus
+rồi ở Backoffice với cùng tên collection và field. Hai app trả lời giống nhau ở mọi phép đo trên ba vendor và trên
+`maria`, `mysql5`: status, body kể cả lời báo lỗi (sau khi chuẩn hóa tên bảng tạm như 006), kiểu, độ dài, mặc định,
+`is_nullable`, `is_unique`, `is_indexed` đọc lại, dữ liệu đọc lại, index trong catalog. Khác duy nhất: route 030 chỉ có
+ở Backoffice (đúng 030).
+
+**Kết luận: có ba điểm dừng (D1 ở M6, D2 ở M1, D3 ở M9; mục "Điểm dừng" cuối phần này). Chủ dự án trả lời cùng ngày:
+chọn (a) cả ba. Phần "Tự xử lý" và ba câu trả lời đã áp vào `pairs.json`, spec, contracts (T011).**
+
+### Bảng tổng kết
+
+| Mã | Kết quả | Khớp giả thuyết | Việc phải làm |
+|----|---------|-----------------|---------------|
+| M1 | Unique, index thường của field, index ghép 030: database giữ (cùng tên, `is_unique`/`is_indexed` đọc lại đúng, 030 `ready`, không `missing`) ở mọi ALTER chạy được, ba vendor. Database từ chối ALTER (500) khi field có unique hoặc index và đích là `json` (Postgres, MySQL) hoặc `text` (MySQL). Trigram 030 (Postgres): database giữ với mọi đích đã đo (`text`, `integer`, `json`, độ dài) | Một phần: giả thuyết "trigram làm ALTER lỗi" sai; R6 "bỏ trong cùng PATCH" không làm được | Đã áp: nhánh 1 (R6), danh sách FR-026 theo vendor; trigram: D2 (a) |
+| M2 | Postgres, MySQL: 400 `RECORD_NOT_UNIQUE`, kiểu và dữ liệu giữ | Có | Không |
+| M3 | Payload không có `default_value` và mặc định cũ không hợp kiểu mới: 500, kiểu giữ (Postgres, MySQL). `default_value: null`: 200, không còn mặc định. Mặc định mới hợp kiểu: 200 | Có | Không (R4 giữ nguyên) |
+| M4 | NOT NULL, năm ca (nhóm 1, 2, 3, độ dài): 200, `is_nullable` vẫn `false`, dữ liệu đúng, ba vendor | Có | Không khóa field NOT NULL |
+| M5 | Độ dài đọc lại là độ dài mới, ba vendor. Giảm độ dài khi có chuỗi dài hơn: Postgres cắt không báo; MySQL 400, dữ liệu giữ; SQLite 200, chuỗi giữ nguyên dài hơn độ dài khai báo | Có (FR-014 đã cảnh báo) | Không khóa ô Length; ghi chú lời báo MySQL và SQLite (dưới) |
+| M6 | Postgres, phiên database `Asia/Seoul`: ngoài `dateTime` ↔ `timestamp`, cả `timestamp` sang `date`, `time`, `date` sang `timestamp` (nhóm 1) và chuỗi không có múi giờ sang `timestamp` (nhóm 2) cho giá trị theo múi giờ của phiên. MySQL `+09:00`: qua API không lệch trừ chuỗi có múi giờ sang `dateTime`, `timestamp` | Không | Dừng: D1; chủ dự án chọn (a), đã áp |
+| M7 | Có cờ `cast-timestamp`: SQLite đọc lại `timestamp`. Thiếu precision và scale: API lấy của cột cũ (Postgres `integer` sang `decimal` thành `decimal(32,0)`, MySQL `decimal(10,0)`); có `10`, `5` thì áp đúng | Có | Không (R3, R5 giữ nguyên) |
+| M8 | Preset lọc `_contains` trên field vừa đổi `string` sang `integer`: `/items` 400 `INVALID_QUERY` ở cả hai app, ba vendor (D-227 hiện lỗi kèm nút đặt lại); chỉ sort thì 200. Sync (Postgres): diff ra dòng `changed`, apply 200, node đích đổi kiểu và chuyển dữ liệu, unique giữ, diff sau đó rỗng | Có | Tài liệu (T058) ghi preset |
+| M9 | `maria` (MariaDB 11.4): mọi cặp của bảng cùng nhóm với MySQL 8 (từ chối hay nhận, kiểu, dữ liệu); khác chi tiết ở 6 trên 195 dòng của bảng: `string`, `text` sang `float` bị từ chối bằng 500 `Truncated incorrect DOUBLE value` thay vì 400, `json` sang `string`, `text` giữ chuỗi JSON như lúc ghi. `mysql5` (MySQL 5.7): Directus 11.17.4 không cài được trên cấu hình mặc định của môi trường parity; với `--explicit_defaults_for_timestamp=1` thì giống hệt MySQL 8 ở cả 468 dòng | Gần như (khác chi tiết ở MariaDB) | Hỏi chủ dự án: D3; chọn (a), FR-004 đã sửa |
+| M10 | Postgres, 10,2 triệu dòng (2,27 GB): `string` → `text` 0,8 s, không chặn; `integer` → `bigInteger` 19,2 s, đọc và ghi bảng đó chờ tới khi ALTER xong (tới 18,5 s), không lỗi | — | Con số cho tài liệu (FR-041) |
+| M11 | Postgres cắt không báo (`json` dài sang `string(255)`, `json` sang `string(5)`, `integer` sang `string(3)`, `bigInteger` sang `string(5)`, `uuid` sang `string(10)`, `text` sang `string(100)`). MySQL 400 `... is too long.`, dữ liệu giữ. SQLite giữ nguyên chuỗi | — | Đã áp: `json` sang `string` thành nhóm 3 `truncate`; độ dài dưới 255 đã có cảnh báo FR-014 |
+| M12 | Postgres, MySQL: chuỗi sang `decimal` làm tròn theo scale, sang `float` mất độ chính xác (MySQL `float(10,5)` còn từ chối số lớn hơn 99999.99999), sang `date` mất phần giờ, sang `time` mất phần ngày, sang `dateTime` mất hoặc đổi múi giờ của chuỗi; không báo lỗi | — | Đã áp: mười cặp `string`, `text` sang `decimal`, `float`, `date`, `time`, `dateTime` thành nhóm 3 (cộng `timestamp` theo D1) |
+| M13 | Postgres, MySQL: lần đổi kiểu bị từ chối thì `meta.note`, `meta.interface`, `meta.display` không đổi; lần được nhận thì đổi hết | Có | Không |
+
+### Chi tiết
+
+**Bảng cặp (T003, đo lại bộ 2026-12-15).** Postgres (65 cặp của `pairs.json`), MySQL 8 và SQLite (cả 156 cặp, gồm
+65 và 19 cặp của bảng): mỗi cặp nhóm 1 trả 200, dữ liệu đọc lại đúng; mỗi cặp nhóm 2 bị từ chối khi có dòng không ép
+được (Postgres 500; MySQL 500, 400 khi số vượt khoảng, 400 `contains null values` ở `string`, `text` sang `float`),
+kiểu và dữ liệu giữ, và trả 200 đúng khi mọi dòng hợp; nhóm 3 đổi dữ liệu như bảng FR-009, MySQL từ chối `text` sang
+`string` có chuỗi dài và `integer`, `bigInteger` sang `float` có số lớn (cột `float(10,5)`, R3). SQLite: 19 cặp đúng,
+`date` sang `timestamp` đúng khi có cờ (M7). Hai app giống nhau ở mọi cặp đã chạy.
+
+**M1, nhánh của R6.**
+
+| Index | Postgres | MySQL | SQLite |
+|-------|----------|-------|--------|
+| Unique, index thường của field (`/fields`) | Nhánh 1. Đích `json`: database từ chối (`data type json has no default operator class for access method "btree"`); index không tồn tại được trên `json` | Nhánh 1. Đích `text` (`BLOB/TEXT column ... used in key specification without a key length`) và `json` (`JSON column ... supports indexing only via generated columns`): database từ chối; index không tồn tại được | Nhánh 1 (Knex dựng lại bảng, giữ index cùng tên) |
+| Index ghép 030 | Nhánh 1; field đích `json` như trên | Nhánh 1; field đích `text`, `json` như trên | Nhánh 1 |
+| Trigram 030 | Database giữ: index thành `gin (lower((col)::text) gin_trgm_ops)` với `integer`, `json`, vẫn dùng cho `LIKE`; `GET` 030 `ready` | — | — |
+
+- Bỏ index trong cùng PATCH đổi kiểu (`schema.is_unique: false` hoặc `is_indexed: false` cùng `type`) không làm được
+  trên Postgres, MySQL: ALTER chạy trước, vẫn 500. Một PATCH riêng `{ schema: { is_unique: false } }` trước rồi PATCH
+  đổi kiểu thì 200. Nhánh 3 phải dùng PATCH riêng (hoặc `DELETE` của 030), không gộp.
+- Danh sách FR-026 đo được: Postgres: unique, index thường, index ghép 030 có field đổi sang `json`; MySQL: như vậy khi
+  đích là `text` hoặc `json`. Trigram: D2.
+- 030, ngoài phạm vi 041: hai job trigram chạy cùng lúc trên database chưa có `pg_trgm` thì một job `failed` với
+  `CREATE EXTENSION IF NOT EXISTS pg_trgm - duplicate key value violates unique constraint "pg_extension_name_index"`
+  (gặp ở lần đo đầu). Khi web tạo lại nhiều index trigram (nhánh 2, 3), tạo lần lượt.
+
+**M2.** `decimal` 1.5 và 2 sang `integer`, field unique: `Value for field "m2" in collection "..." has to be unique.`
+(400), Postgres và MySQL. SQLite không có cặp này.
+
+**M3.** Mặc định `'abc'`, payload không có `default_value`, đích `integer`: Postgres 500 `alter table ... set default
+'abc' - invalid input syntax for type integer: "abc"`, MySQL 500 `... Invalid default value for 's1'`. `string` sang
+`text` không có `default_value`: Postgres giữ `'abc'`, MySQL bỏ (cột `TEXT`). Cả hai không ảnh hưởng R4 vì web luôn gửi
+`default_value` (`null` hoặc mặc định mới).
+
+**M5.** MySQL trả lời giảm độ dài có chuỗi dài hơn bằng `Field "l1" in collection "..." contains null values.` (400,
+cả hai app; câu sai nghĩa, cũng gặp ở `string` sang `float` có chuỗi không phải số). Hộp lỗi (FR-029) hiện nguyên câu
+này. SQLite không cắt và không từ chối: câu `type_change_loss_truncate` ("bị cắt hoặc database từ chối") không đúng
+trên SQLite; đề xuất giữ câu (SQLite không có nhóm 3, chỉ giảm độ dài dùng câu này), ghi chú trong tài liệu.
+
+**M6.** Đổi cấu hình rồi khởi động lại hai app: Postgres `ALTER DATABASE directus SET timezone TO 'Asia/Seoul'`, MySQL
+`SET GLOBAL time_zone = '+09:00'`; trả lại sau khi đo. Dữ liệu mẫu: `dateTime` `2024-05-06T12:34:56`, `timestamp`
+`2024-05-06T20:34:56Z`, `date` `2024-05-06`.
+
+| Cặp (nhóm) | Postgres UTC | Postgres Seoul | MySQL UTC | MySQL +09:00 |
+|------------|--------------|----------------|-----------|--------------|
+| `dateTime` → `timestamp` (3) | `12:34:56Z` | `03:34:56Z` | `12:34:56Z` | `12:34:56Z` |
+| `timestamp` → `dateTime` (3) | `12:34:56` | `21:34:56` | `12:34:56` | `12:34:56` |
+| `timestamp` → `date` (3, `time_part`) | `2024-05-06` | `2024-05-07` | `2024-05-06` | `2024-05-06` |
+| `timestamp` → `time` (3, `date_part`) | `20:34:56` | `05:34:56` | `20:34:56` | `20:34:56` |
+| `timestamp` → `string` (1) | `2024-05-06 20:34:56+00` | `2024-05-07 05:34:56+09` | `2024-05-06 20:34:56` | `2024-05-06 20:34:56` |
+| `date` → `timestamp` (1) | `2024-05-06T00:00:00Z` | `2024-05-05T15:00:00Z` | `2024-05-06T00:00:00Z` | `2024-05-06T00:00:00Z` |
+| `string` `2024-05-06 12:34:56` → `timestamp` (2) | `12:34:56Z` | `03:34:56Z` | `12:34:56Z` | `12:34:56Z` |
+| `string` `...12:34:56+07:00` → `timestamp` (2) | `05:34:56Z` | `05:34:56Z` | `05:34:56Z` | `14:34:56Z` |
+| `string` `...12:34:56+07:00` → `dateTime` (2) | `12:34:56` | `12:34:56` | `05:34:56` | `14:34:56` |
+
+`dateTime` ↔ `timestamp` lệch đúng như câu `timezone`. Các dòng khác lệch theo múi giờ của phiên mà không có câu nào
+nêu (D1). Trên MySQL `+09:00`, API đọc `timestamp` theo giờ của phiên như thể UTC, nên dòng có `+07:00` đọc lại
+`14:34:56Z` (thời điểm thật là `05:34:56Z`); đây là cách đọc chung của API với mọi field `timestamp` trên phiên không
+UTC, không riêng 041.
+
+**M7.** `date` sang `timestamp` và `dateTime` sang `timestamp` có `special: ['cast-timestamp']`: SQLite đọc lại
+`timestamp` (`2024-05-06T00:00:00.000Z`); không có cờ: `dateTime`. Postgres, MySQL: `timestamp` có hay không có cờ.
+Thiếu precision và scale: `integer` sang `decimal` lấy precision, scale của cột cũ (Postgres 32/0, MySQL 10/0),
+`bigInteger` sang `decimal` (Postgres 64/0, MySQL 19/0), `integer` sang `float` trên MySQL thành `float(10,0)`; từ
+`string`: 10/5. Có `numeric_precision: 10, numeric_scale: 5` trong payload: đọc lại 10/5 (Postgres `float` là `real`,
+precision 24).
+
+**M8.** Collection có preset `filter: { f: { _contains: '4' } }`, `sort: ['f']`, field `f` đổi `string` sang
+`integer`: `GET /items` với filter đó 400 `Invalid query. "integer" field type does not contain the "_contains" filter
+operator.`, `_starts_with` cũng 400, `_eq` 200, chỉ sort 200; giống nhau ở hai app trên Postgres, MySQL, SQLite. Sync
+(profile `sync`, Postgres): field `f` (`integer` sang `string` ở nguồn rồi `string` sang `integer`) và `u` unique
+(`bigInteger` sang `integer`): `POST /backoffice/sync/diff` ra hai dòng `changed` với `type`, `schema.data_type`,
+`max_length`, `numeric_precision`; `apply` 200 (`updated.schema: 2`); node đích có kiểu mới, dữ liệu đã chuyển (`'42'`
+thành `42`), `u` vẫn unique; diff lần ba rỗng.
+
+**M9.** Bộ 156 cặp (ba cột mỗi cặp: mọi giá trị mẫu, giá trị hợp, `null`; 468 dòng) trên `maria` và `mysql5`, so từng
+dòng với MySQL 8 (nhóm status 2xx hay mã lỗi, kiểu đọc lại, dữ liệu đọc lại); hai app giống nhau trên cả hai vendor.
+- `maria`: 14 dòng khác, 6 thuộc bảng: `json` → `string`, `text` (cột mọi giá trị và cột giá trị hợp): MariaDB lưu
+  JSON dạng chuỗi như lúc ghi (`{"a":1}`), MySQL 8 chuẩn hóa (`{"a": 1}`), nên chuỗi đọc lại khác dấu cách, cả hai
+  200 và đúng; `string`, `text` → `float` có giá trị không phải số: cả hai từ chối, kiểu và dữ liệu giữ, MySQL 8 400
+  `contains null values`, MariaDB 500 `alter table ... float(10, 5) null - Truncated incorrect DOUBLE value: ''`. 8 dòng
+  ngoài bảng (số sang `time` làm tròn khác, `uuid`, `json` sang số 500 thay vì 400).
+- `mysql5`: container Directus thoát khi cài (`ER_INVALID_DEFAULT`, `Invalid default value for 'uploaded_on'`, câu
+  `alter table directus_files add uploaded_on timestamp`) trên cấu hình mặc định của service `mysql5` (MySQL 5.7
+  không bật `explicit_defaults_for_timestamp`). Đo lại với file override ngoài repo (`command:
+  --explicit_defaults_for_timestamp=1`): 0 dòng khác MySQL 8 trên 468 dòng.
+
+**M10.** Môi trường benchmark (`benchmark:env-up`, Postgres, cờ V8 của benchmark), `seed()` của
+`tests/benchmark/src/seed-items.ts` (10 200 000 dòng, 2 269 847 552 byte, 138 s), chỉ Backoffice, một lần; trong lúc
+ALTER chạy, mỗi 500 ms một `GET` và một `PATCH` một item của bảng đó.
+- `title` `string` → `text`: `PATCH /fields` 200 sau 785 ms; 4 lần đọc ghi trong lúc đó, chậm nhất 656 ms (Postgres
+  không viết lại bảng khi `varchar(255)` thành `text`).
+- Thêm field `n041` `integer` mặc định 1 (69 ms), rồi `integer` → `bigInteger` với `default_value: null`: 200 sau
+  19 161 ms; 78 lần đọc ghi trong lúc đó, mọi lần chờ tới khi ALTER xong (lần đầu chờ 18,2 s đọc, 18,5 s ghi), sau đó
+  đều 200; Postgres viết lại cả bảng và giữ khóa `ACCESS EXCLUSIVE` suốt thời gian đó. Đọc lại item: `n041` = `"1"`.
+- Sau đó `cleanup()` của seed, `benchmark:env-down`.
+
+**FR-034, kiểm nhanh hai app** (Postgres, môi trường benchmark): đổi `string` sang `integer` ở một app, app kia đọc
+ngay kiểu mới (`integer`), đọc item đúng số, ghi 200 và filter `_gt` đúng; cả hai chiều (Backoffice đổi, Directus đọc
+và ngược lại) giống nhau.
+
+**M11.** Postgres: `json` dài hơn 255 ký tự sang `string` (255) đọc lại 255 ký tự đầu; `{"a":1}` sang `string(5)`
+thành `{"a":`; `12345` sang `string(3)` thành `123`; `3000000000` sang `string(5)` thành `30000`; uuid sang
+`string(10)` cắt; `text` 300 ký tự sang `string(100)` cắt. MySQL: mọi ca trên 400 `Value for field "..." in collection
+"..." is too long.`, dữ liệu giữ. SQLite: 200, dữ liệu giữ nguyên.
+
+**M12.** Dữ liệu và kết quả (Postgres | MySQL), mọi ca 200 trừ khi ghi:
+
+| Cặp | Giá trị | Postgres | MySQL |
+|-----|---------|----------|-------|
+| `string`, `text` → `decimal(10,5)` | `1.123456789` | `1.12346` | `1.12346` |
+| `string`, `text` → `float` | `1.123456789`; `123456789.123` | `1.1234568`; `123456790` | `1.12346`; 400 `out of range` (`float(10,5)`) |
+| `string`, `text` → `date` | `2024-05-06 12:34:56` | `2024-05-06` | `2024-05-06` |
+| `string`, `text` → `time` | `2024-05-06 12:34:56`; `...56.789` | `12:34:56`; `12:34:56.789` | `12:34:56`; `12:34:57` |
+| `string` → `time` | `12:34:56+07:00` | `12:34:56` | 500 `Incorrect time value` |
+| `string`, `text` → `dateTime` | `2024-05-06T12:34:56+07:00` | `2024-05-06T12:34:56` (bỏ múi giờ) | `2024-05-06T05:34:56` (đổi sang múi giờ phiên) |
+| `string` → `dateTime` | `2024-05-06 12:34:56.123456789` | `2024-05-06T12:34:56` | `2024-05-06T12:34:56` |
+| `string` → `timestamp` | `2024-05-06T12:34:56+07:00` | `05:34:56Z` (đúng) | `05:34:56Z` (đúng, phiên UTC) |
+| `string` → `integer` | `1.5e3` | 500 (từ chối) | `1500` |
+
+**M13.** `string` sang `integer` có dòng `'abc'`, cùng `meta.note`, `meta.interface: 'select-dropdown'`, `meta.display`:
+Postgres, MySQL 500, cả ba khóa meta giữ giá trị cũ. Cùng PATCH với dữ liệu hợp: 200, đổi hết.
+
+**Ghi chú khác.**
+- MySQL: field `uuid` chỉ đọc là `uuid` khi `meta.special` có `uuid` hoặc `file` (`get-local-type.ts`); cột `char(36)`
+  không có cờ đọc là `string`. Web dùng kiểu đọc từ `fieldsStore`, nên không ảnh hưởng bảng cặp.
+- `boolean` sang `string`: Postgres `true`/`false`, MySQL và SQLite `1`/`0` (nhóm 1, chỉ khác cách viết).
+
+### Điểm dừng
+
+**D1: chủ dự án chọn (a), 2026-12-15** ("Chọn (a) cả ba"). Áp: loại mất mát `time_part_timezone`,
+`date_part_timezone` cho nguồn `timestamp` (nguồn `dateTime`, `string`, `text` giữ `time_part`, `date_part`, không có
+múi giờ nào áp cho chúng [Inference cho chuỗi có múi giờ sang `date`: chưa đo]); `date` sang `timestamp` và `string`,
+`text` sang `timestamp`, `dateTime` là nhóm 3 `timezone`.
+
+**D1 (M6, cột "Dừng" của bảng R10: giá trị đổi theo cách lời cảnh báo `timezone` không nêu).** Trên Postgres khi phiên
+database không ở UTC, bốn cặp ngoài `dateTime` ↔ `timestamp` cũng cho giá trị theo múi giờ của phiên:
+`timestamp` → `date` (ngày có thể lệch một ngày; câu `time_part` chỉ nói mất phần giờ), `timestamp` → `time` (giờ lệch;
+câu `date_part` chỉ nói mất phần ngày), `date` → `timestamp` (nhóm 1, không có cảnh báo; thành nửa đêm theo múi giờ
+của phiên), chuỗi không có múi giờ sang `timestamp` (nhóm 2, không có cảnh báo). Trên MySQL, chuỗi có múi giờ sang
+`dateTime`, `timestamp` đổi theo múi giờ của phiên. Theo FR-020 mỗi cặp chỉ có một loại mất mát, nên sửa phải là quyết
+định của chủ dự án. Đề xuất để chọn:
+- (a) Thêm vào câu `time_part`, `date_part` ý "theo múi giờ của kết nối database"; chuyển `date` → `timestamp` sang
+  nhóm 3 `timezone`; `string`, `text` → `timestamp` dùng `timezone` (cùng lúc với M12, các cặp sang `dateTime` cũng
+  `timezone`).
+- (b) Giữ bảng, chỉ ghi giới hạn vào tài liệu (giả định database chạy ở UTC như môi trường parity).
+
+**D2: chủ dự án chọn (a), 2026-12-15.** Web bỏ trigram trước PATCH khi đích không phải `string`, `text`, nêu tên trong
+hộp xác nhận; FR-026 và R6 đổi lời từ "không thể tồn tại" sang "không có ích trên kiểu không phải chuỗi".
+
+**D2 (M1, khác giả thuyết ở điểm người dùng thấy).** Index trigram không làm ALTER lỗi và vẫn còn sau khi đích là
+`integer` hoặc `json` (Postgres viết lại thành `lower((col)::text)`). FR-026 ghi trigram là "index không thể tồn tại
+trên kiểu mới". Chọn:
+- (a) Giữ FR-026: web vẫn bỏ trigram trước PATCH khi đích không phải `string`, `text` (nêu trong hộp xác nhận), vì
+  `?search=` không tìm chuỗi trên field số [Inference từ cách search của 030, chưa đo]; sửa lời của FR-026 và R6 (không
+  còn "không thể tồn tại").
+- (b) Nhánh 1: để database giữ index, hộp xác nhận không nêu trigram.
+
+**D3: chủ dự án chọn (a), 2026-12-15.** MariaDB và MySQL 5.7 tính như MySQL 8 (một danh sách `mysql`); FR-004 bỏ
+MariaDB khỏi danh sách vendor chưa đo. Ghi nhận: MySQL 5.7 cần `explicit_defaults_for_timestamp=1` thì chính Directus
+11.17.4 mới cài được (service `mysql5` của môi trường parity không bật, nên không chạy được ở đó); MariaDB trả 500 thay
+vì 400 ở `string`, `text` sang `float` có giá trị không phải số. Test đối chiếu không chạy MariaDB, MySQL 5.7.
+
+**D3 (M9, cột "Dừng": một cặp của bảng cho kết quả khác MySQL 8 trên `maria` hoặc `mysql5`).** MariaDB 11.4: cùng nhóm
+ở mọi cặp của bảng, khác mã lỗi và lời báo ở `string`, `text` sang `float` (500 thay vì 400) và cách viết JSON ở `json`
+sang `string`, `text` (dữ liệu đúng ở cả hai). MySQL 5.7: Directus 11.17.4 không cài được trên cấu hình mặc định;
+với `explicit_defaults_for_timestamp` bật thì giống hệt MySQL 8. Chọn:
+- (a) Coi MariaDB và MySQL 5.7 là giống MySQL 8 (cùng nhóm ở mọi cặp): FR-004 bỏ MariaDB khỏi danh sách vendor chưa
+  đo, ba bản dùng chung danh sách `mysql` (plan điểm 2); test parity ghi mã lỗi theo vendor.
+- (b) Giữ FR-004: MariaDB khóa; khi đó cần biết MariaDB qua API (P-1: thêm `version` vào một câu trả lời, tức sửa API).
+
+### Phần "Tự xử lý" (đã áp 2026-12-15 sau câu trả lời D1–D3, T011)
+
+Nội dung đã áp:
+- M11, M12 (FR-009 phương án A): Postgres và MySQL, nhóm 3: `json` → `string` `truncate`; `string`, `text` →
+  `decimal` `round_scale`, → `float` `precision`, → `date` `time_part`, → `time` `date_part`, → `dateTime` `timezone`.
+  Nhóm 2 của `string`, `text` còn `integer`, `bigInteger`, `boolean`, `json` (`timestamp` thành nhóm 3 theo D1).
+  Cập nhật `pairs.json`, FR-009, bảng `loss` của `contracts/web.md`. SQLite không đổi.
+- R6: nhánh theo bảng M1; nhánh 3 dùng PATCH riêng; FR-026 thêm danh sách theo vendor (Postgres `json`; MySQL `text`,
+  `json`); trigram theo D2.
+- M4, M5: không thêm lý do khóa.
+- D1: hai loại mất mát `*_timezone`, `date` sang `timestamp` nhóm 3 (FR-009, FR-020, FR-036, contracts/web.md).
+- M9: theo D3 (a), FR-004 bỏ MariaDB khỏi danh sách vendor chưa đo; plan điểm 2, contracts/web.md.
+- `contracts/tests.md`: điền các dòng "sau M" theo kết quả trên.
+- `checklists/data-safety.md` CHK018 có số đo (M1, M5, M11, M12) để chủ dự án duyệt; agent không tick.

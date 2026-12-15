@@ -3,7 +3,9 @@
 **Feature Branch**: `041-field-type-change` (làm trên `main` như 012–040, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE_DIRECTORY=specs/041-field-type-change`)
 **Created**: 2026-12-15
-**Status**: Draft
+**Status**: Lượt 1 xong 2026-12-15 (đo M1–M13, D1–D3 chủ dự án chọn (a), test parity `schema/field-type-change` xanh
+ở Postgres, SQLite, MySQL; commit `test(parity): field type change on /fields for the three vendors`); lượt 2 (web)
+chưa làm
 **Input**: User description: "Feature 041: đổi kiểu dữ liệu và độ dài của field đã có trên giao diện Data Model. Bối
 cảnh: ở Settings > Data Model, ô Type và ô Length của field đã tồn tại bị khóa, giống Directus app; muốn đổi phải gọi
 API bằng tay. API PATCH /fields/:collection/:field đã nhận type mới và đổi kiểu cột. Số đo ngày 2026-12-15 [...]: hai
@@ -90,7 +92,8 @@ lưu giá trị là 2.
    `float` sang `decimal`, hộp nêu giá trị bị làm tròn theo scale của kiểu mới.
 2. **Given** field `text` trên Postgres, **When** admin đổi sang `string`, **Then** hộp xác nhận nêu chuỗi dài hơn độ dài
    tối đa sẽ bị cắt.
-3. **Given** field `timestamp`, **When** admin đổi sang `date`, **Then** hộp xác nhận nêu phần giờ sẽ mất.
+3. **Given** field `timestamp`, **When** admin đổi sang `date`, **Then** hộp xác nhận nêu phần giờ sẽ mất và ngày được
+   lấy theo múi giờ của kết nối database; với field `dateTime` hộp chỉ nêu phần giờ sẽ mất (D1, chủ dự án 2026-12-15).
 4. **Given** field `dateTime`, **When** admin đổi sang `timestamp` hoặc ngược lại, **Then** hộp xác nhận nêu giá trị
    được hiểu theo múi giờ của kết nối database.
 5. **Given** field `string` độ dài 255, **When** admin sửa ô Length thành 100, **Then** hộp xác nhận nêu độ dài cũ, độ
@@ -104,8 +107,8 @@ lưu giá trị là 2.
 ### User Story 3 - Field có index vẫn đổi kiểu được và index còn sau khi đổi (Priority: P2)
 
 Field đang có unique, index thường, hoặc nằm trong index ghép hay index trigram (feature 030) vẫn đổi kiểu được. Sau khi
-đổi xong, các index đó tồn tại trở lại mà admin không phải tạo tay. Index không thể tồn tại trên kiểu mới được nêu tên
-trước khi admin xác nhận.
+đổi xong, các index đó tồn tại trở lại mà admin không phải tạo tay. Index sẽ bị bỏ (index database không tạo được trên
+kiểu mới, index trigram khi kiểu mới không phải chuỗi) được nêu tên trước khi admin xác nhận.
 
 **Why this priority**: field đã dùng lâu thường có index. Nếu đổi kiểu làm mất index mà không ai biết thì truy vấn chậm
 đi và ràng buộc unique biến mất.
@@ -120,8 +123,8 @@ Schema của field: unique và index ghép còn đủ.
 2. **Given** field nằm trong một index ghép của 030, **When** admin đổi kiểu field, **Then** sau khi lưu index ghép đó
    có trong thẻ Indexes với trạng thái sẵn sàng, cùng tên, cùng các cột.
 3. **Given** field `string` có index trigram, **When** admin đổi sang `integer`, **Then** hộp xác nhận nêu tên index
-   trigram là sẽ bị bỏ vì không tồn tại được trên kiểu mới; sau khi admin xác nhận và lưu, index đó không còn trong thẻ
-   Indexes.
+   trigram là sẽ bị bỏ vì không dùng được trên kiểu không phải chuỗi; sau khi admin xác nhận và lưu, index đó không còn
+   trong thẻ Indexes.
 4. **Given** kiểu đã đổi xong nhưng một index không tạo lại được, **When** việc lưu kết thúc, **Then** field giữ kiểu
    mới, giao diện báo index nào chưa tạo lại được kèm lý do bằng một thông báo ở lại tới khi admin đóng, và kiểu không
    bị đổi ngược về kiểu cũ.
@@ -187,37 +190,37 @@ giống hai bên. Gửi cùng một request đổi kiểu cho hai app, lần lư
 - Admin chọn kiểu mới rồi chọn lại kiểu cũ trước khi lưu: không có hộp xác nhận về kiểu, không request đổi kiểu.
 - Admin chỉ sửa thuộc tính khác của field đã có (ghi chú, interface, bắt buộc): lưu như hiện nay, không có hộp xác nhận.
 - Đổi kiểu và sửa thuộc tính khác trong cùng một lần lưu: nếu database từ chối việc đổi kiểu thì không thay đổi nào của
-  lần lưu đó được giữ. Đây là kỳ vọng chưa đo; lượt đầu đo trên Postgres và MySQL (M13). Nếu một phần của lần lưu vẫn
-  được giữ thì dừng và hỏi chủ dự án.
+  lần lưu đó được giữ. Đo 2026-12-15 (M13): Postgres và MySQL từ chối thì `meta.note`, `meta.interface`,
+  `meta.display` giữ giá trị cũ.
 - `text` sang `string` kèm độ dài tự chọn: hộp xác nhận nêu độ dài mới và rủi ro cắt chuỗi. Trên MySQL chuỗi dài hơn độ
   dài mới làm database từ chối (đo 2026-12-15); trên Postgres chuỗi bị cắt.
 - `integer` sang `float` trên MySQL với số lớn: database từ chối (đo); trên Postgres số lớn mất độ chính xác (đo:
   2147483647 thành 2147483600).
 - Kiểu đích `timestamp` trên SQLite đọc lại là `dateTime` khi request không kèm cờ đọc timestamp (đo 2026-12-15). Giao
-  diện gửi kèm cờ đó (plan điểm 8) và lượt đầu đo lại (M7). Nếu vẫn không đọc lại `timestamp` thì cặp `date` sang
-  `timestamp` trên SQLite trái FR-028: dừng và hỏi chủ dự án.
+  diện gửi kèm cờ đó (plan điểm 8); có cờ thì đọc lại `timestamp` (M7, đo 2026-12-15).
 - `bigInteger` trên Postgres đọc ra dạng chuỗi (đo, như hiện nay với mọi field `bigInteger`): sau `integer` sang
   `bigInteger` trang Content hiện giá trị như một field `bigInteger` tạo mới.
-- Đổi kiểu làm hai dòng thành trùng nhau trên field unique (ví dụ `decimal` sang `integer`: 1.5 và 2 cùng thành 2): chưa
-  đo (M2). Kỳ vọng: database từ chối, kiểu cũ giữ nguyên; database không từ chối thì dừng và hỏi chủ dự án.
-- Field có giá trị mặc định: mặc định bị xóa khỏi form khi kiểu đổi và hộp xác nhận nêu điều đó (FR-017). Chưa đo việc
-  API làm gì khi mặc định cũ còn nằm trong request; lượt đầu đo (M3).
-- Field NOT NULL: chưa đo (điểm chờ 5, M4).
+- Đổi kiểu làm hai dòng thành trùng nhau trên field unique (ví dụ `decimal` sang `integer`: 1.5 và 2 cùng thành 2):
+  Postgres và MySQL từ chối (400, lời báo "has to be unique"), kiểu cũ giữ nguyên (M2, đo 2026-12-15).
+- Field có giá trị mặc định: mặc định bị xóa khỏi form khi kiểu đổi và hộp xác nhận nêu điều đó (FR-017). Request không
+  nói gì về mặc định thì API áp lại mặc định cũ, và mặc định không hợp kiểu mới làm database từ chối (500, M3).
+- Field NOT NULL: đổi kiểu được, `is_nullable` vẫn `false`, dữ liệu đúng trên ba vendor (M4, đo 2026-12-15).
 - Field được dùng trong sort hoặc filter của preset, trong quyền, flow, display template hay điều kiện của form: các chỗ
-  đó không tự đổi. Preset có filter không còn hợp kiểu mới hiện lỗi của trang danh sách kèm nút đặt lại (D-227; M8 đo
-  một ca). Cũng vậy với field đang là field sắp xếp của collection hoặc của một quan hệ, field archive của collection
+  đó không tự đổi. Preset có filter không còn hợp kiểu mới hiện lỗi của trang danh sách kèm nút đặt lại (D-227; M8:
+  filter `_contains` sau `string` sang `integer` làm `/items` trả 400 ở cả hai app). Cũng vậy với field đang là field sắp xếp của collection hoặc của một quan hệ, field archive của collection
   và field tên collection của m2a: ô Type của chúng mở như field thường (chủ dự án 2026-12-15, rà checklist: chỉ ghi
   vào tài liệu). Hộp xác nhận không liệt kê nơi dùng field; tài liệu nêu (FR-037).
-- Bảng lớn: database có thể khóa bảng trong lúc đổi kiểu, các request đọc ghi vào bảng chờ tới khi xong. Giao diện hiện
-  trạng thái đang lưu tới khi có câu trả lời. Request hết thời gian chờ hoặc mất kết nối trước khi có câu trả lời:
+- Bảng lớn: database có thể khóa bảng trong lúc đổi kiểu, các request đọc ghi vào bảng chờ tới khi xong (M10, Postgres,
+  10,2 triệu dòng: `integer` sang `bigInteger` 19 giây, đọc ghi bảng đó chờ suốt thời gian đó; `string` sang `text`
+  dưới 1 giây). Giao diện hiện trạng thái đang lưu tới khi có câu trả lời. Request hết thời gian chờ hoặc mất kết nối trước khi có câu trả lời:
   FR-031.
 - Hai admin đổi cùng một field cùng lúc: lần lưu sau thấy kiểu hiện tại khác kiểu lúc mở; kết quả theo database, form
   đọc lại kiểu thật sau khi lưu.
 - Request đổi kiểu trả thành công nhưng kiểu đọc lại vẫn là kiểu cũ: form báo lỗi, không báo thành công.
 - Mất kết nối giữa lúc đổi kiểu và lúc tạo lại index: mở lại field thấy kiểu mới; index còn thiếu thấy ở thẻ Indexes và
   phần Schema.
-- Environment Sync (032): thay đổi kiểu hiện ở nhóm schema khi so hai môi trường như mọi thay đổi field khác; chưa đo
-  việc áp sang môi trường đích (M8).
+- Environment Sync (032): thay đổi kiểu hiện ở nhóm schema khi so hai môi trường như mọi thay đổi field khác; áp sang
+  môi trường đích đổi kiểu và chuyển dữ liệu, unique giữ (M8, Postgres, đo 2026-12-15).
 - Người không phải admin: không vào được Data Model như hiện nay.
 
 ## Requirements *(mandatory)*
@@ -236,11 +239,12 @@ giống hai bên. Gửi cùng một request đổi kiểu cho hai app, lần lư
   thứ tự khi nhiều điều kiện cùng đúng, ở `contracts/web.md` (rà checklist).
 - **FR-003**: Khi API là Directus, ô Type và ô Length của field đã có PHẢI khóa như hiện nay, kèm lý do (FR-002), và
   giao diện KHÔNG gửi request nào mới so với trước 041 (chủ dự án 2026-12-15).
-- **FR-004**: Trên vendor chưa đo (MariaDB, MSSQL, Oracle, CockroachDB và vendor khác), ô Type và ô Length của field đã
-  có PHẢI khóa, kèm lý do. Vendor chỉ được mở khi có số đo của vendor đó (chủ dự án 2026-12-15). API báo chung một tên
-  cho MySQL 8, MySQL 5.7 và MariaDB, nên giao diện không tách được MariaDB: lượt đầu đo hai vendor đó (M9) trước khi
-  làm giao diện. Giống MySQL 8 thì chúng dùng chung bảng của MySQL và câu này bỏ MariaDB; khác thì dừng và hỏi chủ dự
-  án (plan điểm 2).
+- **FR-004**: Trên vendor chưa đo (MSSQL, Oracle, CockroachDB và vendor khác), ô Type và ô Length của field đã có PHẢI
+  khóa, kèm lý do. Vendor chỉ được mở khi có số đo của vendor đó (chủ dự án 2026-12-15). API báo chung một tên cho
+  MySQL 8, MySQL 5.7 và MariaDB; M9 (2026-12-15) đo MariaDB 11.4 và MySQL 5.7 cùng nhóm với MySQL 8 ở mọi cặp của bảng,
+  nên ba bản dùng chung bảng `mysql` (D3, chủ dự án chọn (a) 2026-12-15; plan điểm 2). Khác biệt đã đo: MariaDB từ chối
+  `string`, `text` sang `float` bằng 500 thay vì 400 (lời báo hiện nguyên văn, FR-029); MySQL 5.7 cần
+  `explicit_defaults_for_timestamp=1` thì Directus mới cài được.
 - **FR-005**: Mọi field của collection hệ thống (`directus_*`, `backoffice_*`) PHẢI giữ ô Type và ô Length khóa, kể cả
   field người dùng thêm vào collection đó, kèm lý do (chốt clarify 2026-12-15 câu 4).
 - **FR-006**: Form tạo field mới KHÔNG ĐƯỢC đổi: danh sách kiểu, các ô phụ và hành vi như hiện nay.
@@ -251,33 +255,35 @@ giống hai bên. Gửi cùng một request đổi kiểu cho hai app, lần lư
 - **FR-008**: Ô Type của field đã có PHẢI chỉ liệt kê kiểu hiện tại và các kiểu đích của kiểu đó theo bảng dưới, đúng
   vendor đang chạy. Cặp không có trong bảng KHÔNG ĐƯỢC chọn được.
 - **FR-009**: Trên Postgres và MySQL, bảng cặp kiểu PHẢI là (chủ dự án chốt 2026-12-15; `float` sang `decimal` thêm ở
-  clarify câu 3 cùng ngày):
+  clarify câu 3 cùng ngày; các cặp sang nhóm 3 theo số đo lượt 1 M11, M12 và D1 cùng ngày, đoạn dưới bảng):
 
   | Kiểu hiện tại | Nhóm 1: an toàn                          | Nhóm 2: database từ chối dòng không hợp                                                        | Nhóm 3: mất dữ liệu không báo lỗi |
   |---------------|------------------------------------------|------------------------------------------------------------------------------------------------|-----------------------------------|
-  | `string`      | `text`                                   | `integer`, `bigInteger`, `float`, `decimal`, `boolean`, `date`, `time`, `dateTime`, `timestamp`, `json` | —                                 |
-  | `text`        | —                                        | `integer`, `bigInteger`, `float`, `decimal`, `boolean`, `date`, `time`, `dateTime`, `timestamp`, `json` | `string`                          |
+  | `string`      | `text`                                   | `integer`, `bigInteger`, `boolean`, `json`                                                     | `float`, `decimal`, `date`, `time`, `dateTime`, `timestamp` |
+  | `text`        | —                                        | `integer`, `bigInteger`, `boolean`, `json`                                                     | `string`, `float`, `decimal`, `date`, `time`, `dateTime`, `timestamp` |
   | `integer`     | `bigInteger`, `string`, `text`           | `decimal`                                                                                      | `float`                           |
   | `bigInteger`  | `string`, `text`                         | `integer`, `decimal`                                                                           | `float`                           |
   | `float`       | `string`, `text`                         | —                                                                                              | `integer`, `bigInteger`, `decimal` |
   | `decimal`     | `string`, `text`                         | —                                                                                              | `integer`, `bigInteger`, `float`  |
   | `boolean`     | `string`, `text`, `integer`              | —                                                                                              | —                                 |
-  | `date`        | `string`, `text`, `dateTime`, `timestamp` | —                                                                                             | —                                 |
+  | `date`        | `string`, `text`, `dateTime`              | —                                                                                             | `timestamp`                       |
   | `time`        | `string`, `text`                         | —                                                                                              | —                                 |
   | `dateTime`    | `string`, `text`                         | —                                                                                              | `date`, `time`, `timestamp`       |
   | `timestamp`   | `string`, `text`                         | —                                                                                              | `date`, `time`, `dateTime`        |
   | `uuid`        | `string`, `text`                         | —                                                                                              | —                                 |
-  | `json`        | `string`, `text`                         | —                                                                                              | —                                 |
+  | `json`        | `text`                                   | —                                                                                              | `string`                          |
 
   Nhóm ghi kết quả xấu nhất đã đo trên hai vendor. Trên MySQL, `text` sang `string` có chuỗi dài hơn độ dài mới và
   `integer`, `bigInteger` sang `float` có số lớn bị từ chối thay vì mất dữ liệu (đo); kết quả theo vendor ghi trong test
-  đối chiếu. Nhóm 1 và nhóm 2 xếp theo số đo ngày 2026-12-15 với dữ liệu mẫu của lần đo. Hai trường hợp chưa đo (chủ dự
-  án 2026-12-15, rà checklist): kiểu đích `string` khi giá trị đổi ra dài hơn độ dài chọn, ví dụ `json` dài hơn 255
-  ký tự (M11); nguồn `string` hoặc `text` giữ nhiều thông tin hơn kiểu đích, ví dụ chuỗi số nhiều chữ số thập phân sang
-  `decimal` (theo scale admin chọn, FR-015) hoặc `float`, chuỗi ngày giờ sang `date` (M12). Cặp nào đo thấy database sửa dữ liệu mà không báo lỗi thì
-  PHẢI chuyển sang nhóm 3 với loại mất mát tương ứng, không cần hỏi lại. Chỉ hai trường hợp M11, M12 này được tự
-  xử lý; mọi kết quả khác bảng ở cặp khác (cặp nhóm 2 không bị từ chối, cặp nhóm 1 mất dữ liệu, cặp SQLite sai, hai
-  app trả lời khác) thì dừng và hỏi chủ dự án (chủ dự án 2026-12-15, sau `/speckit.analyze`).
+  đối chiếu. Nhóm 1 và nhóm 2 xếp theo số đo ngày 2026-12-15 với dữ liệu mẫu của lần đo. Lượt 1 (2026-12-15) đo hai
+  trường hợp mà chủ dự án cho tự xử lý (rà checklist, phương án A sau `/speckit.analyze`) và chuyển sang nhóm 3 các cặp
+  database sửa dữ liệu mà không báo lỗi: `json` sang `string` (Postgres cắt chuỗi dài hơn độ dài, M11); `string`,
+  `text` sang `decimal` (làm tròn theo scale), `float` (mất độ chính xác), `date` (mất phần giờ), `time` (mất phần
+  ngày), `dateTime` (bỏ hoặc đổi múi giờ của chuỗi) (M12). Theo D1 (chủ dự án chọn (a) 2026-12-15) `date` sang
+  `timestamp` và `string`, `text` sang `timestamp` cũng là nhóm 3 `timezone`. Nguồn `string`, `text` ở nhóm 3 vẫn có
+  thể bị database từ chối khi có giá trị không đổi được (như nhóm 2). Mọi kết quả khác bảng ở cặp khác (cặp nhóm 2
+  không bị từ chối, cặp nhóm 1 mất dữ liệu, cặp SQLite sai, hai app trả lời khác) thì dừng và hỏi chủ dự án (chủ dự án
+  2026-12-15, sau `/speckit.analyze`).
 
 - **FR-010**: Các cặp sau KHÔNG ĐƯỢC có trong danh sách trên mọi vendor: `string` hoặc `text` sang `uuid`; `integer`
   sang `boolean`; `boolean` sang `bigInteger`, `float`, `decimal`; mọi cặp giữa kiểu số và kiểu ngày giờ; `time` sang
@@ -286,20 +292,21 @@ giống hai bên. Gửi cùng một request đổi kiểu cho hai app, lần lư
 - **FR-011**: Trên SQLite, bảng cặp kiểu PHẢI chỉ gồm các cặp đã đo là dữ liệu đúng (chủ dự án 2026-12-15): `string` sang
   `text`; `integer` sang `bigInteger`, `string`, `text`; `bigInteger`, `float`, `decimal`, `uuid`, `json` sang `string`,
   `text`; `boolean` sang `string`, `text`, `integer`; `date` sang `dateTime`, `timestamp`. Trên SQLite không có nhóm 2
-  và nhóm 3. `date` sang `timestamp` ở trong bảng với điều kiện M7 đo thấy kiểu đọc lại là `timestamp` (Edge Cases).
+  và nhóm 3. `date` sang `timestamp` ở trong bảng: có cờ `cast-timestamp` thì kiểu đọc lại là `timestamp` (M7, Edge
+  Cases).
 - **FR-012**: Bảng cặp kiểu PHẢI là một danh sách duy nhất mà giao diện và test đối chiếu cùng dùng, hoặc có test bảo
   đảm hai danh sách giống nhau.
 
 **Độ dài của field string**
 
 - **FR-013**: Ô Length của field `string` đã có PHẢI sửa được (tăng hoặc giảm) khi field đạt các điều kiện của FR-001
-  trừ điều kiện về kiểu đích (chủ dự án 2026-12-15). Giới hạn giá trị như ở form tạo field. Việc đổi độ dài chưa đo
-  trên vendor nào (M5): vendor nào đo thấy dữ liệu sai hoặc độ dài đọc lại không đổi thì ô Length khóa trên vendor đó
-  (điểm chờ 8).
+  trừ điều kiện về kiểu đích (chủ dự án 2026-12-15). Giới hạn giá trị như ở form tạo field. M5 (2026-12-15): độ dài
+  đọc lại là độ dài mới trên ba vendor, nên ô Length mở trên cả ba (điểm chờ 8).
 - **FR-014**: Giảm độ dài (độ dài mới nhỏ hơn độ dài hiện tại, bất kể dữ liệu) PHẢI được coi là thay đổi có rủi ro cắt
   chuỗi và cảnh báo như nhóm 3. Tăng độ dài chỉ cần hộp xác nhận chung. Khi kiểu đích là `string`, kiểu hiện tại không
   phải `string` và độ dài chọn dưới 255, hộp xác nhận cũng PHẢI có cảnh báo cắt chuỗi (chủ dự án 2026-12-15, rà
-  checklist). Kết quả theo vendor khi có chuỗi dài hơn độ dài mới (cắt hay từ chối) chưa đo (M5, M11).
+  checklist). Khi có chuỗi dài hơn độ dài mới (M5, M11): Postgres cắt không báo, MySQL từ chối (400), SQLite giữ
+  nguyên chuỗi dài hơn độ dài khai báo.
 - **FR-015**: 041 KHÔNG đổi hành vi của ô precision và scale của field `decimal` hoặc `float` đã có: hai ô này hiện sửa
   được như ở Directus app và không có hộp xác nhận của 041 (sửa lời ở plan 2026-12-15 sau khi đọc code, research R14;
   bản đầu ghi "vẫn khóa" là sai). Khi kiểu đích là `decimal` hoặc `float`, precision và scale lấy mặc định của form tạo
@@ -315,8 +322,8 @@ giống hai bên. Gửi cùng một request đổi kiểu cho hai app, lần lư
   mà admin chưa chọn cái mới, hộp xác nhận PHẢI nêu điều đó (chủ dự án 2026-12-15, rà checklist).
 - **FR-017**: Giá trị mặc định của field PHẢI bị xóa khỏi form khi kiểu của field đã có đổi (form tạo field không đổi,
   research R4); admin nhập lại nếu cần. Khi field có mặc định trước khi đổi và admin không nhập lại, hộp xác nhận PHẢI
-  nêu mặc định cũ sẽ bị bỏ, và sau khi lưu field không còn giá trị mặc định (chốt clarify 2026-12-15 câu 5). Việc API
-  bỏ được mặc định cũ khi request ghi rõ không có mặc định là giả thuyết từ đọc code; lượt đầu đo (M3).
+  nêu mặc định cũ sẽ bị bỏ, và sau khi lưu field không còn giá trị mặc định (chốt clarify 2026-12-15 câu 5). Request
+  có `default_value: null` thì API bỏ mặc định cũ (M3, đo 2026-12-15).
 - **FR-018**: Admin chọn lại kiểu cũ trước khi lưu thì form PHẢI trở về trạng thái không đổi kiểu: không hộp xác nhận về
   kiểu, không request đổi kiểu.
 
@@ -327,11 +334,15 @@ giống hai bên. Gửi cùng một request đổi kiểu cho hai app, lần lư
   nêu thêm: database tự chuyển dữ liệu cũ (FR-040), thay đổi không hoàn tác được trong app, và bảng lớn có thể bị khóa
   trong lúc chạy (FR-041). Không xác nhận thì KHÔNG ĐƯỢC gửi request nào.
 - **FR-020**: Với cặp nhóm 3 và khi giảm độ dài, hộp xác nhận PHẢI nêu đúng một loại mất mát của cặp đó: làm tròn thành
-  số nguyên (`float`, `decimal` sang `integer`, `bigInteger`); làm tròn theo scale của kiểu mới (`float` sang
-  `decimal`); mất độ chính xác (`integer`, `bigInteger`, `decimal` sang `float`); chuỗi dài hơn độ dài mới bị cắt hoặc
-  bị database từ chối (`text` sang `string`, giảm độ dài, và trường hợp của FR-014); mất phần giờ (`dateTime`,
-  `timestamp` sang `date`); mất phần ngày (`dateTime`, `timestamp` sang `time`); giá trị hiểu theo múi giờ của kết nối
-  database (`dateTime` và `timestamp` đổi cho nhau; mới đo với kết nối ở UTC, M6). Cặp nhóm 1 và nhóm 2 KHÔNG ĐƯỢC hiện
+  số nguyên (`float`, `decimal` sang `integer`, `bigInteger`); làm tròn theo scale của kiểu mới (`float`, `string`,
+  `text` sang `decimal`); mất độ chính xác (`integer`, `bigInteger`, `decimal`, `string`, `text` sang `float`); chuỗi
+  dài hơn độ dài mới bị cắt hoặc bị database từ chối (`text`, `json` sang `string`, giảm độ dài, và trường hợp của
+  FR-014); mất phần giờ (`dateTime`, `string`, `text` sang `date`); mất phần giờ và ngày lấy theo múi giờ của kết nối
+  database (`timestamp` sang `date`); mất phần ngày (`dateTime`, `string`, `text` sang `time`); mất phần ngày và giờ lấy
+  theo múi giờ của kết nối database (`timestamp` sang `time`); giá trị hiểu theo múi giờ của kết nối database
+  (`dateTime` và `timestamp` đổi cho nhau, `date` sang `timestamp`, `string`, `text` sang `dateTime`, `timestamp`). M6
+  đo với phiên database ở `Asia/Seoul` (Postgres) và `+09:00` (MySQL); D1, chủ dự án chọn (a) 2026-12-15. Cặp nhóm 1 và
+  nhóm 2 KHÔNG ĐƯỢC hiện
   câu cảnh báo mất dữ liệu, trừ trường hợp của FR-014. Các dòng "mặc định cũ bị bỏ" (FR-017), "interface hoặc display
   bị bỏ" (FR-016) và "index bị xóa" (FR-026) là mất cấu hình: chúng có thể hiện ở mọi nhóm và không tính là cảnh báo mất
   dữ liệu. Một lần lưu có nhiều nhất một loại mất mát: lần lưu đổi kiểu dùng loại của cặp (đích `string` là cắt chuỗi),
@@ -347,19 +358,25 @@ giống hai bên. Gửi cùng một request đổi kiểu cho hai app, lần lư
   và đổi độ dài được (chủ dự án 2026-12-15). FR-025..FR-027 áp cho cả lần lưu chỉ đổi độ dài.
 - **FR-025**: Sau khi đổi kiểu thành công, mọi index có trước đó và tồn tại được trên kiểu mới PHẢI tồn tại trở lại mà
   admin không phải tạo tay: cùng tên, cùng các cột, cùng tính unique, cùng loại (chủ dự án 2026-12-15: "sau khi đổi xong
-  tự tạo lại index"). Hành vi của index khi cột đổi kiểu chưa đo: cách làm chọn theo số đo M1 (research R6); nếu không
-  cách nào làm được từ giao diện thì dừng và hỏi chủ dự án trước khi sửa API (D-234.1).
-- **FR-026**: Index không thể tồn tại trên kiểu mới PHẢI được nêu tên trong hộp xác nhận là sẽ bị bỏ. Quy tắc đã biết:
-  index trigram khi kiểu đích không phải `string` hoặc `text`. Index khác mà M1 đo thấy database không tạo được trên
-  kiểu đích của một vendor (ví dụ unique hoặc index thường khi đích là `text` hoặc `json`) cũng thuộc danh sách này.
+  tự tạo lại index"). M1 (2026-12-15): database giữ unique, index thường, index ghép và index trigram của field (cùng
+  tên, cùng cột) ở mọi lần đổi kiểu mà database chạy, trên ba vendor (nhánh 1 của research R6), nên web không bỏ và
+  không tạo lại chúng, trừ index của FR-026; không cần sửa API (không có D-234.1).
+- **FR-026**: Index bị bỏ khi đổi kiểu PHẢI được nêu tên trong hộp xác nhận. Quy tắc đủ theo M1 (2026-12-15):
+  - unique, index thường của field và index ghép của 030 có field, khi database không tạo được index đó trên kiểu đích:
+    Postgres đích `json`; MySQL đích `text`, `json`; SQLite không có. Database từ chối cả lần đổi kiểu khi index còn
+    (500), và bỏ index trong cùng PATCH đổi kiểu không được, nên web bỏ index bằng request riêng trước PATCH;
+  - index trigram của 030 khi kiểu đích không phải `string` hoặc `text`: database giữ được (Postgres viết lại thành
+    `lower((col)::text)`), nhưng web bỏ vì index không có ích trên kiểu không phải chuỗi [Inference: `?search=` không
+    tìm chuỗi trên field số, chưa đo] (D2, chủ dự án chọn (a) 2026-12-15).
   Admin xác nhận thì kiểu được đổi và index đó bị xóa hẳn (không còn trong thẻ Indexes); admin hủy thì không gì thay
   đổi. Kiểu đích đó vẫn chọn được (chốt clarify 2026-12-15 câu 1).
 - **FR-027**: Khi kiểu đã đổi nhưng một index không tạo lại được, field PHẢI giữ kiểu mới và giao diện PHẢI báo index
   nào chưa tạo lại được kèm lý do, bằng một thông báo ở lại tới khi admin đóng. Index của 030 hiện trạng thái lỗi ở thẻ
   Indexes; unique và index thường chưa tạo lại thấy ở ô Unique và ô Index của tab Schema; admin sửa dữ liệu rồi tạo
   lại. Hệ thống KHÔNG ĐƯỢC tự đổi ngược về kiểu cũ (chốt clarify 2026-12-15 câu 2). Các index khác của field vẫn được
-  tạo lại. Nếu cách làm phải bỏ index trước khi đổi kiểu (theo M1): khi database từ chối việc đổi kiểu, các index đã bỏ
-  PHẢI được tạo lại, và index nào không tạo lại được cũng được báo như trên; trong lúc index bị bỏ, ràng buộc unique
+  tạo lại. Theo M1 trường hợp này không xảy ra trên ba vendor đã đo: database giữ các index tồn tại được trên kiểu mới
+  (FR-025) và index của FR-026 bị bỏ hẳn. Khi database từ chối việc đổi kiểu, các index đã bỏ theo FR-026 PHẢI được
+  tạo lại, và index nào không tạo lại được cũng được báo như trên; trong lúc index bị bỏ, ràng buộc unique
   không có hiệu lực, dòng trùng được thêm vào lúc đó làm việc tạo lại thất bại, và tài liệu ghi giới hạn này.
 
 **Lưu và lỗi**
@@ -401,7 +418,8 @@ giống hai bên. Gửi cùng một request đổi kiểu cho hai app, lần lư
 
 **Chuỗi, tài liệu, kiểm thử**
 
-- **FR-036**: Mọi chuỗi mới PHẢI có bản en-US và vi-VN.
+- **FR-036**: Mọi chuỗi mới PHẢI có bản en-US và vi-VN (35 khóa `type_change_*` của `contracts/web.md`; 33 ở bản duyệt
+  đầu, thêm `type_change_loss_time_part_timezone`, `type_change_loss_date_part_timezone` theo D1).
 - **FR-037**: Trang hướng dẫn Data Model trong tài liệu của app (033) PHẢI có mục mới ở hai ngôn ngữ, gồm bảng cặp kiểu
   theo vendor, rủi ro của nhóm 3, các field bị khóa, giới hạn của feature (FR-040..FR-042; MySQL không ở chế độ kiểm dữ
   liệu chặt; lúc index bị bỏ tạm), và các nơi dùng field không tự đổi theo kiểu mới (preset, quyền, flow, display
@@ -449,17 +467,17 @@ Số đo ngày 2026-12-15 (cách đo và hai ma trận 13×13 ở `docs/speckit/
 | Dữ liệu không ép được | 500, nội dung là thông báo của database (Postgres kèm câu lệnh) |
 | Số vượt khoảng, chuỗi quá dài (MySQL) | 400 với lời báo riêng |
 | SQLite | 200 ở cả 156 cặp; dữ liệu khác họ để lại sai kiểu (`"abc"` trong cột số, ngày thành `0NaN-NaN-NaN`, ngày sang chuỗi thành số mili giây) |
-| Request chỉ có kiểu mới, không có phần mô tả cột | Chưa đo ngày 2026-12-15; đọc code: API không đổi cột |
+| Request chỉ có kiểu mới, không có phần mô tả cột | 200, kiểu giữ nguyên ở cả hai app: API không đổi cột (test đối chiếu của lượt 1) |
 
 Hiện trạng giao diện: ô Key, ô Type và ô Length của field đã có khóa, giống Directus app
 (`directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-schema.vue`).
 Form tạo field đã xử lý việc chọn kiểu: đặt lại special và bỏ interface không hợp.
 
-Chưa đo, plan đo ở lượt đầu: field có unique hoặc index; field có giá trị mặc định; field NOT NULL; đổi độ dài; kết nối
-database không ở UTC; bảng lớn; Environment Sync mang thay đổi kiểu sang môi trường khác; request thiếu precision và
+Lượt 1 (2026-12-15) đo M1–M13 của research R10: field có unique hoặc index; field có giá trị mặc định; field NOT NULL;
+đổi độ dài; kết nối database không ở UTC; MariaDB và MySQL 5.7; bảng lớn; Environment Sync; request thiếu precision và
 scale cho `decimal`, `float`; kiểu đích `string` với giá trị dài hơn độ dài chọn (M11); chuỗi giữ nhiều thông tin hơn
-kiểu đích (M12); lần lưu có cả đổi kiểu bị từ chối và thuộc tính khác (M13). Danh sách phép đo và kết quả nào thì dừng:
-research R10.
+kiểu đích (M12); lần lưu có cả đổi kiểu bị từ chối và thuộc tính khác (M13). Kết quả và ba điểm dừng D1–D3 (chủ dự án
+chọn (a) cả ba): research "Kết quả đo lượt 1".
 
 ## Khác biệt so với Directus *(mandatory)*
 
@@ -469,7 +487,7 @@ duyệt 2026-12-15 (chủ dự án kiêm tech lead, sau `/speckit.plan`). D-234 
 
 | Mã | Hạng mục | Directus 11.17.4 | App mới | Lý do | Loại (đổi thương hiệu / ngoài phạm vi / khác) | Gỡ ở |
 |----|----------|------------------|---------|-------|-----------------------------------------------|-------|
-| D-234 | Giao diện: ô Type và ô Length của field thường đã có ở Settings > Data Model | Khóa; đổi kiểu phải gọi API bằng tay | Sửa được theo bảng cặp kiểu của vendor (Postgres, MySQL, SQLite), có hộp xác nhận nêu rủi ro, index được tạo lại, index không tồn tại được trên kiểu mới bị bỏ sau khi xác nhận; ô khóa có dòng lý do; mặc định cũ, interface và display không hợp kiểu mới bị bỏ; lần lưu đổi kiểu bị lỗi thì drawer vẫn mở và lỗi hiện trong drawer; không mở cho field của collection hệ thống; chỉ khi API là Backoffice; API `/fields` không đổi | Chủ dự án 2026-12-15: admin cần sửa kiểu đã chọn sai mà không gọi API bằng tay | khác (`doc`) | — |
+| D-234 | Giao diện: ô Type và ô Length của field thường đã có ở Settings > Data Model | Khóa; đổi kiểu phải gọi API bằng tay | Sửa được theo bảng cặp kiểu của vendor (Postgres, MySQL, SQLite), có hộp xác nhận nêu rủi ro, index còn sau khi đổi, index không tồn tại được trên kiểu mới và index trigram khi kiểu mới không phải chuỗi bị bỏ sau khi xác nhận; ô khóa có dòng lý do; mặc định cũ, interface và display không hợp kiểu mới bị bỏ; lần lưu đổi kiểu bị lỗi thì drawer vẫn mở và lỗi hiện trong drawer; không mở cho field của collection hệ thống; chỉ khi API là Backoffice; API `/fields` không đổi | Chủ dự án 2026-12-15: admin cần sửa kiểu đã chọn sai mà không gọi API bằng tay | khác (`doc`) | — |
 
 **Đã xác nhận** (design owner, 2026-12-15, sau `/speckit.plan`: recipe Q-59 và bảng chuỗi ở `contracts/web.md`, theo
 đề xuất):
@@ -539,6 +557,23 @@ D-234: năm câu trả lời trên không tạo khác biệt mới về API; kh�
   vẫn mở, báo chưa rõ kết quả, đọc lại field từ API khi có thể; không báo thành công, không báo field giữ kiểu cũ
   (FR-031).
 
+### Session 2026-12-15 (chủ dự án, ba điểm dừng ở T011 của lượt 1)
+
+- Q: D1 (M6): khi phiên database không ở UTC, ngoài `dateTime` ↔ `timestamp`, cả `timestamp` sang `date`, `time`,
+  `date` sang `timestamp` và chuỗi sang `timestamp`, `dateTime` cho giá trị theo múi giờ của phiên. Xử lý thế nào? →
+  A: (a) Câu cảnh báo của `timestamp` sang `date`, `time` nêu thêm múi giờ của kết nối database (loại mất mát riêng
+  `time_part_timezone`, `date_part_timezone`; nguồn `dateTime`, `string`, `text` giữ `time_part`, `date_part`); `date`
+  sang `timestamp` thành nhóm 3 `timezone`; `string`, `text` sang `timestamp`, `dateTime` dùng `timezone` (FR-009,
+  FR-020, FR-036).
+- Q: D2 (M1): index trigram của 030 vẫn còn sau khi đích là `integer` hoặc `json` (Postgres viết lại thành
+  `lower((col)::text)`), trái lời "không thể tồn tại" của FR-026. Xử lý thế nào? → A: (a) Web vẫn bỏ trigram trước khi
+  đổi kiểu khi đích không phải `string`, `text` và nêu tên trong hộp xác nhận; lý do là index không có ích trên kiểu
+  không phải chuỗi (FR-026, research R6).
+- Q: D3 (M9): MariaDB 11.4 và MySQL 5.7 cùng nhóm với MySQL 8 ở mọi cặp của bảng (MariaDB từ chối `string`, `text` sang
+  `float` bằng 500 thay vì 400; MySQL 5.7 cần `explicit_defaults_for_timestamp=1` để Directus cài được). Xử lý thế nào?
+  → A: (a) Coi như MySQL 8, dùng chung danh sách `mysql`; FR-004 bỏ MariaDB khỏi danh sách vendor chưa đo; test đối
+  chiếu không chạy MariaDB (FR-004, plan điểm 2).
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
@@ -578,26 +613,28 @@ D-234: năm câu trả lời trên không tạo khác biệt mới về API; kh�
   của API Backoffice), 033 (trang tài liệu).
 - Không ghi activity riêng cho việc đổi kiểu ngoài những gì API `/fields` đã ghi.
 - Việc đo thêm (mười ba phép đo M1–M13 của research R10: index, giá trị mặc định, NOT NULL, độ dài, múi giờ, SQLite
-  `timestamp`, MariaDB và MySQL 5.7, bảng lớn, Environment Sync, M11–M13) làm ở lượt đầu của implement; kết quả khác
-  spec thì dừng và hỏi chủ dự án trước khi làm giao diện (cặp M11, M12 chuyển sang nhóm 3 theo FR-009 không tính là
-  khác spec).
+  `timestamp`, MariaDB và MySQL 5.7, bảng lớn, Environment Sync, M11–M13) làm ở lượt đầu của implement (2026-12-15);
+  ba kết quả khác spec (D1–D3) đã hỏi chủ dự án, chủ dự án chọn (a) cả ba (Clarifications); cặp M11, M12 chuyển sang
+  nhóm 3 theo FR-009.
 
 **Điểm chờ `/speckit.clarify`** (sau lượt clarify 2026-12-15: điểm 1, 2, 4, 6, 7 đã chốt; điểm 3, 5, 8 duyệt theo đề
-xuất ngày 2026-12-15 sau `/speckit.plan`, điểm 5 và 8 còn chờ số đo lượt 1):
+xuất ngày 2026-12-15 sau `/speckit.plan`; điểm 5 và 8 có số đo lượt 1 cùng ngày):
 
 1. Index không thể tồn tại trên kiểu mới. **Chốt 2026-12-15 (clarify câu 1)**: hộp xác nhận nêu tên index sẽ bị bỏ,
    admin xác nhận rồi mới đổi (FR-026).
 2. Tạo lại index thất bại sau khi kiểu đã đổi. **Chốt 2026-12-15 (clarify câu 2)**: giữ kiểu mới, báo index chưa tạo
    lại được kèm lý do, không đổi ngược (FR-027).
 3. Giao diện biết vendor từ đâu. **Duyệt 2026-12-15 (plan điểm 4)**: câu trả lời của `GET /backoffice/sync` (032),
-   không thêm route. API báo chung `mysql` cho MySQL 8, MySQL 5.7 và MariaDB; lượt 1 đo `maria` và `mysql5` (plan điểm
-   2, P-1), FR-004 sửa theo số đo.
+   không thêm route. API báo chung `mysql` cho MySQL 8, MySQL 5.7 và MariaDB; M9 đo `maria` và `mysql5` cùng nhóm với
+   MySQL 8, chủ dự án chọn dùng chung danh sách `mysql` (D3, 2026-12-15; FR-004).
 4. Giá trị mặc định không hợp kiểu mới. **Chốt 2026-12-15 (clarify câu 5)**: xóa khỏi form khi kiểu đổi, hộp xác nhận
    nêu mặc định cũ bị bỏ, admin nhập lại (FR-017).
 5. Field NOT NULL có được đổi kiểu không. **Duyệt 2026-12-15 (plan điểm 9)**: có, nếu lượt 1 đo thấy dữ liệu đúng.
+   **Đo 2026-12-15 (M4)**: dữ liệu đúng, `is_nullable` giữ; không khóa.
 6. Field người dùng thêm vào collection hệ thống (ví dụ một cột thêm vào `directus_users`). **Chốt 2026-12-15 (clarify
    câu 4)**: khóa như field hệ thống (FR-005).
 7. `float` sang `decimal`. **Chốt 2026-12-15 (clarify câu 3)**: thêm vào nhóm 3 trên Postgres và MySQL với cảnh báo làm
    tròn theo scale (FR-009, FR-020); không mở trên SQLite, nơi kiểu đích `decimal` đọc lại là `float` (đo).
-8. Ô Length trên SQLite. Chưa đo việc đổi độ dài trên vendor nào. **Duyệt 2026-12-15 (plan điểm 9)**: mở trên cả ba
-   vendor nếu lượt đầu đo thấy dữ liệu đúng; vendor nào đo sai thì khóa ô Length trên vendor đó.
+8. Ô Length trên SQLite. **Duyệt 2026-12-15 (plan điểm 9)**: mở trên cả ba vendor nếu lượt đầu đo thấy dữ liệu đúng;
+   vendor nào đo sai thì khóa ô Length trên vendor đó. **Đo 2026-12-15 (M5)**: độ dài đọc lại đúng trên ba vendor; mở
+   (SQLite không cắt chuỗi dài hơn độ dài mới, tài liệu ghi).

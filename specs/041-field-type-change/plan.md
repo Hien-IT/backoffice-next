@@ -171,7 +171,7 @@ kiện dừng theo số đo lượt 1: số đo khác giả thuyết thì dừng
 | # | Điểm | Đề xuất của plan | Phương án khác |
 |---|------|------------------|----------------|
 | 1 | Mã khác biệt | D-234 (giao diện, loại `doc`); một mục `doc` trong `accepted-differences.ts` như các feature trước, không mục `http` (sửa khi rà checklist: bản đầu ghi "không mục nào" là sai với quy ước) | Thêm D-234.1 nếu M1 buộc sửa API (dừng và hỏi trước) |
-| 2 | **P-1**: web không phân biệt được MariaDB, MySQL 5.7 với MySQL 8 (API báo chung `mysql`), trong khi FR-004 ghi MariaDB là chưa đo (R2) | Lượt 1 đo 156 cặp trên `maria` và `mysql5` (M9); giống MySQL 8 thì dùng chung danh sách và sửa FR-004; khác thì dừng | Thêm phiên bản database vào một câu trả lời của API (sửa API); hoặc khóa toàn bộ vendor `mysql` |
+| 2 | **P-1**: web không phân biệt được MariaDB, MySQL 5.7 với MySQL 8 (API báo chung `mysql`), trong khi FR-004 ghi MariaDB là chưa đo (R2) | Lượt 1 đo 156 cặp trên `maria` và `mysql5` (M9); giống MySQL 8 thì dùng chung danh sách và sửa FR-004; khác thì dừng. **Kết quả 2026-12-15**: cùng nhóm ở mọi cặp (MariaDB khác mã lỗi ở `string`, `text` sang `float`; MySQL 5.7 cần `explicit_defaults_for_timestamp=1` cho Directus); chủ dự án chọn (a) (D3): dùng chung danh sách `mysql`, FR-004 bỏ MariaDB | Thêm phiên bản database vào một câu trả lời của API (sửa API); hoặc khóa toàn bộ vendor `mysql` |
 | 3 | **P-2**: ô precision và scale của field `decimal`, `float` đã có hiện đã sửa được như Directus app, không hộp xác nhận (R14) | Giữ nguyên, ngoài phạm vi 041 | Cho hộp xác nhận của 041 gồm cả đổi precision và scale (mở rộng phạm vi) |
 | 4 | Nguồn vendor (điểm chờ 3 của spec) | Câu trả lời của `GET /backoffice/sync`, giữ trong `useEnvironmentSync` (R2) | `GET /backoffice/status` (nặng, 040 không cho dùng làm probe) |
 | 5 | Lần lưu lỗi khi đang đổi kiểu (R7) | Drawer mở, lỗi hiện trong drawer; lần lưu không đổi kiểu giữ hành vi cũ (đóng drawer, hộp lỗi chung) | Mọi lần lưu lỗi đều giữ drawer (đổi hành vi của form field ngoài 041) |
@@ -180,7 +180,7 @@ kiện dừng theo số đo lượt 1: số đo khác giả thuyết thì dừng
 | 8 | SQLite, đích `timestamp` (R5) | Web gửi `special: ['cast-timestamp']`; nếu M7 không đọc lại `timestamp` thì dừng | Bỏ `date` sang `timestamp` khỏi danh sách SQLite |
 | 9 | Field NOT NULL (điểm chờ 5) và ô Length trên SQLite (điểm chờ 8) | Mở, nếu M4 và M5 đo thấy dữ liệu đúng; sai thì khóa trường hợp đó và báo | Khóa sẵn |
 | 10 | Recipe Q-59 (contracts/web.md, bốn câu hỏi mở) | Theo cột đề xuất của từng câu | Chọn khác ở từng câu |
-| 11 | Bảng chuỗi en-US, vi-VN (contracts/web.md) | 33 key tiền tố `type_change_` | Tên khác |
+| 11 | Bảng chuỗi en-US, vi-VN (contracts/web.md) | 33 key tiền tố `type_change_` (35 sau D1, 2026-12-15: thêm hai câu `*_timezone`; lời `type_change_indexes_dropped` sửa theo D2) | Tên khác |
 | 12 | Chia lượt (R15) | Hai lượt: đo và parity, rồi web; dừng giữa hai lượt nếu số đo khác giả thuyết | Một lượt |
 
 ## Sửa câu chữ spec khi `/speckit.plan` (2026-12-15)

@@ -1,7 +1,8 @@
 # Contract: test của 041
 
 Không route mới nên không có contract API. File này ghi test nào chứng minh yêu cầu nào. Các ca phụ thuộc số đo lượt 1
-(research R10) được đánh dấu "sau M<n>"; nội dung mong đợi của chúng chốt khi có số đo.
+(research R10) được đánh dấu "sau M<n>"; nội dung mong đợi điền theo số đo lượt 1 ngày 2026-12-15 (research "Kết quả
+đo lượt 1") và câu trả lời D1–D3 của chủ dự án cùng ngày.
 
 ## Số đo lượt 1 (không phải test tự động)
 
@@ -25,21 +26,21 @@ kết quả khác bảng hoặc vì hai app trả lời khác: không sửa giá
 |----|---------|----------|
 | Mỗi cặp, dữ liệu ép được | Cùng `PATCH /fields/:c/:f` có `type` và `schema` ở hai app, lần lượt trên cùng field (`ddlScenario`) | Mã trả lời giống nhau và là 200; `/fields` đọc lại kiểu đích ở cả hai; `/items` đọc lại dữ liệu giống nhau giữa hai app |
 | Cặp nhóm 2, một dòng không ép được (Postgres, MySQL) | Như trên | Toàn bộ câu trả lời giống nhau, kể cả lời báo lỗi (chỉ chuẩn hóa tên bảng tạm), không 2xx; kiểu và dữ liệu đọc lại bằng trước khi gọi, ở cả hai app |
-| Cặp nhóm 3 (Postgres, MySQL) | Như trên, dữ liệu mẫu có giá trị sẽ mất | Giống nhau giữa hai app; Postgres 200 và dữ liệu đã đổi theo `loss`; MySQL từ chối ở `text` → `string` có chuỗi dài và `integer`, `bigInteger` → `float` có số lớn (đo 2026-12-15), kiểu cũ giữ nguyên |
+| Cặp nhóm 3 (Postgres, MySQL) | Như trên, dữ liệu mẫu có giá trị sẽ mất | Giống nhau giữa hai app; Postgres 200 và dữ liệu đã đổi theo `loss`; MySQL từ chối ở `text`, `json` → `string` có chuỗi dài, `integer`, `bigInteger`, `string`, `text` → `float` có số lớn hơn cột `float(10,5)` và `string` → `time` có múi giờ (đo 2026-12-15), kiểu cũ giữ nguyên; nguồn `string`, `text` có giá trị không đổi được thì bị từ chối như nhóm 2 |
 | SQLite, mỗi cặp của danh sách SQLite | Như trên | 200; dữ liệu đọc lại đúng kiểu đích, giống nhau giữa hai app |
-| Thiếu `schema` | `PATCH` chỉ có `type` | Giống nhau giữa hai app; kiểu đọc lại là kiểu cũ (giả thuyết từ đọc code, chưa đo; test này đo) |
-| Alias | `PATCH` đổi field thường sang `alias` và field alias sang `string` | 400 ở cả hai app, cùng nội dung |
+| Thiếu `schema` | `PATCH` chỉ có `type` | Giống nhau giữa hai app; 200 và kiểu đọc lại là kiểu cũ (đo bằng test này, Postgres 2026-12-15) |
+| Alias | `PATCH` đổi field thường sang `alias` và field alias sang `string` | Giống nhau giữa hai app; field thường sang `alias`: 400; field alias sang `string`: 500 ở cả hai app (lỗi trong code của API vì field alias không có `schema`; đo 2026-12-15, bản trước ghi 400 là giả thuyết). Giao diện không gửi hai request này (ô Type của field alias khóa) |
 | Đổi ở Backoffice, đọc và ghi ở Directus | `PATCH` ở Backoffice; `GET /fields`, `GET /items`, rồi `POST /items` một giá trị của kiểu mới ở Directus | Directus trả kiểu mới và dữ liệu theo kiểu mới ngay sau đó; item mới đọc lại giống nhau ở hai app |
 | Đổi ở Directus, đọc và ghi ở Backoffice | Như dòng trên, đổi vai hai app | Như dòng trên |
 | Request như giao diện gửi | `PATCH` có `type`, `schema` (`default_value: null`), `meta.interface: null`, `meta.display: null`, `meta.special` theo kiểu mới | Giống nhau giữa hai app; 200; đọc lại không còn interface, display, mặc định |
 | GraphQL sau khi đổi (một cặp: `string` sang `integer`) | Query item ở `/graphql` của hai app | Giống nhau; giá trị là số |
-| Mặc định (sau M3) | `PATCH` có `default_value: null` trên field có mặc định không hợp kiểu mới | Giống nhau giữa hai app; 200; mặc định đọc lại là `null` |
-| NOT NULL (sau M4) | `PATCH` đổi kiểu field NOT NULL | Giống nhau; `is_nullable` đọc lại vẫn `false` |
-| Độ dài (sau M5) | `PATCH` tăng, giảm `max_length` | Giống nhau; theo số đo của từng vendor |
-| Đích `string`, giá trị dài hơn độ dài (sau M11) | `json` dài hơn 255 ký tự sang `string`; `integer` sang `string` độ dài 3 | Giống nhau; theo số đo; cặp mất dữ liệu không báo có `loss` trong `pairs.json` |
-| Chuỗi giữ nhiều thông tin hơn kiểu đích (sau M12) | `"1.123456789"` sang `decimal`, `float`; `"2024-05-06 12:34:56"` sang `date` | Giống nhau; theo số đo; cặp mất dữ liệu không báo chuyển sang nhóm 3 |
-| Unique, index thường (sau M1) | `PATCH` đổi kiểu field có `is_unique`, `is_indexed` | Giống nhau; `is_unique`, `is_indexed` đọc lại theo số đo |
-| Index của 030 (sau M1, chỉ Backoffice) | Đổi kiểu field nằm trong index ghép; trên Postgres thêm index trigram | Theo nhánh của R6: sau chuỗi request của web (mô phỏng trong test), `GET` route 030 trả index ghép `ready`, không `missing`; trigram không còn khi đích không phải chuỗi |
+| Mặc định (sau M3) | `PATCH` có `default_value: null` trên field có mặc định không hợp kiểu mới; cùng `PATCH` không có `default_value` | Giống nhau giữa hai app; có `null`: 200, mặc định đọc lại là `null`; không có (Postgres, MySQL): không 2xx, kiểu và mặc định giữ |
+| NOT NULL (sau M4) | `PATCH` đổi kiểu field NOT NULL (một cặp nhóm 1, 2, 3) | Giống nhau; 200; `is_nullable` đọc lại vẫn `false`, dữ liệu đúng |
+| Độ dài (sau M5) | `PATCH` tăng, giảm `max_length`; giảm khi có chuỗi dài hơn | Giống nhau; độ dài đọc lại là độ dài mới; giảm khi có chuỗi dài hơn: Postgres 200 và chuỗi bị cắt, MySQL 400 (lời báo `contains null values`), dữ liệu giữ, SQLite 200 và chuỗi giữ nguyên |
+| Đích `string`, giá trị dài hơn độ dài (sau M11) | `json` dài hơn 255 ký tự sang `string`; `integer` sang `string` độ dài 3 | Giống nhau; Postgres 200 và chuỗi bị cắt; MySQL 400 (`is too long`), dữ liệu giữ; SQLite 200, dữ liệu giữ; `json` → `string` là nhóm 3 `truncate` trong `pairs.json` |
+| Chuỗi giữ nhiều thông tin hơn kiểu đích (sau M12) | `"1.123456789"` sang `decimal`, `float`; `"2024-05-06 12:34:56"` sang `date`, `time`; chuỗi có múi giờ sang `dateTime` | Giống nhau; 200; dữ liệu theo bảng M12 của research (làm tròn, mất độ chính xác, mất phần giờ hoặc ngày, múi giờ bỏ hoặc đổi); mười cặp `string`, `text` là nhóm 3 trong `pairs.json` |
+| Unique, index thường (sau M1) | `PATCH` đổi kiểu field có `is_unique`, `is_indexed` | Giống nhau; ALTER chạy thì `is_unique`, `is_indexed` đọc lại vẫn `true` (ba vendor); đích `json` (Postgres), `text` hoặc `json` (MySQL): không 2xx, kiểu giữ; `PATCH` riêng bỏ index trước rồi đổi kiểu: 200 |
+| Index của 030 (sau M1, chỉ Backoffice) | Đổi kiểu field nằm trong index ghép; trên Postgres thêm index trigram | Nhánh 1 của R6: sau khi đổi kiểu, `GET` route 030 trả index ghép `ready`, cùng tên, không `missing`; trigram: sau chuỗi request của web (`DELETE` trigram rồi `PATCH` đổi sang kiểu không phải chuỗi) không còn trigram, index ghép vẫn `ready` |
 
 - Giá trị `uuid` do test đặt sẵn, không để app tự sinh (D-192).
 - Thêm một mục loại `doc` cho D-234 (feature `041`) vào `tests/parity/accepted-differences.ts`, như D-206, D-220.1,
@@ -112,6 +113,7 @@ Ba cấu hình, collection tạo riêng mỗi lần chạy qua API, xóa sau khi
 ## Không test tự động
 
 - M10 (bảng 10 triệu dòng): đo một lần, ghi số vào `research.md` và tài liệu.
-- Vendor ngoài Postgres, SQLite, MySQL: giao diện khóa; unit test kiểm việc khóa. M9 đo `maria`, `mysql5` một lần.
+- Vendor ngoài Postgres, SQLite, MySQL: giao diện khóa; unit test kiểm việc khóa. M9 đo `maria`, `mysql5` một lần
+  (cùng nhóm với MySQL 8; D3, chủ dự án chọn (a) 2026-12-15): test đối chiếu không chạy MariaDB, MySQL 5.7.
 - Hai admin đổi cùng một field cùng lúc: không test; hành vi theo database (Edge Cases của spec).
 - SC-001 (dưới 1 phút): đo tay khi đóng lượt web (quickstart).

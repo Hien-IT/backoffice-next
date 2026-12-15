@@ -24,8 +24,10 @@ lời báo "chưa rõ kết quả" khi không có câu trả lời; thông báo 
   mỗi API ở mọi trang Settings (`modules/settings/components/SettingsNavigation.vue` gọi `useEnvironmentSync()`), kể
   cả khi API là Directus (FR-003). Probe chưa trả lời hoặc lỗi mạng: `vendor` là `null`, ô khóa. Nơi đang dùng
   `available` (032, 040) không đổi.
-- Vendor được mở: `postgres`, `mysql`, `sqlite`. Giá trị khác hoặc `null` → khóa. (P-1 của plan: `mysql` gồm cả MariaDB
-  và MySQL 5.7; lượt 1 đo.)
+- Vendor được mở: `postgres`, `mysql`, `sqlite`. Giá trị khác hoặc `null` → khóa. `mysql` gồm MySQL 8, MySQL 5.7 và
+  MariaDB, dùng chung một danh sách: M9 đo hai bản sau cùng nhóm với MySQL 8 ở mọi cặp (D3, chủ dự án chọn (a)
+  2026-12-15; P-1 của plan). MariaDB từ chối `string`, `text` sang `float` bằng 500 thay vì 400; lỗi trong drawer hiện
+  nguyên văn nên web không cần biết bản.
 
 ## Bảng cặp kiểu (FR-008..FR-012; research R1)
 
@@ -34,22 +36,26 @@ lời báo "chưa rõ kết quả" khi không có câu trả lời; thông báo 
 
   ```ts
   export type TypeChangeVendor = 'postgres' | 'mysql' | 'sqlite';
-  export type TypeChangeLoss = 'round' | 'round_scale' | 'precision' | 'truncate' | 'time_part' | 'date_part' | 'timezone';
+  export type TypeChangeLoss =
+    | 'round' | 'round_scale' | 'precision' | 'truncate'
+    | 'time_part' | 'time_part_timezone' | 'date_part' | 'date_part_timezone' | 'timezone';
   export interface TypeChangeTarget { to: Type; group: 1 | 2 | 3; loss?: TypeChangeLoss }
   export function targetsFor(vendor: string | null, from: Type): TypeChangeTarget[]; // [] khi không có
   ```
 
-- `loss` của nhóm 3:
+- `loss` của nhóm 3 (Postgres, MySQL; bản sau số đo lượt 1 và D1, 2026-12-15):
 
   | Cặp | `loss` |
   |-----|--------|
   | `float`, `decimal` → `integer`, `bigInteger` | `round` |
-  | `float` → `decimal` | `round_scale` |
-  | `integer`, `bigInteger`, `decimal` → `float` | `precision` |
-  | `text` → `string` | `truncate` |
-  | `dateTime`, `timestamp` → `date` | `time_part` |
-  | `dateTime`, `timestamp` → `time` | `date_part` |
-  | `dateTime` ↔ `timestamp` | `timezone` |
+  | `float`, `string`, `text` → `decimal` | `round_scale` |
+  | `integer`, `bigInteger`, `decimal`, `string`, `text` → `float` | `precision` |
+  | `text`, `json` → `string` | `truncate` |
+  | `dateTime`, `string`, `text` → `date` | `time_part` |
+  | `timestamp` → `date` | `time_part_timezone` |
+  | `dateTime`, `string`, `text` → `time` | `date_part` |
+  | `timestamp` → `time` | `date_part_timezone` |
+  | `dateTime` ↔ `timestamp`; `date`, `string`, `text` → `timestamp`; `string`, `text` → `dateTime` | `timezone` |
 
   Giảm độ dài của `string` dùng `truncate`.
 
@@ -86,7 +92,8 @@ lời báo "chưa rõ kết quả" khi không có câu trả lời; thông báo 
   không cần nhận focus (FR-002).
 - Khi kiểu của field đã có đổi (`store/alterations/standard.ts`, chỉ khi `state.editing !== '+'`):
   - `field.meta.special`: như hiện nay (`getSpecialForType`); trên SQLite và đích `timestamp` là `['cast-timestamp']`
-    (chờ M7).
+    (M7: có cờ thì đọc lại `timestamp`). Luôn gửi, kể cả `null`: test parity của lượt 1 đo thấy `cast-json` còn lại
+    trên cột đã đổi sang `string` làm `/fields` đọc lại kiểu `json` ở cả hai app.
   - `field.meta.interface`, `field.meta.options`: `null` khi interface đang chọn không hỗ trợ kiểu mới.
   - `field.meta.display`, `field.meta.display_options`: `null` khi display đang chọn không hỗ trợ kiểu mới.
   - `field.schema.default_value`: `null`.
@@ -129,7 +136,8 @@ Mở khi admin bấm lưu và `pendingTypeChange` khác `null`. Nội dung, theo
    `type_change_loss_<loss>`.
 6. `defaultDropped` khác `undefined`: `type_change_default_dropped` kèm giá trị mặc định cũ.
 7. `metaDropped` không rỗng: `type_change_interface_dropped`, `type_change_display_dropped` (FR-016).
-8. Có index bị bỏ hẳn: `type_change_indexes_dropped` và tên từng index trong `code` (cách của hộp xóa field, Q-48).
+8. Có index bị bỏ hẳn (FR-026): `type_change_indexes_dropped` và tên từng index trong `code` (cách của hộp xóa field,
+   Q-48).
 9. Nút: Hủy (được focus khi mở), rồi nút danger `type_change_confirm` hoặc `type_change_length_confirm`.
 
 Hủy hoặc Esc: đóng hộp, không request nào, form giữ nguyên lựa chọn. Hộp không đếm dòng và không gọi API để kiểm trước
@@ -140,12 +148,16 @@ Hủy hoặc Esc: đóng hộp, không request nào, form giữ nguyên lựa ch
 Sau khi admin xác nhận, `save()` của store chạy lần lượt; `saving` là `true` suốt quá trình và nút lưu không bấm lại
 được (FR-031):
 
-1. (Chỉ khi M1 cần, nhánh 3 của R6) bỏ các index chặn ALTER; sau cùng bỏ các index không tồn tại được trên kiểu mới.
+1. Bỏ các index của FR-026 (M1, research R6): unique và index thường của field bằng một `PATCH /fields/:collection/:field`
+   riêng với `schema.is_unique: false`, `schema.is_indexed: false` (gộp vào PATCH đổi kiểu thì database vẫn từ chối,
+   M1); index của 030 (ghép, trigram) bằng `DELETE`. Các index khác giữ nguyên (nhánh 1: database giữ chúng).
 2. `PATCH /fields/:collection/:field` với `typeChangePayload`.
 3. Kiểm câu trả lời: `type` bằng kiểu đích, và `schema.max_length` bằng độ dài mong muốn khi đích là `string`. Khác →
    lỗi `type_change_not_applied`.
-4. (Chỉ khi M1 cần, nhánh 2 và 3) tạo lại index: unique và index thường bằng `PATCH /fields`; index của 030 bằng
-   `DELETE` rồi `POST /backoffice/collections/:collection/indexes`.
+4. Không có bước tạo lại sau khi đổi thành công (M1: nhánh 1 trên ba vendor). Chỉ khi bước 2 lỗi, web tạo lại các
+   index đã bỏ ở bước 1: unique và index thường bằng `PATCH /fields`; index của 030 bằng
+   `POST /backoffice/collections/:collection/indexes` với cùng `fields`, `type`, `unique` (tạo lần lượt: hai job trigram
+   cùng lúc trên database chưa có `pg_trgm` làm một job `failed`, research "Kết quả đo lượt 1").
 5. Các bước còn lại của `save()` hiện có, `fieldsStore.hydrate`, tải lại thẻ Indexes (`useCollectionIndexes().load()`).
 6. Drawer đóng, về danh sách field, như lần lưu thường.
 
@@ -156,7 +168,7 @@ Lỗi:
 | 1 | Kiểu cũ; web tạo lại các index đã bỏ | Drawer mở; lỗi `type_change_refused` kèm thông báo của API |
 | 2 (400 hoặc 500) | Kiểu cũ, dữ liệu cũ (Postgres, MySQL: đo 2026-12-15); web tạo lại các index đã bỏ ở bước 1 | Drawer mở với lựa chọn của admin; `type_change_refused` kèm thông báo của database; `fieldsStore` đã hoàn lại kiểu cũ |
 | 3 | Theo database | Drawer mở; `type_change_not_applied` |
-| 4 | Kiểu mới giữ nguyên; các index khác vẫn tạo tiếp | Drawer đóng; thông báo `type_change_index_failed` kèm tên index và lý do, với `persist: true` (thông báo thường tự mất sau 3 giây, `composables/use-notices.ts:45`); index của 030 lỗi ở job nền hiện `failed` ở thẻ Indexes; unique và index thường thấy ở tab Schema |
+| 4 (tạo lại sau khi bước 2 lỗi; theo M1 không còn ca tạo lại sau khi kiểu đã đổi) | Kiểu cũ; các index khác vẫn tạo tiếp | Drawer mở; thông báo index chưa tạo lại kèm tên index và lý do, với `persist: true` (thông báo thường tự mất sau 3 giây, `composables/use-notices.ts:45`); index của 030 lỗi ở job nền hiện `failed` ở thẻ Indexes; unique và index thường thấy ở tab Schema. [Câu hỏi mở cho lượt web: `type_change_index_failed` viết "kiểu đã đổi", sai cho ca này] |
 | Không có câu trả lời (hết thời gian chờ, mất kết nối) ở bước 2 | Chưa rõ; database có thể vẫn đang chạy | Drawer mở; `type_change_unknown`; web đọc lại field (`fieldsStore.hydrate`) khi gọi được API; không báo thành công, không báo `type_change_refused` (FR-031) |
 
 Lần lưu không có `pendingTypeChange` giữ nguyên hành vi hiện có (kể cả khi lỗi).
@@ -205,12 +217,14 @@ Khóa phẳng (overlay không nhận khóa lồng). Không chuỗi nào có ch�
 | `type_change_loss_precision` | Large or very precise numbers can lose precision. | Số lớn hoặc số có nhiều chữ số có thể mất độ chính xác. |
 | `type_change_loss_truncate` | Text longer than the new length is cut off, or the database refuses the change. | Chuỗi dài hơn độ dài mới bị cắt, hoặc database từ chối thay đổi. |
 | `type_change_loss_time_part` | The time part of every value is lost. | Phần giờ của mọi giá trị bị mất. |
+| `type_change_loss_time_part_timezone` | The time part of every value is lost. The date is taken in the time zone of the database connection and can shift by a day. | Phần giờ của mọi giá trị bị mất. Ngày được lấy theo múi giờ của kết nối database và có thể lệch một ngày. |
 | `type_change_loss_date_part` | The date part of every value is lost. | Phần ngày của mọi giá trị bị mất. |
+| `type_change_loss_date_part_timezone` | The date part of every value is lost. The time is taken in the time zone of the database connection and can shift. | Phần ngày của mọi giá trị bị mất. Giờ được lấy theo múi giờ của kết nối database và có thể lệch. |
 | `type_change_loss_timezone` | Values are read in the time zone of the database connection and can shift. | Giá trị được hiểu theo múi giờ của kết nối database và có thể lệch. |
 | `type_change_default_dropped` | The current default value ({value}) is removed. | Giá trị mặc định hiện tại ({value}) bị bỏ. |
 | `type_change_interface_dropped` | The current interface does not fit the new type and is removed. | Interface hiện tại không hợp kiểu mới và bị bỏ. |
 | `type_change_display_dropped` | The current display does not fit the new type and is removed. | Display hiện tại không hợp kiểu mới và bị bỏ. |
-| `type_change_indexes_dropped` | These indexes cannot exist on the new type and are deleted: | Các index sau không tồn tại được trên kiểu mới và bị xóa: |
+| `type_change_indexes_dropped` | These indexes cannot exist on the new type or are of no use on it, and are deleted: | Các index sau không tồn tại được hoặc không có ích trên kiểu mới và bị xóa: |
 | `type_change_confirm` | Change Type | Đổi kiểu |
 | `type_change_length_confirm` | Change Length | Đổi độ dài |
 | `type_change_refused` | The database refused the change. The field keeps its type. | Database từ chối thay đổi. Field giữ kiểu cũ. |
@@ -219,7 +233,9 @@ Khóa phẳng (overlay không nhận khóa lồng). Không chuỗi nào có ch�
 | `type_change_unknown` | No answer was received. The database may still be changing the table. Open the field again to see its current type. | Chưa nhận được câu trả lời. Database có thể vẫn đang đổi bảng. Mở lại field để xem kiểu hiện tại. |
 | `type_change_index_failed` | The type was changed, but this index could not be created again: {name}. {error} | Kiểu đã đổi, nhưng index này chưa tạo lại được: {name}. {error} |
 
-`type_change_loss_truncate` nêu cả hai kết quả vì đo 2026-12-15: Postgres cắt, MySQL từ chối.
+`type_change_loss_truncate` nêu cả hai kết quả vì đo 2026-12-15: Postgres cắt, MySQL từ chối (SQLite giữ chuỗi dài
+hơn, M5; SQLite không có nhóm 3, câu chỉ hiện khi giảm độ dài, tài liệu ghi). Hai khóa `*_timezone` và lời mới của
+`type_change_indexes_dropped` thêm sau D1, D2 (chủ dự án chọn (a) 2026-12-15): 35 khóa (FR-036).
 
 ## Truy cập (FR-002, FR-021; SC-008)
 

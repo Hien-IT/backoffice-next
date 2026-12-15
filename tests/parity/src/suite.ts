@@ -31,6 +31,8 @@ export const REDUCED_FILES = [
 	'src/auth/lockout.test.ts',
 	// Spec 030: composite indexes on every vendor (trigram and EXPLAIN on Postgres only; D-210).
 	'src/schema/indexes.test.ts',
+	// Spec 041: type and length changes of existing fields on every pair of the vendor (PATCH /fields, D-234).
+	'src/schema/field-type-change.test.ts',
 	// Spec 027: UUID v7 for the special uuid fields of user collections; sort order per vendor (D-192).
 	'src/items/uuid-v7.test.ts',
 	// Spec 028: $FIELD(b) compares two fields of the same collection on every vendor (plain SQL, D-203).

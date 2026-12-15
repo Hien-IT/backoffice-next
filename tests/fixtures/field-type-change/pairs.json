@@ -1,0 +1,226 @@
+{
+	"$comment": "Spec 041 (FR-009, FR-011, research R1): the type pairs an existing field may change between, per vendor. Shared by tests/parity/src/schema/field-type-change.test.ts and apps/web (type-change/pairs.test.ts compares its table with this file). `group`: 1 safe, 2 the database refuses rows that do not fit, 3 the database changes data without an error (`loss` names how).",
+	"postgres": {
+		"string": [
+			{ "to": "text", "group": 1 },
+			{ "to": "integer", "group": 2 },
+			{ "to": "bigInteger", "group": 2 },
+			{ "to": "boolean", "group": 2 },
+			{ "to": "json", "group": 2 },
+			{ "to": "float", "group": 3, "loss": "precision" },
+			{ "to": "decimal", "group": 3, "loss": "round_scale" },
+			{ "to": "date", "group": 3, "loss": "time_part" },
+			{ "to": "time", "group": 3, "loss": "date_part" },
+			{ "to": "dateTime", "group": 3, "loss": "timezone" },
+			{ "to": "timestamp", "group": 3, "loss": "timezone" }
+		],
+		"text": [
+			{ "to": "integer", "group": 2 },
+			{ "to": "bigInteger", "group": 2 },
+			{ "to": "boolean", "group": 2 },
+			{ "to": "json", "group": 2 },
+			{ "to": "float", "group": 3, "loss": "precision" },
+			{ "to": "decimal", "group": 3, "loss": "round_scale" },
+			{ "to": "date", "group": 3, "loss": "time_part" },
+			{ "to": "time", "group": 3, "loss": "date_part" },
+			{ "to": "dateTime", "group": 3, "loss": "timezone" },
+			{ "to": "timestamp", "group": 3, "loss": "timezone" },
+			{ "to": "string", "group": 3, "loss": "truncate" }
+		],
+		"integer": [
+			{ "to": "bigInteger", "group": 1 },
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "decimal", "group": 2 },
+			{ "to": "float", "group": 3, "loss": "precision" }
+		],
+		"bigInteger": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "integer", "group": 2 },
+			{ "to": "decimal", "group": 2 },
+			{ "to": "float", "group": 3, "loss": "precision" }
+		],
+		"float": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "integer", "group": 3, "loss": "round" },
+			{ "to": "bigInteger", "group": 3, "loss": "round" },
+			{ "to": "decimal", "group": 3, "loss": "round_scale" }
+		],
+		"decimal": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "integer", "group": 3, "loss": "round" },
+			{ "to": "bigInteger", "group": 3, "loss": "round" },
+			{ "to": "float", "group": 3, "loss": "precision" }
+		],
+		"boolean": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "integer", "group": 1 }
+		],
+		"date": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "dateTime", "group": 1 },
+			{ "to": "timestamp", "group": 3, "loss": "timezone" }
+		],
+		"time": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 }
+		],
+		"dateTime": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "date", "group": 3, "loss": "time_part" },
+			{ "to": "time", "group": 3, "loss": "date_part" },
+			{ "to": "timestamp", "group": 3, "loss": "timezone" }
+		],
+		"timestamp": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "date", "group": 3, "loss": "time_part_timezone" },
+			{ "to": "time", "group": 3, "loss": "date_part_timezone" },
+			{ "to": "dateTime", "group": 3, "loss": "timezone" }
+		],
+		"uuid": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 }
+		],
+		"json": [
+			{ "to": "text", "group": 1 },
+			{ "to": "string", "group": 3, "loss": "truncate" }
+		]
+	},
+	"mysql": {
+		"string": [
+			{ "to": "text", "group": 1 },
+			{ "to": "integer", "group": 2 },
+			{ "to": "bigInteger", "group": 2 },
+			{ "to": "boolean", "group": 2 },
+			{ "to": "json", "group": 2 },
+			{ "to": "float", "group": 3, "loss": "precision" },
+			{ "to": "decimal", "group": 3, "loss": "round_scale" },
+			{ "to": "date", "group": 3, "loss": "time_part" },
+			{ "to": "time", "group": 3, "loss": "date_part" },
+			{ "to": "dateTime", "group": 3, "loss": "timezone" },
+			{ "to": "timestamp", "group": 3, "loss": "timezone" }
+		],
+		"text": [
+			{ "to": "integer", "group": 2 },
+			{ "to": "bigInteger", "group": 2 },
+			{ "to": "boolean", "group": 2 },
+			{ "to": "json", "group": 2 },
+			{ "to": "float", "group": 3, "loss": "precision" },
+			{ "to": "decimal", "group": 3, "loss": "round_scale" },
+			{ "to": "date", "group": 3, "loss": "time_part" },
+			{ "to": "time", "group": 3, "loss": "date_part" },
+			{ "to": "dateTime", "group": 3, "loss": "timezone" },
+			{ "to": "timestamp", "group": 3, "loss": "timezone" },
+			{ "to": "string", "group": 3, "loss": "truncate" }
+		],
+		"integer": [
+			{ "to": "bigInteger", "group": 1 },
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "decimal", "group": 2 },
+			{ "to": "float", "group": 3, "loss": "precision" }
+		],
+		"bigInteger": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "integer", "group": 2 },
+			{ "to": "decimal", "group": 2 },
+			{ "to": "float", "group": 3, "loss": "precision" }
+		],
+		"float": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "integer", "group": 3, "loss": "round" },
+			{ "to": "bigInteger", "group": 3, "loss": "round" },
+			{ "to": "decimal", "group": 3, "loss": "round_scale" }
+		],
+		"decimal": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "integer", "group": 3, "loss": "round" },
+			{ "to": "bigInteger", "group": 3, "loss": "round" },
+			{ "to": "float", "group": 3, "loss": "precision" }
+		],
+		"boolean": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "integer", "group": 1 }
+		],
+		"date": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "dateTime", "group": 1 },
+			{ "to": "timestamp", "group": 3, "loss": "timezone" }
+		],
+		"time": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 }
+		],
+		"dateTime": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "date", "group": 3, "loss": "time_part" },
+			{ "to": "time", "group": 3, "loss": "date_part" },
+			{ "to": "timestamp", "group": 3, "loss": "timezone" }
+		],
+		"timestamp": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "date", "group": 3, "loss": "time_part_timezone" },
+			{ "to": "time", "group": 3, "loss": "date_part_timezone" },
+			{ "to": "dateTime", "group": 3, "loss": "timezone" }
+		],
+		"uuid": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 }
+		],
+		"json": [
+			{ "to": "text", "group": 1 },
+			{ "to": "string", "group": 3, "loss": "truncate" }
+		]
+	},
+	"sqlite": {
+		"string": [{ "to": "text", "group": 1 }],
+		"integer": [
+			{ "to": "bigInteger", "group": 1 },
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 }
+		],
+		"bigInteger": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 }
+		],
+		"float": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 }
+		],
+		"decimal": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 }
+		],
+		"boolean": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 },
+			{ "to": "integer", "group": 1 }
+		],
+		"date": [
+			{ "to": "dateTime", "group": 1 },
+			{ "to": "timestamp", "group": 1 }
+		],
+		"uuid": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 }
+		],
+		"json": [
+			{ "to": "string", "group": 1 },
+			{ "to": "text", "group": 1 }
+		]
+	}
+}

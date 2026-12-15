@@ -926,5 +926,12 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		kind: 'doc',
 		reason:
 			'GET /backoffice/status also lists every instance (Directus has no such route): the instance that answers asks the others on the shared bus (channels backoffice-status:ask and backoffice-status:answer) and waits up to 6 s; each one reads its own nine sections and answers with the same filtered status. A list of running instances in Redis (backoffice:status:<bus namespace>:instance:<id>, 30 s life, written every 10 s, plus a set of ids) names the ones that do not answer (answered: false, status error, last_seen_ms). The overall status is the worst of every instance, error when the list cannot be read (peers_unreachable). No lock, table or column; Directus never reads, writes or answers these keys and channels. tests/parity/src/server/status.test.ts, deploy/status.test.ts.',
+	}, // Spec 041 (D-234): field type change on the Data Model page.
+	{
+		id: 'D-234',
+		feature: '041',
+		kind: 'doc',
+		reason:
+			'The Backoffice app opens the Type and Length controls of an existing regular field in Settings > Data Model (Directus keeps them locked) when the API is Backoffice and the database is Postgres, MySQL or SQLite: the Type list holds the current type and the targets of tests/fixtures/field-type-change/pairs.json for the vendor; a confirmation names the old and new type, the data loss of the pair, the dropped default, interface, display and indexes; locked controls show a reason; a refused change keeps the drawer open with the database message. It sends the requests Directus also accepts (PATCH /fields with type and schema, PATCH /fields or the 030 index routes for the dropped indexes); /fields answers as at Directus. tests/parity/src/schema/field-type-change.test.ts compares both apps on every pair.',
 	},
 ];

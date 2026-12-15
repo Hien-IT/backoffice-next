@@ -77,47 +77,48 @@ parity hoặc E2E liên quan, commit, push, CI xanh, `graphify update .`).
 
 **⚠️ CRITICAL**: xong phase này (T011 không có điểm dừng) mới viết test parity phần "sau M" và mới làm lượt 2.
 
-- [ ] T002 Tạo `tests/fixtures/field-type-change/pairs.json` theo `cl/contracts/web.md` "Bảng cặp kiểu": ba vendor
+- [x] T002 Tạo `tests/fixtures/field-type-change/pairs.json` theo `cl/contracts/web.md` "Bảng cặp kiểu": ba vendor
       `postgres`, `mysql`, `sqlite`; mỗi cặp có nhóm và, với nhóm 3, một `loss`; nội dung đúng bảng FR-009 và danh sách
-      FR-011 của `cl/spec.md` (15 cặp nhóm 3 trên Postgres và MySQL, SQLite không có nhóm 2 và 3).
-- [ ] T003 Viết script đo (scratchpad, không commit) gọi cùng một chuỗi request ở Directus và Backoffice: tạo collection
+      FR-011 của `cl/spec.md` (15 cặp nhóm 3 trên Postgres và MySQL, SQLite không có nhóm 2 và 3; 29 cặp nhóm 3 sau
+      T011).
+- [x] T003 Viết script đo (scratchpad, không commit) gọi cùng một chuỗi request ở Directus và Backoffice: tạo collection
       và field, chèn dữ liệu mẫu của `cl/contracts/tests.md` "Parity" (null, 0, số âm, số ở biên, số thập phân, chuỗi
       rỗng, chuỗi 300 ký tự, chuỗi không phải số, ngày giờ có phần giờ, json dài hơn 255 ký tự), `PATCH
       /fields/:collection/:field`, rồi đọc `/fields`, `/items` và catalog của database; so cả lời báo lỗi của hai app
       (chạy lần lượt với cùng tên như `ddlScenario` của 006; lời báo khác ngoài tên bảng tạm thì áp bảng dừng). Chạy thử
       một cặp đã đo (`string` sang `integer`) trên Postgres và so với kết quả 2026-12-15 ở
       `docs/speckit/041-field-type-change.md`.
-- [ ] T004 Đo M1 và M2 trên Postgres, MySQL, SQLite và ghi vào `cl/research.md` "Kết quả đo lượt 1": field có unique,
+- [x] T004 Đo M1 và M2 trên Postgres, MySQL, SQLite và ghi vào `cl/research.md` "Kết quả đo lượt 1": field có unique,
       index thường, index ghép của 030, index trigram của 030 (chỉ Postgres); đổi kiểu một cặp của mỗi nhóm và một lần
       chỉ đổi độ dài; đọc `is_unique`, `is_indexed`, catalog, `GET /backoffice/collections/:collection/indexes`; unique
       bị trùng sau khi làm tròn (`decimal` 1.5 và 2 sang `integer`). Với mỗi loại index và vendor ghi nhánh 1, 2 hay 3
       của R6 và index nào database không tạo được trên kiểu đích (FR-026). Đối chiếu bảng dừng (M1, M2).
-- [ ] T005 Đo M3, M4, M13 và ghi vào `cl/research.md`: field có mặc định với ba dạng payload (không có
+- [x] T005 Đo M3, M4, M13 và ghi vào `cl/research.md`: field có mặc định với ba dạng payload (không có
       `default_value`, `default_value: null`, mặc định mới hợp kiểu); field NOT NULL với một cặp của mỗi nhóm, đọc lại
       `is_nullable`; một PATCH có cả đổi kiểu bị từ chối và `meta.note`, `meta.interface` (Postgres, MySQL): phần nào
       được giữ. Đối chiếu bảng dừng (M3, M4, M13).
-- [ ] T006 Đo M5 và M11 trên ba vendor và ghi vào `cl/research.md`: tăng và giảm `max_length` của `string` với dữ liệu
+- [x] T006 Đo M5 và M11 trên ba vendor và ghi vào `cl/research.md`: tăng và giảm `max_length` của `string` với dữ liệu
       vừa và không vừa độ dài mới, đọc lại độ dài và dữ liệu; `json` dài hơn 255 ký tự sang `string`; `integer`, `uuid`
       sang `string` độ dài nhỏ. Đối chiếu bảng dừng (M5, M11).
-- [ ] T007 Đo M6, M7, M12 và ghi vào `cl/research.md`: `dateTime` và `timestamp` đổi cho nhau khi phiên database không
+- [x] T007 Đo M6, M7, M12 và ghi vào `cl/research.md`: `dateTime` và `timestamp` đổi cho nhau khi phiên database không
       ở UTC (Postgres, MySQL); SQLite với đích `timestamp` kèm `special: ['cast-timestamp']`; payload thiếu
       `numeric_precision` và `numeric_scale` cho `decimal`, `float` trên ba vendor; chuỗi số nhiều chữ số thập phân sang
       `decimal` (với scale tự chọn) và `float`, chuỗi ngày giờ sang `date`, `time` (Postgres, MySQL). Đối chiếu bảng
       dừng (M6, M7, M12).
-- [ ] T008 Đo M9 và ghi vào `cl/research.md`: chạy script của T003 trên cả 156 cặp kiểu (như lần đo 2026-12-15) trên
+- [x] T008 Đo M9 và ghi vào `cl/research.md`: chạy script của T003 trên cả 156 cặp kiểu (như lần đo 2026-12-15) trên
       vendor `maria` và `mysql5`, so từng cặp của `pairs.json` (khóa `mysql`) với kết quả MySQL 8. Đối chiếu bảng dừng
       (M9).
-- [ ] T009 Đo M8 và ghi vào `cl/research.md`: preset của collection có filter và có sort trên field vừa đổi kiểu, mở
+- [x] T009 Đo M8 và ghi vào `cl/research.md`: preset của collection có filter và có sort trên field vừa đổi kiểu, mở
       lại trang danh sách (D-227); Environment Sync của 032 trên profile `sync` (Postgres): `POST /backoffice/sync/diff`
       rồi `apply` mang thay đổi kiểu sang node đích. Kết quả khác mong đợi: ghi vào tài liệu của T058, báo lại (bảng
       dừng, cột "Tự xử lý").
-- [ ] T010 Đo M10 một lần và ghi con số vào `cl/research.md`: `pnpm nx run benchmark:env-up`, rồi `seed()` của
+- [x] T010 Đo M10 một lần và ghi con số vào `cl/research.md`: `pnpm nx run benchmark:env-up`, rồi `seed()` của
       `tests/benchmark/src/seed-items.ts` (bảng `bench_articles`, 10 triệu dòng, Postgres) gọi từ script đo; thời gian
       của `string` sang `text` (`title`) và `integer` sang `bigInteger` (một cột `integer` thêm vào bảng, thời gian
       thêm cột ghi riêng), và việc đọc, ghi bị chặn trong lúc đó (FR-041).
       Sau khi đo: `cleanup()` của seed và `pnpm nx run benchmark:env-down`. Không thêm case
       benchmark.
-- [ ] T011 Tổng kết số đo ở cuối `cl/research.md`: một bảng M1–M13 với cột kết quả, khớp giả thuyết hay không, việc phải
+- [x] T011 Tổng kết số đo ở cuối `cl/research.md`: một bảng M1–M13 với cột kết quả, khớp giả thuyết hay không, việc phải
       làm. **Có dòng chạm cột "Dừng và hỏi chủ dự án khi", Directus và Backoffice trả lời khác nhau ở một phép đo, hoặc
       một cặp của bảng cho kết quả khác nhóm của nó mà không phải ca M11, M12 (cặp nhóm 2 không bị từ chối, cặp nhóm 1
       mất dữ liệu, cặp SQLite sai) thì dừng tại đây và báo chủ dự án; chưa làm Phase 3 phần "sau M" và chưa làm lượt
@@ -142,9 +143,9 @@ parity hoặc E2E liên quan, commit, push, CI xanh, `graphify update .`).
 
 ### Tests for User Story 5 (MANDATORY) ⚠️
 
-- [ ] T012 [P] [US5] Thêm mục D-234 (loại `doc`, `feature: '041'`, lời văn theo bảng "Khác biệt so với Directus" của
+- [x] T012 [P] [US5] Thêm mục D-234 (loại `doc`, `feature: '041'`, lời văn theo bảng "Khác biệt so với Directus" của
       `cl/spec.md`) vào `tests/parity/accepted-differences.ts`; `parity/accepted-differences.test.ts` xanh.
-- [ ] T013 [US5] Viết `parity/schema/field-type-change.test.ts`. Mỗi ca so hai app chạy bằng `ddlScenario` của
+- [x] T013 [US5] Viết `parity/schema/field-type-change.test.ts`. Mỗi ca so hai app chạy bằng `ddlScenario` của
       `parity/schema-management/ddl-scenario.ts` (006): `setup` dựng collection, field và dữ liệu mẫu qua Directus, các
       bước chạy ở Directus rồi ở Backoffice với cùng tên, so toàn bộ câu trả lời kể cả lời báo lỗi và cấu trúc database
       (FR-038, Nguyên tắc V). Khuôn chung `parity/schema/indexes.test.ts` (`getDbsToTest`; collection tạo riêng mỗi lần
@@ -155,12 +156,12 @@ parity hoặc E2E liên quan, commit, push, CI xanh, `graphify update .`).
       SQLite; request thiếu `schema`; alias. Test chỉ gọi route có sẵn; `/fields` không đổi (FR-032, FR-033). Ca đỏ vì
       kết quả khác bảng FR-009, FR-011 hoặc vì hai app trả lời khác: không sửa giá trị mong đợi cho khớp, áp luật dừng
       của T011 (chỉ ca M11, M12 tự xử lý); dừng thì chưa làm T016, T017 và lượt 2.
-- [ ] T014 [US5] Thêm vào `parity/schema/field-type-change.test.ts` các ca hai app (FR-034, SC-007; khuôn
+- [x] T014 [US5] Thêm vào `parity/schema/field-type-change.test.ts` các ca hai app (FR-034, SC-007; khuôn
       `parity/schema-management/cross-use.test.ts`): đổi ở Backoffice rồi `GET /fields`, `GET /items`, `POST /items` ở
       Directus; chiều ngược lại; request đúng như giao diện gửi (`type`, `schema` với `default_value: null`,
       `meta.interface: null`, `meta.display: null`, `meta.special` theo kiểu mới); một query GraphQL sau khi đổi
       `string` sang `integer`.
-- [ ] T015 [US5] Thêm vào `parity/schema/field-type-change.test.ts` các ca "sau M" với kết quả mong đợi đã điền ở T011:
+- [x] T015 [US5] Thêm vào `parity/schema/field-type-change.test.ts` các ca "sau M" với kết quả mong đợi đã điền ở T011:
       mặc định (M3), NOT NULL (M4), tăng và giảm độ dài (M5), đích `string` với giá trị dài hơn độ dài (M11), chuỗi giữ
       nhiều thông tin hơn kiểu đích (M12), unique và index thường (M1), index ghép và trigram của 030 theo nhánh đã chọn
       của R6 (chỉ Backoffice, mô phỏng chuỗi request của web). Ca đỏ: như T013, áp luật dừng, không sửa giá trị
@@ -168,12 +169,12 @@ parity hoặc E2E liên quan, commit, push, CI xanh, `graphify update .`).
 
 ### Implementation for User Story 5
 
-- [ ] T016 [US5] Đăng ký `schema/field-type-change.test.ts` trong `parity/suite.ts` (cùng bộ với `schema/indexes`), để
+- [x] T016 [US5] Đăng ký `schema/field-type-change.test.ts` trong `parity/suite.ts` (cùng bộ với `schema/indexes`), để
       CI chạy trên Postgres, SQLite, MySQL.
 
 ### Đóng lượt 1
 
-- [ ] T017 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p parity-tests`; `TEST_DB=postgres pnpm nx run
+- [x] T017 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p parity-tests`; `TEST_DB=postgres pnpm nx run
       parity-tests:parity -- schema/field-type-change schema/indexes`, lặp lại với `sqlite3` và `mysql`;
       `parity/accepted-differences.test.ts` xanh; sau khi stage, `git diff --cached --name-only -- apps/api directus`
       rỗng (FR-032, FR-035; `apps/api/project.json` là thay đổi cục bộ, không stage). Cập nhật `cl/spec.md` Status
@@ -208,7 +209,7 @@ thì lượt 2 chờ chủ dự án.
       `float` sang `decimal` có ở `postgres`, `mysql`, không có ở `sqlite`.
 - [ ] T022 Viết `tc/pairs.ts`: kiểu `TypeChangeVendor`, `TypeChangeLoss`, bảng cặp và `targetsFor(vendor, type)` theo
       `cl/contracts/web.md` "Bảng cặp kiểu".
-- [ ] T023 [P] Thêm 33 key `type_change_*` (FR-036), cộng key lý do khóa thêm ở T011 nếu có, của `cl/contracts/web.md`
+- [ ] T023 [P] Thêm 35 key `type_change_*` (FR-036), cộng key lý do khóa thêm ở T011 nếu có, của `cl/contracts/web.md`
       "Chuỗi mới" vào `web/lang/overlay/en-US.ts` và `web/lang/overlay/vi-VN.ts` (key phẳng);
       `web/lang/overlay.test.ts`, `web/lang/keys.test.ts` và `check-brand` xanh.
 - [ ] T024 [P] Thêm prop `describedBy` cho trigger của `web/components/BoSelect.vue` (như `BoCombobox.vue`; attribute lạ
@@ -323,7 +324,8 @@ giá trị là 2; Length 255 thành 100 có cảnh báo cắt chuỗi, thành 10
 ## Phase 7: User Story 3 - Field có index vẫn đổi kiểu được và index còn sau khi đổi (Priority: P2, lượt 2)
 
 **Goal**: unique, index thường, index ghép và trigram của 030 tồn tại trở lại sau khi đổi kiểu theo nhánh của R6 đã
-chọn ở T011; index không tồn tại được trên kiểu mới được nêu tên trong hộp và bị bỏ; index không tạo lại được thì báo
+chọn ở T011 (nhánh 1 trên ba vendor); index bị bỏ theo FR-026 (không tồn tại được trên kiểu mới, hoặc trigram trên kiểu
+không phải chuỗi, D2) được nêu tên trong hộp và bị bỏ; index không tạo lại được thì báo
 bằng thông báo ở lại.
 
 **Independent Test**: unit `tc/index-plan`, `fd/store` xanh; tay: field `integer` có unique và một index ghép đổi sang

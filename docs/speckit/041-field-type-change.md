@@ -2,7 +2,10 @@
 
 > Thuộc mục 6 của [SPECKIT-GUIDE.md](../../SPECKIT-GUIDE.md). "Mục N" trong file này là mục N của file đó.
 
-Trạng thái: soạn 2026-12-15 từ trao đổi với chủ dự án cùng ngày; chưa chạy lệnh nào. Bản 041 soạn ngày 2026-12-13 đã bị
+Trạng thái: soạn 2026-12-15 từ trao đổi với chủ dự án cùng ngày. Đã chạy cùng ngày: specify, clarify, plan, checklist,
+tasks, implement lượt 1 (số đo M1–M13 trong `research.md`, chủ dự án chọn (a) cho D1–D3, test parity
+`tests/parity/src/schema/field-type-change.test.ts` xanh ở Postgres, SQLite, MySQL, commit `test(parity): field type
+change on /fields for the three vendors`). Còn lượt 2 (web). Bản 041 soạn ngày 2026-12-13 đã bị
 chủ dự án bỏ (commit 133a0710) và không dùng lại: file này viết mới từ các câu trả lời ngày 2026-12-15 (bảng "Quyết định
 của chủ dự án" cuối file) và từ số đo cùng ngày (phần "Kết quả đo"). Phần "Ghi chú" là đọc code cùng ngày. Thư mục:
 `specs/041-field-type-change/`. Làm trên: `main`, không tạo branch. Model: mục 8, cột "feature còn lại". Không sửa
