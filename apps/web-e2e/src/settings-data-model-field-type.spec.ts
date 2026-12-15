@@ -147,6 +147,8 @@ test('proxy-directus: opening a field adds no request but the probe of spec 032 
 	await page.waitForLoadState('networkidle');
 
 	const PROBE = 'GET /backoffice/sync';
+	// The shell writes last_page 500 ms after every navigation (before 041 too), so it can land in any step.
+	const TRACK = 'PATCH /users/me/track/page';
 	const wide = page.viewportSize()!.width >= 1280;
 
 	async function requestsOfOpening(field: string): Promise<string[]> {
@@ -157,7 +159,10 @@ test('proxy-directus: opening a field adds no request but the probe of spec 032 
 		await page.waitForLoadState('networkidle');
 		await drawer.getByRole('button', { name: 'Cancel', exact: true }).first().click();
 		await expect(drawer).toBeHidden();
-		return apiRequests.slice(before).map((r) => `${r.method} ${r.path}`);
+		return apiRequests
+			.slice(before)
+			.map((r) => `${r.method} ${r.path}`)
+			.filter((r) => r !== TRACK);
 	}
 
 	const first = await requestsOfOpening('label');
