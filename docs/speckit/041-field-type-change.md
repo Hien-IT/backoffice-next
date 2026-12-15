@@ -8,7 +8,8 @@ tasks, implement lượt 1 (số đo M1–M13 trong `research.md`, chủ dự á
 change on /fields for the three vendors`), implement lượt 2 (web: bảng cặp kiểu `type-change/pairs.ts`, ô Type và ô
 Length mở theo `useTypeChange`, hộp xác nhận Q-59, lỗi trong drawer, tạo lại index, overlay en-US/vi-VN, docs
 `guides/data-model.md` hai ngôn ngữ, E2E `settings-data-model-field-type.spec.ts`; commit `feat(web): change the type
-and length of an existing field in Data Model (spec 041, lượt 2)`). Sau lượt 2 còn chờ chủ dự án: ảnh `docs:shots`
+and length of an existing field in Data Model (spec 041, lượt 2)`, CI 49481380837 xanh trừ job `security` đã đỏ từ
+trước). Sau lượt 2 còn chờ chủ dự án: ảnh `docs:shots`
 (T059), kiểm tay `quickstart.md` (T062), duyệt hai sửa lời (`type_change_index_failed`, câu nhóm 2 cho cặp nhóm 3 từ
 chuỗi), rồi `/speckit.converge`. Bản 041 soạn ngày 2026-12-13 đã bị
 chủ dự án bỏ (commit 133a0710) và không dùng lại: file này viết mới từ các câu trả lời ngày 2026-12-15 (bảng "Quyết định

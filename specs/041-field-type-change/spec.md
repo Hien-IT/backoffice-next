@@ -5,8 +5,8 @@
 **Created**: 2026-12-15
 **Status**: Lượt 1 xong 2026-12-15 (đo M1–M13, D1–D3 chủ dự án chọn (a), test parity `schema/field-type-change` xanh
 ở Postgres, SQLite, MySQL; commit `test(parity): field type change on /fields for the three vendors`); lượt 2 (web) xong
-2026-12-15 (commit `feat(web): change the type and length of an existing field in Data Model (spec 041, lượt 2)`;
-D-234 duyệt 2026-12-15, không có D-234.x). Còn chờ chủ dự án: ảnh `docs:shots` của hộp xác nhận (T059) và phần kiểm
+2026-12-15 (commit `feat(web): change the type and length of an existing field in Data Model (spec 041, lượt 2)`,
+CI 49481380837; D-234 duyệt 2026-12-15, không có D-234.x). Còn chờ chủ dự án: ảnh `docs:shots` của hộp xác nhận (T059) và phần kiểm
 tay của `quickstart.md` (T062), hai việc lượt 2 chạy không người không làm được; duyệt lời mới của
 `type_change_index_failed` và câu `type_change_group2` cho cặp nhóm 3 từ `string`, `text` (`contracts/web.md`)
 **Input**: User description: "Feature 041: đổi kiểu dữ liệu và độ dài của field đã có trên giao diện Data Model. Bối

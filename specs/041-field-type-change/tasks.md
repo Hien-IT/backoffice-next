@@ -439,7 +439,7 @@ sáng và tối.
       `feat(web): change the type and length of an existing field in Data Model (spec 041, lượt 2)` với trailer
       Co-Authored-By; push khi CI của commit trước xanh; theo dõi CI (`quality`, `e2e-web`, `parity`) xanh, sửa đỏ.
       `graphify update .`. (Lượt 2: E2E không chạy tại máy, không có trình duyệt của Playwright; dựa vào CI `e2e-web`.
-      `pairs.json` không đổi nên không chạy lại parity.)
+      `pairs.json` không đổi nên không chạy lại parity tại máy; CI 49481380837 xanh trừ `security` đã đỏ từ trước.)
 
 ---
 

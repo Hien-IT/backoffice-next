@@ -538,3 +538,7 @@ Nội dung đã áp:
   dự án cho phép; mục docs mới chưa có ảnh), T062 (kiểm tay mười một bước, VoiceOver, SC-001 dưới 1 phút, bước Directus
   app). E2E `settings-data-model-field-type.spec.ts` chỉ chạy ở CI `e2e-web` (cùng lý do); test trình duyệt chạy tại máy
   bằng Chromium cài sẵn (CocCoc) qua cấu hình tạm ngoài repo.
+- CI 49481380837 (commit b7dc0c09): `quality`, `parity` (Postgres, SQLite, MySQL), `e2e-web` ở cả ba cấu hình xanh; chỉ
+  `security` đỏ (GHSA-2mw9-3rwf-qwcg của `tedious`, có từ trước 041). Hai run trước đỏ vì test, không vì code: một lỗi
+  không bắt trong test trình duyệt (GET field thô không có câu trả lời giả) và hai bộ chọn sai của E2E mới (tên của ô Type
+  là "Type Required" vì nhãn có dấu sao; chữ của mục trong danh sách có khoảng trắng ở đầu).
