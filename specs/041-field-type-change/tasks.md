@@ -562,3 +562,6 @@ Thêm bởi `/speckit.converge` lần 1 (2026-12-15), sau lượt 2. Không task
       (Chủ dự án chấp nhận 2026-12-15: dưới 1280 px menu Settings nằm trong drawer chưa mở, nên probe của 032 có thể chạy
       khi mở field; FR-003, SC-009, `contracts/web.md` và `contracts/tests.md` sửa lời, code không đổi. Chạy tại máy với
       Directus 11.17.4: 1280 px không có request thừa, 768 px có một, mở field thứ hai không hỏi lại.)
+- [x] T072 Sửa `type-change/save.ts`: lệnh bỏ index ở bước 1 không nhận được câu trả lời thì index đó vẫn được tạo lại, hoặc
+      được báo tên khi không tạo lại được, per FR-027 (partial; chủ dự án 2026-12-15 "sửa luôn"); ca đỏ rồi xanh trong
+      `fd/store/index.test.ts` cho index của 030 và cho unique của field.

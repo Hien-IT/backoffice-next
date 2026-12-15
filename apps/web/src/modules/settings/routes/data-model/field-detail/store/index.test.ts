@@ -35,7 +35,12 @@ vi.mock('../../../../../../composables/use-extension.ts');
 
 // Backoffice (spec 041): the vendor of the probe and the indexes of spec 030, for the type change of an existing field.
 const env = vi.hoisted(() => ({ vendor: { value: 'postgres' as string | null } }));
-const idx = vi.hoisted(() => ({ rows: [] as unknown[], calls: [] as string[], fail: new Set<string>() }));
+const idx = vi.hoisted(() => ({
+	rows: [] as unknown[],
+	calls: [] as string[],
+	fail: new Set<string>(),
+	lost: new Set<string>(),
+}));
 
 vi.mock('../../../../../../composables/use-environment-sync.ts', () => ({
 	useEnvironmentSync: () => ({ vendor: env.vendor }),
@@ -46,6 +51,7 @@ vi.mock('../../../../../../composables/use-collection-indexes.ts', () => ({
 	useCollectionIndexes: () => ({
 		remove: async (name: string) => {
 			idx.calls.push(`DELETE ${name}`);
+			if (idx.lost.has(`DELETE ${name}`)) throw new TypeError('Failed to fetch');
 			if (idx.fail.has(`DELETE ${name}`)) throw { errors: [{ message: `cannot delete ${name}` }], response: {} };
 		},
 		create: async (body: { fields: string[]; type: string }) => {
@@ -482,6 +488,7 @@ describe('type change of an existing field (spec 041)', () => {
 		idx.rows = [];
 		idx.calls = [];
 		idx.fail.clear();
+		idx.lost.clear();
 		resetNotices();
 		vi.mocked(useExtension).mockReturnValue({ value: null } as never);
 
@@ -692,5 +699,36 @@ describe('type change of an existing field (spec 041)', () => {
 		expect(idx.calls).toEqual(['DELETE a_index', 'DELETE b_index', 'POST btree code,a', 'GET indexes']);
 		expect(patches).toEqual([]);
 		expect(store.typeChangeError).toEqual({ kind: 'refused', message: 'cannot delete b_index' });
+	});
+
+	it('FR-027: an index whose delete got no answer is created again too, and named when that fails', async () => {
+		idx.rows = [
+			{ name: 'a_index', fields: ['code', 'a'], type: 'btree', unique: false },
+			{ name: 'b_index', fields: ['code', 'b'], type: 'btree', unique: false },
+		];
+		idx.lost.add('DELETE b_index');
+		idx.fail.add('POST code,b');
+		const store = await edit({ field: { type: 'json' } });
+
+		await expect(store.save()).rejects.toBeTruthy();
+		expect(idx.calls).toEqual([
+			'DELETE a_index',
+			'DELETE b_index',
+			'POST btree code,a',
+			'POST btree code,b',
+			'GET indexes',
+		]);
+		expect(patches).toEqual([]);
+		expect(useNotices().queue.value.map((notice) => notice.title)).toEqual([expect.stringContaining('b_index')]);
+		expect(store.typeChangeError).toEqual({ kind: 'refused', message: 'Failed to fetch' });
+	});
+
+	it('FR-027: the unique of the field is set again when the PATCH that drops it got no answer', async () => {
+		answer = (body) => ((body as Partial<Field>).schema?.is_unique === false ? new TypeError('Failed to fetch') : body);
+		const store = await edit({ field: { type: 'json' } });
+
+		await expect(store.save()).rejects.toBeTruthy();
+		expect(patches).toEqual([{ schema: { is_unique: false } }, { schema: { is_unique: true } }]);
+		expect(store.typeChangeError).toEqual({ kind: 'refused', message: 'Failed to fetch' });
 	});
 });

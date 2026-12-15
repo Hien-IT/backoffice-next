@@ -169,7 +169,7 @@ Lỗi:
 
 | Bước lỗi | Trạng thái sau đó | Giao diện |
 |----------|-------------------|-----------|
-| 1 | Kiểu cũ; web tạo lại các index đã bỏ | Drawer mở; lỗi `type_change_refused` kèm thông báo của API |
+| 1 | Kiểu cũ; web tạo lại các index đã bỏ, kể cả index mà lệnh bỏ không nhận được câu trả lời (có thể đã bị bỏ) | Drawer mở; lỗi `type_change_refused` kèm thông báo của API; index không tạo lại được thì báo tên như dòng 4 (index vẫn còn thì lý do là "Index already exists") |
 | 2 (400 hoặc 500) | Kiểu cũ, dữ liệu cũ (Postgres, MySQL: đo 2026-12-15); web tạo lại các index đã bỏ ở bước 1 | Drawer mở với lựa chọn của admin; `type_change_refused` kèm thông báo của database; `fieldsStore` đã hoàn lại kiểu cũ |
 | 3 | Theo database | Drawer mở; `type_change_not_applied` |
 | 4 (tạo lại sau khi bước 2 lỗi; theo M1 không còn ca tạo lại sau khi kiểu đã đổi) | Kiểu cũ; các index khác vẫn tạo tiếp | Drawer mở; thông báo index chưa tạo lại kèm tên index và lý do, với `persist: true` (thông báo thường tự mất sau 3 giây, `composables/use-notices.ts:45`); index của 030 lỗi ở job nền hiện `failed` ở thẻ Indexes; unique và index thường thấy ở tab Schema. Lượt 2 sửa lời của `type_change_index_failed` thành "kiểu chưa đổi" (xem "Chuỗi mới"). |

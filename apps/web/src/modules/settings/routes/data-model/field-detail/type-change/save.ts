@@ -87,15 +87,22 @@ export async function runTypeChange({ collection, field, body, plan, expected }:
 		}
 	}
 
-	try {
-		for (const row of plan.indexes) {
-			await indexes.remove(row.name);
-			deleted.push(row);
+	// Without an answer the index may be gone as well, so it counts as dropped: created again, or named when that fails.
+	async function drop(request: Promise<unknown>, dropped: () => void) {
+		try {
+			await request;
+			dropped();
+		} catch (error) {
+			if (noAnswer(error)) dropped();
+			throw error;
 		}
+	}
+
+	try {
+		for (const row of plan.indexes) await drop(indexes.remove(row.name), () => deleted.push(row));
 
 		if (plan.unique || plan.indexed) {
-			await fieldsStore.updateField(collection, field, { schema: flags(false) });
-			ownDropped = true;
+			await drop(fieldsStore.updateField(collection, field, { schema: flags(false) }), () => (ownDropped = true));
 		}
 	} catch (error) {
 		await restore();
