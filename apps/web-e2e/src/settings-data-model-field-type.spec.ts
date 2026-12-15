@@ -90,6 +90,9 @@ async function signIn(page: Page) {
 	await expect(page).toHaveURL(CONTENT_URL);
 }
 
+// The Type label ends with the required star, so the select is named "Type Required".
+const TYPE = { name: /^Type\b/ };
+
 /** Opens the field drawer of an existing field (advanced mode, Schema tab). */
 async function openField(page: Page, field: string): Promise<Locator> {
 	await page.goto(`/admin/settings/data-model/${C}/${field}`);
@@ -99,7 +102,7 @@ async function openField(page: Page, field: string): Promise<Locator> {
 }
 
 async function chooseType(page: Page, drawer: Locator, name: string) {
-	await drawer.getByRole('combobox', { name: 'Type', exact: true }).click();
+	await drawer.getByRole('combobox', TYPE).click();
 	await page.getByRole('option', { name, exact: true }).click();
 }
 
@@ -122,7 +125,7 @@ test('proxy-directus: Type and Length stay locked with the API reason only (FR-0
 	await signIn(page);
 	const drawer = await openField(page, 'label');
 
-	await expect(drawer.getByRole('combobox', { name: 'Type', exact: true })).toBeDisabled();
+	await expect(drawer.getByRole('combobox', TYPE)).toBeDisabled();
 	await expect(drawer.getByRole('spinbutton', { name: 'Length' })).toBeDisabled();
 	await expect(drawer.getByText('The type cannot be changed with this API.')).toBeVisible();
 	await expect(drawer.locator('small[id]')).toHaveCount(1);
@@ -137,7 +140,7 @@ test.describe('Backoffice API', () => {
 		await signIn(page);
 		const drawer = await openField(page, 'num_text');
 
-		await drawer.getByRole('combobox', { name: 'Type', exact: true }).click();
+		await drawer.getByRole('combobox', TYPE).click();
 		const options = page.getByRole('option');
 		await expect(options).toHaveText(
 			[
@@ -186,7 +189,7 @@ test.describe('Backoffice API', () => {
 			timeout: 30_000,
 		});
 		await expect(drawer.getByRole('region', { name: 'Message from the database' })).not.toBeEmpty();
-		await expect(drawer.getByRole('combobox', { name: 'Type', exact: true })).toContainText('Integer');
+		await expect(drawer.getByRole('combobox', TYPE)).toContainText('Integer');
 		await expect(page).toHaveURL(new RegExp(`/admin/settings/data-model/${C}/bad_text$`));
 		expect(await scan(page, '[role="dialog"]')).toEqual([]);
 		expect((await fieldOf('bad_text')).type).toBe('string');
@@ -292,7 +295,7 @@ test.describe('Backoffice API', () => {
 			['tags', 'This type cannot be changed to another type on this database.'],
 		]) {
 			const drawer = await openField(page, field!);
-			await expect(drawer.getByRole('combobox', { name: 'Type', exact: true })).toBeDisabled();
+			await expect(drawer.getByRole('combobox', TYPE)).toBeDisabled();
 			await expect(drawer.getByText(reason!)).toBeVisible();
 		}
 
