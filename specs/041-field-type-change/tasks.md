@@ -413,10 +413,11 @@ sáng và tối.
       khóa, giới hạn (FR-040..FR-042, MySQL không ở chế độ kiểm dữ liệu chặt, lúc index bị bỏ tạm, con số M10), các nơi
       dùng field không tự đổi theo kiểu mới (preset, quyền, flow, display template, field sắp xếp, field archive, field
       tên collection của m2a; kết quả M8); không chữ Directus; `web/docs/content.test.ts` xanh.
-- [ ] T059 Thêm ảnh hộp xác nhận vào `e2e/docs-shots/data-model.shots.ts` và chạy
+- [x] T059 Thêm ảnh hộp xác nhận vào `e2e/docs-shots/data-model.shots.ts` và chạy
       `pnpm --filter @backoffice/web-e2e docs:shots` cho tiếng Việt, rồi với `DOCS_LANG=en`; ảnh mới ở
       `web/docs/content/images` và `web/docs/content/images/en`; đặt lại ngôn ngữ của admin về `en-US` sau khi chạy.
-      (Lượt 2 chạy không người: chưa làm, máy không có trình duyệt của Playwright; xem `cl/research.md` "Kết quả lượt 2".)
+      (Xong 2026-12-15, chủ dự án cho tải Chromium của Playwright: ảnh `data-model-3.png` ở hai ngôn ngữ, hộp xác nhận của
+      `price` Số nguyên sang Số thực trên Postgres; chỉ chạy ca mới, `data-model-1` và `-2` không chụp lại.)
 - [x] T060 [P] Rà spec và tài liệu cũ (BẮT BUỘC): tìm trong `specs/`, `docs/speckit/`, `SPECKIT-GUIDE.md`,
       `deploy/README.md`, `tests/parity/README.md`, `design-system/docs/` và `apps/web/src/docs` các câu về ô Type và ô
       Length của field đã có, `useEnvironmentSync`, thẻ Indexes và D-234; chỗ không còn đúng thì thêm ghi chú `(041:

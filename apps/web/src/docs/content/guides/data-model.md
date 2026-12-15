@@ -41,6 +41,8 @@ Trước khi gửi, app mở hộp xác nhận nêu kiểu cũ và kiểu mới,
 display và index sẽ bị bỏ. Database tự chuyển các giá trị đã có; thao tác không hoàn tác được trong app. Nếu database từ
 chối, drawer vẫn mở, hiện thông báo của database và trường giữ kiểu cũ.
 
+![Hộp xác nhận đổi kiểu của trường price từ Số nguyên sang Số thực, kèm cảnh báo mất độ chính xác và nút Đổi kiểu](./images/data-model-3.png)
+
 Các nhóm của bảng dưới:
 
 - **An toàn**: mọi giá trị chuyển được, không mất gì.

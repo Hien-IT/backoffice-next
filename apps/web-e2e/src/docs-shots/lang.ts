@@ -71,6 +71,9 @@ const EN: Record<string, string> = {
 	Index: 'Indexes',
 	'Tải extension lên': 'Upload extension',
 	Passkey: 'Passkeys',
+	Kiểu: 'Type',
+	'Số thực': 'Float',
+	Lưu: 'Save',
 };
 
 export function L(text: string): string {

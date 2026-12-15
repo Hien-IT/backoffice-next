@@ -535,7 +535,7 @@ Nội dung đã áp:
   đóng được bằng bàn phím sau khi đóng drawer); (2) ô giá trị mặc định JSON của tab Schema (CodeMirror) không có nhãn
   (axe `label`) với mọi field `json`, có từ trước 041.
 - Không làm được khi chạy không người: T059 (ảnh `docs:shots`: máy không có trình duyệt của Playwright, tải về cần chủ
-  dự án cho phép; mục docs mới chưa có ảnh), T062 (kiểm tay mười một bước, VoiceOver, SC-001 dưới 1 phút, bước Directus
+  dự án cho phép; làm xong cùng ngày sau khi chủ dự án cho phép, xem `tasks.md` T059), T062 (kiểm tay mười một bước, VoiceOver, SC-001 dưới 1 phút, bước Directus
   app). E2E `settings-data-model-field-type.spec.ts` chỉ chạy ở CI `e2e-web` (cùng lý do); test trình duyệt chạy tại máy
   bằng Chromium cài sẵn (CocCoc) qua cấu hình tạm ngoài repo.
 - CI 49481380837 (commit b7dc0c09): `quality`, `parity` (Postgres, SQLite, MySQL), `e2e-web` ở cả ba cấu hình xanh; chỉ

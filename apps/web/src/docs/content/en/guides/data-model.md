@@ -42,6 +42,8 @@ and the default value, interface, display and indexes that will be removed. The 
 the change cannot be undone in the app. If the database refuses, the drawer stays open with the database's message and
 the field keeps its type.
 
+![Confirmation dialog that changes the type of price from Integer to Float, with the warning about lost precision and the Change Type button](./images/data-model-3.png)
+
 The groups of the table below:
 
 - **Safe**: every value converts, nothing is lost.
