@@ -360,6 +360,28 @@ describe.skipIf(SQLITE)('group 3: the data each loss changes without an error (F
 			expect(f.expected(row![f.name]), `${f.name} (${f.loss}): ${JSON.stringify(row![f.name])}`).toBe(true);
 		});
 	});
+
+	it('strings beyond float(10,5) or a time with an offset: Postgres changes them, MySQL refuses; same at both apps (M12)', async () => {
+		const C = `${P}_m12`;
+		const fields = [
+			{ name: 'string_float', type: 'string', to: 'float', values: ['123456789.123'], postgres: 123456790 },
+			{ name: 'text_float', type: 'text', to: 'float', values: ['123456789.123'], postgres: 123456790 },
+			{ name: 'string_time', type: 'string', to: 'time', values: ['12:34:56+07:00'], postgres: '12:34:56' },
+		];
+		const steps = [...fields.map((f) => patch(C, f.name, patchBody(f.to))), ...reads(C)];
+
+		const { directus } = await ddlScenario(db, steps, { tables: [C], setup: setupOf(C, fields) });
+		const r = directus.responses;
+		const after = byField(r[fields.length]!);
+		const [row] = rowsOf(r[fields.length + 1]!);
+
+		fields.forEach((f, i) => {
+			const label = `${f.name}: ${r[i]!.status} ${r[i]!.text}`;
+			expect(r[i]!.status, label).toBe(MYSQL ? (f.to === 'time' ? 500 : 400) : 200);
+			expect(after[f.name].type, label).toBe(MYSQL ? f.type : f.to);
+			expect(row![f.name], label).toBe(MYSQL ? f.values[0] : f.postgres);
+		});
+	});
 });
 
 describe('requests around the type change (M1, M3, M4, M5, M11; contracts/tests.md)', () => {
@@ -579,9 +601,9 @@ describe('030 indexes through the requests of the web (Backoffice only; M1, rese
 	const BASE = `/backoffice/collections/${C}/indexes`;
 	const bo = (method: string, path: string, body?: unknown) => appRequest('backoffice', method, path, body);
 
-	const settled = async (name: string) => {
+	const settled = async (name: string, base = BASE) => {
 		for (let started = Date.now(); Date.now() - started < 120_000; await new Promise((r) => setTimeout(r, 500))) {
-			const row = (await bo('GET', BASE)).data.find((r: any) => r.name === name);
+			const row = (await bo('GET', base)).data.find((r: any) => r.name === name);
 			if (row && row.status !== 'creating') return row;
 		}
 
@@ -633,4 +655,49 @@ describe('030 indexes through the requests of the web (Backoffice only; M1, rese
 			]);
 		},
 	);
+
+	// T066: the own index of the field next to a composite one. MySQL reads `is_indexed` from a plain index that starts
+	// with the column only, so the web names and drops the own index too; without that the database refuses the change.
+	it.skipIf(!MYSQL)('MySQL: the own index goes before a change to text, next to a composite one (FR-024)', async () => {
+		const M = `${P}_own`;
+		const base = `/backoffice/collections/${M}/indexes`;
+		const flag = async (field: string) => {
+			// The routes of 030 do not clear the schema cache; any PATCH /fields does.
+			await bo('PATCH', `/fields/${M}/id`, { meta: { note: field } });
+			return (await bo('GET', `/fields/${M}/${field}`)).data.schema.is_indexed;
+		};
+
+		try {
+			await setupOf(M, [
+				{ name: 'own', type: 'string', values: ['x', 'y'], schema: { is_indexed: true } },
+				{ name: 'lead', type: 'string', values: ['x', 'y'] },
+				{ name: 'uq_lead', type: 'string', values: ['x', 'y'] },
+			])();
+
+			const names: string[] = [];
+
+			for (const body of [{ fields: ['lead', 'own'] }, { fields: ['uq_lead', 'own'], unique: true }]) {
+				const { name } = (await bo('POST', base, body)).data;
+				expect(await settled(name, base)).toMatchObject({ status: 'ready' });
+				names.push(name);
+			}
+
+			expect([await flag('own'), await flag('lead'), await flag('uq_lead')]).toEqual([true, true, false]);
+
+			// The requests of the web: the 030 indexes, the own one, the type.
+			for (const name of names) await bo('DELETE', `${base}/${name}`);
+			await expect(bo('PATCH', `/fields/${M}/own`, patchBody('text'))).rejects.toThrow(/ 500 /);
+			await bo('PATCH', `/fields/${M}/own`, { schema: { is_indexed: false } });
+			await bo('PATCH', `/fields/${M}/own`, patchBody('text'));
+
+			expect((await bo('GET', `/fields/${M}/own`)).data).toMatchObject({ type: 'text', schema: { is_indexed: false } });
+			expect((await bo('GET', `/items/${M}?sort=id&fields=own`)).data.map((item: any) => item.own)).toEqual([
+				'x',
+				'y',
+				null,
+			]);
+		} finally {
+			await cleanupTables('backoffice', [M]);
+		}
+	});
 });

@@ -610,6 +610,33 @@ describe('type change of an existing field (spec 041)', () => {
 		expect(useFieldsStore().hydrate).toHaveBeenCalled();
 	});
 
+	it('T064: an error after the type was changed is an ordinary one, never "the field keeps its type"', async () => {
+		vi.mocked(useFieldsStore().hydrate).mockRejectedValue(new TypeError('Failed to fetch'));
+		const store = await edit({ field: { type: 'integer' } });
+
+		await expect(store.save()).resolves.toBeUndefined();
+		expect(patches).toHaveLength(1);
+		expect(store.typeChangeError).toBeNull();
+		expect(useNotices().dialogs.value).toHaveLength(1);
+	});
+
+	it.each(['', '0', '-5', '255.9'])(
+		'T065: Length "%s" keeps the current length and is not sent',
+		async (max_length) => {
+			const upsert = vi.spyOn(useFieldsStore(), 'upsertField').mockResolvedValue(undefined as never);
+			const store = await edit({ field: { schema: { max_length: max_length as never } } });
+			expect(store.pendingTypeChange).toBeNull();
+			await store.save();
+			expect(upsert).not.toHaveBeenCalled();
+
+			store.update({ field: { schema: { max_length: max_length as never, is_nullable: false }, meta: { note: 'n' } } });
+			await store.save();
+			expect(upsert.mock.calls).toEqual([
+				['articles', 'code', { schema: { is_nullable: false }, meta: { note: 'n' } }],
+			]);
+		},
+	);
+
 	it('FR-026: indexes go first, in order; the type PATCH after them (T047)', async () => {
 		idx.rows = [
 			{ name: 'articles_code_title_index', fields: ['code', 'title'], type: 'btree', unique: false },

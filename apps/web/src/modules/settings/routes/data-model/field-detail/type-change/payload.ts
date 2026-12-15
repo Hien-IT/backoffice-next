@@ -26,9 +26,12 @@ export interface PendingTypeChange {
 
 const DEFAULT_LENGTH = 255;
 
+/** A cleared input of the form gives ''. */
+const blank = (value: unknown) => value === null || value === undefined || value === '';
+
+/** The whole number the API makes of the value (`12.5` is varchar(12)); null when it is no length. */
 function length(value: unknown): number | null {
-	if (value === null || value === undefined || value === '') return null;
-	const number = Number(value);
+	const number = blank(value) ? 0 : Math.trunc(Number(value));
 	return Number.isInteger(number) && number > 0 ? number : null;
 }
 
@@ -61,7 +64,8 @@ export function pendingTypeChange(input: {
 	let loss: TypeChangeLoss | null = null;
 
 	if (from === to) {
-		if (lengthFrom !== null && lengthTo !== null && lengthTo < lengthFrom) loss = 'truncate';
+		// No current length is an unlimited column.
+		if (lengthTo !== null && lengthTo < (lengthFrom ?? Infinity)) loss = 'truncate';
 	} else if (pair?.loss) {
 		loss = pair.loss;
 	} else if (to === 'string' && lengthTo !== null && lengthTo < DEFAULT_LENGTH) {
@@ -83,7 +87,11 @@ export function pendingTypeChange(input: {
 		group: pair?.group ?? null,
 		loss,
 		defaultDropped:
-			from !== to && originalDefault !== null && originalDefault !== undefined && sentDefault === null
+			from !== to &&
+			originalDefault !== null &&
+			originalDefault !== undefined &&
+			sentDefault !== undefined &&
+			blank(sentDefault)
 				? originalDefault
 				: undefined,
 		metaDropped,
@@ -102,9 +110,12 @@ export function typeChangePayload(fieldUpdates: DeepPartial<Field>, original: De
 	if (to === 'string') schema['max_length'] = targetLength(to, schema['max_length'], original) ?? DEFAULT_LENGTH;
 
 	if (to === 'decimal' || to === 'float') {
-		schema['numeric_precision'] ??= original.schema?.numeric_precision ?? 10;
-		schema['numeric_scale'] ??= original.schema?.numeric_scale ?? 5;
+		if (blank(schema['numeric_precision'])) schema['numeric_precision'] = original.schema?.numeric_precision ?? 10;
+		if (blank(schema['numeric_scale'])) schema['numeric_scale'] = original.schema?.numeric_scale ?? 5;
 	}
+
+	// A default typed, then cleared, is no default (FR-017).
+	if (to !== original.type && schema['default_value'] === '') schema['default_value'] = null;
 
 	const body: DeepPartial<Field> = { ...fieldUpdates, type: to, schema: schema as DeepPartial<Field>['schema'] };
 	if (body.meta && isEqual(body.meta, {})) delete body.meta;

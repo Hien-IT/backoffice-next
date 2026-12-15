@@ -1,13 +1,16 @@
 // Spec 041 (FR-039, SC-009, contracts/tests.md "E2E"): the type and length change of an existing field in the field
-// drawer of Data Model. At proxy-api and cors: string to integer (converted values; the field list reads the new type
-// without a page load), a row the database cannot convert (the error stays in the drawer), decimal to integer (the
-// rounding sentence, 1.5 becomes 2), a unique field inside a composite index of spec 030 to bigInteger (the indexes are
-// kept), the length down then up; at proxy-api: Cancel sends nothing, locked fields with their reason. At proxy-directus
-// (the API is Directus): Type and Length stay locked with the "API" reason only. The web env runs Postgres.
+// drawer of Data Model. At proxy-api and cors: string to integer (converted values; the field list, the Content page and
+// the item form read the new type without a page load), a row the database cannot convert (the error stays in the
+// drawer), decimal to integer (the rounding sentence, 1.5 becomes 2), a unique field inside a composite index of spec
+// 030 to bigInteger (the indexes are kept), the length down then up; at proxy-api: Cancel sends nothing, locked fields
+// with their reason. At proxy-directus (the API is Directus): Type and Length stay locked with the "API" reason only.
+// The web env runs Postgres.
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { AdminApi } from './helpers/api.js';
 import { ADMIN, CONTENT_URL, DATA_PREFIX, e2eConfig } from './helpers/config.js';
+import { waitForTable } from './helpers/content.js';
+import { moduleBar, moduleNavigation } from './helpers/layout.js';
 import { login } from './helpers/login.js';
 import { expect, test } from './helpers/requests.js';
 
@@ -170,9 +173,22 @@ test.describe('Backoffice API', () => {
 
 		await expect(page).toHaveURL(new RegExp(`/admin/settings/data-model/${C}$`), { timeout: 30_000 });
 		await expect(page.locator('[title^="Num Text (Integer)"]').first()).toBeVisible();
-		expect(await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload)).toBe(true);
 		expect((await fieldOf('num_text')).type).toBe('integer');
 		expect((await items()).map((row) => row['num_text'])).toEqual([12, 34]);
+
+		// The Content page and the item form, reached from the menus (FR-030).
+		await (await moduleBar(page)).locator('a[href="/admin/content"]').click();
+		await expect(page).toHaveURL(CONTENT_URL);
+		// Content opens a collection by itself; a click on the link of the open one would leave the menu open below `xl`.
+		if (!page.url().endsWith(`/${C}`))
+			await (await moduleNavigation(page)).locator(`a[href="/admin/content/${C}"]`).click();
+		const table = await waitForTable(page);
+		await expect(table.getByRole('cell', { name: '34', exact: true })).toBeVisible();
+		await table.getByRole('cell', { name: '12', exact: true }).click();
+		await expect(page).toHaveURL(new RegExp(`/admin/content/${C}/\\d+$`));
+		// A string field has a text box here.
+		await expect(page.getByRole('spinbutton', { name: 'Num Text' })).toHaveValue('12');
+		expect(await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload)).toBe(true);
 	});
 
 	test('a value the database cannot convert: the error stays in the drawer, the field keeps its type (FR-029)', async ({

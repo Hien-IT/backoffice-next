@@ -1,7 +1,7 @@
 // Spec 041 (T031, T041, T048; FR-019..FR-022, FR-026, recipe Q-59 question 3): the confirm dialog in chromium: its
 // parts per pair, the loss sentences, the dropped indexes, the keyboard (Cancel focused, Tab kept inside, Esc back to
 // the save button, Enter on the danger button), no count of rows, axe light and dark after the animations.
-import { userEvent } from '@vitest/browser/context';
+import { page, userEvent } from '@vitest/browser/context';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import axe from 'axe-core';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -150,7 +150,8 @@ describe('TypeChangeDialog', () => {
 		);
 	});
 
-	test('the indexes deleted for good, each name whole and wrapped (T048)', async () => {
+	test('the indexes deleted for good, each name whole and wrapped, at 375 px too (T048)', async () => {
+		await page.viewport(375, 800);
 		const long = `articles_${'very_long_field_name_'.repeat(3)}title_index`;
 		await open({ ...GROUP_2, to: 'json', indexesDropped: [long, 'articles_code_trgm'] });
 
@@ -159,6 +160,8 @@ describe('TypeChangeDialog', () => {
 		const names = [...dropped.querySelectorAll('li code')];
 		expect(names.map((n) => n.textContent)).toEqual([long, 'articles_code_trgm']);
 		expect(names[0]!.getBoundingClientRect().right).toBeLessThanOrEqual(dialog()!.getBoundingClientRect().right);
+		expect(dialog()!.getBoundingClientRect().right).toBeLessThanOrEqual(375);
+		expect(dialog()!.scrollWidth).toBeLessThanOrEqual(dialog()!.clientWidth);
 	});
 
 	test('keyboard: Cancel focused on open, Tab stays inside, Esc closes the dialog only and focuses the save button', async () => {

@@ -56,6 +56,24 @@ describe('pendingTypeChange', () => {
 		expect(pending(original, field('string', { max_length: 1000 }))).toMatchObject({ loss: null, lengthTo: 1000 });
 	});
 
+	test('T065: a decimal length is the whole number the API reads; what is no length keeps the current one', () => {
+		const original = field('string', { max_length: 255 });
+		expect(pending(original, field('string', { max_length: '12.5' }))).toMatchObject({
+			lengthTo: 12,
+			loss: 'truncate',
+		});
+		for (const max_length of ['', '0', '-5', '0.5', null])
+			expect(pending(original, field('string', { max_length })), String(max_length)).toBeNull();
+	});
+
+	test('T065: a length on a column without one can cut values', () => {
+		expect(pending(field('string', { max_length: null }), field('string', { max_length: '100' }))).toMatchObject({
+			lengthFrom: null,
+			lengthTo: 100,
+			loss: 'truncate',
+		});
+	});
+
 	test('FR-014: a string target shorter than 255 from another type can cut values', () => {
 		expect(pending(field('integer'), field('string', { max_length: 10 }))?.loss).toBe('truncate');
 		expect(pending(field('integer'), field('string', { max_length: 255 }))?.loss).toBeNull();
@@ -71,6 +89,8 @@ describe('pendingTypeChange', () => {
 			defaultDropped: undefined,
 			metaDropped: [],
 		});
+		// T068: typed, then cleared: the input gives ''.
+		expect(pending(original, field('integer', { default_value: '' }))?.defaultDropped).toBe('x');
 		const chosen = field('integer', { default_value: null }, { interface: 'slider', display: 'formatted-value' });
 		expect(pending(original, chosen)?.metaDropped).toEqual([]);
 	});
@@ -121,6 +141,22 @@ describe('typeChangePayload', () => {
 			typeChangePayload({ type: 'float' } as never, field('decimal', { numeric_precision: 12, numeric_scale: 2 }))
 				.schema,
 		).toEqual({ numeric_precision: 12, numeric_scale: 2 });
+	});
+
+	test('T068: a cleared default is null, a cleared precision or scale the default of the form', () => {
+		const schema = { default_value: '', numeric_precision: '', numeric_scale: '' };
+		expect(typeChangePayload({ type: 'decimal', schema } as never, field('integer')).schema).toEqual({
+			default_value: null,
+			numeric_precision: 10,
+			numeric_scale: 5,
+		});
+		// Length only: the default is an ordinary edit of the form, as before.
+		expect(
+			typeChangePayload({ schema: { max_length: 9, default_value: '' } } as never, field('string')).schema,
+		).toEqual({
+			max_length: 9,
+			default_value: '',
+		});
 	});
 
 	test('the interface and display null when they do not fit (R5); no extra keys', () => {

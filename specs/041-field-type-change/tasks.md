@@ -526,3 +526,39 @@ Task: "Viết fd/FieldDetail.browser.test.ts"
 - [Inference] Tên job CI (`quality`, `parity`, `e2e-web`) lấy theo các feature trước; kiểm lại bằng `gh run view` khi
   theo dõi.
 - [Unverified] Database của E2E là Postgres theo profile `web`; kiểm khi viết T057 (`cl/contracts/tests.md`).
+
+---
+
+## Phase 11: Convergence
+
+Thêm bởi `/speckit.converge` lần 1 (2026-12-15), sau lượt 2. Không task nào sửa `apps/api`.
+
+- [x] T064 Sửa `save()` trong `fd/store/index.ts`: chỉ `TypeChangeError` là lỗi đổi kiểu; lỗi xảy ra sau khi PATCH đổi
+      kiểu đã thành công (ví dụ `fieldsStore.hydrate` mất kết nối) đi theo đường của lần lưu thường, không báo "database
+      từ chối, field giữ kiểu cũ"; ca mới trong `fd/store/index.test.ts` per FR-028, FR-029, FR-031 (contradicts)
+- [x] T065 Sửa ô Length của field `string` đã có (`tc/payload.ts`, `fd/store/index.ts`): số lẻ đọc như API đọc (phần
+      nguyên) nên có hộp xác nhận; giá trị không dùng được (0, số âm, ô đã xóa trống) nghĩa là giữ độ dài hiện tại và
+      không nằm trong request; độ dài hiện tại không giới hạn (`max_length` null) đổi sang một độ dài có cảnh báo cắt
+      chuỗi; ca mới trong `tc/payload.test.ts`, `fd/store/index.test.ts` per FR-013, FR-014, FR-019, FR-023 (contradicts)
+- [x] T066 Sửa `tc/index-plan.ts`: trên MySQL `is_indexed` chỉ do index không unique có field ở cột đầu, nên index
+      thường của field được nêu tên và bỏ trước khi index ghép 030 có field ở cột sau hoặc là unique; ca mới trong
+      `tc/index-plan.test.ts`; đo bằng một ca parity MySQL (chỉ Backoffice, chuỗi request của web) trong
+      `tests/parity/src/schema/field-type-change.test.ts` per FR-024, FR-026 (partial)
+- [x] T067 Thêm vào ca `string` → `integer` của `e2e/settings-data-model-field-type.spec.ts` bước mở trang Content của
+      collection và form item từ menu, không tải lại trang: bảng hiện 12 và 34, ô của field trong form là ô số per
+      FR-030, FR-039, contracts/tests.md "E2E" (partial)
+- [x] T068 Coi chuỗi rỗng là trống trong `tc/payload.ts` khi đổi kiểu: mặc định gõ rồi xóa thì hộp nêu mặc định cũ bị bỏ
+      và request gửi `null`; precision và scale đã xóa lấy mặc định; form tạo field không đổi; ca mới trong
+      `tc/payload.test.ts` per FR-015, FR-017 (partial)
+- [x] T069 [P] Thêm vào test trình duyệt các trạng thái còn thiếu: axe sáng và tối cho lỗi "chưa rõ kết quả" và cho toast
+      index chưa tạo lại (`fd/FieldDetail.browser.test.ts`), tên index dài trong hộp ở cửa sổ rộng 375 px
+      (`tc/TypeChangeDialog.browser.test.ts`) per SC-008, contracts/tests.md "Test trình duyệt" (partial)
+- [x] T070 [P] Thêm vào `tests/parity/src/schema/field-type-change.test.ts` các ca MySQL từ chối còn thiếu của nhóm 3:
+      `string`, `text` → `float` có số lớn hơn cột `float(10,5)`, `string` → `time` có múi giờ; Postgres 200 với dữ liệu
+      của bảng M12 per FR-038, contracts/tests.md dòng "Cặp nhóm 3" (partial)
+- [ ] T071 [P] Kiểm request ở `proxy-directus` trong `e2e/settings-data-model-field-type.spec.ts`: mở drawer của field đã
+      có chỉ gửi `GET /fields/:collection/:field` như trước 041 per SC-009, contracts/tests.md "E2E" (partial)
+      (Chưa làm, chờ chủ dự án: chạy thử tại máy ngày 2026-12-15, API Directus, chromium. Ở cửa sổ rộng 1280 px ca này
+      xanh. Ở 768 px ca đỏ: mở drawer gửi thêm `GET /backoffice/sync`. Lý do: dưới 1280 px menu Settings nằm trong drawer
+      chưa mở, nên probe của 032 chưa chạy trước đó; `contracts/web.md` "Nhận biết API và vendor" ghi probe chạy ở mọi
+      trang Settings là chưa đúng với cửa sổ hẹp, và kết quả trái FR-003, SC-009. Ca test và cách sửa chưa commit.)

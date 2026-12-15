@@ -2,7 +2,7 @@
 import type { Collection, Field, LocalType, Relation } from '@directus/types';
 import type { DeepPartial } from './types.ts';
 import { getEndpoint } from '@directus/utils';
-import { cloneDeep, get, has, isEmpty, mergeWith, orderBy, set, sortBy } from 'lodash-es';
+import { cloneDeep, get, has, isEmpty, mergeWith, orderBy, set, sortBy, unset } from 'lodash-es';
 import { defineStore } from 'pinia';
 import { computed } from 'vue';
 import * as alterations from './alterations/index.ts';
@@ -21,7 +21,7 @@ import { useEnvironmentSync } from '../../../../../../composables/use-environmen
 import { applyTypeChange, pruneTypeChange } from '../type-change/alteration.ts';
 import { indexPlan } from '../type-change/index-plan.ts';
 import { type PendingTypeChange, pendingTypeChange, typeChangePayload } from '../type-change/payload.ts';
-import { apiMessage, runTypeChange, TypeChangeError, type TypeChangeFailure } from '../type-change/save.ts';
+import { runTypeChange, TypeChangeError, type TypeChangeFailure } from '../type-change/save.ts';
 
 export function syncFieldDetailStoreProperty(path: string, defaultValue?: any) {
 	const fieldDetailStore = useFieldDetailStore();
@@ -298,6 +298,12 @@ export const useFieldDetailStore = defineStore('fieldDetailStore', {
 			const pending = this.pendingTypeChange;
 			const collection = this.collection;
 
+			// No change is pending, so what the Length input of an existing field holds means its current length (FR-023).
+			if (!pending && this.originalField && has(this.fieldUpdates, 'schema.max_length')) {
+				unset(this.fieldUpdates, 'schema.max_length');
+				if (isEmpty(this.fieldUpdates.schema)) delete this.fieldUpdates.schema;
+			}
+
 			this.saving = true;
 			this.typeChangeError = null;
 
@@ -344,15 +350,13 @@ export const useFieldDetailStore = defineStore('fieldDetailStore', {
 				await fieldsStore.hydrate({ skipTranslation: true });
 				if (pending) void useCollectionIndexes(collection).load();
 			} catch (error) {
-				if (!pending) {
+				// Also an error after the type was changed: the field does not keep its type then.
+				if (!(error instanceof TypeChangeError)) {
 					unexpectedError(error);
 					return;
 				}
 
-				this.typeChangeError =
-					error instanceof TypeChangeError
-						? { kind: error.kind, message: error.detail }
-						: { kind: 'refused', message: apiMessage(error) };
+				this.typeChangeError = { kind: error.kind, message: error.detail };
 
 				// The field and the Indexes card as the database has them now (FR-031: also after no answer).
 				await fieldsStore.hydrate({ skipTranslation: true }).catch(() => undefined);

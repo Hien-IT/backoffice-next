@@ -52,12 +52,13 @@ export function indexPlan(
 		(row) => row.fields.includes(field) && (row.type === 'trigram' ? !textTarget : unindexable),
 	);
 
-	// The schema flags also read an index of spec 030 (Postgres: a one-column plain index; MySQL: any index with the
-	// column, and a one-column unique one): those are deleted above and are not the field's own.
-	// shortcut: a field with both its own index and such a 030 index keeps its own one, so the database refuses the
-	// change (shown in the drawer, the deleted indexes are created again); find the own index by name when it matters.
+	// The schema flags also read an index of spec 030 (a one-column one; MySQL: a plain one that starts with the column,
+	// T066): those are deleted above and are not the field's own.
+	// shortcut: on MySQL a field with both its own index and a composite one that starts with it keeps its own one, so
+	// the database refuses the change (shown in the drawer, the deleted indexes are created again). Upgrade when the API
+	// answers the index names of a column: the flag alone cannot tell the two apart.
 	const explainsIndexed = (row: CollectionIndex) =>
-		row.type === 'btree' && (vendor === 'mysql' || (row.fields.length === 1 && !row.unique));
+		row.type === 'btree' && !row.unique && row.fields[0] === field && (vendor === 'mysql' || row.fields.length === 1);
 	const explainsUnique = (row: CollectionIndex) => row.type === 'btree' && row.unique && row.fields.length === 1;
 
 	const unique =

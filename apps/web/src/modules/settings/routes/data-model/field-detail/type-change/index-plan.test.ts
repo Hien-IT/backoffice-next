@@ -56,7 +56,7 @@ describe('indexPlan', () => {
 			unique: false,
 			indexed: false,
 		});
-		// MySQL reads any index with the column as `is_indexed`.
+		// MySQL reads a composite index that starts with the column as `is_indexed`.
 		expect(indexPlan('mysql', 'articles', field('string', { is_indexed: true }), 'json', [composite])).toMatchObject({
 			indexed: false,
 		});
@@ -64,6 +64,20 @@ describe('indexPlan', () => {
 		expect(
 			indexPlan('postgres', 'articles', field('string', { is_unique: true, is_primary_key: true }), 'json', []).unique,
 		).toBe(false);
+	});
+
+	test('T066: MySQL reads is_indexed from a plain index that starts with the column, no other 030 index explains it', () => {
+		const second = row('articles_title_code_index', ['title', 'code']);
+		const uniqueRow = row('articles_code_title_unique', ['code', 'title'], 'btree', true);
+		const indexed = field('string', { is_indexed: true });
+
+		expect(indexPlan('mysql', 'articles', indexed, 'text', [second, uniqueRow])).toEqual({
+			indexes: [second, uniqueRow],
+			unique: false,
+			indexed: true,
+			names: ['articles_title_code_index', 'articles_code_title_unique', 'articles_code_index'],
+		});
+		expect(indexPlan('mysql', 'articles', indexed, 'text', [second, composite]).indexed).toBe(false);
 	});
 
 	test('nothing without a known vendor, or when the type stays (length only, FR-024)', () => {

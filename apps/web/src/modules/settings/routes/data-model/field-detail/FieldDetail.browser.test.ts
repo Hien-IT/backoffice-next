@@ -199,14 +199,34 @@ test('an index that cannot be created again: a persistent toast in the status re
 	expect(toast()).toBeUndefined();
 }, 15_000);
 
-test.each(['light', 'dark'])('axe (%s): the drawer with the error and the toast', async (theme) => {
+// `integer`, not json: the JSON default value editor of the Schema tab has no label (axe `label`) for any json field, also
+// before 041; reported to the owner, not part of this change.
+test.each(['light', 'dark'])('axe (%s): the drawer with the error and the toast of an index', async (theme) => {
 	if (theme === 'dark') document.documentElement.classList.add('dark');
-	// Text, not json: the JSON default value editor of the Schema tab has no label (axe `label`) for any json field,
-	// also before 041; reported to the owner, not part of this change.
-	await open({ [PATCH]: () => json({ errors: [{ message: MESSAGE }] }, 400) }, 'text');
+	const row = { id: 'i2', name: 'bo_t041_col_code_trgm', fields: ['code'], type: 'trigram', unique: false };
+	await open(
+		{
+			[`GET ${INDEXES}`]: () => json({ data: [row], meta: { trigram: true, concurrent: true } }),
+			[`DELETE ${INDEXES}/${row.name}`]: () => new Response(null, { status: 204 }),
+			[`POST ${INDEXES}`]: () => json({ errors: [{ message: 'out of disk' }] }, 400),
+			[PATCH]: () => json({ errors: [{ message: MESSAGE }] }, 400),
+		},
+		'integer',
+	);
 	await saveAndConfirm();
-	await animationsDone();
 
+	const status = document.querySelector('[role="status"]')!;
+	expect(status.textContent).toContain(row.name);
+	expect(await seriousViolations(status)).toEqual([]);
 	expect(await seriousViolations(errorBlock()!)).toEqual([]);
+	expect(await seriousViolations(document.querySelector('[role="dialog"]')!)).toEqual([]);
+});
+
+test.each(['light', 'dark'])('axe (%s): the drawer with the "unknown" error', async (theme) => {
+	if (theme === 'dark') document.documentElement.classList.add('dark');
+	await open({ [PATCH]: () => Promise.reject(new TypeError('Failed to fetch')) }, 'integer');
+	await saveAndConfirm();
+
+	expect(errorBlock()!.textContent).toContain(t('type_change_unknown'));
 	expect(await seriousViolations(document.querySelector('[role="dialog"]')!)).toEqual([]);
 });
