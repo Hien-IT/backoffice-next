@@ -48,7 +48,11 @@ export function runIndexJob(row: IndexRow, ctx: JobContext): Promise<void> {
 
 		try {
 			if (row.type === 'trigram' && ctx.client === 'postgres') {
-				await ctx.knex.raw('CREATE EXTENSION IF NOT EXISTS pg_trgm');
+				// Backoffice (spec 030, D-210): IF NOT EXISTS is not safe against a concurrent create (another job, another
+				// replica). Postgres raises this duplicate key only after the other session committed, so pg_trgm is there.
+				await ctx.knex.raw('CREATE EXTENSION IF NOT EXISTS pg_trgm').catch((err) => {
+					if (err?.code !== '23505' || err.constraint !== 'pg_extension_name_index') throw err;
+				});
 			}
 
 			await ctx.helpers.createIndex(row.collection, row.fields, {

@@ -44,14 +44,15 @@ interface Row {
 	missing: boolean | null;
 }
 
-const list = async (): Promise<{ data: Row[]; meta: { trigram: boolean; concurrent: boolean } }> => bo('GET', BASE);
+const list = async (collection = C): Promise<{ data: Row[]; meta: { trigram: boolean; concurrent: boolean } }> =>
+	bo('GET', `/backoffice/collections/${collection}/indexes`);
 
 /** Polls until the row is no longer `creating`. */
-async function settled(name: string, timeoutMs = 120_000): Promise<Row> {
+async function settled(name: string, collection = C, timeoutMs = 120_000): Promise<Row> {
 	const started = Date.now();
 
 	for (;;) {
-		const row = (await list()).data.find((r) => r.name === name);
+		const row = (await list(collection)).data.find((r) => r.name === name);
 		if (row && row.status !== 'creating') return row;
 		if (Date.now() - started > timeoutMs) throw new Error(`${name} still ${row?.status ?? 'absent'} after ${timeoutMs} ms`);
 		await new Promise((r) => setTimeout(r, 500));
@@ -251,6 +252,49 @@ describe('US1: a composite unique index', () => {
 });
 
 describe('US2: trigram', () => {
+	// CREATE EXTENSION IF NOT EXISTS fails with 23505 when another session creates the extension at the same moment. An
+	// open transaction of this test holds both jobs at that statement, so they always race once it ends.
+	it.skipIf(!PG)('two jobs at once on a database without pg_trgm are both ready', async () => {
+		const pair = [`${C}_a`, `${C}_b`];
+		for (const name of pair) await createUserCollection(name, [{ field: 'name', type: 'string', meta: {} }]);
+
+		try {
+			// No CASCADE: a trigram index of another suite must stay.
+			await db.raw('DROP EXTENSION IF EXISTS pg_trgm');
+			const trx = await db.transaction();
+
+			try {
+				await trx.raw('CREATE EXTENSION pg_trgm');
+
+				for (const collection of pair) {
+					await bo('POST', `/backoffice/collections/${collection}/indexes`, { fields: ['name'], type: 'trigram' });
+				}
+
+				await vi.waitFor(
+					async () => {
+						const { rows } = await db.raw(
+							`SELECT 1 FROM pg_stat_activity WHERE query LIKE 'CREATE EXTENSION%' AND wait_event_type = 'Lock'`,
+						);
+						expect(rows).toHaveLength(2);
+					},
+					{ timeout: 30_000, interval: 100 },
+				);
+			} finally {
+				await trx.rollback();
+			}
+
+			const rows = [];
+			for (const collection of pair) rows.push(await settled(`${collection}_name_trgm`, collection));
+			expect(rows.map(({ status, error }) => ({ status, error }))).toEqual([
+				{ status: 'ready', error: null },
+				{ status: 'ready', error: null },
+			]);
+		} finally {
+			await db.raw('CREATE EXTENSION IF NOT EXISTS pg_trgm');
+			for (const name of pair) await bo('DELETE', `/collections/${name}`).catch(() => undefined);
+		}
+	});
+
 	it(PG ? 'builds a GIN index on lower(name) that ?search= uses' : 'is refused outside PostgreSQL', async () => {
 		const res = await at('backoffice', { method: 'POST', path: BASE, body: { fields: ['name'], type: 'trigram' } });
 

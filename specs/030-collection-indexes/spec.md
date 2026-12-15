@@ -276,7 +276,7 @@ tạo index ghép: giống nhau trừ các mã D-210.x.
 
 - **FR-011**: Trước index trigram đầu tiên, Backoffice PHẢI cài phần mở rộng `pg_trgm` nếu chưa có (lệnh idempotent);
   không có quyền thì dòng chuyển `failed` với thông điệp nêu lệnh để DBA chạy (job nền; sửa khi plan 2026-11-03), không
-  tạo index.
+  tạo index. Hai job cùng cài một lúc (một hay nhiều replica) thì cả hai PHẢI tạo được index (sửa 2026-12-15).
 - **FR-012**: Index trigram PHẢI đặt trên đúng biểu thức mà tìm kiếm và filter `_icontains` của Backoffice/Directus dùng
   (chữ thường của cột), để chúng dùng được index; câu tìm kiếm và kết quả không đổi. Planner có dùng hay không do Postgres
   quyết định: với `?search=` ở bảng lớn thì không (FR-024), nên nhãn và hướng dẫn trong dialog nói "contains" (chủ dự
@@ -453,6 +453,14 @@ Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đ
 - C1, C2, C3: tasks thêm assert activity (FR-016a), case `/utils/import` ở parity (D-210.4), 400 khi xóa collection
   đang `creating`.
 - LOW: FR-018 `missing` là cờ; FR-013 tên lạ → 403; FR-005 thứ tự liệt kê.
+
+### Sửa lỗi 2026-12-15 (gặp khi đo feature 041)
+
+- FR-011: hai job trigram chạy cùng lúc trên database chưa có `pg_trgm` thì một dòng `failed` với `duplicate key value
+  violates unique constraint "pg_extension_name_index"`: `CREATE EXTENSION IF NOT EXISTS` của Postgres không an toàn khi
+  hai phiên cùng chạy. Job nay coi riêng lỗi `23505` trên `pg_extension_name_index` là "đã có" và tạo index tiếp: Postgres
+  chỉ báo lỗi này sau khi phiên kia đã commit, nên đúng cả khi hai job ở hai replica, không cần khóa. Lỗi quyền `42501`
+  giữ như cũ. Test: `jobs.test.ts`, parity `schema/indexes.test.ts` "two jobs at once on a database without pg_trgm".
 
 ## Assumptions
 

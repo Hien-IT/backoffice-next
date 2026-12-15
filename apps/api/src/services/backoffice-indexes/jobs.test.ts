@@ -92,6 +92,21 @@ test('trigram on Postgres installs pg_trgm first; a permission error becomes a f
 	});
 });
 
+test('pg_trgm created by another session at the same moment is not a failure; another duplicate key is', async () => {
+	const trigram = { ...row, type: 'trigram' as const, unique: false, fields: ['name'] };
+	const duplicate = (constraint: string) => Object.assign(new Error('duplicate key'), { code: '23505', constraint });
+
+	raw.mockRejectedValue(duplicate('pg_extension_name_index'));
+	await runIndexJob(trigram, ctx('postgres'));
+	expect(createIndex).toHaveBeenCalledOnce();
+	expect(updateOne).toHaveBeenLastCalledWith(row.id, { status: 'ready', error: null });
+
+	raw.mockRejectedValue(duplicate('pg_type_typname_nsp_index'));
+	await runIndexJob(trigram, ctx('postgres'));
+	expect(createIndex).toHaveBeenCalledOnce();
+	expect(updateOne).toHaveBeenLastCalledWith(row.id, { status: 'failed', error: 'duplicate key' });
+});
+
 test('failRunningIndexJobs marks every running job failed without waiting for the DDL', async () => {
 	let finish!: () => void;
 	createIndex.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
