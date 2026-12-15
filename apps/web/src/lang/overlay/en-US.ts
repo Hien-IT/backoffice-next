@@ -514,4 +514,45 @@ export default {
 	set_flows_inactive: 'Set Flows to Inactive',
 	// D-233 (DR 12 PR 28366): the calendar layout option that colors the events.
 	calendar_color_field: 'Color Field',
+	// Spec 041 (D-234, recipe Q-59): the type change of an existing field in Data Model.
+	type_change_locked_api: 'The type cannot be changed with this API.',
+	type_change_locked_vendor: 'Changing the type is not available on this database yet.',
+	type_change_locked_system: 'Fields of system collections keep their type.',
+	type_change_locked_alias: 'This field has no column in the database, so it has no data type to change.',
+	type_change_locked_relation: 'The type of a relational field follows its relationship.',
+	type_change_locked_primary_key: 'The type of the primary key cannot be changed.',
+	type_change_locked_auto_increment: 'The type of an auto-increment field cannot be changed.',
+	type_change_locked_generated: 'The type of a generated column cannot be changed.',
+	type_change_locked_no_target: 'This type cannot be changed to another type on this database.',
+	type_change_title: 'Change the type of "{field}"?',
+	type_change_length_title: 'Change the length of "{field}"?',
+	type_change_to: 'to',
+	type_change_length_value: 'length {length}',
+	type_change_structure:
+		'This changes the structure of a table that holds data. The database converts the existing values, and the change cannot be undone here. A large table can be locked while it runs.',
+	type_change_group2: 'If a value cannot be converted, the database refuses the change and nothing changes.',
+	type_change_loss_round: 'Values are rounded to whole numbers.',
+	type_change_loss_round_scale: 'Values are rounded to the scale of the new type.',
+	type_change_loss_precision: 'Large or very precise numbers can lose precision.',
+	type_change_loss_truncate: 'Text longer than the new length is cut off, or the database refuses the change.',
+	type_change_loss_time_part: 'The time part of every value is lost.',
+	type_change_loss_time_part_timezone:
+		'The time part of every value is lost. The date is taken in the time zone of the database connection and can shift by a day.',
+	type_change_loss_date_part: 'The date part of every value is lost.',
+	type_change_loss_date_part_timezone:
+		'The date part of every value is lost. The time is taken in the time zone of the database connection and can shift.',
+	type_change_loss_timezone: 'Values are read in the time zone of the database connection and can shift.',
+	type_change_default_dropped: 'The current default value ({value}) is removed.',
+	type_change_interface_dropped: 'The current interface does not fit the new type and is removed.',
+	type_change_display_dropped: 'The current display does not fit the new type and is removed.',
+	type_change_indexes_dropped: 'These indexes cannot exist on the new type or are of no use on it, and are deleted:',
+	type_change_confirm: 'Change Type',
+	type_change_length_confirm: 'Change Length',
+	type_change_refused: 'The database refused the change. The field keeps its type.',
+	type_change_database_message: 'Message from the database',
+	type_change_not_applied: 'The type was not changed.',
+	type_change_unknown:
+		'No answer was received. The database may still be changing the table. Open the field again to see its current type.',
+	// Corrected after wave 1 (M1: indexes are only created again when the change failed, so the type is the old one).
+	type_change_index_failed: 'The type was not changed, and this index could not be created again: {name}. {error}',
 };

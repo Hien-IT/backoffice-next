@@ -197,6 +197,9 @@ tạo index ghép: giống nhau trừ các mã D-210.x.
 - Field khóa chính trong index ghép: cho phép (ví dụ `(tenant, id)`); khóa chính một mình không tạo được (đã có ràng
   buộc, 400).
 - Field đã bật `is_unique`/`is_indexed` một cột: vẫn được vào index ghép; hai cơ chế độc lập, tên khác nhau.
+- (041: đổi kiểu field trong app giữ index ghép, trigram và unique, index thường; index không tồn tại được trên kiểu
+  mới (Postgres `json`; MySQL `text`, `json`) và trigram khi kiểu mới không phải `string`, `text` bị xóa trước khi đổi,
+  tạo lại nếu database từ chối việc đổi kiểu; D-234.)
 - Đổi tên tự sinh trùng với index có sẵn trên DB do tay hoặc do Directus tạo (cùng tên): API 400 "tên đã có trên DB",
   không ghi đè.
 - Collection đổi tên: Directus và Backoffice không đổi tên collection (không có tính năng), nên tên index không lệch.

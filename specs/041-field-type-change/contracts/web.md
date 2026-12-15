@@ -131,7 +131,9 @@ Mở khi admin bấm lưu và `pendingTypeChange` khác `null`. Nội dung, theo
 3. Luôn có: `type_change_structure` (bảng bị sửa cấu trúc khi đang có dữ liệu, database ép dữ liệu cũ, không hoàn tác
    được trong app, bảng lớn có thể bị khóa trong lúc chạy).
 4. Nhóm 2: `type_change_group2` (database từ chối nếu có giá trị không đổi được, khi đó không gì thay đổi). Đây không
-   phải cảnh báo mất dữ liệu (FR-020).
+   phải cảnh báo mất dữ liệu (FR-020). Sửa ở lượt 2 (2026-12-15, chờ chủ dự án duyệt): câu này cũng hiện cho cặp nhóm 3
+   có kiểu gốc `string` hoặc `text` (database cũng có thể từ chối các cặp đó, ví dụ `text` sang `string` trên MySQL),
+   không thêm bố cục mới.
 5. `loss` khác `null` (nhóm 3, giảm độ dài, hoặc trường hợp của FR-014): một khối cảnh báo mất dữ liệu với chuỗi
    `type_change_loss_<loss>`.
 6. `defaultDropped` khác `undefined`: `type_change_default_dropped` kèm giá trị mặc định cũ.
@@ -168,7 +170,7 @@ Lỗi:
 | 1 | Kiểu cũ; web tạo lại các index đã bỏ | Drawer mở; lỗi `type_change_refused` kèm thông báo của API |
 | 2 (400 hoặc 500) | Kiểu cũ, dữ liệu cũ (Postgres, MySQL: đo 2026-12-15); web tạo lại các index đã bỏ ở bước 1 | Drawer mở với lựa chọn của admin; `type_change_refused` kèm thông báo của database; `fieldsStore` đã hoàn lại kiểu cũ |
 | 3 | Theo database | Drawer mở; `type_change_not_applied` |
-| 4 (tạo lại sau khi bước 2 lỗi; theo M1 không còn ca tạo lại sau khi kiểu đã đổi) | Kiểu cũ; các index khác vẫn tạo tiếp | Drawer mở; thông báo index chưa tạo lại kèm tên index và lý do, với `persist: true` (thông báo thường tự mất sau 3 giây, `composables/use-notices.ts:45`); index của 030 lỗi ở job nền hiện `failed` ở thẻ Indexes; unique và index thường thấy ở tab Schema. [Câu hỏi mở cho lượt web: `type_change_index_failed` viết "kiểu đã đổi", sai cho ca này] |
+| 4 (tạo lại sau khi bước 2 lỗi; theo M1 không còn ca tạo lại sau khi kiểu đã đổi) | Kiểu cũ; các index khác vẫn tạo tiếp | Drawer mở; thông báo index chưa tạo lại kèm tên index và lý do, với `persist: true` (thông báo thường tự mất sau 3 giây, `composables/use-notices.ts:45`); index của 030 lỗi ở job nền hiện `failed` ở thẻ Indexes; unique và index thường thấy ở tab Schema. Lượt 2 sửa lời của `type_change_index_failed` thành "kiểu chưa đổi" (xem "Chuỗi mới"). |
 | Không có câu trả lời (hết thời gian chờ, mất kết nối) ở bước 2 | Chưa rõ; database có thể vẫn đang chạy | Drawer mở; `type_change_unknown`; web đọc lại field (`fieldsStore.hydrate`) khi gọi được API; không báo thành công, không báo `type_change_refused` (FR-031) |
 
 Lần lưu không có `pendingTypeChange` giữ nguyên hành vi hiện có (kể cả khi lỗi).
@@ -231,11 +233,14 @@ Khóa phẳng (overlay không nhận khóa lồng). Không chuỗi nào có ch�
 | `type_change_database_message` | Message from the database | Thông báo của database |
 | `type_change_not_applied` | The type was not changed. | Kiểu chưa được đổi. |
 | `type_change_unknown` | No answer was received. The database may still be changing the table. Open the field again to see its current type. | Chưa nhận được câu trả lời. Database có thể vẫn đang đổi bảng. Mở lại field để xem kiểu hiện tại. |
-| `type_change_index_failed` | The type was changed, but this index could not be created again: {name}. {error} | Kiểu đã đổi, nhưng index này chưa tạo lại được: {name}. {error} |
+| `type_change_index_failed` | The type was not changed, and this index could not be created again: {name}. {error} | Kiểu chưa đổi, và index này chưa tạo lại được: {name}. {error} |
 
 `type_change_loss_truncate` nêu cả hai kết quả vì đo 2026-12-15: Postgres cắt, MySQL từ chối (SQLite giữ chuỗi dài
 hơn, M5; SQLite không có nhóm 3, câu chỉ hiện khi giảm độ dài, tài liệu ghi). Hai khóa `*_timezone` và lời mới của
 `type_change_indexes_dropped` thêm sau D1, D2 (chủ dự án chọn (a) 2026-12-15): 35 khóa (FR-036).
+Sửa sau lượt 1 (lượt 2, 2026-12-15, chờ chủ dự án duyệt): lời của `type_change_index_failed` trước đây là "The type was
+changed, but ..." / "Kiểu đã đổi, nhưng ...", sai cho ca duy nhất còn lại theo M1 (PATCH đổi kiểu bị từ chối, index đã
+bỏ được tạo lại); giữ khóa, sửa lời, vẫn 35 khóa.
 
 ## Truy cập (FR-002, FR-021; SC-008)
 

@@ -314,7 +314,7 @@ Làm theo thứ tự. Mỗi dòng là một lần `/speckit.specify`.
 | 038 | Khóa tài khoản tạm thời sau N lần đăng nhập sai, tự mở sau X phút (luật của password policy); chỉ Backoffice (xong 2026-12-06, CI 47562549346) | 003, 029, 033, 034, 035 | BE, FE |
 | 039 | Import, Export XLSX (định dạng mới của /items, /utils/import, /utils/export và quyền 025); chỉ Backoffice (đề xuất 2026-12-04, chưa chọn làm) | 005, 010, 014, 024, 025, 033 | BE, FE |
 | 040 | Trang trạng thái hệ thống trong Settings (migration, index job, cache, Redis, storage, extension, flow); chỉ Backoffice (xong 2026-12-06: D-224, D-224.1, recipe Q-58; bổ sung D-224.2 gom mọi instance, lượt 3 và 4 xong cùng ngày) | 001, 016, 020, 021, 022, 030, 032, 033 | BE, FE |
-| 041 | Đổi kiểu dữ liệu và độ dài của field đã có trên giao diện Data Model (danh sách cặp kiểu theo vendor, tự tạo lại index); chỉ Backoffice (soạn 2026-12-15, chưa chạy lệnh nào) | 006, 016, 030, 032, 033 | FE |
+| 041 | Đổi kiểu dữ liệu và độ dài của field đã có trên giao diện Data Model (danh sách cặp kiểu theo vendor, tự tạo lại index); chỉ Backoffice (lượt 1 parity và lượt 2 web xong 2026-12-15; còn ảnh docs:shots, kiểm tay, converge) | 006, 016, 030, 032, 033 | FE |
 
 **Mẹo:** API mới giống hệt Directus, nên FE (012–018) có thể bắt đầu ngay, trỏ vào Directus thật. Khi BE xong thì đổi
 URL sang NestJS. Hai mảng chạy song song được.
@@ -348,7 +348,7 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
 - **Feature 041** soạn ngày 2026-12-15 từ trao đổi với chủ dự án (bản 041 soạn ngày 2026-12-13 đã bỏ, không dùng lại):
   danh sách cặp kiểu, SQLite, vendor chưa đo, index, lỗi của API và ô Length đã chốt cùng ngày; số đo 156 cặp kiểu trên
   Postgres, MySQL 8, SQLite nằm trong file của feature. Mã D-234, recipe Q-59 (D-233 và Q-58 là số cuối đã dùng trong
-  repo ngày 2026-12-15).
+  repo ngày 2026-12-15). Hai lượt implement xong cùng ngày; mã D kế tiếp là D-235, recipe kế tiếp Q-60.
 
 Mỗi feature có một file riêng trong `docs/speckit/` (tách khỏi file này ngày 2026-12-05, nội dung giữ nguyên). Feature mới
 thêm file `docs/speckit/<số>-<tên thư mục spec>.md` và một dòng ở danh sách dưới.

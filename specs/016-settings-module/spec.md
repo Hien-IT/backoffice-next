@@ -301,6 +301,8 @@ Directus app (bộ so DB).
    Schema: `key` (khóa khi field có sẵn, note `schema_setup_key`), `type` (`alias` khóa với field không schema; danh sách
    kiểu theo nhóm như Directus gồm geometry con; khóa khi localType khác standard hoặc field có sẵn; placeholder
    `determined_by_relationship` với m2o), `length` (string mới), `precision_scale` (decimal/float), `on_create`/
+   (041: với API Backoffice trên Postgres, MySQL, SQLite, `type` và `length` của field có sẵn mở theo bảng cặp kiểu,
+   kèm dòng lý do khi khóa và hộp xác nhận trước khi lưu, D-234; API Directus vẫn khóa như trên)
    `on_update` (uuid và kiểu thời gian, không với file; ghi vào `meta.special`, rỗng → null), `default_value` theo kiểu
    (ẩn với alias, khóa chính, generated), `nullable`, `unique`, `index` (khóa với generated và khóa chính); tab Field:
    `readonly`, `required` (+ cảnh báo khi cả hai), `hidden`, `searchable` (standard kiểu tìm được), `note`

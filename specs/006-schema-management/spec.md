@@ -102,7 +102,8 @@ cùng tên (FR-060); so status, body, header, cấu trúc bảng (kiểu cột, 
 4. **Given** field `title` có sẵn, **When** `PATCH /fields/articles/title` đổi kiểu, độ dài, nullable, default, unique
    hoặc index, **Then** cột được sửa như Directus: số dòng và giá trị từng cột sau alter bằng nhau ở hai app (kể cả
    SQLite tạo lại bảng); khi dữ liệu không đổi kiểu được, lỗi có cùng status và mã như Directus (FR-022);
-   `PATCH /collections/articles` chỉ sửa metadata.
+   `PATCH /collections/articles` chỉ sửa metadata. (041: app Backoffice gửi đúng request này khi admin đổi kiểu hoặc
+   độ dài của field có sẵn, API không đổi; bảng cặp kiểu đã đo ở `tests/fixtures/field-type-change/pairs.json`.)
 5. **Given** collection có dữ liệu, quan hệ, quyền, preset, activity, revision, **When** `DELETE /collections/articles`,
    **Then** trả `204`; bảng bị xóa; metadata, quan hệ, field quan hệ ở collection khác, dòng `directus_presets`,
    `directus_revisions`, `directus_activity`, `directus_permissions` của collection và `item_duplication_fields`,

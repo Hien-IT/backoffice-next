@@ -37,6 +37,7 @@ const {
 	id: idProp,
 	showDeselect = false,
 	shortMenu = false,
+	describedBy,
 } = defineProps<{
 	modelValue?: string | null;
 	/** `icon`: an icon before the text, in the list and in the trigger (DR v-select `item-icon`). */
@@ -50,6 +51,8 @@ const {
 	id?: string | undefined;
 	/** Menu at most 30vh high (DR v-select without `menuFullHeight`); the room left otherwise. */
 	shortMenu?: boolean;
+	/** Ids of the hint lines of the trigger (spec 041, recipe Q-59); other attributes go to the wrapping div. */
+	describedBy?: string | undefined;
 }>();
 
 const emit = defineEmits<{ 'update:modelValue': [value: string]; deselect: [] }>();
@@ -129,7 +132,7 @@ const TRIGGER =
 				<!-- Positions the list on the caller trigger; not reachable (the caller trigger is). -->
 				<SelectTrigger v-bind="anchor ? { reference: anchor } : {}" tabindex="-1" aria-hidden="true" class="sr-only" />
 			</template>
-			<SelectTrigger v-else :id="id" :class="TRIGGER">
+			<SelectTrigger v-else :id="id" :class="TRIGGER" :aria-describedby="describedBy || undefined">
 				<span v-if="$slots['prepend']" data-prepend class="flex text-gray-500 dark:text-gray-400">
 					<slot name="prepend" />
 				</span>

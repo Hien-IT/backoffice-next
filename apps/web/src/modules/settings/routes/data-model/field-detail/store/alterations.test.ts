@@ -21,6 +21,12 @@ vi.mock('../../../../../../api/sdk.ts', () => ({
 	sdk: { request: () => Promise.resolve({}) },
 }));
 
+// Spec 041: the vendor of the type change of an existing field.
+const env = vi.hoisted(() => ({ vendor: { value: 'postgres' as string | null } }));
+vi.mock('../../../../../../composables/use-environment-sync.ts', () => ({
+	useEnvironmentSync: () => ({ vendor: env.vendor }),
+}));
+
 const here = dirname(fileURLToPath(import.meta.url));
 const directus = join(here, '../../../../../../../../../directus/app/src/modules/settings/routes/data-model');
 
@@ -192,5 +198,75 @@ describe('alterations (SC-006)', () => {
 		expect(
 			pick(store.$state, ['localType', 'fieldUpdates', 'collections', 'fields', 'relations', 'items']),
 		).toMatchSnapshot();
+	});
+});
+
+// Spec 041 (T027; FR-016..FR-018, contracts/web.md "Form"): the type change of an existing field.
+describe('type change of an existing field (spec 041)', () => {
+	beforeEach(() => {
+		env.vendor.value = 'postgres';
+		useFieldsStore().fields = [
+			...useFieldsStore().fields,
+			plain('articles', 'code', 'string', { display: 'formatted-value', options: { trim: true } }),
+			{ ...plain('articles', 'born', 'date'), schema: { is_primary_key: false, default_value: '2020-01-01' } },
+		] as never;
+	});
+
+	async function existing(field: string) {
+		const store = useFieldDetailStore();
+		await store.startEditing('articles', field);
+		return store;
+	}
+
+	test('the new special, no unfitting interface or display, no default (FR-016, FR-017)', async () => {
+		const store = await existing('code');
+		store.update({ field: { type: 'boolean' } });
+
+		expect(store.fieldUpdates).toEqual({
+			type: 'boolean',
+			schema: { default_value: null },
+			meta: { special: ['cast-boolean'], interface: null, options: null, display: null, display_options: null },
+		});
+	});
+
+	test('a fitting interface stays; string and decimal targets get the create form defaults', async () => {
+		const store = await existing('code');
+		store.update({ field: { type: 'decimal' } });
+		expect(store.fieldUpdates.meta).not.toHaveProperty('interface');
+		expect(store.fieldUpdates.schema).toEqual({ default_value: null, numeric_precision: 10, numeric_scale: 5 });
+
+		const date = await existing('born');
+		date.update({ field: { type: 'string' } });
+		expect(date.fieldUpdates.schema).toEqual({ default_value: null, max_length: 255 });
+	});
+
+	test('M7: a timestamp target on SQLite gets cast-timestamp', async () => {
+		env.vendor.value = 'sqlite';
+		const store = await existing('born');
+		store.update({ field: { type: 'timestamp' } });
+		expect(store.fieldUpdates.meta?.special).toEqual(['cast-timestamp']);
+
+		env.vendor.value = 'postgres';
+		store.update({ field: { type: 'dateTime' } });
+		expect(store.fieldUpdates.meta?.special).toBeNull();
+	});
+
+	test('FR-018: the original type again restores the field and leaves nothing to send', async () => {
+		const store = await existing('code');
+		store.update({ field: { type: 'integer' } });
+		store.update({ field: { type: 'string' } });
+
+		expect(store.fieldUpdates).toEqual({});
+		expect(store.field.meta).toMatchObject({ interface: 'input', display: 'formatted-value', options: { trim: true } });
+		expect(store.pendingTypeChange).toBeNull();
+	});
+
+	test('FR-006: a new field keeps the DR alteration only (no default, interface or display reset)', async () => {
+		const store = useFieldDetailStore();
+		await store.startEditing('articles', '+', 'standard');
+		store.update({ field: { meta: { interface: 'input' } } });
+		store.update({ field: { type: 'integer' } });
+
+		expect(store.fieldUpdates).toEqual({ type: 'integer', meta: { interface: 'input', special: null } });
 	});
 });

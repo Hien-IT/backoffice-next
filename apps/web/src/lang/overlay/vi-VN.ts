@@ -502,4 +502,45 @@ export default {
 	set_flows_inactive: 'Tắt các flow đã chọn',
 	// D-233 (DR 12 PR 28366): the calendar layout option that colors the events.
 	calendar_color_field: 'Trường màu',
+	// Spec 041 (D-234, recipe Q-59): the type change of an existing field in Data Model.
+	type_change_locked_api: 'API đang dùng không hỗ trợ đổi kiểu.',
+	type_change_locked_vendor: 'Chưa hỗ trợ đổi kiểu trên database này.',
+	type_change_locked_system: 'Field của collection hệ thống không đổi kiểu được.',
+	type_change_locked_alias: 'Field này không có cột trong database nên không có kiểu dữ liệu để đổi.',
+	type_change_locked_relation: 'Kiểu của field quan hệ theo quan hệ của nó.',
+	type_change_locked_primary_key: 'Không đổi được kiểu của khóa chính.',
+	type_change_locked_auto_increment: 'Không đổi được kiểu của field tự tăng.',
+	type_change_locked_generated: 'Không đổi được kiểu của cột generated.',
+	type_change_locked_no_target: 'Kiểu này không có kiểu đích trên database này.',
+	type_change_title: 'Đổi kiểu của field "{field}"?',
+	type_change_length_title: 'Đổi độ dài của field "{field}"?',
+	type_change_to: 'thành',
+	type_change_length_value: 'độ dài {length}',
+	type_change_structure:
+		'Thao tác này sửa cấu trúc của bảng đang có dữ liệu. Database tự chuyển các giá trị đã có và không hoàn tác được tại đây. Bảng lớn có thể bị khóa trong lúc chạy.',
+	type_change_group2: 'Nếu có giá trị không chuyển được, database từ chối và không gì thay đổi.',
+	type_change_loss_round: 'Giá trị bị làm tròn thành số nguyên.',
+	type_change_loss_round_scale: 'Giá trị bị làm tròn theo scale của kiểu mới.',
+	type_change_loss_precision: 'Số lớn hoặc số có nhiều chữ số có thể mất độ chính xác.',
+	type_change_loss_truncate: 'Chuỗi dài hơn độ dài mới bị cắt, hoặc database từ chối thay đổi.',
+	type_change_loss_time_part: 'Phần giờ của mọi giá trị bị mất.',
+	type_change_loss_time_part_timezone:
+		'Phần giờ của mọi giá trị bị mất. Ngày được lấy theo múi giờ của kết nối database và có thể lệch một ngày.',
+	type_change_loss_date_part: 'Phần ngày của mọi giá trị bị mất.',
+	type_change_loss_date_part_timezone:
+		'Phần ngày của mọi giá trị bị mất. Giờ được lấy theo múi giờ của kết nối database và có thể lệch.',
+	type_change_loss_timezone: 'Giá trị được hiểu theo múi giờ của kết nối database và có thể lệch.',
+	type_change_default_dropped: 'Giá trị mặc định hiện tại ({value}) bị bỏ.',
+	type_change_interface_dropped: 'Interface hiện tại không hợp kiểu mới và bị bỏ.',
+	type_change_display_dropped: 'Display hiện tại không hợp kiểu mới và bị bỏ.',
+	type_change_indexes_dropped: 'Các index sau không tồn tại được hoặc không có ích trên kiểu mới và bị xóa:',
+	type_change_confirm: 'Đổi kiểu',
+	type_change_length_confirm: 'Đổi độ dài',
+	type_change_refused: 'Database từ chối thay đổi. Field giữ kiểu cũ.',
+	type_change_database_message: 'Thông báo của database',
+	type_change_not_applied: 'Kiểu chưa được đổi.',
+	type_change_unknown:
+		'Chưa nhận được câu trả lời. Database có thể vẫn đang đổi bảng. Mở lại field để xem kiểu hiện tại.',
+	// Corrected after wave 1 (M1: indexes are only created again when the change failed, so the type is the old one).
+	type_change_index_failed: 'Kiểu chưa đổi, và index này chưa tạo lại được: {name}. {error}',
 };

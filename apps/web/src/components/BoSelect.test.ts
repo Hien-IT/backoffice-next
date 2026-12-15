@@ -91,6 +91,16 @@ describe('BoSelect', () => {
 		expect(wrapper.get('button').attributes('disabled')).toBeUndefined();
 	});
 
+	// Spec 041 (recipe Q-59): the lock reason under a disabled Type control describes its trigger, not the wrapper.
+	test('describedBy goes on the trigger, also when disabled; none without it', async () => {
+		const wrapper = mount(BoSelect, { props: { items, disabled: true, describedBy: 'reason-1' } });
+
+		expect(wrapper.get('button').attributes('aria-describedby')).toBe('reason-1');
+		expect(wrapper.element.getAttribute('aria-describedby')).toBeNull();
+		await wrapper.setProps({ describedBy: undefined });
+		expect(wrapper.get('button').attributes('aria-describedby')).toBeUndefined();
+	});
+
 	test('a disabled item is skipped; the Deselect row emits deselect (Directus show-deselect)', async () => {
 		const wrapper = mount(BoSelect, {
 			props: { items: [items[0]!, { ...items[1]!, disabled: true }, items[2]!], modelValue: 'default', showDeselect: true },

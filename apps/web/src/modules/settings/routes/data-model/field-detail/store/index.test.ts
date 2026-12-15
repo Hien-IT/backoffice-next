@@ -2,13 +2,15 @@
 // Backoffice: createPinia + vi.spyOn on the store functions instead of @pinia/testing (not a dependency); the SDK is
 // mocked instead of the DR api module; no crypto stub (node has crypto.getRandomValues).
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useExtension } from '../../../../../../composables/use-extension.ts';
+import { resetNotices, useNotices } from '../../../../../../composables/use-notices.ts';
 import { useFieldsStore } from '../../../../../../stores/fields.ts';
 import { useRelationsStore } from '../../../../../../stores/relations.ts';
 import { setLocalTypeForInterface } from './alterations/global.ts';
 import { useFieldDetailStore } from './index.ts';
 import type { StateUpdates } from './types.ts';
+import type { Field } from '@directus/types';
 
 beforeEach(() => {
 	setActivePinia(createPinia());
@@ -30,6 +32,31 @@ vi.mock('../../../../../../api/sdk.ts', () => {
 
 // Mock the useExtension composable
 vi.mock('../../../../../../composables/use-extension.ts');
+
+// Backoffice (spec 041): the vendor of the probe and the indexes of spec 030, for the type change of an existing field.
+const env = vi.hoisted(() => ({ vendor: { value: 'postgres' as string | null } }));
+const idx = vi.hoisted(() => ({ rows: [] as unknown[], calls: [] as string[], fail: new Set<string>() }));
+
+vi.mock('../../../../../../composables/use-environment-sync.ts', () => ({
+	useEnvironmentSync: () => ({ vendor: env.vendor }),
+}));
+
+vi.mock('../../../../../../composables/use-collection-indexes.ts', () => ({
+	collectionIndexesOf: () => idx.rows,
+	useCollectionIndexes: () => ({
+		remove: async (name: string) => {
+			idx.calls.push(`DELETE ${name}`);
+			if (idx.fail.has(`DELETE ${name}`)) throw { errors: [{ message: `cannot delete ${name}` }], response: {} };
+		},
+		create: async (body: { fields: string[]; type: string }) => {
+			idx.calls.push(`POST ${body.type} ${body.fields.join(',')}`);
+			if (idx.fail.has(`POST ${body.fields.join(',')}`)) throw { errors: [{ message: 'no room' }], response: {} };
+		},
+		load: async () => {
+			idx.calls.push('GET indexes');
+		},
+	}),
+}));
 
 describe('Actions', () => {
 	describe('startEditing', () => {
@@ -436,5 +463,207 @@ describe('Alterations', () => {
 			// Should preserve standard since it's compatible
 			expect(updates.localType).toBe('standard');
 		});
+	});
+});
+
+// Backoffice (spec 041, T028, T040, T047): the pending type change and its save.
+describe('type change of an existing field (spec 041)', () => {
+	const API_ERROR = (message: string, status = 400) => ({
+		message,
+		errors: [{ message, extensions: { code: 'INVALID_PAYLOAD' } }],
+		response: { status },
+	});
+
+	let patches: Record<string, unknown>[];
+	let answer: (body: Record<string, unknown>) => unknown;
+
+	beforeEach(() => {
+		env.vendor.value = 'postgres';
+		idx.rows = [];
+		idx.calls = [];
+		idx.fail.clear();
+		resetNotices();
+		vi.mocked(useExtension).mockReturnValue({ value: null } as never);
+
+		const fieldsStore = useFieldsStore();
+		fieldsStore.fields = [
+			{
+				collection: 'articles',
+				field: 'code',
+				type: 'string',
+				name: 'Code',
+				schema: { max_length: 255, default_value: 'x', is_unique: true },
+				meta: { interface: 'input', special: null },
+			},
+		] as never;
+
+		patches = [];
+		answer = (body) => body;
+		// The API: the answer replaces the field (fieldsStore.updateField), or the error is thrown.
+		vi.spyOn(fieldsStore, 'updateField').mockImplementation(async (collection, field, body) => {
+			patches.push(body as Record<string, unknown>);
+			const result = answer(body as Record<string, unknown>);
+			if (result instanceof Error || (result as { errors?: unknown })?.errors) throw result;
+			const current = fieldsStore.getField(collection, field)!;
+			fieldsStore.fields = fieldsStore.fields.map((f) =>
+				f === current ? ({ ...f, ...body, schema: { ...f.schema, ...(body as Field).schema } } as never) : f,
+			);
+		});
+		vi.spyOn(fieldsStore, 'hydrate').mockResolvedValue();
+	});
+
+	afterEach(() => resetNotices());
+
+	async function edit(updates: StateUpdates) {
+		const store = useFieldDetailStore();
+		await store.startEditing('articles', 'code');
+		store.update(updates);
+		return store;
+	}
+
+	it('pendingTypeChange: null without a change, the change with its drops', async () => {
+		const store = await edit({ field: { meta: { note: 'hello' } } });
+		expect(store.pendingTypeChange).toBeNull();
+
+		store.update({ field: { type: 'integer' } });
+		expect(store.pendingTypeChange).toEqual({
+			from: 'string',
+			to: 'integer',
+			lengthFrom: 255,
+			lengthTo: null,
+			group: 2,
+			loss: null,
+			defaultDropped: 'x',
+			metaDropped: ['interface'],
+			indexesDropped: [],
+		});
+	});
+
+	it('pendingTypeChange: a group 3 pair and a length change carry their loss (T040)', async () => {
+		const store = await edit({ field: { type: 'decimal' } });
+		expect(store.pendingTypeChange).toMatchObject({ group: 3, loss: 'round_scale' });
+
+		store.update({ field: { type: 'string' } });
+		// The number input gives a string.
+		store.update({ field: { schema: { max_length: '100' as never } } });
+		expect(store.pendingTypeChange).toMatchObject({ from: 'string', to: 'string', lengthTo: 100, loss: 'truncate' });
+		store.update({ field: { schema: { max_length: '500' as never } } });
+		expect(store.pendingTypeChange).toMatchObject({ lengthTo: 500, loss: null, group: null });
+	});
+
+	it('save sends the payload of typeChangePayload, then reads the fields and the indexes again', async () => {
+		const store = await edit({ field: { type: 'integer', meta: { note: 'n' } } });
+		await store.save();
+
+		expect(patches).toEqual([
+			{
+				type: 'integer',
+				schema: { default_value: null },
+				meta: { note: 'n', special: null, interface: null, options: null },
+			},
+		]);
+		expect(useFieldsStore().hydrate).toHaveBeenCalled();
+		expect(idx.calls).toEqual(['GET indexes']);
+		expect(store.typeChangeError).toBeNull();
+	});
+
+	it('a refused change throws, keeps the message of the database and the old type (FR-029)', async () => {
+		answer = () => API_ERROR('invalid input syntax for type integer: "abc"');
+		const store = await edit({ field: { type: 'integer' } });
+
+		await expect(store.save()).rejects.toBeTruthy();
+		expect(store.typeChangeError).toEqual({
+			kind: 'refused',
+			message: 'invalid input syntax for type integer: "abc"',
+		});
+		expect(store.saving).toBe(false);
+		// The form keeps the choice of the admin.
+		expect(store.field.type).toBe('integer');
+	});
+
+	it('a normal save keeps the DR behaviour on an error: no throw, no type change error', async () => {
+		vi.spyOn(useFieldsStore(), 'upsertField').mockRejectedValue(API_ERROR('nope'));
+		const store = await edit({ field: { meta: { note: 'n' } } });
+		await expect(store.save()).resolves.toBeUndefined();
+		expect(store.typeChangeError).toBeNull();
+		expect(useNotices().dialogs.value).toHaveLength(1);
+	});
+
+	it('FR-028: a type that reads back different is not applied', async () => {
+		answer = () => ({ ok: true });
+		const fieldsStore = useFieldsStore();
+		vi.mocked(fieldsStore.updateField).mockImplementation(async () => {
+			patches.push({});
+		});
+		const store = await edit({ field: { type: 'integer' } });
+
+		await expect(store.save()).rejects.toBeTruthy();
+		expect(store.typeChangeError).toEqual({ kind: 'not_applied', message: null });
+	});
+
+	it('FR-031: no answer is unknown, never refused or a success, and the field is read again', async () => {
+		answer = () => new TypeError('Failed to fetch');
+		const store = await edit({ field: { type: 'integer' } });
+
+		await expect(store.save()).rejects.toBeTruthy();
+		expect(store.typeChangeError).toEqual({ kind: 'unknown', message: null });
+		expect(useFieldsStore().hydrate).toHaveBeenCalled();
+	});
+
+	it('FR-026: indexes go first, in order; the type PATCH after them (T047)', async () => {
+		idx.rows = [
+			{ name: 'articles_code_title_index', fields: ['code', 'title'], type: 'btree', unique: false },
+			{ name: 'articles_code_trgm', fields: ['code'], type: 'trigram', unique: false },
+		];
+		const store = await edit({ field: { type: 'json' } });
+		expect(store.pendingTypeChange?.indexesDropped).toEqual([
+			'articles_code_title_index',
+			'articles_code_trgm',
+			'articles_code_unique',
+		]);
+
+		await store.save();
+		expect(idx.calls).toEqual(['DELETE articles_code_title_index', 'DELETE articles_code_trgm', 'GET indexes']);
+		expect(patches.map((p) => p['type'] ?? p['schema'])).toEqual([{ is_unique: false }, 'json']);
+	});
+
+	it('FR-025: a refused PATCH creates the deleted indexes again; one that fails is told and the others go on', async () => {
+		idx.rows = [
+			{ name: 'articles_code_title_index', fields: ['code', 'title'], type: 'btree', unique: false },
+			{ name: 'articles_code_trgm', fields: ['code'], type: 'trigram', unique: false },
+		];
+		idx.fail.add('POST code,title');
+		answer = (body) => (body['type'] === 'json' ? API_ERROR('could not convert', 500) : body);
+		const store = await edit({ field: { type: 'json' } });
+
+		await expect(store.save()).rejects.toBeTruthy();
+		expect(patches.map((p) => p['type'] ?? p['schema'])).toEqual([{ is_unique: false }, 'json', { is_unique: true }]);
+		expect(idx.calls).toEqual([
+			'DELETE articles_code_title_index',
+			'DELETE articles_code_trgm',
+			'POST btree code,title',
+			'POST trigram code',
+			'GET indexes',
+		]);
+
+		const [notice] = useNotices().queue.value;
+		expect(notice).toMatchObject({ type: 'error', persist: true });
+		expect(notice!.title).toContain('articles_code_title_index');
+		expect(notice!.title).toContain('no room');
+		expect(store.typeChangeError).toEqual({ kind: 'refused', message: 'could not convert' });
+	});
+
+	it('a failed index delete stops before the type PATCH and creates the deleted ones again', async () => {
+		idx.rows = [
+			{ name: 'a_index', fields: ['code', 'a'], type: 'btree', unique: false },
+			{ name: 'b_index', fields: ['code', 'b'], type: 'btree', unique: false },
+		];
+		idx.fail.add('DELETE b_index');
+		const store = await edit({ field: { type: 'json' } });
+
+		await expect(store.save()).rejects.toBeTruthy();
+		expect(idx.calls).toEqual(['DELETE a_index', 'DELETE b_index', 'POST btree code,a', 'GET indexes']);
+		expect(patches).toEqual([]);
+		expect(store.typeChangeError).toEqual({ kind: 'refused', message: 'cannot delete b_index' });
 	});
 });

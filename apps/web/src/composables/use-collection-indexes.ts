@@ -170,6 +170,11 @@ export function useCollectionIndexes(collection: MaybeRefOrGetter<string>) {
 	};
 }
 
+/** The indexes read so far, outside a component (spec 041: the type change of the field detail store). */
+export function collectionIndexesOf(collection: string): CollectionIndex[] {
+	return storeFor(collection).indexes.value;
+}
+
 /** Tests: forget every store and timer. */
 export function _resetCollectionIndexes(): void {
 	for (const store of stores.values()) if (store.timer) clearInterval(store.timer);

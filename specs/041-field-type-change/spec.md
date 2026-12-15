@@ -4,8 +4,11 @@
 `SPECIFY_FEATURE_DIRECTORY=specs/041-field-type-change`)
 **Created**: 2026-12-15
 **Status**: Lượt 1 xong 2026-12-15 (đo M1–M13, D1–D3 chủ dự án chọn (a), test parity `schema/field-type-change` xanh
-ở Postgres, SQLite, MySQL; commit `test(parity): field type change on /fields for the three vendors`); lượt 2 (web)
-chưa làm
+ở Postgres, SQLite, MySQL; commit `test(parity): field type change on /fields for the three vendors`); lượt 2 (web) xong
+2026-12-15 (commit `feat(web): change the type and length of an existing field in Data Model (spec 041, lượt 2)`;
+D-234 duyệt 2026-12-15, không có D-234.x). Còn chờ chủ dự án: ảnh `docs:shots` của hộp xác nhận (T059) và phần kiểm
+tay của `quickstart.md` (T062), hai việc lượt 2 chạy không người không làm được; duyệt lời mới của
+`type_change_index_failed` và câu `type_change_group2` cho cặp nhóm 3 từ `string`, `text` (`contracts/web.md`)
 **Input**: User description: "Feature 041: đổi kiểu dữ liệu và độ dài của field đã có trên giao diện Data Model. Bối
 cảnh: ở Settings > Data Model, ô Type và ô Length của field đã tồn tại bị khóa, giống Directus app; muốn đổi phải gọi
 API bằng tay. API PATCH /fields/:collection/:field đã nhận type mới và đổi kiểu cột. Số đo ngày 2026-12-15 [...]: hai
@@ -419,7 +422,8 @@ giống hai bên. Gửi cùng một request đổi kiểu cho hai app, lần lư
 **Chuỗi, tài liệu, kiểm thử**
 
 - **FR-036**: Mọi chuỗi mới PHẢI có bản en-US và vi-VN (35 khóa `type_change_*` của `contracts/web.md`; 33 ở bản duyệt
-  đầu, thêm `type_change_loss_time_part_timezone`, `type_change_loss_date_part_timezone` theo D1).
+  đầu, thêm `type_change_loss_time_part_timezone`, `type_change_loss_date_part_timezone` theo D1; lượt 2 sửa lời của
+  `type_change_index_failed`, không thêm khóa).
 - **FR-037**: Trang hướng dẫn Data Model trong tài liệu của app (033) PHẢI có mục mới ở hai ngôn ngữ, gồm bảng cặp kiểu
   theo vendor, rủi ro của nhóm 3, các field bị khóa, giới hạn của feature (FR-040..FR-042; MySQL không ở chế độ kiểm dữ
   liệu chặt; lúc index bị bỏ tạm), và các nơi dùng field không tự đổi theo kiểu mới (preset, quyền, flow, display

@@ -9,19 +9,24 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { h } from 'vue';
 import { RouterView } from 'vue-router';
 import { replaceQueue } from '../../../../../api/sdk.ts';
+import { _resetCollectionIndexes } from '../../../../../composables/use-collection-indexes.ts';
+import { _resetEnvironmentSync } from '../../../../../composables/use-environment-sync.ts';
 import { resetNotices, useNotices } from '../../../../../composables/use-notices.ts';
 import { i18n } from '../../../../../lang/index.ts';
 import { useCollectionsStore } from '../../../../../stores/collections.ts';
 import { useFieldsStore } from '../../../../../stores/fields.ts';
-import { json, mockApi } from '../../../../../test-utils/fetch.ts';
+import { calls, json, mockApi } from '../../../../../test-utils/fetch.ts';
 import { mountLayout } from '../../../../../test-utils/layout.ts';
 import FieldDetail from './FieldDetail.vue';
+import { useFieldDetailStore } from './store/index.ts';
 
 enableAutoUnmount(afterEach);
 afterEach(() => vi.unstubAllGlobals());
 beforeEach(() => {
 	resetNotices();
 	replaceQueue();
+	_resetEnvironmentSync();
+	_resetCollectionIndexes();
 });
 
 const t = (key: string, ...args: unknown[]) => (i18n.global.t as (...a: unknown[]) => string)(key, ...args);
@@ -48,8 +53,9 @@ const routes = [
 
 const echo = ({ init }: { init: RequestInit }) => json({ data: JSON.parse(String(init.body)) });
 
-async function open(path: string) {
+async function open(path: string, answers: Parameters<typeof mockApi>[0] = {}) {
 	const fetch = mockApi({
+		...answers,
 		'POST /fields/bo_t003_col': echo,
 		'POST /fields/bo_t003_col_bo_t003_tag': echo,
 		'POST /collections': echo,
@@ -81,7 +87,7 @@ async function open(path: string) {
 						field: 'title',
 						name: 'Title',
 						type: 'string',
-						schema: { is_primary_key: false },
+						schema: { is_primary_key: false, max_length: 255, default_value: 'none' },
 						meta: { id: 2, interface: 'input', special: null },
 					},
 				] as never;
@@ -215,3 +221,151 @@ test.each(['standard', 'file', 'files', 'm2o', 'o2m', 'm2m', 'm2a', 'presentatio
 	},
 	15_000,
 );
+
+/* ----------------------------------------------------------------------------- spec 041: type change (T029, T047) */
+
+const PATCH = `PATCH /fields/${COLLECTION}/title`;
+/** The API answer of PATCH /fields: the stored field with the body on top. */
+const patched = ({ init }: { init: RequestInit }) => {
+	const body = JSON.parse(String(init.body));
+	return json({
+		data: { collection: COLLECTION, field: 'title', ...body, schema: { max_length: null, ...body.schema }, meta: body.meta ?? {} },
+	});
+};
+const INDEXES = `/backoffice/collections/${COLLECTION}/indexes`;
+const SYNC = { 'GET /backoffice/sync': { backoffice: '1', directus: '11.17.4', vendor: 'postgres', migrations: [] } };
+const dbError = (message: string, status: number) => () =>
+	json({ errors: [{ message, extensions: { code: 'INTERNAL_SERVER_ERROR' } }] }, status);
+
+const saveButton = () => document.querySelector<HTMLButtonElement>(`[role="dialog"] button[aria-label="${t('save')}"]`)!;
+const confirmDialog = () =>
+	[...document.querySelectorAll<HTMLElement>('[role="alertdialog"], [role="dialog"]')].find((d) =>
+		d.textContent?.includes(t('type_change_structure')),
+	);
+const confirmButton = () =>
+	[...confirmDialog()!.querySelectorAll<HTMLButtonElement>('button')].find(
+		(b) => b.textContent?.trim() === t('type_change_confirm'),
+	)!;
+const writesOf = (fetch: ReturnType<typeof mockApi>) => calls(fetch).filter((c) => !c.startsWith('GET'));
+
+async function openTitle(answers: Parameters<typeof mockApi>[0] = {}) {
+	const opened = await open(`/settings/data-model/${COLLECTION}/title`, { ...SYNC, ...answers });
+	useFieldDetailStore().update({ field: { type: 'text' } });
+	await flushPromises();
+	return opened;
+}
+
+test('041 FR-019: save with a type change opens the dialog first, nothing sent; Cancel sends nothing', async () => {
+	const { fetch } = await openTitle({ [PATCH]: patched });
+
+	saveButton().click();
+	await flushPromises();
+	expect(confirmDialog()).toBeTruthy();
+	expect(writesOf(fetch)).toEqual([]);
+
+	[...confirmDialog()!.querySelectorAll<HTMLButtonElement>('button')]
+		.find((b) => b.textContent?.trim() === t('cancel'))!
+		.click();
+	await flushPromises();
+	expect(confirmDialog()).toBeUndefined();
+	expect(writesOf(fetch)).toEqual([]);
+});
+
+test('041: confirm sends one PATCH /fields with type and schema, then the drawer closes', async () => {
+	const { fetch, router } = await openTitle({ [PATCH]: patched });
+
+	saveButton().click();
+	await flushPromises();
+	confirmButton().click();
+	await flushPromises();
+
+	expect(writesOf(fetch)).toEqual([PATCH]);
+	const [, init] = fetch.mock.calls.find(([, i]) => i?.method === 'PATCH')!;
+	expect(JSON.parse(String(init!.body))).toMatchObject({ type: 'text', schema: { default_value: null } });
+	expect(router.currentRoute.value.name).toBe('settings-fields');
+});
+
+test.each([400, 500])('041 FR-029: a %i keeps the drawer, the title, the database text as is and the choice', async (status) => {
+	const message = 'column "title" cannot be cast automatically to type text';
+	const { fetch, router } = await openTitle({ [PATCH]: dbError(message, status) });
+
+	saveButton().click();
+	await flushPromises();
+	confirmButton().click();
+	await flushPromises();
+
+	expect(writesOf(fetch)).toEqual([PATCH]);
+	expect(router.currentRoute.value.name).toBe('settings-fields-field');
+	const notice = document.querySelector('[data-testid="type-change-error"]')!;
+	expect(notice.querySelector('[role="alert"]')).toBeTruthy();
+	expect(notice.textContent).toContain(t('type_change_refused'));
+	const region = notice.querySelector(`[role="region"][aria-label="${t('type_change_database_message')}"]`)!;
+	expect(region.textContent).toBe(message);
+	expect(region.getAttribute('tabindex')).toBe('0');
+	expect(useFieldDetailStore().field.type).toBe('text');
+	expect(useNotices().dialogs.value).toEqual([]);
+});
+
+test('041 FR-023: a save without a type change has no dialog', async () => {
+	const { fetch, router } = await open(`/settings/data-model/${COLLECTION}/title`, { ...SYNC, [PATCH]: patched });
+	useFieldDetailStore().update({ field: { meta: { note: 'n' } } });
+	await flushPromises();
+
+	saveButton().click();
+	await flushPromises();
+	expect(confirmDialog()).toBeUndefined();
+	expect(writesOf(fetch)).toEqual([PATCH]);
+	expect(router.currentRoute.value.name).toBe('settings-fields');
+});
+
+test('041 FR-031: while saving the save and confirm buttons are busy and a second click sends nothing', async () => {
+	let answer!: (response: Response) => void;
+	const { fetch } = await openTitle({ [PATCH]: () => new Promise<Response>((resolve) => (answer = resolve)) });
+
+	saveButton().click();
+	await flushPromises();
+	confirmButton().click();
+	await flushPromises();
+	expect(confirmButton().getAttribute('aria-busy')).toBe('true');
+	expect(saveButton().getAttribute('aria-busy')).toBe('true');
+	confirmButton().click();
+	saveButton().click();
+	await flushPromises();
+	expect(writesOf(fetch)).toEqual([PATCH]);
+
+	answer(json({ data: { collection: COLLECTION, field: 'title', type: 'text', schema: {}, meta: {} } }));
+	await flushPromises();
+});
+
+test('041 FR-031: no answer is "unknown", not refused, and the field is read again', async () => {
+	const { fetch } = await openTitle({ [PATCH]: () => Promise.reject(new TypeError('Failed to fetch')) });
+
+	saveButton().click();
+	await flushPromises();
+	confirmButton().click();
+	await flushPromises();
+
+	expect(document.querySelector('[data-testid="type-change-error"]')!.textContent).toContain(t('type_change_unknown'));
+	const before = calls(fetch).indexOf(`PATCH /fields/${COLLECTION}/title`);
+	expect(calls(fetch).slice(before)).toContain('GET /fields');
+});
+
+test('041 FR-025, FR-026: the dialog names the trigram index; it goes before the PATCH', async () => {
+	const trigram = { id: 'i1', name: 'bo_t003_col_title_trgm', fields: ['title'], type: 'trigram', unique: false };
+	const { fetch } = await openTitle({
+		[`GET ${INDEXES}`]: () => json({ data: [trigram], meta: { vendor: 'postgres' } }),
+		[`DELETE ${INDEXES}/bo_t003_col_title_trgm`]: () => new Response(null, { status: 204 }),
+		[PATCH]: patched,
+	});
+	useFieldDetailStore().update({ field: { type: 'integer' } });
+	await flushPromises();
+
+	saveButton().click();
+	await flushPromises();
+	expect(confirmDialog()!.textContent).toContain('bo_t003_col_title_trgm');
+	confirmButton().click();
+	await flushPromises();
+
+	expect(writesOf(fetch)).toEqual([`DELETE ${INDEXES}/bo_t003_col_title_trgm`, PATCH]);
+	expect(calls(fetch).filter((c) => c === `GET ${INDEXES}`)).toHaveLength(2);
+});

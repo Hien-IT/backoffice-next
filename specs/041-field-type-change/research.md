@@ -509,3 +509,32 @@ Nội dung đã áp:
 - M9: theo D3 (a), FR-004 bỏ MariaDB khỏi danh sách vendor chưa đo; plan điểm 2, contracts/web.md.
 - `contracts/tests.md`: điền các dòng "sau M" theo kết quả trên.
 - `checklists/data-safety.md` CHK018 có số đo (M1, M5, M11, M12) để chủ dự án duyệt; agent không tick.
+
+## Kết quả lượt 2 (web, 2026-12-15, chạy không người)
+
+- T060 (rà tài liệu cũ): thêm ghi chú `(041: ...)` ở `specs/006-schema-management/spec.md` (US `PATCH /fields` đổi
+  kiểu), `specs/016-settings-module/spec.md` (tab Schema: `type`, `length` của field có sẵn),
+  `specs/030-collection-indexes/spec.md` (index khi đổi kiểu), `specs/032-environment-sync/contracts/web.md` (probe cho
+  thêm `vendor`). `specs/040-system-status/tasks.md` nhắc `useEnvironmentSync` với `available`, vẫn đúng.
+  `design-system/docs/component-specs.md` có mục Q-59 (Field type change), ghi chú `describedBy` của BoSelect và slot
+  `description` của BoDialog. `deploy/README.md`, `tests/parity/README.md`, `apps/web/src/docs` (ngoài
+  `guides/data-model.md`) không có câu nào cần sửa.
+- T035: alteration của field đã có viết ở `field-detail/type-change/alteration.ts` (không sửa
+  `store/alterations/standard.ts`: `alterations.test.ts` so từng file trong thư mục đó với nguồn Directus). Kiểu do
+  alteration interface của Directus (`setTypeForInterface`) đặt khi chọn interface không tính là đổi kiểu: chỉ
+  `field.type` admin chọn ở ô Type mới mở luồng đổi kiểu (edge case "chỉ sửa interface").
+- Hai sửa lời sau lượt 1 (chờ chủ dự án duyệt, `contracts/web.md`): `type_change_index_failed` thành "kiểu chưa đổi"
+  (theo M1 chỉ tạo lại index khi PATCH đổi kiểu bị từ chối); câu `type_change_group2` hiện cả cho cặp nhóm 3 có kiểu gốc
+  `string`, `text`.
+- A11y (T054, cho chủ dự án duyệt `checklists/a11y.md` CHK005, CHK022): test trình duyệt (chromium) không có vi phạm
+  serious/critical của axe ở sáng và tối cho dòng lý do (gray-500 trên nền tint của tab với màu dự án mặc định, gray-400
+  trên gray-900), danh sách của ô Type đang mở, hộp xác nhận với mọi khối, lỗi trong drawer và toast index. Dòng lý do là
+  chữ ngay sau ô trong thứ tự đọc, nối bằng `aria-describedby`, hiện không cần focus. Không thêm cặp màu ngoài bảng
+  tương phản. Hai điều thấy khi test, không sửa trong 041: (1) trong lúc drawer mở, bẫy focus của drawer không cho bàn
+  phím tới nút đóng của toast `type_change_index_failed` (toast vẫn trong vùng `role="status"`, không bị `aria-hidden`;
+  đóng được bằng bàn phím sau khi đóng drawer); (2) ô giá trị mặc định JSON của tab Schema (CodeMirror) không có nhãn
+  (axe `label`) với mọi field `json`, có từ trước 041.
+- Không làm được khi chạy không người: T059 (ảnh `docs:shots`: máy không có trình duyệt của Playwright, tải về cần chủ
+  dự án cho phép; mục docs mới chưa có ảnh), T062 (kiểm tay mười một bước, VoiceOver, SC-001 dưới 1 phút, bước Directus
+  app). E2E `settings-data-model-field-type.spec.ts` chỉ chạy ở CI `e2e-web` (cùng lý do); test trình duyệt chạy tại máy
+  bằng Chromium cài sẵn (CocCoc) qua cấu hình tạm ngoài repo.

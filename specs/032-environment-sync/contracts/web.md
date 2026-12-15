@@ -9,7 +9,8 @@ nhiều bước hay bảng so sánh (research R12). Recipe Q-49 được ghi và
 
 - Route `settings-sync`, path `/settings/sync`, khai trong `apps/web/src/modules/settings.ts` trước `settings-not-found`.
 - `composables/use-environment-sync.ts`: probe `GET /backoffice/sync` một lần cho mỗi URL API (mẫu
-  `use-extension-upload.ts`); 200 → `available = true`; mọi trả lời khác (404 ở Directus) → `false`.
+  `use-extension-upload.ts`); 200 → `available = true`; mọi trả lời khác (404 ở Directus) → `false`. (041: cùng câu
+  trả lời cho thêm `vendor`, mở ô Type và ô Length của field có sẵn trong Data Model; không thêm request.)
 - `SettingsNavigation.vue`: thêm link `{ icon: 'sync_alt', name: t('settings_sync'), to: '/settings/sync' }` chỉ khi
   `available`. Vị trí đề xuất: cuối nhóm 1, sau Flows (design owner duyệt 2026-11-14).
 - `available === false`: route hiện trang not-found của Settings như một đường dẫn lạ.

@@ -16,6 +16,12 @@ import { useFieldsStore } from '../../../../../../stores/fields.ts';
 import { useRelationsStore } from '../../../../../../stores/relations.ts';
 import { getLocalTypeForField } from '../../../../../../utils/get-local-type.ts';
 import { showUnexpectedError as unexpectedError } from '../../../../../../composables/use-notices.ts';
+import { collectionIndexesOf, useCollectionIndexes } from '../../../../../../composables/use-collection-indexes.ts';
+import { useEnvironmentSync } from '../../../../../../composables/use-environment-sync.ts';
+import { applyTypeChange, pruneTypeChange } from '../type-change/alteration.ts';
+import { indexPlan } from '../type-change/index-plan.ts';
+import { type PendingTypeChange, pendingTypeChange, typeChangePayload } from '../type-change/payload.ts';
+import { apiMessage, runTypeChange, TypeChangeError, type TypeChangeFailure } from '../type-change/save.ts';
 
 export function syncFieldDetailStoreProperty(path: string, defaultValue?: any) {
 	const fieldDetailStore = useFieldDetailStore();
@@ -84,6 +90,12 @@ export const useFieldDetailStore = defineStore('fieldDetailStore', {
 
 		/** Whether the field settings are currently being saved */
 		saving: false,
+
+		/** Backoffice (spec 041, D-234): the existing field as it was when the drawer opened; null for a new field. */
+		originalField: null as DeepPartial<Field> | null,
+
+		/** Backoffice (spec 041, D-234): why the last type or length change failed, shown at the top of the drawer. */
+		typeChangeError: null as { kind: TypeChangeFailure; message: string | null } | null,
 	}),
 	actions: {
 		async startEditing(collection: string, field: string, localType?: LocalType) {
@@ -99,6 +111,8 @@ export const useFieldDetailStore = defineStore('fieldDetailStore', {
 				const relationsStore = useRelationsStore();
 
 				this.field = cloneDeep(fieldsStore.getField(collection, field)!);
+				// Backoffice (spec 041, D-234): the original of a type change (FR-018), with the raw meta below.
+				this.originalField = cloneDeep(this.field);
 				this.localType = getLocalTypeForField(collection, field)!;
 
 				const relations = cloneDeep(relationsStore.getRelationsForField(collection, field));
@@ -139,6 +153,7 @@ export const useFieldDetailStore = defineStore('fieldDetailStore', {
 							},
 						},
 					});
+					this.originalField = cloneDeep(this.field);
 				} finally {
 					this.loading = false;
 				}
@@ -151,6 +166,9 @@ export const useFieldDetailStore = defineStore('fieldDetailStore', {
 		update(updates: DeepPartial<typeof this.$state>) {
 			const hasChanged = (path: string) => has(updates, path) && get(updates, path) !== get(this, path);
 			const getCurrent = (path: string) => (has(updates, path) ? get(updates, path) : get(this, path));
+			// Backoffice (spec 041, D-234): a type the admin chose; not the one the DR interface alteration sets, which the
+			// API ignores on an existing field (no `schema` in the PATCH), as before.
+			const typeChosen = has(updates, 'field.type');
 
 			this.$patch((state) => {
 				if (hasChanged('field.meta.interface')) {
@@ -168,6 +186,15 @@ export const useFieldDetailStore = defineStore('fieldDetailStore', {
 
 				if (localType) {
 					alterations[localType].applyChanges(updates, state, { hasChanged, getCurrent });
+				}
+
+				// Backoffice (spec 041, D-234): the type change of an existing field (type-change/alteration.ts).
+				const original = state.editing !== '+' && localType === 'standard' ? state.originalField : null;
+				const typeChanged = !!original && typeChosen && hasChanged('field.type');
+
+				if (typeChanged) {
+					applyTypeChange(updates, original, useEnvironmentSync().vendor.value, { hasChanged, getCurrent });
+					state.typeChangeError = null;
 				}
 
 				if (hasChanged('relations.m2o.related_collection')) {
@@ -221,6 +248,9 @@ export const useFieldDetailStore = defineStore('fieldDetailStore', {
 					if (srcValue === undefined) object[key] = undefined;
 					return;
 				});
+
+				// Backoffice (spec 041, D-234): back to the original type, nothing of the change is sent (FR-018).
+				if (typeChanged && state.field.type === original.type) pruneTypeChange(state, original);
 			});
 		},
 		async save() {
@@ -263,10 +293,30 @@ export const useFieldDetailStore = defineStore('fieldDetailStore', {
 			const fieldsStore = useFieldsStore();
 			const relationsStore = useRelationsStore();
 
+			// Backoffice (spec 041, D-234): a type or length change runs its own steps (type-change/save.ts) and throws,
+			// so the drawer stays open with the error (FR-029); other saves keep the DR behaviour.
+			const pending = this.pendingTypeChange;
+			const collection = this.collection;
+
 			this.saving = true;
+			this.typeChangeError = null;
 
 			try {
-				if (Object.keys(this.fieldUpdates).length > 0) {
+				if (pending && this.originalField) {
+					await runTypeChange({
+						collection,
+						field: this.editing,
+						body: typeChangePayload(this.fieldUpdates, this.originalField),
+						plan: indexPlan(
+							useEnvironmentSync().vendor.value,
+							collection,
+							this.originalField,
+							pending.to,
+							collectionIndexesOf(collection),
+						),
+						expected: { type: pending.to, length: pending.lengthTo },
+					});
+				} else if (Object.keys(this.fieldUpdates).length > 0) {
 					await fieldsStore.upsertField(this.collection, this.editing, this.fieldUpdates as never);
 				}
 
@@ -292,8 +342,22 @@ export const useFieldDetailStore = defineStore('fieldDetailStore', {
 				}
 
 				await fieldsStore.hydrate({ skipTranslation: true });
+				if (pending) void useCollectionIndexes(collection).load();
 			} catch (error) {
-				unexpectedError(error);
+				if (!pending) {
+					unexpectedError(error);
+					return;
+				}
+
+				this.typeChangeError =
+					error instanceof TypeChangeError
+						? { kind: error.kind, message: error.detail }
+						: { kind: 'refused', message: apiMessage(error) };
+
+				// The field and the Indexes card as the database has them now (FR-031: also after no answer).
+				await fieldsStore.hydrate({ skipTranslation: true }).catch(() => undefined);
+				void useCollectionIndexes(collection).load();
+				throw error;
 			} finally {
 				this.saving = false;
 			}
@@ -342,6 +406,19 @@ export const useFieldDetailStore = defineStore('fieldDetailStore', {
 		},
 		readyToSave() {
 			return this.missingConfiguration.length === 0;
+		},
+		/** Backoffice (spec 041, D-234): the type or length change of an existing field; null when there is none. */
+		pendingTypeChange(): PendingTypeChange | null {
+			const original = this.originalField;
+			if (this.editing === '+' || this.localType !== 'standard' || !original || !this.collection) return null;
+			const base = { original, field: this.field, collection: this.collection };
+			// No vendor read (and no probe) while nothing changed.
+			if (!pendingTypeChange({ ...base, vendor: null, indexes: [] })) return null;
+			return pendingTypeChange({
+				...base,
+				vendor: useEnvironmentSync().vendor.value,
+				indexes: collectionIndexesOf(this.collection),
+			});
 		},
 		interfacesForType(): InterfaceConfig[] {
 			return orderBy(

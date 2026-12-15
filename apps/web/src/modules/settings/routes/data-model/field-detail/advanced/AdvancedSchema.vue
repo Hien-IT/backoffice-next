@@ -15,6 +15,7 @@ import BoInput from '../../../../../../components/BoInput.vue';
 import BoSelect from '../../../../../../components/BoSelect.vue';
 import BoTextarea from '../../../../../../components/BoTextarea.vue';
 import InterfaceInputCode from '../../../../../../interfaces/input-code/InputCode.vue';
+import { useTypeChange } from '../type-change/use-type-change.ts';
 
 type FieldTypeOption = { value: Type; text: TranslateResult | string; children?: FieldTypeOption[] };
 
@@ -340,6 +341,25 @@ const typeItems = computed(() =>
 	})),
 );
 
+// Backoffice (spec 041, D-234, recipe Q-59): an existing field opens Type and Length when its type can change on this
+// database (type-change/use-type-change.ts); otherwise one line under Type says why (FR-002).
+const { lock, targets, lengthEditable } = useTypeChange();
+const reasonId = useId();
+const locked = computed(() => isExisting.value && lock.value !== null);
+// Length is locked for the same reason (not only because the type is not string).
+const lengthLocked = computed(() => isExisting.value && !lengthEditable.value);
+
+/** The original type first, then its targets in the order of the create form (Q-59 question 2). */
+const typeChoices = computed(() => {
+	if (!isExisting.value || lock.value !== null) return typeItems.value;
+	const from = fieldDetailStore.originalField?.type;
+	const to = new Set(targets.value.map((target) => target.to as string));
+	return [
+		...typeItems.value.filter((item) => item.value === from),
+		...typeItems.value.filter((item) => to.has(item.value)),
+	];
+});
+
 const LABEL = 'mb-1.5 flex items-center gap-1 text-sm font-medium text-gray-700 dark:text-gray-400';
 
 // Backoffice (FR-106): the selects get their visible label through `for` / `id` (axe button-name).
@@ -375,26 +395,44 @@ const defaultId = useId();
 				{{ $t('type') }}
 				<BoIcon name="star" size="sm" class="text-error-600 dark:text-error-400" :label="$t('required')" />
 			</label>
-			<BoInput v-if="isAlias" :model-value="$t('alias')" :aria-label="$t('type')" disabled />
+			<!-- Backoffice (spec 041, D-234): Type opens on an existing field per useTypeChange, with the lock reason under it. -->
+			<BoInput
+				v-if="isAlias"
+				:model-value="$t('alias')"
+				:aria-label="$t('type')"
+				:aria-describedby="locked ? reasonId : undefined"
+				disabled
+			/>
 			<BoSelect
 				v-else
 				:id="typeId"
 				v-model="type"
-				:disabled="typeDisabled || isExisting"
-				:items="typeItems"
+				:disabled="typeDisabled || locked"
+				:items="typeChoices"
 				:placeholder="typePlaceholder"
+				:described-by="locked ? reasonId : undefined"
 			/>
+			<small
+				v-if="locked"
+				:id="reasonId"
+				class="mt-1 block max-w-[29.25rem] text-theme-xs text-gray-500 dark:text-gray-400"
+			>
+				{{ $t(`type_change_locked_${lock}`) }}
+			</small>
 		</div>
 
 		<template v-if="['decimal', 'float'].includes(type) === false">
 			<div v-if="!isAlias">
 				<p :class="LABEL">{{ $t('length') }}</p>
+				<!-- Backoffice (spec 041, D-234): Length of an existing string field opens with Type (FR-013). -->
 				<BoInput
 					v-model="maxLength"
 					type="number"
+					:min="1"
 					:aria-label="$t('length')"
+					:aria-describedby="lengthLocked && locked ? reasonId : undefined"
 					:placeholder="type !== 'string' ? $t('not_available_for_type') : '255'"
-					:disabled="isExisting || type !== 'string'"
+					:disabled="type !== 'string' || lengthLocked"
 				/>
 			</div>
 		</template>

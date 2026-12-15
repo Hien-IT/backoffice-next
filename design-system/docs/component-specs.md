@@ -147,6 +147,9 @@ w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text
   `relative flex cursor-pointer select-none items-center justify-between gap-2 rounded-lg px-3 py-2 text-theme-sm font-medium text-gray-700 outline-hidden data-[highlighted]:bg-gray-100 data-[state=checked]:bg-brand-50 data-[state=checked]:text-brand-600 data-[disabled]:pointer-events-none data-[disabled]:text-gray-300 dark:text-gray-300 dark:data-[highlighted]:bg-white/5 dark:data-[state=checked]:bg-brand-500/10 dark:data-[state=checked]:text-brand-400 dark:data-[disabled]:text-white/15`;
   checked item shows a check icon (`SelectItemIndicator`)
 - Empty: `px-3 py-2 text-theme-sm text-gray-500 dark:text-gray-400` "No options".
+- Hint: attributes the caller sets go on the wrapping `div`; a hint line under the control is linked to the trigger with
+  the prop `describedBy` (ids, like `ariaDescribedby` of BoCombobox), also when the select is disabled (the lock reason
+  of Q-59). Tests: `components/BoSelect.test.ts`.
 - Choices of `select-dropdown` as the Directus v-select (2026-10-23/24): a choice whose value is `null` (the appearance
   "Default (Sync with Project)") shows its text when the value is `null` and maps to a Reka value of its own (Reka items
   cannot be `null` or `''`); a `{ divider: true }` choice is a `SelectSeparator` `my-1 h-px bg-gray-200 dark:bg-gray-800`,
@@ -270,6 +273,8 @@ w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text
   `mt-6 flex items-center gap-3 px-2 lg:justify-end` with an outline and a primary (or danger) compact button
 - Focus trap, Esc, focus return and scroll lock come from Reka. A modal opened from a menu item returns the focus to
   that menu's trigger (BoDialog records it on open; Reka would record the menu item, gone on close; 013 D-197).
+- A description with markup (the "old → new" line of Q-59) goes in the BoDialog `description` slot: the same
+  `DialogDescription` classes as a `div`, still the accessible description of the dialog.
 - Changed from TailAdmin: close icon gray-400 → gray-500.
 
 ### Avatar (`ui/Avatar.vue`)
@@ -2476,6 +2481,34 @@ Approved by the design owner on 2026-12-06 (seven questions as proposed in specs
   - An answer without `instances` (a replica before D-224.2): one row built from `instance` and `sections`.
   - No new component, no new color pair: gray-800 (13.18:1) and gray-600 (6.89:1) on brand-50, gray-400 on brand-500
     tint (6.15:1 at 0.12) are in the contrast table of `migration-guide.md`.
+
+### Field type change (Q-59; spec 041, D-234, no Directus counterpart)
+
+Approved by the design owner on 2026-12-15 (four questions as proposed in specs/041-field-type-change/contracts/web.md).
+Reused as they are: the locked Select and Input (`FIELD_DISABLED`), a hint linked by `aria-describedby`, BoDialog as
+Modal with Cancel first and then the danger button (Q-27, Q-48), BoNotice `warning` and `danger` (Alert), index names
+as `code` with `wrap-anywhere` (Q-48).
+
+- Lock reason (question 1): one line of text under the Type control of an existing field, styled like the Key hint
+  (`mt-1 block text-theme-xs text-gray-500 dark:text-gray-400`), with a fixed `id` linked to the Type trigger by
+  `aria-describedby` (BoSelect `describedBy`) and to Length only when Length is locked too; no icon, no status color.
+  An alias field keeps its locked "Alias" input with the line under it.
+- Type list of an existing field (question 2): flat, the current type first and then the target types in the order of
+  the create form; no group labels and no risk marks in the list (the risk is told in the dialog).
+- Confirm dialog (question 3): BoDialog titled with the field name; the "old → new" line is the two type names as
+  `code` with a decorative `arrow_forward` icon between them (screen readers read `type_change_to`), plus the old and
+  new length when the length changes; the structure sentence and the group 2 sentence are plain text
+  (`text-sm text-gray-500 dark:text-gray-400`); a data-loss warning is a BoNotice `warning`; dropped default, dropped
+  interface or display and dropped indexes share one BoNotice `danger` when any shows; actions Cancel (`secondary`,
+  first, initial focus) and the danger confirm (`loading` while saving). Esc closes the dialog only and the focus goes
+  back to the save button of the drawer.
+- Errors (question 4): a BoNotice `danger` (`role="alert"`) at the top of the drawer content, seen on every tab, titled
+  with the feature string; under it the database message in a `font-mono text-theme-xs` block, at most 8rem high,
+  scrolling, `wrap-anywhere`, `tabindex="0"` with an `aria-label` (`FOCUS`); it goes away on the next save or when the
+  type changes. An index that could not be created again is a `NoticeStack` error toast (D-172) with the index name,
+  like `index_failed_notice` of Q-48, that stays until the admin closes it (`persist`).
+- Built: `modules/settings/routes/data-model/field-detail/advanced/AdvancedSchema.vue`,
+  `field-detail/type-change/TypeChangeDialog.vue`, `field-detail/FieldDetail.vue`. No new component, no new color pair.
 
 ## Acceptance criteria
 
