@@ -124,6 +124,12 @@ test('locked system fields first, then meta.sort / meta.id order without $ field
 	expect(document.querySelector('li[data-row-key="data"]')!.className).toContain('col-span-2');
 	expect(document.querySelector('li[data-row-key="data"]')!.textContent).toContain(t('db_only_click_to_configure'));
 	expect(document.querySelector('li[data-row-key="id"] [aria-label="' + t('primary_key') + '"]')).not.toBeNull();
+
+	// D-235: the `*` required mark, not the DR star icon, on the required field only.
+	const marks = [...document.querySelectorAll('span[aria-hidden="true"]')].filter((el) => el.textContent === '*');
+	expect(marks.map((mark) => mark.closest('li')!.getAttribute('data-row-key'))).toEqual(['title']);
+	expect(marks[0]!.nextElementSibling!.textContent).toBe(t('required'));
+	expect(document.querySelector('[data-icon="star"]')).toBeNull();
 });
 
 test('Move down saves the whole list with PATCH /fields/:c; a failed save is undone with the error dialog', async () => {

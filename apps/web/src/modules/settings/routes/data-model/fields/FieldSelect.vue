@@ -83,7 +83,7 @@ const ICON = 'shrink-0 text-gray-500 dark:text-gray-400';
 				{{ field.field }}
 			</span>
 			<template v-if="field.meta?.required === true">
-				<BoIcon name="star" size="sm" class="text-error-600 dark:text-error-400" aria-hidden="true" />
+				<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>
 				<span class="sr-only">{{ $t('required') }}</span>
 			</template>
 			<BoIcon
@@ -130,7 +130,7 @@ const ICON = 'shrink-0 text-gray-500 dark:text-gray-400';
 		>
 			<span class="truncate font-mono text-theme-sm text-gray-800 dark:text-white/90">{{ field.field }}</span>
 			<template v-if="field.meta?.required === true">
-				<BoIcon name="star" size="sm" class="text-error-600 dark:text-error-400" aria-hidden="true" />
+				<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>
 				<span class="sr-only">{{ $t('required') }}</span>
 			</template>
 			<span class="min-w-0 truncate text-theme-xs text-gray-500 dark:text-gray-400">

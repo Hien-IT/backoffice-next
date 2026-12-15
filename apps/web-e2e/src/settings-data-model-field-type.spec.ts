@@ -93,7 +93,7 @@ async function signIn(page: Page) {
 	await expect(page).toHaveURL(CONTENT_URL);
 }
 
-// The Type label ends with the required star, so the select is named "Type Required".
+// The Type label ends with the required mark, so the select is named "Type Required".
 const TYPE = { name: /^Type\b/ };
 
 /** Opens the field drawer of an existing field (advanced mode, Schema tab). */

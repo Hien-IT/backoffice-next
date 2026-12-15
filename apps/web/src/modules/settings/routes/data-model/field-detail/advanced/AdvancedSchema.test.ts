@@ -51,6 +51,17 @@ async function mountSchema(
 const values = (select: Awaited<ReturnType<typeof mountSchema>>['typeSelect']) =>
 	(select.props('items') as { value: string }[]).map((item) => item.value);
 
+test('Key and Type carry the `*` required mark of the other forms, not the DR star icon (D-235)', async () => {
+	const { wrapper } = await mountSchema(field('string'));
+	const marks = wrapper.findAll('span[aria-hidden="true"]').filter((mark) => mark.text() === '*');
+	expect(marks.map((mark) => mark.element.parentElement!.textContent)).toEqual([
+		expect.stringContaining(t('key')),
+		expect.stringContaining(t('type')),
+	]);
+	expect(marks.every((mark) => mark.element.nextElementSibling?.textContent === t('required'))).toBe(true);
+	expect(wrapper.find('[data-icon="star"]').exists()).toBe(false);
+});
+
 describe('an existing field that can change type (FR-008)', () => {
 	test('Type opens with the original type first, then the targets of the vendor; Key stays locked (FR-007)', async () => {
 		const { wrapper, typeSelect } = await mountSchema(field('integer'));

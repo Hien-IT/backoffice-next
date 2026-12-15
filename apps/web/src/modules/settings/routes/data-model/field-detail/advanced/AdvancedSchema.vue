@@ -10,7 +10,6 @@ import { type TranslateResult, useI18n } from 'vue-i18n';
 import { syncFieldDetailStoreProperty, useFieldDetailStore } from '../store/index.ts';
 import { translate } from '../../../../../../utils/translate-object-values.ts';
 import BoCheckbox from '../../../../../../components/BoCheckbox.vue';
-import BoIcon from '../../../../../../components/BoIcon.vue';
 import BoInput from '../../../../../../components/BoInput.vue';
 import BoSelect from '../../../../../../components/BoSelect.vue';
 import BoTextarea from '../../../../../../components/BoTextarea.vue';
@@ -372,7 +371,8 @@ const defaultId = useId();
 		<div class="sm:col-span-2">
 			<p :class="LABEL">
 				{{ $t('key') }}
-				<BoIcon name="star" size="sm" class="text-error-600 dark:text-error-400" :label="$t('required')" />
+				<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>
+				<span class="sr-only">{{ $t('required') }}</span>
 			</p>
 
 			<BoInput
@@ -393,7 +393,8 @@ const defaultId = useId();
 		<div>
 			<label :for="typeId" :class="LABEL">
 				{{ $t('type') }}
-				<BoIcon name="star" size="sm" class="text-error-600 dark:text-error-400" :label="$t('required')" />
+				<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>
+				<span class="sr-only">{{ $t('required') }}</span>
 			</label>
 			<!-- Backoffice (spec 041, D-234): Type opens on an existing field per useTypeChange, with the lock reason under it. -->
 			<BoInput

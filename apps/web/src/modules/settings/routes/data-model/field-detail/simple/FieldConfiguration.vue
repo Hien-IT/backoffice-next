@@ -8,7 +8,6 @@ import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BoButton from '../../../../../../components/BoButton.vue';
 import BoCheckbox from '../../../../../../components/BoCheckbox.vue';
-import BoIcon from '../../../../../../components/BoIcon.vue';
 import BoInput from '../../../../../../components/BoInput.vue';
 import BoSelect from '../../../../../../components/BoSelect.vue';
 import { useExtension } from '../../../../../../composables/use-extension.ts';
@@ -101,7 +100,8 @@ const LABEL = 'mb-1.5 flex items-center gap-1 text-sm font-medium text-gray-700 
 				<div>
 					<p :class="LABEL">
 						{{ $t('key') }}
-						<BoIcon name="star" size="sm" class="text-error-600 dark:text-error-400" :label="$t('required')" />
+						<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>
+						<span class="sr-only">{{ $t('required') }}</span>
 					</p>
 					<BoInput
 						v-model="key"

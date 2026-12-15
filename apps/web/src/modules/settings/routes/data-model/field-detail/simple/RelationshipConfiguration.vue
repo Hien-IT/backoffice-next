@@ -3,7 +3,6 @@
 // Backoffice: the m2a multiple VSelect is BoMultiSelect (managed collections, then the CRUD-safe system ones; a flat
 // list instead of the DR `system` group, singletons disabled); required marks are a star with an sr-only text.
 import { computed } from 'vue';
-import BoIcon from '../../../../../../components/BoIcon.vue';
 import BoMultiSelect from '../../../../../../components/BoMultiSelect.vue';
 import { useCollectionsStore } from '../../../../../../stores/collections.ts';
 import RelatedCollectionSelect from '../shared/RelatedCollectionSelect.vue';
@@ -43,7 +42,8 @@ const LABEL = 'mb-1.5 flex items-center gap-1 text-sm font-medium text-gray-700 
 		<div v-if="localType === 'm2o'" class="sm:col-span-2">
 			<p :class="LABEL">
 				{{ $t('related_collection') }}
-				<BoIcon name="star" size="sm" class="text-error-600 dark:text-error-400" :label="$t('required')" />
+				<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>
+				<span class="sr-only">{{ $t('required') }}</span>
 			</p>
 			<RelatedCollectionSelect v-model="relatedCollectionM2O" />
 		</div>
@@ -51,14 +51,16 @@ const LABEL = 'mb-1.5 flex items-center gap-1 text-sm font-medium text-gray-700 
 			<div>
 				<p :class="LABEL">
 					{{ $t('related_collection') }}
-					<BoIcon name="star" size="sm" class="text-error-600 dark:text-error-400" :label="$t('required')" />
+					<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>
+					<span class="sr-only">{{ $t('required') }}</span>
 				</p>
 				<RelatedCollectionSelect v-model="o2mCollection" />
 			</div>
 			<div>
 				<p :class="LABEL">
 					{{ $t('foreign_key') }}
-					<BoIcon name="star" size="sm" class="text-error-600 dark:text-error-400" :label="$t('required')" />
+					<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>
+					<span class="sr-only">{{ $t('required') }}</span>
 				</p>
 				<RelatedFieldSelect v-model="o2mField" :collection="o2mCollection" :disabled="!o2mCollection" />
 			</div>
@@ -66,14 +68,16 @@ const LABEL = 'mb-1.5 flex items-center gap-1 text-sm font-medium text-gray-700 
 		<div v-if="localType === 'm2m'" class="sm:col-span-2">
 			<p :class="LABEL">
 				{{ $t('related_collection') }}
-				<BoIcon name="star" size="sm" class="text-error-600 dark:text-error-400" :label="$t('required')" />
+				<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>
+				<span class="sr-only">{{ $t('required') }}</span>
 			</p>
 			<RelatedCollectionSelect v-model="relatedCollectionM2O" />
 		</div>
 		<div v-if="localType === 'translations'" class="sm:col-span-2">
 			<p :class="LABEL">
 				{{ $t('languages_collection') }}
-				<BoIcon name="star" size="sm" class="text-error-600 dark:text-error-400" :label="$t('required')" />
+				<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>
+				<span class="sr-only">{{ $t('required') }}</span>
 			</p>
 			<RelatedCollectionSelect v-model="relatedCollectionM2O" />
 		</div>

@@ -44,7 +44,7 @@ const ROLE = `${P}_xeditor2`;
 const POLICY = `${P}_xeditor2_policy`;
 const REVERSE = `${P}_xr`;
 const REVERSE_POLICY = `${P}_xr_policy`;
-/** Row icons compared on the field grid: required, primary key, hidden. */
+/** Row icons compared on the field grid: required (`star` at Directus, the `*` mark here), primary key, hidden. */
 const ROW_ICONS = ['star', 'vpn_key', 'visibility_off'];
 
 let api: AdminApi;
@@ -575,8 +575,8 @@ test('scenario 3: a collection and a policy made in Directus show the same grid,
 				key: row.getAttribute('data-row-key'),
 				interface: row.querySelector('button span.text-theme-xs')?.textContent?.trim() ?? '',
 				width: row.className.includes('col-span-2') ? 'full' : 'half',
-				icons: Array.from(row.querySelectorAll('[data-icon]'))
-					.map((i) => i.getAttribute('data-icon')!)
+				icons: Array.from(row.querySelectorAll('[data-icon], span[aria-hidden="true"]'))
+					.map((i) => (i.textContent?.trim() === '*' ? 'star' : (i.getAttribute('data-icon') ?? '')))
 					.filter((i) => icons.includes(i))
 					.sort(),
 			})),
