@@ -156,7 +156,7 @@ test.describe('Backoffice API', () => {
 				'Date',
 				'Time',
 				'JSON',
-			].map((name) => new RegExp(`^${name}`)),
+			].map((name) => new RegExp(`^\\s*${name}`)),
 		);
 		await page.getByRole('option', { name: 'Integer', exact: true }).click();
 
@@ -275,11 +275,14 @@ test.describe('Backoffice API', () => {
 		await signIn(page);
 		const drawer = await openField(page, 'grp');
 		await chooseType(page, drawer, 'Text');
-		await drawer.getByRole('button', { name: 'Save', exact: true }).click();
+		// Keyboard: a click does not focus a button in WebKit, so the focus return would have nothing to return to.
+		const save = drawer.getByRole('button', { name: 'Save', exact: true });
+		await save.focus();
+		await page.keyboard.press('Enter');
 		const dialog = confirmDialog(page, 'grp');
 		await dialog.getByRole('button', { name: 'Cancel' }).click();
 		await expect(dialog).toHaveCount(0);
-		await expect(drawer.getByRole('button', { name: 'Save', exact: true })).toBeFocused();
+		await expect(save).toBeFocused();
 
 		expect(apiRequests.filter((r) => r.method === 'PATCH' && r.path.startsWith('/fields'))).toEqual([]);
 		expect((await fieldOf('grp')).type).toBe('string');
