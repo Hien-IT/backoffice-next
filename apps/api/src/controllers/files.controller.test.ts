@@ -222,8 +222,58 @@ test('POST /files JSON creates the row with createOne', async () => {
 });
 
 describe('POST /files/import', () => {
+	test('D-236: off by default, 403 before anything is fetched', async () => {
+		const res = await (await agent()).post('/files/import').set('Authorization', admin()).send({ url: 'http://x/a' });
+
+		expect(res.status).toBe(403);
+		expect(res.body.errors[0]).toEqual({
+			message: 'Importing files from a URL is turned off.',
+			extensions: { reason: 'Importing files from a URL is turned off.', code: 'FORBIDDEN' },
+		});
+		expect(service.importOne).not.toHaveBeenCalled();
+	});
+
+	test('D-236: the GraphQL import_file is refused the same way, and works once it is on', async () => {
+		const query = 'mutation { import_file(url: "http://x/a") { id } }';
+		const off = await (await agent()).post('/graphql/system').set('Authorization', admin()).send({ query });
+
+		expect(off.body.errors[0]).toMatchObject({
+			message: 'Importing files from a URL is turned off.',
+			extensions: { code: 'FORBIDDEN' },
+		});
+		expect(service.importOne).not.toHaveBeenCalled();
+		await app.nest.close();
+
+		service.importOne.mockResolvedValue('imported-1');
+		const on = await agent({ BACKOFFICE_FILES_IMPORT_URL_ENABLED: true });
+		await on.post('/graphql/system').set('Authorization', admin()).send({ query });
+		expect(service.importOne).toHaveBeenCalledWith('http://x/a', undefined);
+	});
+
+	test('D-236: GET /server/info skips the response cache shared with Directus while it is off', async () => {
+		const cache = { CACHE_ENABLED: true, CACHE_STORE: 'memory', CACHE_STATUS_HEADER: 'x-cache' };
+		const twice = async (overrides: Record<string, unknown>) => {
+			const client = await agent({ ...cache, ...overrides });
+			const read = () => client.get('/server/info').set('Authorization', admin());
+			await read();
+			const second = await read();
+			expect(second.status).toBe(200);
+			return { cache: second.headers['x-cache'], files: second.body.data.files };
+		};
+
+		expect(await twice({})).toEqual({ cache: 'MISS', files: { mimeTypeAllowList: ['*/*'], importFromUrl: false } });
+		await app.nest.close();
+		expect(await twice({ BACKOFFICE_FILES_IMPORT_URL_ENABLED: true })).toEqual({
+			cache: 'HIT',
+			files: { mimeTypeAllowList: ['*/*'] },
+		});
+	});
+
 	test('validates the body with Joi', async () => {
-		const res = await (await agent()).post('/files/import').set('Authorization', admin()).send({ data: {} });
+		const res = await (await agent({ BACKOFFICE_FILES_IMPORT_URL_ENABLED: true }))
+			.post('/files/import')
+			.set('Authorization', admin())
+			.send({ data: {} });
 
 		expect(res.status).toBe(400);
 		expect(res.body.errors[0].message).toBe('Invalid payload. "url" is required.');
@@ -237,7 +287,10 @@ describe('POST /files/import', () => {
 			data: { title: 'T' },
 			options: { filterMimeType: ['image/*'] },
 		};
-		const res = await (await agent()).post('/files/import').set('Authorization', admin()).send(body);
+		const res = await (await agent({ BACKOFFICE_FILES_IMPORT_URL_ENABLED: true }))
+			.post('/files/import')
+			.set('Authorization', admin())
+			.send(body);
 
 		expect(res.status).toBe(200);
 		expect(res.body).toEqual({ data: { id: 'imported-1' } });
@@ -248,7 +301,10 @@ describe('POST /files/import', () => {
 		service.importOne.mockResolvedValue('imported-1');
 		service.readOne.mockRejectedValue(new ForbiddenError());
 
-		const res = await (await agent()).post('/files/import').set('Authorization', admin()).send({ url: 'http://x/a' });
+		const res = await (await agent({ BACKOFFICE_FILES_IMPORT_URL_ENABLED: true }))
+			.post('/files/import')
+			.set('Authorization', admin())
+			.send({ url: 'http://x/a' });
 
 		expect(res.status).toBe(204);
 	});

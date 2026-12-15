@@ -207,6 +207,8 @@ export const DEFAULTS: Env = {
 	FILES_MIME_TYPE_ALLOW_LIST: '*/*',
 	FILES_DELETE_ORIGINAL_ON_MOVE: false,
 	FILES_MAX_UPLOAD_CONCURRENCY: Infinity,
+	// D-236 (Backoffice only): the import of a file from a URL is off until it is turned on; DR always has it.
+	BACKOFFICE_FILES_IMPORT_URL_ENABLED: false,
 
 	CROSS_ORIGIN_OPENER_POLICY_ENABLED: true,
 	CROSS_ORIGIN_OPENER_POLICY: 'same-origin-allow-popups',

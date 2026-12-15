@@ -370,6 +370,9 @@ bộ so UI (như `content-parity-ui.spec.ts`) cho sub-menu, tiêu đề, số đ
 - Thả nhiều file vượt `uploads.maxConcurrency`: hàng đợi; một file lỗi (kiểu không cho phép, 413): lỗi từng file, các
   file khác tiếp tục như `uploadFiles`.
 - Nhập từ URL bị `IMPORT_IP_DENY_LIST` chặn: lỗi API hiện trong hộp (013).
+- Máy chủ tắt nhập từ URL (`files.importFromUrl: false` ở `/server/info`, mặc định từ 2026-12-16, D-236 của 007): menu
+  của `BoUpload` và của interface `file` không có mục nhập (thay) từ URL, không còn mục nào thì nút menu cũng không hiện.
+  Với API Directus không có cờ này nên mục vẫn hiện.
 - Thay file bằng file khác `type`: API cập nhật `type`, `width`, `height`; xem trước nạp lại; chỉnh ảnh ẩn nếu không
   còn là ảnh.
 - Chỉnh ảnh SVG: Cropper vẽ canvas → lưu thành PNG nhưng gửi `type` gốc như Directus (dòng kích thước ghi "SVG → PNG");

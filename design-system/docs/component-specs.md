@@ -76,7 +76,9 @@ w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text
   gray-800 and an option label (Checkbox, Radio, Toggle, CheckboxTree row) normal gray-700 / dark gray-300, so a field
   and its choices read apart (TailAdmin gives both `font-medium text-gray-700 dark:text-gray-400`; Directus also sets
   the field label above its options).
-- Required mark: `<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>`
+- Required mark: `<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>` followed by
+  `<span class="sr-only">` with `required`, in every form and in the Data Model field grid; never the Directus `star`
+  icon, which reads as a rating or a favourite (owner, 2026-12-16)
 - Hint: `mt-1.5 text-theme-xs text-gray-500 dark:text-gray-400`
 - Error message: `mt-1.5 text-theme-xs text-error-600 dark:text-error-400`
 - Success message: `mt-1.5 text-theme-xs text-success-700 dark:text-success-400`
@@ -937,7 +939,8 @@ Shared parts (each component declares the constants it uses locally; there is no
 - Idle: actions `flex items-center gap-2`: secondary Button `file_upload` "upload_from_device" (opens
   `<input type="file" class="sr-only" tabindex="-1" aria-hidden="true">`) and an `ICON_BTN` `more_vert` menu
   (`aria-label` `options`, Dropdown menu recipe) with `choose_from_library` and `import_from_url` as Directus
-  `fromLibrary` / `fromUrl` allow; then the text `drag_file_here` (`choose_from_library` without device upload)
+  `fromLibrary` / `fromUrl` allow; without any item (e.g. the server has the import from a URL off, D-236) the menu
+  button is not drawn; then the text `drag_file_here` (`choose_from_library` without device upload)
   `text-sm text-gray-700 dark:text-gray-400`. Deviation: no separate hint line.
 - Drag over (`data-dragging`): `border-brand-500 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/[0.12]`, a
   `file_upload` icon (lg) and the Directus `drop_to_upload` text, both `text-gray-700 dark:text-gray-400` (not color
@@ -1686,13 +1689,13 @@ Tokens and the `FOCUS`, `ICON_BTN` helpers as in the 014 recipes.
   `half` takes one column, `full` and `fill` take both (fill only differs on the item form).
 - Field row: a read-only box like Input
   (`h-11 rounded-lg border border-gray-300 bg-white px-3 dark:border-gray-700 dark:bg-gray-900`) holding the drag handle
-  (`drag_indicator`, mouse only), the key in `font-mono`, a required star (`text-error-500`, sr-only "required"), the
+  (`drag_indicator`, mouse only), the key in `font-mono`, the required mark (`*`, see Field), the
   interface name in `text-gray-500`, then status icons with tooltips (`vpn_key` primary key, `report_problem` in
   `text-warning-500` for no meta, `visibility_off`, `open_in_new` link to the related collection) and the row menu
   (`more_vert`). The box is a link to the field drawer.
 - Locked system fields come first: same box, `bg-gray-50 text-gray-500 dark:bg-white/[0.03]`, a `lock` icon with the
   tooltip `system_fields_locked`, no handle, no menu.
-- Group field: a container spanning its width with a header row (handle, name, star, `visibility_off`, menu) and its own
+- Group field: a container spanning its width with a header row (handle, name, required mark, `visibility_off`, menu) and its own
   grid inside (`rounded-xl border border-dashed border-gray-300 p-3 dark:border-gray-700`); an empty group shows a
   `min-h-11` drop area.
 - Row menu (BoMenu): `edit_field`, `duplicate_field`, hide/show, divider, `half_width` / `full_width` / `fill_width`
@@ -1781,7 +1784,7 @@ Tokens and the `FOCUS`, `ICON_BTN` helpers as in the 014 recipes.
 - New collection: BoDrawer `creating_new_collection` with horizontal BoTabs over the form (`collection_setup`,
   `optional_system_fields`, the second disabled until a name is set; two steps, and a vertical list leaves the 640px
   drawer too narrow); header icon Button `arrow_forward` (`next`) then `check` (`finish_setup`). Step 1: BoNotice info,
-  name (`font-mono`, `dbSafe`, required star, note `collection_names_are_case_sensitive`), singleton checkbox, divider,
+  name (`font-mono`, `dbSafe`, required mark, note `collection_names_are_case_sensitive`), singleton checkbox, divider,
   primary key name and type select. Step 2: BoNotice info and six rows `flex items-center gap-3`: a BoCheckbox, the
   field label, a `font-mono` name input, the field icon; focusing the input checks the box.
 - New role: BoDialog `create_role` with one Input (`role_name`), Cancel first, Save disabled when empty. New policy: the
@@ -1860,7 +1863,7 @@ is in `layout-patterns.md` §13. Tokens and the `FOCUS`, `ICON_BTN` helpers as i
   `check`, `edit_flow` `edit`, divider, `delete_flow` `text-error-600`). Empty: the 014 blank state with `bolt`,
   `no_flows`, `no_flows_copy` and the create Button.
 - Flow drawer: BoDrawer `persistent`, title `creating_new_flow` / `updating_flow`, vertical BoTabs (Q-22) `flow_setup`
-  and `trigger_setup` (second disabled without a name). Flow setup grid: Name (half, required star, autofocus), Status
+  and `trigger_setup` (second disabled without a name). Flow setup grid: Name (half, required mark, autofocus), Status
   (half), Description (full), Icon (half), Color (half), Divider, `flow_tracking` select (full). Trigger setup:
   BoFancySelect of the five triggers, then the options BoForm. Header action changes with the tab: Next
   (`arrow_forward`), Save / Finish Setup (`check`).

@@ -31,7 +31,7 @@ lại mọi request qua `calls()`; test thất bại nếu có path ngoài hai b
 | # | Method | Path | Ai gọi | Body | Ghi chú |
 |---|--------|------|--------|------|---------|
 | 45 | POST | `/files` | `BoUpload` (file, file-image, files, block editor, rich text, markdown) | multipart: `folder` (option), `title`?, `file` | cùng thứ tự field như `v-upload.vue` |
-| 47 | POST | `/files/import` | file, file-image, files, `BoUpload` từ URL | `{ url, data: { folder }, options?: { filterMimeType } }` | |
+| 47 | POST | `/files/import` | file, file-image, files, `BoUpload` từ URL | `{ url, data: { folder }, options?: { filterMimeType } }` | không gửi khi máy chủ tắt nhập từ URL (D-236 của 007) |
 | 48 | POST | `/flows/trigger/<id>` | `header`, `presentation-links` (flow thủ công) | `{ collection, keys: [pk], ...fields xác nhận }` | như `useRunManualFlow` Directus |
 
 Không có request ghi khác từ 013. Lưu item (`POST|PATCH /items/<c>`) là việc của màn chứa (014). Drawer item

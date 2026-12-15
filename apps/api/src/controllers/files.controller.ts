@@ -22,6 +22,7 @@ import { FilesService } from '../services/files.service.js';
 import { MetaService } from '../services/meta.service.js';
 import { runMiddleware } from '../utils/run-middleware.js';
 import { sanitizeQuery } from '../utils/sanitize-query.js';
+import { assertUrlImportEnabled } from '../utils/url-import.js';
 
 export const multipartHandler: RequestHandler = (req, res, next) => {
 	const env = useEnv();
@@ -198,6 +199,8 @@ export class FilesController {
 	@Post('import')
 	@HttpCode(200)
 	async import(@Req() req: Request, @Res() res: Response): Promise<void> {
+		assertUrlImportEnabled();
+
 		const { error } = importSchema.validate(req.body);
 
 		if (error) {

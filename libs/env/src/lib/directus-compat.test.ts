@@ -57,6 +57,11 @@ describe('§1 sources and precedence', () => {
 		expect(env({ ROBOTS_TXT: 'User-agent: *' })['ROBOTS_TXT']).toBe('User-agent: *');
 		expect(env({})['OPENAPI_ENABLED']).toBe(true);
 	});
+
+	test('D-236: BACKOFFICE_FILES_IMPORT_URL_ENABLED (Backoffice only) is off by default, a boolean', () => {
+		expect(env({})['BACKOFFICE_FILES_IMPORT_URL_ENABLED']).toBe(false);
+		expect(env({ BACKOFFICE_FILES_IMPORT_URL_ENABLED: 'true' })['BACKOFFICE_FILES_IMPORT_URL_ENABLED']).toBe(true);
+	});
 });
 
 describe('§2 X and X_FILE', () => {

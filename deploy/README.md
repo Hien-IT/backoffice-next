@@ -146,6 +146,19 @@ kubectl get configmap <tên> -o yaml | grep -E 'REDIS|_STORE|DB_CLIENT|STORAGE_|
 kubectl get secret <tên> -o jsonpath='{.data.SECRET}' | base64 -d | wc -c
 ```
 
+## Import file từ URL (D-236)
+
+Từ 2026-12-16 Backoffice tắt import file từ URL theo mặc định: app ẩn mục nhập từ URL, `POST /files/import` và GraphQL
+`import_file` trả `403`. Muốn dùng lại như trước thì đặt ở env của Backoffice rồi khởi động lại:
+
+```
+BACKOFFICE_FILES_IMPORT_URL_ENABLED=true
+```
+
+Khi bật, máy chủ tự gọi tới địa chỉ người dùng nhập: đặt thêm `IMPORT_IP_DENY_LIST` để chặn các dải mạng nội bộ (mặc định
+chỉ chặn địa chỉ của chính máy và `169.254.169.254`). Directus chạy cạnh không đọc biến này nên vẫn import được từ URL.
+Extension phía server gọi thẳng `FilesService.importOne` không bị chặn.
+
 ## Extensions (spec 020)
 
 Backoffice nạp cùng extension đã build cho Directus 11.17.4 (trừ `theme`): hook, endpoint, operation chạy trong API mới,

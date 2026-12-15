@@ -486,7 +486,9 @@ Field cấu hình ở Directus và giá trị Directus đã ghi hiện đúng �
   với `folder` và `filterMimeType`), sửa thông tin file (drawer item trên `directus_files`), tải xuống, bỏ chọn; ảnh xem
   trước bằng preset `system-small-cover` có `cacheBuster`; SVG không biến đổi. Tải như `v-upload.vue`: thanh tiến độ,
   lỗi qua `translateAPIError` (`413`, kiểu bị từ chối), tải nhiều file báo lỗi từng file; không có nút hủy (Directus
-  không có).
+  không có). Từ 2026-12-16 (D-236 của 007): mục nhập hoặc thay từ URL chỉ hiện khi `/server/info` không trả
+  `files.importFromUrl: false`; áp cho mọi nơi dùng `BoUpload` (`file`, `file-image`, `files`, WYSIWYG, Markdown, block
+  editor).
 - **FR-051** `file-image`: như FR-050 cộng `crop` (true), `letterbox` (false); ảnh `system-large-cover` hoặc
   `system-large-contain`; xem lớn, lỗi tải ảnh hiện thông điệp theo mã lỗi; nút chỉnh ảnh mở `ImageEditor` dùng chung ở 015 (D-59).
 - **FR-052** `files` (m2m tới `directus_files`): `folder`, `template`, `filter`, `enableCreate`, `enableSelect`, `limit`

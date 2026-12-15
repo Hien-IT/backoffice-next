@@ -6,6 +6,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { replaceQueue } from '../../api/sdk.ts';
 import { i18n } from '../../lang/index.ts';
+import { useServerStore } from '../../stores/server.ts';
 import { assertOnlyKnownRequests, calls, json, mockApi } from '../../test-utils/fetch.ts';
 import BoUpload from './BoUpload.vue';
 
@@ -250,6 +251,14 @@ describe('from URL and library', () => {
 		});
 		expect(wrapper.emitted('input')).toEqual([[[{ id: 'f9' }]]]);
 		expect(document.querySelector('[role="dialog"]')).toBeNull();
+	});
+
+	it('D-236: no import from a URL while the server has it off', () => {
+		useServerStore().info.files = { mimeTypeAllowList: ['*/*'], importFromUrl: false };
+		const wrapper = mount(BoUpload, { props: { fromUrl: true }, global });
+
+		expect(wrapper.find('[aria-label="Options"]').exists()).toBe(false);
+		expect(wrapper.text()).toContain('Upload File from Device');
 	});
 
 	it('shows the translated error of a refused import', async () => {

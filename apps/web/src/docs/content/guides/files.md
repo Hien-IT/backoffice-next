@@ -12,8 +12,9 @@ một trang riêng với ảnh xem trước, tiêu đề, mô tả, thẻ và th
 ## Tải file lên
 
 1. Mở thư mục cần tải file vào.
-2. Kéo file từ máy vào danh sách, hoặc bấm nút **+** rồi chọn file. Trong hộp tải lên còn có thể nhập URL để lấy file từ
-   một địa chỉ khác.
+2. Kéo file từ máy vào danh sách, hoặc bấm nút **+** rồi chọn file. Khi máy chủ bật
+   [import từ URL](/docs/configuration/files#import-tu-url), hộp tải lên còn có thể nhập URL để lấy file từ một địa chỉ
+   khác. Mặc định tính năng này tắt.
 3. Chờ thanh tiến trình chạy hết; file hiện trong thư mục.
 
 Khi máy chủ bật upload nối tiếp, file lớn bị ngắt giữa chừng sẽ tải tiếp từ chỗ dừng.

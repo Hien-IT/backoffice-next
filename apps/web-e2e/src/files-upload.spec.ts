@@ -1,6 +1,7 @@
 // Feature 015 US2 (T047; US2-1 to US2-3, FR-020 to FR-029): the add-file dialog of the `+` route (three files, import
 // from URL) and the window drop zone of the library (notice, progress, reload). The URL import is fetched by the API, so
-// it reads the `files-fixtures` service of the parity environment (feature 007) instead of a browser stub.
+// it reads the `files-fixtures` service of the parity environment (feature 007) instead of a browser stub. With the
+// import off at the server (D-236 of 007) the dialog has no such item.
 import { AdminApi } from './helpers/api.js';
 import { ADMIN, DATA_PREFIX } from './helpers/config.js';
 import { clearAdminPresets } from './helpers/content.js';
@@ -78,6 +79,21 @@ test('the + route opened by URL imports a file from a URL (US2-2)', async ({ pag
 		const files = await imported();
 		if (files.length) await api.call('DELETE', '/files', { data: files.map((f) => f.id) });
 	}
+});
+
+test('D-236: the server has the import from a URL off: the dialog only uploads from the device', async ({ page }) => {
+	// The flag a Backoffice API answers by default; the API under test has the import on (or is Directus).
+	await page.route('**/server/info', async (route) => {
+		const response = await route.fetch();
+		const json = (await response.json()) as { data: { files?: object } };
+		json.data.files = { ...json.data.files, importFromUrl: false };
+		await route.fulfill({ response, json });
+	});
+	await page.goto('/admin/files/+');
+
+	const dialog = page.getByRole('dialog', { name: 'Add File' });
+	await expect(dialog.getByRole('button', { name: 'Upload File from Device' })).toBeVisible();
+	await expect(dialog.getByRole('button', { name: 'Options' })).toHaveCount(0);
 });
 
 test('dropping two files on the library shows the notice and the progress, then reloads (US2-3)', async ({ page }) => {

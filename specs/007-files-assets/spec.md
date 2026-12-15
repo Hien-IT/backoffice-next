@@ -216,6 +216,9 @@ metadata như upload thường, với bảo vệ chống truy cập mạng nội
    với cùng lỗi (`503` mã của Directus) và không có dòng `directus_files`.
 3. **Given** mime ngoài `FILES_MIME_TYPE_ALLOW_LIST` hoặc ngoài `options.filterMimeType`, payload thiếu `url`, **When**
    import, **Then** cùng `400` như Directus.
+4. (D-236, 2026-12-16) **Given** `BACKOFFICE_FILES_IMPORT_URL_ENABLED` không đặt hoặc `false`, **When** bất kỳ ai, kể cả
+   admin, gọi `POST /files/import` hoặc GraphQL `import_file`, **Then** `403 FORBIDDEN`, không request nào tới URL, không
+   có dòng `directus_files`; `/server/info` của user đã đăng nhập có `files.importFromUrl: false`.
 
 ---
 
@@ -485,7 +488,7 @@ MinIO.
 
 **Import từ URL**
 
-- **FR-060**: `POST /files/import` PHẢI kiểm body như Directus, kiểm quyền tạo, tải bằng URL đã encode, tự giải nén
+- **FR-060** (từ 2026-12-16 chỉ khi `BACKOFFICE_FILES_IMPORT_URL_ENABLED=true`, D-236): `POST /files/import` PHẢI kiểm body như Directus, kiểm quyền tạo, tải bằng URL đã encode, tự giải nén
   gzip, deflate, br (encoding khác, kể cả `gzip, br` hay `zstd`, lưu nguyên dạng nén), lấy tên theo URL cuối sau chuyển
   hướng (`basename(pathname)`: đường dẫn `/` hoặc rỗng cho tên rỗng, `title` rỗng, đuôi lấy theo mime; `%` hỏng bị
   `encodeURL` thoát thành `%25` trước khi gửi nên không tới `decodeURI`: nguồn trả `404` và import trả `503`, đo T043), `type` theo `Content-Type` trước `;` hoặc `application/octet-stream`,
@@ -579,7 +582,11 @@ cùng feature này: dòng D-09.5 trong spec 001, dòng D-31 trong spec 004; entr
 `tests/parity/accepted-differences.ts`; `tests/parity/proxy/backoffice-routes.txt` thêm `files`, `folders`, `assets`.
 Mọi dòng cần tech lead duyệt khi đóng feature (Nguyên tắc X).
 
-Khác biệt mới: Không có.
+Khác biệt mới (lúc đóng feature không có; D-236 thêm sau theo yêu cầu chủ dự án):
+
+| Mã | Hạng mục | Directus 11.17.4 | App mới | Lý do | Loại (đổi thương hiệu / ngoài phạm vi / khác) | Gỡ ở |
+|----|----------|------------------|---------|-------|-----------------------------------------------|------|
+| D-236 | Import file từ URL | Luôn bật, không có công tắc | Tắt cho tới khi đặt `BACKOFFICE_FILES_IMPORT_URL_ENABLED=true`. Khi tắt: `POST /files/import` và GraphQL `import_file` trả `403 FORBIDDEN` ("Importing files from a URL is turned off.") trước khi tải gì, cho mọi người kể cả admin; `GET /server/info` của user đã đăng nhập có thêm `files.importFromUrl: false` và không đọc, không ghi response cache dùng chung; app ẩn mục "Import File from URL" ở mọi nơi tải file (015, 013). Khi bật: giống Directus. `FilesService.importOne` không chặn, nên extension phía server gọi thẳng vẫn chạy | Chủ dự án 2026-12-16: máy chủ không gọi tới địa chỉ người dùng nhập khi chưa được bật | khác | — |
 
 **Rủi ro chấp nhận (tái tạo từ Directus)**: như quy tắc của 004 đến 006. Bằng chứng tối thiểu cho mỗi R-xx trước khi
 đóng feature (tiền lệ R-11, R-12): tên ca test đối chiếu tái tạo, request gửi, kết quả đo trên Directus 11.17.4 thật

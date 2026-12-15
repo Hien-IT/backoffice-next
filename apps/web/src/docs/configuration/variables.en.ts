@@ -620,6 +620,11 @@ export const configTablesEn: Record<string, ConfigTable[]> = {
 			title: 'Import from URL',
 			rows: [
 				v(
+					'BACKOFFICE_FILES_IMPORT_URL_ENABLED',
+					'Allows importing a file from a URL. Boolean. When off, the upload menu has no import item and the API refuses it with `403`.',
+					'When on, the server itself calls the address a user enters. If you turn it on, also set `IMPORT_IP_DENY_LIST`.',
+				),
+				v(
 					'IMPORT_IP_DENY_LIST',
 					'IP addresses the API must not call when importing a file from a URL and during environment sync. Comma-separated list.',
 					'`0.0.0.0` blocks every address of the server itself. Add internal network ranges if admins must not reach them.',

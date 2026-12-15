@@ -15,6 +15,7 @@ import { useCollectionsStore } from '../../stores/collections.ts';
 import { useFieldsStore } from '../../stores/fields.ts';
 import { usePermissionsStore } from '../../stores/permissions.ts';
 import { useRelationsStore } from '../../stores/relations.ts';
+import { useServerStore } from '../../stores/server.ts';
 import { assertOnlyKnownRequests, calls, json, mockFixtureApi } from '../../test-utils/fetch.ts';
 import { type FixtureUser, fieldsOf, loadSnapshot, type Snapshot } from '../../test-utils/fixtures.ts';
 import File from './File.vue';
@@ -122,6 +123,13 @@ describe('fixture field bo_rel.file', () => {
 		expect(wrapper.text()).toContain('No File Selected');
 		expect(wrapper.find('.edit').exists()).toBe(false);
 		expect(menuTexts(wrapper)).toEqual(['Upload File from Device', 'Choose File from Library', 'Import File from URL']);
+	});
+
+	test('D-236: no import from a URL while the server has it off', async () => {
+		useServerStore().info.files = { mimeTypeAllowList: ['*/*'], importFromUrl: false };
+		const wrapper = await mountFile({ value: null });
+
+		expect(menuTexts(wrapper)).toEqual(['Upload File from Device', 'Choose File from Library']);
 	});
 
 	test('a file: download first, then the replace items', async () => {

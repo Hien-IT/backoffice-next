@@ -14,6 +14,7 @@ import { createExpressLogger } from './logger/index.js';
 import checkCacheMiddleware from './middleware/cache.js';
 import passkeySessionCacheGuard from './middleware/passkey-session-cache-guard.js';
 import uploadedExtensionsCacheGuard from './middleware/uploaded-extensions-cache-guard.js';
+import urlImportCacheGuard from './middleware/url-import-cache-guard.js';
 import collectionTogglesGuard from './middleware/collection-toggles-guard.js';
 import cors from './middleware/cors.js';
 import extractToken from './middleware/extract-token.js';
@@ -181,6 +182,9 @@ export async function createExpressApp(options: ExpressAppOptions = {}): Promise
 
 	// Backoffice (spec 031, D-212.2): the reads of /extensions skip the shared cache while an uploaded package is loaded.
 	app.use(uploadedExtensionsCacheGuard);
+
+	// Backoffice (D-236): GET /server/info skips the shared cache while the import of files from a URL is off.
+	app.use(urlImportCacheGuard);
 
 	app.use(checkCacheMiddleware);
 

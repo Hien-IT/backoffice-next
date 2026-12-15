@@ -934,4 +934,12 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The Backoffice app opens the Type and Length controls of an existing regular field in Settings > Data Model (Directus keeps them locked) when the API is Backoffice and the database is Postgres, MySQL or SQLite: the Type list holds the current type and the targets of tests/fixtures/field-type-change/pairs.json for the vendor; a confirmation names the old and new type, the data loss of the pair, the dropped default, interface, display and indexes; locked controls show a reason; a refused change keeps the drawer open with the database message. It sends the requests Directus also accepts (PATCH /fields with type and schema, PATCH /fields or the 030 index routes for the dropped indexes); /fields answers as at Directus. tests/parity/src/schema/field-type-change.test.ts compares both apps on every pair.',
 	},
+	// Owner change 2026-12-16 (D-236): the import of a file from a URL is off by default.
+	{
+		id: 'D-236',
+		feature: '007',
+		kind: 'doc',
+		reason:
+			'The import of a file from a URL is off at Backoffice until BACKOFFICE_FILES_IMPORT_URL_ENABLED=true (Directus has no switch): POST /files/import and the GraphQL import_file answer 403 FORBIDDEN before anything is fetched, GET /server/info adds files.importFromUrl: false for a signed-in user and skips the shared response cache, and the app hides "Import File from URL". With the variable on both apps answer the same; the vendor env files of the parity environment turn it on, the assets-limit pair keeps it off (tests/parity/src/files/import.test.ts).',
+	},
 ];

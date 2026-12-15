@@ -962,6 +962,11 @@
 			"default": "*/*"
 		},
 		{
+			"pattern": "BACKOFFICE_FILES_IMPORT_URL_ENABLED",
+			"exact": true,
+			"default": "false"
+		},
+		{
 			"pattern": "ACCEPT_TERMS",
 			"exact": true,
 			"default": "false"

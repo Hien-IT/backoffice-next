@@ -348,7 +348,8 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
 - **Feature 041** soạn ngày 2026-12-15 từ trao đổi với chủ dự án (bản 041 soạn ngày 2026-12-13 đã bỏ, không dùng lại):
   danh sách cặp kiểu, SQLite, vendor chưa đo, index, lỗi của API và ô Length đã chốt cùng ngày; số đo 156 cặp kiểu trên
   Postgres, MySQL 8, SQLite nằm trong file của feature. Mã D-234, recipe Q-59 (D-233 và Q-58 là số cuối đã dùng trong
-  repo ngày 2026-12-15). Hai lượt implement xong cùng ngày; mã D kế tiếp là D-235, recipe kế tiếp Q-60.
+  repo ngày 2026-12-15). Hai lượt implement xong cùng ngày; mã D kế tiếp là D-237 (D-235: dấu field bắt buộc,
+  D-236: công tắc import file từ URL, chủ dự án 2026-12-16), recipe kế tiếp Q-60.
 
 Mỗi feature có một file riêng trong `docs/speckit/` (tách khỏi file này ngày 2026-12-05, nội dung giữ nguyên). Feature mới
 thêm file `docs/speckit/<số>-<tên thư mục spec>.md` và một dòng ở danh sách dưới.

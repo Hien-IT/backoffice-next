@@ -16,6 +16,7 @@ import { rateLimiterGlobal } from '../middleware/rate-limiter-global.js';
 import { rateLimiter } from '../middleware/rate-limiter-ip.js';
 import { SERVER_ONLINE } from '../server.js';
 import { getStorage } from '../storage/index.js';
+import { isUrlImportEnabled } from '../utils/url-import.js';
 import { SettingsService } from './settings.service.js';
 
 export class ServerService {
@@ -72,6 +73,8 @@ export class ServerService {
 
 			info['files'] = {
 				mimeTypeAllowList: toArray(env['FILES_MIME_TYPE_ALLOW_LIST'] as string | string[]),
+				// Backoffice (D-236): only told while it is off, so the answer stays DR's when it is on.
+				...(isUrlImportEnabled() ? {} : { importFromUrl: false }),
 			};
 
 			if (env['RATE_LIMITER_ENABLED']) {

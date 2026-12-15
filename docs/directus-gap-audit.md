@@ -52,6 +52,7 @@ Kết luận 2026-11-18: không có phần thiếu mới. Danh sách thiếu tr�
 | `/deployments`, webhook deployment                                                                             | Không có                                                                                               | Hiến pháp XI                       |
 | `/mcp`, `/ai/*`                                                                                                | Không có (`404`)                                                                                       | Hiến pháp XI; xem mục 4.2          |
 | `ROBOTS_TXT` mặc định `User-agent: *\nDisallow: /`                                                             | Không có mặc định; `/robots.txt` trả `404 ROUTE_NOT_FOUND` cho đến khi đặt biến                        | D-216 (2026-11-18)                 |
+| Import file từ URL luôn bật | Tắt cho đến khi đặt `BACKOFFICE_FILES_IMPORT_URL_ENABLED=true`; khi tắt API trả `403`, app ẩn mục nhập từ URL | D-236 (2026-12-16) |
 | Telemetry, `requestCounter`, `REDIS_COUNTERS_NAMESPACE`                                                        | Không có                                                                                               | Hiến pháp XI                       |
 
 44 biến env của Directus chưa hỗ trợ (khi có trong env, API ghi một dòng `warn` lúc khởi động, FR-014 của 001):

@@ -52,6 +52,8 @@ export type Info = {
 	files?:
 		| {
 				mimeTypeAllowList: string[];
+				/** Backoffice (D-236): false while BACKOFFICE_FILES_IMPORT_URL_ENABLED is off; DR never sends it and always imports. */
+				importFromUrl?: false;
 		  }
 		| undefined;
 	uploads?:

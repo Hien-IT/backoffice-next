@@ -15,6 +15,7 @@ import { GraphQLJSON, SchemaComposer, toInputObjectType } from 'graphql-compose'
 import getDatabase from '../../../database/index.js';
 import { fetchAccountabilityCollectionAccess } from '../../../permissions/modules/fetch-accountability-collection-access/fetch-accountability-collection-access.js';
 import { fetchAccountabilityPolicyGlobals } from '../../../permissions/modules/fetch-accountability-policy-globals/fetch-accountability-policy-globals.js';
+import { assertUrlImportEnabled } from '../../../utils/url-import.js';
 import { CollectionsService } from '../../collections.service.js';
 import { FieldsService } from '../../fields.service.js';
 import { FilesService } from '../../files.service.js';
@@ -454,6 +455,8 @@ export function injectSystemResolvers(
 					data: toInputObjectType(CreateCollectionTypes['directus_files']!).setTypeName('create_directus_files_input'),
 				},
 				resolve: async (_, args, __, info) => {
+					assertUrlImportEnabled();
+
 					const service = new FilesService({
 						accountability: gql.accountability,
 						schema: gql.schema,

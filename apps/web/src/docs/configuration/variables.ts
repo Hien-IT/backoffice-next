@@ -501,6 +501,11 @@ export const configTables: Record<string, ConfigTable[]> = {
 			title: 'Import từ URL',
 			rows: [
 				v(
+					'BACKOFFICE_FILES_IMPORT_URL_ENABLED',
+					'Cho phép import file từ một URL. Đúng hoặc sai. Khi tắt, menu tải lên không có mục nhập từ URL và API từ chối với mã `403`.',
+					'Khi bật, máy chủ tự gọi tới địa chỉ mà người dùng nhập. Nếu bật, nên đặt thêm `IMPORT_IP_DENY_LIST`.',
+				),
+				v(
 					'IMPORT_IP_DENY_LIST',
 					'Các địa chỉ IP mà API không được gọi tới khi import file từ URL và khi đồng bộ môi trường. Danh sách cách nhau bằng dấu phẩy.',
 					'`0.0.0.0` chặn mọi địa chỉ của chính máy chủ. Thêm dải mạng nội bộ nếu không muốn admin gọi được vào đó.',

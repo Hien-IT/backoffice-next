@@ -9,7 +9,7 @@ Mọi route giống Directus 11.17.4 (`controllers/files.ts`, `folders.ts`). Th�
 | Method + path | Middleware (qua `runMiddleware`) | Hành vi |
 |---------------|----------------------------------|---------|
 | `POST /files` | `multipartHandler` | multipart: `res.locals.savedFiles` → 1 key `readOne` `{data:{}}`, nhiều key `readMany` `{data:[]}`; JSON: `createOne(body)` rồi `readOne`; `Forbidden` khi đọc lại → `204` |
-| `POST /files/import` | Joi `{url: string required, data: object, options.filterMimeType: string[]}` | `importOne(url, data, options)` → `readOne`; `Forbidden` → `204` |
+| `POST /files/import` | Joi `{url: string required, data: object, options.filterMimeType: string[]}` | `BACKOFFICE_FILES_IMPORT_URL_ENABLED` khác `true` → `403 FORBIDDEN` trước mọi kiểm khác (D-236); `importOne(url, data, options)` → `readOne`; `Forbidden` → `204` |
 | `GET /files`, `SEARCH /files` | `validateBatch('read')` | singleton? không; `body.keys` → `readMany`; else `readByQuery`; `meta` qua `MetaService` |
 | `GET /files/:pk` | | `readOne` → `{data}` |
 | `PATCH /files` | `validateBatch('update')` | mảng → `updateBatch`; `keys` → `updateMany`; `query` → `updateByQuery`; `readMany` |

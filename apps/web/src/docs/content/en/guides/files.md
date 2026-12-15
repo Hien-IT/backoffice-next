@@ -11,8 +11,9 @@ each file has its own page with a preview, title, description, tags and technica
 ## Uploading files
 
 1. Open the folder to upload the files into.
-2. Drag files from your computer into the list, or click the **+** button and choose files. The upload dialog also lets
-   you enter a URL to fetch a file from another address.
+2. Drag files from your computer into the list, or click the **+** button and choose files. When the server has
+   [import from URL](/docs/configuration/files#import-from-url) turned on, the upload dialog also lets you enter a URL to
+   fetch a file from another address. It is off by default.
 3. Wait for the progress bar to finish; the file shows in the folder.
 
 When the server has resumable uploads turned on, a large file that is interrupted halfway continues from where it

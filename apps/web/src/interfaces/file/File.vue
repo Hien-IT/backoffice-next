@@ -28,6 +28,7 @@ import { useRelationM2O } from '../../composables/use-relation-m2o.ts';
 import { useRelationPermissionsM2O } from '../../composables/use-relation-permissions.ts';
 import { type RelationQuerySingle, useRelationSingle } from '../../composables/use-relation-single.ts';
 import { type APIError, translateAPIError } from '../../lang/index.ts';
+import { useServerStore } from '../../stores/server.ts';
 import { getAssetUrl } from '../../utils/get-asset-url.ts';
 import { readableMimeType } from '../../utils/readable-mime-type.ts';
 import BoRemove from '../../components/BoRemove.vue';
@@ -73,6 +74,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const { info } = useServerStore();
 
 const a11y = inject(FORM_FIELD_A11Y, null);
 const titleId = useId();
@@ -259,7 +261,8 @@ const menuItems = computed<BoMenuItem[]>(() => {
 			});
 		}
 
-		if (createAllowed.value && props.enableCreate) {
+		// Backoffice (D-236): not while the server has the import from a URL off.
+		if (createAllowed.value && props.enableCreate && info.files?.importFromUrl !== false) {
 			items.push({
 				text: t(file.value ? 'replace_from_url' : 'import_from_url'),
 				icon: 'link',

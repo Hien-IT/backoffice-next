@@ -69,6 +69,10 @@ const activeDialog = ref<'url' | null>(null);
 const input = ref<HTMLInputElement>();
 const urlFormId = useId();
 
+// Backoffice (D-236): no import from a URL while the server has it off.
+const { info } = useServerStore();
+const urlImport = computed(() => props.fromUrl && info.files?.importFromUrl !== false);
+
 function validFiles(files: globalThis.File[]) {
 	const typeErrors: string[] = [];
 	const emptyErrors: string[] = [];
@@ -345,7 +349,7 @@ const menuItems = computed<BoMenuItem[]>(() => [
 	...(props.fromLibrary
 		? [{ text: t('choose_from_library'), icon: 'folder_open', onSelect: () => emit('library') }]
 		: []),
-	...(props.fromUrl && props.fromUser
+	...(urlImport.value && props.fromUser
 		? [{ text: t('import_from_url'), icon: 'link', onSelect: () => (activeDialog.value = 'url') }]
 		: []),
 ]);
@@ -442,7 +446,7 @@ const ICON_BTN =
 		<div class="sr-only" aria-live="polite">{{ announcement }}</div>
 
 		<BoDialog
-			v-if="fromUrl"
+			v-if="urlImport"
 			:open="activeDialog === 'url'"
 			:title="$t('import_from_url')"
 			@update:open="activeDialog = $event ? 'url' : null"

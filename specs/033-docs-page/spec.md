@@ -548,7 +548,8 @@ Hệ quả của câu 1 và câu 5 so với đề xuất ban đầu: không có 
 ### Sửa khi `/speckit.implement` lượt 1 (2026-11-17)
 
 - FR-030, FR-051: "biến Backoffice đọc và dùng" là danh sách hỗ trợ của API cộng 20 biến có mặc định mà API đọc
-  nhưng danh sách đó không nêu (`TUS_*`, `RETENTION_*`, `PRESSURE_LIMITER_*`...): 212 mục. Danh sách hỗ trợ một mình
+  nhưng danh sách đó không nêu (`TUS_*`, `RETENTION_*`, `PRESSURE_LIMITER_*`...): 212 mục (213 từ 2026-12-16, thêm
+  `BACKOFFICE_FILES_IMPORT_URL_ENABLED`, D-236 của 007). Danh sách hỗ trợ một mình
   không đủ (bảng hiện trạng dòng 6 chỉ mô tả danh sách đó). Biến API đọc mà không có mặc định và không nằm trong danh
   sách nào thì không có nguồn để liệt kê tự động.
 - Q-50: link trong bài viết luôn gạch chân (axe `link-in-text-block`), khác câu "gạch chân khi hover" của bố cục đã

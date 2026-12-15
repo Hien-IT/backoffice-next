@@ -79,6 +79,8 @@ xuất hiện một lần, sắp xếp A–Z, không bao giờ in giá trị.
   thì không cảnh báo. Dù đặt hay không, `/admin` và `/admin/*` trả `404 ROUTE_NOT_FOUND`.
 - **`ROBOTS_TXT`** (D-216, 2026-11-18): không có giá trị mặc định (Directus `User-agent: *\nDisallow: /`), khi chưa
   đặt thì `/robots.txt` trả `404 ROUTE_NOT_FOUND`.
+- **`BACKOFFICE_FILES_IMPORT_URL_ENABLED`** (D-236, 2026-12-16; biến riêng đầu tiên của Backoffice, tiền tố `BACKOFFICE_` theo Nguyên tắc
+  VIII): boolean, mặc định `false`; chỉ `true` mới cho import file từ URL. Directus không đọc biến này.
 - Biến không thuộc `DIRECTUS_VARIABLES` (ví dụ `PATH`, `HOME`, `STORAGE_S3_FORCE_PATH_STYLE`,
   `UNIX_SOCKET_PATH`) không bao giờ bị cảnh báo. `UNIX_SOCKET_PATH`, `STORAGE_S3_FORCE_PATH_STYLE`
   vẫn được đọc và dùng như Directus.

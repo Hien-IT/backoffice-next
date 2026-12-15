@@ -116,3 +116,50 @@ describe('POST /files/import (US5)', () => {
 		assertSameTranscripts(transcripts, 'Joi');
 	});
 });
+
+// The assets-limit pair keeps the Backoffice default (BACKOFFICE_FILES_IMPORT_URL_ENABLED=false); every other pair turns
+// the import on to compare it.
+describe('D-236: import from a URL turned off at Backoffice', () => {
+	const REFUSED = 'Importing files from a URL is turned off.';
+	const url = `${FIXTURES}/photo.jpg`;
+	const post = async (app: 'directus' | 'backoffice', path: string, body: unknown) => {
+		const res = await fetch(new URL(path, urls('assets-limit')[app]), {
+			method: 'POST',
+			headers: { ...(await admin()), 'content-type': 'application/json' },
+			body: JSON.stringify(body),
+		});
+		return { status: res.status, body: (await res.json()) as any };
+	};
+
+	it('POST /files/import: 403 and no file row; Directus imports', async () => {
+		const title = `off-${Date.now()}`;
+		const refused = await post('backoffice', '/files/import', { url, data: { title } });
+		expect(refused.status).toBe(403);
+		expect(refused.body.errors[0]).toMatchObject({ message: REFUSED, extensions: { code: 'FORBIDDEN' } });
+		expect(await hostDb()('directus_files').where({ title }).select('id')).toEqual([]);
+
+		const imported = await post('directus', '/files/import', { url, data: { title } });
+		expect(imported.status).toBe(200);
+		created.push(imported.body.data.id);
+	});
+
+	it('GraphQL import_file: the same error', async () => {
+		const query = `mutation { import_file(url: "${url}") { id } }`;
+		const refused = await post('backoffice', '/graphql/system', { query });
+		expect(refused.body.errors[0]).toMatchObject({ message: REFUSED, extensions: { code: 'FORBIDDEN' } });
+
+		const imported = await post('directus', '/graphql/system', { query });
+		expect(imported.body.errors).toBeUndefined();
+		created.push(imported.body.data.import_file.id);
+	});
+
+	it('GET /server/info: files.importFromUrl is false at Backoffice, absent at Directus', async () => {
+		const files = async (app: 'directus' | 'backoffice') =>
+			(
+				(await (
+					await fetch(new URL('/server/info', urls('assets-limit')[app]), { headers: await admin() })
+				).json()) as any
+			).data.files;
+		expect(await files('backoffice')).toEqual({ ...(await files('directus')), importFromUrl: false });
+	});
+});

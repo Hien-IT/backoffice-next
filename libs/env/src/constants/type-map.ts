@@ -30,6 +30,7 @@ export const TYPE_MAP: Record<string, EnvType> = {
 
 	FILE_METADATA_ALLOW_LIST: 'array',
 	FILES_DELETE_ORIGINAL_ON_MOVE: 'boolean',
+	BACKOFFICE_FILES_IMPORT_URL_ENABLED: 'boolean',
 
 	ASSETS_CACHE_REVALIDATE: 'boolean',
 

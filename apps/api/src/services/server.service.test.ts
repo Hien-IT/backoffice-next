@@ -200,6 +200,7 @@ describe('serverInfo (logged-in user)', () => {
 		QUERY_LIMIT_DEFAULT: 100,
 		QUERY_LIMIT_MAX: Infinity,
 		FILES_MIME_TYPE_ALLOW_LIST: '*/*',
+		BACKOFFICE_FILES_IMPORT_URL_ENABLED: true,
 		FILES_MAX_UPLOAD_CONCURRENCY: Infinity,
 		RATE_LIMITER_ENABLED: true,
 		RATE_LIMITER_POINTS: 50,
@@ -227,6 +228,17 @@ describe('serverInfo (logged-in user)', () => {
 			websocket: false,
 			version: '11.17.4',
 		});
+	});
+
+	test('D-236: files.importFromUrl is false while the import from a URL is off, absent like DR when it is on', async () => {
+		vi.mocked(useEnv).mockReturnValue({ ...env, BACKOFFICE_FILES_IMPORT_URL_ENABLED: false });
+
+		const info = await new ServerService({
+			knex: knexWithUsers(true),
+			accountability: { user: 'u', admin: false } as any,
+		}).serverInfo();
+
+		expect(info['files']).toEqual({ mimeTypeAllowList: ['*/*'], importFromUrl: false });
 	});
 
 	test('websocket, MCP and AI stay false whatever the env (D-17); upload concurrency and TUS', async () => {
