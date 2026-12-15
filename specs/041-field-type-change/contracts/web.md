@@ -20,9 +20,11 @@ lời báo "chưa rõ kết quả" khi không có câu trả lời; thông báo 
   export function useEnvironmentSync(): { available: Ref<boolean>; vendor: Ref<string | null>; ready: Promise<boolean> };
   ```
 
-  `vendor` là `data.vendor` khi câu trả lời `ok`, ngược lại `null`. Không request mới: probe này đã chạy một lần cho
-  mỗi API ở mọi trang Settings (`modules/settings/components/SettingsNavigation.vue` gọi `useEnvironmentSync()`), kể
-  cả khi API là Directus (FR-003). Probe chưa trả lời hoặc lỗi mạng: `vendor` là `null`, ô khóa. Nơi đang dùng
+  `vendor` là `data.vendor` khi câu trả lời `ok`, ngược lại `null`. Không thêm probe: probe này chạy một lần
+  cho mỗi API trong một phiên mở app, kể cả khi API là Directus (404). Từ 1280 px,
+  `modules/settings/components/SettingsNavigation.vue` gọi `useEnvironmentSync()` ở mọi trang Settings, nên mở field
+  không gửi thêm gì; dưới 1280 px menu nằm trong drawer đang đóng, nên lần gọi đầu có thể là khi mở field (FR-003,
+  chủ dự án chấp nhận 2026-12-15, T071). Probe chưa trả lời hoặc lỗi mạng: `vendor` là `null`, ô khóa. Nơi đang dùng
   `available` (032, 040) không đổi.
 - Vendor được mở: `postgres`, `mysql`, `sqlite`. Giá trị khác hoặc `null` → khóa. `mysql` gồm MySQL 8, MySQL 5.7 và
   MariaDB, dùng chung một danh sách: M9 đo hai bản sau cùng nhóm với MySQL 8 ở mọi cặp (D3, chủ dự án chọn (a)

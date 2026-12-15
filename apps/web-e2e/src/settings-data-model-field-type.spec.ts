@@ -134,6 +134,38 @@ test('proxy-directus: Type and Length stay locked with the API reason only (FR-0
 	await expect(drawer.locator('small[id]')).toHaveCount(1);
 });
 
+// T071: opening the drawer from the collection page. Only the probe of spec 032 may join the requests from before 041,
+// once per app session: below 1280 px the Settings menu that sends it earlier sits in a closed drawer (FR-003).
+test('proxy-directus: opening a field adds no request but the probe of spec 032 (FR-003, SC-009)', async ({
+	page,
+	apiRequests,
+}) => {
+	test.skip(e2eConfig !== 'proxy-directus', 'the API is Directus only there');
+	await signIn(page);
+	await page.goto(`/admin/settings/data-model/${C}`);
+	await expect(page.getByRole('heading', { name: 'Fields & Layout' })).toBeVisible();
+	await page.waitForLoadState('networkidle');
+
+	const PROBE = 'GET /backoffice/sync';
+	const wide = page.viewportSize()!.width >= 1280;
+
+	async function requestsOfOpening(field: string): Promise<string[]> {
+		const before = apiRequests.length;
+		await page.getByRole('button', { name: new RegExp(`^${field}\\b`) }).click();
+		const drawer = page.getByRole('dialog', { name: new RegExp(`\\(${C}\\)`) });
+		await expect(drawer.getByText('The type cannot be changed with this API.')).toBeVisible();
+		await page.waitForLoadState('networkidle');
+		await drawer.getByRole('button', { name: 'Cancel', exact: true }).first().click();
+		await expect(drawer).toBeHidden();
+		return apiRequests.slice(before).map((r) => `${r.method} ${r.path}`);
+	}
+
+	const first = await requestsOfOpening('label');
+	expect(first.filter((r) => r !== PROBE)).toEqual([`GET /fields/${C}/label`]);
+	expect(first.filter((r) => r === PROBE)).toHaveLength(wide ? 0 : 1);
+	expect(await requestsOfOpening('grp')).toEqual([`GET /fields/${C}/grp`]);
+});
+
 test.describe('Backoffice API', () => {
 	test.skip(e2eConfig === 'proxy-directus', 'the type change needs the Backoffice API');
 

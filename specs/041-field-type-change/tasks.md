@@ -556,9 +556,9 @@ Thêm bởi `/speckit.converge` lần 1 (2026-12-15), sau lượt 2. Không task
 - [x] T070 [P] Thêm vào `tests/parity/src/schema/field-type-change.test.ts` các ca MySQL từ chối còn thiếu của nhóm 3:
       `string`, `text` → `float` có số lớn hơn cột `float(10,5)`, `string` → `time` có múi giờ; Postgres 200 với dữ liệu
       của bảng M12 per FR-038, contracts/tests.md dòng "Cặp nhóm 3" (partial)
-- [ ] T071 [P] Kiểm request ở `proxy-directus` trong `e2e/settings-data-model-field-type.spec.ts`: mở drawer của field đã
-      có chỉ gửi `GET /fields/:collection/:field` như trước 041 per SC-009, contracts/tests.md "E2E" (partial)
-      (Chưa làm, chờ chủ dự án: chạy thử tại máy ngày 2026-12-15, API Directus, chromium. Ở cửa sổ rộng 1280 px ca này
-      xanh. Ở 768 px ca đỏ: mở drawer gửi thêm `GET /backoffice/sync`. Lý do: dưới 1280 px menu Settings nằm trong drawer
-      chưa mở, nên probe của 032 chưa chạy trước đó; `contracts/web.md` "Nhận biết API và vendor" ghi probe chạy ở mọi
-      trang Settings là chưa đúng với cửa sổ hẹp, và kết quả trái FR-003, SC-009. Ca test và cách sửa chưa commit.)
+- [x] T071 [P] Kiểm request ở `proxy-directus` trong `e2e/settings-data-model-field-type.spec.ts`: mở drawer của field đã
+      có chỉ gửi `GET /fields/:collection/:field` như trước 041, cộng tối đa một `GET /backoffice/sync` ở cửa sổ dưới
+      1280 px per FR-003, SC-009, contracts/tests.md "E2E" (partial)
+      (Chủ dự án chấp nhận 2026-12-15: dưới 1280 px menu Settings nằm trong drawer chưa mở, nên probe của 032 có thể chạy
+      khi mở field; FR-003, SC-009, `contracts/web.md` và `contracts/tests.md` sửa lời, code không đổi. Chạy tại máy với
+      Directus 11.17.4: 1280 px không có request thừa, 768 px có một, mở field thứ hai không hỏi lại.)

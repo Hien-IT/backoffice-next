@@ -86,7 +86,7 @@ pnpm nx run web-e2e:e2e -- settings-data-model-field-type
 ## 6. API là Directus
 
 - App trỏ vào Directus (`proxy-directus`): mở một field thường đã có: ô Type và ô Length khóa; tab Network không có
-  request mới so với trước 041.
+  request mới so với trước 041, ngoài một `GET /backoffice/sync` (404) khi cửa sổ hẹp hơn 1280 px (FR-003).
 
 ## 7. SQLite
 

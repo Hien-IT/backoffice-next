@@ -77,7 +77,7 @@ ghi kèm; "(sửa)" là chỗ thiếu hoặc mâu thuẫn đã sửa trong cùng
 - [x] CHK025 - FR-003 và SC-009 ghi "khóa như hiện nay" và "0 thay đổi", contracts có dòng lý do `type_change_locked_api`: dòng lý do mới có được tính là thay đổi không, và có nhất quán với FR-002? [Conflict, Spec §FR-002, §FR-003, §SC-009, contracts/web.md "Lý do khóa", contracts/tests.md "E2E"]
   - Đánh giá: (sửa) FR-003 và SC-009: thay đổi duy nhất là dòng lý do (FR-002).
 - [x] CHK026 - Cách nhận biết API là Directus có nêu không thêm request nào so với trước 041, và trạng thái của ô khi phép nhận biết chưa trả lời hoặc lỗi mạng? [Clarity, Coverage, Spec §FR-003, Assumptions, contracts/web.md "Nhận biết API và vendor"]
-  - Đánh giá: (sửa) contracts/web.md "Nhận biết API và vendor": probe đã chạy ở mọi trang Settings (`SettingsNavigation.vue`), không request mới; chưa trả lời hoặc lỗi mạng thì khóa.
+  - Đánh giá: (sửa) contracts/web.md "Nhận biết API và vendor": không thêm probe; dưới 1280 px lần hỏi của 032 có thể chạy khi mở field (chủ dự án chấp nhận 2026-12-15, T071); chưa trả lời hoặc lỗi mạng thì khóa.
 - [x] CHK027 - Yêu cầu E2E có nêu mỗi cấu hình trong ba cấu hình kiểm điều gì, khớp FR-039? [Consistency, Spec §FR-039, contracts/tests.md "E2E"]
   - Đánh giá: FR-039 khớp bảng E2E của contracts/tests.md (`proxy-api`, `cors`, `proxy-directus`).
 - [x] CHK028 - Có yêu cầu rằng ô Type của Directus app trên cùng database vẫn khóa và feature không đụng tới app đó, kèm cách kiểm? [Measurability, Spec US5 kịch bản 3, §FR-035]

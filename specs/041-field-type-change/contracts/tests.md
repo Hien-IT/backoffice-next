@@ -98,7 +98,7 @@ Ba cấu hình, collection tạo riêng mỗi lần chạy qua API, xóa sau khi
 | Giảm rồi tăng độ dài của `string` | `proxy-api`, `cors` | Hộp nêu độ dài cũ, mới; giảm có cảnh báo cắt chuỗi, tăng không có (FR-014) |
 | Hủy ở hộp xác nhận | `proxy-api` | Không request `PATCH /fields` |
 | Khóa chính, field m2o, field alias, field `csv` | `proxy-api` | Ô Type (hoặc ô Alias) khóa, có dòng lý do |
-| Field thường đã có | `proxy-directus` | Ô Type và ô Length khóa như hiện nay; không dòng lý do mới ngoài `type_change_locked_api`; không request nào khác trước (SC-009) |
+| Field thường đã có | `proxy-directus` | Ô Type và ô Length khóa như hiện nay; không dòng lý do mới ngoài `type_change_locked_api`; mở field từ trang collection chỉ gửi request như trước 041, cộng tối đa một `GET /backoffice/sync` ở 768 px và không có ở 1280 px; mở field thứ hai không hỏi lại (FR-003, SC-009) |
 
 - Danh sách request được phép (`helpers/allowed-paths.ts`, `test-utils/fetch.ts`): kiểm khi code; 041 không gọi đường dẫn
   mới [Inference: `GET /backoffice/sync`, `/fields`, route của 030 đã có trong danh sách].

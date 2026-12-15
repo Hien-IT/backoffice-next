@@ -156,7 +156,7 @@ là ô Alias) và mỗi ô có lý do đọc được bằng bàn phím.
 4. **Given** database là vendor chưa đo, **When** admin mở field thường đã có, **Then** ô Type và ô Length khóa như hiện
    nay, kèm lý do.
 5. **Given** API là Directus, **When** admin mở field thường đã có, **Then** ô Type và ô Length khóa như hiện nay, kèm
-   lý do, và giao diện không gửi request nào mới.
+   lý do, và giao diện không gửi request nào mới ngoài lần hỏi `GET /backoffice/sync` của 032 (FR-003).
 6. **Given** field có kiểu `csv`, `hash` hoặc `geometry`, **When** admin mở field, **Then** ô Type khóa vì kiểu này
    không có kiểu đích.
 7. **Given** form tạo field mới, **When** admin mở ô Type, **Then** danh sách kiểu như hiện nay, không bị bảng cặp kiểu
@@ -241,7 +241,10 @@ giống hai bên. Gửi cùng một request đổi kiểu cho hai app, lần lư
   ô, nằm trong thứ tự đọc của trang, và không đòi focus vào ô đang khóa. Mỗi điều kiện có một lý do được đặt tên, kèm
   thứ tự khi nhiều điều kiện cùng đúng, ở `contracts/web.md` (rà checklist).
 - **FR-003**: Khi API là Directus, ô Type và ô Length của field đã có PHẢI khóa như hiện nay, kèm lý do (FR-002), và
-  giao diện KHÔNG gửi request nào mới so với trước 041 (chủ dự án 2026-12-15).
+  giao diện KHÔNG gửi request nào mới so với trước 041 (chủ dự án 2026-12-15), trừ lần hỏi `GET /backoffice/sync` có
+  sẵn của 032: mỗi phiên mở app hỏi một lần cho một API, Directus trả 404. Ở cửa sổ từ 1280 px menu Settings hỏi trước
+  khi mở field; dưới 1280 px menu nằm trong drawer đang đóng, nên lần hỏi này có thể chạy khi mở field (chủ dự án chấp
+  nhận 2026-12-15, T071).
 - **FR-004**: Trên vendor chưa đo (MSSQL, Oracle, CockroachDB và vendor khác), ô Type và ô Length của field đã có PHẢI
   khóa, kèm lý do. Vendor chỉ được mở khi có số đo của vendor đó (chủ dự án 2026-12-15). API báo chung một tên cho
   MySQL 8, MySQL 5.7 và MariaDB; M9 (2026-12-15) đo MariaDB 11.4 và MySQL 5.7 cùng nhóm với MySQL 8 ở mọi cặp của bảng,
@@ -578,6 +581,12 @@ D-234: năm câu trả lời trên không tạo khác biệt mới về API; kh�
   → A: (a) Coi như MySQL 8, dùng chung danh sách `mysql`; FR-004 bỏ MariaDB khỏi danh sách vendor chưa đo; test đối
   chiếu không chạy MariaDB (FR-004, plan điểm 2).
 
+### Session 2026-12-15 (chủ dự án, T071 sau `/speckit.converge`)
+
+- Q: Khi API là Directus và cửa sổ hẹp hơn 1280 px, mở field gửi thêm `GET /backoffice/sync` (404) vì menu Settings chưa
+  mở nên lần hỏi của 032 chưa chạy; chấp nhận hay sửa code? → A: Chấp nhận, sửa lời FR-003, SC-009 và contract; không
+  đổi code.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
@@ -599,7 +608,8 @@ D-234: năm câu trả lời trên không tạo khác biệt mới về API; kh�
   được chỉ bằng bàn phím và không có lỗi tương phản hay nhãn ở mức AA, chế độ sáng và tối (kiểm tự động bằng axe trên
   các trạng thái liệt kê ở `contracts/tests.md`, và kiểm tay bằng bàn phím theo `quickstart.md`).
 - **SC-009**: Với API Directus, ô Type và ô Length của field đã có vẫn khóa và không có request nào mới so với trước
-  041; thay đổi duy nhất trên trang field là dòng lý do khóa (FR-002).
+  041, ngoài tối đa một lần `GET /backoffice/sync` của 032 (FR-003); thay đổi duy nhất trên trang field là dòng lý do
+  khóa (FR-002).
 
 ## Assumptions
 
