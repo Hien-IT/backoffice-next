@@ -60,6 +60,8 @@ async function open(answers: Parameters<typeof mockApi>[0], type = 'json') {
 	mockApi({
 		'GET /backoffice/sync': { backoffice: '1', directus: '11.17.4', vendor: 'postgres', migrations: [] },
 		'GET /fields': [],
+		// The raw meta of the field (startEditing); a 404 here is an unhandled rejection.
+		[`GET /fields/${COLLECTION}/code`]: {},
 		...answers,
 	});
 	const mounted = await mountLayout(
