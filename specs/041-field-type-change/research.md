@@ -539,6 +539,7 @@ Nội dung đã áp:
   app). E2E `settings-data-model-field-type.spec.ts` chỉ chạy ở CI `e2e-web` (cùng lý do); test trình duyệt chạy tại máy
   bằng Chromium cài sẵn (CocCoc) qua cấu hình tạm ngoài repo.
 - CI 49481380837 (commit b7dc0c09): `quality`, `parity` (Postgres, SQLite, MySQL), `e2e-web` ở cả ba cấu hình xanh; chỉ
-  `security` đỏ (GHSA-2mw9-3rwf-qwcg của `tedious`, có từ trước 041). Hai run trước đỏ vì test, không vì code: một lỗi
+  `security` đỏ (GHSA-2mw9-3rwf-qwcg của `tedious`: xanh ở run 49090512319 trước 041, đỏ từ run lượt 1 49451888921; 041
+  không đổi dependency). Hai run trước đỏ vì test, không vì code: một lỗi
   không bắt trong test trình duyệt (GET field thô không có câu trả lời giả) và hai bộ chọn sai của E2E mới (tên của ô Type
   là "Type Required" vì nhãn có dấu sao; chữ của mục trong danh sách có khoảng trắng ở đầu).
