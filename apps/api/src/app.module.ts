@@ -4,6 +4,7 @@ import { AccessController } from './controllers/access.controller.js';
 import { ActivityController } from './controllers/activity.controller.js';
 import { AssetsController } from './controllers/assets.controller.js';
 import { AuthController } from './controllers/auth.controller.js';
+import { CustomApiController } from './controllers/custom-api.controller.js';
 import { CollectionsController } from './controllers/collections.controller.js';
 import { CommentsController } from './controllers/comments.controller.js';
 import { FlowsController } from './controllers/flows.controller.js';
@@ -16,6 +17,7 @@ import { OperationsController } from './controllers/operations.controller.js';
 import { BackofficeExtensionsController } from './controllers/backoffice-extensions.controller.js';
 import { BackofficeIndexesController } from './controllers/backoffice-indexes.controller.js';
 import { BackofficePasskeysController } from './controllers/backoffice-passkeys.controller.js';
+import { BackofficeCustomApisController } from './controllers/backoffice-custom-apis.controller.js';
 import { BackofficePasswordPoliciesController } from './controllers/backoffice-password-policies.controller.js';
 import { BackofficePasswordRulesController } from './controllers/backoffice-password-rules.controller.js';
 import { BackofficePermissionsController } from './controllers/backoffice-permissions.controller.js';
@@ -93,6 +95,9 @@ export class TusModule implements NestModule {
 		// Backoffice (spec 032, D-214): environment sync.
 		BackofficeStatusController,
 		BackofficeSyncController,
+		// Backoffice (spec 042, D-237): Custom API definitions and /api/*.
+		BackofficeCustomApisController,
+		CustomApiController,
 		PoliciesController,
 		RelationsController,
 		RevisionsController,
@@ -133,6 +138,7 @@ export class AppModule implements NestModule {
 		consumer.apply(useCollection('backoffice_permissions')).forRoutes(BackofficePermissionsController);
 		consumer.apply(useCollection('backoffice_indexes')).forRoutes(BackofficeIndexesController);
 		consumer.apply(useCollection('backoffice_password_policies')).forRoutes(BackofficePasswordPoliciesController);
+		consumer.apply(useCollection('backoffice_endpoints')).forRoutes(BackofficeCustomApisController);
 		consumer.apply(useCollection('directus_policies')).forRoutes(PoliciesController);
 		consumer.apply(useCollection('directus_relations')).forRoutes(RelationsController);
 		consumer.apply(useCollection('directus_revisions')).forRoutes(RevisionsController);
@@ -143,7 +149,9 @@ export class AppModule implements NestModule {
 		consumer.apply(useCollection('directus_presets')).forRoutes(PresetsController);
 		consumer.apply(useCollection('directus_translations')).forRoutes(TranslationsController);
 		consumer.apply(useCollection('directus_shares')).forRoutes(SharesController);
-		consumer.apply(useCollection('directus_extensions')).forRoutes(ExtensionsController, BackofficeExtensionsController);
+		consumer
+			.apply(useCollection('directus_extensions'))
+			.forRoutes(ExtensionsController, BackofficeExtensionsController);
 		consumer.apply(useCollection('directus_settings')).forRoutes(SettingsController);
 		consumer.apply(useCollection('directus_users')).forRoutes(UsersController);
 		consumer.apply(useCollection('directus_versions')).forRoutes(VersionsController);

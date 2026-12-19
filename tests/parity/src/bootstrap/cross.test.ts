@@ -267,6 +267,8 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 			// Spec 038 (D-222): 20261205C adds the two lockout columns of backoffice_password_policies and
 			// directus_users.bo_locked_until with its directus_fields row.
 			'20261205C Add Login Lockout',
+			// Spec 042 (D-237.2): 20261219A creates backoffice_endpoints.
+			'20261219A Create Backoffice Endpoints',
 		];
 		const boVersions = async (db: Knex) =>
 			(await db.select('version', 'name').from('backoffice_migrations').orderBy('version')).map(
@@ -286,8 +288,14 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 			expect(await createInspector(dbs.backoffice).hasTable('backoffice_passkeys')).toBe(true);
 			expect(await createInspector(dbs.directus).hasTable('backoffice_indexes')).toBe(false);
 			expect(await createInspector(dbs.backoffice).hasTable('backoffice_indexes')).toBe(true);
-			// Spec 035 (D-218.5): the password policies and the password history; spec 037 (D-221.3): the API tokens.
-			for (const table of ['backoffice_password_policies', 'backoffice_password_history', 'backoffice_tokens']) {
+			// Spec 035 (D-218.5): the password policies and the password history; spec 037 (D-221.3): the API tokens; spec 042
+			// (D-237.2): the Custom API endpoints.
+			for (const table of [
+				'backoffice_password_policies',
+				'backoffice_password_history',
+				'backoffice_tokens',
+				'backoffice_endpoints',
+			]) {
 				expect(await createInspector(dbs.directus).hasTable(table)).toBe(false);
 				expect(await createInspector(dbs.backoffice).hasTable(table)).toBe(true);
 			}

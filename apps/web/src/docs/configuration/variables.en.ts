@@ -728,6 +728,16 @@ export const configTablesEn: Record<string, ConfigTable[]> = {
 				),
 			],
 		},
+		{
+			title: 'Custom API',
+			rows: [
+				v(
+					'BACKOFFICE_CUSTOM_API_ENABLED',
+					'Turns on Custom API: `/api/<path>` endpoints that admins define with SQL. Boolean, off by default. When off, `/api/*` and `/backoffice/custom-apis` answer `404`.',
+					'When on, admins read and write the database directly through these endpoints. Set the same value on every instance.',
+				),
+			],
+		},
 	],
 
 	'graphql-realtime': [

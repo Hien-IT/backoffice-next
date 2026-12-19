@@ -73,10 +73,10 @@ commit, push, CI xanh, `graphify update .`).
 
 **Purpose**: tài liệu của 042 ở `main` trước khi đo và viết code.
 
-- [ ] T001 Kiểm `git status --short`: `specs/042-custom-api/` chưa commit thì `git add specs/042-custom-api` (không hai
+- [X] T001 Kiểm `git status --short`: `specs/042-custom-api/` chưa commit thì `git add specs/042-custom-api` (không hai
       file `project.json`), commit `docs(042): spec, plan, tasks and checklists for Custom API [skip ci]` với trailer
       Co-Authored-By, push khi `main` không có run CI đang chạy.
-- [ ] T002 Đọc trước khi viết code của lượt 1 và ghi vào `cl/research.md` mọi chỗ khác với điều R1–R13 đã nêu:
+- [X] T002 Đọc trước khi viết code của lượt 1 và ghi vào `cl/research.md` mọi chỗ khác với điều R1–R13 đã nêu:
       `apps/api/src/database/backoffice-migrations/20261205B-create-backoffice-tokens.ts`,
       `apps/api/src/controllers/backoffice-password-policies.controller.ts`,
       `apps/api/src/services/backoffice-password-policies.service.ts`, `apps/api/src/utils/url-import.ts`,
@@ -93,58 +93,58 @@ commit, push, CI xanh, `graphify update .`).
 
 ### Số đo (script ở scratchpad, kết quả ở `cl/research.md`)
 
-- [ ] T003 Viết script đo (scratchpad, không commit) dùng `knex` của repo, nối tới Postgres và MySQL của môi trường
+- [X] T003 Viết script đo (scratchpad, không commit) dùng `knex` của repo, nối tới Postgres và MySQL của môi trường
       parity và một tệp SQLite tạm; mỗi phép đo in vendor, câu lệnh, kết quả thô của driver. Đường nối và tài khoản lấy
       từ `tests/parity/env/<vendor>.env`.
-- [ ] T004 Đo M-1 và M-7 và ghi vào bảng số đo của `cl/research.md`: `insert`, `update`, CTE có `delete … returning`,
+- [X] T004 Đo M-1 và M-7 và ghi vào bảng số đo của `cl/research.md`: `insert`, `update`, CTE có `delete … returning`,
       `query_to_xml('delete …')` (Postgres), `select … into outfile` (MySQL) trong transaction `readOnly` của Knex; bảng
       nguyên sau mỗi ca. Áp bảng dừng.
-- [ ] T005 Đo M-8 và ghi vào `cl/research.md`: `PRAGMA query_only` trên SQLite với nhiều request đồng thời, pool mặc
+- [X] T005 Đo M-8 và ghi vào `cl/research.md`: `PRAGMA query_only` trên SQLite với nhiều request đồng thời, pool mặc
       định và `DB_POOL__MAX=2`; `PRAGMA` tắt lại được sau câu lỗi. Áp bảng dừng.
-- [ ] T006 Đo M-2 và M-11 và ghi vào `cl/research.md`: hai câu lệnh trong một lần `knex.raw`, có và không có bind, trên
+- [X] T006 Đo M-2 và M-11 và ghi vào `cl/research.md`: hai câu lệnh trong một lần `knex.raw`, có và không có bind, trên
       Postgres có và không có `queryMode: 'extended'`; `\?` và `\:name` ra chữ trên ba vendor.
-- [ ] T007 Đo M-3 và M-12 và ghi vào `cl/research.md`: đặt và hết timeout cho `select` và lệnh ghi (Postgres
+- [X] T007 Đo M-3 và M-12 và ghi vào `cl/research.md`: đặt và hết timeout cho `select` và lệnh ghi (Postgres
       `set_config('statement_timeout', …, true)`; MySQL hai ứng viên của R9, chọn một; SQLite `interrupt()`), connection
       dùng lại được; không đặt timeout nào khi giá trị là -1 (data-model `backoffice_endpoints.timeout`); hủy câu lệnh
       khi người gọi ngắt. Áp bảng dừng.
-- [ ] T008 Đo M-9 và M-10 và ghi vào `cl/research.md`: câu bọc `select * from (<sql>) as t limit :__limit` với `select`
+- [X] T008 Đo M-9 và M-10 và ghi vào `cl/research.md`: câu bọc `select * from (<sql>) as t limit :__limit` với `select`
       thường và CTE trên Postgres, MySQL; `in (:ids)` sau khi tách thành nhiều bind trên ba vendor.
-- [ ] T009 Đo M-4, M-5 và M-6 và ghi vào `cl/research.md` (dùng ở lượt 2): số dòng bị ảnh hưởng qua `knex.raw`;
+- [X] T009 Đo M-4, M-5 và M-6 và ghi vào `cl/research.md` (dùng ở lượt 2): số dòng bị ảnh hưởng qua `knex.raw`;
       `RETURNING` và `last_insert_id()` giữa hai bước; rollback khi vượt khoảng; hai request khóa lẫn nhau.
-- [ ] T010 Đo M-17 trên Postgres và ghi vào `cl/research.md`: tạo, sửa, xóa một dòng `backoffice_password_policies` qua
+- [X] T010 Đo M-17 trên Postgres và ghi vào `cl/research.md`: tạo, sửa, xóa một dòng `backoffice_password_policies` qua
       API có ghi `directus_activity`, `directus_revisions` không; ghi cả việc revision có chứa nội dung dòng không.
-- [ ] T011 Cổng số đo: so từng dòng M-1..M-12, M-17 với cột "Mong đợi"; có dòng khác thì dừng, báo chủ dự án, không làm
+- [X] T011 Cổng số đo: so từng dòng M-1..M-12, M-17 với cột "Mong đợi"; có dòng khác thì dừng, báo chủ dự án, không làm
       tiếp. Không dòng nào khác: sửa trong `cl/spec.md` các nhãn [Unverified] đã có số đo (FR-022, FR-032, FR-034, G-6)
       và câu Assumptions về activity theo M-17; ghi kết quả M-17 cho người duyệt `security.md` CHK048.
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T012 [P] Viết `apps/api/src/database/backoffice-migrations/20261219A-create-backoffice-endpoints.test.ts` (đổi
+- [X] T012 [P] Viết `apps/api/src/database/backoffice-migrations/20261219A-create-backoffice-endpoints.test.ts` (đổi
       tiền tố theo ngày viết): bảng có đúng các cột của data-model `backoffice_endpoints` (`id`, `name`, `method`,
       `path`, `path_shape`, `status`, `params`, `sql`, `steps`, `policies`, `row_limit`, `timeout`, `date_created`,
       `user_created`, `date_updated`, `user_updated`), hai unique `(method, path)` và `(method, path_shape)`, không
       khóa ngoại; chạy lại không lỗi.
-- [ ] T013 [P] Thêm ca vào `libs/env/src/lib/directus-compat.test.ts` (nơi có ca của D-236):
+- [X] T013 [P] Thêm ca vào `libs/env/src/lib/directus-compat.test.ts` (nơi có ca của D-236):
       `BACKOFFICE_CUSTOM_API_ENABLED` mặc định `false`, kiểu boolean; và vào
       `libs/system-data/src/collections/index.test.ts`: `backoffice_endpoints` là system collection ẩn.
-- [ ] T014 [P] Viết `ca/enabled.test.ts`: `isCustomApiEnabled()` chỉ đúng khi biến là `true`; `isSupportedVendor()` đúng
+- [X] T014 [P] Viết `ca/enabled.test.ts`: `isCustomApiEnabled()` chỉ đúng khi biến là `true`; `isSupportedVendor()` đúng
       với `postgres`, `mysql`, `sqlite` và sai với vendor khác.
 
 ### Implementation
 
-- [ ] T015 Viết migration `apps/api/src/database/backoffice-migrations/20261219A-create-backoffice-endpoints.ts` theo
+- [X] T015 Viết migration `apps/api/src/database/backoffice-migrations/20261219A-create-backoffice-endpoints.ts` theo
       khuôn `20261205B-create-backoffice-tokens.ts` (`hasTable`, `up` only) với các cột của data-model
       `backoffice_endpoints.id`, `.name`, `.method`, `.path`, `.path_shape`, `.status`, `.params`, `.sql`, `.steps`,
       `.policies`, `.row_limit`, `.timeout`, `.date_created`, `.user_created`, `.date_updated`, `.user_updated` và hai
       unique `(method, path)`, `(method, path_shape)`; đăng ký
       trong `apps/api/src/database/backoffice-migrations/index.ts` và thêm version vào các test có danh sách version
       (`run.test.ts` và test cùng thư mục).
-- [ ] T016 [P] Thêm `BACKOFFICE_CUSTOM_API_ENABLED` vào `libs/env/src/constants/defaults.ts` (`false`) và
+- [X] T016 [P] Thêm `BACKOFFICE_CUSTOM_API_ENABLED` vào `libs/env/src/constants/defaults.ts` (`false`) và
       `libs/env/src/constants/type-map.ts` (`'boolean'`), cạnh mục của D-236.
-- [ ] T017 [P] Thêm `backoffice_endpoints` (`hidden: true`) vào `libs/system-data/src/collections/collections.yaml`;
+- [X] T017 [P] Thêm `backoffice_endpoints` (`hidden: true`) vào `libs/system-data/src/collections/collections.yaml`;
       thêm bảng vào danh sách loại khỏi GraphQL ở `apps/api/src/services/graphql/schema/index.ts`.
-- [ ] T018 Viết `ca/enabled.ts` (`isCustomApiEnabled`, `isSupportedVendor`) theo khuôn `api/utils/url-import.ts`.
-- [ ] T019 [P] Ẩn `backoffice_endpoints` ở web như các bảng `backoffice_*` khác: `web/stores/collections.ts` và
+- [X] T018 Viết `ca/enabled.ts` (`isCustomApiEnabled`, `isSupportedVendor`) theo khuôn `api/utils/url-import.ts`.
+- [X] T019 [P] Ẩn `backoffice_endpoints` ở web như các bảng `backoffice_*` khác: `web/stores/collections.ts` và
       `web/modules/settings/routes/data-model/CollectionsRoute.vue`, kèm ca trong test có sẵn của hai file. Làm ở lượt 1
       để danh sách Data Model không đổi khi bảng xuất hiện (SC-013). [Inference] hai chỗ này là đủ; R1 nêu số dòng.
 
@@ -164,60 +164,60 @@ và `mysql`; tay: kịch bản 1 của `cl/quickstart.md` bằng `curl`.
 
 > Viết trước, chạy đỏ rồi mới viết code.
 
-- [ ] T020 [P] [US1] Viết `parity/custom-api/read.test.ts` theo dòng `read.test.ts` của `cl/contracts/tests.md`: GET đọc
+- [X] T020 [P] [US1] Viết `parity/custom-api/read.test.ts` theo dòng `read.test.ts` của `cl/contracts/tests.md`: GET đọc
       đúng dòng; tham số path, query, mảng, mặc định; 400 nêu tên tham số; giới hạn số dòng; timeout → 500 chỉ có mã;
       lệnh ghi trong GET bị database từ chối và bảng nguyên (SC-003); chạy thử: bảng, tối đa 20 dòng, lỗi của database
       là 400 `INVALID_QUERY` trong `errors` và chỉ ở route này.
-- [ ] T021 [P] [US1] Viết `parity/custom-api/definitions.test.ts`, phần CRUD: tạo, đọc, sửa, xóa chỉ admin; trùng
+- [X] T021 [P] [US1] Viết `parity/custom-api/definitions.test.ts`, phần CRUD: tạo, đọc, sửa, xóa chỉ admin; trùng
       `(method, path)` và trùng hình dạng path bị 400; `/items/backoffice_endpoints` 403.
-- [ ] T022 [P] [US1] Viết `ca/path.test.ts` theo mục `custom-api/path.ts` của `cl/contracts/tests.md` (dạng path, giá
+- [X] T022 [P] [US1] Viết `ca/path.test.ts` theo mục `custom-api/path.ts` của `cl/contracts/tests.md` (dạng path, giá
       trị của data-model `backoffice_endpoints.path_shape`, so khớp, đoạn chữ thắng đoạn tham số, FR-011a; endpoint
       `inactive` không tham gia so khớp, FR-008).
-- [ ] T023 [P] [US1] Viết `ca/params.test.ts`, phần kiểu và giá trị: từng `type`, `array`, `max_items`, `required`,
+- [X] T023 [P] [US1] Viết `ca/params.test.ts`, phần kiểu và giá trị: từng `type`, `array`, `max_items`, `required`,
       `default`, `min`, `max`, `max_length` của data-model `Tham số`; `date` là chuỗi ISO 8601 bind nguyên chuỗi; lỗi
       nêu tên tham số.
-- [ ] T024 [P] [US1] Viết `ca/runner.test.ts`, phần đọc (SQLite thật): câu bọc và giới hạn theo data-model
+- [X] T024 [P] [US1] Viết `ca/runner.test.ts`, phần đọc (SQLite thật): câu bọc và giới hạn theo data-model
       `backoffice_endpoints.row_limit` (-1, `QUERY_LIMIT_MAX`); lệnh ghi trong GET bị từ chối và bảng nguyên; `PRAGMA`
       tắt lại cả khi câu lỗi; timeout và timeout -1; hủy câu lệnh khi người gọi ngắt kết nối (cách của M-12); bind mảng; `runTest` tối đa
       20 dòng và trả thông báo của database.
-- [ ] T025 [P] [US1] Viết `ca/definitions.test.ts`: nạp một lần; `reload` qua bus xóa cache; đối tượng đã lấy không đổi
+- [X] T025 [P] [US1] Viết `ca/definitions.test.ts`: nạp một lần; `reload` qua bus xóa cache; đối tượng đã lấy không đổi
       sau `reload`; nạp lại sau 60 giây với đồng hồ giả (FR-063); endpoint `inactive` không được so khớp: request
       rơi xuống endpoint đang bật khác khớp path, không có thì không khớp (FR-008).
-- [ ] T026 [P] [US1] Viết `api/services/backoffice-endpoints.service.test.ts`: `createOne`, `updateOne` chuẩn hóa ba cột
+- [X] T026 [P] [US1] Viết `api/services/backoffice-endpoints.service.test.ts`: `createOne`, `updateOne` chuẩn hóa ba cột
       JSON thành mảng, ghi `path_shape`, sinh `id` v4, từ chối `path_shape` gửi từ ngoài; mỗi lần ghi phát `reload`;
       giá trị sai của data-model `backoffice_endpoints.name`, `.method`, `.status`, `.row_limit`, `.timeout` bị từ chối
       với `type` tương ứng.
-- [ ] T027 [P] [US1] Viết `api/controllers/backoffice-custom-apis.controller.test.ts` (supertest) cho sáu route quản lý:
+- [X] T027 [P] [US1] Viết `api/controllers/backoffice-custom-apis.controller.test.ts` (supertest) cho sáu route quản lý:
       dạng câu trả lời của `cl/contracts/api.md`, `res.locals.cache` là `false`, route `test` trả 200 với
       `rows`, `duration_ms` và 400 `INVALID_QUERY` kèm `database_code` khi database báo lỗi hoặc hết timeout.
-- [ ] T028 [P] [US1] Viết `api/controllers/custom-api.controller.test.ts`, phần GET: khớp path, kiểm tham số, trả
+- [X] T028 [P] [US1] Viết `api/controllers/custom-api.controller.test.ts`, phần GET: khớp path, kiểm tham số, trả
       `{ data }`, `res.locals.cache` là `false`, GET không ghi dòng log riêng.
 
 ### Implementation for User Story 1
 
-- [ ] T029 [P] [US1] Viết `ca/path.ts`: kiểm dạng của data-model `backoffice_endpoints.path`, tính
+- [X] T029 [P] [US1] Viết `ca/path.ts`: kiểm dạng của data-model `backoffice_endpoints.path`, tính
       `backoffice_endpoints.path_shape`, biên dịch và so khớp chỉ trong các endpoint có
       `backoffice_endpoints.status` là `active` (R6, FR-008).
-- [ ] T030 [P] [US1] Viết `ca/params.ts`: dựng schema Joi theo data-model `Tham số.name`, `.in`, `.type`, `.array`,
+- [X] T030 [P] [US1] Viết `ca/params.ts`: dựng schema Joi theo data-model `Tham số.name`, `.in`, `.type`, `.array`,
       `.max_items`, `.required`, `.default`, `.min`, `.max`, `.max_length` và tách mảng thành các bind
       `__<tham số>_<i>` (R7).
-- [ ] T031 [US1] Viết `ca/runner.ts`, phần đọc: `runRead` và `runTest` chạy câu của data-model
+- [X] T031 [US1] Viết `ca/runner.ts`, phần đọc: `runRead` và `runTest` chạy câu của data-model
       `backoffice_endpoints.sql` trong transaction chỉ đọc theo vendor, câu bọc với giới hạn của
       `backoffice_endpoints.row_limit`, `queryMode: 'extended'` trên Postgres, timeout của
       `backoffice_endpoints.timeout` và hủy theo cách T007 chọn, `destroyOnDisconnect` (R9). Phụ thuộc T004–T008.
-- [ ] T032 [US1] Viết `ca/definitions.ts`: cache định nghĩa của tiến trình, kênh bus `backoffice-custom-api`, nạp lại
+- [X] T032 [US1] Viết `ca/definitions.ts`: cache định nghĩa của tiến trình, kênh bus `backoffice-custom-api`, nạp lại
       sau 60 giây ở lần gọi đầu tiên (R5); `subscribe` kênh trong `apps/api/src/app.ts`.
-- [ ] T033 [US1] Viết `api/services/backoffice-endpoints.service.ts` (kế thừa `ItemsService`, `withCasts` cho ba cột
+- [X] T033 [US1] Viết `api/services/backoffice-endpoints.service.ts` (kế thừa `ItemsService`, `withCasts` cho ba cột
       JSON; `validate()` gom lỗi theo luật của data-model `backoffice_endpoints.name`, `.method`, `.path`, `.status`,
       `.params`, `.sql`, `.steps`, `.policies`, `.row_limit`, `.timeout`; sinh `.id`, ghi `.path_shape`; R3) và hai
       controller `api/controllers/backoffice-custom-apis.controller.ts`, `api/controllers/custom-api.controller.ts`
       (GET; endpoint POST, PATCH đã lưu trả 404 `ROUTE_NOT_FOUND` tới T065, ghi chú `shortcut:`); đăng ký trong
       `apps/api/src/app.module.ts` và `apps/api/src/providers.ts`.
-- [ ] T033a [US1] Cổng thứ tự route: đo M-13, M-14, M-15 với API local và một extension endpoint tạm tên `api` (không
+- [X] T033a [US1] Cổng thứ tự route: đo M-13, M-14, M-15 với API local và một extension endpoint tạm tên `api` (không
       commit), ghi vào `cl/research.md` và mục `HEAD`, `OPTIONS` của `cl/contracts/api.md`; thêm vào
       `api/controllers/custom-api.controller.test.ts` ca `HEAD`, `OPTIONS` theo kết quả M-14. Áp bảng dừng cho M-13:
       extension thắng route mới thì dừng, báo chủ dự án.
-- [ ] T034 [US1] Thêm mục của sáu route quản lý và `GET /api/{path}` vào
+- [X] T034 [US1] Thêm mục của sáu route quản lý và `GET /api/{path}` vào
       `apps/web/src/docs/api/supplement/backoffice.yaml` và bản dịch vào `apps/web/src/docs/api/supplement/en.json`, chạy
       `apps/web/scripts/sync-docs-api.mjs` (cùng commit với controller, bài học 036; R17).
 
@@ -235,33 +235,33 @@ chối với đúng mã, và không câu trả lời nào lộ thông báo của
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T035 [P] [US2] Viết `parity/custom-api/access.test.ts` theo dòng `access.test.ts` của `cl/contracts/tests.md`: 401
+- [X] T035 [P] [US2] Viết `parity/custom-api/access.test.ts` theo dòng `access.test.ts` của `cl/contracts/tests.md`: 401
       mọi path khi chưa đăng nhập và với phiên share; 404 path lạ và endpoint tắt (cả admin); endpoint có đoạn chữ đang
       tắt cạnh endpoint có đoạn tham số đang bật thì endpoint đang bật trả lời (FR-008); 403 không policy; policy
       có IP; static token và token có tên gọi được; `access_token` ở query dùng được (FR-014a).
-- [ ] T036 [P] [US2] Thêm vào `ca/definitions.test.ts` các ca `canCall`: admin; user có policy trong data-model
+- [X] T036 [P] [US2] Thêm vào `ca/definitions.test.ts` các ca `canCall`: admin; user có policy trong data-model
       `backoffice_endpoints.policies`; policy có `ip_access` không khớp; danh sách rỗng; phiên share.
-- [ ] T037 [P] [US2] Thêm vào `ca/params.test.ts` và `ca/runner.test.ts` các ca của SC-004 và FR-019: key không khai báo
+- [X] T037 [P] [US2] Thêm vào `ca/params.test.ts` và `ca/runner.test.ts` các ca của SC-004 và FR-019: key không khai báo
       ở query và body; `access_token` ở query được bỏ qua, ở body bị từ chối; `current_user`, `current_role` không ghi
       đè được; giá trị `'; drop table t; --`, `1 or 1=1`; bảng nguyên sau mỗi ca.
-- [ ] T038 [P] [US2] Thêm vào `ca/runner.test.ts` và `api/controllers/custom-api.controller.test.ts`: lỗi ném ra không
+- [X] T038 [P] [US2] Thêm vào `ca/runner.test.ts` và `api/controllers/custom-api.controller.test.ts`: lỗi ném ra không
       có thông báo của database, chỉ có mã đã lọc (SC-006); từng dòng của bảng "Thứ tự trả lời" ở `cl/contracts/api.md`.
-- [ ] T038a [P] [US2] Thêm vào khối `rate limiter (profile ratelimit, …)` của `parity/server/errors.test.ts` một ca:
+- [X] T038a [P] [US2] Thêm vào khối `rate limiter (profile ratelimit, …)` của `parity/server/errors.test.ts` một ca:
       request tới `/api/x` tính vào cùng giới hạn theo IP và nhận 429 `REQUESTS_EXCEEDED` ở cả hai app (FR-056; rate
       limiter đứng trước mọi controller, R4, nên không có code mới). [Inference] chưa chạy; khối này chỉ chạy ở suite
       `full` có profile `ratelimit`.
 
 ### Implementation for User Story 2
 
-- [ ] T039 [US2] Thêm `canCall` vào `ca/definitions.ts`: giao của data-model `backoffice_endpoints.policies` với kết
+- [X] T039 [US2] Thêm `canCall` vào `ca/definitions.ts`: giao của data-model `backoffice_endpoints.policies` với kết
       quả của `fetchPolicies` có sẵn (R10), và hai giá trị dành riêng
       `current_user`, `current_role` vào `ca/runner.ts` (FR-018).
-- [ ] T040 [US2] Hoàn thiện `api/controllers/custom-api.controller.ts` theo bảng "Thứ tự trả lời": phiên share và không
+- [X] T040 [US2] Hoàn thiện `api/controllers/custom-api.controller.ts` theo bảng "Thứ tự trả lời": phiên share và không
       user 401 trước khi tra path; vendor không hỗ trợ, method ngoài data-model `backoffice_endpoints.method`, không
       endpoint `active` nào khớp (`backoffice_endpoints.status`) 404; 403; 400.
-- [ ] T041 [US2] Lọc lỗi trong `ca/runner.ts` theo khuôn `errorCode` của `api/status/status.ts`: 500 chỉ kèm
+- [X] T041 [US2] Lọc lỗi trong `ca/runner.ts` theo khuôn `errorCode` của `api/status/status.ts`: 500 chỉ kèm
       `database_code`, hết timeout là `TIMEOUT` (FR-051).
-- [ ] T042 [US2] Đọc cấu hình log request chung của API (logger pino trong `apps/api/src`) và ghi vào `cl/research.md`
+- [X] T042 [US2] Đọc cấu hình log request chung của API (logger pino trong `apps/api/src`) và ghi vào `cl/research.md`
       nó có ghi URL và query string không; sửa nhãn [Unverified] của G-9 trong `cl/spec.md` theo kết quả.
 
 **Checkpoint**: US1 và US2 chạy độc lập; đây là phần đọc dùng được an toàn.
@@ -278,29 +278,30 @@ lặp lại với `sqlite3` và `mysql`.
 
 ### Tests for User Story 4 (MANDATORY) ⚠️
 
-- [ ] T043 [P] [US4] Viết `ca/checks.test.ts`: một ca cho mỗi `type` của bảng "Lỗi khi lưu" ở `cl/data-model.md`, trừ
+- [X] T043 [P] [US4] Viết `ca/checks.test.ts`: một ca cho mỗi `type` của bảng "Lỗi khi lưu" ở `cl/data-model.md`, trừ
       hai `type` của danh sách chặn; luật của data-model `Tham số.name`, `Tham số.in`, `Tham số.type`, `Tham số.array`,
       `Tham số.max_items`, `Tham số.required`, `Tham số.default`, `Tham số.min`, `Tham số.max`, `Tham số.max_length`
       và `Bước.name`, `Bước.sql`, `Bước.min_rows`, `Bước.max_rows`, `Bước.outputs`; số bước theo data-model
       `backoffice_endpoints.steps` và câu GET theo `backoffice_endpoints.sql`; bộ quét chuỗi và chú thích; `;` cuối;
-      `\:name`, `x::int`, `'10:30'`; bước bắt đầu bằng `with` tính là `select` (điểm 16); `?` không có `\` bị từ chối.
-- [ ] T044 [P] [US4] Viết `ca/blocklist.test.ts` theo mục `custom-api/blocklist.ts` của `cl/contracts/tests.md`: bốn
+      `\:name`, `x::int`, `'10:30'`; bước bắt đầu bằng `with` tính là `select` (điểm 16); luật `?` theo vendor của
+      FR-042 (Postgres, MySQL, SQLite; `\?` trên SQLite), duyệt sau M-11; `into outfile` bị từ chối (M-7).
+- [X] T044 [P] [US4] Viết `ca/blocklist.test.ts` theo mục `custom-api/blocklist.ts` của `cl/contracts/tests.md`: bốn
       bảng bí mật; `directus_users`, `directus_shares` kèm `*` (kể cả `count(*)`) hoặc cột bí mật; danh sách cột lấy từ
       system data; tên trong chuỗi và chú thích vẫn bị chặn; câu join lấy `first_name`, `email` qua (FR-046).
-- [ ] T045 [P] [US4] Thêm vào `parity/custom-api/definitions.test.ts` phần luật: từng luật kiểm khi lưu bị 400 với đúng
+- [X] T045 [P] [US4] Thêm vào `parity/custom-api/definitions.test.ts` phần luật: từng luật kiểm khi lưu bị 400 với đúng
       `field` và `type` (SC-009); thêm vào `parity/custom-api/read.test.ts`: câu bị chặn không chạy ở route chạy thử
       (FR-027).
 
 ### Implementation for User Story 4
 
-- [ ] T046 [P] [US4] Viết `ca/checks.ts`: bộ quét, một câu lệnh, từ khóa đầu câu theo chỗ dùng, danh sách từ bị cấm của
+- [X] T046 [P] [US4] Viết `ca/checks.ts`: bộ quét, một câu lệnh, từ khóa đầu câu theo chỗ dùng, danh sách từ bị cấm của
       FR-042, `?`, `::name`, tên `:name` hợp lệ theo bảng "Tên dùng được trong câu SQL" của `cl/data-model.md` (R8);
       luật khi lưu của data-model `Tham số.name`, `.in`, `.type`, `.array`, `.max_items`, `.required`, `.default`,
       `.min`, `.max`, `.max_length` và `Bước.name`, `.sql`, `.min_rows`, `.max_rows`, `.outputs`; số bước theo
       `backoffice_endpoints.steps`, câu GET theo `backoffice_endpoints.sql`.
-- [ ] T047 [P] [US4] Viết `ca/blocklist.ts`: bốn bảng là hằng số; cột bí mật đọc từ `@backoffice/system-data` (field có
+- [X] T047 [P] [US4] Viết `ca/blocklist.ts`: bốn bảng là hằng số; cột bí mật đọc từ `@backoffice/system-data` (field có
       `special: conceal`) cộng `auth_data` (R9b).
-- [ ] T048 [US4] Gọi `ca/checks.ts` và `ca/blocklist.ts` từ `validate()` của
+- [X] T048 [US4] Gọi `ca/checks.ts` và `ca/blocklist.ts` từ `validate()` của
       `api/services/backoffice-endpoints.service.ts` và trước `runTest` ở
       `api/controllers/backoffice-custom-apis.controller.ts`; lỗi là mảng `FAILED_VALIDATION` với `field` là đường dẫn
       tới ô. `custom_api_name_reserved` không áp cho tên query chung của API (điểm 6: tên đó được phép).
@@ -318,26 +319,26 @@ lặp lại với `sqlite3` và `mysql`.
 
 ### Tests for User Story 5 (MANDATORY) ⚠️
 
-- [ ] T049 [P] [US5] Viết `parity/custom-api/routes.test.ts`, phần Backoffice: cặp `assets-limit` (cờ tắt) trả 404
+- [X] T049 [P] [US5] Viết `parity/custom-api/routes.test.ts`, phần Backoffice: cặp `assets-limit` (cờ tắt) trả 404
       `ROUTE_NOT_FOUND` cho admin ở sáu route quản lý và `/api/x`; cặp chính (cờ bật): 401 không user, 403 user thường ở
       route quản lý.
-- [ ] T049a [P] [US5] Thêm vào `parity/custom-api/routes.test.ts` nhánh cho vendor ngoài ba loại (chạy ở
+- [X] T049a [P] [US5] Thêm vào `parity/custom-api/routes.test.ts` nhánh cho vendor ngoài ba loại (chạy ở
       `nightly.yml`; cờ bật ở chín file env, T054): route quản lý trả 503 `SERVICE_UNAVAILABLE` cho admin và `/api/x`
       trả 404; các file khác của `parity/custom-api/` bỏ qua trên vendor đó (theo `TEST_DB`; đọc trước nhánh vendor
       của `parity/items/json-path.test.ts`). [Unverified] chỉ chạy được ở `nightly.yml`, không ở CI thường.
-- [ ] T050 [P] [US5] Viết `api/middleware/custom-api-cache-guard.test.ts`: cờ bật đặt `skipCacheRead`, `skipCacheWrite`
+- [X] T050 [P] [US5] Viết `api/middleware/custom-api-cache-guard.test.ts`: cờ bật đặt `skipCacheRead`, `skipCacheWrite`
       cho hai tiền tố; cờ tắt và path khác không đặt gì.
-- [ ] T051 [P] [US5] Thêm vào hai test controller của T027, T028: cờ tắt gọi `next()` ở cả hai controller; vendor không
+- [X] T051 [P] [US5] Thêm vào hai test controller của T027, T028: cờ tắt gọi `next()` ở cả hai controller; vendor không
       hỗ trợ trả 503 `SERVICE_UNAVAILABLE` ở route quản lý (sau 401, 403) và 404 ở `/api/*` (FR-004); định nghĩa đã
       lưu còn nguyên khi cờ tắt và được phục vụ lại khi bật, trên cùng một database (FR-003).
 
 ### Implementation for User Story 5
 
-- [ ] T052 [US5] Viết `api/middleware/custom-api-cache-guard.ts` theo `url-import-cache-guard.ts` và gắn cạnh nó trong
+- [X] T052 [US5] Viết `api/middleware/custom-api-cache-guard.ts` theo `url-import-cache-guard.ts` và gắn cạnh nó trong
       `apps/api/src/app-pipeline.ts` (R12).
-- [ ] T053 [US5] Thêm nhánh cờ tắt (`next()`) và nhánh vendor vào `api/controllers/backoffice-custom-apis.controller.ts`
+- [X] T053 [US5] Thêm nhánh cờ tắt (`next()`) và nhánh vendor vào `api/controllers/backoffice-custom-apis.controller.ts`
       và `api/controllers/custom-api.controller.ts` theo thứ tự của R3 và R4.
-- [ ] T054 [US5] Bật cờ ở chín file `tests/parity/env/<vendor>.env`; không đặt ở
+- [X] T054 [US5] Bật cờ ở chín file `tests/parity/env/<vendor>.env`; không đặt ở
       `tests/parity/env/profile-assets-limit.env`.
 
 **Checkpoint**: cờ tắt thì không route mới nào trả lời.
@@ -354,22 +355,22 @@ schema/overview bootstrap` xanh.
 
 ### Tests for User Story 7 (MANDATORY) ⚠️
 
-- [ ] T055 [P] [US7] Thêm vào `parity/custom-api/routes.test.ts` phần hai app: Directus trả 404 cho sáu route quản lý và
+- [X] T055 [P] [US7] Thêm vào `parity/custom-api/routes.test.ts` phần hai app: Directus trả 404 cho sáu route quản lý và
       `/api/x` với từng method GET, POST, PATCH (D-237 `http`); ghi kết quả vào `cl/spec.md` thay nhãn [Inference] của D-237.
-- [ ] T056 [P] [US7] Viết `parity/custom-api/cache.test.ts`: gọi GET nhiều lần, không khóa nào của `/api/*` hay
+- [X] T056 [P] [US7] Viết `parity/custom-api/cache.test.ts`: gọi GET nhiều lần, không khóa nào của `/api/*` hay
       `/backoffice/custom-apis` trong cache dùng chung; dữ liệu đổi thì câu trả lời đổi (FR-054).
-- [ ] T057 [P] [US7] Thêm vào `parity/custom-api/definitions.test.ts`: `/collections`, `/fields`, OAS, introspection và
+- [X] T057 [P] [US7] Thêm vào `parity/custom-api/definitions.test.ts`: `/collections`, `/fields`, OAS, introspection và
       SDL của GraphQL ở hai app không lệch ngoài quy tắc `backoffice_*`.
 
 ### Implementation for User Story 7
 
-- [ ] T058 [US7] Sửa `tests/parity/src/normalizers.ts` (thêm tên bảng vào `BACKOFFICE_TABLE`) kèm ca trong
+- [X] T058 [US7] Sửa `tests/parity/src/normalizers.ts` (thêm tên bảng vào `BACKOFFICE_TABLE`) kèm ca trong
       `tests/parity/src/normalizers.test.ts`; `tests/parity/accepted-differences.ts` (D-237 `http` cho các route mới,
       D-237.1..D-237.5 `doc`, một mục cho bảng `backoffice_endpoints`); `tests/parity/src/bootstrap/cross.test.ts`
       (version và bảng mới); `tests/parity/src/suite.ts`: thêm `src/custom-api/**/*.test.ts` vào `FULL_FILES` và năm
       file của lượt 1 (`routes`, `definitions`, `read`, `access`, `cache`) vào `REDUCED_FILES`, để MySQL và SQLite
       chạy chúng ở mọi push (FR-069).
-- [ ] T059 [US7] Thêm vào `deploy/README.md` mục migration của 042 kèm SQL gỡ tay (R1).
+- [X] T059 [US7] Thêm vào `deploy/README.md` mục migration của 042 kèm SQL gỡ tay (R1).
 
 ### Đóng lượt 1
 
@@ -385,6 +386,15 @@ schema/overview bootstrap` xanh.
       với trailer Co-Authored-By; push khi CI của commit trước xanh; theo dõi CI (`quality`, `parity` ba vendor,
       `e2e-web`) xanh, sửa đỏ. `graphify update .`. Sau khi CI xanh: `gh workflow run benchmark.yml -f
       job=benchmark-items`; kết quả tệ hơn Directus quá 10 % thì báo chủ dự án (plan "Performance Goals").
+
+**Ghi chú lượt 1** (2026-12-19): T026, T027 không có file test riêng, các ca nằm trong
+`api/controllers/custom-api.controller.test.ts` (supertest trên SQLite, cả hai controller); T031 là một hàm `runSelect` cho
+`/api/*` và chạy thử (service đặt 20 dòng); T032 `subscribe` kênh bus ở lần đọc đầu trong `ca/definitions.ts`, không ở
+`app.ts`; T036 các ca `canCall` nằm trong test controller và `parity/custom-api/access.test.ts`; T044 chưa có ca field
+`conceal` giả; T038a, T049a đã viết, chưa chạy ở máy (profile `ratelimit` chỉ ở suite `full`, vendor ngoài ba loại chỉ ở
+`nightly.yml`); T057 phần so `/collections`, `/fields`, OAS, GraphQL giữa hai app do `schema/overview`, `graphql/schema`
+có sẵn làm qua normalizer (chạy xanh trên MySQL); T102 làm ở lượt 1. Parity `custom-api` chạy ở máy: Postgres 66, MySQL
+74, SQLite 74 ca xanh; Directus 404 ở chín route (D-237).
 
 **Checkpoint lượt 1**: số đo, bảng, cờ, route quản lý, GET và chạy thử ở `main`, CI xanh. Có điểm dừng thì lượt 2 chờ
 chủ dự án.
@@ -637,10 +647,11 @@ nhóm endpoints.
 
 - [ ] T101 [P] Viết trang hướng dẫn `apps/web/src/docs/content/guides/custom-apis.md` và
       `apps/web/src/docs/content/en/guides/custom-apis.md`: cách dùng, mục "Giới hạn" với G-1..G-9, tên tham số query
-      nên tránh (M-15), endpoint tắt không tham gia so khớp (FR-008), sync không kiểm bảng mà câu SQL dùng, `CACHE_AUTO_PURGE` tắt, cách rời ô SQL bằng bàn phím (Q-60
+      nên tránh (M-15), endpoint tắt không tham gia so khớp (FR-008), luật `?` theo vendor và `\?` (M-11), đặt alias cho
+      cột trùng tên (M-9), sync không kiểm bảng mà câu SQL dùng, `CACHE_AUTO_PURGE` tắt, cách rời ô SQL bằng bàn phím (Q-60
       câu 14); thêm mục vào `apps/web/src/docs/nav.ts` và sửa số guide trong `apps/web/src/docs/content.test.ts` (9 +
       10). Không có chữ Directus (`check-brand`).
-- [ ] T102 [P] Thêm `BACKOFFICE_CUSTOM_API_ENABLED` vào `apps/web/src/docs/configuration/variables.ts` và
+- [X] T102 [P] Thêm `BACKOFFICE_CUSTOM_API_ENABLED` vào `apps/web/src/docs/configuration/variables.ts` và
       `variables.en.ts`, chạy `apps/web/scripts/sync-docs-config.mjs`; kiểm `sync-docs-config.test.ts`,
       `variables.test.ts`.
 - [ ] T103 Chụp ảnh của trang hướng dẫn bằng `pnpm --filter @backoffice/web-e2e docs:shots` (tiếng Việt, rồi

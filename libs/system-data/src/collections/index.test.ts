@@ -89,6 +89,16 @@ describe('systemCollectionRows', () => {
 		expect(isSystemCollection('backoffice_tokens')).toBe(true);
 	});
 
+	test('backoffice_endpoints is a hidden system collection (spec 042, D-237.2)', () => {
+		expect(systemCollectionRows.find((row) => row.collection === 'backoffice_endpoints')).toMatchObject({
+			collection: 'backoffice_endpoints',
+			hidden: true,
+			system: true,
+			note: null,
+		});
+		expect(isSystemCollection('backoffice_endpoints')).toBe(true);
+	});
+
 	test('should have unique collection names', () => {
 		const collectionNames = systemCollectionRows.map((row) => row.collection);
 		const uniqueNames = new Set(collectionNames);

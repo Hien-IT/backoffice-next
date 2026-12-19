@@ -14,6 +14,7 @@ import * as createPasswordPolicies from './20261202A-create-password-policies.js
 import * as addSessionDates from './20261205A-add-session-dates.js';
 import * as createBackofficeTokens from './20261205B-create-backoffice-tokens.js';
 import * as addLoginLockout from './20261205C-add-login-lockout.js';
+import * as createBackofficeEndpoints from './20261219A-create-backoffice-endpoints.js';
 
 export interface BackofficeMigration {
 	/** `YYYYMMDD` + a letter, like the DR migrations; the primary key of backoffice_migrations. */
@@ -32,6 +33,7 @@ export const BACKOFFICE_MIGRATIONS: readonly BackofficeMigration[] = [
 	addSessionDates,
 	createBackofficeTokens,
 	addLoginLockout,
+	createBackofficeEndpoints,
 ];
 
 export const TABLE = 'backoffice_migrations';

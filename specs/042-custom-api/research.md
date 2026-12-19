@@ -163,10 +163,11 @@ báo chủ dự án, không viết code phụ thuộc vào nó.
   `truncate`, `drop`, `alter`, `create`, `grant`, `revoke`; cụm `into outfile`, `into dumpfile`. GET có thêm `insert`,
   `update`, `merge` (chốt 2026-12-19, điểm 10 của plan; chốt cứng vẫn là transaction chỉ đọc của R9). Hệ quả: `with x as (delete …) select …` bị
   chặn khi lưu ở cả GET và bước.
-- **Placeholder**: `?` không có `\` đứng trước → từ chối. Lý do (đọc mã Knex): Postgres đổi mọi `?` trong câu cuối thành
-  `$n` (`postgres/index.js:140-149`), MySQL và SQLite coi `?` là placeholder gốc; một `?` của admin làm lệch số bind.
-  `:name:` (bind kiểu định danh, `rawFormatter.js:37-79`) → từ chối. [Unverified] `\?` có ra dấu `?` chữ trên cả ba
-  vendor không (toán tử `?` của jsonb); lượt 1 đo (M-11).
+- **Placeholder** (chủ dự án duyệt 2026-12-19 sau số đo M-11): Postgres đổi mọi `?` không có `\` trong câu cuối thành
+  `$n` (`postgres/index.js:140-149`), cả trong chuỗi (đo: `'a?b'` thành `'a$1b'`, không lỗi) → từ chối `?` không có `\`
+  ở mọi chỗ; `\?` ra `?`. MySQL và SQLite coi `?` ngoài chuỗi là placeholder gốc (lệch số bind), trong chuỗi là chữ (đo)
+  → từ chối `?` ngoài chuỗi và chú thích. SQLite giữ dấu `\` của `\?` (đo) → từ chối `\?` trên SQLite. Vì vậy
+  `checks.ts` nhận vendor. `:name:` (bind kiểu định danh, `rawFormatter.js:37-79`) → từ chối.
 - **Tên `:name`** (FR-043): quét bằng đúng biểu thức của Knex (`rawFormatter.js:44`) để cái bộ kiểm thấy là cái Knex
   bind. Tên hợp lệ phải là tham số, `current_user`, `current_role` hoặc cột xuất ra của bước đứng trước. `\:name` là chữ
   (Knex bỏ dấu `\`). Một ép kiểu `x::int`: Knex thử `:int` làm tên; nếu có tham số tên `int` thì câu bị đổi nghĩa, nên
@@ -189,9 +190,11 @@ báo chủ dự án, không viết code phụ thuộc vào nó.
     SQLite của Knex mặc định `{min:1, max:1}` (`sqlite3/index.js:215-216`), repo không đặt mặc định khác
     (`database/index.ts:38-44`): mọi request xếp hàng trên một connection nên `PRAGMA` của request này không lọt sang
     request khác. [Unverified] khi người vận hành đặt `DB_POOL__MAX` lớn hơn 1 (M-8).
-- **Câu bọc**: `select * from (<sql>) as t limit :__limit`; bỏ `limit` khi số dòng là -1 và `QUERY_LIMIT_MAX` không
-  đặt; `QUERY_LIMIT_MAX` đặt thì hạ cả -1 và số lớn hơn (FR-021). Đã đo trên SQLite kể cả CTE; [Unverified] Postgres,
-  MySQL (M-9). Chạy thử dùng 20.
+- **Câu bọc**: `select * from (\n<sql>\n) as t limit :__limit` (xuống dòng trước và sau câu của admin: một chú thích `--`
+  cuối câu làm câu bọc hỏng trên ba vendor, đo M-9); bỏ `limit` khi số dòng là -1 và `QUERY_LIMIT_MAX` không đặt;
+  `QUERY_LIMIT_MAX` đặt thì hạ cả -1 và số lớn hơn (FR-021). Đo trên ba vendor với `select` thường và CTE (M-9). Chạy
+  thử dùng 20. Cột trùng tên (`select a.id, b.id`): MySQL lỗi `ER_DUP_FIELDNAME`, Postgres giữ một cột, SQLite đổi tên
+  thành `id:1` (đo); trang hướng dẫn nêu: đặt alias cho cột trùng tên.
 - **Một câu lệnh ở tầng driver**: Postgres thêm `.options({ queryMode: 'extended' })` cho mọi `raw` (Knex đưa
   `obj.options` vào cấu hình query, `postgres/index.js:219-226`; pg dùng giao thức mở rộng khi `queryMode ===
   'extended'`, `query.js:36-37`), vì câu không có bind sẽ đi giao thức đơn giản (`query.js:180`). MySQL:
@@ -201,9 +204,9 @@ báo chủ dự án, không viết code phụ thuộc vào nó.
 - **Timeout** (FR-022, FR-037), theo câu lệnh; giá trị `-1` (chốt 2026-12-19, điểm 1 của plan) thì không đặt timeout nào, chỉ còn hủy khi
   người gọi ngắt:
   - Postgres: `select set_config('statement_timeout', :ms, true)` đầu transaction (tương đương `SET LOCAL`, nhận bind).
-  - MySQL: ứng viên là `knex.raw(...).timeout(ms, { cancel: true })` (Knex mở connection khác và chạy `KILL QUERY`,
-    `mysql/index.js:175-187`; dùng được cho cả `select` và lệnh ghi) hoặc `MAX_EXECUTION_TIME` (chỉ `select`, không có ở
-    MariaDB). Lượt 1 đo rồi chọn (M-3).
+  - MySQL: `knex.raw(...).timeout(ms, { cancel: true })` (Knex mở connection khác và chạy `KILL QUERY`,
+    `mysql/index.js:175-187`), dừng cả `select` và lệnh ghi (đo M-3). Không dùng `MAX_EXECUTION_TIME`: không dừng lệnh
+    ghi (đo), không có ở MariaDB.
   - SQLite (đã đo): hẹn giờ rồi `conn.interrupt()`.
 - **Hủy khi người gọi ngắt**: `destroyOnDisconnect(res, cancel)` (`utils/destroy-on-disconnect.ts:10`); `cancel` là
   `knex.client.cancelQuery(conn)` trên Postgres và MySQL [Unverified: hàm nội bộ của Knex], `interrupt()` trên SQLite.
@@ -398,20 +401,32 @@ dựa vào; kết quả khác → dừng, báo chủ dự án.
 
 | # | Đo gì | Vendor | Mong đợi | Kết quả |
 |---|-------|--------|----------|---------|
-| M-1 | `insert`, `update` trong transaction `readOnly` | Postgres, MySQL | database từ chối, không dòng nào đổi | chưa đo |
-| M-2 | Hai câu lệnh trong một lần gọi, có và không có bind; Postgres có và không có `queryMode: 'extended'` | Postgres, MySQL | chỉ một câu chạy hoặc lỗi; với `extended` Postgres từ chối cả khi không có bind | chưa đo |
-| M-3 | Đặt và hết timeout cho `select` và cho lệnh ghi; connection dùng lại được | Postgres, MySQL | câu lệnh dừng trong khoảng timeout; chọn cách cho MySQL | chưa đo |
-| M-4 | Số dòng bị ảnh hưởng của `insert`, `update` qua `knex.raw` | Postgres, MySQL | `rowCount`, `affectedRows` | chưa đo |
-| M-5 | `RETURNING` và `last_insert_id()` giữa hai bước; rollback khi vượt khoảng | Postgres, MySQL | giá trị tới bước sau; bảng nguyên sau rollback | chưa đo |
-| M-6 | Hai request cùng một endpoint ghi khóa lẫn nhau | Postgres, MySQL | một bên bị hủy, rollback, mã lỗi lọc được | chưa đo |
-| M-7 | `with x as (delete … returning *) select …` và `query_to_xml('delete …')` trong transaction chỉ đọc; `select … into outfile` | Postgres; MySQL | database từ chối ghi; ghi kết quả vào G-6 | chưa đo |
-| M-8 | `PRAGMA query_only` với nhiều request đồng thời; pool mặc định và `DB_POOL__MAX=2` | SQLite | pool 1: không lọt; pool 2: ghi kết quả, nếu lọt thì báo | chưa đo |
-| M-9 | Câu bọc với `select` thường và CTE | Postgres, MySQL (SQLite đã đo) | chạy đúng, giới hạn đúng | chưa đo |
-| M-10 | Mảng: `in (:ids)` sau khi bộ chạy tách tên | ba vendor | khớp đúng các dòng | chưa đo |
-| M-11 | `\?` và `\:name` trong câu SQL | ba vendor | ra `?` và `:name` chữ | chưa đo |
-| M-12 | Người gọi ngắt kết nối khi câu lệnh đang chạy | ba vendor | câu lệnh bị hủy; lệnh ghi rollback | chưa đo |
-| M-13 | `/api/x` với extension tên `api`: cờ bật và cờ tắt | — | bật: Custom API trả lời; tắt: extension trả lời | chưa đo |
-| M-14 | `HEAD`, `OPTIONS` tới `/api/x` | — | ghi lại hành vi vào contract | chưa đo |
-| M-15 | Danh sách key của `sanitizeQuery`; `?filter=` sai dạng tới `/api/x` | — | danh sách tên nêu trong trang hướng dẫn; `sanitizeQuery` có sửa `req.query` không | chưa đo |
+| M-1 | `insert`, `update` trong transaction `readOnly` | Postgres, MySQL | database từ chối, không dòng nào đổi | **Khớp.** Postgres 13.16: `insert`, `update` → `25006` "cannot execute INSERT/UPDATE in a read-only transaction". MySQL 8.4.13: `ER_CANT_EXECUTE_IN_READ_ONLY_TRANSACTION` (1792, `25006`). Bảng nguyên. |
+| M-2 | Hai câu lệnh trong một lần gọi, có và không có bind; Postgres có và không có `queryMode: 'extended'` | Postgres, MySQL | chỉ một câu chạy hoặc lỗi; với `extended` Postgres từ chối cả khi không có bind | **Khớp.** Postgres không `extended`, không bind: cả hai câu chạy; trong transaction chỉ đọc `select 1; commit; insert …` **commit được dòng ghi** (đo). Có bind hoặc có `extended`: `42601` "cannot insert multiple commands into a prepared statement". MySQL: `ER_PARSE_ERROR` cả có và không bind. SQLite: không lỗi, câu thứ hai không chạy. |
+| M-3 | Đặt và hết timeout cho `select` và cho lệnh ghi; connection dùng lại được | Postgres, MySQL | câu lệnh dừng trong khoảng timeout; chọn cách cho MySQL | **Khớp, chọn A cho MySQL.** Postgres `set_config('statement_timeout', :ms, true)`: `select` và `update` dừng ở ~305 ms (`57014`), giá trị không lọt sang lần sau (`show statement_timeout` = 0). MySQL A `.timeout(ms, { cancel: true })` (`KILL QUERY` từ connection khác): `select` và `update` dừng ở ~310 ms (`KnexTimeoutError`), connection dùng lại được, không câu nào còn trong processlist. MySQL B `MAX_EXECUTION_TIME`: dừng `select` (`ER_QUERY_TIMEOUT` 3024), **không** dừng `update` (phải `KILL` tay sau 330 s). SQLite `interrupt()`: `SQLITE_INTERRUPT` ở 301 ms. |
+| M-4 | Số dòng bị ảnh hưởng của `insert`, `update` qua `knex.raw` | Postgres, MySQL | `rowCount`, `affectedRows` | **Khớp.** `insert` 1, `update` 5 dòng 5, không dòng 0 trên ba vendor (pg `rowCount`, mysql2 `affectedRows`, SQLite `select changes()`). MySQL đếm dòng khớp, không phải dòng đổi (`update` cùng giá trị: `affectedRows` 5, `changedRows` 0), cùng cách với Postgres, SQLite. |
+| M-5 | `RETURNING` và `last_insert_id()` giữa hai bước; rollback khi vượt khoảng | Postgres, MySQL | giá trị tới bước sau; bảng nguyên sau rollback | **Khớp.** `RETURNING` đưa id sang bước sau trên Postgres, SQLite; MySQL `returning` → `ER_PARSE_ERROR`, `select last_insert_id() as id` đưa id sang bước sau. Ném lỗi khi số dòng ngoài khoảng: bảng nguyên trên ba vendor. |
+| M-6 | Hai request cùng một endpoint ghi khóa lẫn nhau | Postgres, MySQL | một bên bị hủy, rollback, mã lỗi lọc được | **Khớp.** Postgres `40P01` "deadlock detected" (sau ~1 s), MySQL `ER_LOCK_DEADLOCK` (1213, `40001`); bên kia commit; hai mã qua `errorCode()`. SQLite (pool 1): hai request xếp hàng, cả hai commit. |
+| M-7 | `with x as (delete … returning *) select …` và `query_to_xml('delete …')` trong transaction chỉ đọc; `select … into outfile` | Postgres; MySQL | database từ chối ghi; ghi kết quả vào G-6 | **KHÁC ở MySQL.** Postgres: CTE `delete … returning` → `25006`; bọc trong câu bọc → `0A000` "WITH clause containing a data-modifying statement must be at the top level" (cả khi không chỉ đọc); `query_to_xml('delete …')` → `0A000` "DELETE is not allowed in a non-volatile function"; `setval`, `create temp table` → `25006`. MySQL: `secure_file_priv` của image `mysql:8` là `/var/lib/mysql-files/`; `select … into outfile '/var/lib/mysql-files/…'` **chạy được trong transaction chỉ đọc và ghi một file trên máy database** (5 dòng); đường ngoài thư mục đó → `ER_OPTION_PREVENTS_STATEMENT`; trong câu bọc của GET → `ER_PARSE_ERROR`. `select … into @var` chạy được (biến phiên, không ghi bảng). |
+| M-8 | `PRAGMA query_only` với nhiều request đồng thời; pool mặc định và `DB_POOL__MAX=2` | SQLite | pool 1: không lọt; pool 2: ghi kết quả, nếu lọt thì báo | **Khớp.** Pool mặc định `{min:1,max:1}` và `DB_POOL__MAX=2`: 40 request đọc (ghi thử bên trong bị `SQLITE_READONLY`) xen 40 request ghi: 0 dòng lọt từ request đọc, 40/40 request ghi thành công. `OFF` sau câu lỗi: connection ghi lại được. `readOnly` của Knex trên SQLite: lệnh ghi chạy (đo lại, như guide). |
+| M-9 | Câu bọc với `select` thường và CTE | Postgres, MySQL (SQLite đã đo) | chạy đúng, giới hạn đúng | **Khớp với `select` thường và CTE** (ba vendor, giới hạn đúng, `order by` bên trong giữ thứ tự). Hai điều ngoài cột "Mong đợi": câu SQL kết thúc bằng chú thích `--` làm câu bọc hỏng trên ba vendor (câu bọc phải xuống dòng trước `)`); cột trùng tên (`select a.id, b.id`): MySQL `ER_DUP_FIELDNAME`, Postgres giữ một cột `id`, SQLite đổi thành `id:1`. |
+| M-10 | Mảng: `in (:ids)` sau khi bộ chạy tách tên | ba vendor | khớp đúng các dòng | **Khớp.** `in (:__ids_0, :__ids_1, :__ids_2)` đúng dòng trên ba vendor (số và chuỗi có dấu nháy). Không tách: Postgres `22P02`, MySQL đúng (mysql2 tự tách), SQLite **trả 0 dòng, không lỗi**. |
+| M-11 | `\?` và `\:name` trong câu SQL | ba vendor | ra `?` và `:name` chữ | **KHÁC ở SQLite.** `\:name` ra `:name` trên ba vendor. `\?` ra `?` trên Postgres, MySQL, nhưng **ra `\?` (giữ dấu gạch) trên SQLite**. `?` không gạch trong chuỗi: Postgres hỏng (`'a?b'` thành `'a$1b'`, kể cả khi không có tham số nào: không lỗi, sai giá trị), MySQL và SQLite đúng. Toán tử jsonb `\?` đúng trên Postgres. `'5'::int` khi có tham số tên `int`: `42601` (đúng như luật R8 dự đoán). |
+| M-12 | Người gọi ngắt kết nối khi câu lệnh đang chạy | ba vendor | câu lệnh bị hủy; lệnh ghi rollback | **Khớp.** Postgres `knex.client.cancelQuery(conn)` → `57014` "canceling statement due to user request" (~260 ms), MySQL → `ER_QUERY_INTERRUPTED` (1317, ~208 ms), cả `select` và `update`; bảng nguyên, connection dùng lại được. SQLite `interrupt()` trong transaction ghi: `SQLITE_INTERRUPT`, SQLite tự rollback (`rollback` sau đó báo "no transaction is active"), bảng nguyên. |
+| M-13 | `/api/x` với extension tên `api`: cờ bật và cờ tắt | — | bật: Custom API trả lời; tắt: extension trả lời | **Khớp.** Bản build local trên SQLite với một endpoint extension `id: 'api'` (`router.all('/x')`). Cờ tắt: `GET`, `POST`, `HEAD`, `OPTIONS /api/x` → 200 của extension; `/backoffice/custom-apis` và `/api/nothing` → 404 `ROUTE_NOT_FOUND` của handler 404. Cờ bật: `GET /api/x` → 200 của endpoint Custom API; `POST`, `PATCH`, `DELETE`, `OPTIONS /api/x` → 404 của Custom API, extension không nhận request nào (G-5). |
+| M-14 | `HEAD`, `OPTIONS` tới `/api/x` | — | ghi lại hành vi vào contract | **Đo, đã ghi vào contract.** Route khác của API: `HEAD` đi vào handler `GET` (200, không body); `OPTIONS` có `Allow` cho path trong `router-options.ts`, 404 cho `/backoffice/*`. Bản đầu của controller trả 404 cho `HEAD`; đã sửa để `HEAD` chạy endpoint `GET` như mọi route (unit test). `OPTIONS /api/x`: có user → 404; không user → 401 (dòng 2 của bảng thứ tự trả lời); preflight khi `CORS_ENABLED` do middleware CORS trả lời trước controller [Inference, chưa đo với CORS bật]. |
+| M-15 | Danh sách key của `sanitizeQuery`; `?filter=` sai dạng tới `/api/x` | — | danh sách tên nêu trong trang hướng dẫn; `sanitizeQuery` có sửa `req.query` không | **Đo.** `sanitizeQuery` không sửa `req.query`: tham số query tên `filter`, `limit`, `fields` nhận đúng giá trị chuỗi (`fields=a,b` → `"a,b"`). Nhưng nó kiểm trước controller: `filter` không phải JSON → 400 `Invalid JSON for filter object`; `meta` khác `total_count`, `filter_count` → 400; `alias` không phải object → 400; `aggregate=x` → 500 (có sẵn ở mọi route, ví dụ `/server/info?aggregate=x`). `sort`, `search`, `export`, `deep`, `page`, `offset`, `groupBy`, `version` qua được middleware và chỉ bị từ chối khi không khai báo. Câu trả lời 400 đó giống nhau cho mọi path và cả khi chưa đăng nhập (đo `/api/nothing?filter=abc`). Trang hướng dẫn nêu: tránh `filter`, `meta`, `alias`, `aggregate` làm tên tham số query. |
 | M-16 | Cột JSON của `backoffice_endpoints` qua `readState()` của sync | MySQL, SQLite | mảng; nếu là chuỗi thì thêm cast | chưa đo |
-| M-17 | Tạo, sửa, xóa `backoffice_password_policies` có ghi activity, revision không | Postgres | ghi lại; sửa Assumptions của spec cho khớp | chưa đo |
+| M-17 | Tạo, sửa, xóa `backoffice_password_policies` có ghi activity, revision không | Postgres | ghi lại; sửa Assumptions của spec cho khớp | **Đo: có ghi.** Postgres, qua `POST/PATCH/DELETE /backoffice/password-policies`: `directus_activity` có ba dòng `create`, `update`, `delete`; `directus_revisions` có một dòng cho `create` và một cho `update`, `data` là **cả dòng** (với 042 là cả câu SQL và tham số), `delta` là phần đổi; `delete` không có revision. Theo điểm 14 của plan: sửa Assumptions của spec. |
+
+Số đo ngày 2026-12-19 (T003–T010), script ở thư mục scratchpad của phiên, không commit: Postgres 13.16 (postgis
+13-3.4-alpine), MySQL 8.4.13 (`mysql:8`), SQLite qua sqlite3 5.1.7; knex 3.1.0, pg 8.16.3, mysql2 3.22.6. M-13..M-15 đo
+ở T033a (bản build local của commit lượt 1 trên SQLite, cùng ngày), M-16 ở lượt 2. T002: đọc bảy file đã nêu, không thấy chỗ nào khác R1–R13. Cổng T033a: extension tên `api` không thắng route mới (M-13), không dừng.
+
+**T042 (đọc code, lượt 1)**: log request chung của API là pino-http (`createExpressLogger`,
+`apps/api/src/logger/index.ts`); serializer `req` ghi `url` gồm path và query string qua `redactQuery`
+(`logger/redact-query.ts`), chỉ thay `access_token`. Body không có trong dòng log. G-9 của spec ghi theo đó.
+
+**Cổng T011: dừng, rồi mở.** Hai dòng khác cột "Mong đợi": M-7 (MySQL ghi được file trong transaction chỉ đọc) và M-11
+(`\?` trên SQLite). Chủ dự án duyệt hai đề xuất ngày 2026-12-19: M-7 giữ câu bọc và luật khi lưu, ghi vào G-6; M-11 luật
+`?` theo vendor (R8). Các dòng còn lại khớp.

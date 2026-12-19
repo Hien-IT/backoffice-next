@@ -28,7 +28,8 @@ export interface FailedValidationErrorExtensions {
 	field: string;
 	path: (string | number)[];
 	// Backoffice (spec 035, D-218.1, contracts/api.md): one type per password policy rule a password breaks.
-	type: ClientFilterOperator | 'required' | 'email' | PasswordRuleType;
+	// Backoffice (spec 042, D-237, data-model "Lỗi khi lưu"): the save-time rules of a Custom API definition.
+	type: ClientFilterOperator | 'required' | 'email' | PasswordRuleType | `custom_api_${string}`;
 	valid?: number | string | (number | string)[];
 	invalid?: number | string | (number | string)[];
 	substring?: string;

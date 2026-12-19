@@ -89,7 +89,7 @@ const tableCollections = computed(
 // one shown for directus_migrations; spec 025 (D-189.5): backoffice_permissions too (directus_permissions); spec 029
 // (D-207.1): backoffice_passkeys too (no D-118 key of its own); spec 030 (D-210.2): backoffice_indexes too (it showed
 // as "directus_indexes" in the parity-ui E2E, CI 41644613500); spec 035 (D-218.5): the two password policy tables too;
-// spec 037 (D-221.3): backoffice_tokens too.
+// spec 037 (D-221.3): backoffice_tokens too; spec 042 (D-237.2): backoffice_endpoints too.
 const HIDDEN_SYSTEM = [
 	'backoffice_migrations',
 	'backoffice_permissions',
@@ -98,6 +98,7 @@ const HIDDEN_SYSTEM = [
 	'backoffice_password_policies',
 	'backoffice_password_history',
 	'backoffice_tokens',
+	'backoffice_endpoints',
 ];
 
 const systemCollections = computed(

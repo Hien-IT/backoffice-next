@@ -129,6 +129,24 @@ describe.runIf(suite === 'full' && profileUrls('ratelimit'))('rate limiter (prof
 		},
 	);
 
+	// Spec 042 (T038a, FR-056): /api/* goes through the same IP limiter (it stands before every controller), so a spent
+	// budget answers 429 there too, before the 401 of a missing user and at Directus (which has no such route).
+	it('IP limit reached → /api/x answers 429 REQUESTS_EXCEEDED on both', { timeout: 60_000 }, async () => {
+		const ip = {
+			'x-forwarded-for': `10.${(Math.floor(Date.now() / 1000) + 100) % 200}.${Math.floor(Date.now() / 11) % 250}.2`,
+		};
+
+		for (let i = 0; i < 5; i++) {
+			await capture(urls().directusUrl!, { path: '/api/x', headers: ip });
+			await capture(urls().backofficeUrl!, { path: '/api/x', headers: ip });
+		}
+
+		const result = await parity({ path: '/api/x', headers: ip }, urls());
+		assertParity(result);
+		expect(result.backoffice.status).toBe(429);
+		expect((result.backoffice.json as any).errors[0].extensions.code).toBe('REQUESTS_EXCEEDED');
+	});
+
 	it(
 		'Redis down → every request through the limiter (including /server/ping) answers 500 (FR-025)',
 		{ timeout: 120_000 },

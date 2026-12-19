@@ -33,10 +33,10 @@ const fieldRows = () =>
 const nullable = async (table: string) =>
 	Object.fromEntries((await createInspector(db).columnInfo(table)).map((c) => [c.name, c.is_nullable]));
 
-test('version and name; the last of the list', () => {
+test('version and name; listed after 20261205B', () => {
 	expect(version).toBe('20261205C');
 	expect(name).toBe('Add Login Lockout');
-	expect(BACKOFFICE_MIGRATIONS.at(-1)!.version).toBe('20261205C');
+	expect(BACKOFFICE_MIGRATIONS.map((m) => m.version).slice(-3, -1)).toEqual(['20261205B', '20261205C']);
 });
 
 test('adds three nullable columns; existing rows read as null', async () => {

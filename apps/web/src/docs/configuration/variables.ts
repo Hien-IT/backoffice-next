@@ -588,6 +588,16 @@ export const configTables: Record<string, ConfigTable[]> = {
 				v('FLOW_LOGS_RETENTION', 'Thời gian giữ log của flow. Chuỗi thời lượng như `90d`, hoặc `false` để giữ mãi.'),
 			],
 		},
+		{
+			title: 'Custom API',
+			rows: [
+				v(
+					'BACKOFFICE_CUSTOM_API_ENABLED',
+					'Bật Custom API: endpoint `/api/<path>` do admin định nghĩa bằng câu SQL. Đúng hoặc sai, mặc định tắt. Khi tắt, `/api/*` và `/backoffice/custom-apis` trả `404`.',
+					'Khi bật, admin đọc và ghi thẳng database qua các endpoint này. Đặt cùng một giá trị trên mọi instance.',
+				),
+			],
+		},
 	],
 
 	'graphql-realtime': [

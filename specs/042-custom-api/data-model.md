@@ -110,7 +110,7 @@ câu SQL của admin (bộ kiểm coi là tên chưa khai báo).
 | `custom_api_sql_multiple` | hơn một câu lệnh |
 | `custom_api_sql_kind` | từ khóa đầu câu không đúng chỗ dùng |
 | `custom_api_sql_forbidden` | từ bị cấm; `extensions.invalid` nêu từ đó |
-| `custom_api_sql_placeholder` | `?` không có `\`, hoặc `:name:` |
+| `custom_api_sql_placeholder` | `?` không hợp lệ theo vendor (FR-042: Postgres mọi `?` không có `\`; MySQL, SQLite `?` ngoài chuỗi), `\?` trên SQLite, hoặc `:name:` |
 | `custom_api_sql_unknown_name` | `:name` không trỏ tới tên hợp lệ; `extensions.invalid` nêu tên |
 | `custom_api_sql_cast_name` | tên tham số xuất hiện ngay sau `::` |
 | `custom_api_sql_secret_table` | nêu tên bảng chỉ chứa bí mật |
@@ -136,5 +136,5 @@ Kết quả chạy thử không lưu ở đâu.
 - Mọi bảng `directus_*`: không cột mới, không dòng `directus_fields` mới.
 - Redis: không key mới; một kênh bus mới `backoffice-custom-api` (thông điệp `{ type: 'reload' }`).
 - Response cache dùng chung: không ghi câu trả lời nào của 042.
-- `directus_activity`, `directus_revisions`: lần gọi endpoint không ghi. [Unverified] Tạo, sửa, xóa định nghĩa theo
-  hành vi của các service `backoffice_*` có sẵn (M-17).
+- `directus_activity`, `directus_revisions`: lần gọi endpoint không ghi. Tạo, sửa, xóa định nghĩa ghi như các service
+  `backoffice_*` có sẵn: activity cho cả ba, revision cho tạo và sửa với cả dòng (đo M-17).

@@ -59,6 +59,8 @@ export const SYSTEM_DENY_LIST = [
 	'backoffice_password_history',
 	// Backoffice (spec 037, D-221.3): written through /backoffice/users/*/tokens only.
 	'backoffice_tokens',
+	// Backoffice (spec 042, D-237.2): written through /backoffice/custom-apis only.
+	'backoffice_endpoints',
 ];
 
 export const READ_ONLY = ['directus_activity', 'directus_revisions'];

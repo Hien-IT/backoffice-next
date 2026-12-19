@@ -36,6 +36,7 @@ Phần còn lại của file này là khi cờ bật.
   "policies": ["7c1b8e21-0d2f-4c6e-9a55-5a1d0b6f3c1e"],
   "row_limit": 100,
   "timeout": 5,
+  "path_shape": "/orders/:",
   "date_created": "2026-12-19T08:00:00.000Z",
   "user_created": "…",
   "date_updated": null,
@@ -43,7 +44,8 @@ Phần còn lại của file này là khi cờ bật.
 }
 ```
 
-Dạng của `params` và `steps`: [data-model.md](../data-model.md).
+Dạng của `params` và `steps`: [data-model.md](../data-model.md). `path_shape` chỉ đọc: có trong câu trả lời, body
+gửi khóa này bị 400 `INVALID_PAYLOAD`.
 
 ### `GET /backoffice/custom-apis`
 
@@ -128,7 +130,7 @@ static token, token có tên của 037; `access_token` ở query như mọi rout
 | 6 | Chạy | bên dưới |
 
 Không câu SQL nào chạy trước bước 6. Rate limiter của API chạy trước cả bảng này (429). Middleware query chung của API
-cũng chạy trước và trả 400 cho query sai dạng, ví dụ `?filter=` không phải JSON [Unverified, M-15]. Hai câu trả lời đó
+cũng chạy trước và trả 400 cho query sai dạng: `filter` không phải JSON, `meta` lạ, `alias` không phải object (đo M-15). Hai câu trả lời đó
 giống nhau cho mọi path, nên không cho biết path nào tồn tại.
 
 ### So khớp path
@@ -184,7 +186,10 @@ gọi là admin. Thông báo đầy đủ nằm trong log của máy chủ.
 
 ### `HEAD`, `OPTIONS`
 
-Không code riêng. [Unverified] Hành vi được đo ở M-14 và ghi lại ở đây.
+Đo ở M-14. `HEAD` chạy endpoint `GET` cùng path như Express làm cho mọi route `GET` khác (200, không body; các mã lỗi như
+`GET`). `OPTIONS` đi qua bảng thứ tự trả lời như mọi method khác: không user → 401, có user → 404 (không có endpoint
+`OPTIONS`); route `/backoffice/*` cũng trả 404 cho `OPTIONS`. Preflight khi `CORS_ENABLED` bật do middleware CORS trả
+lời trước controller [Inference, chưa đo].
 
 ## Không đổi
 

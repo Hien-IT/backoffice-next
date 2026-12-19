@@ -62,6 +62,9 @@ export const REDUCED_FILES = [
 	'src/bootstrap/**/*.test.ts',
 	// Spec 032: the environment sync routes on the main pair (Directus 404, Backoffice 200/403/401).
 	'src/sync/route.test.ts',
+	// Spec 042 (FR-069): Custom API on every vendor of every push; the files skip on vendors outside Postgres, MySQL,
+	// SQLite but routes.test.ts (503).
+	'src/custom-api/{routes,definitions,read,access,cache}.test.ts',
 ];
 
 export const FULL_FILES = [
@@ -94,6 +97,8 @@ export const FULL_FILES = [
 	// Spec 032: the environment sync routes on the main pair and profile `sync` (each file but route.test.ts skips
 	// without the profile).
 	'src/sync/**/*.test.ts',
+	// Spec 042: Custom API on the main pair, the flag-off case on the assets-limit pair.
+	'src/custom-api/**/*.test.ts',
 	// Spec 033 (FR-055): the GraphQL examples of the documentation area against the schema of the Backoffice API (no
 	// comparison with Directus).
 	'src/docs/**/*.test.ts',

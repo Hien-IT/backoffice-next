@@ -62,6 +62,11 @@ describe('§1 sources and precedence', () => {
 		expect(env({})['BACKOFFICE_FILES_IMPORT_URL_ENABLED']).toBe(false);
 		expect(env({ BACKOFFICE_FILES_IMPORT_URL_ENABLED: 'true' })['BACKOFFICE_FILES_IMPORT_URL_ENABLED']).toBe(true);
 	});
+
+	test('D-237.3: BACKOFFICE_CUSTOM_API_ENABLED (Backoffice only, spec 042) is off by default, a boolean', () => {
+		expect(env({})['BACKOFFICE_CUSTOM_API_ENABLED']).toBe(false);
+		expect(env({ BACKOFFICE_CUSTOM_API_ENABLED: 'true' })['BACKOFFICE_CUSTOM_API_ENABLED']).toBe(true);
+	});
 });
 
 describe('§2 X and X_FILE', () => {

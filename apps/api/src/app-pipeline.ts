@@ -14,6 +14,7 @@ import { createExpressLogger } from './logger/index.js';
 import checkCacheMiddleware from './middleware/cache.js';
 import passkeySessionCacheGuard from './middleware/passkey-session-cache-guard.js';
 import uploadedExtensionsCacheGuard from './middleware/uploaded-extensions-cache-guard.js';
+import customApiCacheGuard from './middleware/custom-api-cache-guard.js';
 import urlImportCacheGuard from './middleware/url-import-cache-guard.js';
 import collectionTogglesGuard from './middleware/collection-toggles-guard.js';
 import cors from './middleware/cors.js';
@@ -185,6 +186,9 @@ export async function createExpressApp(options: ExpressAppOptions = {}): Promise
 
 	// Backoffice (D-236): GET /server/info skips the shared cache while the import of files from a URL is off.
 	app.use(urlImportCacheGuard);
+
+	// Backoffice (spec 042, D-237): /api/* and /backoffice/custom-apis* skip the shared cache while Custom API is on.
+	app.use(customApiCacheGuard);
 
 	app.use(checkCacheMiddleware);
 

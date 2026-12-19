@@ -8,7 +8,7 @@ không trả dòng, thêm kiểu `json` ở body, path chỉ khác tên đoạn 
 clarify lần 2 cùng ngày, 5 câu: chạy thử qua các kiểm của bước lưu, chưa đăng nhập luôn 401, `access_token` ở query dùng
 được, vendor khác thì quản lý 503 và `/api/*` 404, ô số dòng trả về áp cho cả POST và PATCH; plan và bốn checklist cùng ngày,
 câu chữ sửa theo checklist: FR-022, FR-032, FR-034, FR-044, FR-050, FR-052, G-3, SC-002, SC-005..SC-008, SC-010, ba Edge
-Cases, một Assumption; chủ dự án duyệt 23 điểm của plan cùng ngày, xem Clarifications "duyệt 23 điểm của plan"; sáu khác biệt D-237..D-237.5 được duyệt cùng ngày; bốn điểm chốt sau `/speckit.analyze` cùng ngày, xem Clarifications)
+Cases, một Assumption; chủ dự án duyệt 23 điểm của plan cùng ngày, xem Clarifications "duyệt 23 điểm của plan"; sáu khác biệt D-237..D-237.5 được duyệt cùng ngày; bốn điểm chốt sau `/speckit.analyze` cùng ngày, xem Clarifications; lượt 1 của implement (đo, API đọc, parity phần đọc) cùng ngày, xem tasks.md)
 **Input**: User description: "Feature 042: Custom API, endpoint HTTP do admin định nghĩa bằng câu SQL có tham số; chỉ
 Backoffice. Bối cảnh: muốn có một API đọc hoặc ghi dữ liệu theo câu query riêng (join, báo cáo, cập nhật nhiều bảng
 trong một transaction) thì hiện phải viết extension endpoint hoặc flow. Chủ dự án muốn admin cấu hình ngay trong
@@ -404,12 +404,13 @@ hai app sau khi tính năng bật và có endpoint.
 **GET**
 
 - **FR-020**: Endpoint GET có đúng một câu `select`, chạy ở chế độ chỉ đọc do database thực thi: mọi lệnh ghi PHẢI bị
-  database từ chối, không dựa vào việc đọc câu SQL. [Unverified] trên Postgres và MySQL; đo trên SQLite 2026-12-19
-  (`docs/speckit/042-custom-api.md`, "Kết quả đo").
+  database từ chối, không dựa vào việc đọc câu SQL. Đo 2026-12-19 trên ba vendor (research M-1, M-7, M-8): lệnh ghi vào
+  bảng bị từ chối. MySQL ghi được file trên máy database bằng `select … into outfile` trong transaction chỉ đọc; câu bọc
+  của GET làm câu đó lỗi cú pháp và FR-042 cấm cụm này khi lưu (chủ dự án duyệt 2026-12-19 sau số đo).
 - **FR-021**: Số dòng trả về mặc định là 100; admin đặt được số nguyên dương khác, hoặc -1 là không giới hạn. Khi
   `QUERY_LIMIT_MAX` được đặt, số dòng bị hạ xuống mức đó.
 - **FR-022**: Timeout của mỗi câu lệnh mặc định là 5 giây; admin đặt được số giây nguyên dương bất kỳ, không có mức
-  trần, hoặc `-1` là không có timeout (chốt 2026-12-19, điểm 1 của plan); `0` bị từ chối). Câu lệnh quá timeout PHẢI bị dừng. [Unverified] trên Postgres và MySQL (research M-3); đo trên SQLite 2026-12-19.
+  trần, hoặc `-1` là không có timeout (chốt 2026-12-19, điểm 1 của plan); `0` bị từ chối). Câu lệnh quá timeout PHẢI bị dừng. Đo 2026-12-19 trên ba vendor (research M-3).
 - **FR-023**: Câu trả lời thành công PHẢI có dạng `{ "data": [...] }` như các route khác.
 
 **Chạy thử (chỉ GET)**
@@ -430,14 +431,15 @@ hai app sau khi tính năng bật và có endpoint.
 - **FR-030**: Mỗi bước là một câu `insert`, `update` hoặc `select`; KHÔNG có câu `delete` và KHÔNG có method DELETE.
 - **FR-031**: Một bước lỗi thì mọi bước PHẢI bị rollback.
 - **FR-032**: Mỗi bước `insert` hoặc `update` có khoảng số dòng bị ảnh hưởng: tối thiểu mặc định 0, tối đa mặc định 1,
-  tối đa -1 là không giới hạn. [Unverified] Cách đếm số dòng trên Postgres và MySQL (research M-4); đo trên SQLite
-  2026-12-19.
+  tối đa -1 là không giới hạn. Số dòng bị ảnh hưởng là số dòng khớp điều kiện, cả khi giá trị không đổi (đo 2026-12-19
+  trên ba vendor, research M-4).
 - **FR-033**: Số dòng bị ảnh hưởng ra ngoài khoảng thì mọi bước PHẢI bị rollback và người gọi nhận 400 với một mã lỗi
   riêng kèm tên bước: `CUSTOM_API_STEP_REJECTED` (plan 2026-12-19, research R13; mã chỉ Backoffice có, D-237.5). Mỗi
   trường hợp bước bị từ chối có mã riêng (chốt 2026-12-19, điểm 4 của plan): mã này cho số dòng ngoài khoảng; FR-035 cho hai trường hợp
   còn lại.
 - **FR-034**: Mỗi bước có tên và khai báo được các cột xuất ra; bước sau dùng `:<tên bước>_<tên cột>`, giá trị lấy từ
-  dòng đầu tiên của kết quả bước đó. [Unverified] trên Postgres và MySQL (research M-5).
+  dòng đầu tiên của kết quả bước đó. Đo 2026-12-19 (research M-5): `RETURNING` trên Postgres, SQLite; MySQL không có
+  `RETURNING`, bước sau dùng một bước `select last_insert_id() as id`.
 - **FR-035**: Bước có khai báo cột xuất ra mà không trả dòng nào thì mọi bước PHẢI bị rollback, người gọi nhận 400
   `CUSTOM_API_STEP_NO_ROW` kèm tên bước; dòng đầu thiếu một cột đã khai báo thì 400 `CUSTOM_API_STEP_MISSING_COLUMN`
   (chốt 2026-12-19, điểm 4 của plan); tên hai mã do plan đặt, chủ dự án duyệt cùng ngày, D-237.5).
@@ -463,7 +465,9 @@ hai app sau khi tính năng bật và có endpoint.
   plan): từ bị cấm ở mọi câu, gồm các câu điều khiển transaction, là `begin`, `commit`, `rollback`, `savepoint`, `release`, `delete`, `truncate`, `drop`, `alter`,
   `create`, `grant`, `revoke` và cụm `into outfile`, `into dumpfile`; GET có thêm `insert`, `update`, `merge`. Câu bắt
   đầu bằng `with` tính là `select` ở GET và ở bước: các từ `insert`, `update` bị từ chối trong câu đó, và bước như vậy
-  không có khoảng số dòng. Dấu `?` chưa escape bị từ chối; viết `\?`.
+  không có khoảng số dòng. Dấu `?` (chủ dự án duyệt 2026-12-19 sau số đo M-11): Postgres từ chối `?` không có `\`
+  đứng trước ở mọi chỗ, kể cả trong chuỗi (viết `\?`); MySQL và SQLite từ chối `?` ngoài chuỗi và chú thích, cho phép
+  trong chuỗi; SQLite từ chối `\?` (SQLite giữ dấu `\`).
 - **FR-043**: Mọi tên `:name` trong câu SQL PHẢI trỏ tới một tham số đã khai báo, một giá trị dành riêng, hoặc một cột
   xuất ra của bước đứng trước.
 - **FR-044**: Câu SQL nêu tên bảng chỉ chứa bí mật (`directus_sessions`, `backoffice_tokens`, `backoffice_passkeys`,
@@ -564,15 +568,18 @@ Chủ dự án chấp nhận 2026-12-19.
   làm các route khác của instance đó phải chờ connection [Inference; thêm 2026-12-19 sau checklist security].
 - **G-4**: Rate limiter sẵn có tắt mặc định (`RATE_LIMITER_ENABLED`); muốn giới hạn thì người vận hành phải bật.
 - **G-5**: Extension endpoint tên `api` không gọi được khi tính năng bật [Inference, lượt 1 đo thứ tự route].
-- **G-6**: Việc chặn tên bảng và cột bí mật khi lưu không phải ranh giới cứng [Inference: ví dụ hàm chạy SQL động của
-  database; lượt 1 đo trong transaction chỉ đọc].
+- **G-6**: Việc chặn tên bảng và cột bí mật khi lưu không phải ranh giới cứng [Inference: ví dụ tên bảng ghép từ nhiều
+  chuỗi trong một hàm chạy SQL động, hay một view do người khác tạo]. Đo 2026-12-19 (research M-7): trong transaction chỉ
+  đọc, Postgres từ chối CTE ghi và `query_to_xml('delete …')`; MySQL ghi được file bằng `select … into outfile` vào thư
+  mục `secure_file_priv` của máy database (FR-042 cấm cụm này khi lưu; câu bọc của GET làm nó lỗi cú pháp).
 - **G-7**: Ở môi trường `MARKETPLACE_TRUST=sandbox`, đây là mức quyền mới cho admin (đọc ghi thẳng database); vì vậy
   tính năng tắt mặc định.
 - **G-8**: Thay đổi định nghĩa tới replica khác qua thông báo giữa các replica; khi một thông báo bị mất, endpoint vừa
   tắt, vừa xóa hoặc vừa bị gỡ policy còn được phục vụ ở replica đó tối đa 60 giây (FR-063; chốt 2026-12-19, điểm 20).
 - **G-9**: Giá trị tham số ở path và query nằm trong URL, nên có thể nằm trong log request chung của API và log của
-  proxy; dữ liệu nhạy cảm nên đi ở body (chốt 2026-12-19, điểm 17). [Unverified] Log request chung của API ghi những
-  gì; lượt 1 đọc cấu hình log.
+  proxy; dữ liệu nhạy cảm nên đi ở body (chốt 2026-12-19, điểm 17). Đọc code ở lượt 1 (T042): log request chung của API
+  (`createExpressLogger` trong `apps/api/src/logger/index.ts`, pino-http) ghi URL gồm path và query string, chỉ thay
+  giá trị `access_token` bằng `--redacted--` (`logger/redact-query.ts`); body không được ghi.
 
 ### Key Entities
 
@@ -605,7 +612,7 @@ plan PHẢI có số đo hoặc test xác nhận.
 | 8 | Nhóm của Environment Sync | Mỗi loại dòng là một mục của `TABLE_KINDS`, thứ tự ghi ở `WRITE_ORDER`. Phụ thuộc hiện có là một id đơn trong một cột; danh sách id trong một cột là trường hợp mới (theo ghi chú của guide, chưa đọc lại `diff.ts`) | `apps/api/src/sync/groups.ts:35`, `:117` |
 | 9 | Timeout của load balancer | `proxy_read_timeout 300s` | `deploy/compose/lb/shared.conf:25`, `standalone.conf:37` |
 | 10 | SQLite: chỉ đọc, timeout, số dòng bị ảnh hưởng, nhiều câu lệnh | Đo 2026-12-19: chế độ chỉ đọc của thư viện không chặn ghi, cần cách riêng của SQLite; dừng câu lệnh theo thời gian được; đếm số dòng bị ảnh hưởng được; câu thứ hai trong một lần gọi không chạy | `docs/speckit/042-custom-api.md`, "Kết quả đo" |
-| 11 | Postgres, MySQL: các hành vi trên | [Unverified] Chưa đo; lượt 1 đo trước khi viết code phụ thuộc | — |
+| 11 | Postgres, MySQL: các hành vi trên | Đo 2026-12-19 (research M-1..M-12, M-17) | `research.md`, bảng số đo |
 | 12 | Bộ đối chiếu đọc mã D | Bảng "Khác biệt so với Directus", cột `Mã` đầu, cột `Gỡ ở` cuối | `tests/parity/src/spec-differences.ts` |
 
 **Kết luận** [Inference]: Directus không phải làm gì; Redis, file, cấu hình Directus không đổi; DB thêm một bảng
@@ -616,11 +623,11 @@ activity, revision hay flow cho thay đổi đó (G-1).
 
 Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đứng đầu, cột `Gỡ ở` cuối, như spec 021–041). Chủ dự án
 kiêm tech lead duyệt cả sáu mã ngày 2026-12-19, từng dòng một (D-237.5 thêm ở plan cùng ngày, duyệt với ba tên mã ghi
-trong dòng). Câu "Directus trả 404" của D-237 vẫn là [Inference] tới khi parity đo.
+trong dòng). Câu "Directus trả 404" của D-237 đã đo ở lượt 1 (2026-12-19, Postgres; MySQL, SQLite chạy cùng file ở CI).
 
 | Mã | Hạng mục | Directus 11.17.4 | App mới | Lý do | Loại (đổi thương hiệu / ngoài phạm vi / khác) | Gỡ ở |
 |----|----------|------------------|---------|-------|-----------------------------------------------|-------|
-| D-237 | Route `/api/*` (endpoint do admin định nghĩa) và `/backoffice/custom-apis` (quản lý, chạy thử; chỉ admin) | 404 [Inference, parity đo]; extension endpoint tên `api` nếu có thì Directus vẫn phục vụ | Có khi `BACKOFFICE_CUSTOM_API_ENABLED=true`; khi tắt 404 như Directus; không vào cache dùng chung | Yêu cầu chủ dự án 2026-12-19: API theo query riêng mà không viết extension | khác (`http`, duyệt 2026-12-19) | — |
+| D-237 | Route `/api/*` (endpoint do admin định nghĩa) và `/backoffice/custom-apis` (quản lý, chạy thử; chỉ admin) | 404 (đo 2026-12-19 trên Postgres: sáu route quản lý và `GET`, `POST`, `PATCH /api/x`; `parity/custom-api/routes.test.ts`); extension endpoint tên `api` nếu có thì Directus vẫn phục vụ | Có khi `BACKOFFICE_CUSTOM_API_ENABLED=true`; khi tắt 404 như Directus; không vào cache dùng chung | Yêu cầu chủ dự án 2026-12-19: API theo query riêng mà không viết extension | khác (`http`, duyệt 2026-12-19) | — |
 | D-237.1 | Tiền tố của route chỉ Backoffice có | Không áp dụng | `/api` nằm ngoài tiền tố `/backoffice/` mà D-189.6 (025) đặt cho route riêng của Backoffice; khi cờ bật, extension endpoint tên `api` bị che | Chủ dự án chọn `/api` 2026-12-19 (đề xuất ban đầu là `/backoffice/api`) | khác (`doc`, duyệt 2026-12-19) | — |
 | D-237.2 | Bảng `backoffice_endpoints` trong DB dùng chung | Bảng không quản lý (không có trong `directus_collections`) | System collection ẩn: 403 trên `/items`, không có trong GraphQL, không có trong danh sách Data Model | Nguyên tắc II (3.2.0), như D-221.3 của 037 | khác (`doc`, duyệt 2026-12-19) | — |
 | D-237.3 | Biến môi trường `BACKOFFICE_CUSTOM_API_ENABLED` | Không đọc | Bật tính năng; mặc định `false` | Nguyên tắc VIII; G-7 | khác (`doc`, duyệt 2026-12-19) | — |
@@ -714,6 +721,14 @@ câu trả lời lần hai là câu ghi ở đây.
 - Q: Tên cột của `backoffice_endpoints`, khóa JSON của tham số và bước, giá trị `type` của lỗi khi lưu (data-model.md)?
   → A: Duyệt như đề xuất, trước lượt 1.
 
+### Session 2026-12-19, sau số đo của lượt 1
+
+- Q: MySQL ghi được file bằng `select … into outfile` trong transaction chỉ đọc (M-7); làm gì? → A: Giữ hai lớp chặn:
+  câu bọc của GET (lỗi cú pháp, đã đo) và luật khi lưu cấm `into outfile`, `into dumpfile`; ghi vào G-6 và trang hướng
+  dẫn; thêm một ca parity (FR-020, FR-042).
+- Q: `\?` ra `\?` trên SQLite, `?` trong chuỗi chỉ hỏng trên Postgres (M-11); luật `?` là gì? → A: Theo vendor: Postgres
+  từ chối `?` không có `\` ở mọi chỗ; MySQL, SQLite từ chối `?` ngoài chuỗi; SQLite từ chối `\?` (FR-042).
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
@@ -766,8 +781,9 @@ chờ clarify hoặc duyệt sau plan.
   dò được path (FR-050).
 - Không `down` cho migration: gỡ tay bằng xóa bảng và dòng migration trong `backoffice_migrations`.
 - Không thêm case benchmark (đề xuất của guide; plan ghi lý do).
-- Activity và revision khi tạo, sửa, xóa định nghĩa endpoint: theo hành vi của các service `backoffice_*` có sẵn; lượt 1
-  đo (research M-17) rồi sửa câu này cho khớp (chốt 2026-12-19, điểm 14 của plan); mục tiêu 16 chỉ nói về lần gọi endpoint).
+- Activity và revision khi tạo, sửa, xóa định nghĩa endpoint: có, như các service `backoffice_*` có sẵn (đo 2026-12-19,
+  research M-17): activity cho tạo, sửa, xóa; revision cho tạo và sửa, chứa cả dòng, gồm câu SQL và tham số (điểm 14 của
+  plan; mục tiêu 16 chỉ nói về lần gọi endpoint).
 - MariaDB, MySQL 5.7 và Postgres 10 tính là database được hỗ trợ (cùng tên vendor); chỉ đo ở `nightly.yml`, không ở CI
   thường (chốt 2026-12-19, điểm 12 của plan).
 - **Điểm chờ** (điểm 1 tới 7 trùng khối `/speckit.clarify` của guide; 8 tới 15 phát sinh khi viết spec). Sau hai

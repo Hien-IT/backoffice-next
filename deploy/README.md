@@ -159,6 +159,21 @@ Khi bật, máy chủ tự gọi tới địa chỉ người dùng nhập: đặ
 chỉ chặn địa chỉ của chính máy và `169.254.169.254`). Directus chạy cạnh không đọc biến này nên vẫn import được từ URL.
 Extension phía server gọi thẳng `FilesService.importOne` không bị chặn.
 
+## Custom API (spec 042)
+
+Endpoint do admin định nghĩa bằng câu SQL (`/api/*`, quản lý ở `/backoffice/custom-apis`) tắt theo mặc định. Bật ở env của
+mọi replica Backoffice rồi khởi động lại:
+
+```
+BACKOFFICE_CUSTOM_API_ENABLED=true
+```
+
+Chỉ chạy trên Postgres, MySQL, SQLite; database khác trả `503` ở route quản lý. Khi bật, admin đọc và ghi thẳng database
+qua câu SQL, bỏ qua permission engine, flow, activity, revision; ở môi trường `MARKETPLACE_TRUST=sandbox` đây là mức quyền
+mới cho admin. Extension endpoint tên `api` không gọi được khi cờ bật. Timeout của endpoint dài hơn timeout của load
+balancer (`proxy_read_timeout 300s` ở `deploy/compose/lb`) thì người gọi mất kết nối trước. Directus chạy cạnh không đọc
+biến này và trả 404 cho các route đó.
+
 ## Extensions (spec 020)
 
 Backoffice nạp cùng extension đã build cho Directus 11.17.4 (trừ `theme`): hook, endpoint, operation chạy trong API mới,
@@ -685,6 +700,21 @@ khẩu (D-222). Directus trên cùng DB không đọc cột này nên vẫn cho 
   ALTER TABLE directus_users DROP COLUMN bo_locked_until;
   DELETE FROM directus_fields WHERE collection = 'directus_users' AND field = 'bo_locked_until';
   DELETE FROM backoffice_migrations WHERE version = '20261205C';
+  ```
+
+### Custom API (spec 042)
+
+Migration `20261219A` tạo bảng `backoffice_endpoints` (không khóa ngoại, không dòng `directus_fields`, system collection ẩn
+ở Backoffice, bảng Directus không quản lý; unique `(method, path)` và `(method, path_shape)`). Mỗi dòng là một endpoint do
+admin định nghĩa bằng câu SQL. Bảng được tạo dù cờ `BACKOFFICE_CUSTOM_API_ENABLED` bật hay tắt; định nghĩa còn nguyên khi
+tắt cờ và được phục vụ lại khi bật (D-237.2, D-237.3).
+
+- **Nâng cấp cuốn chiếu**: replica chưa có 042 trả 404 cho `/api/*` và `/backoffice/custom-apis` như khi cờ tắt.
+- **Gỡ tay** (Postgres), rồi `node cli.js cache clear --system`:
+
+  ```sql
+  DROP TABLE backoffice_endpoints;
+  DELETE FROM backoffice_migrations WHERE version = '20261219A';
   ```
 
 ## Lệnh CLI

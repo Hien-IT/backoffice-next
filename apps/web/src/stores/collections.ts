@@ -41,6 +41,8 @@ const COLLECTIONS_DENY_LIST = [
 	'backoffice_password_history',
 	// Backoffice (spec 037, D-221.3): the named API tokens, written through /backoffice/users/*/tokens only.
 	'backoffice_tokens',
+	// Backoffice (spec 042, D-237.2): the Custom API endpoints, written through /backoffice/custom-apis only.
+	'backoffice_endpoints',
 	'directus_relations',
 	'directus_revisions',
 	'directus_sessions',

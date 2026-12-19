@@ -967,6 +967,11 @@
 			"default": "false"
 		},
 		{
+			"pattern": "BACKOFFICE_CUSTOM_API_ENABLED",
+			"exact": true,
+			"default": "false"
+		},
+		{
 			"pattern": "ACCEPT_TERMS",
 			"exact": true,
 			"default": "false"

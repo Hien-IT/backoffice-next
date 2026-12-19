@@ -227,6 +227,7 @@ test('backoffice_migrations is a system collection like directus_migrations', ()
 		raw('backoffice_password_policies', { hidden: true }),
 		raw('backoffice_password_history', { hidden: true }),
 		raw('backoffice_tokens', { hidden: true }),
+		raw('backoffice_endpoints', { hidden: true }),
 		raw('backoffice_x', null),
 		raw('articles'),
 	].map(collectionsStore.prepareCollectionForApp);
@@ -234,6 +235,7 @@ test('backoffice_migrations is a system collection like directus_migrations', ()
 	const keys = (list: Collection[]) => list.map(({ collection }) => collection).sort();
 
 	expect(keys(collectionsStore.systemCollections)).toEqual([
+		'backoffice_endpoints',
 		'backoffice_indexes',
 		'backoffice_migrations',
 		'backoffice_passkeys',

@@ -942,4 +942,49 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The import of a file from a URL is off at Backoffice until BACKOFFICE_FILES_IMPORT_URL_ENABLED=true (Directus has no switch): POST /files/import and the GraphQL import_file answer 403 FORBIDDEN before anything is fetched, GET /server/info adds files.importFromUrl: false for a signed-in user and skips the shared response cache, and the app hides "Import File from URL". With the variable on both apps answer the same; the vendor env files of the parity environment turn it on, the assets-limit pair keeps it off (tests/parity/src/files/import.test.ts).',
 	},
+	// Spec 042 (D-237..D-237.5): Custom API, endpoints defined by the admin with SQL.
+	{
+		id: 'D-237',
+		feature: '042',
+		kind: 'http',
+		endpoints: route('/api', '/backoffice/custom-apis'),
+		location: { any: true },
+		reason:
+			'GET, POST, PATCH /api/* (endpoints an admin defines with SQL) and GET, POST, PATCH, DELETE /backoffice/custom-apis(/:id), POST /backoffice/custom-apis/test (admin only) exist at Backoffice only while BACKOFFICE_CUSTOM_API_ENABLED=true (Directus 404, also Backoffice with the variable off); never in the shared response cache. tests/parity/src/custom-api/*.test.ts check each app.',
+	},
+	{
+		id: 'D-237.1',
+		feature: '042',
+		kind: 'doc',
+		reason:
+			'/api sits outside the /backoffice/ prefix of D-189.6: while BACKOFFICE_CUSTOM_API_ENABLED is on, an endpoint extension named api is hidden at Backoffice (Directus still serves it). Measured M-13 (research.md of 042).',
+	},
+	{
+		id: 'D-237.2',
+		feature: '042',
+		kind: 'doc',
+		reason:
+			'Backoffice migration 20261219A creates backoffice_endpoints, a hidden system collection at Backoffice (403 on /items, no GraphQL type, left out of the Data Model) and a table Directus does not manage; the normalizers drop backoffice_* from /collections, introspection and SDL. tests/parity/src/custom-api/definitions.test.ts, bootstrap/cross.test.ts.',
+	},
+	{
+		id: 'D-237.3',
+		feature: '042',
+		kind: 'doc',
+		reason:
+			'BACKOFFICE_CUSTOM_API_ENABLED (default false) is read by Backoffice only; the vendor env files of the parity environment turn it on, the assets-limit pair keeps it off (tests/parity/src/custom-api/routes.test.ts).',
+	},
+	{
+		id: 'D-237.4',
+		feature: '042',
+		kind: 'doc',
+		reason:
+			'Environment Sync (032, Directus 404 at /backoffice/sync) gets an endpoints group keyed by method and path, refused when the two databases are of another kind.',
+	},
+	{
+		id: 'D-237.5',
+		feature: '042',
+		kind: 'doc',
+		reason:
+			'CUSTOM_API_STEP_REJECTED, CUSTOM_API_STEP_NO_ROW, CUSTOM_API_STEP_MISSING_COLUMN (400 with the step name) answer a refused step of a POST or PATCH endpoint at /api/* only; they are defined in the Custom API code, not in the error codes ported from Directus.',
+	},
 ];
