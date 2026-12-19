@@ -191,7 +191,7 @@ test('D-214.2: this environment exports to a JSON file; an export file of the so
 	for (const name of ['Data model', 'Roles and permissions', 'Settings', 'Translations', 'Presets']) {
 		await page.getByRole('checkbox', { name, exact: true }).click();
 	}
-	for (const name of ['Dashboards', 'Indexes', 'Folders', 'Extensions']) {
+	for (const name of ['Dashboards', 'Indexes', 'Folders', 'Extensions', 'Custom APIs']) {
 		await page.getByRole('checkbox', { name, exact: true }).click();
 	}
 	const download = page.waitForEvent('download');
