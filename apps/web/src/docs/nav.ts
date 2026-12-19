@@ -163,6 +163,15 @@ const FEATURE_GUIDES = [
 		},
 		true,
 	),
+	// Spec 042 (FR-071): Custom APIs.
+	guide(
+		'custom-apis',
+		{
+			vi: { title: 'API tùy chỉnh', lead: 'Tạo endpoint HTTP từ một câu SQL có tham số.' },
+			en: { title: 'Custom APIs', lead: 'Create HTTP endpoints from a SQL statement with parameters.' },
+		},
+		true,
+	),
 ];
 
 /** A page of the API part: the title is the resource name (technical, as in the API). */

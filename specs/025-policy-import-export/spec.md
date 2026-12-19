@@ -423,7 +423,7 @@ Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đ
 | D-189.3 | Ma trận quyền của policy | 5 cột có share | 6 cột create, read, update, delete, import, export; không có share; Use custom cho import, export; khi API là Directus: 4 cột, import, export theo luật Directus (FR-034) | Yêu cầu chủ dự án 2026-10-28 | khác (duyệt 2026-10-28) | — |
 | D-189.4 | Share trong giao diện | Mục Shares ở trang item, trang `/admin/shared/:id` | Không có cả hai; link cũ rơi vào trang not found | Yêu cầu chủ dự án 2026-10-28 | khác (duyệt 2026-10-28) | — |
 | D-189.5 | Bảng `backoffice_permissions` ở `/collections`, `/fields`, OAS, GraphQL | Bảng chưa quản lý (meta null), admin thấy qua `/items` | Collection hệ thống ẩn như `backoffice_migrations` | Nguyên tắc II, như D-181 | khác (duyệt 2026-10-28) | — |
-| D-189.6 | Endpoint `/backoffice/permissions` đọc, ghi quyền import, export (FR-020) | Không có (404) | Có, cùng dạng `/permissions` | Ghi quyền ngoài `directus_permissions` (FR-002); path đề xuất khi plan 2026-10-28 | khác (duyệt 2026-10-28) | — |
+| D-189.6 | Endpoint `/backoffice/permissions` đọc, ghi quyền import, export (FR-020) | Không có (404) | Có, cùng dạng `/permissions` | Ghi quyền ngoài `directus_permissions` (FR-002); path đề xuất khi plan 2026-10-28 (042: route `/api/*` của Custom API nằm ngoài tiền tố `/backoffice/`, D-237.1) | khác (duyệt 2026-10-28) | — |
 | D-189.7 | Lb shared-domain, Ingress | — | `/permissions/me` (exact) và `/backoffice/` (prefix) tới Backoffice | Tránh Directus trả `/permissions/me` thiếu khóa hay 404 cho D-189.6 (026: gỡ, FR-009) | khác (duyệt 2026-10-28) | 026 |
 
 **Cần xác nhận**:

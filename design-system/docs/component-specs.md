@@ -823,9 +823,12 @@ Shared parts (each component declares the constants it uses locally; there is no
   variant
   `bg-white text-brand-500 hover:bg-gray-100 hover:text-brand-600 dark:bg-gray-900 dark:text-brand-400 dark:hover:bg-white/5 dark:hover:text-brand-300`
   with a Tooltip `fill_template`.
-- Open: CodeMirror keeps Tab for indentation like Directus (`extraKeys` only maps Ctrl to autocomplete), so Tab does not
-  leave the code editor (WCAG 2.1.2 risk). Owner question: keep Directus behaviour or add an escape key (for example Esc
-  then Tab).
+- Leaving by keyboard (Q-60 question 14, design owner 2026-12-19): Tab keeps indenting like Directus, and `Esc` then
+  `Tab` (or `Shift+Tab`) leaves the editor, in every `input-code` (an `extraKeys` entry passes the next Tab to the
+  browser after Esc; any other key cancels it). An editable editor shows the hint `code_editor_leave_hint` under the
+  frame (`mt-1 block text-theme-xs text-gray-500 dark:text-gray-400`), linked to the CodeMirror input by
+  `aria-describedby`; a disabled or non-editable editor has no hint. Inside a dialog or drawer Esc still closes the
+  layer first, as before.
 - Block editor (Editor.js): `editorjs-overrides.css` maps the Directus theme variables to local `--bo-ej-*` variables on
   the theme tokens, light and dark (background gray-100 / gray-800, text gray-800 / white 90 %, subdued gray-500 /
   gray-400, border gray-300 / gray-700, primary brand-500 / brand-400, danger error-600 / error-400, tooltips gray-900 /
@@ -2512,6 +2515,72 @@ as `code` with `wrap-anywhere` (Q-48).
   like `index_failed_notice` of Q-48, that stays until the admin closes it (`persist`).
 - Built: `modules/settings/routes/data-model/field-detail/advanced/AdvancedSchema.vue`,
   `field-detail/type-change/TypeChangeDialog.vue`, `field-detail/FieldDetail.vue`. No new component, no new color pair.
+
+### Custom APIs pages (Q-60; spec 042, D-237, no Directus counterpart)
+
+Approved by the design owner on 2026-12-19 (15 questions as proposed in specs/042-custom-api/contracts/web.md; question 13
+settled with plan point 23). Reused as they are: the Settings wrapper `max-w-5xl` (Q-53), Table simple, the Q-26 blank
+state, page header save `check` and delete `delete` (Q-8), the delete dialog of Q-53, toasts (D-172), the code editor
+frame (EditorFrame), the database message block of Q-59, Card, Badge.
+
+- Routes `/settings/custom-apis`, `/settings/custom-apis/+` and `/:primaryKey`; the sub-menu row `settings_custom_apis`
+  (icon `api`) is the last row of the first group (after Flows, and after Environment Sync and System Status when they
+  show), only when `GET /backoffice/custom-apis` answers 200 or 503 (`useCustomApis`); otherwise (Directus 404, flag
+  off 404, non-admin 403) no row and the routes show the Settings not-found page.
+- Unsupported database (503, question 12): the page body is the Q-26 blank state with icon `block` and
+  `custom_api_unsupported`, no button; no list, no create button, the item route shows the same.
+- List: BoTable with clickable rows, columns Name, Method, Path, Status, sorted by path. Method (question 6) is a neutral
+  BoChip `sm` with the method text in `font-mono`; Path is `code` `text-theme-xs` with the `/api` prefix; Status
+  (question 7) is a Badge `sm` Light, success `custom_api_status_active` or light `custom_api_status_inactive`, the word
+  always shown; the status changes in the form only. Empty: blank state icon `api`, `custom_api_none`, primary
+  `custom_api_create`. A load error is a danger BoNotice. Page header: primary `add` button `custom_api_create`.
+- Item (questions 1 and 2): Cards stacked (`flex flex-col gap-6`), each a `section` with `aria-labelledby` its `h2`
+  (Card recipe: header `px-6 py-5`, `h2` `text-base font-medium text-gray-800 dark:text-white/90`; body
+  `border-t border-gray-100 p-4 sm:p-6 dark:border-gray-800`), in this order:
+  1. `custom_api_section_endpoint`: a `grid gap-5 md:grid-cols-2` of Name, Method (BoSelect GET, POST, PATCH), Path
+     (BoInput `font-mono`, note `custom_api_path_note`), Status (BoSelect Enabled, Disabled), Rows Returned and
+     Statement Timeout (integer BoInput with their notes).
+  2. `custom_api_params` (question 3): each parameter a bordered block
+     (`relative rounded-xl border border-gray-200 p-4 dark:border-gray-800`, `role="group"` named
+     `custom_api_param_group`); row one Name, Location, Type, row two the controls that fit the type (List of Values,
+     Maximum Items, Required, Default Value, Minimum, Maximum, Maximum Length), both `grid gap-4 md:grid-cols-3`; the
+     remove button (ghost `sm` square `delete`, `custom_api_param_remove`) at `absolute end-3 top-3`. Under the blocks
+     a secondary `sm` `add` button `custom_api_param_add`; no block: `custom_api_params_none` in
+     `text-sm text-gray-500 dark:text-gray-400`.
+  3. `custom_api_sql` (GET) or `custom_api_steps` (POST, PATCH): a BoNotice `warning` `custom_api_raw_sql_warning` at
+     the top of the body (question 11). GET: `input-code` with `language="sql"`, labelled through `FORM_FIELD_A11Y`, at
+     the D-195 minimum height and resizable (question 5), note `custom_api_sql_note`. Steps (question 4): BoSortableList
+     (drag handle and the Move up / Move down menu, `itemLabel` `custom_api_step_group`), each row a BoDetail opened by
+     default titled `custom_api_step_group` with Step Name, the SQL editor, Minimum and Maximum Affected Rows (shown
+     while the statement is empty or its first keyword, after spaces, comments and brackets, is `insert` or `update`:
+     the rule of the server's save check), Output Columns (BoTagsInput, note
+     `custom_api_step_outputs_note`); a remove item in the row menu; `custom_api_step_add` under the list, disabled at
+     10 steps.
+  4. `custom_api_policies`: BoMultiSelect of the access policy names (`GET /policies`), note `custom_api_policies_note`;
+     ids no longer in `/policies` are dropped when the form loads.
+  5. `custom_api_test`, GET only (question 8): note `custom_api_test_note`; one BoInput per declared parameter labelled
+     with its name in `font-mono`; a secondary `play_arrow` button `custom_api_test_run`; a `role="status"` line
+     (`custom_api_test_result` or `custom_api_test_no_rows`, `text-sm text-gray-500 dark:text-gray-400`); BoTabs
+     `custom_api_test_table` and `custom_api_test_json`. Table: Table simple inside a scroller
+     `max-w-full overflow-x-auto custom-scrollbar`, `tabindex="0"`, `role="region"` named
+     `custom_api_test_results_region`, `FOCUS`; columns from the keys of the first row; null as `NULL` in
+     `text-gray-500 dark:text-gray-400`, an empty string empty, an object or array as one line of JSON cut with
+     `truncate max-w-80` (full text in `title`). JSON: `pre` `font-mono text-theme-xs` in the same scroller. A database
+     error is a danger BoNotice (`role="alert"`) `custom_api_test_error` with the code, then the message block of Q-59.
+     The focus stays on the Run button.
+- Errors: server `FAILED_VALIDATION` errors go under their control (BoInput `error`, `aria-invalid`,
+  `aria-describedby`; the SQL editor through `FORM_FIELD_A11Y`) with the text `custom_api_error_<type>` (an unknown type
+  reads `custom_api_error_unknown`, a duplicate method and path `custom_api_error_path_unique`); a danger BoNotice at the
+  top of the form (`tabindex="-1"`, focused after a failed save) says `custom_api_save_failed`, or the error itself when it
+  belongs to no control (network, 500).
+- Method change (question 13): the SQL and the steps stay while the page is open, only the part of the chosen method is
+  sent; a `body` parameter left when the method is GET shows `custom_api_error_param_rule` under its Location; the focus
+  stays on the Method select.
+- Sync page (question 9): the eleventh group checkbox `sync_group_endpoints` keeps the `lg:grid-cols-5` grid (rows of 5,
+  5 and 1).
+- Built: `modules/settings/routes/custom-apis/{CustomApisRoute,CustomApiItemRoute}.vue`,
+  `components/{ParamList,SqlEditor,StepList,TestRunPanel}.vue`, `composables/use-custom-apis.ts`. No new component, no new color
+  pair. Zoom (question 15): no check beyond the 768 px width of the handoff checklist.
 
 ## Acceptance criteria
 

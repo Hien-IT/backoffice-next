@@ -4,7 +4,7 @@
 
 Trạng thái: soạn 2026-12-19 từ trao đổi với chủ dự án cùng ngày (bảng "Quyết định của chủ dự án" cuối file); cùng ngày
 đã chạy specify, clarify hai lần, plan, checklist, tasks, analyze và lượt 1 của implement (đo, API đọc) và lượt 2 (API
-ghi, sync, deploy); chủ thiết kế duyệt Q-60 cùng ngày (cả 15 câu theo đề xuất); lượt 3 (web, docs) chưa làm. Phần "Kết quả đo" là số đo cùng ngày trên SQLite và phần đọc mã nguồn thư viện; phần "Ghi chú" là đọc code của
+ghi, sync, deploy); chủ thiết kế duyệt Q-60 cùng ngày (cả 15 câu theo đề xuất); lượt 3 (web, docs) cùng ngày; còn kịch bản tay của quickstart (T107) cho chủ dự án. Phần "Kết quả đo" là số đo cùng ngày trên SQLite và phần đọc mã nguồn thư viện; phần "Ghi chú" là đọc code của
 repo cùng ngày. Thư mục: `specs/042-custom-api/`. Làm trên: `main`, không tạo branch. Model: mục 8, cột "feature còn
 lại". Không sửa constitution (3.4.0): bảng mới `backoffice_endpoints` theo Nguyên tắc II, biến
 `BACKOFFICE_CUSTOM_API_ENABLED` theo Nguyên tắc VIII, route mới ghi là khác biệt theo Nguyên tắc X từ D-237 (D-236 là mã

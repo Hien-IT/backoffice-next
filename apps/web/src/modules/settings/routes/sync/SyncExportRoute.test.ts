@@ -44,9 +44,10 @@ test('at DR (probe 404) the page is the Settings not-found page', async () => {
 test('exports the ticked groups as a JSON file; no group disables the button; an error reads in words', async () => {
 	const wrapper = await mountPage();
 	expect(wrapper.text()).toContain('Keep it like a secret');
-	expect(wrapper.findAll('[role="checkbox"]')).toHaveLength(10);
+	// Spec 042 (D-237.4): the eleventh group, Custom APIs.
+	expect(wrapper.findAll('[role="checkbox"]')).toHaveLength(11);
 
-	// Untick Data model: the nine other groups are asked for.
+	// Untick Data model: the ten other groups are asked for.
 	await wrapper.get('[role="checkbox"]').trigger('click');
 	const response = {} as Response;
 	vi.mocked(apiFetch).mockResolvedValueOnce(response);
@@ -54,7 +55,7 @@ test('exports the ticked groups as a JSON file; no group disables the button; an
 	await flushPromises();
 
 	expect(vi.mocked(apiFetch).mock.calls[0]![0]).toBe(
-		'/backoffice/sync/state?groups=flows,access,settings,translations,presets,dashboards,indexes,folders,extensions',
+		'/backoffice/sync/state?groups=flows,access,settings,translations,presets,dashboards,indexes,folders,extensions,endpoints',
 	);
 	expect(saveResponse).toHaveBeenCalledWith(response, expect.stringMatching(/^environment-\d{12}\.json$/));
 

@@ -10,6 +10,8 @@ export const GROUP_KEYS = [
 	'indexes',
 	'folders',
 	'extensions',
+	// Spec 042 (D-237.4): Custom API definitions, matched by method and path.
+	'endpoints',
 ] as const;
 
 export type GroupKey = (typeof GROUP_KEYS)[number];

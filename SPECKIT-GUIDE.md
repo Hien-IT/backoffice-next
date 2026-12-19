@@ -315,7 +315,7 @@ Làm theo thứ tự. Mỗi dòng là một lần `/speckit.specify`.
 | 039 | Import, Export XLSX (định dạng mới của /items, /utils/import, /utils/export và quyền 025); chỉ Backoffice (đề xuất 2026-12-04, chưa chọn làm) | 005, 010, 014, 024, 025, 033 | BE, FE |
 | 040 | Trang trạng thái hệ thống trong Settings (migration, index job, cache, Redis, storage, extension, flow); chỉ Backoffice (xong 2026-12-06: D-224, D-224.1, recipe Q-58; bổ sung D-224.2 gom mọi instance, lượt 3 và 4 xong cùng ngày) | 001, 016, 020, 021, 022, 030, 032, 033 | BE, FE |
 | 041 | Đổi kiểu dữ liệu và độ dài của field đã có trên giao diện Data Model (danh sách cặp kiểu theo vendor, tự tạo lại index); chỉ Backoffice (lượt 1 parity và lượt 2 web xong 2026-12-15, CI 49481380837; còn ảnh docs:shots, kiểm tay, converge) | 006, 016, 030, 032, 033 | FE |
-| 042 | Custom API: endpoint do admin định nghĩa bằng SQL có tham số (GET, POST, PATCH dưới `/api`, nhiều bước trong một transaction, bảng backoffice_endpoints, có trong Environment Sync); chỉ Backoffice (soạn 2026-12-19, chưa chạy bước nào) | 003, 004, 016, 020, 021, 022, 032, 033, 037 | BE, FE |
+| 042 | Custom API: endpoint do admin định nghĩa bằng SQL có tham số (GET, POST, PATCH dưới `/api`, nhiều bước trong một transaction, bảng backoffice_endpoints, có trong Environment Sync); chỉ Backoffice (ba lượt implement 2026-12-19: be70b264 API đọc, 4ed1b4c6 API ghi và sync, lượt 3 web và docs; recipe Q-60) | 003, 004, 016, 020, 021, 022, 032, 033, 037 | BE, FE |
 
 **Mẹo:** API mới giống hệt Directus, nên FE (012–018) có thể bắt đầu ngay, trỏ vào Directus thật. Khi BE xong thì đổi
 URL sang NestJS. Hai mảng chạy song song được.
@@ -352,7 +352,7 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
   repo ngày 2026-12-15). Hai lượt implement xong cùng ngày; mã D kế tiếp là D-237 (D-235: dấu field bắt buộc,
   D-236: công tắc import file từ URL, chủ dự án 2026-12-16), recipe kế tiếp Q-60.
 - **Feature 042** soạn ngày 2026-12-19 từ trao đổi với chủ dự án cùng ngày (bảng quyết định cuối file của feature);
-  chưa chạy bước nào. Số đo cùng ngày chỉ có trên SQLite, Postgres và MySQL đo ở lượt 1. Mã D-237, recipe Q-60 (D-236 và
+  ba lượt implement xong cùng ngày (lượt 3: web, docs, recipe Q-60 do design owner duyệt). Số đo cùng ngày chỉ có trên SQLite, Postgres và MySQL đo ở lượt 1. Mã D-237, recipe Q-60 (D-236 và
   Q-59 là số cuối đã dùng trong repo ngày 2026-12-19); sau 042 mã D kế tiếp là D-238, recipe kế tiếp Q-61.
 
 Mỗi feature có một file riêng trong `docs/speckit/` (tách khỏi file này ngày 2026-12-05, nội dung giữ nguyên). Feature mới

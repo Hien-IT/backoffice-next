@@ -520,18 +520,18 @@ của profile `sync` bật cờ, nên FR-061 là unit (`custom-api.controller.te
 **⚠️ CRITICAL**: design owner chưa duyệt Q-60 thì không làm task nào của lượt 3. Đã duyệt 2026-12-19 (T073): cả 15 câu
 theo cột "Đề xuất", bảng chuỗi như bảng.
 
-- [ ] T074 Ghi recipe Q-60 đã duyệt vào `design-system/docs/component-specs.md` (theo câu trả lời của design owner cho
+- [X] T074 Ghi recipe Q-60 đã duyệt vào `design-system/docs/component-specs.md` (theo câu trả lời của design owner cho
       15 câu ở `cl/contracts/web.md`) và sửa `cl/contracts/web.md`, `cl/plan.md` (Constitution Check XII) cho khớp. Đọc
       trước `design-system/README.md`, `design-system/docs/layout-patterns.md`, `design-system/qa/handoff-checklist.md`.
       Ghi kết quả câu 14 và 15 cho người duyệt `a11y.md` CHK010, CHK006.
-- [ ] T075 [P] Viết `web/composables/use-custom-apis.test.ts`: 200 → có; 503 → có và `unsupported`; 404, 403 → ẩn; một
+- [X] T075 [P] Viết `web/composables/use-custom-apis.test.ts`: 200 → có; 503 → có và `unsupported`; 404, 403 → ẩn; một
       lần cho mỗi API URL.
-- [ ] T076 Viết `web/composables/use-custom-apis.ts` theo `use-password-policies.ts` (R15); thêm request mới vào
+- [X] T076 Viết `web/composables/use-custom-apis.ts` theo `use-password-policies.ts` (R15); thêm request mới vào
       `web/test-utils/fetch.ts` (`KNOWN_REQUESTS`).
-- [ ] T077 [P] Thêm các chuỗi của bảng "Chuỗi" ở `cl/contracts/web.md` vào `web/lang/overlay/en-US.ts` và
+- [X] T077 [P] Thêm các chuỗi của bảng "Chuỗi" ở `cl/contracts/web.md` vào `web/lang/overlay/en-US.ts` và
       `web/lang/overlay/vi-VN.ts` (khóa phẳng; FR-066), kèm `sync_group_endpoints`, `sync_kind_endpoint` và câu lý do
       khác loại database.
-- [ ] T078 Thêm hai route `settings-custom-apis`, `settings-custom-apis-item` vào `web/modules/settings.ts` và dòng menu
+- [X] T078 Thêm hai route `settings-custom-apis`, `settings-custom-apis-item` vào `web/modules/settings.ts` và dòng menu
       sau probe vào `web/modules/settings/components/SettingsNavigation.vue`, kèm ca trong test có sẵn của
       `SettingsNavigation`.
 
@@ -546,26 +546,26 @@ tay: kịch bản 1 của `cl/quickstart.md` trên giao diện.
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T079 [P] [US1] Viết `cr/CustomApisRoute.test.ts` và `cr/CustomApisRoute.browser.test.ts`: danh sách (tên, method,
+- [X] T079 [P] [US1] Viết `cr/CustomApisRoute.test.ts` và `cr/CustomApisRoute.browser.test.ts`: danh sách (tên, method,
       path, trạng thái), danh sách rỗng, hộp thoại xóa có xác nhận (FR-007); axe sáng và tối.
-- [ ] T080 [P] [US1] Viết `cr/CustomApiItemRoute.test.ts`, phần GET: các ô của form theo `cl/contracts/web.md` "Form";
+- [X] T080 [P] [US1] Viết `cr/CustomApiItemRoute.test.ts`, phần GET: các ô của form theo `cl/contracts/web.md` "Form";
       timeout nhận -1; ô policy bỏ id không có trong `GET /policies` khi nạp (điểm 22); `useEditsGuard`; lưu hoặc chạy
       thử nhận 403 (admin bị giáng quyền khi form đang mở) thì hiện lỗi của máy chủ.
-- [ ] T081 [P] [US1] Viết `cr/components/ParamList.test.ts` và `cr/components/ParamList.browser.test.ts`: ô theo kiểu;
+- [X] T081 [P] [US1] Viết `cr/components/ParamList.test.ts` và `cr/components/ParamList.browser.test.ts`: ô theo kiểu;
       thêm, xóa; tên nhóm "Tham số n: tên"; focus sau khi thêm, xóa; bàn phím.
-- [ ] T082 [P] [US1] Viết `cr/components/TestRunPanel.test.ts` và `cr/components/TestRunPanel.browser.test.ts`: ô giá
+- [X] T082 [P] [US1] Viết `cr/components/TestRunPanel.test.ts` và `cr/components/TestRunPanel.browser.test.ts`: ô giá
       trị cho từng tham số; bảng tối đa 20 dòng, JSON thô, thời gian; câu "không có dòng"; câu trả lời 400 hiện mã và
       thông báo của database trong vùng cuộn có nhãn; không có khung ở POST, PATCH (FR-028).
-- [ ] T083 [P] [US1] Viết `cr/CustomApiItemRoute.browser.test.ts`: axe sáng và tối cho form GET có kết quả chạy thử;
+- [X] T083 [P] [US1] Viết `cr/CustomApiItemRoute.browser.test.ts`: axe sáng và tối cho form GET có kết quả chạy thử;
       tương phản của ô SQL có nội dung (màu token của mode `sql`); nhãn của từng ô SQL qua `FORM_FIELD_A11Y`.
 
 ### Implementation for User Story 1
 
-- [ ] T084 [US1] Viết `cr/CustomApisRoute.vue` theo recipe Q-60: `BoTable`, nút tạo, hộp thoại xóa `BoDialog`.
-- [ ] T085 [P] [US1] Viết `cr/components/ParamList.vue` theo recipe Q-60 và mục "A11y" của `cl/contracts/web.md`.
-- [ ] T086 [P] [US1] Viết `cr/components/TestRunPanel.vue`: gọi `POST /backoffice/custom-apis/test` với câu và tham số
+- [X] T084 [US1] Viết `cr/CustomApisRoute.vue` theo recipe Q-60: `BoTable`, nút tạo, hộp thoại xóa `BoDialog`.
+- [X] T085 [P] [US1] Viết `cr/components/ParamList.vue` theo recipe Q-60 và mục "A11y" của `cl/contracts/web.md`.
+- [X] T086 [P] [US1] Viết `cr/components/TestRunPanel.vue`: gọi `POST /backoffice/custom-apis/test` với câu và tham số
       đang soạn và timeout của form.
-- [ ] T087 [US1] Viết `cr/CustomApiItemRoute.vue`, phần GET: `BoInput`, `BoSelect`, `BoSwitch`, `BoMultiSelect`,
+- [X] T087 [US1] Viết `cr/CustomApiItemRoute.vue`, phần GET: `BoInput`, `BoSelect`, `BoSwitch`, `BoMultiSelect`,
       `InputCode` với `language="sql"`, `ParamList`, `TestRunPanel`, lưu và xóa.
 
 **Checkpoint**: tạo, chạy thử và lưu endpoint GET trên giao diện.
@@ -580,17 +580,17 @@ tay: kịch bản 1 của `cl/quickstart.md` trên giao diện.
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T088 [P] [US3] Viết `cr/components/StepList.test.ts` và `cr/components/StepList.browser.test.ts`: thêm, xóa, đổi
+- [X] T088 [P] [US3] Viết `cr/components/StepList.test.ts` và `cr/components/StepList.browser.test.ts`: thêm, xóa, đổi
       thứ tự bằng menu "Move up"/"Move down" và bàn phím; tối đa 10 bước; ô khoảng số dòng ẩn với bước `select`; tên
       nhóm "Bước n: tên"; focus sau khi thêm, xóa, đổi thứ tự; axe sáng và tối cho form POST hai bước.
-- [ ] T089 [P] [US3] Thêm vào `cr/CustomApiItemRoute.test.ts`: đổi method đổi thân form; câu SQL và các bước được giữ
+- [X] T089 [P] [US3] Thêm vào `cr/CustomApiItemRoute.test.ts`: đổi method đổi thân form; câu SQL và các bước được giữ
       trong phiên sửa và chỉ phần của method đang chọn được gửi; tham số `body` còn lại khi về GET báo lỗi ở ô; focus ở
       lại ô method (điểm 23).
 
 ### Implementation for User Story 3
 
-- [ ] T090 [US3] Viết `cr/components/StepList.vue` trên `BoSortableList` theo recipe Q-60.
-- [ ] T091 [US3] Thêm phần POST, PATCH và việc đổi method vào `cr/CustomApiItemRoute.vue`.
+- [X] T090 [US3] Viết `cr/components/StepList.vue` trên `BoSortableList` theo recipe Q-60.
+- [X] T091 [US3] Thêm phần POST, PATCH và việc đổi method vào `cr/CustomApiItemRoute.vue`.
 
 ---
 
@@ -602,14 +602,14 @@ tay: kịch bản 1 của `cl/quickstart.md` trên giao diện.
 
 ### Tests for User Story 4 (MANDATORY) ⚠️
 
-- [ ] T092 [P] [US4] Thêm vào `cr/CustomApiItemRoute.test.ts` và `cr/CustomApiItemRoute.browser.test.ts`: lỗi
+- [X] T092 [P] [US4] Thêm vào `cr/CustomApiItemRoute.test.ts` và `cr/CustomApiItemRoute.browser.test.ts`: lỗi
       `FAILED_VALIDATION` với `field` `path`, `sql`, `params.0.name`, `steps.1.sql` gắn đúng ô; mỗi `type` của bảng "Lỗi
       khi lưu" có chuỗi `custom_api_error_<type>`; `type` chưa biết hiện câu chung; focus tới notice tóm tắt sau khi lưu
       lỗi; `aria-describedby` nối ô với lỗi; axe sáng và tối cho form có lỗi.
 
 ### Implementation for User Story 4
 
-- [ ] T093 [US4] Thêm việc gắn lỗi của máy chủ vào ô và notice tóm tắt vào `cr/CustomApiItemRoute.vue`,
+- [X] T093 [US4] Thêm việc gắn lỗi của máy chủ vào ô và notice tóm tắt vào `cr/CustomApiItemRoute.vue`,
       `cr/components/ParamList.vue`, `cr/components/StepList.vue`; thêm câu "chốt chống sơ suất, không phải ranh giới
       cứng" của FR-049 vào trang theo recipe Q-60.
 
@@ -624,31 +624,31 @@ nhóm endpoints.
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T094 [P] [US5] Thêm vào `cr/CustomApisRoute.test.ts`, `cr/CustomApiItemRoute.test.ts` và
+- [X] T094 [P] [US5] Thêm vào `cr/CustomApisRoute.test.ts`, `cr/CustomApiItemRoute.test.ts` và
       `cr/CustomApisRoute.browser.test.ts`: probe "không" thì `ContentNotFound` và không có dòng menu (FR-067); probe
       503 thì trang nêu lý do database không được hỗ trợ; axe sáng và tối cho trang đó.
-- [ ] T095 [P] [US6] Thêm ca vào test có sẵn của trang sync (`web/modules/settings/routes/sync/`): `GROUP_KEYS` có
+- [X] T095 [P] [US6] Thêm ca vào test có sẵn của trang sync (`web/modules/settings/routes/sync/`): `GROUP_KEYS` có
       `endpoints`; ô chọn nhóm với 11 nhóm (axe sáng và tối); dòng `endpoint` không chọn được kèm lý do khác loại
       database; policy thiếu hiện là phụ thuộc.
 
 ### Implementation
 
-- [ ] T096 [US5] Thêm trạng thái `unsupported` và not-found vào `cr/CustomApisRoute.vue` và `cr/CustomApiItemRoute.vue`.
-- [ ] T097 [US6] Thêm `endpoints` vào `web/modules/settings/routes/sync/types.ts` (`GROUP_KEYS`) và nhãn của nhóm, loại
+- [X] T096 [US5] Thêm trạng thái `unsupported` và not-found vào `cr/CustomApisRoute.vue` và `cr/CustomApiItemRoute.vue`.
+- [X] T097 [US6] Thêm `endpoints` vào `web/modules/settings/routes/sync/types.ts` (`GROUP_KEYS`) và nhãn của nhóm, loại
       dòng và lý do vào trang sync.
 
 ---
 
 ## Phase 15: E2E (lượt 3)
 
-- [ ] T098 [P] [US1] Viết `e2e/settings-custom-api.spec.ts`, cấu hình `proxy-api`: tạo endpoint GET có một tham số,
+- [X] T098 [P] [US1] Viết `e2e/settings-custom-api.spec.ts`, cấu hình `proxy-api`: tạo endpoint GET có một tham số,
       chạy thử thấy bảng kết quả, lưu, gọi `/api/...`; tạo endpoint POST hai bước, gọi, kiểm dữ liệu; lỗi khi lưu hiện
       ở đúng ô; xóa; axe. Endpoint và bảng thử tạo riêng mỗi lần chạy, dọn sau (FR-070).
-- [ ] T099 [US5] Thêm vào `e2e/settings-custom-api.spec.ts` cấu hình `proxy-directus` và `cors`: không dòng menu, mở
+- [X] T099 [US5] Thêm vào `e2e/settings-custom-api.spec.ts` cấu hình `proxy-directus` và `cors`: không dòng menu, mở
       thẳng URL không vào được trang. Đọc trước service compose đứng sau cổng 8163 của `cors` đọc file env nào; nó dùng
       chung container với `proxy-api` (cờ bật) thì dừng và báo chủ dự án (FR-070 ghi `cors` là trang ẩn). Sửa nhãn
       [Unverified] của FR-070 trong `cl/spec.md` theo kết quả.
-- [ ] T100 [P] Thêm "Custom APIs" vào danh sách dòng chỉ Backoffice có ở `e2e/settings-parity-ui.spec.ts` và các request
+- [X] T100 [P] Thêm "Custom APIs" vào danh sách dòng chỉ Backoffice có ở `e2e/settings-parity-ui.spec.ts` và các request
       mới vào `e2e/helpers/allowed-paths.ts`.
 
 ---
@@ -657,7 +657,7 @@ nhóm endpoints.
 
 **Purpose**: tài liệu trong app, tài liệu deploy, rà spec cũ, kiểm cuối.
 
-- [ ] T101 [P] Viết trang hướng dẫn `apps/web/src/docs/content/guides/custom-apis.md` và
+- [X] T101 [P] Viết trang hướng dẫn `apps/web/src/docs/content/guides/custom-apis.md` và
       `apps/web/src/docs/content/en/guides/custom-apis.md`: cách dùng, mục "Giới hạn" với G-1..G-9, tên tham số query
       nên tránh (M-15), endpoint tắt không tham gia so khớp (FR-008), luật `?` theo vendor và `\?` (M-11), đặt alias cho
       cột trùng tên (M-9), sync không kiểm bảng mà câu SQL dùng, `CACHE_AUTO_PURGE` tắt, cách rời ô SQL bằng bàn phím (Q-60
@@ -666,18 +666,18 @@ nhóm endpoints.
 - [X] T102 [P] Thêm `BACKOFFICE_CUSTOM_API_ENABLED` vào `apps/web/src/docs/configuration/variables.ts` và
       `variables.en.ts`, chạy `apps/web/scripts/sync-docs-config.mjs`; kiểm `sync-docs-config.test.ts`,
       `variables.test.ts`.
-- [ ] T103 Chụp ảnh của trang hướng dẫn bằng `pnpm --filter @backoffice/web-e2e docs:shots` (tiếng Việt, rồi
+- [X] T103 Chụp ảnh của trang hướng dẫn bằng `pnpm --filter @backoffice/web-e2e docs:shots` (tiếng Việt, rồi
       `DOCS_LANG=en`), thêm dữ liệu mẫu vào `apps/web-e2e/src/docs-shots/seed.ts`; mỗi ảnh có mô tả. Sau khi chạy, kiểm ngôn
       ngữ của admin đã về `en-US` (bài học 033).
-- [ ] T104 [P] Thêm vào `deploy/README.md` (cạnh mục D-236) và `deploy/compose/.env.example` biến mới, câu "cờ phải
+- [X] T104 [P] Thêm vào `deploy/README.md` (cạnh mục D-236) và `deploy/compose/.env.example` biến mới, câu "cờ phải
       giống nhau trên mọi replica" và ghi chú timeout 300 giây của load balancer (G-3).
-- [ ] T105 Rà các spec và tài liệu cũ (BẮT BUỘC): tìm trong `specs/`, `docs/speckit/`, `SPECKIT-GUIDE.md`,
+- [X] T105 Rà các spec và tài liệu cũ (BẮT BUỘC): tìm trong `specs/`, `docs/speckit/`, `SPECKIT-GUIDE.md`,
       `deploy/README.md`, `tests/parity/README.md`, `design-system/docs/`, `apps/web/src/docs` các chỗ nói về tiền tố
       `/backoffice/` của route riêng (025, D-189.6), danh sách nhóm của Environment Sync (032), extension endpoint và
       tên `api` (020), danh sách bảng `backoffice_*`, danh sách biến `BACKOFFICE_*` (007, D-236), dòng menu Settings chỉ
       Backoffice có; chỗ nào không còn đúng thì thêm ghi chú `(042: ...)` cạnh đó, không viết lại. Không chỗ nào cần ghi
       chú thì ghi kết quả đó vào `cl/research.md`.
-- [ ] T106 [P] Thêm dòng 042 vào `CLAUDE.md` (Active Technologies và Recent Changes), hàng ở mục 5 và ghi chú ở mục 6
+- [X] T106 [P] Thêm dòng 042 vào `CLAUDE.md` (Active Technologies và Recent Changes), hàng ở mục 5 và ghi chú ở mục 6
       của `SPECKIT-GUIDE.md`, và suite `custom-api` cùng D-237 vào `tests/parity/README.md`.
 - [ ] T107 Chạy các kịch bản tay của `cl/quickstart.md` trên môi trường `proxy-api` và ghi kết quả vào
       `cl/quickstart.md`; đo SC-001 (dưới 3 phút) một lần.
@@ -690,6 +690,11 @@ nhóm endpoints.
       `feat(web): Settings > Custom APIs with test run, sync group and docs (spec 042, lượt 3)` với trailer
       Co-Authored-By; push khi CI của commit trước xanh; theo dõi CI (`quality`, `e2e-web`, `parity`) xanh, sửa đỏ.
       `graphify update .`.
+
+  Ghi chú lượt 3 (2026-12-19): các ca trình duyệt của T079, T081, T082, T088 (axe sáng và tối của danh sách, form GET có
+  kết quả chạy thử, lỗi database, các bước có lỗi máy chủ; editor có nhãn, mô tả, Esc rồi Tab) nằm chung trong
+  `cr/CustomApiItemRoute.browser.test.ts`; ca unit của khung chạy thử (T082) nằm trong `cr/CustomApiItemRoute.test.ts`.
+  `ParamList.test.ts` và `StepList.test.ts` là file unit riêng. T107 (kịch bản tay) để chủ dự án chạy, như 041.
 
 ---
 

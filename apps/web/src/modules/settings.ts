@@ -132,6 +132,23 @@ export default defineModule({
 				},
 			],
 		},
+		// Backoffice (spec 042, D-237, recipe Q-60): Custom APIs; the pages show the not-found page when the API has none.
+		{
+			path: 'custom-apis',
+			children: [
+				{
+					name: 'settings-custom-apis',
+					path: '',
+					component: () => import('./settings/routes/custom-apis/CustomApisRoute.vue'),
+				},
+				{
+					name: 'settings-custom-apis-item',
+					path: ':primaryKey',
+					component: () => import('./settings/routes/custom-apis/CustomApiItemRoute.vue'),
+					props: true,
+				},
+			],
+		},
 		{
 			path: 'roles',
 			children: [

@@ -43,7 +43,11 @@ describe('input-code with CodeMirror', () => {
 
 		expect(config).toMatchObject({ id: 'input-code', icon: 'code', types: ['string', 'json', 'text', 'geometry'] });
 		expect(config.component).toBe(InputCode);
-		expect(options({ field: { type: 'json' } }).map((o) => o.field)).toEqual(['lineNumber', 'lineWrapping', 'template']);
+		expect(options({ field: { type: 'json' } }).map((o) => o.field)).toEqual([
+			'lineNumber',
+			'lineWrapping',
+			'template',
+		]);
 
 		const language = options({ field: { type: 'string' } })[0]!;
 		const choices = language.meta.options.choices as { text: string; value: string }[];
@@ -178,7 +182,7 @@ describe('input-code with CodeMirror', () => {
 		const { wrapper, editor } = await mountField('code_json', null, { disabled: true });
 
 		expect(editor.getOption('readOnly')).toBe(true);
-		expect(wrapper.classes()).toContain('disabled');
+		expect(wrapper.get('.input-code').classes()).toContain('disabled');
 		expect(wrapper.get('button.fill-template').attributes('disabled')).toBeDefined();
 
 		await wrapper.setProps({ disabled: false });
@@ -189,7 +193,12 @@ describe('input-code with CodeMirror', () => {
 	});
 
 	it('links the CodeMirror input to the field label, note/error and invalid state', async () => {
-		const a11y = computed(() => ({ inputId: 'f-code', labelId: 'f-code-label', describedBy: 'f-code-note', invalid: true }));
+		const a11y = computed(() => ({
+			inputId: 'f-code',
+			labelId: 'f-code-label',
+			describedBy: 'f-code-note',
+			invalid: true,
+		}));
 		const { wrapper, editor } = await mountCode(
 			{ value: 'a', type: 'text' },
 			{ global: { plugins: [i18n], provide: { [FORM_FIELD_A11Y as symbol]: a11y } } },
@@ -198,8 +207,43 @@ describe('input-code with CodeMirror', () => {
 
 		expect(input.id).toBe('f-code');
 		expect(input.getAttribute('aria-labelledby')).toBe('f-code-label');
-		expect(input.getAttribute('aria-describedby')).toBe('f-code-note');
+		const hint = wrapper.get('.input-code-hint');
+		expect(input.getAttribute('aria-describedby')).toBe(`f-code-note ${hint.attributes('id')}`);
 		expect(input.getAttribute('aria-invalid')).toBe('true');
-		expect(wrapper.classes()).toContain('border-error-600');
+		expect(wrapper.get('.input-code').classes()).toContain('border-error-600');
+	});
+
+	// Spec 042, Q-60 question 14: Esc then Tab (or Shift+Tab) leaves the editor; a plain Tab still indents.
+	it('Esc then Tab goes to the browser; a plain Tab and a Tab after another key stay in the editor', async () => {
+		const { wrapper, editor } = await mountCode({ value: 'a', type: 'text' }, { global: { plugins: [i18n] } });
+		const input = editor.getInputField();
+		const press = (key: string, keyCode: number, shiftKey = false) => {
+			const event = new KeyboardEvent('keydown', { key, keyCode, shiftKey, bubbles: true, cancelable: true } as never);
+			input.dispatchEvent(event);
+			return event;
+		};
+
+		expect(press('Tab', 9).defaultPrevented).toBe(true);
+		press('Escape', 27);
+		expect(press('Tab', 9).defaultPrevented).toBe(false);
+		press('Escape', 27);
+		press('Shift', 16, true);
+		expect(press('Tab', 9, true).defaultPrevented).toBe(false);
+		press('Escape', 27);
+		press('a', 65);
+		expect(press('Tab', 9).defaultPrevented).toBe(true);
+
+		const hint = wrapper.get('.input-code-hint');
+		expect(hint.text()).toBe('Press Esc, then Tab, to leave the editor.');
+		expect(input.getAttribute('aria-describedby')).toBe(hint.attributes('id'));
+	});
+
+	it('no hint on a disabled or non-editable editor', async () => {
+		const disabled = await mountCode({ value: 'a', type: 'text', disabled: true }, { global: { plugins: [i18n] } });
+		expect(disabled.wrapper.find('.input-code-hint').exists()).toBe(false);
+		expect(disabled.editor.getInputField().hasAttribute('aria-describedby')).toBe(false);
+
+		const locked = await mountCode({ value: 'a', type: 'text', nonEditable: true }, { global: { plugins: [i18n] } });
+		expect(locked.wrapper.find('.input-code-hint').exists()).toBe(false);
 	});
 });

@@ -73,6 +73,22 @@ pnpm nx run parity-tests:env-down --vendor=postgres
   lb chỉ trả các tên đó. 040 bổ sung: qua lb mọi replica đều có tên và đã trả lời; replica bị `kill` hiện "không trả
   lời" rồi rời danh sách trong 45 giây, replica dừng bằng SIGTERM rời danh sách ngay.
 
+### Custom API (spec 042)
+
+- `src/custom-api/` (cặp chính, Postgres, SQLite, MySQL): `routes.test.ts` ai trả lời các route mới (Directus 404, D-237
+  `http`; cặp `assets-limit` giữ cờ tắt → 404; bật cờ: 401 không user, 403 không admin, 503 trên vendor khác ba loại),
+  `definitions.test.ts` CRUD chỉ admin và các luật khi lưu (câu bị chặn, tên, path, tham số), `read.test.ts` GET chỉ đọc
+  do database thực thi, số dòng, timeout, tham số sai 400, `access.test.ts` quyền theo policy (401, 403, 404),
+  `write.test.ts` POST, PATCH nhiều bước trong một transaction (giá trị giữa các bước, khoảng số dòng, rollback, lỗi
+  unique và khóa ngoại không kèm tên, khóa chéo trên Postgres, MySQL), `cache.test.ts` câu trả lời ngoài response cache
+  dùng chung, cache bị xóa sau commit, `policy-delete.test.ts` xóa access policy gỡ id. Cờ
+  `BACKOFFICE_CUSTOM_API_ENABLED=true` ở chín file `env/<vendor>.env` (Directus bỏ qua biến lạ); `env/profile-web-cors.env`
+  đặt `false` cho cấu hình `cors` của E2E.
+- `src/sync/endpoints.test.ts` (profile `sync`): nhóm `endpoints` khớp theo method và path, policy là phụ thuộc, sau khi
+  áp dụng hai node đích phục vụ endpoint; file export mang nhóm này (D-237.4).
+- `src/deploy/custom-api.test.ts` (bộ deploy, 3 replica): định nghĩa tạo, sửa, tắt, xóa ở một replica có hiệu lực ở
+  replica khác không cần khởi động lại.
+
 ### Đồng bộ môi trường (spec 032)
 
 - Profile `sync` (chỉ Postgres): `env-up --vendor=postgres --profiles=sync` dựng `backoffice-api-sync` (10856) và

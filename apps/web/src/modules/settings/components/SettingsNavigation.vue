@@ -3,12 +3,14 @@
 // Backoffice (spec 016 FR-003, layout-patterns §12, Q-24): a flat sub-menu of groups split by dividers. The AI and
 // System Logs rows are out of scope (D-93); Extensions and Marketplace since spec 020 (Marketplace after Extensions, Q-42). No Report Bug / Request Feature group (D-94)
 // and no version row at the end (D-95). Spec 032 (D-214.1, Q-49): Environment Sync at the end of the first group, only
-// when the API is Backoffice (probe of useEnvironmentSync).
+// when the API is Backoffice (probe of useEnvironmentSync). Spec 042 (recipe Q-60): Custom APIs last in that group (probe of
+// useCustomApis).
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
 import BoIcon from '../../../components/BoIcon.vue';
 import BoTextOverflow from '../../../components/BoTextOverflow.vue';
+import { useCustomApis } from '../../../composables/use-custom-apis.ts';
 import { useEnvironmentSync } from '../../../composables/use-environment-sync.ts';
 import { usePasswordPolicies } from '../../../composables/use-password-policies.ts';
 
@@ -18,6 +20,7 @@ const { t } = useI18n();
 const route = useRoute();
 const { available: syncAvailable } = useEnvironmentSync();
 const { available: passwordPoliciesAvailable } = usePasswordPolicies();
+const { available: customApisAvailable } = useCustomApis();
 
 const groups = computed<Link[][]>(() => [
 	[
@@ -29,6 +32,9 @@ const groups = computed<Link[][]>(() => [
 					// Spec 040 (D-224.1): System Status shares the probe of Environment Sync (Backoffice API, admin).
 					{ icon: 'monitor_heart', name: t('settings_status'), to: '/settings/status' },
 				]
+			: []),
+		...(customApisAvailable.value
+			? [{ icon: 'api', name: t('settings_custom_apis'), to: '/settings/custom-apis' }]
 			: []),
 	],
 	[

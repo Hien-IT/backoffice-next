@@ -417,7 +417,9 @@ nhiều instance.
 **C. Endpoint**
 
 - **FR-015**: Endpoint mount ở `/<id>` (hoặc tên thư mục bỏ phần sau `:` khi config là hàm) trên một router riêng sau các
-  route hệ thống, nhận `context` như FR-010; gỡ đăng ký thì route trả `404 ROUTE_NOT_FOUND` như Directus.
+  route hệ thống, nhận `context` như FR-010; gỡ đăng ký thì route trả `404 ROUTE_NOT_FOUND` như Directus. (042: khi
+  `BACKOFFICE_CUSTOM_API_ENABLED` bật, `/api/*` thuộc Custom API, nên extension endpoint có id `api` không gọi được;
+  D-237.1, giới hạn G-5.)
 - **FR-016**: Request vào endpoint đi qua cùng chuỗi middleware như Directus (authenticate, accountability, rate limit,
   cache response...), nên `req.accountability`, `req.schema` có như Directus. Cache response chỉ ghi qua `respond`; endpoint
   extension tự trả nên không được cache ở cả hai app.

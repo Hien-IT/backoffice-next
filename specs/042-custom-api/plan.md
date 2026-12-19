@@ -110,7 +110,8 @@ deploy 1 test; E2E 1 spec mới và 2 file sửa; docs 2 guide, supplement, 2 fi
   Design-system chưa có mẫu cho danh sách form con lặp lại và bảng xem trước kết quả; ghi thành recipe nháp Q-60 với 15
   câu hỏi mở trong [contracts/web.md](./contracts/web.md), plan không tự chọn. Lượt 3 (web) chỉ bắt đầu sau khi design
   owner duyệt Q-60. [Unverified: chưa đọc lại `design-system/README.md` và `qa/handoff-checklist.md` ở lần này; lượt web
-  đọc trước khi code.]
+  đọc trước khi code.] Lượt 3 (2026-12-19): PASS. Design owner duyệt Q-60 (cả 15 câu theo đề xuất); recipe nằm ở mục
+  "Custom APIs pages (Q-60)" của `component-specs.md`, câu 14 ở mục EditorFrame; README và handoff-checklist đã đọc.
 
 **Re-check sau Phase 1**: I–XI không đổi, không vi phạm. XII vẫn chờ Q-60; đây là cổng của lượt 3, không chặn lượt 1 và
 lượt 2 (chỉ API).

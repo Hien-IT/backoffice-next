@@ -47,7 +47,7 @@ và thấy ba dòng đó với đúng trạng thái; kiểm rằng không dòng 
 **Acceptance Scenarios**:
 
 1. **Given** admin ở trang đồng bộ của môi trường đích, **When** nhập URL và token admin hợp lệ của một môi trường
-   Backoffice cùng phiên bản rồi kết nối, **Then** bảng so sánh hiện mười nhóm, mỗi nhóm có số dòng theo từng trạng
+   Backoffice cùng phiên bản rồi kết nối, **Then** bảng so sánh hiện mười nhóm (042: mười một), mỗi nhóm có số dòng theo từng trạng
    thái.
 2. **Given** bảng so sánh đang hiện, **When** chọn lọc "khác nhau", **Then** chỉ còn các dòng có ở cả hai bên với ít
    nhất một field khác giá trị.
@@ -309,7 +309,11 @@ Directus trên cùng DB: thấy flow và collection đó, sửa được như b�
   8. Indexes: định nghĩa index của 030.
   9. Folders: chỉ cây thư mục của thư viện file, không chép file.
   10. Extensions: chỉ trạng thái bật hoặc tắt của extension có ở cả hai bên.
-- **FR-008**: Admin chọn được nhóm nào đem so; mặc định là cả mười nhóm.
+
+  (042: thêm nhóm 11 Custom API, key `endpoints`: định nghĩa endpoint khớp theo method và path, mỗi access policy trong
+  danh sách là một phụ thuộc, các dòng bị từ chối khi hai bên khác loại database, nhóm vẫn đồng bộ khi cờ tắt ở đích;
+  D-237.4.)
+- **FR-008**: Admin chọn được nhóm nào đem so; mặc định là cả mười nhóm (042: mười một nhóm).
 - **FR-009**: Mỗi dòng có đúng một trạng thái: giống nhau, khác nhau, chỉ có ở nguồn, chỉ có ở đích. Mỗi nhóm hiện số
   dòng theo từng trạng thái. Một dòng ở nguồn và một dòng ở đích là một khi khóa so khớp trùng (clarify 2026-11-14):
   permission theo (policy, collection, action); preset global theo (collection, bookmark); translation theo (language,

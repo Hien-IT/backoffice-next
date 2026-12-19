@@ -369,9 +369,17 @@ Chi tiết ở [contracts/tests.md](./contracts/tests.md).
   (Edge Cases của spec).
 - **E2E**: `apps/web-e2e/src/settings-custom-api.spec.ts`. `proxy-api`: cờ bật, chạy đủ luồng. `proxy-directus`: API
   Directus, trang ẩn. `cors`: API Backoffice riêng (`helpers/config.ts`: cổng 8163) **giữ cờ tắt** để đo "cờ tắt thì
-  ẩn". [Unverified] service compose nào đứng sau cổng 8163 và nó đọc file env nào; lượt 3 đọc, nếu nó dùng chung
-  container với `proxy-api` thì dừng và báo (FR-070 ghi `cors` là trang ẩn). Thêm "Custom APIs" vào danh sách dòng chỉ
+  ẩn". Đọc ở lượt 3: cổng 8163 là container riêng `backoffice-api-web-cors` (profile `web` của
+  `tests/parity/docker-compose.yml`), không chung với `proxy-api`; nó đọc `env/${TEST_DB}.env`, `env/extensions.env` rồi
+  `env/profile-web-cors.env` (file sau thắng), nên `profile-web-cors.env` đặt `BACKOFFICE_CUSTOM_API_ENABLED=false`. Thêm "Custom APIs" vào danh sách dòng chỉ
   Backoffice có ở `settings-parity-ui.spec.ts:283-285`.
+
+- **Rà spec cũ (T105, lượt 3)**: ghi chú `(042: ...)` thêm ở spec 025 (bảng khác biệt, dòng D-189.6: `/api/*` ngoài
+  tiền tố `/backoffice/`), spec 032 (FR-007 nhóm 11 Custom API, FR-008 và kịch bản US1 "mười một nhóm"), spec 020
+  (FR-015: extension endpoint id `api` không gọi được khi cờ bật). Không cần ghi chú: câu "biến duy nhất bản Backoffice
+  đặt riêng" của 026 nói về `PUBLIC_URL` khi chạy cạnh Directus, không phải danh sách biến `BACKOFFICE_*`; danh sách bảng
+  `backoffice_*` trong README parity là quy tắc chung (`backoffice_*`), không liệt kê từng bảng; dòng menu Settings chỉ
+  Backoffice có chỉ nằm ở `settings-parity-ui.spec.ts` (đã thêm "Custom APIs").
 
 ## R17. Docs (033)
 

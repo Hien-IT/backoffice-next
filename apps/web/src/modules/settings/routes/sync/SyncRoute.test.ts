@@ -231,3 +231,32 @@ test('D-214.2: the source can be an export file; the header links to the export 
 	);
 	expect(exportLink?.getAttribute('href')).toBe('/settings/sync/export');
 });
+
+// Spec 042 (D-237.4, T095): the Custom APIs group; a row of another database type cannot be ticked and says why; the
+// policy an endpoint needs is ticked with it.
+test('042: Custom APIs rows read the vendor reason; ticking one ticks the policy it needs', async () => {
+	vi.mocked(apiFetch).mockResolvedValueOnce(
+		answer(200, {
+			data: {
+				...DIFF,
+				groups: ['access', 'endpoints'],
+				rows: [
+					row('access/policy:Sales'),
+					row('endpoints/endpoint:GET /orders', { depends: ['access/policy:Sales'] }),
+					row('endpoints/endpoint:GET /report', { selectable: false, reason: 'sync_vendor_mismatch' }),
+				],
+			},
+		}),
+	);
+	const wrapper = await mountPage();
+	await connect(wrapper);
+
+	const text = wrapper.text();
+	expect(text).toContain('Custom APIs');
+	expect(text).toContain('Custom APIs can only be synced between databases of the same type.');
+
+	await wrapper.get('[aria-label="Select GET /orders"]').trigger('click');
+	await flushPromises();
+	expect(wrapper.get('[aria-label="Select Sales"]').attributes('aria-checked')).toBe('true');
+	expect(wrapper.get('[aria-label="Select GET /report"]').attributes('disabled')).toBeDefined();
+});

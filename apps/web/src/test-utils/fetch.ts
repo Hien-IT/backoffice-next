@@ -318,6 +318,13 @@ export const KNOWN_REQUESTS: { id: number; method: string; path: RegExp }[] = [
 	{ id: 259, method: 'POST', path: new RegExp(`^/backoffice/users/${ID}/unlock$`) },
 	// Spec 040 (contracts/web.md, D-224): the System Status page (never a probe).
 	{ id: 260, method: 'GET', path: /^\/backoffice\/status$/ },
+	// Spec 042 (contracts/web.md, D-237): the Custom APIs pages (the list is also the probe) and the test run.
+	{ id: 261, method: 'GET', path: /^\/backoffice\/custom-apis$/ },
+	{ id: 262, method: 'POST', path: /^\/backoffice\/custom-apis$/ },
+	{ id: 263, method: 'POST', path: /^\/backoffice\/custom-apis\/test$/ },
+	{ id: 264, method: 'GET', path: new RegExp(`^/backoffice/custom-apis/${ID}$`) },
+	{ id: 265, method: 'PATCH', path: new RegExp(`^/backoffice/custom-apis/${ID}$`) },
+	{ id: 266, method: 'DELETE', path: new RegExp(`^/backoffice/custom-apis/${ID}$`) },
 ];
 
 /**

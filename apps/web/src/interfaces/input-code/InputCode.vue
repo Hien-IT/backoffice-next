@@ -6,7 +6,7 @@
 // 2026-10-29: the frame is resizable (resize-y, pointer only like a textarea grip; DR has none).
 import { useResizeObserver, useWindowSize } from '@vueuse/core';
 import CodeMirror, { type ModeSpec } from 'codemirror';
-import { computed, inject, onMounted, type Ref, ref, useTemplateRef, watch } from 'vue';
+import { computed, inject, onMounted, type Ref, ref, useId, useTemplateRef, watch } from 'vue';
 import BoIcon from '../../components/BoIcon.vue';
 import BoTooltip from '../../components/BoTooltip.vue';
 import { getStringifiedValue } from '../../components/form/utils/get-stringified-value.ts';
@@ -56,7 +56,16 @@ const props = withDefaults(
 	},
 );
 
+// Backoffice (Q-60 question 14): the root is the frame plus the hint line, so the attributes stay on the frame.
+defineOptions({ inheritAttrs: false });
+
 const emit = defineEmits(['input']);
+
+// Backoffice (spec 042, Q-60 question 14, component-specs EditorFrame): Tab indents like DR; Esc then Tab (or Shift+Tab)
+// leaves the editor. An editable editor shows the hint, linked to the CodeMirror input.
+const hintId = `${useId()}-leave-hint`;
+const showsHint = computed(() => !props.disabled && !props.nonEditable);
+let leaving = false;
 
 const { width } = useWindowSize();
 
@@ -85,6 +94,15 @@ onMounted(async () => {
 
 		// Backoffice: label the hidden textarea CodeMirror types into (FR-094).
 		linkInput();
+
+		// Backoffice (Q-60 question 14): a Tab right after Esc goes to the browser, which moves the focus on; any other key
+		// (Shift aside, for Shift+Tab) cancels it.
+		codemirror.on('keydown', (_cm, event: KeyboardEvent & { codemirrorIgnore?: boolean }) => {
+			if (event.key === 'Shift') return;
+			if (event.key === 'Tab' && leaving) event.codemirrorIgnore = true;
+			leaving = event.key === 'Escape';
+		});
+		codemirror.on('blur', () => (leaving = false));
 
 		codemirror.setOption('mode', { name: 'javascript ' });
 
@@ -124,17 +142,20 @@ onMounted(async () => {
 
 function linkInput() {
 	const input = codemirror?.getInputField();
-	if (!input || !a11y) return;
+	if (!input) return;
+
+	const describedBy = [a11y?.value.describedBy, showsHint.value && hintId].filter(Boolean).join(' ');
+	if (describedBy) input.setAttribute('aria-describedby', describedBy);
+	else input.removeAttribute('aria-describedby');
+	if (!a11y) return;
 
 	input.id = a11y.value.inputId;
 	input.setAttribute('aria-labelledby', a11y.value.labelId);
-	if (a11y.value.describedBy) input.setAttribute('aria-describedby', a11y.value.describedBy);
-	else input.removeAttribute('aria-describedby');
 	if (a11y.value.invalid) input.setAttribute('aria-invalid', 'true');
 	else input.removeAttribute('aria-invalid');
 }
 
-watch(() => a11y?.value, linkInput);
+watch([() => a11y?.value, showsHint], linkInput);
 
 const stringValue = computed(() => {
 	if (props.value === null || props.value === undefined) return '';
@@ -340,6 +361,7 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 
 <template>
 	<div
+		v-bind="$attrs"
 		ref="frameEl"
 		class="input-code bo-codemirror relative w-full resize-y overflow-hidden rounded-lg border shadow-theme-xs"
 		:class="[
@@ -378,6 +400,13 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 			</BoTooltip>
 		</template>
 	</div>
+	<p
+		v-if="showsHint"
+		:id="hintId"
+		class="input-code-hint mt-1 mb-0 block text-theme-xs text-gray-500 dark:text-gray-400"
+	>
+		{{ $t('code_editor_leave_hint') }}
+	</p>
 </template>
 
 <style>

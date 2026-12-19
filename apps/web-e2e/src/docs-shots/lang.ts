@@ -5,6 +5,9 @@ export const LANG: 'vi' | 'en' = process.env['DOCS_LANG'] === 'en' ? 'en' : 'vi'
 export const LOCALE = LANG === 'en' ? 'en-US' : 'vi-VN';
 
 const EN: Record<string, string> = {
+	// Spec 042 (custom-apis.shots.ts)
+	'Sản phẩm sắp hết hàng': 'Low-stock products',
+	Chạy: 'Run',
 	// Sample data (seed.ts)
 	'Trạng thái': 'Status',
 	'Đang bán': 'On Sale',

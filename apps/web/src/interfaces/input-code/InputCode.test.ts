@@ -137,8 +137,8 @@ describe('InputCode', () => {
 			global,
 		});
 
-		expect(wrapper.classes()).toEqual(expect.arrayContaining(['input-code', 'disabled']));
-		expect(wrapper.attributes('dir')).toBe('ltr');
+		expect(wrapper.get('.input-code').classes()).toEqual(expect.arrayContaining(['input-code', 'disabled']));
+		expect(wrapper.get('.input-code').attributes('dir')).toBe('ltr');
 		expect(wrapper.find('.input-code button').attributes('disabled')).toBeDefined();
 		expect(wrapper.find('.input-code button').attributes('aria-label')).toBe('Fill with Template Value');
 	});
