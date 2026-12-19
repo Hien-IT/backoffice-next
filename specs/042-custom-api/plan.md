@@ -7,7 +7,7 @@
 
 **Trạng thái của plan**: soạn từ việc đọc code ngày 2026-12-19; **chưa dòng code nào được viết, chưa test nào chạy**.
 Mọi hành vi trên Postgres và MySQL là [Unverified] tới khi lượt 1 đo (bảng M-1..M-17 ở [research.md](./research.md)).
-Chủ dự án đã duyệt 23 điểm ở cuối file này (2026-12-19). Sáu khác biệt D-237..D-237.5 cũng đã được duyệt cùng ngày. Chưa duyệt: recipe Q-60.
+Chủ dự án đã duyệt 23 điểm ở cuối file này (2026-12-19). Sáu khác biệt D-237..D-237.5 cũng đã được duyệt cùng ngày. Recipe Q-60 được design owner duyệt cùng ngày sau lượt 2 (`contracts/web.md`).
 
 ## Summary
 
@@ -202,9 +202,9 @@ Mỗi lượt kết thúc bằng lint, unit, parity liên quan; commit thẳng `
 
 > **Fill ONLY if Constitution Check has violations that must be justified**
 
-Không có vi phạm. XII đang chờ duyệt Q-60, không phải vi phạm.
+Không có vi phạm. Q-60 (XII) được duyệt 2026-12-19.
 
-## Điểm chủ dự án duyệt (đã duyệt 2026-12-19, cùng D-237..D-237.5; Q-60 còn chờ)
+## Điểm chủ dự án duyệt (đã duyệt 2026-12-19, cùng D-237..D-237.5; Q-60 duyệt cùng ngày sau lượt 2)
 
 Cả 23 điểm đã được chủ dự án trả lời ngày 2026-12-19; cột "Quyết định" ghi câu trả lời, **đậm** là chỗ khác đề xuất của
 plan. Điểm 1–4 là các "điểm chờ" còn lại của spec; điểm 5–15 phát sinh khi đọc code cho plan. Điểm 16–23

@@ -4,7 +4,7 @@
 
 Trạng thái: soạn 2026-12-19 từ trao đổi với chủ dự án cùng ngày (bảng "Quyết định của chủ dự án" cuối file); cùng ngày
 đã chạy specify, clarify hai lần, plan, checklist, tasks, analyze và lượt 1 của implement (đo, API đọc) và lượt 2 (API
-ghi, sync, deploy); lượt 3 (web, docs) chờ chủ thiết kế duyệt Q-60. Phần "Kết quả đo" là số đo cùng ngày trên SQLite và phần đọc mã nguồn thư viện; phần "Ghi chú" là đọc code của
+ghi, sync, deploy); chủ thiết kế duyệt Q-60 cùng ngày (cả 15 câu theo đề xuất); lượt 3 (web, docs) chưa làm. Phần "Kết quả đo" là số đo cùng ngày trên SQLite và phần đọc mã nguồn thư viện; phần "Ghi chú" là đọc code của
 repo cùng ngày. Thư mục: `specs/042-custom-api/`. Làm trên: `main`, không tạo branch. Model: mục 8, cột "feature còn
 lại". Không sửa constitution (3.4.0): bảng mới `backoffice_endpoints` theo Nguyên tắc II, biến
 `BACKOFFICE_CUSTOM_API_ENABLED` theo Nguyên tắc VIII, route mới ghi là khác biệt theo Nguyên tắc X từ D-237 (D-236 là mã
@@ -133,7 +133,7 @@ Quyết định của chủ dự án (2026-12-19):
 | Tên bảng, tên route quản lý      | `backoffice_endpoints`, `/backoffice/custom-apis`                                         | Đề xuất    |
 | Tham số mảng, response lệnh ghi  | Xem khối `/speckit.clarify`                                                               | Đề xuất    |
 | `QUERY_LIMIT_MAX`, hủy khi ngắt  | Tôn trọng `QUERY_LIMIT_MAX`; hủy câu lệnh khi người gọi ngắt kết nối                      | Đề xuất    |
-| D-237+, recipe Q-60              | Chờ duyệt sau `/speckit.plan`                                                             | Chờ        |
+| D-237+, recipe Q-60              | D-237+ duyệt trước lượt 1; Q-60 duyệt sau lượt 2, cả 15 câu theo đề xuất                  | Chốt       |
 
 ## Kết quả đo (2026-12-19)
 

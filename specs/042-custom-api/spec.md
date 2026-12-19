@@ -8,7 +8,7 @@ không trả dòng, thêm kiểu `json` ở body, path chỉ khác tên đoạn 
 clarify lần 2 cùng ngày, 5 câu: chạy thử qua các kiểm của bước lưu, chưa đăng nhập luôn 401, `access_token` ở query dùng
 được, vendor khác thì quản lý 503 và `/api/*` 404, ô số dòng trả về áp cho cả POST và PATCH; plan và bốn checklist cùng ngày,
 câu chữ sửa theo checklist: FR-022, FR-032, FR-034, FR-044, FR-050, FR-052, G-3, SC-002, SC-005..SC-008, SC-010, ba Edge
-Cases, một Assumption; chủ dự án duyệt 23 điểm của plan cùng ngày, xem Clarifications "duyệt 23 điểm của plan"; sáu khác biệt D-237..D-237.5 được duyệt cùng ngày; bốn điểm chốt sau `/speckit.analyze` cùng ngày, xem Clarifications; lượt 1 của implement (đo, API đọc, parity phần đọc) cùng ngày; lượt 2 (API ghi, xóa policy gỡ id, nhóm `endpoints` của Environment Sync, parity phần ghi, ca sync, deploy 3 replica) cùng ngày, xem tasks.md; lượt 3 (web, docs) chờ Q-60)
+Cases, một Assumption; chủ dự án duyệt 23 điểm của plan cùng ngày, xem Clarifications "duyệt 23 điểm của plan"; sáu khác biệt D-237..D-237.5 được duyệt cùng ngày; bốn điểm chốt sau `/speckit.analyze` cùng ngày, xem Clarifications; lượt 1 của implement (đo, API đọc, parity phần đọc) cùng ngày; lượt 2 (API ghi, xóa policy gỡ id, nhóm `endpoints` của Environment Sync, parity phần ghi, ca sync, deploy 3 replica) cùng ngày, xem tasks.md; recipe Q-60 và bảng chuỗi được design owner duyệt cùng ngày, xem Clarifications "duyệt Q-60"; lượt 3 (web, docs) chưa làm)
 **Input**: User description: "Feature 042: Custom API, endpoint HTTP do admin định nghĩa bằng câu SQL có tham số; chỉ
 Backoffice. Bối cảnh: muốn có một API đọc hoặc ghi dữ liệu theo câu query riêng (join, báo cáo, cập nhật nhiều bảng
 trong một transaction) thì hiện phải viết extension endpoint hoặc flow. Chủ dự án muốn admin cấu hình ngay trong
@@ -34,7 +34,8 @@ phiên bản; màn tương ứng trên Directus app." (bản đầy đủ: khố
   `docs/speckit/042-custom-api.md`). Tên bảng và tên route quản lý được duyệt cùng D-237, D-237.2;
   mục nào trong spec còn ghi "đề xuất" là mặc định chưa được hỏi riêng.
 - Khác biệt D-237..D-237.5: chủ dự án kiêm tech lead duyệt cả sáu dòng ngày 2026-12-19 (Nguyên tắc X), nên điều kiện của
-  điểm 19 của plan cho lượt 1 đã đạt. Recipe design-system Q-60: còn chờ design owner duyệt, là cổng của lượt 3.
+  điểm 19 của plan cho lượt 1 đã đạt. Recipe design-system Q-60: design owner duyệt
+  ngày 2026-12-19 sau lượt 2 (cả 15 câu theo đề xuất), nên cổng của lượt 3 đã mở.
 - Hành vi trên Postgres và MySQL (chỉ đọc, timeout, số dòng bị ảnh hưởng, nhiều câu lệnh) chưa đo; lượt 1 đo trước khi
   viết code phụ thuộc vào nó. Kết quả đo khác với spec thì dừng và báo chủ dự án.
 
@@ -536,7 +537,7 @@ hai app sau khi tính năng bật và có endpoint.
 **Giao diện, chuỗi và tài liệu**
 
 - **FR-064**: Trang và form PHẢI theo `design-system/`; layout của danh sách, form (tham số, bước, policy) và khung chạy
-  thử là câu hỏi mở Q-60 cho design owner, plan không tự chọn (Nguyên tắc XII).
+  thử theo recipe Q-60, design owner duyệt 2026-12-19 (Nguyên tắc XII; `contracts/web.md`).
 - **FR-065**: Trang, form, danh sách tham số và bước, khung chạy thử PHẢI dùng được bằng bàn phím, có nhãn, lỗi gắn với
   ô, đạt AA ở chế độ sáng và tối.
 - **FR-066**: Mọi chuỗi mới PHẢI có ở en-US và vi-VN trong overlay.
@@ -638,7 +639,7 @@ trong dòng). Câu "Directus trả 404" của D-237 đã đo ở lượt 1 (2026
 
 - Layout của trang danh sách, form endpoint (danh sách tham số, danh sách bước sắp xếp được, ô chọn nhiều policy, ô soạn
   SQL) và khung chạy thử (bảng, JSON, thời gian, lỗi): design-system chưa có mẫu cho màn này; ghi thành recipe Q-60 ở
-  plan, design owner duyệt trước lượt web. Plan không tự chọn.
+  plan, design owner duyệt trước lượt web (đã duyệt 2026-12-19, cả 15 câu theo đề xuất).
 - Tên chuỗi en-US và vi-VN (đề xuất "Custom APIs" / "API tùy chỉnh"; bảng đầy đủ ở plan).
 
 ## Clarifications
@@ -729,6 +730,16 @@ câu trả lời lần hai là câu ghi ở đây.
 - Q: `\?` ra `\?` trên SQLite, `?` trong chuỗi chỉ hỏng trên Postgres (M-11); luật `?` là gì? → A: Theo vendor: Postgres
   từ chối `?` không có `\` ở mọi chỗ; MySQL, SQLite từ chối `?` ngoài chuỗi; SQLite từ chối `\?` (FR-042).
 
+### Session 2026-12-19, duyệt Q-60
+
+- Q: Câu 1 tới 12 của recipe Q-60 (bố cục form, độ rộng, tham số, bước, ô SQL, method và trạng thái trong danh sách,
+  kết quả chạy thử, lưới nhóm sync, dòng menu, cảnh báo SQL thô, trang khi database không hỗ trợ)? → A: Cả mười hai
+  câu theo cột "Đề xuất" của `contracts/web.md` (FR-064).
+- Q: Câu 14, rời ô SQL bằng bàn phím? → A: `Esc` rồi `Tab`, kèm một dòng chú thích dưới ô, áp cho mọi chỗ dùng
+  `input-code` (FR-065).
+- Q: Câu 15, yêu cầu riêng về phóng to 200 %? → A: Không thêm; mức hẹp nhất được kiểm là 768 px (FR-065).
+- Q: Bảng chuỗi en-US và vi-VN? → A: Duyệt như bảng; lượt web được thêm khóa cho nhãn phụ còn thiếu theo cùng tiền tố.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
@@ -788,13 +799,13 @@ chờ clarify hoặc duyệt sau plan.
   thường (chốt 2026-12-19, điểm 12 của plan).
 - **Điểm chờ** (điểm 1 tới 7 trùng khối `/speckit.clarify` của guide; 8 tới 15 phát sinh khi viết spec). Sau hai
   phiên clarify 2026-12-19: điểm 1, 2, 4, 5, 8, 9, 10, 11, 12, 13 đã chốt. Sau lần duyệt 23 điểm của plan cùng
-  ngày: điểm 3, 7, 14, 15 đã chốt; còn điểm 6 (Q-60):
+  ngày: điểm 3, 7, 14, 15 đã chốt; điểm 6 (Q-60) chốt sau lượt 2 cùng ngày:
   1. Tham số kiểu mảng cho câu `IN`: chốt clarify 2026-12-19 câu 1, có (FR-013a).
   2. Dạng câu trả lời của lệnh ghi khi bước cuối không trả dòng nào: chốt clarify 2026-12-19 câu 2 (FR-036).
   3. Có cho đặt timeout "không giới hạn" không: chốt 2026-12-19, có, bằng `-1` (FR-022).
   4. Body nhận JSON phẳng hay cả object lồng cho cột json: chốt clarify 2026-12-19 câu 3, thêm kiểu `json` (FR-013b).
   5. Endpoint đang tắt trả 404 hay 403: chốt clarify 2026-12-19 câu 5, 404 (FR-008).
-  6. Layout trang và form (Q-60, design owner).
+  6. Layout trang và form: design owner duyệt Q-60 2026-12-19, cả 15 câu theo đề xuất (`contracts/web.md`).
   7. Request đang chạy khi định nghĩa bị sửa: chốt 2026-12-19, định nghĩa lúc request bắt đầu.
   8. `access_token` ở query không tính là key không khai báo và không được dùng làm tên tham số: chốt clarify
      2026-12-19 lần 2 câu 3 (FR-014a).

@@ -1,8 +1,9 @@
 # Contract: web của 042 (lượt 3, sau khi design owner duyệt Q-60)
 
 Nguồn: [research.md](../research.md) R15, R17. Phần "Hành vi" là yêu cầu của spec và không phụ thuộc layout. Phần
-"Recipe nháp Q-60" là **câu hỏi mở cho design owner** (Nguyên tắc XII, FR-064): design-system chưa có mẫu cho form có
-danh sách form con lặp lại và cho bảng xem trước kết quả. Plan không tự chọn; mỗi câu có một đề xuất và phương án khác.
+"Recipe Q-60" là phần design owner duyệt (Nguyên tắc XII, FR-064): design-system chưa có mẫu cho form có danh sách form
+con lặp lại và cho bảng xem trước kết quả. Design owner duyệt ngày 2026-12-19, sau lượt 2: cả 15 câu theo cột "Đề xuất"
+(câu 13 đã chốt trước ở điểm 23 của plan), và bảng chuỗi như bảng.
 
 ## Hành vi (không phụ thuộc layout)
 
@@ -68,16 +69,17 @@ danh sách form con lặp lại và cho bảng xem trước kết quả. Plan kh
   dời sau khi chạy thử. Bảng kết quả nằm trong một vùng cuộn ngang tới được bằng bàn phím và có nhãn, như vùng lỗi của
   Q-59.
 - Lưu lỗi: focus tới notice tổng ở đầu form; lỗi không thuộc ô nào (mất mạng, 500) hiện ở notice đó.
-- Thoát ô SQL bằng bàn phím và phóng to 200 %: câu 14 và 15 của Q-60.
+- Thoát ô SQL bằng bàn phím: `Esc` rồi `Tab`, áp cho mọi chỗ dùng `input-code` (Q-60 câu 14). Phóng to 200 %: không thêm
+  yêu cầu riêng, mức hẹp nhất được kiểm là 768 px (câu 15).
 - axe không có vi phạm mức serious ở sáng và tối; kiểm 768, 1024, 1280 px.
 
-## Recipe nháp Q-60 (chờ design owner)
+## Recipe Q-60 (design owner duyệt 2026-12-19)
 
 Phần cố định, dùng recipe có sẵn: trang trong khung Settings (layout-patterns §5, §8, §12); danh sách là BoTable "Table,
 simple" với trạng thái rỗng Q-26; page header của form có nút lưu `check` và nút xóa `delete` (Q-8); hộp thoại xóa theo
 Q-53; toast D-172; ô SQL trong EditorFrame; lỗi của database theo vùng cuộn của Q-59.
 
-Câu hỏi mở:
+Câu hỏi và lựa chọn: design owner chọn cột "Đề xuất" ở cả 15 câu (2026-12-19).
 
 | # | Câu hỏi | Đề xuất | Phương án khác |
 |---|---------|---------|----------------|
@@ -102,7 +104,7 @@ hỏi lại design owner].
 
 ## Chuỗi (overlay `en-US.ts`, `vi-VN.ts`; khóa phẳng)
 
-Đề xuất; design owner và chủ dự án duyệt cùng Q-60. Lượt web được thêm khóa cho nhãn phụ nếu thiếu, theo cùng tiền tố.
+Duyệt như bảng cùng Q-60 (2026-12-19). Lượt web được thêm khóa cho nhãn phụ nếu thiếu, theo cùng tiền tố.
 
 | Khóa | en-US | vi-VN |
 |------|-------|-------|
@@ -179,7 +181,7 @@ hỏi lại design owner].
 | `custom_api_test_results_region` | Test run results | Kết quả chạy thử |
 | `sync_group_endpoints` | Custom APIs | API tùy chỉnh |
 | `sync_kind_endpoint` | Custom API | API tùy chỉnh |
-| `sync_endpoints_vendor` | Custom APIs can only be synced between databases of the same type. | API tùy chỉnh chỉ sync được giữa hai database cùng loại. |
+| `sync_vendor_mismatch` | Custom APIs can only be synced between databases of the same type. | API tùy chỉnh chỉ sync được giữa hai database cùng loại. |
 
 Mười chín khóa `custom_api_error_*` ứng với mười chín `type` của data-model; câu của `sql_forbidden`, `sql_placeholder`,
 `sql_secret_column` theo các luật đã chốt 2026-12-19 (điểm 8 và 10 của plan). `type` mà web chưa biết: hiện câu chung của lỗi

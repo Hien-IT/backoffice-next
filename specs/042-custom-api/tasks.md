@@ -8,7 +8,7 @@ description: "Danh sách task cho feature 042: Custom API, endpoint do admin đ�
 **Input**: Tài liệu thiết kế trong `/specs/042-custom-api/`
 
 **Prerequisites**: `plan.md`, `spec.md` (23 điểm của plan và sáu khác biệt D-237..D-237.5 duyệt 2026-12-19; recipe Q-60
-**chưa duyệt**). Dùng thêm `research.md` (R1–R19, số đo M-1..M-17, mọi dòng "chưa đo"), `data-model.md`, `contracts/`
+duyệt 2026-12-19 sau lượt 2). Dùng thêm `research.md` (R1–R19, số đo M-1..M-17, mọi dòng "chưa đo"), `data-model.md`, `contracts/`
 (`api.md`, `sync.md`, `web.md`, `tests.md`), `quickstart.md`, `checklists/` (`security.md`, `api-compat.md`,
 `multi-instance.md`, `a11y.md`).
 
@@ -23,7 +23,7 @@ Chỉ push khi CI của commit trước trên `main` đã xanh và `main` không
 cần `TEST_DB=<vendor>` (`postgres`, `sqlite3`, `mysql`); không dừng container của phiên khác.
 
 **Checklist còn mở** (người duyệt giữ ô đánh dấu, task không tự đánh dấu): `security.md` CHK048 chờ số đo M-17 (T011);
-`a11y.md` CHK006 và CHK010 chờ câu 15 và 14 của Q-60 (T074). `/speckit.implement` sẽ hỏi vì ba ô này còn trống.
+`a11y.md` CHK006 và CHK010 chờ câu 15 và 14 của Q-60 (T074; hai câu đã được trả lời 2026-12-19, người duyệt checklist đánh dấu). `/speckit.implement` sẽ hỏi vì ba ô này còn trống.
 
 **Tests**: BẮT BUỘC (Nguyên tắc V, VI).
 
@@ -496,7 +496,7 @@ của profile `sync` bật cờ, nên FR-061 là unit (`custom-api.controller.te
 
 ### Đóng lượt 2
 
-- [ ] T073 Đóng lượt 2: `pnpm nx run-many -t lint,typecheck -p api,parity-tests`; `pnpm nx run api:test -- custom-api
+- [X] T073 Đóng lượt 2: `pnpm nx run-many -t lint,typecheck -p api,parity-tests`; `pnpm nx run api:test -- custom-api
       backoffice-endpoints policies.service sync`; `TEST_DB=postgres pnpm nx run parity-tests:parity -- custom-api
       permissions sync`, lặp lại `custom-api` với `sqlite3` và `mysql`; profile `sync`; `parity-tests:deploy` với
       `custom-api`; `web:test:unit -- sync-docs-api`; coverage `apps/api` và libs BE ≥ 80 %. SC-010 đỏ vì mức 1 giây: dừng, báo chủ dự án kèm số đo (mức này
@@ -505,6 +505,9 @@ của profile `sync` bật cờ, nên FR-061 là unit (`custom-api.controller.te
       với trailer Co-Authored-By; push khi CI của commit trước xanh; theo dõi CI (`quality`, `parity`, `deploy`) xanh,
       sửa đỏ. `graphify update .`. Sau khi CI xanh chạy `benchmark-items` như T060. Rồi hỏi design owner 14 câu còn mở của Q-60 ở `cl/contracts/web.md` (câu 13 đã chốt);
       chưa duyệt thì không làm Phase 10.
+      Kết quả 2026-12-19: commit 4ed1b4c6, CI 50487000722 xanh trừ `security` (GHSA-2mw9-3rwf-qwcg của tedious,
+      hoãn từ 2026-12-15); SC-010 đo 9–35 ms nên không dừng; `benchmark-items` 50492791772: 14/14 dòng "ok"; design
+      owner duyệt Q-60: cả 15 câu theo đề xuất.
 
 **Checkpoint lượt 2**: toàn bộ API của 042 ở `main`, CI xanh; web chưa có gì ngoài việc ẩn bảng.
 
@@ -514,7 +517,8 @@ của profile `sync` bật cờ, nên FR-061 là unit (`custom-api.controller.te
 
 **Purpose**: recipe đã duyệt nằm trong design-system; probe, route, menu và chuỗi có trước mọi trang.
 
-**⚠️ CRITICAL**: design owner chưa duyệt Q-60 thì không làm task nào của lượt 3.
+**⚠️ CRITICAL**: design owner chưa duyệt Q-60 thì không làm task nào của lượt 3. Đã duyệt 2026-12-19 (T073): cả 15 câu
+theo cột "Đề xuất", bảng chuỗi như bảng.
 
 - [ ] T074 Ghi recipe Q-60 đã duyệt vào `design-system/docs/component-specs.md` (theo câu trả lời của design owner cho
       15 câu ở `cl/contracts/web.md`) và sửa `cl/contracts/web.md`, `cl/plan.md` (Constitution Check XII) cho khớp. Đọc

@@ -64,7 +64,7 @@ Phương án đã bỏ: từ chối cả request 400 như nhóm `schema` (`backo
 ## Web (trang `/settings/sync`)
 
 - `GROUP_KEYS` của web thêm `endpoints`; `SyncGroupPicker.vue` tự hiện ô chọn mới (lưới `lg:grid-cols-5` thành ba hàng,
-  hàng cuối một ô: nêu ở Q-60 câu 9 cho design owner).
+  hàng cuối một ô: Q-60 câu 9, design owner giữ năm cột ngày 2026-12-19).
 - Chuỗi mới: `sync_group_endpoints`, `sync_kind_endpoint`, câu lý do khác loại database (bảng ở
   [web.md](./web.md)).
 - Trang sync hiện nhóm này cả khi tính năng Custom API tắt ở đích.
