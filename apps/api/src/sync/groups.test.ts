@@ -16,6 +16,7 @@ test('every table kind has a group, a key, ignored columns and a place in the wr
 		'flow',
 		'dashboard',
 		'index',
+		'endpoint',
 	]);
 
 	for (const kind of TABLE_KINDS) {
@@ -30,6 +31,14 @@ test('natural keys and the columns left out follow data-model.md (clarify 4, FR-
 	expect(tableKind('translation')).toMatchObject({ key: ['language', 'key'], ignore: ['id'] });
 	expect(tableKind('preset')).toMatchObject({ key: ['collection', 'bookmark'], ignore: ['id', 'user', 'role'] });
 	expect(tableKind('index')).toMatchObject({ key: ['collection', 'name'] });
+	// Spec 042 (D-237.4, FR-058): method and path; path_shape is built again by the target's service.
+	expect(tableKind('endpoint')).toMatchObject({
+		group: 'endpoints',
+		table: 'backoffice_endpoints',
+		key: ['method', 'path'],
+		ignore: ['id', 'path_shape', 'date_created', 'user_created', 'date_updated', 'user_updated'],
+	});
+	expect(WRITE_ORDER.indexOf('endpoint')).toBeGreaterThan(WRITE_ORDER.indexOf('policy'));
 	expect(tableKind('link')?.filter).toEqual({ user: { _null: true } });
 	expect(tableKind('flow')?.ignore).toEqual(['date_created', 'user_created']);
 	expect(tableKind('flow')?.nested).toMatchObject({ name: 'operations', parent: 'flow' });

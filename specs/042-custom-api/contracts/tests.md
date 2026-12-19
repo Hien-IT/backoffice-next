@@ -56,13 +56,13 @@ Cờ bật ở env của cặp chính; cặp `assets-limit` giữ tắt. Bảng 
 | `definitions.test.ts` | CRUD chỉ admin; từng luật kiểm khi lưu bị 400 với đúng `field` và `type`; trùng method và path; `/items/backoffice_endpoints` 403; `/collections`, `/fields`, OAS, GraphQL của hai app không lệch ngoài quy tắc `backoffice_*` |
 | `read.test.ts` | GET đọc đúng dòng; tham số path, query, mảng, mặc định; 400 nêu tên tham số; giới hạn số dòng; timeout → 500 chỉ có mã; lệnh ghi trong GET bị database từ chối và bảng nguyên; chạy thử: bảng, lỗi của database chỉ ở đây, tối đa 20 dòng, câu bị chặn không chạy |
 | `access.test.ts` | 401 mọi path khi chưa đăng nhập; 404 path lạ, endpoint tắt (cả admin); endpoint tắt cạnh endpoint có đoạn tham số đang bật: endpoint đang bật trả lời; 403 không policy; 401 phiên share; policy có IP; static token và token có tên gọi được |
-| `write.test.ts` | POST, PATCH nhiều bước commit; rollback khi một bước lỗi; khoảng số dòng; giá trị giữa các bước (`RETURNING` trên Postgres, SQLite; `last_insert_id()` trên MySQL); dạng câu trả lời; unique, khóa ngoại 400; không activity, không revision; cache dùng chung chỉ bị xóa sau commit khi `CACHE_AUTO_PURGE` bật [Unverified: cặp parity nào bật biến đó; lượt 2 đọc] |
+| `write.test.ts` | POST, PATCH nhiều bước commit; rollback khi một bước lỗi; khoảng số dòng; giá trị giữa các bước (`RETURNING` trên Postgres, SQLite; `last_insert_id()` trên MySQL); dạng câu trả lời; unique, khóa ngoại 400; không activity, không revision; cache dùng chung chỉ bị xóa sau commit khi `CACHE_AUTO_PURGE` bật (cặp chính của ba vendor bật biến đó, research R12); hai lần gọi khóa lẫn nhau trên Postgres, MySQL (M-6) |
 | `policy-delete.test.ts` | xóa policy ở Backoffice gỡ id khỏi hai endpoint; xóa ở Directus để lại id mồ côi, không lỗi |
 | `cache.test.ts` | gọi GET nhiều lần: không khóa nào của `/api/*` hay `/backoffice/custom-apis` trong cache dùng chung; dữ liệu đổi thì câu trả lời đổi |
 
 - `tests/parity/src/sync/endpoints.test.ts` (profile `sync`, Postgres): so sánh, phụ thuộc policy thiếu, áp dụng, gọi
-  endpoint ở cả hai node đích, cờ tắt ở đích vẫn ghi được [Unverified: profile `sync` có node nào cờ tắt; nếu không thì
-  kiểm bằng unit], file export mang nhóm. Khác vendor: unit (profile `sync` chỉ có Postgres).
+  endpoint ở cả hai node đích, file export mang nhóm. Hai node đích đọc `env/postgres.env` (cờ bật), nên "cờ tắt ở đích
+  vẫn ghi được" (FR-061) là unit (`custom-api.controller.test.ts`). Khác vendor: unit (profile `sync` chỉ có Postgres).
 - `accepted-differences.ts`: D-237 (`http`, các route mới), D-237.1..D-237.5 (`doc`), một mục cho bảng
   `backoffice_endpoints`. `normalizers.ts`: thêm tên bảng vào `BACKOFFICE_TABLE`. `bootstrap/cross.test.ts`: version và
   bảng mới. `suite.ts`: các file mới.
@@ -72,8 +72,8 @@ Cờ bật ở env của cặp chính; cặp `assets-limit` giữ tắt. Bảng 
 
 ## Deploy (`tests/parity/src/deploy/custom-api.test.ts`, 3 replica; FR-071, SC-010)
 
-Tạo endpoint ở replica 1, gọi ở replica 2 và 3 trong dưới 1 giây (SC-010; [Unverified] mức này chưa đo, có thể chập chờn
-trên runner chậm); sửa, tắt, xóa ở replica 2, kiểm ở replica 3.
+Tạo endpoint ở replica 1, gọi ở replica 2 và 3 trong dưới 1 giây (SC-010; đo local 9–35 ms, research M-18; runner CI
+chưa đo); sửa, tắt, xóa ở replica 2, kiểm ở replica 3.
 
 ## Unit và trình duyệt web (Vitest, `apps/web`)
 

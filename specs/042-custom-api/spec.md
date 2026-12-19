@@ -8,7 +8,7 @@ không trả dòng, thêm kiểu `json` ở body, path chỉ khác tên đoạn 
 clarify lần 2 cùng ngày, 5 câu: chạy thử qua các kiểm của bước lưu, chưa đăng nhập luôn 401, `access_token` ở query dùng
 được, vendor khác thì quản lý 503 và `/api/*` 404, ô số dòng trả về áp cho cả POST và PATCH; plan và bốn checklist cùng ngày,
 câu chữ sửa theo checklist: FR-022, FR-032, FR-034, FR-044, FR-050, FR-052, G-3, SC-002, SC-005..SC-008, SC-010, ba Edge
-Cases, một Assumption; chủ dự án duyệt 23 điểm của plan cùng ngày, xem Clarifications "duyệt 23 điểm của plan"; sáu khác biệt D-237..D-237.5 được duyệt cùng ngày; bốn điểm chốt sau `/speckit.analyze` cùng ngày, xem Clarifications; lượt 1 của implement (đo, API đọc, parity phần đọc) cùng ngày, xem tasks.md)
+Cases, một Assumption; chủ dự án duyệt 23 điểm của plan cùng ngày, xem Clarifications "duyệt 23 điểm của plan"; sáu khác biệt D-237..D-237.5 được duyệt cùng ngày; bốn điểm chốt sau `/speckit.analyze` cùng ngày, xem Clarifications; lượt 1 của implement (đo, API đọc, parity phần đọc) cùng ngày; lượt 2 (API ghi, xóa policy gỡ id, nhóm `endpoints` của Environment Sync, parity phần ghi, ca sync, deploy 3 replica) cùng ngày, xem tasks.md; lượt 3 (web, docs) chờ Q-60)
 **Input**: User description: "Feature 042: Custom API, endpoint HTTP do admin định nghĩa bằng câu SQL có tham số; chỉ
 Backoffice. Bối cảnh: muốn có một API đọc hoặc ghi dữ liệu theo câu query riêng (join, báo cáo, cập nhật nhiều bảng
 trong một transaction) thì hiện phải viết extension endpoint hoặc flow. Chủ dự án muốn admin cấu hình ngay trong

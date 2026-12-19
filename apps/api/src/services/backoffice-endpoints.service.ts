@@ -14,8 +14,9 @@ import {
 import type { AbstractServiceOptions, Item, MutationOptions, PrimaryKey, SchemaOverview } from '@backoffice/types';
 import { FailedValidationError } from '@backoffice/validation';
 import Joi from 'joi';
+import type { Knex } from 'knex';
 import { checkDefinition, type DefinitionInput } from '../custom-api/checks.js';
-import { reloadDefinitions, toEndpoint } from '../custom-api/definitions.js';
+import { fromJson, reloadDefinitions, toEndpoint } from '../custom-api/definitions.js';
 import { isSupportedVendor, type CustomApiVendor } from '../custom-api/enabled.js';
 import { testRunError } from '../custom-api/errors.js';
 import { readValues } from '../custom-api/params.js';
@@ -201,6 +202,31 @@ export class BackofficeEndpointsService extends ItemsService {
 		if (!row) throw new ForbiddenError();
 		return { ...toEndpoint(row) };
 	}
+}
+
+/**
+ * R11, FR-062: the ids of deleted access policies leave the `policies` list of every endpoint, in the caller's
+ * transaction. Returns how many endpoints changed; the caller reloads the definitions after its commit. Databases without
+ * the table (tests, a node before the 042 migration) have nothing to change.
+ */
+export async function removePolicies(knex: Knex, keys: PrimaryKey[]): Promise<number> {
+	if (keys.length === 0 || !(await knex.schema.hasTable(TABLE))) return 0;
+
+	const gone = new Set(keys.map(String));
+	let changed = 0;
+
+	for (const row of await knex.select('id', 'policies').from(TABLE)) {
+		const policies = fromJson<string[]>(row.policies, []);
+		const kept = policies.filter((id) => !gone.has(id));
+		if (kept.length === policies.length) continue;
+
+		await knex(TABLE)
+			.update({ policies: JSON.stringify(kept) })
+			.where({ id: row.id });
+		changed++;
+	}
+
+	return changed;
 }
 
 function failOn(issues: { field: string; type: string; invalid?: string }[]): void {

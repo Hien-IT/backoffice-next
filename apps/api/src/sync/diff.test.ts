@@ -434,6 +434,100 @@ describe('settings, extensions, data model', () => {
 	});
 });
 
+// Spec 042 (D-237.4, contracts/sync.md, T069).
+describe('Custom API endpoints', () => {
+	const endpoint = (over: Record<string, unknown> = {}) => ({
+		id: 'e-source',
+		name: 'Paid orders',
+		method: 'GET',
+		path: '/orders/paid',
+		status: 'active',
+		params: [],
+		sql: 'select id from orders',
+		steps: null,
+		policies: [],
+		row_limit: 100,
+		timeout: 5,
+		date_created: 'x',
+		...over,
+	});
+
+	const refs = (policies: string[] = []) => ({
+		...ctx,
+		targetRefs: { ...ctx.targetRefs, policies: new Set(policies) },
+	});
+
+	test('four states matched by method and path whatever the ids; labelled METHOD path', () => {
+		const source: SyncState = {
+			endpoints: [
+				endpoint(),
+				endpoint({ id: 's2', path: '/changed', sql: 'select 2' }),
+				endpoint({ id: 's3', method: 'POST', path: '/orders/paid', sql: null, steps: [] }),
+			],
+		};
+		const target: SyncState = {
+			endpoints: [
+				endpoint({ id: 'e-target', date_created: 'y' }),
+				endpoint({ id: 't2', path: '/changed', sql: 'select 1' }),
+				endpoint({ id: 't3', path: '/old' }),
+			],
+		};
+
+		const rows = diffStates(source, target, ['endpoints'], refs());
+
+		expect(rows.map((r) => [r.id, r.state, r.label])).toEqual([
+			['endpoints/endpoint:GET:/changed', 'changed', 'GET /changed'],
+			['endpoints/endpoint:GET:/old', 'target_only', 'GET /old'],
+			['endpoints/endpoint:GET:/orders/paid', 'same', 'GET /orders/paid'],
+			['endpoints/endpoint:POST:/orders/paid', 'source_only', 'POST /orders/paid'],
+		]);
+		expect(find(rows, 'endpoints/endpoint:GET:/changed').changes).toEqual([
+			{ path: 'sql', source: 'select 2', target: 'select 1' },
+		]);
+	});
+
+	test('FR-059: each listed policy is a dependency; one missing at the target blocks unless ticked along', () => {
+		const source: SyncState = {
+			access: access({ policies: [{ id: 'p-new', name: 'New', admin_access: false }] }),
+			endpoints: [endpoint({ policies: ['p-old', 'p-new'] })],
+		};
+		const target: SyncState = { access: access(), endpoints: [] };
+
+		const alone = diffStates({ endpoints: source.endpoints! }, { endpoints: [] }, ['endpoints'], refs(['p-old']));
+		expect(find(alone, 'endpoints/endpoint:GET:/orders/paid')).toMatchObject({
+			selectable: false,
+			reason: 'sync_needs_row',
+		});
+
+		const along = diffStates(source, target, ['access', 'endpoints'], refs(['p-old']));
+		expect(find(along, 'endpoints/endpoint:GET:/orders/paid')).toMatchObject({
+			selectable: true,
+			depends: ['access/policy:p-new'],
+		});
+	});
+
+	test('FR-060: another database: every endpoint row cannot be ticked, with its reason; other groups run', () => {
+		const source: SyncState = { endpoints: [endpoint()], folders: [{ id: 'f1', name: 'New', parent: null }] };
+		const target: SyncState = { endpoints: [endpoint({ path: '/gone' })], folders: [] };
+
+		const rows = diffStates(source, target, ['endpoints', 'folders'], { ...refs(), sameVendor: false });
+
+		for (const id of ['endpoints/endpoint:GET:/orders/paid', 'endpoints/endpoint:GET:/gone']) {
+			expect(find(rows, id)).toMatchObject({ selectable: false, reason: 'sync_vendor_mismatch' });
+		}
+		expect(find(rows, 'folders/folder:f1')).toMatchObject({ selectable: true });
+	});
+
+	test('the hash leaves out id, path_shape and dates; a definition change changes it', () => {
+		const a: SyncState = { endpoints: [endpoint()] };
+		const b: SyncState = { endpoints: [endpoint({ id: 'other', date_created: 'z' })] };
+		const c: SyncState = { endpoints: [endpoint({ timeout: 6 })] };
+
+		expect(hashStates(a, a, ['endpoints'])).toBe(hashStates(b, b, ['endpoints']));
+		expect(hashStates(a, a, ['endpoints'])).not.toBe(hashStates(c, a, ['endpoints']));
+	});
+});
+
 test('hash: ignored values and extension ids do not change it; a compared value does', () => {
 	const a: SyncState = {
 		flows: [{ id: 'f1', name: 'A', date_created: 'x', operations: [] }],

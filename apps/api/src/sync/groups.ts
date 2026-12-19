@@ -111,6 +111,14 @@ export const TABLE_KINDS: readonly TableKind[] = [
 		ignore: ['id', 'status', 'error', 'date_created'],
 		filter: { status: { _eq: 'ready' } },
 	},
+	// Spec 042 (D-237.4, FR-058): matched by method and path; the target's service builds path_shape again.
+	{
+		group: 'endpoints',
+		kind: 'endpoint',
+		table: 'backoffice_endpoints',
+		key: ['method', 'path'],
+		ignore: ['id', 'path_shape', 'date_created', 'user_created', 'date_updated', 'user_updated'],
+	},
 ];
 
 /** Write order (data-model "Thứ tự áp dụng"); deletes run in the reverse order. */
@@ -127,6 +135,8 @@ export const WRITE_ORDER = [
 	'preset',
 	'flow',
 	'dashboard',
+	// After the access policies it lists (spec 042).
+	'endpoint',
 ] as const;
 
 export const tableKind = (kind: string): TableKind | undefined => TABLE_KINDS.find((k) => k.kind === kind);

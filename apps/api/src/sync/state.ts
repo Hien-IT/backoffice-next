@@ -2,6 +2,7 @@
 // at GET /backoffice/sync/state and the target reads its own with the same function, so both sides serialize alike.
 import type { Accountability, Filter, SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
+import { fromJson } from '../custom-api/definitions.js';
 import { ExtensionsService } from '../services/extensions.service.js';
 import { ItemsService } from '../services/items.service.js';
 import { getSnapshot } from '../utils/get-snapshot.js';
@@ -87,6 +88,27 @@ async function readExtensions(ctx: StateContext): Promise<SyncExtension[]> {
 		.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/**
+ * Spec 042 (contracts/sync.md, plan points 21, 22, M-16): the JSON columns as arrays on every vendor (text on SQLite and
+ * MySQL through ItemsService, whose schema has no cast for this table), without path_shape (the target's service builds
+ * it) and without the ids of policies that no longer exist (deleted at DR).
+ */
+async function readEndpoints(ctx: StateContext): Promise<Row[]> {
+	const rows = await readKind(TABLE_KINDS.find((k) => k.kind === 'endpoint')!, ctx);
+	if (rows.length === 0) return rows;
+
+	const policies = new Set((await ctx.knex.select('id').from('directus_policies')).map((p) => String(p.id)));
+
+	return rows.map(({ path_shape: _shape, ...row }) => ({
+		...row,
+		params: fromJson(row['params'], []),
+		steps: fromJson(row['steps'], null),
+		policies: fromJson<string[]>(row['policies'], []).filter((id) => policies.has(id)),
+		row_limit: Number(row['row_limit']),
+		timeout: Number(row['timeout']),
+	}));
+}
+
 export async function readState(groups: readonly GroupKey[], ctx: StateContext): Promise<SyncState> {
 	const state: SyncState = {};
 
@@ -119,6 +141,7 @@ export async function readState(groups: readonly GroupKey[], ctx: StateContext):
 	}
 
 	if (groups.includes('extensions')) state.extensions = await readExtensions(ctx);
+	if (groups.includes('endpoints')) state.endpoints = await readEndpoints(ctx);
 
 	return state;
 }

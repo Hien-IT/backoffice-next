@@ -78,8 +78,9 @@ describe('compareInfo', () => {
 	});
 });
 
-test('parseGroups: empty means all ten; unknown names are a 400; the order is the registry order', () => {
-	expect(parseGroups(undefined)).toHaveLength(10);
+test('parseGroups: empty means all eleven; unknown names are a 400; the order is the registry order', () => {
+	expect(parseGroups(undefined)).toHaveLength(11);
+	expect(parseGroups(undefined).at(-1)).toBe('endpoints');
 	expect(parseGroups('folders,flows')).toEqual(['flows', 'folders']);
 	expect(parseGroups(['access'])).toEqual(['access']);
 	expect(() => parseGroups('flows,users')).toThrow('Unknown sync group "users"');
@@ -218,6 +219,39 @@ describe('apply', () => {
 			indexes: [],
 			warnings: [],
 		});
+	});
+
+	// Spec 042 (FR-060, T069): another database: the endpoint rows cannot be ticked, apply refuses one, folders run.
+	test('endpoints from another vendor: not selectable with their reason, refused at apply; other groups run', async () => {
+		const endpoint = {
+			id: 'e1',
+			name: 'N',
+			method: 'GET',
+			path: '/a',
+			status: 'active',
+			sql: 'select 1',
+			policies: [],
+		};
+		vi.mocked(fetchInfo).mockResolvedValue({ ...target, vendor: 'mysql' });
+		vi.mocked(fetchState).mockResolvedValue({ endpoints: [endpoint], folders: [{ id: 'a', name: 'A', parent: null }] });
+		vi.mocked(readState).mockResolvedValue({ endpoints: [], folders: [] });
+		const groups = ['endpoints', 'folders'] as const;
+
+		const { hash, rows } = await service().diff({ ...request, groups: [...groups] });
+		expect(rows.find((r) => r.id === 'endpoints/endpoint:GET:/a')).toMatchObject({
+			selectable: false,
+			reason: 'sync_vendor_mismatch',
+		});
+		expect(rows.find((r) => r.id === 'folders/folder:a')).toMatchObject({ selectable: true });
+
+		await expect(
+			service().apply({ ...request, groups: [...groups], hash, selected: ['endpoints/endpoint:GET:/a'] }),
+		).rejects.toThrow('cannot be applied: sync_vendor_mismatch');
+		expect(writeRows).not.toHaveBeenCalled();
+
+		await service().apply({ ...request, groups: [...groups], hash, selected: ['folders/folder:a'] });
+		expect(vi.mocked(writeRows).mock.calls[0]![0].map((x) => x.id)).toEqual(['folders/folder:a']);
+		vi.mocked(readState).mockResolvedValue({ folders: [] });
 	});
 
 	test('a second apply in the same process, or a lock held elsewhere, is a 503', async () => {

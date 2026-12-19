@@ -5,17 +5,20 @@ import { useEnv } from '@backoffice/env';
 import { ForbiddenError, InvalidCredentialsError, RouteNotFoundError } from '@backoffice/errors';
 import { All, Controller, Next, Req, Res } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
+import { getCache } from '../cache.js';
 import { canCall } from '../custom-api/access.js';
 import { getActiveEndpoints } from '../custom-api/definitions.js';
 import { isCustomApiEnabled, isSupportedVendor } from '../custom-api/enabled.js';
-import { CustomApiDatabaseError } from '../custom-api/errors.js';
+import { callerError } from '../custom-api/errors.js';
 import { readValues } from '../custom-api/params.js';
 import { matchPath } from '../custom-api/path.js';
-import { CustomApiRunError, effectiveLimit, runSelect } from '../custom-api/runner.js';
+import { CustomApiRunError, effectiveLimit, runSelect, runWrite, type StepCount } from '../custom-api/runner.js';
+import type { Endpoint } from '../custom-api/types.js';
 import getDatabase, { getDatabaseClient } from '../database/index.js';
 import { useLogger } from '../logger/index.js';
 import { respond } from '../middleware/respond.js';
 import { destroyOnDisconnect } from '../utils/destroy-on-disconnect.js';
+import { shouldClearCache } from '../utils/should-clear-cache.js';
 
 @Controller('api')
 export class CustomApiController {
@@ -48,8 +51,7 @@ export class CustomApiController {
 		// HEAD runs the GET endpoint like Express does for every other GET route (M-14); Express drops the body.
 		const method = req.method === 'HEAD' ? 'GET' : req.method;
 
-		// shortcut: POST and PATCH endpoints run in wave 2 (steps in one transaction); until then they answer 404.
-		if (!isSupportedVendor(vendor) || method !== 'GET') throw notFound();
+		if (!isSupportedVendor(vendor)) throw notFound();
 
 		const match = matchPath(await getActiveEndpoints(knex), method, req.path.slice('/api'.length));
 		if (!match) throw notFound();
@@ -58,29 +60,87 @@ export class CustomApiController {
 		if (!(await canCall(endpoint, accountability, { knex, schema: req.schema }))) throw new ForbiddenError();
 
 		const values = readValues(endpoint.params, { path: match.params, query: req.query, body: req.body });
+		const bindings = {
+			...values,
+			current_user: accountability.user ?? null,
+			current_role: accountability.role ?? null,
+		};
+		const limit = effectiveLimit(endpoint.row_limit, useEnv());
 		const abort = new AbortController();
 		destroyOnDisconnect(res, () => abort.abort());
 
-		try {
-			const rows = await runSelect(knex, vendor, {
-				sql: endpoint.sql ?? '',
-				bindings: { ...values, current_user: accountability.user ?? null, current_role: accountability.role ?? null },
-				limit: effectiveLimit(endpoint.row_limit, useEnv()),
-				timeout: endpoint.timeout,
-				signal: abort.signal,
-			});
+		const counts: StepCount[] = [];
+		const started = performance.now();
 
-			res.locals['payload'] = { data: rows };
+		try {
+			const data =
+				endpoint.method === 'GET'
+					? await runSelect(knex, vendor, {
+							sql: endpoint.sql ?? '',
+							bindings,
+							limit,
+							timeout: endpoint.timeout,
+							signal: abort.signal,
+						})
+					: await runWrite(
+							knex,
+							vendor,
+							{ steps: endpoint.steps ?? [], bindings, limit, timeout: endpoint.timeout, signal: abort.signal },
+							counts,
+						);
+
+			if (endpoint.method !== 'GET') {
+				logWrite(endpoint, accountability, counts, started, 'commit');
+
+				// FR-055, R12: after a commit, the rule of /items (CACHE_AUTO_PURGE; no collection for the ignore list).
+				const { cache } = getCache();
+				if (shouldClearCache(cache)) await cache.clear();
+			}
+
+			res.locals['payload'] = { data };
 			return respond(req, res);
 		} catch (error) {
-			if (!(error instanceof CustomApiRunError)) throw error;
+			const run = error instanceof CustomApiRunError ? error : null;
+			if (endpoint.method !== 'GET') {
+				logWrite(endpoint, accountability, counts, started, `rollback (${run?.databaseCode ?? errorCode(error)})`);
+			}
+
+			if (!run) throw error;
+
+			const { answer, translated } = await callerError(run, knex);
 
 			// FR-051: the database message (tables, columns, SQL) only goes to the server log.
-			useLogger().error(
-				error.cause,
-				`Custom API ${endpoint.id} ${req.method} ${req.path} failed (${error.databaseCode})`,
-			);
-			throw new CustomApiDatabaseError({ database_code: error.databaseCode });
+			if (!translated) {
+				useLogger().error(
+					run.cause,
+					`Custom API ${endpoint.id} ${endpoint.method} ${endpoint.path} failed (${run.databaseCode})`,
+				);
+			}
+
+			throw answer;
 		}
 	}
+}
+
+function errorCode(error: unknown): string {
+	return (error as { code?: unknown })?.code === undefined ? 'ERROR' : String((error as { code: unknown }).code);
+}
+
+/**
+ * FR-052, FR-053, R13: one info line per call of a POST or PATCH endpoint, after the commit or the rollback. The path is
+ * the one of the definition, never the request's, and no body or parameter value goes in.
+ */
+function logWrite(
+	endpoint: Endpoint,
+	accountability: NonNullable<Request['accountability']>,
+	counts: StepCount[],
+	started: number,
+	outcome: string,
+): void {
+	const steps = counts.map(({ step, rows }) => `${step}=${rows}`).join(',');
+	const ms = Math.round(performance.now() - started);
+
+	useLogger().info(
+		`Custom API ${endpoint.id} ${endpoint.method} ${endpoint.path} user=${accountability.user ?? '-'} ip=${accountability.ip ?? '-'} steps=${steps || '-'} ${ms}ms ${outcome}`,
+	);
 }

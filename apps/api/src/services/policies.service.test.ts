@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createAuthDb } from '../../test/directus-db.js';
 import { clearSystemCache } from '../cache.js';
 import { up } from '../database/backoffice-migrations/20261028A-create-backoffice-permissions.js';
+import { up as upEndpoints } from '../database/backoffice-migrations/20261219A-create-backoffice-endpoints.js';
+import { reloadDefinitions } from '../custom-api/definitions.js';
 import { createDefaultAccountability } from '../permissions/utils/create-default-accountability.js';
 import { getDatabaseSchema } from '../schema/get-database-schema.js';
 import { clearCache as clearPermissionsCache } from '../permissions/cache.js';
@@ -25,6 +27,11 @@ vi.mock('../cache.js', () => ({
 vi.mock('../permissions/cache.js', async (importOriginal) => ({
 	...(await importOriginal<typeof import('../permissions/cache.js')>()),
 	clearCache: vi.fn(),
+}));
+
+vi.mock('../custom-api/definitions.js', async (importOriginal) => ({
+	...(await importOriginal<typeof import('../custom-api/definitions.js')>()),
+	reloadDefinitions: vi.fn(),
 }));
 
 vi.mock('../logger/index.js', () => ({ useLogger: () => ({ warn: vi.fn(), trace: vi.fn(), error: vi.fn() }) }));
@@ -148,5 +155,54 @@ describe('PoliciesService', () => {
 		});
 
 		expect(await db('directus_policies').where({ id: ADMIN_POLICY }).first()).toMatchObject({ admin_access: 1 });
+	});
+});
+
+// Spec 042 (T067, R11, FR-062): the ids leave the policies list of every endpoint in the delete's transaction.
+describe('PoliciesService.deleteMany and Custom API endpoints', () => {
+	const endpoint = (id: string, policies: string[]) => ({
+		id,
+		name: id,
+		method: 'GET',
+		path: `/${id}`,
+		path_shape: `/${id}`,
+		status: 'active',
+		params: '[]',
+		sql: 'select 1',
+		policies: JSON.stringify(policies),
+		row_limit: 100,
+		timeout: 5,
+	});
+
+	const policiesOf = async () =>
+		Object.fromEntries(
+			(await db('backoffice_endpoints').select('id', 'policies').orderBy('id')).map((row) => [
+				row.id,
+				JSON.parse(row.policies),
+			]),
+		);
+
+	beforeEach(async () => {
+		await upEndpoints(db);
+		await db('backoffice_endpoints').insert([
+			endpoint('a', [OTHER_POLICY, ADMIN_POLICY]),
+			endpoint('b', [OTHER_POLICY]),
+			endpoint('c', [ADMIN_POLICY]),
+		]);
+	});
+
+	test('the deleted ids leave every endpoint; the others stay; the definitions reload once', async () => {
+		await service().deleteOne(OTHER_POLICY);
+
+		expect(await policiesOf()).toEqual({ a: [ADMIN_POLICY], b: [], c: [ADMIN_POLICY] });
+		expect(await db('directus_policies').where({ id: OTHER_POLICY }).first()).toBeUndefined();
+		expect(reloadDefinitions).toHaveBeenCalledTimes(1);
+	});
+
+	test('a refused delete keeps the lists as they were (same transaction)', async () => {
+		await expect(service().deleteOne(ADMIN_POLICY)).rejects.toMatchObject({ code: 'UNPROCESSABLE_CONTENT' });
+
+		expect(await policiesOf()).toEqual({ a: [OTHER_POLICY, ADMIN_POLICY], b: [OTHER_POLICY], c: [ADMIN_POLICY] });
+		expect(reloadDefinitions).not.toHaveBeenCalled();
 	});
 });

@@ -142,6 +142,8 @@ const stateSchema = Joi.object({
 			enabled: Joi.boolean().required(),
 		}),
 	),
+	// Spec 042 (D-237.4).
+	endpoints: rows,
 }).unknown(true);
 
 export const notAnExport = () => new InvalidPayloadError({ reason: 'The file is not an environment export' });
@@ -199,6 +201,7 @@ export function filterState(state: SyncState, groups: readonly GroupKey[], schem
 		if (group === 'indexes') out.indexes = table('index', state.indexes);
 		if (group === 'folders') out.folders = table('folder', state.folders);
 		if (group === 'extensions') out.extensions = state.extensions ?? [];
+		if (group === 'endpoints') out.endpoints = table('endpoint', state.endpoints);
 
 		if (group === 'settings') {
 			out.settings = state.settings ? pick(state.settings, columnsOf(schema, 'directus_settings')) : null;

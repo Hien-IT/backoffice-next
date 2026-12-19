@@ -1,4 +1,4 @@
-// Backoffice (spec 042, T025..T032, T036, T050..T052, D-237): /backoffice/custom-apis and /api/* end to end on the
+// Backoffice (spec 042, T025..T032, T036, T050..T052, T063, T069, D-237): /backoffice/custom-apis and /api/* end to end on the
 // SQLite auth test database (DR 404s both; tests/parity/src/custom-api checks both apps on three vendors).
 import * as env from '@backoffice/env';
 import { createInspector } from '@backoffice/schema';
@@ -11,11 +11,14 @@ import { type App, createApp } from '../app.js';
 import { registerAuthProviders } from '../auth.js';
 import { clearSystemCache } from '../cache.js';
 import { _resetDefinitions } from '../custom-api/definitions.js';
+import { shouldClearCache } from '../utils/should-clear-cache.js';
 import { up as upEndpoints } from '../database/backoffice-migrations/20261219A-create-backoffice-endpoints.js';
 
 const state = vi.hoisted(() => ({ db: undefined as unknown as Knex, client: 'sqlite' }));
 
 vi.mock('../flows.js', async () => (await import('../test-utils/flows.js')).mockFlowManager());
+
+vi.mock('../utils/should-clear-cache.js', () => ({ shouldClearCache: vi.fn(() => false) }));
 
 vi.mock('@backoffice/env', async (importOriginal) => {
 	const actual = await importOriginal<typeof env>();
@@ -165,6 +168,23 @@ describe('flag off (D-237.3, SC-015)', () => {
 
 		const off = await start({ BACKOFFICE_CUSTOM_API_ENABLED: false });
 		expect((await off.get('/api/orders/paid').set('Authorization', userToken())).status).toBe(404);
+		expect(await state.db('backoffice_endpoints').count({ n: '*' }).first()).toEqual({ n: 1 });
+
+		const on = await start();
+		expect((await on.get('/api/orders/paid').set('Authorization', userToken())).status).toBe(200);
+	});
+
+	test('FR-061: with the flag off the service still saves (the Environment Sync path), served once it is on', async () => {
+		await start({ BACKOFFICE_CUSTOM_API_ENABLED: false });
+		const { BackofficeEndpointsService } = await import('../services/backoffice-endpoints.service.js');
+		const { getSchema } = await import('../schema/get-database-schema.js');
+		const service = new BackofficeEndpointsService({
+			knex: state.db,
+			schema: await getSchema(),
+			accountability: { admin: true, user: ADMIN, role: ADMIN_ROLE } as never,
+		});
+
+		await service.createOne(byStatus);
 		expect(await state.db('backoffice_endpoints').count({ n: '*' }).first()).toEqual({ n: 1 });
 
 		const on = await start();
@@ -523,5 +543,162 @@ describe('/api/* (contracts/api.md "Thứ tự trả lời")', () => {
 			.send({ sql: 'select id from orders where status = :status and total > 15' });
 
 		expect((await agent.get('/api/orders/paid').set('Authorization', userToken())).body.data).toEqual([{ id: 2 }]);
+	});
+});
+
+describe('POST, PATCH /api/* (FR-030..FR-037, FR-052..FR-055)', () => {
+	const newOrder = {
+		name: 'New order',
+		method: 'POST',
+		path: '/orders',
+		params: [
+			param({ name: 'total', in: 'body', type: 'integer', required: true }),
+			param({ name: 'meta', in: 'body', type: 'json' }),
+		],
+		steps: [
+			{
+				name: 'order',
+				sql: "insert into orders (status, total, owner) values ('new', :total, :current_user) returning id",
+				min_rows: 1,
+				outputs: ['id'],
+			},
+			{ name: 'note', sql: 'insert into notes (order_id, meta) values (:order_id, :meta)' },
+			{
+				name: 'read',
+				sql: 'select o.id, o.total, n.meta from orders o join notes n on n.order_id = o.id where o.id = :order_id',
+			},
+		],
+		policies: [POLICY],
+	};
+
+	const infoLines = () => logger.info.mock.calls.map((call) => String(call[0]));
+	const orderCount = async () => Number((await state.db('orders').count({ n: '*' }).first())?.['n']);
+
+	beforeEach(async () => {
+		await state.db.schema.createTable('notes', (t) => {
+			t.increments('id');
+			t.integer('order_id');
+			t.text('meta');
+			t.string('code').unique();
+		});
+	});
+
+	test('steps commit in one transaction; one info line without body values; cache rule after the commit', async () => {
+		const agent = await start();
+		const created = await create(agent, newOrder);
+		vi.clearAllMocks();
+
+		const res = await agent
+			.post('/api/orders')
+			.set('Authorization', userToken())
+			.send({ total: 987654, meta: { secret: 'note-7f3a' } });
+
+		expect(res.status, JSON.stringify(res.body)).toBe(200);
+		expect(res.body).toEqual({ data: [{ id: 4, total: 987654, meta: '{"secret":"note-7f3a"}' }] });
+		expect(await state.db('orders').where({ id: 4 }).first()).toMatchObject({ status: 'new', owner: USER });
+
+		expect(infoLines()).toHaveLength(1);
+		const [line] = infoLines();
+		expect(line).toContain(`Custom API ${created.id} POST /orders user=${USER}`);
+		expect(line).toMatch(/steps=order=1,note=1,read=1 \d+ms commit$/);
+		expect(line).not.toContain('note-7f3a');
+		expect(line).not.toContain('987654');
+		expect(vi.mocked(shouldClearCache)).toHaveBeenCalledTimes(1);
+	});
+
+	test('a rejected step rolls back: 400 with its code and step, rollback in the log, no cache clear (FR-033)', async () => {
+		const agent = await start();
+		await create(agent, {
+			...newOrder,
+			method: 'PATCH',
+			path: '/orders/close',
+			params: [],
+			steps: [
+				{ name: 'first', sql: "insert into orders (status) values ('x')" },
+				{ name: 'all', sql: "update orders set status = 'closed'" },
+			],
+		});
+		vi.clearAllMocks();
+
+		const res = await agent.patch('/api/orders/close').set('Authorization', userToken());
+		expect(res.status).toBe(400);
+		expect(res.body.errors).toEqual([
+			{ message: 'Step "all" was rejected.', extensions: { code: 'CUSTOM_API_STEP_REJECTED', step: 'all' } },
+		]);
+		expect(await orderCount()).toBe(3);
+		expect(await state.db('orders').where({ status: 'closed' }).count({ n: '*' }).first()).toEqual({ n: 0 });
+
+		expect(infoLines()).toHaveLength(1);
+		expect(infoLines()[0]).toMatch(/steps=first=1,all=4 \d+ms rollback \(CUSTOM_API_STEP_REJECTED\)$/);
+		expect(vi.mocked(shouldClearCache)).not.toHaveBeenCalled();
+	});
+
+	test('PATCH: { affected } when the last step returns no row (FR-036)', async () => {
+		const agent = await start();
+		await create(agent, {
+			...newOrder,
+			method: 'PATCH',
+			path: '/orders/:status/total',
+			params: [param({ in: 'path' }), param({ name: 'total', in: 'body', type: 'integer' })],
+			steps: [{ name: 'set', sql: 'update orders set total = :total where status = :status', max_rows: -1 }],
+		});
+
+		const res = await agent.patch('/api/orders/paid/total').set('Authorization', userToken()).send({ total: 5 });
+		expect(res.status, JSON.stringify(res.body)).toBe(200);
+		expect(res.body).toEqual({ data: { affected: 2 } });
+	});
+
+	test('a unique violation: 400 RECORD_NOT_UNIQUE without collection, field or value (plan point 5)', async () => {
+		const agent = await start();
+		await create(agent, {
+			...newOrder,
+			path: '/notes',
+			params: [param({ name: 'code', in: 'body' })],
+			steps: [{ name: 'add', sql: 'insert into notes (code) values (:code)' }],
+		});
+		await state.db('notes').insert({ code: 'taken' });
+
+		const res = await agent.post('/api/notes').set('Authorization', userToken()).send({ code: 'taken' });
+		expect(res.status).toBe(400);
+		expect(res.body.errors).toEqual([
+			{ message: 'Value has to be unique.', extensions: { code: 'RECORD_NOT_UNIQUE' } },
+		]);
+		expect(JSON.stringify(res.body)).not.toContain('notes');
+		expect(logger.error).not.toHaveBeenCalled();
+	});
+
+	test('a database error in a step: 500 with the code only; earlier steps rolled back; message in the log', async () => {
+		const agent = await start();
+		await create(agent, {
+			...newOrder,
+			path: '/broken',
+			params: [],
+			steps: [
+				{ name: 'first', sql: "insert into orders (status) values ('x')" },
+				{ name: 'second', sql: 'update notes set meta = 1 where id = 1' },
+			],
+		});
+		await state.db.schema.dropTable('notes');
+		vi.clearAllMocks();
+
+		const res = await agent.post('/api/broken').set('Authorization', userToken());
+		expect(res.status).toBe(500);
+		expect(res.body.errors[0].extensions).toEqual({ code: 'INTERNAL_SERVER_ERROR', database_code: 'SQLITE_ERROR' });
+		expect(await orderCount()).toBe(3);
+		expect(infoLines()[0]).toMatch(/steps=first=1 \d+ms rollback \(SQLITE_ERROR\)$/);
+		expect(String((logger.error.mock.calls[0]?.[0] as Error).message)).toContain('notes');
+	});
+
+	test('body values are checked first: unknown key or wrong type is 400 and no step runs (FR-014)', async () => {
+		const agent = await start();
+		await create(agent, newOrder);
+
+		const unknown = await agent.post('/api/orders').set('Authorization', userToken()).send({ total: 1, other: 1 });
+		expect(unknown.status).toBe(400);
+		expect(codes(unknown.body)).toEqual(['INVALID_PAYLOAD']);
+
+		const wrong = await agent.post('/api/orders').set('Authorization', userToken()).send({ total: 'x' });
+		expect(wrong.status).toBe(400);
+		expect(await orderCount()).toBe(3);
 	});
 });

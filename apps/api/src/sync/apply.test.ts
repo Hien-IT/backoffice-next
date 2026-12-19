@@ -56,6 +56,8 @@ vi.mock('../services/dashboards.service.js', () => ({ DashboardsService: fake('d
 vi.mock('../services/panels.service.js', () => ({ PanelsService: fake('panels') }));
 vi.mock('../services/extensions.service.js', () => ({ ExtensionsService: fake('extensions') }));
 vi.mock('../services/backoffice-indexes.service.js', () => ({ BackofficeIndexesService: fake('indexes') }));
+vi.mock('../services/backoffice-endpoints.service.js', () => ({ BackofficeEndpointsService: fake('endpoints') }));
+vi.mock('../custom-api/definitions.js', () => ({ reloadDefinitions: managers.endpoints }));
 
 const managers = vi.hoisted(() => ({
 	flows: vi.fn(),
@@ -63,6 +65,7 @@ const managers = vi.hoisted(() => ({
 	extBroadcast: vi.fn(),
 	cache: vi.fn(),
 	perms: vi.fn(),
+	endpoints: vi.fn(),
 }));
 vi.mock('../flows.js', () => ({ getFlowManager: () => ({ reload: managers.flows }) }));
 vi.mock('../extensions/index.js', () => ({
@@ -383,6 +386,67 @@ describe('writeRows', () => {
 		]);
 	});
 
+	// Spec 042 (FR-048, T069): through the endpoint service with the definition columns only, matched by the target id.
+	test('endpoints: created and updated through their service without id, path_shape or dates', async () => {
+		const definition = { name: 'N', method: 'GET', path: '/a', status: 'active', sql: 'select 1', policies: [] };
+
+		await writeRows(
+			[
+				row({
+					id: 'endpoints/endpoint:GET:/a',
+					group: 'endpoints',
+					kind: 'endpoint',
+					key: 'GET:/a',
+					state: 'source_only',
+					source: { id: 's1', ...definition, date_created: 'x', user_created: 'u' },
+				}),
+				row({
+					id: 'endpoints/endpoint:GET:/b',
+					group: 'endpoints',
+					kind: 'endpoint',
+					key: 'GET:/b',
+					state: 'changed',
+					source: { id: 's2', ...definition, path: '/b', sql: 'select 2' },
+					target: { id: 't2', ...definition, path: '/b' },
+				}),
+			],
+			ctx,
+		);
+
+		expect(log.calls).toEqual([
+			`endpoints.createOne([${JSON.stringify(definition)}])`,
+			`endpoints.updateOne(["t2",${JSON.stringify({ ...definition, path: '/b', sql: 'select 2' })}])`,
+		]);
+	});
+
+	test('a definition refused by the save-time checks (an array of errors) names its row in each error', async () => {
+		const { FailedValidationError } = await import('@backoffice/validation');
+		const { BackofficeEndpointsService } = await import('../services/backoffice-endpoints.service.js');
+
+		vi.mocked(BackofficeEndpointsService).mockImplementationOnce(function (this: any) {
+			this.createOne = async () => {
+				throw [new FailedValidationError({ path: [], field: 'sql', type: 'custom_api_table_blocked' as never })];
+			};
+		} as never);
+
+		const error = await writeRows(
+			[
+				row({
+					id: 'endpoints/endpoint:GET:/a',
+					group: 'endpoints',
+					kind: 'endpoint',
+					key: 'GET:/a',
+					state: 'source_only',
+					source: { name: 'N', method: 'GET', path: '/a' },
+				}),
+			],
+			ctx,
+		).catch((e) => e);
+
+		expect(Array.isArray(error)).toBe(true);
+		expect(error[0].extensions).toMatchObject({ field: 'sql', row: 'endpoints/endpoint:GET:/a' });
+	});
+
 	test('a failed write names its row in the error', async () => {
 		log.fail = 'policies.createOne';
 		const error = await writeRows(
@@ -453,6 +517,12 @@ describe('afterCommit', () => {
 		await afterCommit(new Set(), [], ctx);
 		expect(managers.cache).not.toHaveBeenCalled();
 		expect(managers.flows).not.toHaveBeenCalled();
+		expect(managers.endpoints).not.toHaveBeenCalled();
+	});
+
+	test('spec 042 (R5): written endpoints reload the definitions of every replica after the commit', async () => {
+		await afterCommit(new Set(['endpoints']), [], ctx);
+		expect(managers.endpoints).toHaveBeenCalledTimes(1);
 	});
 });
 

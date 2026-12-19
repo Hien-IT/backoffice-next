@@ -17,6 +17,8 @@ export default function setup(): () => void {
 		appendFileSync(ENV_FILE, 'PRESSURE_LIMITER_ENABLED=false\n');
 		// Spec 021 (standalone.test.ts): the cache status header shows the flush after a migration.
 		appendFileSync(ENV_FILE, 'CACHE_STATUS_HEADER=x-cache-status\n');
+		// Spec 042 (T070): Custom API on, so custom-api.test.ts reaches /api/* on every replica (DR ignores the variable).
+		appendFileSync(ENV_FILE, 'BACKOFFICE_CUSTOM_API_ENABLED=true\n');
 	}
 	compose('--profile', 'extensions-test', 'up', '-d', '--wait', '--wait-timeout', '600');
 

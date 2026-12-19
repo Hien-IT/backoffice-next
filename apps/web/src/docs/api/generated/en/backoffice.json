@@ -4672,6 +4672,234 @@
 			"backofficeOnly": true,
 			"access": "authenticated",
 			"anchor": "call-a-custom-endpoint"
+		},
+		{
+			"id": "callCustomApiPost",
+			"method": "POST",
+			"path": "/api/{path}",
+			"summary": "Call a custom POST endpoint",
+			"description": "Runs the steps of the POST endpoint whose path matches, in order, in one transaction: a failing step, an `insert` or `update` step whose affected rows fall outside `min_rows`..`max_rows`, or a step with output columns that returns no row rolls every step back. The output columns of a step become `:<step>_<column>` for the later steps. Parameters in the path, query and body as declared; the body is a JSON object. The answer is the rows of the last step (cut to the row limit of the endpoint), `{ affected }` when the last step is an `insert` or `update` that returns no row, or `[]`. After the commit the response cache is cleared when `CACHE_AUTO_PURGE` is on. Each call writes one log line without the body or parameter values; no activity, no revision. Order of answers and conditions as for `GET`.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "path",
+					"type": "string",
+					"required": true,
+					"description": "Path of the endpoint, which can have several segments; a literal segment beats a `:name` segment, a trailing `/` does not count.",
+					"lang": "en"
+				}
+			],
+			"body": {
+				"contentType": "application/json",
+				"required": false,
+				"schema": {
+					"type": "object",
+					"description": "The declared `body` parameters.",
+					"example": {
+						"customer": 7,
+						"total": 120
+					}
+				}
+			},
+			"responses": [
+				{
+					"status": "200",
+					"description": "Successful request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"oneOf": [
+									{
+										"type": "array",
+										"items": {
+											"type": "object"
+										}
+									},
+									{
+										"type": "object",
+										"properties": {
+											"affected": {
+												"type": "integer"
+											}
+										}
+									}
+								],
+								"description": "The rows of the last step, or `{ affected }` when the last step returns no row.",
+								"example": [
+									{
+										"id": 51
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"status": "400",
+					"description": "A wrong parameter; a rejected step (`CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW`, `CUSTOM_API_STEP_MISSING_COLUMN`, with `step`); a unique or foreign key violation (`RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`, without table, column or value names). Every step was rolled back."
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "The caller has no policy in the endpoint's list"
+				},
+				{
+					"status": "404",
+					"description": "No active endpoint matches the method and path"
+				},
+				{
+					"status": "500",
+					"description": "The database reported an error or the timeout passed; `database_code` only, never the database message; every step was rolled back"
+				}
+			],
+			"rest": "curl -X POST \"https://backoffice.example.com/api/<path>\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"customer\":7,\"total\":120}'",
+			"graphql": false,
+			"responseExample": {
+				"data": [
+					{
+						"id": 51
+					}
+				]
+			},
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "call-a-custom-post-endpoint"
+		},
+		{
+			"id": "callCustomApiPatch",
+			"method": "PATCH",
+			"path": "/api/{path}",
+			"summary": "Call a custom PATCH endpoint",
+			"description": "As `POST`, for the PATCH endpoint whose path matches.",
+			"lang": "en",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "path",
+					"type": "string",
+					"required": true,
+					"description": "Path of the endpoint, which can have several segments; a literal segment beats a `:name` segment, a trailing `/` does not count.",
+					"lang": "en"
+				}
+			],
+			"body": {
+				"contentType": "application/json",
+				"required": false,
+				"schema": {
+					"type": "object",
+					"description": "The declared `body` parameters.",
+					"example": {
+						"customer": 7,
+						"total": 120
+					}
+				}
+			},
+			"responses": [
+				{
+					"status": "200",
+					"description": "Successful request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"oneOf": [
+									{
+										"type": "array",
+										"items": {
+											"type": "object"
+										}
+									},
+									{
+										"type": "object",
+										"properties": {
+											"affected": {
+												"type": "integer"
+											}
+										}
+									}
+								],
+								"description": "The rows of the last step, or `{ affected }` when the last step returns no row.",
+								"example": [
+									{
+										"id": 51
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"status": "400",
+					"description": "A wrong parameter; a rejected step (`CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW`, `CUSTOM_API_STEP_MISSING_COLUMN`, with `step`); a unique or foreign key violation (`RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`, without table, column or value names). Every step was rolled back."
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "The caller has no policy in the endpoint's list"
+				},
+				{
+					"status": "404",
+					"description": "No active endpoint matches the method and path"
+				},
+				{
+					"status": "500",
+					"description": "The database reported an error or the timeout passed; `database_code` only, never the database message; every step was rolled back"
+				}
+			],
+			"rest": "curl -X PATCH \"https://backoffice.example.com/api/<path>\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"customer\":7,\"total\":120}'",
+			"graphql": false,
+			"responseExample": {
+				"data": [
+					{
+						"id": 51
+					}
+				]
+			},
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "call-a-custom-patch-endpoint"
 		}
 	],
 	"schemas": {

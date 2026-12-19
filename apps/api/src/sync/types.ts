@@ -12,6 +12,8 @@ export const GROUP_KEYS = [
 	'indexes',
 	'folders',
 	'extensions',
+	// Spec 042 (D-237.4): the Custom API definitions.
+	'endpoints',
 ] as const;
 
 export type GroupKey = (typeof GROUP_KEYS)[number];
@@ -54,6 +56,8 @@ export interface SyncState {
 	indexes?: Row[];
 	folders?: Row[];
 	extensions?: SyncExtension[];
+	/** Spec 042 (D-237.4, contracts/sync.md). */
+	endpoints?: Row[];
 }
 
 export type RowState = 'same' | 'changed' | 'source_only' | 'target_only';

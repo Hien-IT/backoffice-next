@@ -4672,6 +4672,234 @@
 			"backofficeOnly": true,
 			"access": "authenticated",
 			"anchor": "goi-mot-endpoint-tuy-chinh"
+		},
+		{
+			"id": "callCustomApiPost",
+			"method": "POST",
+			"path": "/api/{path}",
+			"summary": "Gọi một endpoint tùy chỉnh POST",
+			"description": "Chạy các bước của endpoint POST có path khớp, theo thứ tự trong một transaction: một bước lỗi, số dòng bị ảnh hưởng của một bước `insert`, `update` ngoài khoảng `min_rows`..`max_rows`, hoặc một bước có cột xuất ra mà không trả dòng thì mọi bước bị hoàn lại. Cột xuất ra của một bước thành `:<bước>_<cột>` cho các bước sau. Tham số ở path, query và body theo khai báo; body là một object JSON. Câu trả lời là các dòng của bước cuối (cắt theo số dòng của endpoint), `{ affected }` khi bước cuối là `insert`, `update` không trả dòng, hoặc `[]`. Sau khi commit, cache câu trả lời được xóa khi `CACHE_AUTO_PURGE` bật. Mỗi lần gọi ghi một dòng log không có body hay giá trị tham số; không có activity, revision. Thứ tự trả lời và điều kiện như `GET`.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "path",
+					"type": "string",
+					"required": true,
+					"description": "Path của endpoint, có thể gồm nhiều đoạn; đoạn chữ thắng đoạn `:tên`, dấu `/` cuối không tính.",
+					"lang": "vi"
+				}
+			],
+			"body": {
+				"contentType": "application/json",
+				"required": false,
+				"schema": {
+					"type": "object",
+					"description": "Các tham số `body` đã khai báo.",
+					"example": {
+						"customer": 7,
+						"total": 120
+					}
+				}
+			},
+			"responses": [
+				{
+					"status": "200",
+					"description": "Thành công",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"oneOf": [
+									{
+										"type": "array",
+										"items": {
+											"type": "object"
+										}
+									},
+									{
+										"type": "object",
+										"properties": {
+											"affected": {
+												"type": "integer"
+											}
+										}
+									}
+								],
+								"description": "Các dòng của bước cuối, hoặc `{ affected }` khi bước cuối không trả dòng.",
+								"example": [
+									{
+										"id": 51
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"status": "400",
+					"description": "Tham số sai; bước bị từ chối (`CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW`, `CUSTOM_API_STEP_MISSING_COLUMN`, kèm `step`); vi phạm unique hoặc khóa ngoại (`RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`, không kèm tên bảng, cột hay giá trị). Mọi bước đã hoàn lại."
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Người gọi không có chính sách nào trong danh sách của endpoint"
+				},
+				{
+					"status": "404",
+					"description": "Không có endpoint đang bật nào khớp method và path"
+				},
+				{
+					"status": "500",
+					"description": "Cơ sở dữ liệu báo lỗi hoặc hết timeout; chỉ có `database_code`, không có thông báo của cơ sở dữ liệu; mọi bước đã hoàn lại"
+				}
+			],
+			"rest": "curl -X POST \"https://backoffice.example.com/api/<path>\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"customer\":7,\"total\":120}'",
+			"graphql": false,
+			"responseExample": {
+				"data": [
+					{
+						"id": 51
+					}
+				]
+			},
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "goi-mot-endpoint-tuy-chinh-post"
+		},
+		{
+			"id": "callCustomApiPatch",
+			"method": "PATCH",
+			"path": "/api/{path}",
+			"summary": "Gọi một endpoint tùy chỉnh PATCH",
+			"description": "Như `POST`, cho endpoint PATCH có path khớp.",
+			"lang": "vi",
+			"query": [],
+			"pathParams": [
+				{
+					"name": "path",
+					"type": "string",
+					"required": true,
+					"description": "Path của endpoint, có thể gồm nhiều đoạn; đoạn chữ thắng đoạn `:tên`, dấu `/` cuối không tính.",
+					"lang": "vi"
+				}
+			],
+			"body": {
+				"contentType": "application/json",
+				"required": false,
+				"schema": {
+					"type": "object",
+					"description": "Các tham số `body` đã khai báo.",
+					"example": {
+						"customer": 7,
+						"total": 120
+					}
+				}
+			},
+			"responses": [
+				{
+					"status": "200",
+					"description": "Thành công",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"data": {
+								"oneOf": [
+									{
+										"type": "array",
+										"items": {
+											"type": "object"
+										}
+									},
+									{
+										"type": "object",
+										"properties": {
+											"affected": {
+												"type": "integer"
+											}
+										}
+									}
+								],
+								"description": "Các dòng của bước cuối, hoặc `{ affected }` khi bước cuối không trả dòng.",
+								"example": [
+									{
+										"id": 51
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"status": "400",
+					"description": "Tham số sai; bước bị từ chối (`CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW`, `CUSTOM_API_STEP_MISSING_COLUMN`, kèm `step`); vi phạm unique hoặc khóa ngoại (`RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`, không kèm tên bảng, cột hay giá trị). Mọi bước đã hoàn lại."
+				},
+				{
+					"status": "401",
+					"description": "Error: Unauthorized request",
+					"schema": {
+						"type": "object",
+						"properties": {
+							"error": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "integer",
+										"format": "int64"
+									},
+									"message": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"status": "403",
+					"description": "Người gọi không có chính sách nào trong danh sách của endpoint"
+				},
+				{
+					"status": "404",
+					"description": "Không có endpoint đang bật nào khớp method và path"
+				},
+				{
+					"status": "500",
+					"description": "Cơ sở dữ liệu báo lỗi hoặc hết timeout; chỉ có `database_code`, không có thông báo của cơ sở dữ liệu; mọi bước đã hoàn lại"
+				}
+			],
+			"rest": "curl -X PATCH \"https://backoffice.example.com/api/<path>\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"customer\":7,\"total\":120}'",
+			"graphql": false,
+			"responseExample": {
+				"data": [
+					{
+						"id": 51
+					}
+				]
+			},
+			"backofficeOnly": true,
+			"access": "authenticated",
+			"anchor": "goi-mot-endpoint-tuy-chinh-patch"
 		}
 	],
 	"schemas": {

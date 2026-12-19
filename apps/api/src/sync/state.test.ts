@@ -48,6 +48,18 @@ const schema = {
 			f('user'),
 			f('role'),
 		]),
+		backoffice_endpoints: table('backoffice_endpoints', [
+			f('id'),
+			f('name'),
+			f('method'),
+			f('path'),
+			f('path_shape'),
+			f('params', 'json'),
+			f('steps', 'json'),
+			f('policies', 'json'),
+			f('row_limit', 'integer'),
+			f('timeout', 'integer'),
+		]),
 		backoffice_password_policies: table('backoffice_password_policies', [
 			f('id'),
 			f('name'),
@@ -131,7 +143,9 @@ test('settings without the encrypted fields; schema without systemFields; extens
 test('password policies come with the access group, booleans cast; the password history is never read', async () => {
 	vi.mocked(ItemsService.prototype.readByQuery).mockImplementation(async function (this: ItemsService) {
 		if (this.collection === 'backoffice_password_policies')
-			return [{ id: 'pp1', name: 'P', require_uppercase: 1, require_number: 0, lockout_attempts: 3, lockout_minutes: 60 }];
+			return [
+				{ id: 'pp1', name: 'P', require_uppercase: 1, require_number: 0, lockout_attempts: 3, lockout_minutes: 60 },
+			];
 		return [];
 	});
 
@@ -147,4 +161,43 @@ test('password policies come with the access group, booleans cast; the password 
 	// Spec 038 (FR-032): the lock state lives on directus_users, which no group reads.
 	expect(read).not.toContain('directus_users');
 	expect(JSON.stringify(state)).not.toContain('password_history');
+});
+
+// Spec 042 (contracts/sync.md, plan points 21, 22, M-16, T069).
+test('endpoints: JSON columns as arrays (text on SQLite, MySQL), no path_shape, no ids of deleted policies', async () => {
+	vi.mocked(ItemsService.prototype.readByQuery).mockImplementation(async function (this: ItemsService) {
+		if (this.collection !== 'backoffice_endpoints') return [];
+
+		return [
+			{
+				id: 'e1',
+				name: 'Paid',
+				method: 'GET',
+				path: '/orders/:status',
+				path_shape: '/orders/:',
+				params: '[{"name":"status","in":"path","type":"string"}]',
+				steps: null,
+				policies: '["p-live","p-gone"]',
+				row_limit: '100',
+				timeout: 5,
+			},
+		];
+	});
+
+	const knex = { select: () => ({ from: async () => [{ id: 'p-live' }, { id: 'p-other' }] }) };
+	const state = await readState(['endpoints'], { ...ctx, knex: knex as never });
+
+	expect(state.endpoints).toEqual([
+		{
+			id: 'e1',
+			name: 'Paid',
+			method: 'GET',
+			path: '/orders/:status',
+			params: [{ name: 'status', in: 'path', type: 'string' }],
+			steps: null,
+			policies: ['p-live'],
+			row_limit: 100,
+			timeout: 5,
+		},
+	]);
 });

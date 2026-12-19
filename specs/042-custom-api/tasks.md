@@ -374,7 +374,7 @@ schema/overview bootstrap` xanh.
 
 ### Đóng lượt 1
 
-- [ ] T060 Đóng lượt 1: kiểm lại T011 và T033a không còn điểm dừng (có thì báo chủ dự án, không commit phần phụ thuộc).
+- [X] T060 Đóng lượt 1: kiểm lại T011 và T033a không còn điểm dừng (có thì báo chủ dự án, không commit phần phụ thuộc).
       `pnpm nx run-many -t lint,typecheck -p api,@backoffice/env,@backoffice/system-data,parity-tests,web`
       (tên project của hai lib lấy từ `package.json`; [Unverified] chưa chạy lệnh này); `pnpm nx run api:test --
       custom-api create-backoffice-endpoints backoffice-endpoints`; unit của `@backoffice/env`, `@backoffice/system-data` và hai test web của
@@ -411,35 +411,35 @@ hết với mã riêng; mỗi lần gọi có một dòng log.
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T061 [P] [US3] Viết `parity/custom-api/write.test.ts` theo dòng `write.test.ts` của `cl/contracts/tests.md`: nhiều
+- [X] T061 [P] [US3] Viết `parity/custom-api/write.test.ts` theo dòng `write.test.ts` của `cl/contracts/tests.md`: nhiều
       bước commit; rollback khi một bước lỗi (SC-007); khoảng số dòng; giá trị giữa các bước (`RETURNING` trên Postgres,
       SQLite; `last_insert_id()` trên MySQL); dạng câu trả lời của bước cuối; unique, khóa ngoại 400 không kèm tên
       collection, field, giá trị; không activity, không revision; cache dùng chung chỉ bị xóa sau commit khi
       `CACHE_AUTO_PURGE` bật (đọc trước cặp parity nào bật biến đó, ghi vào `cl/research.md`). Trên Postgres và MySQL:
       hai lần gọi khóa lẫn nhau, bên bị database hủy rollback và nhận 500 chỉ có mã (theo M-6). Thêm file vào
       `REDUCED_FILES` của `tests/parity/src/suite.ts`.
-- [ ] T062 [P] [US3] Thêm vào `ca/runner.test.ts` phần ghi: commit nhiều bước; rollback; khoảng theo data-model
+- [X] T062 [P] [US3] Thêm vào `ca/runner.test.ts` phần ghi: commit nhiều bước; rollback; khoảng theo data-model
       `Bước.min_rows`, `Bước.max_rows` (dưới, trên, -1); cột của data-model `Bước.outputs` tới bước sau; ba mã
       `CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW`, `CUSTOM_API_STEP_MISSING_COLUMN` kèm tên bước; dạng câu trả
       lời (dòng, `[]`, `affected`); cắt theo `row_limit`; bước `select` và bước `with` không có khoảng; timeout áp
       cho từng bước (FR-037).
-- [ ] T063 [P] [US3] Thêm vào `api/controllers/custom-api.controller.test.ts` phần POST, PATCH: tham số `body` và kiểu
+- [X] T063 [P] [US3] Thêm vào `api/controllers/custom-api.controller.test.ts` phần POST, PATCH: tham số `body` và kiểu
       `json`; đúng một dòng log `info` cho mỗi lần gọi với endpoint, method, path của định nghĩa, user, IP, số dòng
       từng bước, thời gian, kết quả; không có body hay giá trị tham số trong dòng đó (SC-008); `shouldClearCache` chỉ
       được gọi sau commit.
 
 ### Implementation for User Story 3
 
-- [ ] T064 [US3] Thêm `runWrite` vào `ca/runner.ts`: vòng lặp các bước (data-model `Bước.name`, `.sql`) trong một
+- [X] T064 [US3] Thêm `runWrite` vào `ca/runner.ts`: vòng lặp các bước (data-model `Bước.name`, `.sql`) trong một
       `knex.transaction`, timeout cho từng bước (FR-037), số dòng bị ảnh hưởng theo vendor (kết quả T009) so với
       `Bước.min_rows`, `.max_rows`, cột của `Bước.outputs` thành bind cho bước sau, ba mã lỗi của D-237.5 định nghĩa trong
       `ca/runner.ts` (không thêm vào danh sách mã port), `translateDatabaseError` rồi bỏ collection, field, giá trị
       (R13).
-- [ ] T065 [US3] Thêm POST, PATCH vào `api/controllers/custom-api.controller.ts` (bỏ nhánh 404 tạm của T033): kiểm tham
+- [X] T065 [US3] Thêm POST, PATCH vào `api/controllers/custom-api.controller.ts` (bỏ nhánh 404 tạm của T033): kiểm tham
       số `body`, gọi `runWrite`, ghi một dòng log sau commit hoặc rollback, rồi `shouldClearCache` và `cache.clear()`
       sau commit (R12; đọc `api/utils/should-clear-cache.ts` trước và ghi vào `cl/research.md` nó nhận collection rỗng
       thế nào).
-- [ ] T066 [US3] Thêm mục `POST /api/{path}` và `PATCH /api/{path}` vào `apps/web/src/docs/api/supplement/backoffice.yaml`
+- [X] T066 [US3] Thêm mục `POST /api/{path}` và `PATCH /api/{path}` vào `apps/web/src/docs/api/supplement/backoffice.yaml`
       và `apps/web/src/docs/api/supplement/en.json`, chạy `apps/web/scripts/sync-docs-api.mjs`.
 
 **Checkpoint**: endpoint ghi chạy được qua `curl`, rollback đúng trên ba vendor.
@@ -456,20 +456,20 @@ vendor; `sync/endpoints` xanh ở profile `sync`; `deploy/custom-api` xanh trên
 
 ### Tests for User Story 6 (MANDATORY) ⚠️
 
-- [ ] T067 [P] [US6] Viết `parity/custom-api/policy-delete.test.ts`: xóa policy ở Backoffice gỡ id khỏi hai endpoint
+- [X] T067 [P] [US6] Viết `parity/custom-api/policy-delete.test.ts`: xóa policy ở Backoffice gỡ id khỏi hai endpoint
       (SC-012); xóa ở Directus để lại id mồ côi, không lỗi; thêm file vào `REDUCED_FILES` của
       `tests/parity/src/suite.ts`. Thêm vào `api/services/policies.service.test.ts`: gỡ id
       trong cùng transaction; lỗi khi xóa thì cột `policies` nguyên.
-- [ ] T068 [P] [US6] Viết `parity/sync/endpoints.test.ts` (profile `sync`, Postgres) theo `cl/contracts/tests.md`: so
+- [X] T068 [P] [US6] Viết `parity/sync/endpoints.test.ts` (profile `sync`, Postgres) theo `cl/contracts/tests.md`: so
       sánh, phụ thuộc policy thiếu, áp dụng, gọi endpoint ở cả hai node đích, file export mang nhóm; đọc trước profile
       `sync` có node nào cờ tắt, không có thì ca "cờ tắt ở đích vẫn ghi được" (FR-061) làm bằng unit.
-- [ ] T069 [P] [US6] Thêm ca vào test có sẵn của `api/sync/` (`groups.test.ts`, test của `diff.ts`, `source.ts`,
+- [X] T069 [P] [US6] Thêm ca vào test có sẵn của `api/sync/` (`groups.test.ts`, test của `diff.ts`, `source.ts`,
       `apply.ts`, `state.ts`) và `api/services/backoffice-sync.service.test.ts`: danh sách nhóm và `WRITE_ORDER`; bốn
       trạng thái; phụ thuộc policy; khác vendor thì mọi dòng `endpoint` không chọn được kèm lý do và `apply` từ chối
       dòng được chọn, các nhóm khác chạy; MariaDB và MySQL cùng loại; trạng thái bỏ `path_shape` và id policy mồ côi
       (điểm 22); `apply` gọi service và phát `reload`; một định nghĩa không qua kiểm khi lưu (câu bị chặn, trùng hình
       dạng path) làm cả lần áp dụng rollback và lý do được báo (FR-048).
-- [ ] T070 [P] [US6] Viết `parity/deploy/custom-api.test.ts` (3 replica) theo `cl/contracts/tests.md`: tạo ở replica 1,
+- [X] T070 [P] [US6] Viết `parity/deploy/custom-api.test.ts` (3 replica) theo `cl/contracts/tests.md`: tạo ở replica 1,
       gọi ở replica 2 và 3 trong dưới 1 giây (SC-010); sửa, tắt, xóa ở replica 2, kiểm ở replica 3. Đo thời gian thật
       vài lần trước và ghi vào `cl/research.md`, rồi mới đặt ngưỡng 1 giây vào test; số đo trên 1 giây thì dừng, báo
       chủ dự án. Đọc trước bộ deploy
@@ -477,14 +477,22 @@ vendor; `sync/endpoints` xanh ở profile `sync`; `deploy/custom-api` xanh trên
 
 ### Implementation for User Story 6
 
-- [ ] T071 [US6] Sửa `PoliciesService.deleteMany` ở `api/services/policies.service.ts`: một transaction bao việc gỡ id
+- [X] T071 [US6] Sửa `PoliciesService.deleteMany` ở `api/services/policies.service.ts`: một transaction bao việc gỡ id
       khỏi cột `policies` của các endpoint và lệnh xóa policy, phát `reload` sau commit (R11); ghi
       `// Backoffice (spec 042, D-237)`.
-- [ ] T072 [US6] Thêm nhóm `endpoints` vào `api/sync/types.ts`, `groups.ts`, `state.ts`, `apply.ts`, `source.ts`,
+- [X] T072 [US6] Thêm nhóm `endpoints` vào `api/sync/types.ts`, `groups.ts`, `state.ts`, `apply.ts`, `source.ts`,
       `diff.ts` và `api/services/backoffice-sync.service.ts` theo R14 và `cl/contracts/sync.md`; đo M-16 (cột JSON qua
       `readState()` trên MySQL, SQLite) và ghi vào `cl/research.md`, thêm cast nếu là chuỗi. `apply` ghi
       qua `BackofficeEndpointsService` nên mọi kiểm khi lưu chạy (FR-048). `parity/sync/endpoints.test.ts` đã thuộc
       `FULL_FILES` qua `src/sync/**`; hai file `write`, `policy-delete` vào `REDUCED_FILES` ở T061, T067.
+
+**Ghi chú lượt 2 (2026-12-19)**: (1) lỗi unique và khóa ngoại được dịch ở controller qua `callerError` của
+`ca/errors.ts` (gọi `translateDatabaseError`, bỏ collection, field, giá trị), không ở `ca/runner.ts` như T064 viết:
+`translateDatabaseError` dùng database chung, bộ chạy giữ thuần. (2) Người gọi ngắt kết nối: mã lỗi đổi thành
+`CLIENT_CLOSED` (cả GET), dòng log ghi `rollback (CLIENT_CLOSED)`. (3) M-16: SQLite chuỗi, MySQL mảng; `readEndpoints`
+cast trên mọi vendor. (4) M-18: lan truyền 9–35 ms trên 3 replica, test giữ ngưỡng 1 giây, không dừng. (5) Hai node đích
+của profile `sync` bật cờ, nên FR-061 là unit (`custom-api.controller.test.ts`). (6) Khác vendor: dòng `endpoint` có
+`selectable: false`, lý do `sync_vendor_mismatch`; `apply` từ chối qua `validateSelection` vì đọc lại hai bên rồi so lại.
 
 ### Đóng lượt 2
 

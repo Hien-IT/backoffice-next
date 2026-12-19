@@ -4,7 +4,10 @@ import type { AbstractServiceOptions, MutationOptions, Policy, PrimaryKey } from
 import { UserIntegrityCheckFlag } from '@backoffice/types';
 import { getMatch } from 'ip-matching';
 import { clearSystemCache } from '../cache.js';
+import { reloadDefinitions } from '../custom-api/definitions.js';
 import { clearCache as clearPermissionsCache } from '../permissions/cache.js';
+import { transaction } from '../utils/transaction.js';
+import { removePolicies } from './backoffice-endpoints.service.js';
 import { ItemsService } from './items.service.js';
 
 export class PoliciesService extends ItemsService<Policy> {
@@ -101,7 +104,24 @@ export class PoliciesService extends ItemsService<Policy> {
 		opts.userIntegrityCheckFlags = UserIntegrityCheckFlag.All;
 		opts.onRequireUserIntegrityCheck?.(opts.userIntegrityCheckFlags);
 
-		const result = await super.deleteMany(keys, opts);
+		// Backoffice (spec 042, D-237, R11): the ids also leave the `policies` list of every Custom API endpoint, in the
+		// same transaction as the delete (the DR delete runs through ItemsService on that transaction); the definitions
+		// reload on every replica after the commit.
+		let endpointsChanged = 0;
+
+		const result = await transaction(this.knex, async (trx) => {
+			endpointsChanged = await removePolicies(trx, keys);
+
+			const service = new ItemsService<Policy>('directus_policies', {
+				knex: trx,
+				schema: this.schema,
+				accountability: this.accountability,
+			});
+
+			return service.deleteMany(keys, opts);
+		});
+
+		if (endpointsChanged > 0) await reloadDefinitions();
 
 		// Backoffice (spec 025, FR-021): the import/export permission rows of the policies (no foreign key cascades them;
 		// the table is there once start passed, test databases may lack it).

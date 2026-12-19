@@ -6,11 +6,13 @@ import type { Accountability, PrimaryKey, SchemaOverview, Snapshot, SnapshotDiff
 import { fetchGlobalAccessForRoles, fetchGlobalAccessForUser } from '@backoffice/utils/node';
 import type { Knex } from 'knex';
 import { flushCaches } from '../cache.js';
+import { reloadDefinitions } from '../custom-api/definitions.js';
 import { getExtensionManager } from '../extensions/index.js';
 import { getFlowManager } from '../flows.js';
 import { clearCache as clearPermissionsCache } from '../permissions/cache.js';
 import { fetchRolesTree } from '../permissions/lib/fetch-roles-tree.js';
 import { AccessService } from '../services/access.service.js';
+import { BackofficeEndpointsService } from '../services/backoffice-endpoints.service.js';
 import { BackofficeIndexesService } from '../services/backoffice-indexes.service.js';
 import { BackofficePermissionsService } from '../services/backoffice-permissions.service.js';
 import { BackofficePasswordPoliciesService } from '../services/backoffice-password-policies.service.js';
@@ -26,7 +28,7 @@ import { RolesService } from '../services/roles.service.js';
 import { TranslationsService } from '../services/translations.service.js';
 import { applyDiff } from '../utils/apply-diff.js';
 import { getSnapshotDiff } from '../utils/get-snapshot-diff.js';
-import { tableKind, WRITE_ORDER } from './groups.js';
+import { strip, tableKind, WRITE_ORDER } from './groups.js';
 import type { GroupKey, Row, SyncIndexResult, SyncResult, SyncRow } from './types.js';
 
 export interface ApplyContext {
@@ -44,8 +46,12 @@ async function attempt<T>(row: SyncRow, write: () => Promise<T>): Promise<T> {
 	try {
 		return await write();
 	} catch (error) {
-		if (isBackofficeError(error))
-			(error as { extensions: Record<string, unknown> }).extensions = { ...(error.extensions ?? {}), row: row.id };
+		// Spec 042 (FR-048): the save-time checks of an endpoint answer one error per issue, in an array.
+		for (const item of Array.isArray(error) ? error : [error]) {
+			if (isBackofficeError(item))
+				(item as { extensions: Record<string, unknown> }).extensions = { ...(item.extensions ?? {}), row: row.id };
+		}
+
 		throw error;
 	}
 }
@@ -103,6 +109,11 @@ function services(ctx: ApplyContext) {
 		operation: new ItemsService('directus_operations', o),
 		dashboard: new DashboardsService(o),
 		panel: new PanelsService(o),
+		// Spec 042 (FR-048): every save-time check runs. Built on use: its constructor refuses a vendor Custom API does
+		// not run on, which must not stop the other groups.
+		get endpoint() {
+			return new BackofficeEndpointsService(o);
+		},
 	};
 }
 
@@ -235,14 +246,17 @@ async function writeRow(row: SyncRow, s: Services): Promise<void> {
 	const kind = tableKind(row.kind)!;
 	const source = row.source!;
 
+	// Spec 042: the endpoint service takes the definition columns only (id, path_shape, dates refused).
+	const data = row.kind === 'endpoint' ? strip(kind, source) : source;
+
 	if (row.state === 'source_only') {
-		await service.createOne(source);
+		await service.createOne(data);
 		return;
 	}
 
 	// Matched by id: the key is the id; matched by a natural key: the target row keeps its own id.
 	const id = (kind.key[0] === 'id' ? source['id'] : row.target!['id']) as PrimaryKey;
-	await service.updateOne(id, without(source, 'id'));
+	await service.updateOne(id, without(data, 'id'));
 }
 
 /** Writes the ticked non-schema rows: deletes in the reverse order, then creates and updates, settings, extensions. */
@@ -341,6 +355,8 @@ export async function afterCommit(
 	}
 
 	if (written.has('flows')) await step('flows', () => getFlowManager().reload());
+	// Spec 042 (R5): the service published before the commit; the replicas read the committed definitions now.
+	if (written.has('endpoints')) await step('endpoints', () => reloadDefinitions());
 
 	if (written.has('extensions')) {
 		await step('extensions', async () => {

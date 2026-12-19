@@ -100,7 +100,7 @@ báo chủ dự án, không viết code phụ thuộc vào nó.
 - **Lưới an toàn** (chốt 2026-12-19, điểm 20 của plan): biến trong tiến trình giữ thời điểm nạp; lần gọi đầu tiên sau 60 giây nạp lại từ
   bảng (không timer). Một thông điệp bus bị mất giữ định nghĩa cũ tối đa 60 giây (G-8), khác flows và
   `collection-toggles`, là hai mẫu không có lưới này. Chi phí: một câu `select` trên `backoffice_endpoints` mỗi 60 giây
-  ở mỗi tiến trình đang nhận request `/api/*`. SC-010 (dưới 1 giây, điểm 15) dựa vào bus; [Unverified] chưa đo.
+  ở mỗi tiến trình đang nhận request `/api/*`. SC-010 (dưới 1 giây, điểm 15) dựa vào bus; đo ở lượt 2: 9–35 ms (M-18).
 - **Alternatives**: `localSchemaCache` + kênh `schemaChanged` (mỗi lần sửa endpoint xóa cả schema cache của mọi
   replica); đọc DB ở mỗi request (một câu query thêm cho mọi lần gọi `/api/*`).
 
@@ -268,7 +268,10 @@ báo chủ dự án, không viết code phụ thuộc vào nó.
   chốt cho trường hợp Directus cùng Redis có extension tên `api` ghi cache.
 - **Sau commit của lệnh ghi** (FR-055): `if (shouldClearCache(cache, undefined)) await cache.clear()` với `cache` của
   `getCache()` (`items.service.ts:61`, `:425`). Không có collection để so với `CACHE_AUTO_PURGE_IGNORE_LIST`.
-  [Unverified] `shouldClearCache` nhận collection rỗng thế nào (`should-clear-cache.ts:13-31`); lượt 2 đọc.
+  Đọc ở lượt 2 (`should-clear-cache.ts:13-31`): collection rỗng bỏ qua bước so với `CACHE_AUTO_PURGE_IGNORE_LIST`;
+  `opts` rỗng thì `autoPurgeCache !== false` đúng; vậy hàm trả `true` khi `CACHE_AUTO_PURGE` bật và có cache. Controller
+  gọi `shouldClearCache(cache)`. Ba file env của cặp chính parity (`postgres.env`, `mysql.env`, `sqlite3.env`) đều bật
+  `CACHE_AUTO_PURGE` và `CACHE_STATUS_HEADER`, nên `write.test.ts` kiểm xóa cache trên ba vendor.
 
 ## R13. POST, PATCH: các bước trong một transaction
 
@@ -319,8 +322,9 @@ Chi tiết ở [contracts/sync.md](./contracts/sync.md).
   (điểm 12). Phương án đã bỏ: từ chối cả request như nhóm `schema`.
 - **Cờ tắt ở đích** (FR-061): service không đọc cờ (chỉ controller đọc), nên sync ghi được.
 - **Sau commit**: phát `reload` (R5) trong `afterCommit` (`apply.ts:321-389`).
-- [Unverified] Cột JSON tới code sync là mảng hay chuỗi trên MySQL, SQLite: sync đọc bằng `ItemsService` với schema
-  chưa vá (`state.ts:40-49`), chỉ `BackofficeIndexesService` thêm `cast-json`. Lượt 2 đo và sửa nếu cần (M-16).
+- Cột JSON tới code sync (M-16, lượt 2): trên SQLite là chuỗi (đo); `readEndpoints` trong `state.ts` đưa `params`,
+  `steps`, `policies` qua `fromJson` trên mọi vendor, bỏ `path_shape` và id policy không còn trong `directus_policies`.
+  MySQL 8: mảng (đo bằng knex). `fromJson` nhận cả mảng lẫn chuỗi nên kết quả như nhau.
 - Web: `GROUP_KEYS` chép ở `routes/sync/types.ts:2-13`; `SyncGroupPicker.vue:24-31` tự lặp; thêm chuỗi
   `sync_group_endpoints`, `sync_kind_endpoint` và câu lý do.
 
@@ -356,7 +360,8 @@ Chi tiết ở [contracts/tests.md](./contracts/tests.md).
 - [Inference] `getDatabaseClient` trả `mysql` cho cả MariaDB và MySQL 5.7, `postgres` cho Postgres 10: ba profile đó
   được coi là vendor hỗ trợ nhưng chỉ chạy ở `nightly.yml` (thủ công). Chưa đo (chốt 2026-12-19, điểm 12 của plan).
 - **Deploy**: `tests/parity/src/deploy/custom-api.test.ts` theo `backoffice-permissions.test.ts` (ghi ở `replicaUrl(1)`,
-  đọc ở `replicaUrl(2)`). [Unverified] bộ deploy truyền biến môi trường cho replica thế nào; lượt 2 đọc.
+  đọc ở `replicaUrl(2)`). Đọc ở lượt 2: Directus và các replica BE đọc chung một file env (`.env.deploy-test`, do
+  `init-env.sh` tạo trong `global-setup.ts`); cờ được thêm vào file đó (Directus bỏ qua biến).
 - **Compose, Helm**: đọc code thấy **không có** danh sách biến `BACKOFFICE_*` nào trong `deploy/compose` (dùng
   `env_file` chung) hay `deploy/helm` (`envFrom` ConfigMap của Directus, `values.yaml` không có danh sách env). Biến mới
   vì vậy được ghi ở `deploy/README.md` (cạnh mục D-236, `:149-160`) và một dòng chú thích trong `.env.example` của
@@ -394,7 +399,7 @@ Chi tiết ở [contracts/tests.md](./contracts/tests.md).
 Như khối `/speckit.tasks` của guide: lượt 1 đo và API đọc; lượt 2 API ghi, xóa policy, sync, deploy; lượt 3 web và docs,
 chỉ bắt đầu sau khi design owner duyệt Q-60.
 
-## Số đo của lượt 1 (và lượt 2 cho M-16)
+## Số đo của lượt 1 (và lượt 2 cho M-16, M-18)
 
 Mỗi mục: viết thành unit test hoặc ca parity, ghi kết quả vào bảng này. Cột "Mong đợi" là điều spec hoặc quyết định trên
 dựa vào; kết quả khác → dừng, báo chủ dự án.
@@ -416,8 +421,9 @@ dựa vào; kết quả khác → dừng, báo chủ dự án.
 | M-13 | `/api/x` với extension tên `api`: cờ bật và cờ tắt | — | bật: Custom API trả lời; tắt: extension trả lời | **Khớp.** Bản build local trên SQLite với một endpoint extension `id: 'api'` (`router.all('/x')`). Cờ tắt: `GET`, `POST`, `HEAD`, `OPTIONS /api/x` → 200 của extension; `/backoffice/custom-apis` và `/api/nothing` → 404 `ROUTE_NOT_FOUND` của handler 404. Cờ bật: `GET /api/x` → 200 của endpoint Custom API; `POST`, `PATCH`, `DELETE`, `OPTIONS /api/x` → 404 của Custom API, extension không nhận request nào (G-5). |
 | M-14 | `HEAD`, `OPTIONS` tới `/api/x` | — | ghi lại hành vi vào contract | **Đo, đã ghi vào contract.** Route khác của API: `HEAD` đi vào handler `GET` (200, không body); `OPTIONS` có `Allow` cho path trong `router-options.ts`, 404 cho `/backoffice/*`. Bản đầu của controller trả 404 cho `HEAD`; đã sửa để `HEAD` chạy endpoint `GET` như mọi route (unit test). `OPTIONS /api/x`: có user → 404; không user → 401 (dòng 2 của bảng thứ tự trả lời); preflight khi `CORS_ENABLED` do middleware CORS trả lời trước controller [Inference, chưa đo với CORS bật]. |
 | M-15 | Danh sách key của `sanitizeQuery`; `?filter=` sai dạng tới `/api/x` | — | danh sách tên nêu trong trang hướng dẫn; `sanitizeQuery` có sửa `req.query` không | **Đo.** `sanitizeQuery` không sửa `req.query`: tham số query tên `filter`, `limit`, `fields` nhận đúng giá trị chuỗi (`fields=a,b` → `"a,b"`). Nhưng nó kiểm trước controller: `filter` không phải JSON → 400 `Invalid JSON for filter object`; `meta` khác `total_count`, `filter_count` → 400; `alias` không phải object → 400; `aggregate=x` → 500 (có sẵn ở mọi route, ví dụ `/server/info?aggregate=x`). `sort`, `search`, `export`, `deep`, `page`, `offset`, `groupBy`, `version` qua được middleware và chỉ bị từ chối khi không khai báo. Câu trả lời 400 đó giống nhau cho mọi path và cả khi chưa đăng nhập (đo `/api/nothing?filter=abc`). Trang hướng dẫn nêu: tránh `filter`, `meta`, `alias`, `aggregate` làm tên tham số query. |
-| M-16 | Cột JSON của `backoffice_endpoints` qua `readState()` của sync | MySQL, SQLite | mảng; nếu là chuỗi thì thêm cast | chưa đo |
+| M-16 | Cột JSON của `backoffice_endpoints` qua `readState()` của sync | MySQL, SQLite | mảng; nếu là chuỗi thì thêm cast | **SQLite: chuỗi** (đọc thẳng file DB của cặp parity, lượt 2: `params`, `policies` là `string`). **MySQL 8: mảng** (mysql2 tự đọc cột `json`; đo bằng knex trên database của cặp parity, không qua `ItemsService`). Đã thêm cast (`fromJson` trong `readEndpoints`, mọi vendor); cast nhận cả hai dạng. |
 | M-17 | Tạo, sửa, xóa `backoffice_password_policies` có ghi activity, revision không | Postgres | ghi lại; sửa Assumptions của spec cho khớp | **Đo: có ghi.** Postgres, qua `POST/PATCH/DELETE /backoffice/password-policies`: `directus_activity` có ba dòng `create`, `update`, `delete`; `directus_revisions` có một dòng cho `create` và một cho `update`, `data` là **cả dòng** (với 042 là cả câu SQL và tham số), `delta` là phần đổi; `delete` không có revision. Theo điểm 14 của plan: sửa Assumptions của spec. |
+| M-18 | Thời gian từ lúc tạo, sửa, tắt, xóa endpoint ở một replica tới lúc replica khác trả lời theo định nghĩa mới | Postgres, 3 replica (`deploy/compose`) | dưới 1 giây (SC-010) | **Khớp.** Bản build local của lượt 2, 2026-12-19: 10 lần đo (5 endpoint, replica 2 và 3) 9, 10, 11, 11, 12, 12, 12, 18, 27, 35 ms; sửa, tắt, xóa ở replica 2 thấy ở replica 3 dưới 1 giây (ngưỡng của test; thời gian từng bước không in ra). Test giữ ngưỡng 1 giây. |
 
 Số đo ngày 2026-12-19 (T003–T010), script ở thư mục scratchpad của phiên, không commit: Postgres 13.16 (postgis
 13-3.4-alpine), MySQL 8.4.13 (`mysql:8`), SQLite qua sqlite3 5.1.7; knex 3.1.0, pg 8.16.3, mysql2 3.22.6. M-13..M-15 đo

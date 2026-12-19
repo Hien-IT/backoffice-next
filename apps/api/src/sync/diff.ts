@@ -18,7 +18,11 @@ export interface DiffContext {
 		roles: Set<string>;
 		/** Spec 035 (FR-055): password policies at the target, for the settings default. */
 		passwordPolicies?: Set<string>;
+		/** Spec 042 (FR-059): access policies at the target that the source endpoints list. */
+		policies?: Set<string>;
 	};
+	/** Spec 042 (FR-060): false when the two sides run different databases; the endpoints cannot be ticked. */
+	sameVendor?: boolean;
 }
 
 /** Deterministic JSON for deep comparisons (object keys sorted). */
@@ -339,6 +343,8 @@ const tableState = (state: SyncState, kind: string): Row[] => {
 			return state.indexes ?? [];
 		case 'folder':
 			return state.folders ?? [];
+		case 'endpoint':
+			return state.endpoints ?? [];
 		default:
 			return [];
 	}
@@ -377,6 +383,7 @@ export function diffStates(
 		flow: (r) => String(r['name']),
 		dashboard: (r) => String(r['name']),
 		index: (r) => `${r['collection']} · ${r['name']}`,
+		endpoint: (r) => `${r['method']} ${r['path']}`,
 	};
 
 	let rows: SyncRow[] = [];
@@ -392,6 +399,16 @@ export function diffStates(
 
 	if (groups.includes('settings')) rows.push(...diffSettings(source.settings, target.settings, ctx));
 	if (groups.includes('extensions')) rows.push(...diffExtensions(source.extensions, target.extensions));
+
+	// Spec 042 (FR-060, design session 2026-12-19): SQL written for one database is not offered to another; the other
+	// groups of the request run (MariaDB and MySQL are one vendor name).
+	if (ctx.sameVendor === false) {
+		for (const r of rows) {
+			if (r.kind !== 'endpoint') continue;
+			r.selectable = false;
+			r.reason = 'sync_vendor_mismatch';
+		}
+	}
 
 	rows = link(rows, target, groups, ctx);
 	markDuplicateNames(rows, target);
@@ -413,6 +430,7 @@ const GROUP_ORDER: GroupKey[] = [
 	'indexes',
 	'folders',
 	'extensions',
+	'endpoints',
 ];
 
 const isAdminPolicy = (row: Row | undefined) => row?.['admin_access'] === true;
@@ -483,6 +501,14 @@ function link(rows: SyncRow[], target: SyncState, groups: readonly GroupKey[], c
 				needCollection(data['collection']);
 				for (const field of (data['fields'] as string[] | undefined) ?? []) {
 					r.depends.push(rowId('schema', 'field', `${data['collection']}.${field}`));
+				}
+
+				break;
+			// Spec 042 (FR-059): every listed access policy; one the target lacks blocks the row unless ticked along.
+			case 'endpoint':
+				for (const policy of (data['policies'] as string[] | undefined) ?? []) {
+					r.depends.push(rowId('access', 'policy', policy));
+					if (!ctx.targetRefs?.policies?.has(policy)) r.depends.push(`?${rowId('access', 'policy', policy)}`);
 				}
 
 				break;

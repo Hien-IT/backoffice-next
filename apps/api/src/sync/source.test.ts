@@ -133,6 +133,27 @@ describe('fetchState and filterState', () => {
 		});
 	});
 
+	// Spec 042 (D-237.4, T069): the endpoints group keeps the columns of backoffice_endpoints the target knows.
+	test('endpoints: only known columns of backoffice_endpoints; dropped when not asked for', () => {
+		const known = {
+			...schema,
+			collections: {
+				backoffice_endpoints: {
+					primary: 'id',
+					fields: Object.fromEntries(
+						['id', 'method', 'path', 'sql', 'policies'].map((f) => [f, { field: f, type: 'string', special: [] }]),
+					),
+				},
+			},
+		} as unknown as SchemaOverview;
+		const endpoints = [{ id: 'e', method: 'GET', path: '/a', sql: 'select 1', policies: ['p'], evil: 'x' }];
+
+		expect(filterState({ endpoints }, ['endpoints'], known)).toEqual({
+			endpoints: [{ id: 'e', method: 'GET', path: '/a', sql: 'select 1', policies: ['p'] }],
+		});
+		expect(filterState({ endpoints }, ['folders'], known)).toEqual({ folders: [] });
+	});
+
 	test('a state that is not an object of row arrays is an unexpected response', async () => {
 		answer(200, { data: { info, state: { folders: 'nope' } } });
 		expect((await failure(fetchState('https://source.example', TOKEN, ['folders'], schema))).status).toBe(503);

@@ -202,7 +202,11 @@ export class BackofficeSyncService {
 
 		const targetState = await readState(groups, this.context());
 		const targetRefs = await this.targetRefs(sourceState);
-		const rows = diffStates(sourceState, targetState, groups, { schema: this.schema, targetRefs });
+		const rows = diffStates(sourceState, targetState, groups, {
+			schema: this.schema,
+			targetRefs,
+			sameVendor: source.vendor === getDatabaseClient(this.knex),
+		});
 		await this.addImpact(rows);
 
 		return { hash: hashStates(sourceState, targetState, groups), source, groups, rows, sourceState, targetState };
@@ -314,13 +318,23 @@ export class BackofficeSyncService {
 	}
 
 	/** Files, folders and roles at the target that settings fields and field options of the source point at (clarify 2). */
-	private async targetRefs({ settings, schema }: SyncState) {
+	private async targetRefs({ settings, schema, endpoints }: SyncState) {
 		const refs = {
 			files: new Set<string>(),
 			folders: new Set<string>(),
 			roles: new Set<string>(),
 			passwordPolicies: new Set<string>(),
+			policies: new Set<string>(),
 		};
+
+		// Spec 042 (FR-059): the access policies the source endpoints list.
+		const listed = [...new Set((endpoints ?? []).flatMap((e) => (e['policies'] as string[] | undefined) ?? []))];
+
+		if (listed.length > 0) {
+			for (const { id } of await this.knex.select('id').from('directus_policies').whereIn('id', listed)) {
+				refs.policies.add(String(id));
+			}
+		}
 
 		// Upload folders in the field options of the source schema (FR-020).
 		const folders = [...new Set(((schema as Snapshot | undefined)?.fields ?? []).map(optionFolder))].filter(

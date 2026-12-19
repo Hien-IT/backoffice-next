@@ -64,7 +64,7 @@ export const REDUCED_FILES = [
 	'src/sync/route.test.ts',
 	// Spec 042 (FR-069): Custom API on every vendor of every push; the files skip on vendors outside Postgres, MySQL,
 	// SQLite but routes.test.ts (503).
-	'src/custom-api/{routes,definitions,read,access,cache}.test.ts',
+	'src/custom-api/{routes,definitions,read,access,cache,write,policy-delete}.test.ts',
 ];
 
 export const FULL_FILES = [
