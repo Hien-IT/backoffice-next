@@ -681,7 +681,7 @@ nhóm endpoints.
       của `SPECKIT-GUIDE.md`, và suite `custom-api` cùng D-237 vào `tests/parity/README.md`.
 - [ ] T107 Chạy các kịch bản tay của `cl/quickstart.md` trên môi trường `proxy-api` và ghi kết quả vào
       `cl/quickstart.md`; đo SC-001 (dưới 3 phút) một lần.
-- [ ] T108 Đóng lượt 3: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e` và `eslint apps/web-e2e`;
+- [X] T108 Đóng lượt 3: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e` và `eslint apps/web-e2e`;
       `pnpm nx run web:test:unit -- use-custom-apis CustomApi ParamList StepList TestRunPanel SettingsNavigation sync
       lang content sync-docs`; `pnpm --dir apps/web exec vitest run --project browser --coverage.enabled=false CustomApi
       ParamList StepList TestRunPanel`; `pnpm nx run web:build` và `web:check-bundle`; E2E `settings-custom-api`,
@@ -695,6 +695,8 @@ nhóm endpoints.
   kết quả chạy thử, lỗi database, các bước có lỗi máy chủ; editor có nhãn, mô tả, Esc rồi Tab) nằm chung trong
   `cr/CustomApiItemRoute.browser.test.ts`; ca unit của khung chạy thử (T082) nằm trong `cr/CustomApiItemRoute.test.ts`.
   `ParamList.test.ts` và `StepList.test.ts` là file unit riêng. T107 (kịch bản tay) để chủ dự án chạy, như 041.
+  T108 đóng 2026-12-20: CI 50506535450 của 595fe8bf đỏ ở `settings-sync.spec.ts` (test xuất file chưa bỏ chọn nhóm
+  Custom APIs), sửa ở 9332a11c; CI 50513320791 xanh trừ `security` (tedious GHSA-2mw9-3rwf-qwcg, chủ dự án để sau).
 
 ---
 
@@ -781,3 +783,16 @@ Directus.
   (T038), SC-007 (T061), SC-008 (T063), SC-009 (T045), SC-010 (T070), SC-011 (T068), SC-012 (T067), SC-013 (T060, T073,
   T108 qua CI), SC-014 (T079, T083, T088, T092, T094, T098), SC-015 (T049, T050).
 - Commit theo lượt, không theo task.
+
+## Phase 17: Convergence
+
+- [ ] T109 Chạy `nightly.yml` (thủ công) cho `mssql`, `oracle`, `cockroachdb` và ghi kết quả của nhánh vendor ngoài ba
+      loại trong `parity/custom-api/routes.test.ts` (T049a: route quản lý 503 `SERVICE_UNAVAILABLE` cho admin, `/api/x`
+      404 khi đã đăng nhập, 401 khi chưa) vào `cl/research.md` R16; khác FR-004 thì dừng, báo chủ dự án per FR-004
+      (partial)
+- [ ] T110 Chạy `nightly.yml` cho `maria` và `postgres10` (hai profile `getDatabaseClient` coi là `mysql`, `postgres`)
+      với suite `parity/custom-api/`, rồi ghi kết quả vào `cl/research.md` R16 thay câu "Chưa đo"; khác Postgres 13 hay
+      MySQL 8 thì dừng, báo chủ dự án per FR-004 và plan: điểm 12 (partial)
+- [X] T111 Thêm vào `cr/CustomApiItemRoute.browser.test.ts` một lượt axe ở độ rộng 1024 px (sáng và tối, form GET có
+      kết quả chạy thử và form POST có các bước): test hiện chạy ở 1440 px, E2E ở 768 và 1280 px per SC-014 và
+      `contracts/web.md` "A11y" (partial)

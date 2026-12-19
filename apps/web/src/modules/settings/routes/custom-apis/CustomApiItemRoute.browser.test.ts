@@ -1,7 +1,8 @@
 // Backoffice (spec 042, T088/T092/T094, recipe Q-60): the Custom API form in chromium: no serious axe violation in light
 // and dark (GET form with a parameter and test-run rows, a test-run database error, POST steps with server errors);
 // the SQL editor is labelled and described (note + leave hint), Esc then Tab leaves it (question 14); a server error is
-// linked to its control; the list page with its rows.
+// linked to its control; the list page with its rows. T111: the GET and POST forms again at 1024 px (contracts/web.md
+// "A11y": 768, 1024, 1280 px; E2E covers 768 and 1280).
 import { page, userEvent } from '@vitest/browser/context';
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import axe from 'axe-core';
@@ -37,6 +38,35 @@ const ENDPOINT = {
 	sql: 'select id, note, meta from orders where id = :id',
 	steps: null,
 	policies: ['p-sales'],
+	row_limit: 100,
+	timeout: 5,
+};
+
+const POST_ENDPOINT = {
+	id: 'e2',
+	name: 'Add order',
+	method: 'POST',
+	path: '/orders',
+	status: 'inactive',
+	params: [{ name: 'note', in: 'body', type: 'string', array: false, required: true }],
+	sql: null,
+	steps: [
+		{
+			name: 'add',
+			sql: 'insert into orders (note) values (:note) returning id',
+			min_rows: 1,
+			max_rows: 1,
+			outputs: ['id'],
+		},
+		{
+			name: 'back',
+			sql: 'select id, note from orders where id = :add_id',
+			min_rows: null,
+			max_rows: null,
+			outputs: [],
+		},
+	],
+	policies: [],
 	row_limit: 100,
 	timeout: 5,
 };
@@ -236,4 +266,26 @@ test('list page: axe clean in light and dark', async () => {
 	await open('/settings/custom-apis');
 	await vi.waitUntil(() => document.querySelectorAll('main tbody tr').length === 2);
 	await bothSchemes();
+});
+
+test('1024 px: the GET form with test-run rows and the POST form with steps, axe clean in light and dark', async () => {
+	await page.viewport(1024, 768);
+	expect(window.innerWidth).toBe(1024);
+	try {
+		const get = await open(`/settings/custom-apis/${ID}`, {
+			'POST /backoffice/custom-apis/test': () =>
+				json({ data: { rows: [{ id: 7, note: null, meta: { a: 1 } }], duration_ms: 4, error: null } }),
+		});
+		runButton().click();
+		await flushPromises();
+		await vi.waitUntil(() => document.querySelector('main table'));
+		await bothSchemes();
+		get.wrapper.unmount();
+
+		await open('/settings/custom-apis/e2', { 'GET /backoffice/custom-apis/e2': POST_ENDPOINT });
+		await vi.waitUntil(() => document.querySelectorAll('.CodeMirror').length === 2);
+		await bothSchemes();
+	} finally {
+		await page.viewport(1440, 900);
+	}
 });
