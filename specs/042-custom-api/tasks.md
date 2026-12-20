@@ -816,7 +816,10 @@ Directus.
       Giới hạn G-11; giá trị JSON giữa các câu bind thành chuỗi; connection bị hủy bỏ khỏi pool; log `commit` và xóa cache
       ra ngoài `try`; định nghĩa qua lại luật khi nạp per FR-034, FR-052, FR-063, G-11 (unit, parity `read.test.ts`,
       `write.test.ts`; 8663c0e3)
-- [ ] T116 Chạy `nightly.yml` cho `maria` với suite `parity/custom-api/` để đo ca "the row limit cuts the answer" (giảm
+- [X] T116 Chạy `nightly.yml` cho `maria` với suite `parity/custom-api/` để đo ca "the row limit cuts the answer" (giảm
       dần) và ca người gọi ngắt trên MariaDB per G-11
+
+  Nightly 50671152547 (2026-12-21, 8663c0e3): `custom-api/` xanh trên maria (read 9, 1 bỏ qua chỉ Postgres; write 9),
+  postgres10, mysql, sqlite3; các ca đỏ ở mọi vendor trùng danh sách của nightly 50582943533, không ca mới.
 - [ ] T117 Chạy lại tay mục 8 của quickstart với một script ghi nhiều câu trong form (bản bước đã chạy 2026-12-19) per
       FR-029..FR-037
