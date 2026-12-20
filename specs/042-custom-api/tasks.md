@@ -786,7 +786,7 @@ Directus.
 
 ## Phase 17: Convergence
 
-- [ ] T109 Chạy `nightly.yml` (thủ công) cho `mssql`, `oracle`, `cockroachdb` và ghi kết quả của nhánh vendor ngoài ba
+- [X] T109 Chạy `nightly.yml` (thủ công) cho `mssql`, `oracle`, `cockroachdb` và ghi kết quả của nhánh vendor ngoài ba
       loại trong `parity/custom-api/routes.test.ts` (T049a: route quản lý 503 `SERVICE_UNAVAILABLE` cho admin, `/api/x`
       404 khi đã đăng nhập, 401 khi chưa) vào `cl/research.md` R16; khác FR-004 thì dừng, báo chủ dự án per FR-004
       (partial)
@@ -798,4 +798,5 @@ Directus.
       `contracts/web.md` "A11y" (partial)
 
   Nightly 50582943533 (2026-12-20): T110 xong (postgres10, maria xanh). T109: mssql, oracle khớp FR-004; cockroachdb
-  chưa đo vì `env-up` hỏng ở migration 022 (có từ trước 042, xem `cl/research.md` R16), nên T109 còn mở.
+  chưa đo vì `env-up` hỏng ở migration 022 (có từ trước 042, xem `cl/research.md` R16); đo ở máy với cặp chính
+  ngày 2026-12-20, khớp FR-004, T109 xong.

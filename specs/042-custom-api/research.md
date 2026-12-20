@@ -368,7 +368,11 @@ Chi tiết ở [contracts/tests.md](./contracts/tests.md).
     Ca `/api/*` khi chưa đăng nhập không có trong suite trên hai vendor này.
   - cockroachdb: không đo được. `env-up` dừng vì container `backoffice-api-assets-stress` thoát khi chạy Backoffice
     migration 20261026A (022): `column "bo_show_search" ... already exists`, mã 42701. Đây là hai container chạy cùng
-    migration trên một database ([Inference], đọc từ log, chưa dựng lại). Nightly 41284677752 (2026-11-01, trước 042) hỏng đúng chỗ này. T109 còn mở phần này.
+    migration trên một database ([Inference], đọc từ log, chưa dựng lại). Nightly 41284677752 (2026-11-01, trước 042) hỏng đúng chỗ này.
+    Đo ở máy ngày 2026-12-20 (commit 4adb91c8, `env-up --vendor=cockroachdb` không profile: chỉ cặp chính, một container
+    Backoffice; migration chạy xong, không lỗi): `routes.test.ts` 30 ca xanh, gồm 9 ca FR-004 (503 cho sáu route quản lý,
+    404 cho `/api/parity-x`) và 401, 403; bỏ qua 9 ca FR-003 (không có cặp `assets-limit`) và ca "list 200".
+    `definitions.test.ts` 1 ca xanh, năm file còn lại bỏ qua. Khớp FR-004, như mssql và oracle.
   - Cả bốn job vẫn đỏ vì các file khác ngoài `custom-api/`: postgres10 có 12 file đỏ, maria 16, mssql 48, oracle 28.
     Trên postgres10 đó là `extensions/*`, `system/extensions`, `startup/*`, `redis-down`, `server/health`, `schema/field-type-change`, và
     `db-unchanged` (checksum của bảng ngay sau `directus_migrations` đổi; [Inference] `directus_notifications`). Chưa xem từng lỗi.
