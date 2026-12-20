@@ -276,7 +276,8 @@ test.describe('proxy-api', () => {
 		const link = await menuLink(page, 'Access');
 		await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
-		for (let i = 0; i < 40 && !(await link.evaluate((el) => el === document.activeElement)); i++) {
+		// One stop more since the search box (owner 2026-12-21).
+		for (let i = 0; i < 50 && !(await link.evaluate((el) => el === document.activeElement)); i++) {
 			await page.keyboard.press('Tab');
 		}
 
@@ -287,5 +288,33 @@ test.describe('proxy-api', () => {
 		await expect(page).toHaveURL(/\/admin\/docs\/api\/access$/);
 		// The focus moves to the title of the new page.
 		await expect(title(page)).toBeFocused();
+	});
+
+	// Owner 2026-12-21 (FR-050 revised): full-text search in the sidebar, without diacritics in the Vietnamese content.
+	test('search: a variable and a section, each opened at its anchor', async ({ page }) => {
+		await signIn(page);
+		await page.goto('/admin/docs');
+		await expect(title(page)).toHaveText('Getting Started');
+
+		await moduleNavigation(page);
+		const search = page.getByRole('searchbox', { name: 'Search the documentation' });
+		const results = page.getByRole('list', { name: 'Search results' });
+
+		await search.fill('FILES_MAX_UPLOAD_SIZE');
+		await results.getByRole('link', { name: /^FILES_MAX_UPLOAD_SIZE/ }).first().click();
+		await expect(page).toHaveURL(/\/admin\/docs\/configuration\/[a-z-]+#/);
+		await expect(page.locator('tr[data-variable="FILES_MAX_UPLOAD_SIZE"]')).toBeVisible();
+
+		await moduleNavigation(page);
+		await search.fill('packaging an extension');
+		await results.getByRole('link', { name: /^Packaging an extension/ }).click();
+		await expect(page).toHaveURL(/\/admin\/docs\/guides\/extension-upload#packaging-an-extension$/);
+		await expect(page.locator('#packaging-an-extension')).toBeFocused();
+
+		await moduleNavigation(page);
+		await search.fill('zzzz-no-such-text');
+		await expect(page.getByRole('status').filter({ hasText: 'No Results' })).toBeAttached();
+		await search.fill('');
+		await expect(await menuLink(page, 'General')).toBeVisible();
 	});
 });

@@ -11,6 +11,8 @@ with the version of the app you are using, so it always matches that version.
 ## Finding your way
 
 1. Pick a page in the menu on the left. On a narrow screen, open the menu with the button in the top corner.
+   Or type in the **Search the documentation** box at the top of the menu: page and section titles, their text,
+   endpoints and variable names are all found.
 2. Use the **On this page** column on the right to jump to a section of the page. This column is only shown on wide
    screens.
 3. The end of each page links to the previous and the next page.

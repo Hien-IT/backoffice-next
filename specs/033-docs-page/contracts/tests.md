@@ -19,6 +19,8 @@
 | `modules/docs.test.ts`, `modules/index.test.ts` (sửa) | Module `docs` ẩn, có ở mọi user có quyền vào app; bảy module nội bộ | FR-001, FR-012 |
 | `layout/UserMenu.test.ts` (sửa) | Mục `documentation` trỏ `/docs`; user share không có | FR-014 |
 | `modules/docs/routes/DocsRoute.test.ts` | Chọn loại trang theo path; không tìm thấy; lỗi tải và thử lại; cuộn tới anchor; anchor lạ không lỗi; tiêu đề tab | FR-007, FR-009, FR-011 |
+| `docs/search.test.ts` (2026-12-21) | Bỏ dấu và hoa thường; với nội dung thật của hai ngôn ngữ, anchor của mọi mục khớp tiêu đề `renderDoc` cho ra; tìm thấy mục, biến, endpoint, kể cả gõ không dấu; thứ hạng tiêu đề trước nội dung; câu ngắn hơn 2 ký tự không có kết quả | FR-050 (sửa đổi) |
+| `modules/docs/components/DocsNavigation.test.ts` (2026-12-21) | Từ 2 ký tự kết quả thay menu, link có anchor, dòng phần / trang; xoá chữ hiện lại menu; không có kết quả; tải lỗi; đổi ngôn ngữ thì tìm trong ngôn ngữ mới | FR-050 (sửa đổi) |
 | `modules/docs/components/*.test.ts` | Menu (thu gọn, `aria-current`), mục lục (mục đang đọc), pager, khối endpoint (không tham số, 204, không ví dụ GraphQL), bảng biến, nút chép | FR-003..FR-005, FR-024..FR-026 |
 
 Script đọc `libs/specs/dist/openapi.json` và tự gọi `pnpm --filter @backoffice/specs build` khi file chưa có; `apps/web`
@@ -30,7 +32,7 @@ Coverage của `apps/web` giữ ngưỡng có sẵn (≥ 60 %).
 
 | File | Kiểm |
 | --- | --- |
-| `modules/docs/routes/DocsRoute.browser.test.ts` | axe ở sáng và tối cho một trang markdown có ảnh, bảng, code, ô ghi chú; một trang resource API; một trang nhóm biến. Không vi phạm mức serious trở lên. Tab qua menu, nội dung, mục lục; focus sau khi đổi trang và sau khi nhảy anchor; ở 768 px trang không cuộn ngang, mục lục ẩn |
+| `modules/docs/routes/DocsRoute.browser.test.ts` | axe ở sáng và tối cho một trang markdown có ảnh, bảng, code, ô ghi chú; một trang resource API; một trang nhóm biến. Không vi phạm mức serious trở lên. Tab qua menu, nội dung, mục lục; focus sau khi đổi trang và sau khi nhảy anchor; ở 768 px trang không cuộn ngang, mục lục ẩn. Sửa đổi 2026-12-21: axe ở sáng và tối khi menu đang hiện kết quả tìm kiếm |
 
 ## 3. E2E (`apps/web-e2e/src/docs.spec.ts`, ba cấu hình)
 
@@ -45,6 +47,7 @@ Coverage của `apps/web` giữ ngưỡng có sẵn (≥ 60 %).
 | URL tài liệu không tồn tại: thông báo trong khung và link về trang mở đầu | — | ✓ | — |
 | Bàn phím: mở tài liệu và tới một trang chỉ bằng phím | — | ✓ | — |
 | Trang tài liệu đầu tiên hiện trong dưới 2 giây (SC-007) | — | ✓ | — |
+| Tìm kiếm (2026-12-21): một biến và một mục mở đúng anchor; không có kết quả; xoá chữ hiện lại menu | — | ✓ | — |
 
 - Chạy trên chromium-1280 ở mọi cấu hình; chromium-768 thêm ca "menu trái mở bằng nút, không có mục lục".
 - `a11y.spec.ts` thêm `/docs` và một trang của mỗi phần.

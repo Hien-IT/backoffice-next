@@ -366,6 +366,9 @@ export default {
 	docs_type: 'Kiểu',
 	docs_examples: 'Ví dụ',
 	docs_response_structure: 'Cấu trúc của trả lời',
+	docs_search: 'Tìm trong tài liệu',
+	docs_search_results: 'Kết quả tìm kiếm',
+	docs_search_failed: 'Không tải được dữ liệu tìm kiếm. Gõ lại để thử lần nữa.',
 	// Spec 034 (D-217.3): trang đổi mật khẩu của user có mật khẩu tạm.
 	change_password: 'Đổi mật khẩu',
 	change_password_description: 'Quản trị viên đã đặt mật khẩu tạm cho bạn. Hãy đặt mật khẩu mới để tiếp tục.',

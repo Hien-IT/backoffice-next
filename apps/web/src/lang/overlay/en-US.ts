@@ -374,6 +374,9 @@ export default {
 	docs_type: 'Type',
 	docs_examples: 'Examples',
 	docs_response_structure: 'Structure of the answer',
+	docs_search: 'Search the documentation',
+	docs_search_results: 'Search results',
+	docs_search_failed: 'Search could not load. Type again to retry.',
 	// Spec 034 (D-217.3): the change-password page of a user with a temporary password.
 	change_password: 'Change Password',
 	change_password_description: 'An administrator set a temporary password for you. Set a new password to continue.',

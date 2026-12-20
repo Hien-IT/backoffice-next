@@ -71,6 +71,18 @@ describe.each(['light', 'dark'] as const)('axe (%s)', (scheme) => {
 		expect(await serious()).toEqual([]);
 	});
 
+	// Owner 2026-12-21 (FR-050 revised): the menu while it shows search results, built from the real content.
+	test('search results in the menu', { timeout: 30_000 }, async () => {
+		theme();
+		const { wrapper } = await open('/docs');
+		await wrapper.find('[data-docs-navigation] input[type="search"]').setValue('upload');
+
+		await vi.waitFor(() => expect(wrapper.findAll('[data-docs-search-results] a').length).toBeGreaterThan(0), {
+			timeout: 20_000,
+		});
+		expect(await serious()).toEqual([]);
+	});
+
 	// Spec 033 T090: guide pages with screenshots, numbered steps, a code block, note and warning boxes.
 	test('guide pages: field compare filter and environment sync', async () => {
 		theme();

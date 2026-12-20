@@ -388,6 +388,15 @@ API của Directus.
 - **FR-049**: Khi app dùng API của Directus, khu tài liệu vẫn mở và hiện cùng nội dung; mục menu không ẩn.
 - **FR-050**: Ngoài phạm vi v1: tìm kiếm toàn văn, trợ lý AI, nút gọi thử API, ví dụ SDK, nhiều phiên bản tài liệu, tài
   liệu cho collection của user, sửa tài liệu trong app, nút chép cả trang, phản hồi "trang này có ích không".
+  Sửa đổi 2026-12-21 (chủ dự án, kiêm design owner): tìm kiếm toàn văn không còn ngoài phạm vi. Ô **Tìm trong tài liệu**
+  ở đầu menu trái (mẫu ô tìm kiếm ở thanh bên của module Content); từ 2 ký tự, danh sách kết quả thay chỗ menu, xoá chữ
+  thì menu hiện lại. Tìm trong ngôn ngữ tài liệu đang hiện: tên và lead của trang, từng mục h2/h3 cùng nội dung của mục
+  trong trang Markdown, từng endpoint (summary, method, path, mô tả), từng biến môi trường (tên, mô tả, ghi chú, biến
+  con). Không phân biệt hoa thường và dấu tiếng Việt; mọi từ của câu tìm phải có; cả câu nằm trong tiêu đề xếp trước,
+  rồi mọi từ trong tiêu đề, rồi nội dung; tối đa 50 kết quả. Mỗi kết quả là link tới trang và anchor của mục, dòng hai
+  là phần / trang. Dữ liệu tìm kiếm của một ngôn ngữ tải một lần, khi ô nhận focus hoặc ở lần tìm đầu, từ chính các
+  chunk mà trang tải; tải lỗi thì báo và thử lại ở lần gõ sau. Code: `docs/search.ts`, `modules/docs/search-index.ts`,
+  `DocsNavigation.vue`; test `docs/search.test.ts`, `DocsNavigation.test.ts`, E2E `docs.spec.ts` ca "search".
 
 **Kiểm thử**
 
@@ -588,6 +597,17 @@ Hệ quả của câu 1 và câu 5 so với đề xuất ban đầu: không có 
   `<OPTION>`. Sửa luôn tên sai `HASH_LENGTH` thành `HASH_HASH_LENGTH` (tùy chọn `hashLength` của argon2).
 - Lên `main`: bản tiếng Anh `00db302a` (CI xanh 44158240153 ở `864cbeb8`, sau hai bản sửa CI của D-216 `66652490`,
   `864cbeb8`); biến của từng nhóm `cf23ebf0` (CI xanh 44183639114).
+
+### Sửa đổi 2026-12-21: tìm kiếm (chủ dự án kiêm design owner)
+
+- Chủ dự án yêu cầu "thêm search vào docs" và chọn hai phương án đề xuất: tìm toàn văn (trang, mục, nội dung, endpoint,
+  biến) và ô ở đầu menu trái theo mẫu ô tìm kiếm ở thanh bên của module Content. FR-050 sửa như trên; recipe thêm mục
+  "Search" vào Q-50 của `design-system/docs/component-specs.md`; contracts web.md (§2, §3, §5, §6) và tests.md (§1, §2,
+  §3) thêm phần tìm kiếm. Trang mở đầu (vi, en) nhắc tới ô tìm kiếm ở mục "Cách đi lại".
+- Không đổi API, không thêm dependency, không thêm request API: dữ liệu tìm kiếm là các file tĩnh mà trang đã tải
+  lazy (khoảng 0,8 MB chưa nén mỗi ngôn ngữ, tải một lần). SC-002 (tra không cần tìm kiếm) giữ nguyên.
+- [Inference] Bỏ dấu làm "dong" khớp cả "đóng", "đồng", "động"; kết quả có chữ trong tiêu đề xếp trước nên mục đúng
+  thường ở đầu, nhưng danh sách dài hơn khi gõ không dấu. Chưa đo với người dùng.
 
 ## Assumptions
 

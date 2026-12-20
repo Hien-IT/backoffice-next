@@ -11,6 +11,8 @@ dùng, nên luôn khớp với phiên bản đó.
 ## Cách đi lại
 
 1. Chọn một trang ở menu bên trái. Trên màn hình hẹp, mở menu bằng nút ở góc trên.
+   Hoặc gõ vào ô **Tìm trong tài liệu** ở đầu menu: tên trang, tên mục, nội dung, endpoint hay tên biến môi trường đều
+   tìm được, gõ không dấu cũng được.
 2. Dùng cột **Trên trang này** ở bên phải để nhảy tới một mục của trang. Cột này chỉ có trên màn hình rộng.
 3. Cuối mỗi trang có link tới trang trước và trang sau.
 

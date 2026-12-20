@@ -2228,6 +2228,14 @@ for both themes; menu item "Documentation" / "Tài liệu" with the `menu_book` 
   column; tables and code scroll in their own box, the page never scrolls sideways (768 px minimum).
 - **Motion**: scrolling to an anchor is instant under `prefers-reduced-motion: reduce`; collapsing a group has no
   transition then.
+- **Search** (owner and design owner 2026-12-21, spec 033 FR-050 revised): a `role="search"` box at the top of the left
+  menu, the Content sidebar search recipe: `BoInput type="search"` `h-9!` (with `BoSearchClear`), label and placeholder
+  `docs_search`, `sticky top-0 z-2 bg-white pb-2 dark:bg-gray-900` so the list scrolls under it. From 2 characters the
+  results replace the menu: a list (`aria-label` `docs_search_results`, `lang` of the docs) of `menu-dropdown-item
+  menu-dropdown-item-inactive` links, two lines: the section title (`BoTextOverflow`), then part / page `text-theme-xs
+  text-gray-500 dark:text-gray-400`; `FOCUS` like the menu rows. Loading, a failed load (`docs_search_failed`) and
+  `no_results` are a gray `text-theme-sm` line and the text of an sr-only `role="status"`. Clearing the box shows the
+  menu again.
 - **Headings**: Markdown pages start at `h2`; an API resource page has each endpoint as `h2` and its parts (parameters,
   request body, responses, examples) as `h3`; a variables page has each table as `h2`.
 - Built: `modules/docs.ts`, `modules/docs/routes/DocsRoute.vue`, `modules/docs/components/{DocsNavigation,DocsToc,
