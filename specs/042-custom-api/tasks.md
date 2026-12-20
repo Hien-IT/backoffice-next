@@ -790,9 +790,12 @@ Directus.
       loại trong `parity/custom-api/routes.test.ts` (T049a: route quản lý 503 `SERVICE_UNAVAILABLE` cho admin, `/api/x`
       404 khi đã đăng nhập, 401 khi chưa) vào `cl/research.md` R16; khác FR-004 thì dừng, báo chủ dự án per FR-004
       (partial)
-- [ ] T110 Chạy `nightly.yml` cho `maria` và `postgres10` (hai profile `getDatabaseClient` coi là `mysql`, `postgres`)
+- [X] T110 Chạy `nightly.yml` cho `maria` và `postgres10` (hai profile `getDatabaseClient` coi là `mysql`, `postgres`)
       với suite `parity/custom-api/`, rồi ghi kết quả vào `cl/research.md` R16 thay câu "Chưa đo"; khác Postgres 13 hay
       MySQL 8 thì dừng, báo chủ dự án per FR-004 và plan: điểm 12 (partial)
 - [X] T111 Thêm vào `cr/CustomApiItemRoute.browser.test.ts` một lượt axe ở độ rộng 1024 px (sáng và tối, form GET có
       kết quả chạy thử và form POST có các bước): test hiện chạy ở 1440 px, E2E ở 768 và 1280 px per SC-014 và
       `contracts/web.md` "A11y" (partial)
+
+  Nightly 50582943533 (2026-12-20): T110 xong (postgres10, maria xanh). T109: mssql, oracle khớp FR-004; cockroachdb
+  chưa đo vì `env-up` hỏng ở migration 022 (có từ trước 042, xem `cl/research.md` R16), nên T109 còn mở.

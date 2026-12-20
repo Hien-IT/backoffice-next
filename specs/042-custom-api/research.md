@@ -358,7 +358,20 @@ Chi tiết ở [contracts/tests.md](./contracts/tests.md).
 - **Vendor ngoài ba loại** (mssql, oracle, cockroachdb của `nightly.yml`): cờ bật nên route quản lý trả 503; suite chỉ
   chạy một ca 503 ở đó.
 - [Inference] `getDatabaseClient` trả `mysql` cho cả MariaDB và MySQL 5.7, `postgres` cho Postgres 10: ba profile đó
-  được coi là vendor hỗ trợ nhưng chỉ chạy ở `nightly.yml` (thủ công). Chưa đo (chốt 2026-12-19, điểm 12 của plan).
+  được coi là vendor hỗ trợ nhưng chỉ chạy ở `nightly.yml` (thủ công).
+- **Đo ở Nightly 50582943533** (2026-12-20, commit 2616bbfc, T109, T110). Kết quả của bảy file `custom-api/`:
+  - postgres10 và maria: cả bảy file xanh, như Postgres 13 và MySQL 8 ở CI. Bỏ qua 9 ca FR-004 của `routes.test.ts`;
+    trên maria bỏ thêm ca chỉ Postgres của `read.test.ts`. FR-003 (cặp `assets-limit` cờ tắt, 404) chạy và xanh.
+  - mssql và oracle: `routes.test.ts` xanh, chỉ bỏ ca "list 200". Kết quả: route quản lý 503 `SERVICE_UNAVAILABLE` cho
+    admin, 401 khi chưa đăng nhập, 403 với user không phải admin; `/api/parity-x` 404 với admin cho GET, POST, PATCH;
+    FR-003 404. `definitions.test.ts` có 1 ca chạy, xanh. Năm file còn lại bỏ qua (`skipIf(!SUPPORTED)`). Khớp FR-004.
+    Ca `/api/*` khi chưa đăng nhập không có trong suite trên hai vendor này.
+  - cockroachdb: không đo được. `env-up` dừng vì container `backoffice-api-assets-stress` thoát khi chạy Backoffice
+    migration 20261026A (022): `column "bo_show_search" ... already exists`, mã 42701. Đây là hai container chạy cùng
+    migration trên một database ([Inference], đọc từ log, chưa dựng lại). Nightly 41284677752 (2026-11-01, trước 042) hỏng đúng chỗ này. T109 còn mở phần này.
+  - Cả bốn job vẫn đỏ vì các file khác ngoài `custom-api/`: postgres10 có 12 file đỏ, maria 16, mssql 48, oracle 28.
+    Trên postgres10 đó là `extensions/*`, `system/extensions`, `startup/*`, `redis-down`, `server/health`, `schema/field-type-change`, và
+    `db-unchanged` (checksum của bảng ngay sau `directus_migrations` đổi; [Inference] `directus_notifications`). Chưa xem từng lỗi.
 - **Deploy**: `tests/parity/src/deploy/custom-api.test.ts` theo `backoffice-permissions.test.ts` (ghi ở `replicaUrl(1)`,
   đọc ở `replicaUrl(2)`). Đọc ở lượt 2: Directus và các replica BE đọc chung một file env (`.env.deploy-test`, do
   `init-env.sh` tạo trong `global-setup.ts`); cờ được thêm vào file đó (Directus bỏ qua biến).
