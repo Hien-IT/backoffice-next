@@ -637,6 +637,7 @@ export default {
 	custom_api_section_endpoint: 'Endpoint',
 	custom_api_params_none: 'No parameters yet. Add one for each value the caller sends.',
 	custom_api_save_failed: 'The custom API was not saved. Fix the marked fields.',
+	custom_api_test_invalid: 'The statement was not run. Fix the marked fields.',
 	custom_api_error_unknown: 'This value is not valid ({type}).',
 	custom_api_error_path_unique: 'Another custom API with this method already uses this path.',
 	custom_api_test_code: 'Code: {code}',

@@ -623,6 +623,7 @@ export default {
 	custom_api_section_endpoint: 'Endpoint',
 	custom_api_params_none: 'Chưa có tham số. Thêm một tham số cho mỗi giá trị người gọi gửi lên.',
 	custom_api_save_failed: 'API tùy chỉnh chưa được lưu. Sửa các ô được đánh dấu.',
+	custom_api_test_invalid: 'Câu lệnh chưa được chạy. Sửa các ô được đánh dấu.',
 	custom_api_error_unknown: 'Giá trị này không hợp lệ ({type}).',
 	custom_api_error_path_unique: 'Một API tùy chỉnh khác cùng method đã dùng path này.',
 	custom_api_test_code: 'Mã: {code}',

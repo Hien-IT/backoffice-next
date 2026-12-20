@@ -88,7 +88,7 @@ async function run() {
 
 		if (dbError)
 			database.value = { message: dbError.message ?? '', code: dbError.extensions?.['database_code'] ?? null };
-		else if (validation.length > 0) failure.value = t('custom_api_save_failed');
+		else if (validation.length > 0) failure.value = t('custom_api_test_invalid');
 		else failure.value = errors[0]?.extensions?.['reason'] ?? translateAPIError(error as never);
 	} finally {
 		running.value = false;

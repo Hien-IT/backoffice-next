@@ -2567,7 +2567,8 @@ frame (EditorFrame), the database message block of Q-59, Card, Badge.
      `text-gray-500 dark:text-gray-400`, an empty string empty, an object or array as one line of JSON cut with
      `truncate max-w-80` (full text in `title`). JSON: `pre` `font-mono text-theme-xs` in the same scroller. A database
      error is a danger BoNotice (`role="alert"`) `custom_api_test_error` with the code, then the message block of Q-59.
-     The focus stays on the Run button.
+     A statement refused by the save checks marks its control and shows a danger BoNotice `custom_api_test_invalid`
+     (owner 2026-12-20, T107: it said `custom_api_save_failed`). The focus stays on the Run button.
 - Errors: server `FAILED_VALIDATION` errors go under their control (BoInput `error`, `aria-invalid`,
   `aria-describedby`; the SQL editor through `FORM_FIELD_A11Y`) with the text `custom_api_error_<type>` (an unknown type
   reads `custom_api_error_unknown`, a duplicate method and path `custom_api_error_path_unique`); a danger BoNotice at the

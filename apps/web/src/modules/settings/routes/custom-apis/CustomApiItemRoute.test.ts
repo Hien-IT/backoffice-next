@@ -331,6 +331,20 @@ test('test run: sends the SQL being edited with the parameters and values; rows,
 	expect(alert.text()).toContain(t('custom_api_test_code', { code: '42P01' }));
 	expect(alert.text()).toContain('relation "orderz" does not exist');
 	expect(panel.find('table').exists()).toBe(false);
+
+	// T107: a statement refused by the save checks was reported as "not saved".
+	answer = json(
+		{
+			errors: [
+				{ message: 'x', extensions: { code: 'FAILED_VALIDATION', field: 'sql', type: 'custom_api_sql_statement' } },
+			],
+		},
+		400,
+	);
+	await run.trigger('click');
+	await flushPromises();
+	expect(panel.get('[role="alert"]').text()).toContain(t('custom_api_test_invalid'));
+	expect(panel.text()).not.toContain(t('custom_api_save_failed'));
 });
 
 test('delete: the dialog, DELETE, back to the list', async () => {
