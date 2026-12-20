@@ -70,6 +70,9 @@ function setOpen(step: Step, open: boolean) {
 	else set.add(keyOf(step));
 	closed.value = set;
 }
+// The row stays top-aligned while a step is open, so the handle (18 px) and the menu button (32 px) are moved down onto
+// the centre line of the 41 px BoDetail header (owner 2026-12-21: the handle sat 11 px above the step title).
+const ROW_CLASS = 'items-start! py-3! [&>.drag-handle]:mt-2.75 [&_.row-menu]:mt-1';
 </script>
 
 <template>
@@ -79,7 +82,7 @@ function setOpen(step: Step, open: boolean) {
 			:model-value="modelValue"
 			:item-key="keyOf"
 			:item-label="label"
-			:row-class="() => 'items-start! py-3!'"
+			:row-class="() => ROW_CLASS"
 			:row-actions="
 				(step: Step, index: number) => [
 					{

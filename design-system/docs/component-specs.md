@@ -2556,7 +2556,8 @@ frame (EditorFrame), the database message block of Q-59, Card, Badge.
      while the statement is empty or its first keyword, after spaces, comments and brackets, is `insert` or `update`:
      the rule of the server's save check), Output Columns (BoTagsInput, note
      `custom_api_step_outputs_note`); a remove item in the row menu; `custom_api_step_add` under the list, disabled at
-     10 steps.
+     10 steps. The row is top-aligned (`items-start py-3`), so the drag handle (`mt-2.75`) and the menu button (`mt-1`)
+     are moved onto the centre line of the BoDetail header (owner 2026-12-21).
   4. `custom_api_policies`: BoMultiSelect of the access policy names (`GET /policies`), note `custom_api_policies_note`;
      ids no longer in `/policies` are dropped when the form loads.
   5. `custom_api_test`, GET only (question 8): note `custom_api_test_note`; one BoInput per declared parameter labelled
