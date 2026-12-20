@@ -90,7 +90,7 @@ Câu hỏi và lựa chọn: design owner chọn cột "Đề xuất" ở cả 1
 | 1 | Form chia phần thế nào | Bốn Card xếp dọc (D-150): "Endpoint" (tên, method, path, trạng thái, số dòng, timeout), "Tham số", "Câu SQL" hoặc "Các bước", "Quyền gọi"; khung chạy thử là Card thứ năm, chỉ khi GET | BoTabs (Chung, Tham số, SQL, Quyền); hoặc hai cột từ `xl` (form bên trái, chạy thử bên phải) |
 | 2 | Độ rộng trang form | `max-w-5xl` của khung Settings như Q-53 | rộng hơn cho ô SQL và bảng kết quả |
 | 3 | Một tham số hiện thế nào | Mỗi tham số là một khối có viền trong Card: hàng một tên, vị trí, kiểu; hàng hai các ô theo kiểu; nút xóa ở góc | Bảng một dòng mỗi tham số, sửa trong hộp thoại (như `list` + popup D-226) |
-| 4 | Một bước hiện thế nào | `BoSortableList`, mỗi dòng mở rộng được: tên, ô SQL, khoảng số dòng, cột xuất ra; tay kéo và menu Move up/down có sẵn | Mỗi bước là một Card riêng, đổi thứ tự bằng hai nút mũi tên |
+| 4 | Một bước hiện thế nào (thay bằng một ô script từ 2026-12-21) | `BoSortableList`, mỗi dòng mở rộng được: tên, ô SQL, khoảng số dòng, cột xuất ra; tay kéo và menu Move up/down có sẵn | Mỗi bước là một Card riêng, đổi thứ tự bằng hai nút mũi tên |
 | 5 | Ô SQL cao bao nhiêu | Chiều cao tối thiểu của `input-code` (D-195), kéo dọc được | Cao cố định 12 dòng |
 | 6 | Method hiện bằng gì trong danh sách | BoChip chữ `GET`/`POST`/`PATCH`, một màu trung tính | Ba màu theo method (cần cặp màu AA mới) |
 | 7 | Trạng thái trong danh sách | Badge success "Đang bật", gray "Đang tắt" | BoSwitch bật tắt ngay trong danh sách |
@@ -171,7 +171,7 @@ Duyệt như bảng cùng Q-60 (2026-12-19). Lượt web được thêm khóa ch
 | `custom_api_error_sql_kind` | This kind of statement is not allowed here. | Loại câu lệnh này không dùng được ở đây. |
 | `custom_api_error_sql_forbidden` | "{invalid}" is not allowed. | Không được dùng "{invalid}". |
 | `custom_api_error_sql_placeholder` | Write values as :name. Write a literal question mark as \\?. | Viết giá trị dưới dạng :name. Dấu hỏi chữ viết là \\?. |
-| `custom_api_error_sql_unknown_name` | :{invalid} is not a declared parameter, a reserved value or an output of an earlier step. | :{invalid} không phải tham số đã khai báo, giá trị dành riêng hay cột xuất ra của bước trước. |
+| `custom_api_error_sql_unknown_name` | :{invalid} is not a declared parameter, a reserved value or a column an earlier statement returns. | :{invalid} không phải tham số đã khai báo, giá trị dành riêng hay cột mà một câu trước trả về. |
 | `custom_api_error_sql_cast_name` | A parameter name right after :: changes the statement. Rename the parameter. | Tên tham số đứng ngay sau :: làm đổi nghĩa câu lệnh. Đổi tên tham số. |
 | `custom_api_error_sql_secret_table` | This table holds only secrets and cannot be used. | Bảng này chỉ chứa bí mật và không dùng được. |
 | `custom_api_error_sql_secret_column` | Name the columns you need. * and the secret columns of this table are not allowed. | Nêu rõ các cột cần lấy. Không được dùng * và cột bí mật của bảng này. |

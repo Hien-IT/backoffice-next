@@ -471,7 +471,8 @@ Số đo ngày 2026-12-19 (T003–T010), script ở thư mục scratchpad của 
   ngoặc: cột trùng tên (`select a.id, b.id`) không còn lỗi `ER_DUP_FIELDNAME` trên MySQL (M-9), mysql2 giữ một khóa như
   Postgres (chưa đo). Câu `with` trên MariaDB vẫn có thể mất thứ tự: `(with ...) limit n` lỗi cú pháp 1064 ở đó; chủ
   dự án chọn ghi vào Giới hạn của guide (G-11), không từ chối khi lưu. MySQL 5.7 chưa đo. Ca parity "the row limit cuts the
-  answer" đổi sang `order by code desc`; CI chỉ chạy MySQL 8, nên ca này chỉ bắt lỗi khi có vendor MariaDB.
+  answer" đổi sang `order by code desc`; CI của mỗi commit chạy MySQL 8, MariaDB chỉ có ở nightly (`maria`), nên lỗi này
+  chỉ lộ ở nightly.
 - Giá trị JSON một câu trả về (pg json/jsonb, cột JSON mysql2 đã parse) được bind thành chuỗi JSON như tham số `json`;
   trước đó một mảng bị tách như tham số danh sách (`set tags = :__a_tags_0, :__a_tags_1`).
 - Khi người gọi ngắt trên Postgres, MySQL: connection được đánh dấu bỏ (`__knex__disposed`) trước khi gửi lệnh hủy, để

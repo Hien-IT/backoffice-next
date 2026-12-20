@@ -297,7 +297,8 @@ hai app sau khi tính năng bật và có endpoint.
   khác nhau; sync đã bị từ chối khi khác loại database (FR-060).
 - Timeout tính cho từng câu lệnh: endpoint 10 bước với timeout 5 giây có thể chạy tới khoảng 50 giây.
 - Người gọi ngắt kết nối khi câu lệnh đang chạy: câu lệnh bị hủy; với lệnh ghi thì transaction rollback (mặc định của
-  guide; lượt 1 đo).
+  guide; lượt 1 đo). Trên Postgres, MySQL connection đó bị bỏ khỏi pool trước khi gửi lệnh hủy, để lệnh hủy không trúng
+  request khác dùng lại connection (audit 2026-12-21).
 - Định nghĩa bị sửa trong lúc một request đang chạy: request đó chạy với định nghĩa lúc nó bắt đầu (chốt 2026-12-19, điểm 2 của plan).
 - Hai request cùng gọi một endpoint ghi và khóa lẫn nhau (deadlock): database hủy một bên; bên đó rollback và nhận 500
   kèm mã lỗi đã lọc [Inference, lượt 1 đo].
@@ -442,7 +443,8 @@ dùng phần này, không chuyển dữ liệu cũ).
   (`returning id as order_id` cho `:order_id`; MySQL không có `RETURNING`: `select last_insert_id() as order_id`, research
   M-5). Cột cùng tên ở câu sau thay giá trị của câu trước. Cột KHÔNG ghi đè tham số đã khai báo hay `current_user`,
   `current_role`. Mỗi câu chỉ nhận các giá trị nó dùng (ép kiểu `::text` của Postgres không bị thay khi một câu trả
-  cột tên `text`).
+  cột tên `text`). Giá trị JSON (object, mảng: cột json/jsonb của Postgres, cột JSON của MySQL) đi vào câu sau dưới dạng
+  chuỗi JSON như tham số kiểu `json`, không bị tách như tham số danh sách (audit 2026-12-21).
 - **FR-035**: Một câu dùng `:name` mà lúc chạy không có giá trị (không câu trước nào trả cột đó) thì mọi câu PHẢI bị
   rollback, người gọi nhận 400 `CUSTOM_API_STEP_MISSING_COLUMN` kèm `statement` (số thứ tự của câu, đếm từ 1) và `name`.
 - **FR-036**: Câu trả lời của POST và PATCH là kết quả của câu cuối: `{ "data": [...] }` khi câu cuối trả dòng (câu
@@ -509,7 +511,8 @@ dùng phần này, không chuyển dữ liệu cũ).
 
 - **FR-052**: Mỗi lần gọi POST hoặc PATCH PHẢI ghi đúng một dòng log của máy chủ với endpoint, method, path của định
   nghĩa (ví dụ `/orders/:id`, không phải URL của request), user, IP,
-  số dòng bị ảnh hưởng của từng bước, thời gian chạy và kết quả (commit, hoặc rollback kèm mã lỗi).
+  số dòng bị ảnh hưởng của từng bước, thời gian chạy và kết quả (commit, hoặc rollback kèm mã lỗi). Dòng `commit` ghi
+  ngay sau commit; lỗi xảy ra sau commit (ví dụ xóa response cache) không ghi `rollback` (audit 2026-12-21).
 - **FR-053**: Dòng log KHÔNG chứa body hay giá trị tham số. Lệnh ghi KHÔNG tạo activity hay revision. GET không ghi dòng
   riêng. Yêu cầu này chỉ nói về dòng log của Custom API; log request chung của API và log của proxy: G-9.
 
@@ -539,6 +542,9 @@ dùng phần này, không chuyển dữ liệu cũ).
 - **FR-063**: Tạo, sửa, xóa, bật, tắt endpoint PHẢI có hiệu lực trên mọi replica mà không khởi động lại; không trạng
   thái nào của tính năng chỉ nằm trong một tiến trình (Nguyên tắc IV). Khi cờ bật, mỗi replica PHẢI đọc lại định nghĩa ít
   nhất mỗi 60 giây, để một thông báo giữa các replica bị mất không giữ định nghĩa cũ lâu hơn mức đó (chốt 2026-12-19, điểm 20 của plan).
+  Mỗi lần nạp, định nghĩa PHẢI qua lại các luật khi lưu (chỉ luật đọc câu chữ, không đọc database); dòng không qua (ví dụ
+  ghi thẳng vào bảng qua `/items` của Directus cùng DB) không được phục vụ (404) và ghi một dòng log warn không chứa câu
+  SQL (audit 2026-12-21).
 
 **Giao diện, chuỗi và tài liệu**
 
@@ -549,7 +555,12 @@ dùng phần này, không chuyển dữ liệu cũ).
 - **FR-066**: Mọi chuỗi mới PHẢI có ở en-US và vi-VN trong overlay.
 - **FR-067**: Khi app trỏ vào API Directus hoặc cờ tắt, app PHẢI ẩn dòng menu và trang.
 - **FR-068**: Tài liệu trong app (033) PHẢI có trang hướng dẫn mới ở tiếng Việt và tiếng Anh kèm mục "Giới hạn" chứa G-1
-  tới G-9; mục API reference PHẢI có các route mới kèm ai được gọi; mục Configuration PHẢI có biến mới.
+  tới G-11; mục API reference PHẢI có các route mới kèm ai được gọi; mục Configuration PHẢI có biến mới.
+- **FR-068a** (chủ dự án 2026-12-21): Trang hướng dẫn PHẢI có mục "Mô tả cho công cụ AI" / "Brief for AI tools": một khối
+  chữ có nút Copy nêu mục tiêu và luật của tính năng (các ô của endpoint, tham số, cách viết SQL, GET, POST và PATCH, mã
+  trả lời) và phần người đọc điền (loại database, bảng và cột, việc API cần làm), để dán vào công cụ AI giúp viết SQL và
+  cấu hình endpoint. Khối chữ xuống dòng thay vì cuộn ngang. Dòng loại database PHẢI được điền theo loại database của API
+  khi probe của 032 trả lời (người đọc là admin); không trả lời thì giữ chỗ trống `<PostgreSQL | MySQL | SQLite>`.
 
 **Kiểm thử**
 
@@ -766,6 +777,12 @@ câu trả lời lần hai là câu ghi ở đây.
   đã tải (FR-041a).
 - Q: Dữ liệu POST, PATCH cũ (cột `steps`)? → A: UAT chưa dùng phần này; không chuyển, cột `steps` luôn `null`.
 - Q: Khoảng số dòng bị ảnh hưởng? → A: Bỏ; câu SQL quyết định (FR-032, FR-033, D-237.5).
+- Q: Trang hướng dẫn có phần để dán vào công cụ AI không? → A: Có, mục có nút Copy; dòng loại database tự điền theo API
+  khi người đọc là admin (FR-068a).
+- Q: Câu GET bắt đầu bằng `with` trên MariaDB có thể sai thứ tự (audit 2026-12-21): ghi vào Giới hạn hay từ chối khi lưu?
+  → A: Ghi vào Giới hạn (G-11).
+- Q: Năm mục của ponytail audit (thứ tự trên MariaDB, giá trị JSON giữa các câu, lệnh hủy, log sau commit, kiểm lại khi
+  nạp)? → A: Sửa cả năm (FR-034, FR-052, FR-063, Edge Cases, G-11).
 
 ## Success Criteria *(mandatory)*
 

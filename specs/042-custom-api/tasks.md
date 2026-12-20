@@ -802,3 +802,21 @@ Directus.
   Nightly 50582943533 (2026-12-20): T110 xong (postgres10, maria xanh). T109: mssql, oracle khớp FR-004; cockroachdb
   chưa đo vì `env-up` hỏng ở migration 022 (có từ trước 042, xem `cl/research.md` R16); đo ở máy với cặp chính
   ngày 2026-12-20, khớp FR-004, T109 xong.
+
+## Phase 18: Đổi của chủ dự án 2026-12-21 và audit
+
+- [X] T112 POST, PATCH chạy một script 1-10 câu trong `sql` (`steps` luôn `null`), cột hay alias một câu trả về là giá
+      trị cho câu sau, bỏ khoảng số dòng và hai mã `CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW` per FR-029..FR-037,
+      D-237.5 (`checks.ts`, `runner.ts`, controller, service, parity `write.test.ts`, `definitions.test.ts`; e689400a)
+- [X] T113 Một `SqlEditor` cho mọi method, bỏ `StepList.vue`; dòng gợi ý của node-sql-parser 5.4.0: lỗi cú pháp, rồi bảng
+      và cột không có trong schema, không chặn Lưu per FR-041a (`syntax.ts`, `syntax.test.ts`, route tests, E2E; e689400a)
+- [X] T114 Mục "Mô tả cho công cụ AI" có nút Copy ở guide vi, en; dòng loại database điền theo probe 032 per FR-068a
+      (`DocsRoute.vue`, `DocsRoute.test.ts`, `docs.css`; e689400a)
+- [X] T115 Audit: câu `select` của GET trên client mysql chạy trong ngoặc (MariaDB giữ `order by`), câu `with` ghi vào
+      Giới hạn G-11; giá trị JSON giữa các câu bind thành chuỗi; connection bị hủy bỏ khỏi pool; log `commit` và xóa cache
+      ra ngoài `try`; định nghĩa qua lại luật khi nạp per FR-034, FR-052, FR-063, G-11 (unit, parity `read.test.ts`,
+      `write.test.ts`; 8663c0e3)
+- [ ] T116 Chạy `nightly.yml` cho `maria` với suite `parity/custom-api/` để đo ca "the row limit cuts the answer" (giảm
+      dần) và ca người gọi ngắt trên MariaDB per G-11
+- [ ] T117 Chạy lại tay mục 8 của quickstart với một script ghi nhiều câu trong form (bản bước đã chạy 2026-12-19) per
+      FR-029..FR-037

@@ -30,15 +30,18 @@ chủ dự án.
     sau; cột không ghi đè tham số, giá trị dành riêng; `::text` không bị thay; tên thiếu giá trị thành
     `CUSTOM_API_STEP_MISSING_COLUMN` kèm `statement`, `name`; không giới hạn số dòng; dạng câu trả lời của câu cuối
     (dòng, `[]`, `affected`); cắt theo `row_limit`;
+  - audit 2026-12-21: `selectSql` (client mysql: câu `select` trong ngoặc, `with` và vendor khác giữ câu bọc);
+    `asBinding` (object, mảng thành chuỗi JSON; Date, Buffer, số giữ nguyên);
   - lỗi: thông báo của database không có trong lỗi ném ra; mã đã lọc; unique và khóa ngoại thành 400 không kèm tên.
   - chèn SQL (SC-004): giá trị `'; drop table t; --`, `1 or 1=1`, tên key lạ; bảng nguyên sau mỗi ca.
 - **Quyền gọi**: admin; user có policy trong danh sách; policy có `ip_access` không khớp; không policy; danh sách rỗng;
   phiên share.
 - **`custom-api/definitions.ts`**: nạp một lần; `reload` qua bus xóa cache; đối tượng đã lấy không đổi sau `reload`; nạp lại sau 60 giây với đồng hồ
-  giả (FR-063).
+  giả (FR-063); dòng không qua luật khi lưu không được phục vụ, một dòng warn không chứa câu SQL (audit 2026-12-21).
 - **Controller** (supertest như `backoffice-password-policies.controller.test.ts`): cờ tắt gọi `next()` ở cả hai
   controller; 401, 403, 503; `res.locals.cache` là `false`; sáu route quản lý; bảng "Thứ tự trả lời" của `/api/*` từng
-  dòng; một dòng log cho POST, PATCH, không có body hay giá trị tham số trong dòng đó; GET không có dòng riêng.
+  dòng; một dòng log cho POST, PATCH, không có body hay giá trị tham số trong dòng đó; GET không có dòng riêng; xóa cache
+  lỗi sau commit: 500, chỉ một dòng `commit`, không dòng `rollback` (audit 2026-12-21).
 - **`custom-api-cache-guard`**: cờ bật đặt hai dấu cho hai tiền tố; cờ tắt không đặt gì; path khác không đặt gì.
 - **`policies.service.test.ts`**: xóa policy gỡ id khỏi mọi endpoint trong cùng transaction; lỗi khi xóa thì cột
   `policies` nguyên.
@@ -56,9 +59,9 @@ Cờ bật ở env của cặp chính; cặp `assets-limit` giữ tắt. Bảng 
 |------|----------|
 | `routes.test.ts` | Directus 404 cho sáu route quản lý và `/api/x` (D-237 `http`); Backoffice cặp `assets-limit` (cờ tắt) 404 cho admin; cờ bật: 401 không user, 403 user thường ở route quản lý |
 | `definitions.test.ts` | CRUD chỉ admin; từng luật kiểm khi lưu bị 400 với đúng `field` và `type`; trùng method và path; `/items/backoffice_endpoints` 403; `/collections`, `/fields`, OAS, GraphQL của hai app không lệch ngoài quy tắc `backoffice_*` |
-| `read.test.ts` | GET đọc đúng dòng; tham số path, query, mảng, mặc định; 400 nêu tên tham số; giới hạn số dòng; timeout → 500 chỉ có mã; lệnh ghi trong GET bị database từ chối và bảng nguyên; chạy thử: bảng, lỗi của database chỉ ở đây, tối đa 20 dòng, câu bị chặn không chạy |
+| `read.test.ts` | GET đọc đúng dòng; tham số path, query, mảng, mặc định; 400 nêu tên tham số; giới hạn số dòng (giữ `order by ... desc`, audit 2026-12-21); người gọi ngắt giữa chừng: câu bị hủy, các lần gọi sau vẫn trả lời (Postgres, MySQL); timeout → 500 chỉ có mã; lệnh ghi trong GET bị database từ chối và bảng nguyên; chạy thử: bảng, lỗi của database chỉ ở đây, tối đa 20 dòng, câu bị chặn không chạy |
 | `access.test.ts` | 401 mọi path khi chưa đăng nhập; 404 path lạ, endpoint tắt (cả admin); endpoint tắt cạnh endpoint có đoạn tham số đang bật: endpoint đang bật trả lời; 403 không policy; 401 phiên share; policy có IP; static token và token có tên gọi được |
-| `write.test.ts` | POST, PATCH nhiều bước commit; rollback khi một bước lỗi; khoảng số dòng; giá trị giữa các bước (`RETURNING` trên Postgres, SQLite; `last_insert_id()` trên MySQL); dạng câu trả lời; unique, khóa ngoại 400; không activity, không revision; cache dùng chung chỉ bị xóa sau commit khi `CACHE_AUTO_PURGE` bật (cặp chính của ba vendor bật biến đó, research R12); hai lần gọi khóa lẫn nhau trên Postgres, MySQL (M-6) |
+| `write.test.ts` | POST, PATCH: script nhiều câu commit; rollback khi một câu lỗi; câu SQL quyết định số dòng (không khoảng); `CUSTOM_API_STEP_MISSING_COLUMN`; cột hay alias giữa các câu (`RETURNING ... AS` trên Postgres, SQLite; `select last_insert_id() AS` trên MySQL); mảng JSON một câu trả về tới câu sau nguyên khối (audit 2026-12-21); dạng câu trả lời; unique, khóa ngoại 400; không activity, không revision; cache dùng chung chỉ bị xóa sau commit khi `CACHE_AUTO_PURGE` bật (cặp chính của ba vendor bật biến đó, research R12); hai lần gọi khóa lẫn nhau trên Postgres, MySQL (M-6) |
 | `policy-delete.test.ts` | xóa policy ở Backoffice gỡ id khỏi hai endpoint; xóa ở Directus để lại id mồ côi, không lỗi |
 | `cache.test.ts` | gọi GET nhiều lần: không khóa nào của `/api/*` hay `/backoffice/custom-apis` trong cache dùng chung; dữ liệu đổi thì câu trả lời đổi |
 
@@ -80,9 +83,13 @@ chưa đo); sửa, tắt, xóa ở replica 2, kiểm ở replica 3.
 ## Unit và trình duyệt web (Vitest, `apps/web`)
 
 - `use-custom-apis.test.ts`: 200, 503, 404, 403; một lần cho mỗi API URL.
-- `CustomApisRoute`, `CustomApiItemRoute`, `ParamList`, `StepList`, `TestRunPanel`: đổi method đổi thân form; ô theo
-  kiểu; thêm, xóa, đổi thứ tự; lỗi của máy chủ gắn đúng ô; không nút chạy thử ở POST, PATCH; kết quả và lỗi của chạy
-  thử; trang 503; not-found khi probe "không".
+- `CustomApisRoute`, `CustomApiItemRoute`, `ParamList`, `TestRunPanel`: đổi method đổi thân form; ô theo
+  kiểu; thêm, xóa, đổi thứ tự; lỗi của máy chủ gắn đúng ô (lỗi câu n của script: "Statement n: ..."); không nút chạy thử
+  ở POST, PATCH; kết quả và lỗi của chạy thử; trang 503; not-found khi probe "không". `StepList` bỏ từ 2026-12-21.
+- `syntax.test.ts` (2026-12-21): lỗi cú pháp kèm dòng, cột; vendor lạ hoặc câu rỗng không gợi ý; alias, CTE, tham số,
+  `*`, schema khác không bị báo (ba vendor); bảng lạ; cột lạ có và không có tên bảng; schema rỗng không so tên.
+  `CustomApiItemRoute` (unit và trình duyệt): dòng gợi ý hiện dưới ô SQL, nằm trong `aria-describedby`, không chặn Lưu.
+- `DocsRoute.test.ts` (FR-068a): khối mô tả cho công cụ AI của trang hướng dẫn có dòng loại database theo probe.
 - `.browser.test.ts`: axe sáng và tối cho danh sách, danh sách rỗng, form GET có kết quả chạy thử, form POST hai bước,
   form có lỗi, hộp thoại xóa, trang khi database không hỗ trợ, ô chọn nhóm của trang sync với 11 nhóm; bàn phím cho
   thêm, xóa, đổi thứ tự; focus sau khi thêm, xóa, đổi thứ tự và sau khi lưu lỗi; tên của từng nhóm tham số, bước.
