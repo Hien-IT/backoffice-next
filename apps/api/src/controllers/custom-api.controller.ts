@@ -54,7 +54,7 @@ export class CustomApiController {
 
 		if (!isSupportedVendor(vendor)) throw notFound();
 
-		const match = matchPath(await getActiveEndpoints(knex), method, req.path.slice('/api'.length));
+		const match = matchPath(await getActiveEndpoints(knex, vendor), method, req.path.slice('/api'.length));
 		if (!match) throw notFound();
 
 		const { endpoint } = match;
@@ -73,8 +73,10 @@ export class CustomApiController {
 		const counts: StepCount[] = [];
 		const started = performance.now();
 
+		let data: Awaited<ReturnType<typeof runSelect | typeof runWrite>>;
+
 		try {
-			const data =
+			data =
 				endpoint.method === 'GET'
 					? await runSelect(knex, vendor, {
 							sql: endpoint.sql ?? '',
@@ -95,17 +97,6 @@ export class CustomApiController {
 							},
 							counts,
 						);
-
-			if (endpoint.method !== 'GET') {
-				logWrite(endpoint, accountability, counts, started, 'commit');
-
-				// FR-055, R12: after a commit, the rule of /items (CACHE_AUTO_PURGE; no collection for the ignore list).
-				const { cache } = getCache();
-				if (shouldClearCache(cache)) await cache.clear();
-			}
-
-			res.locals['payload'] = { data };
-			return respond(req, res);
 		} catch (error) {
 			const run = error instanceof CustomApiRunError ? error : null;
 			if (endpoint.method !== 'GET') {
@@ -126,6 +117,18 @@ export class CustomApiController {
 
 			throw answer;
 		}
+
+		// Outside the try: once committed, a failing cache clear must not log a rollback (audit 2026-12-21).
+		if (endpoint.method !== 'GET') {
+			logWrite(endpoint, accountability, counts, started, 'commit');
+
+			// FR-055, R12: after a commit, the rule of /items (CACHE_AUTO_PURGE; no collection for the ignore list).
+			const { cache } = getCache();
+			if (shouldClearCache(cache)) await cache.clear();
+		}
+
+		res.locals['payload'] = { data };
+		return respond(req, res);
 	}
 }
 

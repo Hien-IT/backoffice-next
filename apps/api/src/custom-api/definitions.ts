@@ -5,6 +5,9 @@
 import type { Knex } from 'knex';
 import { parseJSON } from '@backoffice/utils';
 import { useBus } from '../bus/index.js';
+import { useLogger } from '../logger/index.js';
+import { checkDefinition } from './checks.js';
+import type { CustomApiVendor } from './enabled.js';
 import type { Endpoint } from './types.js';
 
 export const CHANNEL = 'backoffice-custom-api';
@@ -34,7 +37,11 @@ export function toEndpoint(row: Record<string, any>): Endpoint {
 	};
 }
 
-export async function getActiveEndpoints(knex: Knex): Promise<Endpoint[]> {
+/**
+ * The save rules (text only, no database read) run again on load: a row written past the service, as through `/items`
+ * of DR on the same database, is not served (audit 2026-12-21). A row the service saved passes the same rules.
+ */
+export async function getActiveEndpoints(knex: Knex, vendor: CustomApiVendor): Promise<Endpoint[]> {
 	if (!subscribed) {
 		subscribed = true;
 		useBus().subscribe<{ type: string }>(CHANNEL, (message) => {
@@ -46,7 +53,15 @@ export async function getActiveEndpoints(knex: Knex): Promise<Endpoint[]> {
 
 	const started = generation;
 	const rows = await knex('backoffice_endpoints').select('*').where({ status: 'active' });
-	const endpoints = rows.map(toEndpoint);
+	const endpoints = rows.map(toEndpoint).filter((endpoint) => {
+		const issues = checkDefinition(endpoint, vendor);
+		if (issues.length === 0) return true;
+
+		useLogger().warn(
+			`Custom API ${endpoint.id} ${endpoint.method} ${endpoint.path} not served: it breaks the save rules (${issues.map((issue) => issue.type).join(', ')})`,
+		);
+		return false;
+	});
 
 	// A reload that came in during the select may have been about a write the select did not see.
 	if (started === generation) cache = { endpoints, loaded: Date.now() };

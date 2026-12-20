@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createAuthDb } from '../../test/directus-db.js';
 import { type App, createApp } from '../app.js';
 import { registerAuthProviders } from '../auth.js';
-import { clearSystemCache } from '../cache.js';
+import { clearSystemCache, getCache } from '../cache.js';
 import { _resetDefinitions } from '../custom-api/definitions.js';
 import { shouldClearCache } from '../utils/should-clear-cache.js';
 import { up as upEndpoints } from '../database/backoffice-migrations/20261219A-create-backoffice-endpoints.js';
@@ -596,6 +596,23 @@ describe('POST, PATCH /api/* (FR-030..FR-037, FR-052..FR-055)', () => {
 		expect(line).not.toContain('note-7f3a');
 		expect(line).not.toContain('987654');
 		expect(vi.mocked(shouldClearCache)).toHaveBeenCalledTimes(1);
+	});
+
+	test('a cache clear that fails after the commit logs the commit only, never a rollback (audit 2026-12-21)', async () => {
+		const agent = await start();
+		await create(agent, newOrder);
+		vi.clearAllMocks();
+		vi.mocked(shouldClearCache).mockReturnValueOnce(true);
+		const { cache } = getCache();
+		// Without a cache the clear throws on null, which is a failing clear too.
+		if (cache) vi.spyOn(cache, 'clear').mockRejectedValueOnce(new Error('cache down'));
+
+		const res = await agent.post('/api/orders').set('Authorization', userToken()).send({ total: 5, meta: {} });
+
+		expect(res.status).toBe(500);
+		expect(await orderCount()).toBe(4);
+		expect(infoLines()).toHaveLength(1);
+		expect(infoLines()[0]).toMatch(/ commit$/);
 	});
 
 	test('a name no earlier statement returned rolls back: 400 with its code, statement and name, no cache clear (FR-035)', async () => {

@@ -25,6 +25,7 @@ import {
 const run = randomUUID().slice(0, 8);
 const T = `parity_ca_orders_${run}`;
 const N = `parity_ca_notes_${run}`;
+const J = `parity_ca_json_${run}`;
 const base = prefix('write');
 const MYSQL = !POSTGRES && VENDOR !== 'sqlite3';
 
@@ -68,6 +69,20 @@ beforeAll(async () => {
 		],
 	});
 	await createTable(N, { order_id: 'integer', text: 'string' });
+	await appRequest('directus', 'POST', '/collections', {
+		collection: J,
+		schema: {},
+		meta: { hidden: true },
+		fields: [
+			{
+				field: 'id',
+				type: 'integer',
+				meta: { hidden: true },
+				schema: { is_primary_key: true, has_auto_increment: true },
+			},
+			{ field: 'tags', type: 'json', meta: { special: ['cast-json'] }, schema: {} },
+		],
+	});
 	await appRequest('directus', 'POST', '/relations', {
 		collection: N,
 		field: 'order_id',
@@ -79,6 +94,7 @@ beforeAll(async () => {
 afterAll(async () => {
 	await cleanupEndpoints();
 	if (SUPPORTED) {
+		await dropTable(J);
 		await dropTable(N);
 		await dropTable(T);
 	}
@@ -191,6 +207,26 @@ describe.skipIf(!SUPPORTED)(`POST, PATCH endpoints on ${VENDOR}`, () => {
 		const revisions = await hostDb()('directus_revisions').whereIn('collection', [T, N]).count({ n: '*' }).first();
 		expect(Number(activity?.['n'])).toBe(0);
 		expect(Number(revisions?.['n'])).toBe(0);
+	});
+
+	it('a returned JSON array is bound as its text for the later statements, never split like a list (audit 2026-12-21)', async () => {
+		await hostDb()(J).insert({ tags: JSON.stringify(['x', 'y']) });
+		const { path } = await createEndpoint({
+			method: 'POST',
+			path: `${base}/json-copy`,
+			params: [],
+			sql: script(`select tags as copied from ${J} order by id limit 1`, `insert into ${J} (tags) values (:copied)`),
+		});
+
+		const answer = await bo('POST', `/api${path}`);
+		expect(answer.status, JSON.stringify(answer.json)).toBe(200);
+		expect(answer.json).toEqual({ data: { affected: 1 } });
+
+		const rows = await hostDb()(J).select('tags').orderBy('id');
+		expect(rows.map(({ tags }) => (typeof tags === 'string' ? JSON.parse(tags) : tags))).toEqual([
+			['x', 'y'],
+			['x', 'y'],
+		]);
 	});
 
 	it('FR-055: the shared response cache is cleared after a commit, never after a rollback', async () => {

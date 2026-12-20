@@ -78,7 +78,12 @@ async function inTransaction<T>(
 				const cancel = () => {
 					cancelled = true;
 					if (vendor === 'sqlite') conn.interrupt();
-					else void knex.client.cancelQuery(conn).catch(() => undefined);
+					else {
+						// The cancel is not awaited: if the statement ends first, the pool must not hand this connection to
+						// another request the cancel could still hit (Knex drops a disposed connection on its next acquire).
+						conn.__knex__disposed = 'cancelled';
+						void knex.client.cancelQuery(conn).catch(() => undefined);
+					}
 				};
 
 				if (options.signal?.aborted) {
@@ -148,6 +153,19 @@ async function inTransaction<T>(
 	}
 }
 
+/**
+ * The statement that runs for a GET select, cut by `:__limit` when `limited`. M-9: new lines around the SQL of the
+ * admin, or a trailing `--` comment would swallow the closing parenthesis. MariaDB 11.4 drops the `order by` of a
+ * derived table (audit 2026-12-21, measured; MySQL 8.4 keeps it), so on the mysql client a `select` is cut by a limit on
+ * the parenthesised statement, which both keep in order. shortcut: a `with` statement keeps the derived table, so
+ * MariaDB may return it unordered (`(with ...) limit` is a syntax error there); the owner chose a guide limit (G-11)
+ * over refusing it at save, revisit if MariaDB users need it.
+ */
+export function selectSql(vendor: CustomApiVendor, sql: string, limited: boolean): string {
+	if (vendor === 'mysql' && firstKeyword(sql) === 'select') return limited ? `(\n${sql}\n) limit :__limit` : sql;
+	return `select * from (\n${sql}\n) as t` + (limited ? ' limit :__limit' : '');
+}
+
 /** The rows of the select of a GET endpoint (FR-020..FR-025), in a read-only transaction. */
 export async function runSelect(
 	knex: Knex,
@@ -155,8 +173,7 @@ export async function runSelect(
 	run: SelectRun,
 ): Promise<Record<string, unknown>[]> {
 	const split = splitArrays(withoutTrailingSemicolon(run.sql), run.bindings);
-	// M-9: new lines around the SQL of the admin, or a trailing `--` comment would swallow the closing parenthesis.
-	const wrapped = `select * from (\n${split.sql}\n) as t` + (run.limit === null ? '' : ' limit :__limit');
+	const wrapped = selectSql(vendor, split.sql, run.limit !== null);
 	const bindings = run.limit === null ? split.bindings : { ...split.bindings, __limit: run.limit };
 
 	return inTransaction(knex, vendor, { readOnly: true, timeout: run.timeout, signal: run.signal }, async (exec) =>
@@ -238,7 +255,7 @@ export async function runWrite(
 			counts.push({ statement: index + 1, rows: affected });
 
 			for (const [column, value] of Object.entries(rows[0] ?? {})) {
-				if (!fixed.has(column)) values[column] = value;
+				if (!fixed.has(column)) values[column] = asBinding(value);
 			}
 
 			if (rows.length > 0) result = run.limit === null ? rows : rows.slice(0, run.limit);
@@ -247,6 +264,16 @@ export async function runWrite(
 
 		return result;
 	});
+}
+
+/**
+ * A returned JSON value (pg json/jsonb, a parsed mysql2 JSON column) is bound as its text like a `json` parameter
+ * (params.ts), never split like a list parameter. Dates and buffers stay as the driver gave them.
+ */
+export function asBinding(value: unknown): unknown {
+	return value !== null && typeof value === 'object' && !(value instanceof Date) && !Buffer.isBuffer(value)
+		? JSON.stringify(value)
+		: value;
 }
 
 function writeRows(vendor: CustomApiVendor, raw: any): Record<string, unknown>[] {

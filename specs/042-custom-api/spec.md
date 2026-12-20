@@ -591,6 +591,11 @@ Chủ dự án chấp nhận 2026-12-19.
   chạy trên mọi dòng của bảng. Người viết SQL tự đặt điều kiện. Gợi ý lỗi cú pháp ở form đến từ một bộ phân tích chạy
   trong trình duyệt, không phải từ database: nó có thể báo sai ở cú pháp riêng của database, hoặc không báo một lỗi mà
   database báo.
+- **G-11** (chủ dự án 2026-12-21, sau audit): MariaDB bỏ `order by` của bảng dẫn xuất. Câu GET bắt đầu bằng `select`
+  chạy dạng `(<câu>) limit n` trên client mysql nên giữ thứ tự; câu bắt đầu bằng `with` giữ câu bọc cũ (`(with ...)
+  limit n` lỗi cú pháp trên MariaDB), nên có `order by` và có giới hạn số dòng thì có thể sai thứ tự. Chủ dự án chọn ghi
+  vào Giới hạn của trang hướng dẫn, không từ chối khi lưu (MySQL 8 chạy đúng câu đó). Tránh: không dùng `with`, hoặc
+  thêm `limit` vào chính câu.
 
 ### Key Entities
 

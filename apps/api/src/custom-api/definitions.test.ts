@@ -10,6 +10,9 @@ const bus = vi.hoisted(() => ({
 	published: [] as unknown[],
 }));
 
+const warn = vi.hoisted(() => vi.fn());
+vi.mock('../logger/index.js', () => ({ useLogger: () => ({ warn }) }));
+
 vi.mock('../bus/index.js', () => ({
 	useBus: () => ({
 		subscribe: (channel: string, handler: (message: unknown) => void) => bus.handlers.set(channel, handler),
@@ -46,7 +49,7 @@ afterEach(async () => {
 });
 
 test('only active rows, JSON columns parsed, numbers as numbers', async () => {
-	const endpoints = await getActiveEndpoints(db);
+	const endpoints = await getActiveEndpoints(db, 'sqlite');
 
 	expect(endpoints).toHaveLength(1);
 	expect(endpoints[0]).toMatchObject({
@@ -59,38 +62,51 @@ test('only active rows, JSON columns parsed, numbers as numbers', async () => {
 	});
 });
 
+test('a row that breaks the save rules (written past the service) is not served, with a warning', async () => {
+	await db('backoffice_endpoints').insert([
+		{ ...row('/del'), sql: 'delete from orders' },
+		{ ...row('/secret'), sql: 'select password from directus_users' },
+	]);
+	warn.mockClear();
+
+	expect((await getActiveEndpoints(db, 'sqlite')).map((e) => e.path)).toEqual(['/a']);
+	expect(warn).toHaveBeenCalledTimes(2);
+	expect(warn.mock.calls.join(' ')).toContain('/del');
+	expect(warn.mock.calls.join(' ')).not.toContain('delete from');
+});
+
 test('kept until a reload message, from this process or another replica', async () => {
-	const first = await getActiveEndpoints(db);
+	const first = await getActiveEndpoints(db, 'sqlite');
 	await db('backoffice_endpoints').insert(row('/c'));
 
-	expect(await getActiveEndpoints(db)).toBe(first);
+	expect(await getActiveEndpoints(db, 'sqlite')).toBe(first);
 
 	bus.handlers.get(CHANNEL)!({ type: 'reload' });
-	expect((await getActiveEndpoints(db)).map((e) => e.path)).toEqual(['/a', '/c']);
+	expect((await getActiveEndpoints(db, 'sqlite')).map((e) => e.path)).toEqual(['/a', '/c']);
 
 	await db('backoffice_endpoints').where({ path: '/c' }).delete();
 	await reloadDefinitions();
 	expect(bus.published).toEqual([[CHANNEL, { type: 'reload' }]]);
-	expect((await getActiveEndpoints(db)).map((e) => e.path)).toEqual(['/a']);
+	expect((await getActiveEndpoints(db, 'sqlite')).map((e) => e.path)).toEqual(['/a']);
 });
 
 test('G-8: a lost message keeps the old copy at most 60 s', async () => {
 	vi.useFakeTimers({ toFake: ['Date'] });
-	await getActiveEndpoints(db);
+	await getActiveEndpoints(db, 'sqlite');
 	await db('backoffice_endpoints').insert(row('/c'));
 
 	vi.setSystemTime(Date.now() + MAX_AGE_MS - 1);
-	expect(await getActiveEndpoints(db)).toHaveLength(1);
+	expect(await getActiveEndpoints(db, 'sqlite')).toHaveLength(1);
 
 	vi.setSystemTime(Date.now() + 2);
-	expect(await getActiveEndpoints(db)).toHaveLength(2);
+	expect(await getActiveEndpoints(db, 'sqlite')).toHaveLength(2);
 });
 
 test('a reload during a read does not keep what that read saw', async () => {
-	const reading = getActiveEndpoints(db);
+	const reading = getActiveEndpoints(db, 'sqlite');
 	bus.handlers.get(CHANNEL)!({ type: 'reload' });
 	await reading;
 
 	await db('backoffice_endpoints').insert(row('/c'));
-	expect(await getActiveEndpoints(db)).toHaveLength(2);
+	expect(await getActiveEndpoints(db, 'sqlite')).toHaveLength(2);
 });

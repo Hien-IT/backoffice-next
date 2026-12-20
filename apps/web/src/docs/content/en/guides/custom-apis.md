@@ -149,6 +149,9 @@ two-factor secret, `auth_data`) is refused too; joining the users table to read 
   writes the SQL sets the condition.
 - The syntax hint comes from a parser in the browser, not from the database: it may flag a form only one database has,
   or miss an error the database reports.
+- MariaDB: a GET statement that starts with `with` and has an `order by` may return its rows out of order when
+  **Rows returned** has a limit. Write it without `with`, or add a `limit` to the statement itself. MySQL, Postgres and
+  SQLite are not affected.
 
 ## Environment sync
 

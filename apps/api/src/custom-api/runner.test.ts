@@ -3,11 +3,13 @@
 import knex, { type Knex } from 'knex';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import {
+	asBinding,
 	CustomApiRunError,
 	databaseCode,
 	effectiveLimit,
 	runSelect,
 	runWrite,
+	selectSql,
 	type StepCount,
 	StepMissingColumnError,
 } from './runner.js';
@@ -208,6 +210,27 @@ describe('runWrite (SQLite)', () => {
 		const error = await failure(write(["insert into codes (code) values ('a')"]));
 		expect(error.databaseCode).toBe('SQLITE_CONSTRAINT');
 	});
+});
+
+test('selectSql: on the mysql client a select is cut in parentheses (MariaDB keeps its order by); with, other vendors wrap', () => {
+	expect(selectSql('mysql', 'select 1 order by 1', true)).toBe('(\nselect 1 order by 1\n) limit :__limit');
+	expect(selectSql('mysql', 'select 1 order by 1', false)).toBe('select 1 order by 1');
+	expect(selectSql('mysql', 'with x as (select 1) select * from x', true)).toBe(
+		'select * from (\nwith x as (select 1) select * from x\n) as t limit :__limit',
+	);
+	expect(selectSql('postgres', 'select 1', true)).toBe('select * from (\nselect 1\n) as t limit :__limit');
+	expect(selectSql('sqlite', 'select 1', false)).toBe('select * from (\nselect 1\n) as t');
+});
+
+test('asBinding: a returned JSON value is bound as text, never split like a list; dates, buffers, scalars stay', () => {
+	expect(asBinding(['x', 'y'])).toBe('["x","y"]');
+	expect(asBinding({ a: 1 })).toBe('{"a":1}');
+	const date = new Date(0);
+	expect(asBinding(date)).toBe(date);
+	const buffer = Buffer.from('a');
+	expect(asBinding(buffer)).toBe(buffer);
+	expect(asBinding(null)).toBeNull();
+	expect(asBinding(3)).toBe(3);
 });
 
 test('databaseCode: the code when it looks like one, else ERROR (FR-051)', () => {

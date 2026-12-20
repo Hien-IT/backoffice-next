@@ -6,7 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeHostDb, hostDb } from '../auth/db-effects.js';
-import { appRequest } from '../directus-api.js';
+import { adminToken, appRequest, appUrl } from '../directus-api.js';
 import {
 	bo,
 	cleanupEndpoints,
@@ -105,10 +105,53 @@ describe.skipIf(!SUPPORTED)(`GET endpoints on ${VENDOR}`, () => {
 		const { path } = await createEndpoint({
 			path: `${base}/limited`,
 			row_limit: 2,
-			sql: `select code from ${T} order by code`,
+			// Descending, so a dropped order by (MariaDB in a derived table, audit 2026-12-21) gives other rows.
+			sql: `select code from ${T} order by code desc`,
 		});
-		expect((await bo('GET', `/api${path}`)).json).toEqual({ data: [{ code: 'a' }, { code: 'b' }] });
+		expect((await bo('GET', `/api${path}`)).json).toEqual({ data: [{ code: 'r25' }, { code: 'r24' }] });
 	});
+
+	it.skipIf(VENDOR === 'sqlite3')(
+		'a caller that leaves cancels the statement; the pool keeps answering (FR-037, audit 2026-12-21)',
+		async () => {
+			const marker = `left_${randomUUID().slice(0, 8)}`;
+			const leave = await createEndpoint({
+				path: `${base}/leave`,
+				timeout: 60,
+				sql: POSTGRES ? `select pg_sleep(20) as ${marker}` : `select sleep(20) as ${marker}`,
+			});
+			const quick = await createEndpoint({ path: `${base}/quick`, sql: `select code from ${T} where code = 'a'` });
+			// Statements of other connections only: MySQL fills the binding into the text of this one.
+			const running = async () =>
+				Number(
+					(
+						await (POSTGRES
+							? hostDb().raw(
+									'select count(*) as n from pg_stat_activity where query like ? and pid <> pg_backend_pid()',
+									[`%${marker}%`],
+								)
+							: hostDb().raw(
+									'select count(*) as n from information_schema.processlist where info like ? and id <> connection_id()',
+									[`%${marker}%`],
+								))
+					)[POSTGRES ? 'rows' : 0][0].n,
+				);
+
+			const caller = new AbortController();
+			const call = fetch(new URL(`/api${leave.path}`, appUrl('backoffice')), {
+				headers: { authorization: `Bearer ${await adminToken('backoffice')}` },
+				signal: caller.signal,
+			}).catch(() => undefined);
+			await expect.poll(running, { timeout: 10_000 }).toBe(1);
+			caller.abort();
+			await call;
+
+			await expect.poll(running, { timeout: 15_000 }).toBe(0);
+			for (let i = 0; i < 5; i++)
+				expect((await bo('GET', `/api${quick.path}`)).json).toEqual({ data: [{ code: 'a' }] });
+		},
+		60_000,
+	);
 
 	it('a database error and a timeout: 500 with the filtered code only (FR-051, SC-006)', async () => {
 		const bad = await createEndpoint({ path: `${base}/bad`, sql: `select no_such_column from ${T}` });

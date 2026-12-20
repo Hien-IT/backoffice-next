@@ -142,6 +142,8 @@ cũng bị từ chối; nối tới bảng người dùng để lấy tên, emai
   điều kiện.
 - Gợi ý cú pháp đến từ một bộ phân tích chạy trong trình duyệt, không phải từ database: nó có thể báo sai ở cú pháp
   riêng của database, hoặc bỏ sót một lỗi mà database báo.
+- MariaDB: câu GET bắt đầu bằng `with` có `order by` có thể trả các dòng sai thứ tự khi **Số dòng trả về** có giới hạn.
+  Viết câu không dùng `with`, hoặc thêm `limit` vào chính câu đó. MySQL, Postgres và SQLite không bị.
 
 ## Đồng bộ môi trường
 
