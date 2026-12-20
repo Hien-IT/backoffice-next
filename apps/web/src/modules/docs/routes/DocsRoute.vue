@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute } from 'vue-router';
 import BoButton from '../../../components/BoButton.vue';
 import BoNotice from '../../../components/BoNotice.vue';
+import { useEnvironmentSync } from '../../../composables/use-environment-sync.ts';
 import '../../../docs/docs.css';
 import { findPage, locate, neighbours, normalizePath } from '../../../docs/nav.ts';
 import { createSlugger, renderDoc } from '../../../docs/render.ts';
@@ -77,6 +78,17 @@ const shown = computed(() => (page.value && content.value && loading.value ? con
 const ready = computed(() =>
 	content.value && shown.value && content.value.page.path === shown.value.path ? content.value : null,
 );
+
+// The AI brief of the Custom API guide names the database of this API when the admin probe of 032 gives it (owner
+// 2026-12-21); otherwise the reader fills the placeholder in. The probe runs only on a page that has the placeholder.
+const DATABASE_PLACEHOLDER = '&lt;PostgreSQL | MySQL | SQLite&gt;';
+const VENDOR_NAMES: Record<string, string> = { postgres: 'PostgreSQL', mysql: 'MySQL', sqlite: 'SQLite' };
+const articleHtml = computed(() => {
+	const html = ready.value?.kind === 'markdown' ? ready.value.html : '';
+	if (!html.includes(DATABASE_PLACEHOLDER)) return html;
+	const name = VENDOR_NAMES[useEnvironmentSync().vendor.value ?? ''];
+	return name ? html.replaceAll(DATABASE_PLACEHOLDER, name) : html;
+});
 
 const title = computed(() => shown.value?.title ?? t('page_not_found'));
 
@@ -275,7 +287,7 @@ watch(
 						/>
 					</div>
 
-					<DocsArticle v-else-if="ready.kind === 'markdown'" :html="ready.html" />
+					<DocsArticle v-else-if="ready.kind === 'markdown'" :html="articleHtml" />
 					<DocsApiPage v-else-if="ready.kind === 'api'" :resource="ready.resource" />
 					<DocsConfigGroup v-else :tables="ready.tables" :headings="ready.headings" :defaults="ready.defaults" />
 

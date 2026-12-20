@@ -16,14 +16,6 @@ export interface EndpointParam {
 	max_length: number | null;
 }
 
-export interface EndpointStep {
-	name: string;
-	sql: string;
-	min_rows: number | null;
-	max_rows: number | null;
-	outputs: string[];
-}
-
 export interface Endpoint {
 	id: string;
 	name: string;
@@ -31,8 +23,10 @@ export interface Endpoint {
 	path: string;
 	status: 'active' | 'inactive';
 	params: EndpointParam[];
+	/** The select of a GET endpoint, the script (1 to 10 statements) of a POST or PATCH endpoint. */
 	sql: string | null;
-	steps: EndpointStep[] | null;
+	/** Owner change 2026-12-21: always null; the column stays (migrations are up only), the script is in `sql`. */
+	steps: null;
 	policies: string[];
 	row_limit: number;
 	timeout: number;
@@ -41,5 +35,5 @@ export interface Endpoint {
 export const METHODS: readonly EndpointMethod[] = ['GET', 'POST', 'PATCH'];
 export const PARAM_TYPES: readonly ParamType[] = ['string', 'integer', 'number', 'boolean', 'uuid', 'date', 'json'];
 
-/** FR-018: the two values the server binds on every call; never a parameter, step or output name. */
+/** FR-018: the two values the server binds on every call; never a parameter name, never overwritten by a returned column. */
 export const RESERVED_NAMES = ['current_user', 'current_role'] as const;

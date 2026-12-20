@@ -8,7 +8,8 @@ không trả dòng, thêm kiểu `json` ở body, path chỉ khác tên đoạn 
 clarify lần 2 cùng ngày, 5 câu: chạy thử qua các kiểm của bước lưu, chưa đăng nhập luôn 401, `access_token` ở query dùng
 được, vendor khác thì quản lý 503 và `/api/*` 404, ô số dòng trả về áp cho cả POST và PATCH; plan và bốn checklist cùng ngày,
 câu chữ sửa theo checklist: FR-022, FR-032, FR-034, FR-044, FR-050, FR-052, G-3, SC-002, SC-005..SC-008, SC-010, ba Edge
-Cases, một Assumption; chủ dự án duyệt 23 điểm của plan cùng ngày, xem Clarifications "duyệt 23 điểm của plan"; sáu khác biệt D-237..D-237.5 được duyệt cùng ngày; bốn điểm chốt sau `/speckit.analyze` cùng ngày, xem Clarifications; lượt 1 của implement (đo, API đọc, parity phần đọc) cùng ngày; lượt 2 (API ghi, xóa policy gỡ id, nhóm `endpoints` của Environment Sync, parity phần ghi, ca sync, deploy 3 replica) cùng ngày, xem tasks.md; recipe Q-60 và bảng chuỗi được design owner duyệt cùng ngày, xem Clarifications "duyệt Q-60"; lượt 3 (web, docs, ảnh docs:shots, ghi chú ở spec 020, 025, 032) cùng ngày, xem tasks.md; D-237..D-237.5 đã duyệt; còn kịch bản tay của quickstart (T107))
+Cases, một Assumption; chủ dự án duyệt 23 điểm của plan cùng ngày, xem Clarifications "duyệt 23 điểm của plan"; sáu khác biệt D-237..D-237.5 được duyệt cùng ngày; bốn điểm chốt sau `/speckit.analyze` cùng ngày, xem Clarifications; lượt 1 của implement (đo, API đọc, parity phần đọc) cùng ngày; lượt 2 (API ghi, xóa policy gỡ id, nhóm `endpoints` của Environment Sync, parity phần ghi, ca sync, deploy 3 replica) cùng ngày, xem tasks.md; recipe Q-60 và bảng chuỗi được design owner duyệt cùng ngày, xem Clarifications "duyệt Q-60"; lượt 3 (web, docs, ảnh docs:shots, ghi chú ở spec 020, 025, 032) cùng ngày, xem tasks.md; D-237..D-237.5 đã duyệt; còn kịch bản tay của quickstart (T107); đổi của chủ dự án 2026-12-21: POST, PATCH viết một
+script nhiều câu thay cho các bước, không còn khoảng số dòng, gợi ý lỗi cú pháp ở form, xem Clarifications "đổi 2026-12-21")
 **Input**: User description: "Feature 042: Custom API, endpoint HTTP do admin định nghĩa bằng câu SQL có tham số; chỉ
 Backoffice. Bối cảnh: muốn có một API đọc hoặc ghi dữ liệu theo câu query riêng (join, báo cáo, cập nhật nhiều bảng
 trong một transaction) thì hiện phải viết extension endpoint hoặc flow. Chủ dự án muốn admin cấu hình ngay trong
@@ -119,40 +120,39 @@ và kiểm dữ liệu không đổi.
 
 ---
 
-### User Story 3 - Admin tạo endpoint ghi nhiều bước trong một transaction (Priority: P2)
+### User Story 3 - Admin tạo endpoint ghi nhiều câu trong một transaction (Priority: P2)
 
-Admin cần một API "đặt hàng": tạo dòng đơn hàng, rồi trừ tồn kho; nếu hết hàng thì không được có đơn. Admin tạo endpoint
-POST `/api/orders` với hai bước: bước `order` là câu `insert` trả về `id`, khai báo cột xuất ra `id`; bước `stock` là
-câu `update` trừ tồn kho với điều kiện còn hàng, dùng `:order_id`, đặt số dòng bị ảnh hưởng tối thiểu 1 và tối đa 1.
-Người gọi nhận kết quả của bước cuối. Khi hết hàng, bước `stock` ảnh hưởng 0 dòng: mọi thứ bị rollback và người gọi
-nhận 400 kèm tên bước.
+Admin cần một API "đặt hàng": tạo dòng đơn hàng, rồi trừ tồn kho. Admin tạo endpoint POST `/api/orders` và viết một
+script như ở một công cụ SQL: câu `insert ... returning id as order_id;` rồi câu `update` trừ tồn kho `where id =
+:order_id`. Người gọi nhận kết quả của câu cuối. Điều kiện nghiệp vụ (ví dụ hết hàng) do câu SQL quyết định: máy chủ
+không đếm số dòng bị ảnh hưởng (đổi 2026-12-21).
 
 **Why this priority**: mở rộng US1 sang ghi; có giá trị lớn nhưng US1 và US2 đứng được một mình.
 
-**Independent Test**: tạo endpoint POST hai bước như trên; gọi khi còn hàng (hai bảng đổi, nhận kết quả bước cuối) và
-khi hết hàng (không bảng nào đổi, nhận 400 kèm tên bước).
+**Independent Test**: tạo endpoint POST hai câu như trên; gọi (hai bảng đổi, nhận kết quả câu cuối); làm câu 2 lỗi
+(không bảng nào đổi).
 
 **Acceptance Scenarios**:
 
-1. **Given** form của endpoint POST hoặc PATCH, **When** admin thêm bước, **Then** thêm được từ 1 tới 10 bước, sắp thứ
-   tự được; mỗi bước có tên, một câu lệnh, và với bước `insert`/`update` có khoảng số dòng bị ảnh hưởng (mặc định 0 tới
-   1).
-2. **Given** endpoint hai bước hợp lệ, **When** gọi với body hợp lệ, **Then** hai bước chạy theo thứ tự trong một
-   transaction, được commit, và câu trả lời là kết quả của bước cuối (các dòng bước cuối trả về, hoặc số dòng bị ảnh
-   hưởng khi bước cuối không trả dòng nào).
-3. **Given** bước 1 khai báo cột xuất ra `id`, **When** bước 2 dùng `:<tên bước 1>_id`, **Then** giá trị lấy từ dòng đầu
-   tiên của kết quả bước 1.
-4. **Given** một bước ảnh hưởng số dòng ngoài khoảng đã đặt, **When** gọi, **Then** mọi bước bị rollback và người gọi
-   nhận 400 với mã lỗi riêng kèm tên bước.
-5. **Given** một bước `update` thiếu `where` với khoảng mặc định, **When** gọi trên bảng có nhiều dòng, **Then** bị
-   rollback như kịch bản 4; không dòng nào đổi.
-6. **Given** bước có khai báo cột xuất ra, **When** bước không trả dòng nào, **Then** mọi bước bị rollback và người gọi
-   nhận lỗi kèm tên bước.
-7. **Given** bước 2 gây lỗi unique hoặc khóa ngoại, **When** gọi, **Then** bước 1 bị rollback và người gọi nhận 400 như
+1. **Given** form của endpoint POST hoặc PATCH, **When** admin viết SQL, **Then** có một ô SQL nhận từ 1 tới 10 câu
+   cách nhau bằng `;`.
+2. **Given** endpoint hai câu hợp lệ, **When** gọi với body hợp lệ, **Then** hai câu chạy theo thứ tự trong một
+   transaction, được commit, và câu trả lời là kết quả của câu cuối (các dòng câu cuối trả về, hoặc số dòng bị ảnh
+   hưởng khi câu cuối không trả dòng nào).
+3. **Given** câu 1 trả cột `order_id` (tên cột hoặc alias), **When** câu 2 dùng `:order_id`, **Then** giá trị lấy từ
+   dòng đầu tiên của kết quả câu 1.
+4. **Given** câu 3 dùng `:found_id` mà không câu trước nào trả cột đó (câu trước không trả dòng nào), **When** gọi,
+   **Then** mọi câu bị rollback và người gọi nhận 400 `CUSTOM_API_STEP_MISSING_COLUMN` kèm số câu và tên.
+5. **Given** một câu `update` thiếu `where`, **When** gọi, **Then** câu chạy như viết (máy chủ không giới hạn số dòng
+   bị ảnh hưởng; Giới hạn G-10).
+6. **Given** câu trả cột trùng tên một tham số đã khai báo hoặc `current_user`, `current_role`, **When** câu sau dùng
+   tên đó, **Then** câu sau nhận giá trị của tham số, không nhận giá trị của cột.
+7. **Given** câu 2 gây lỗi unique hoặc khóa ngoại, **When** gọi, **Then** câu 1 bị rollback và người gọi nhận 400 như
    lỗi cùng loại ở các route khác.
-8. **Given** bước đặt tối đa -1, **When** bước ảnh hưởng nhiều dòng, **Then** không bị từ chối vì số dòng.
+8. **Given** admin gõ một câu sai cú pháp, **When** đang soạn, **Then** form hiện gợi ý dòng, cột và chữ gần chỗ sai
+   theo loại database; gợi ý không chặn lưu.
 9. **Given** một lần gọi POST hoặc PATCH, **When** nó commit hoặc rollback, **Then** log của máy chủ có đúng một dòng với
-   endpoint, method, path, user, IP, số dòng bị ảnh hưởng của từng bước, thời gian chạy và kết quả; dòng log không chứa
+   endpoint, method, path, user, IP, số dòng bị ảnh hưởng của từng câu, thời gian chạy và kết quả; dòng log không chứa
    body hay giá trị tham số; không có dòng activity hay revision mới.
 10. **Given** form của endpoint POST hoặc PATCH, **When** admin tìm nút chạy thử, **Then** không có.
 11. **Given** tham số vị trí body, **When** người gọi gửi JSON có đúng các key đã khai báo, **Then** giá trị được dùng
@@ -181,10 +181,10 @@ hoặc bước và lý do; lưu một câu join tới `directus_users` lấy tê
    `backoffice_password_history`, **When** lưu, **Then** bị từ chối.
 5. **Given** câu SQL có `directus_users` hoặc `directus_shares` kèm dấu `*` hoặc tên một cột bí mật, **When** lưu,
    **Then** bị từ chối; câu join tới `directus_users` chỉ lấy `first_name`, `last_name`, `email` thì lưu được.
-6. **Given** câu SQL dùng `:name` không trỏ tới tham số đã khai báo, giá trị dành riêng hay cột xuất ra của một bước
-   đứng trước, **When** lưu, **Then** bị từ chối, lỗi nêu tên đó và bước dùng nó.
-7. **Given** hai tham số trùng tên, một tham số hoặc tên bước là `current_user` hay `current_role`, hoặc một tên dạng
-   `<tên bước>_<tên cột>` trùng một tham số, **When** lưu, **Then** bị từ chối.
+6. **Given** câu SQL dùng `:name` không phải tham số đã khai báo, giá trị dành riêng hay một từ có trong câu đứng trước
+   của script, **When** lưu, **Then** bị từ chối, lỗi nêu tên đó và số câu dùng nó.
+7. **Given** hai tham số trùng tên, hoặc một tham số tên `current_user` hay `current_role`, **When** lưu, **Then** bị
+   từ chối.
 8. **Given** path có ký tự ngoài chữ thường, số, gạch ngang, gạch chéo và đoạn `:name`, hoặc cặp method và path đã có,
    **When** lưu, **Then** bị từ chối.
 9. **Given** path có đoạn `:name` không có tham số vị trí path cùng tên, hoặc ngược lại, **When** lưu, **Then** bị từ
@@ -290,10 +290,9 @@ hai app sau khi tính năng bật và có endpoint.
 - Tham số không bắt buộc, không có mặc định và người gọi không gửi: câu SQL nhận `null`.
 - Tham số mảng: một phần tử sai kiểu hoặc ngoài khoảng thì cả request bị 400 nêu tên tham số; quá số phần tử tối đa thì
   400; tham số mảng không bắt buộc mà người gọi không gửi thì câu SQL nhận `null` (`in (null)` không khớp dòng nào).
-- Bước `select` trong POST, PATCH không có khoảng số dòng bị ảnh hưởng; bước `select` có cột xuất ra mà không trả dòng
-  thì rollback (US3 kịch bản 6).
-- Cột xuất ra được khai báo nhưng kết quả của bước không có cột đó: rollback, 400 `CUSTOM_API_STEP_MISSING_COLUMN` kèm tên bước (chốt 2026-12-19, điểm 4 của plan).
-- Bước cuối là `insert` hoặc `update` không trả dòng nào (ví dụ MySQL không có `RETURNING`): câu trả lời là
+- Một câu dùng `:name` mà không câu trước nào trả cột đó (câu trước không trả dòng, hoặc trả cột tên khác): rollback,
+  400 `CUSTOM_API_STEP_MISSING_COLUMN` kèm số câu và tên (đổi 2026-12-21).
+- Câu cuối là `insert` hoặc `update` không trả dòng nào (ví dụ MySQL không có `RETURNING`): câu trả lời là
   `{ "data": { "affected": <số dòng> } }` (FR-036). Cùng một định nghĩa vì thế có thể trả hai dạng trên hai database
   khác nhau; sync đã bị từ chối khi khác loại database (FR-060).
 - Timeout tính cho từng câu lệnh: endpoint 10 bước với timeout 5 giây có thể chạy tới khoảng 50 giây.
@@ -347,8 +346,8 @@ hai app sau khi tính năng bật và có endpoint.
 - **FR-005**: Chỉ admin (người có `admin_access`) được đọc danh sách, tạo, sửa, xóa và chạy thử endpoint; người khác bị
   từ chối và không thấy trang.
 - **FR-006**: Trang Settings > Custom APIs PHẢI có danh sách endpoint (tên, method, path, trạng thái) và form tạo, sửa,
-  xóa với: tên, method (GET, POST, PATCH), path, trạng thái bật hoặc tắt, tham số, câu SQL (GET) hoặc các bước (POST,
-  PATCH), danh sách access policy được gọi, số dòng trả về, timeout.
+  xóa với: tên, method (GET, POST, PATCH), path, trạng thái bật hoặc tắt, tham số, câu SQL (GET) hoặc script nhiều câu
+  (POST, PATCH; đổi 2026-12-21), danh sách access policy được gọi, số dòng trả về, timeout.
 - **FR-007**: Xóa endpoint PHẢI hỏi xác nhận; sau khi xóa, path đó trả 404.
 - **FR-008**: Endpoint ở trạng thái tắt KHÔNG được phục vụ: người gọi đã đăng nhập nhận 404 như path không tồn tại, kể
   cả admin (chốt clarify 2026-12-19 câu 5). Endpoint tắt KHÔNG tham gia so khớp path: request được một endpoint đang
@@ -428,28 +427,30 @@ hai app sau khi tính năng bật và có endpoint.
 
 **POST và PATCH**
 
-- **FR-029**: Endpoint POST hoặc PATCH có từ 1 tới 10 bước, chạy theo thứ tự trong một transaction do máy chủ giữ.
-- **FR-030**: Mỗi bước là một câu `insert`, `update` hoặc `select`; KHÔNG có câu `delete` và KHÔNG có method DELETE.
-- **FR-031**: Một bước lỗi thì mọi bước PHẢI bị rollback.
-- **FR-032**: Mỗi bước `insert` hoặc `update` có khoảng số dòng bị ảnh hưởng: tối thiểu mặc định 0, tối đa mặc định 1,
-  tối đa -1 là không giới hạn. Số dòng bị ảnh hưởng là số dòng khớp điều kiện, cả khi giá trị không đổi (đo 2026-12-19
-  trên ba vendor, research M-4).
-- **FR-033**: Số dòng bị ảnh hưởng ra ngoài khoảng thì mọi bước PHẢI bị rollback và người gọi nhận 400 với một mã lỗi
-  riêng kèm tên bước: `CUSTOM_API_STEP_REJECTED` (plan 2026-12-19, research R13; mã chỉ Backoffice có, D-237.5). Mỗi
-  trường hợp bước bị từ chối có mã riêng (chốt 2026-12-19, điểm 4 của plan): mã này cho số dòng ngoài khoảng; FR-035 cho hai trường hợp
-  còn lại.
-- **FR-034**: Mỗi bước có tên và khai báo được các cột xuất ra; bước sau dùng `:<tên bước>_<tên cột>`, giá trị lấy từ
-  dòng đầu tiên của kết quả bước đó. Đo 2026-12-19 (research M-5): `RETURNING` trên Postgres, SQLite; MySQL không có
-  `RETURNING`, bước sau dùng một bước `select last_insert_id() as id`.
-- **FR-035**: Bước có khai báo cột xuất ra mà không trả dòng nào thì mọi bước PHẢI bị rollback, người gọi nhận 400
-  `CUSTOM_API_STEP_NO_ROW` kèm tên bước; dòng đầu thiếu một cột đã khai báo thì 400 `CUSTOM_API_STEP_MISSING_COLUMN`
-  (chốt 2026-12-19, điểm 4 của plan); tên hai mã do plan đặt, chủ dự án duyệt cùng ngày, D-237.5).
-- **FR-036**: Câu trả lời của POST và PATCH là kết quả của bước cuối: `{ "data": [...] }` khi bước cuối trả dòng (câu
+Đổi của chủ dự án 2026-12-21: các bước có tên, cột xuất ra và khoảng số dòng được thay bằng một script; người viết SQL
+viết như ở một công cụ SQL. Mã `CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW` và khoảng số dòng bị bỏ (UAT chưa
+dùng phần này, không chuyển dữ liệu cũ).
+
+- **FR-029**: Endpoint POST hoặc PATCH có một script từ 1 tới 10 câu cách nhau bằng `;` (dấu `;` trong chuỗi, tên trong
+  ngoặc kép và chú thích không tách câu), chạy theo thứ tự trong một transaction do máy chủ giữ. Script nằm ở cột `sql`;
+  cột `steps` luôn `null`.
+- **FR-030**: Mỗi câu là một câu `insert`, `update` hoặc `select`; KHÔNG có câu `delete` và KHÔNG có method DELETE.
+- **FR-031**: Một câu lỗi thì mọi câu PHẢI bị rollback.
+- **FR-032**: Máy chủ KHÔNG giới hạn số dòng bị ảnh hưởng: điều kiện nghiệp vụ do câu SQL quyết định (đổi 2026-12-21).
+- **FR-033**: Bỏ từ 2026-12-21 (khoảng số dòng và mã `CUSTOM_API_STEP_REJECTED`).
+- **FR-034**: Các cột của dòng đầu tiên một câu trả về là giá trị cho các câu sau, theo tên hoặc alias của cột
+  (`returning id as order_id` cho `:order_id`; MySQL không có `RETURNING`: `select last_insert_id() as order_id`, research
+  M-5). Cột cùng tên ở câu sau thay giá trị của câu trước. Cột KHÔNG ghi đè tham số đã khai báo hay `current_user`,
+  `current_role`. Mỗi câu chỉ nhận các giá trị nó dùng (ép kiểu `::text` của Postgres không bị thay khi một câu trả
+  cột tên `text`).
+- **FR-035**: Một câu dùng `:name` mà lúc chạy không có giá trị (không câu trước nào trả cột đó) thì mọi câu PHẢI bị
+  rollback, người gọi nhận 400 `CUSTOM_API_STEP_MISSING_COLUMN` kèm `statement` (số thứ tự của câu, đếm từ 1) và `name`.
+- **FR-036**: Câu trả lời của POST và PATCH là kết quả của câu cuối: `{ "data": [...] }` khi câu cuối trả dòng (câu
   `select`, hoặc câu ghi có trả dòng trên database hỗ trợ); `{ "data": { "affected": <số dòng bị ảnh hưởng> } }` khi
-  bước cuối là `insert` hoặc `update` không trả dòng nào (chốt clarify 2026-12-19 câu 2). Bước cuối là `select` không
+  câu cuối là `insert` hoặc `update` không trả dòng nào (chốt clarify 2026-12-19 câu 2). Câu cuối là `select` không
   có dòng nào thì `{ "data": [] }`. Số dòng của `{ "data": [...] }` theo ô "số dòng trả về" của endpoint như FR-021
   (chốt clarify 2026-12-19 lần 2 câu 5): ô này chỉ cắt câu trả lời, KHÔNG ảnh hưởng số dòng được ghi.
-- **FR-037**: Timeout của FR-022 áp cho từng bước.
+- **FR-037**: Timeout của FR-022 áp cho từng câu.
 
 **Quyền gọi**
 
@@ -461,16 +462,21 @@ hai app sau khi tính năng bật và có endpoint.
 
 **Kiểm khi lưu**
 
-- **FR-041**: Mỗi ô SQL PHẢI là một câu lệnh duy nhất.
-- **FR-042**: Loại câu lệnh PHẢI đúng chỗ dùng: GET chỉ `select`; bước chỉ `insert`, `update`, `select`. Chốt 2026-12-19 (điểm 8, 10, 16 của
+- **FR-041**: Câu SQL của GET PHẢI là một câu lệnh duy nhất; script của POST, PATCH có từ 1 tới 10 câu (FR-029). Lỗi
+  khi lưu của một câu trong script mang số thứ tự của câu đó (`path: [n]`), form hiện "Câu n: ...".
+- **FR-041a** (đổi 2026-12-21): Form PHẢI hiện gợi ý lỗi cú pháp khi admin soạn câu SQL (GET và script), theo loại
+  database của API, gồm dòng, cột và chữ gần chỗ sai; khi cú pháp đọc được, gợi ý nêu các bảng và cột không có trong
+  schema mà app đã tải (cột thật của mọi bảng; alias, tên CTE và bảng ở schema khác như catalog không bị báo; cột không
+  ghi tên bảng chỉ được kiểm khi mọi bảng của câu đều có trong schema). Gợi ý là cảnh báo, KHÔNG chặn lưu (bộ phân tích
+  có thể không biết mọi cú pháp của database); database vẫn là bên quyết định khi câu chạy.
+- **FR-042**: Loại câu lệnh PHẢI đúng chỗ dùng: GET chỉ `select`; mỗi câu của script chỉ `insert`, `update`, `select`. Chốt 2026-12-19 (điểm 8, 10, 16 của
   plan): từ bị cấm ở mọi câu, gồm các câu điều khiển transaction, là `begin`, `commit`, `rollback`, `savepoint`, `release`, `delete`, `truncate`, `drop`, `alter`,
   `create`, `grant`, `revoke` và cụm `into outfile`, `into dumpfile`; GET có thêm `insert`, `update`, `merge`. Câu bắt
-  đầu bằng `with` tính là `select` ở GET và ở bước: các từ `insert`, `update` bị từ chối trong câu đó, và bước như vậy
-  không có khoảng số dòng. Dấu `?` (chủ dự án duyệt 2026-12-19 sau số đo M-11): Postgres từ chối `?` không có `\`
+  đầu bằng `with` tính là `select` ở GET và trong script: các từ `insert`, `update` bị từ chối trong câu đó. Dấu `?` (chủ dự án duyệt 2026-12-19 sau số đo M-11): Postgres từ chối `?` không có `\`
   đứng trước ở mọi chỗ, kể cả trong chuỗi (viết `\?`); MySQL và SQLite từ chối `?` ngoài chuỗi và chú thích, cho phép
   trong chuỗi; SQLite từ chối `\?` (SQLite giữ dấu `\`).
-- **FR-043**: Mọi tên `:name` trong câu SQL PHẢI trỏ tới một tham số đã khai báo, một giá trị dành riêng, hoặc một cột
-  xuất ra của bước đứng trước.
+- **FR-043**: Mọi tên `:name` trong câu SQL PHẢI là một tham số đã khai báo, một giá trị dành riêng, hoặc (trong script)
+  một từ có trong một câu đứng trước (cột hay alias mà câu đó có thể trả; kiểm theo chữ, câu chạy mới biết chắc, FR-035).
 - **FR-044**: Câu SQL nêu tên bảng chỉ chứa bí mật (`directus_sessions`, `backoffice_tokens`, `backoffice_passkeys`,
   `backoffice_password_history`) PHẢI bị từ chối. Tiêu chí của danh sách: bảng mà mọi cột dữ liệu là bí mật hoặc dẫn
   xuất của bí mật (token, hash, khóa); feature nào thêm một bảng `backoffice_*` PHẢI xếp loại bảng đó (thêm 2026-12-19
@@ -581,17 +587,22 @@ Chủ dự án chấp nhận 2026-12-19.
   proxy; dữ liệu nhạy cảm nên đi ở body (chốt 2026-12-19, điểm 17). Đọc code ở lượt 1 (T042): log request chung của API
   (`createExpressLogger` trong `apps/api/src/logger/index.ts`, pino-http) ghi URL gồm path và query string, chỉ thay
   giá trị `access_token` bằng `--redacted--` (`logger/redact-query.ts`); body không được ghi.
+- **G-10** (đổi 2026-12-21): Máy chủ không giới hạn số dòng một câu của script ghi được: một câu `update` thiếu `where`
+  chạy trên mọi dòng của bảng. Người viết SQL tự đặt điều kiện. Gợi ý lỗi cú pháp ở form đến từ một bộ phân tích chạy
+  trong trình duyệt, không phải từ database: nó có thể báo sai ở cú pháp riêng của database, hoặc không báo một lỗi mà
+  database báo.
 
 ### Key Entities
 
 - **Endpoint** (bảng mới `backoffice_endpoints`, tên duyệt cùng D-237.2): một API do admin định nghĩa; có tên, method, path,
-  trạng thái, danh sách tham số, câu SQL (GET) hoặc danh sách bước (POST, PATCH), danh sách id access policy được gọi,
+  trạng thái, danh sách tham số, câu SQL (GET) hoặc script nhiều câu (POST, PATCH), danh sách id access policy được gọi,
   số dòng trả về, timeout, người và ngày tạo, sửa. Duy nhất theo method và path. Quy ước tên: "Custom API" là tên
   tính năng (route quản lý, thư mục code, trang); "endpoint" là một định nghĩa (bảng, service, nhóm `endpoints` của
   sync).
 - **Tham số**: thuộc một endpoint; tên, vị trí, kiểu (sáu kiểu đơn, hoặc `json` ở body), là mảng hay không và số phần tử
   tối đa, bắt buộc, mặc định, khoảng giá trị hoặc độ dài tối đa.
-- **Bước**: thuộc một endpoint POST hoặc PATCH; tên, thứ tự, câu lệnh, khoảng số dòng bị ảnh hưởng, các cột xuất ra.
+- **Câu của script** (đổi 2026-12-21, thay cho "Bước"): một câu trong cột `sql` của endpoint POST hoặc PATCH; có số thứ
+  tự; cột nó trả về là giá trị cho các câu sau.
 - **Access policy** (`directus_policies`, có sẵn): được tham chiếu bằng id trong danh sách của endpoint; không đổi cấu
   trúc.
 - Kết quả chạy thử không phải thực thể: không lưu.
@@ -633,7 +644,7 @@ trong dòng). Câu "Directus trả 404" của D-237 đã đo ở lượt 1 (2026
 | D-237.2 | Bảng `backoffice_endpoints` trong DB dùng chung | Bảng không quản lý (không có trong `directus_collections`) | System collection ẩn: 403 trên `/items`, không có trong GraphQL, không có trong danh sách Data Model | Nguyên tắc II (3.2.0), như D-221.3 của 037 | khác (`doc`, duyệt 2026-12-19) | — |
 | D-237.3 | Biến môi trường `BACKOFFICE_CUSTOM_API_ENABLED` | Không đọc | Bật tính năng; mặc định `false` | Nguyên tắc VIII; G-7 | khác (`doc`, duyệt 2026-12-19) | — |
 | D-237.4 | Nhóm endpoint của Environment Sync (032) | Không có (D-214: Directus 404 ở `/backoffice/sync`) | Nhóm mới trong trạng thái, so sánh, áp dụng và file export; khóa là method và path; bị từ chối khi hai bên khác loại database | Cùng D-237 | khác (`doc`, duyệt 2026-12-19) | — |
-| D-237.5 | Ba mã lỗi `CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW`, `CUSTOM_API_STEP_MISSING_COLUMN` (400, kèm tên bước) khi một bước của endpoint POST, PATCH bị từ chối | Không có các mã này | Chỉ ở câu trả lời của `/api/*`; định nghĩa trong code của Custom API, không thêm vào danh sách mã lỗi port từ Directus | FR-033, FR-035: người gọi phân biệt được "bước bị từ chối" với tham số sai | khác (`doc`, duyệt 2026-12-19) | — |
+| D-237.5 | Mã lỗi `CUSTOM_API_STEP_MISSING_COLUMN` (400, kèm `statement` và `name`) khi một câu của script POST, PATCH dùng tên mà không câu trước nào trả; `CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW` bỏ từ 2026-12-21 | Không có mã này | Chỉ ở câu trả lời của `/api/*`; định nghĩa trong code của Custom API, không thêm vào danh sách mã lỗi port từ Directus | FR-035: người gọi phân biệt được câu bị từ chối với tham số sai | khác (`doc`, duyệt 2026-12-19, đổi 2026-12-21) | — |
 
 **Cần xác nhận** (design owner, Nguyên tắc XII):
 
@@ -740,6 +751,17 @@ câu trả lời lần hai là câu ghi ở đây.
 - Q: Câu 15, yêu cầu riêng về phóng to 200 %? → A: Không thêm; mức hẹp nhất được kiểm là 768 px (FR-065).
 - Q: Bảng chuỗi en-US và vi-VN? → A: Duyệt như bảng; lượt web được thêm khóa cho nhãn phụ còn thiếu theo cùng tiền tố.
 
+### Session 2026-12-21, đổi của chủ dự án
+
+- Q: Có cách nào để người biết SQL viết endpoint ghi mà không phải học tên bước, cột xuất ra và quy ước ghép tên? → A:
+  Một ô SQL nhiều câu cách nhau bằng `;`; cột hay alias một câu trả về là giá trị cho câu sau (FR-029, FR-034).
+- Q: Bắt lỗi cú pháp bằng cách nào? → A: Bộ phân tích chạy trong trình duyệt (node-sql-parser 5.4.0, Apache-2.0, một gói
+  theo loại database tải khi cần); chỉ là gợi ý, không chặn lưu (FR-041a).
+- Q: Bắt thêm tên bảng và tên cột sai được không? → A: Có, cùng dòng gợi ý: so tên bộ phân tích đọc ra với schema mà app
+  đã tải (FR-041a).
+- Q: Dữ liệu POST, PATCH cũ (cột `steps`)? → A: UAT chưa dùng phần này; không chuyển, cột `steps` luôn `null`.
+- Q: Khoảng số dòng bị ảnh hưởng? → A: Bỏ; câu SQL quyết định (FR-032, FR-033, D-237.5).
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
@@ -755,7 +777,7 @@ câu trả lời lần hai là câu ghi ở đây.
   endpoint đang bật nào khác khớp path, FR-008) hoặc khi cờ tắt bị từ chối với đúng mã trả lời của FR-002, FR-008, FR-050; 0 câu SQL chạy cho các request đó (đo bằng suite của FR-069).
 - **SC-006**: 0 câu trả lời cho người gọi chứa thông báo của database, tên bảng, tên cột hay câu SQL (đo bằng suite của
   FR-069 và unit test của bộ chạy).
-- **SC-007**: 100% lần gọi POST hoặc PATCH có một bước lỗi hoặc ra ngoài khoảng số dòng để lại 0 thay đổi trong
+- **SC-007**: 100% lần gọi POST hoặc PATCH có một câu lỗi hoặc thiếu giá trị (FR-035) để lại 0 thay đổi trong
   database (đo bằng suite của FR-069).
 - **SC-008**: 100% lần gọi POST hoặc PATCH có đúng một dòng log; 0 dòng log chứa body hay giá trị tham số; 0 dòng
   activity hay revision mới (dòng log: unit test của controller; activity và revision: suite của FR-069).

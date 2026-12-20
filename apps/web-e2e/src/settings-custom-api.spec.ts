@@ -1,6 +1,7 @@
 // Spec 042 (FR-070, contracts/tests.md "E2E", recipe Q-60): Settings > Custom APIs. At proxy-api (the API is Backoffice
 // with the flag on) an admin creates a GET endpoint with one path parameter, runs the statement being edited and sees
-// the rows, saves it and calls /api/...; creates a POST endpoint with two steps and calls it; a save error shows under
+// the rows, saves it and calls /api/...; creates a POST endpoint with a two-statement script and calls it (a syntax
+// hint shows while a statement is broken); a save error shows under
 // its control; deletes; axe is clean in light and dark. At proxy-directus (Directus) and cors (Backoffice with the flag
 // off, profile-web-cors.env) there is no row and the route is the Settings not-found page. The table and endpoints of a
 // run are created for it and removed in afterAll.
@@ -79,10 +80,11 @@ async function choose(page: Page, scope: Locator, label: string, option: string)
 	await page.getByRole('option', { name: new RegExp(`^\\s*${option}\\b`) }).click();
 }
 
-/** Types into the CodeMirror editor labelled `label` (the nth one in `scope`). */
+/** Replaces the text of the CodeMirror editor (the nth one in `scope`). */
 async function writeSql(scope: Locator, sql: string, nth = 0) {
 	const editor = scope.locator('.CodeMirror').nth(nth);
 	await editor.click();
+	await editor.page().keyboard.press('ControlOrMeta+A');
 	await editor.page().keyboard.insertText(sql);
 }
 
@@ -165,7 +167,7 @@ test('GET: create with a path parameter, test run rows, save, call /api; a save 
 	await expect(main.locator('.summary')).toBeFocused();
 });
 
-test('POST: two steps in one transaction, called with a body; then deleted', async ({ page }) => {
+test('POST: a script of two statements in one transaction, called with a body; then deleted', async ({ page }) => {
 	test.skip(!ENABLED, 'Backoffice with the flag on only');
 
 	await signIn(page);
@@ -182,16 +184,15 @@ test('POST: two steps in one transaction, called with a body; then deleted', asy
 	await choose(page, param, 'Location', 'body');
 	await param.getByRole('switch', { name: 'Required' }).click();
 
-	const steps = main.locator('section').filter({ has: page.getByRole('heading', { name: 'Steps' }) });
-	const first = steps.getByRole('group', { name: /^Step 1/ });
-	await first.getByRole('textbox', { name: 'Step Name' }).fill('add');
-	await writeSql(first, `insert into ${TABLE} (name) values (:name)`);
-	await steps.getByRole('button', { name: 'Add Step' }).click();
-	const second = steps.getByRole('group', { name: /^Step 2/ });
-	await second.getByRole('textbox', { name: 'Step Name' }).fill('back');
-	await writeSql(second, `select name from ${TABLE} where name = :name`);
-	// A select step has no affected-row range.
-	await expect(second.getByRole('spinbutton', { name: 'Minimum Affected Rows' })).toHaveCount(0);
+	const statements = main.locator('section').filter({ has: page.getByRole('heading', { name: 'SQL Statements' }) });
+	// A broken statement shows the parser hint (a warning: Save stays open); the fixed script clears it.
+	await writeSql(statements, `insert into ${TABLE} (name) values (:name);\nselect name frm ${TABLE}`);
+	await expect(statements).toContainText(/Possible syntax error at line 2/);
+	await writeSql(
+		statements,
+		`insert into ${TABLE} (name) values (:name);\nselect name from ${TABLE} where name = :name`,
+	);
+	await expect(statements).not.toContainText(/Possible syntax error/);
 
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL(/\/admin\/settings\/custom-apis$/);

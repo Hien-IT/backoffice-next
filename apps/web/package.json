@@ -78,6 +78,7 @@
 		"mime": "catalog:",
 		"mitt": "catalog:",
 		"nanoid": "catalog:",
+		"node-sql-parser": "catalog:",
 		"p-queue": "catalog:",
 		"pinia": "catalog:",
 		"qrcode": "catalog:",

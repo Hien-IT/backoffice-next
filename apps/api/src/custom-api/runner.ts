@@ -4,10 +4,9 @@
 // without HTTP.
 import { createError, isBackofficeError } from '@backoffice/errors';
 import type { Knex } from 'knex';
-import { firstKeyword, withoutTrailingSemicolon } from './checks.js';
+import { bindingNames, firstKeyword, withoutTrailingSemicolon } from './checks.js';
 import type { CustomApiVendor } from './enabled.js';
 import { splitArrays } from './params.js';
-import type { EndpointStep } from './types.js';
 
 /** FR-027: a test run returns at most 20 rows. */
 export const TEST_ROW_LIMIT = 20;
@@ -165,42 +164,35 @@ export async function runSelect(
 	);
 }
 
-interface StepExtensions {
-	step: string;
+interface MissingValueExtensions {
+	/** 1-based, in the script of the endpoint. */
+	statement: number;
+	name: string;
 }
 
-// D-237.5 (approved 2026-12-19): three Backoffice-only codes, defined here and not in the ErrorCode list of the port.
-export const StepRejectedError = createError<StepExtensions>(
-	'CUSTOM_API_STEP_REJECTED',
-	({ step }) => `Step "${step}" was rejected.`,
-	400,
-);
-
-export const StepNoRowError = createError<StepExtensions>(
-	'CUSTOM_API_STEP_NO_ROW',
-	({ step }) => `Step "${step}" returned no row.`,
-	400,
-);
-
-export const StepMissingColumnError = createError<StepExtensions>(
+// D-237.5 (approved 2026-12-19, owner change 2026-12-21): a Backoffice-only code, defined here and not in the ErrorCode
+// list of the port. Without the affected-row range and the output columns the other two codes are gone.
+export const StepMissingColumnError = createError<MissingValueExtensions>(
 	'CUSTOM_API_STEP_MISSING_COLUMN',
-	({ step }) => `Step "${step}" did not return every output column.`,
+	({ statement, name }) => `Statement ${statement} uses :${name}, which no earlier statement returned.`,
 	400,
 );
 
 export interface WriteRun {
-	steps: readonly EndpointStep[];
+	/** The statements of the script, in order (`splitStatements`). */
+	statements: readonly string[];
 	/** The checked values, `current_user`, `current_role`. */
 	bindings: Record<string, unknown>;
-	/** Cuts the rows of the last step (FR-036). */
+	/** Cuts the rows of the last statement (FR-036). */
 	limit: number | null;
-	/** Seconds, for each step; -1 = no timeout. */
+	/** Seconds, for each statement; -1 = no timeout. */
 	timeout: number;
 	signal?: AbortSignal;
 }
 
 export interface StepCount {
-	step: string;
+	/** 1-based. */
+	statement: number;
 	/** Rows affected by an insert or update, rows returned by a select. */
 	rows: number;
 }
@@ -208,10 +200,13 @@ export interface StepCount {
 export type WriteResult = Record<string, unknown>[] | { affected: number };
 
 /**
- * FR-030..FR-037, R13: the steps of a POST or PATCH endpoint in order, in one transaction (no retry, unlike
- * utils/transaction.ts). An insert or update outside `min_rows`..`max_rows`, or a step with outputs and no row or a
- * missing column, rolls everything back with a D-237.5 error. Every step that ran is pushed to `counts` (for the log,
- * also on rollback). The answer is the rows of the last step, else `{ affected }` for an insert or update, else `[]`.
+ * FR-030..FR-037, R13, owner change 2026-12-21: the statements of a POST or PATCH endpoint in order, in one transaction
+ * (no retry, unlike utils/transaction.ts). The columns of the first row a statement returns are values for the later
+ * ones under their own names, except a parameter or reserved name, which keeps the caller's value. A statement that
+ * uses a name nothing gave a value rolls everything back with the D-237.5 error. Each statement only gets the values it
+ * names, so Knex never reads a `::cast` as a returned column. Every statement that ran is pushed to `counts` (for the
+ * log, also on rollback). The answer is the rows of the last statement, else `{ affected }` for an insert or update,
+ * else `[]`.
  */
 export async function runWrite(
 	knex: Knex,
@@ -220,35 +215,30 @@ export async function runWrite(
 	counts: StepCount[] = [],
 ): Promise<WriteResult> {
 	return inTransaction(knex, vendor, { readOnly: false, timeout: run.timeout, signal: run.signal }, async (exec) => {
-		const bindings = { ...run.bindings };
+		const fixed = new Set(Object.keys(run.bindings));
+		const values: Record<string, unknown> = { ...run.bindings };
 		let result: WriteResult = [];
 
-		for (const step of run.steps) {
-			const split = splitArrays(withoutTrailingSemicolon(step.sql), bindings);
+		for (const [index, sql] of run.statements.entries()) {
+			const used: Record<string, unknown> = {};
+
+			for (const name of bindingNames(sql)) {
+				if (!(name in values)) throw new StepMissingColumnError({ statement: index + 1, name });
+				used[name] = values[name];
+			}
+
+			const split = splitArrays(withoutTrailingSemicolon(sql), used);
 			const raw = await exec(split.sql, split.bindings);
-			const keyword = firstKeyword(step.sql);
+			const keyword = firstKeyword(sql);
 			const writes = keyword === 'insert' || keyword === 'update';
 			const rows = writeRows(vendor, raw);
 			// M-4: pg rowCount, mysql2 affectedRows; SQLite has neither on a raw query.
 			const affected = writes ? await affectedRows(vendor, raw, exec) : rows.length;
 
-			counts.push({ step: step.name, rows: affected });
+			counts.push({ statement: index + 1, rows: affected });
 
-			const min = step.min_rows ?? 0;
-			const max = step.max_rows ?? 1;
-
-			if (writes && (affected < min || (max !== -1 && affected > max))) {
-				throw new StepRejectedError({ step: step.name });
-			}
-
-			if (step.outputs.length > 0) {
-				const first = rows[0];
-				if (!first) throw new StepNoRowError({ step: step.name });
-
-				for (const column of step.outputs) {
-					if (!(column in first)) throw new StepMissingColumnError({ step: step.name });
-					bindings[`${step.name}_${column}`] = first[column];
-				}
+			for (const [column, value] of Object.entries(rows[0] ?? {})) {
+				if (!fixed.has(column)) values[column] = value;
 			}
 
 			if (rows.length > 0) result = run.limit === null ? rows : rows.slice(0, run.limit);

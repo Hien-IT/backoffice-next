@@ -7,6 +7,7 @@ import { All, Controller, Next, Req, Res } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { getCache } from '../cache.js';
 import { canCall } from '../custom-api/access.js';
+import { splitStatements } from '../custom-api/checks.js';
 import { getActiveEndpoints } from '../custom-api/definitions.js';
 import { isCustomApiEnabled, isSupportedVendor } from '../custom-api/enabled.js';
 import { callerError } from '../custom-api/errors.js';
@@ -85,7 +86,13 @@ export class CustomApiController {
 					: await runWrite(
 							knex,
 							vendor,
-							{ steps: endpoint.steps ?? [], bindings, limit, timeout: endpoint.timeout, signal: abort.signal },
+							{
+								statements: splitStatements(endpoint.sql ?? ''),
+								bindings,
+								limit,
+								timeout: endpoint.timeout,
+								signal: abort.signal,
+							},
 							counts,
 						);
 
@@ -137,7 +144,7 @@ function logWrite(
 	started: number,
 	outcome: string,
 ): void {
-	const steps = counts.map(({ step, rows }) => `${step}=${rows}`).join(',');
+	const steps = counts.map(({ statement, rows }) => `${statement}=${rows}`).join(',');
 	const ms = Math.round(performance.now() - started);
 
 	useLogger().info(

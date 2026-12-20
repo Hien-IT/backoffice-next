@@ -30,7 +30,9 @@ Tính năng chạy trên Postgres, MySQL và SQLite. Trên loại database khác
 
 ![Form của một endpoint GET: card Endpoint với tên, method GET, path /products/low-stock, trạng thái Đang bật, số dòng trả về 100 và timeout 5 giây; card Tham số với tham số below ở query, kiểu integer, giá trị mặc định 20](./images/custom-apis-1.png)
 
-Trong ô soạn SQL, phím Tab thụt dòng. Muốn rời ô bằng bàn phím: nhấn Esc rồi Tab.
+Trong ô soạn SQL, phím Tab thụt dòng. Muốn rời ô bằng bàn phím: nhấn Esc rồi Tab. Khi câu có thể sai cú pháp, dưới ô
+hiện một gợi ý với dòng, cột và chữ gần chỗ sai, theo loại database của API. Gợi ý không chặn lưu: database mới là bên
+quyết định khi câu chạy.
 
 **Số dòng trả về** mặc định 100; `-1` là không giới hạn. **Timeout mỗi câu lệnh** mặc định 5 giây; `-1` là không có
 timeout. Câu GET chạy trong transaction chỉ đọc do database thực thi: mọi lệnh ghi trong đó bị database từ chối.
@@ -39,7 +41,7 @@ timeout. Câu GET chạy trong transaction chỉ đọc do database thực thi: 
 
 | Ô | Nghĩa |
 | --- | --- |
-| **Tên** | Chữ thường, số, gạch dưới, bắt đầu bằng chữ. Không trùng `current_user`, `current_role` hay tên một bước. |
+| **Tên** | Chữ thường, số, gạch dưới, bắt đầu bằng chữ. Không trùng `current_user`, `current_role`. |
 | **Vị trí** | `path`, `query`; thêm `body` cho POST và PATCH. Tham số ở path luôn bắt buộc. |
 | **Kiểu** | `string`, `integer`, `number`, `boolean`, `uuid`, `date`; `json` chỉ ở body (giá trị đi vào câu nguyên khối). |
 | **Danh sách giá trị** | Một mảng của kiểu đơn, dùng trong `in (:tên)`; tối đa 100 phần tử, không ở path. Ở query gửi key lặp lại (`?ids=1&ids=2`). |
@@ -53,22 +55,27 @@ Request thiếu tham số bắt buộc, sai kiểu, ngoài khoảng hoặc có k
 
 ## Endpoint POST và PATCH
 
-Chọn **Method** `POST` hoặc `PATCH`: card SQL thành card **Các bước**. Endpoint có từ 1 đến 10 bước, chạy theo thứ tự
-trong **một transaction**; một bước lỗi thì mọi bước bị hoàn lại. Không viết `begin`, `commit`, `rollback` hay
-`savepoint`: máy chủ giữ transaction. Đổi method không xóa câu SQL hay các bước đang soạn.
+Chọn **Method** `POST` hoặc `PATCH`: card SQL thành card **Các câu lệnh SQL**. Viết từ 1 đến 10 câu cách nhau bằng `;`,
+như ở một công cụ SQL. Các câu chạy theo thứ tự trong **một transaction**; một câu lỗi thì mọi câu bị hoàn lại. Không viết
+`begin`, `commit`, `rollback` hay `savepoint`: máy chủ giữ transaction.
 
-- Mỗi bước là một câu `insert`, `update` hoặc `select`. Chưa có câu `delete`.
-- Bước `insert`, `update` có **Số dòng bị ảnh hưởng tối thiểu** (mặc định 0) và **tối đa** (mặc định 1, `-1` là không
-  giới hạn). Số dòng ra ngoài khoảng thì mọi bước bị hoàn lại và người gọi nhận 400 `CUSTOM_API_STEP_REJECTED` kèm tên
-  bước. Nhờ vậy một câu `update` thiếu `where` bị hoàn lại; đặt tối thiểu 1 khi bước phải khớp một dòng (ví dụ trừ tồn
-  kho).
-- **Cột xuất ra**: bước sau đọc giá trị từ dòng đầu tiên của bước trước bằng `:<tên bước>_<tên cột>`. Bước có cột xuất
-  ra mà không trả dòng nào thì mọi bước bị hoàn lại (400 `CUSTOM_API_STEP_NO_ROW`); dòng thiếu một cột đã khai báo cũng
-  vậy (400 `CUSTOM_API_STEP_MISSING_COLUMN`).
-- Kéo một bước để đổi thứ tự.
+- Mỗi câu là một câu `insert`, `update` hoặc `select`. Chưa có câu `delete`.
+- Cột của dòng đầu tiên một câu trả về là giá trị cho các câu sau, theo tên hoặc alias của cột: `returning id as
+  order_id` cho `:order_id`. Trên MySQL (không có `returning`) dùng câu `select last_insert_id() as order_id`. Cột không
+  ghi đè tham số đã khai báo hay `:current_user`, `:current_role`.
+- Câu dùng một tên mà không câu trước nào trả (ví dụ câu trước không có dòng nào) thì mọi câu bị hoàn lại và người gọi
+  nhận 400 `CUSTOM_API_STEP_MISSING_COLUMN` kèm số câu và tên.
+- Máy chủ không đếm số dòng bị ảnh hưởng: điều kiện nghiệp vụ (ví dụ còn hàng) nằm trong câu SQL.
+- Lỗi khi lưu của một câu ghi "Câu n: ...".
 
-Người gọi nhận kết quả của bước cuối: `{ "data": [...] }` khi bước cuối trả dòng, `{ "data": { "affected": <số dòng> } }`
-khi không (ví dụ câu `insert` trên MySQL, không có `returning`). Thêm một bước `select` cuối nếu cần cùng một dạng trên
+```sql
+insert into orders (customer, total) values (:current_user, :total) returning id as order_id;
+update stock set qty = qty - 1 where product = :product and qty > 0;
+select id, total from orders where id = :order_id
+```
+
+Người gọi nhận kết quả của câu cuối: `{ "data": [...] }` khi câu cuối trả dòng, `{ "data": { "affected": <số dòng> } }`
+khi không (ví dụ câu `insert` trên MySQL, không có `returning`). Thêm một câu `select` cuối nếu cần cùng một dạng trên
 mọi database.
 
 ## Chạy thử
@@ -95,14 +102,14 @@ curl -X POST -H "Authorization: Bearer <token>" -H "Content-Type: application/js
 | Trả lời | Khi nào |
 | --- | --- |
 | 200 | Thành công. |
-| 400 | Tham số sai (nêu tên tham số), bước bị từ chối, lỗi unique hoặc khóa ngoại. |
+| 400 | Tham số sai (nêu tên tham số), câu dùng tên mà không câu trước nào trả, lỗi unique hoặc khóa ngoại. |
 | 401 | Chưa đăng nhập, hoặc phiên share. |
 | 403 | Không có policy nào trong danh sách của endpoint. |
 | 404 | Không có endpoint đang bật nào khớp method và path, hoặc tính năng tắt. |
 | 500 | Lỗi khác của database hoặc hết timeout; chỉ kèm mã lỗi đã lọc, không có thông báo của database. |
 
 Thông báo của database (tên bảng, tên cột, câu SQL) không bao giờ trả cho người gọi; admin thấy nó ở chạy thử và trong log
-của máy chủ. Mỗi lần gọi POST, PATCH ghi một dòng log của máy chủ (endpoint, người gọi, số dòng mỗi bước, thời gian, kết
+của máy chủ. Mỗi lần gọi POST, PATCH ghi một dòng log của máy chủ (endpoint, người gọi, số dòng mỗi câu, thời gian, kết
 quả), không ghi body hay giá trị tham số. Câu trả lời không vào cache; sau khi một lệnh ghi commit, cache được xóa như
 khi ghi qua `/items` (khi `CACHE_AUTO_PURGE` bật).
 
@@ -131,6 +138,10 @@ cũng bị từ chối; nối tới bảng người dùng để lấy tên, emai
   còn phục vụ định nghĩa cũ tối đa 60 giây.
 - Giá trị ở path và query nằm trong URL, nên có thể nằm trong log request và log của proxy; dữ liệu nhạy cảm nên gửi ở
   body.
+- Máy chủ không giới hạn số dòng một câu ghi được: câu `update` thiếu `where` chạy trên mọi dòng. Người viết SQL tự đặt
+  điều kiện.
+- Gợi ý cú pháp đến từ một bộ phân tích chạy trong trình duyệt, không phải từ database: nó có thể báo sai ở cú pháp
+  riêng của database, hoặc bỏ sót một lỗi mà database báo.
 
 ## Đồng bộ môi trường
 
@@ -138,6 +149,75 @@ cũng bị từ chối; nối tới bảng người dùng để lấy tên, emai
 cùng method và path; mỗi access policy trong danh sách là một phụ thuộc. Nhóm chỉ đồng bộ được giữa hai database cùng
 loại; khác loại thì các dòng của nhóm không chọn được và nêu lý do. Nhóm vẫn đồng bộ khi tính năng đang tắt ở môi trường
 đích: endpoint chỉ phục vụ khi bật.
+
+## Mô tả cho công cụ AI
+
+Muốn một công cụ AI giúp viết SQL và cấu hình endpoint: bấm **Copy** ở khối dưới đây, điền phần "CẦN TÔI ĐIỀN", rồi dán
+vào công cụ đó. Với admin, dòng loại database đã điền sẵn theo database của API này. Khối này nêu các luật của tính năng để câu trả lời lưu được ngay. Kết quả của công cụ AI
+chỉ là bản nháp: chạy thử (GET), đọc lại câu SQL và gọi thử với một tài khoản không phải admin trước khi bật endpoint.
+
+```text
+Bạn giúp tôi viết SQL và cấu hình một "API tùy chỉnh" (Custom API) của Backoffice. Theo đúng các luật dưới đây; luật nào không chắc thì hỏi lại tôi, đừng đoán.
+
+CẦN TÔI ĐIỀN
+- Loại database: <PostgreSQL | MySQL | SQLite>
+- Các bảng và cột liên quan (dán CREATE TABLE hoặc danh sách cột và kiểu): <...>
+- API cần làm gì, ai gọi, gửi lên giá trị nào, nhận về gì: <...>
+
+TÍNH NĂNG
+- Admin định nghĩa một endpoint HTTP bằng SQL có tham số; endpoint được gọi ở /api/<path>.
+- Người gọi phải đăng nhập (phiên, token tĩnh hoặc API token). Admin luôn gọi được; người khác cần ít nhất một access policy nằm trong danh sách của endpoint. Danh sách rỗng: chỉ admin gọi được.
+- SQL chạy thẳng trên database: không qua quyền theo field, validation, flow, activity, revision, và không tự điền uuid, ngày tạo, người tạo hay hash. Câu SQL tự làm những việc đó nếu cần.
+
+CÁC Ô CỦA MỘT ENDPOINT
+- Tên: bắt buộc.
+- Method: GET, POST hoặc PATCH (chưa có DELETE).
+- Path: chữ thường, số, "-", "/" và đoạn ":tên" cho tham số ở path, ví dụ /orders/:id. Cặp method và path là duy nhất; hai path chỉ khác tên của đoạn ":tên" cũng tính là trùng.
+- Trạng thái: bật hoặc tắt (tắt thì trả 404).
+- Số dòng trả về: mặc định 100, -1 là không giới hạn.
+- Timeout mỗi câu lệnh (giây): mặc định 5, -1 là không có timeout.
+- Access policy được gọi: danh sách policy.
+
+THAM SỐ (mỗi giá trị người gọi gửi lên)
+- Tên: khớp ^[a-z][a-z0-9_]*$; không là current_user, current_role, access_token; không trùng nhau.
+- Vị trí: path hoặc query; body chỉ ở POST và PATCH. Mỗi đoạn ":tên" của path cần đúng một tham số vị trí path cùng tên và ngược lại; tham số ở path luôn bắt buộc.
+- Kiểu: string, integer, number, boolean, uuid, date; json chỉ ở body (đi vào câu nguyên khối).
+- Danh sách giá trị: mảng của một kiểu đơn, tối đa 100 phần tử, không ở path, dùng trong "in (:tên)". Ở query gửi key lặp lại: ?ids=1&ids=2.
+- Bắt buộc; Giá trị mặc định (không gửi thì nhận giá trị mặc định, hoặc null); Nhỏ nhất, Lớn nhất (số); Độ dài tối đa (chuỗi).
+- Key không khai báo, sai kiểu, ngoài khoảng: 400 kèm tên tham số.
+
+VIẾT SQL
+- Giá trị chỉ đi vào câu dưới dạng :tên. Không bao giờ nối chuỗi.
+- Hai giá trị máy chủ gán cho mỗi request: :current_user (id người gọi), :current_role (role của người đó, hoặc null).
+- Mỗi :tên phải là một tham số đã khai báo, :current_user, :current_role, hoặc (POST, PATCH) một cột mà một câu đứng trước trả về.
+- Không dùng "?" làm placeholder. PostgreSQL: dấu ? thật viết \? ở mọi chỗ, kể cả trong chuỗi. MySQL, SQLite: ? chỉ được nằm trong chuỗi hoặc chú thích.
+- Không viết :tên: hay ??. PostgreSQL: không đặt tên một tham số ngay sau :: (ví dụ ::status).
+- Từ bị cấm ở mọi câu: begin, commit, rollback, savepoint, release, delete, truncate, drop, alter, create, grant, revoke, into outfile, into dumpfile. Máy chủ tự giữ transaction.
+- Không dùng bảng chỉ chứa bí mật (phiên đăng nhập, token, passkey, lịch sử mật khẩu). Với bảng người dùng và bảng share: không dùng * và không dùng cột bí mật (password, token, tfa_secret, auth_data); lấy tên, email thì được.
+
+GET
+- Đúng một câu select (câu bắt đầu bằng with được, nhưng bên trong không có insert, update).
+- Chạy trong transaction chỉ đọc; máy chủ bọc thêm limit theo Số dòng trả về.
+- Trả về { "data": [ ...các dòng... ] }.
+
+POST, PATCH
+- Một script từ 1 tới 10 câu insert, update hoặc select, cách nhau bằng ";", chạy theo thứ tự trong một transaction; một câu lỗi thì mọi câu bị hoàn lại.
+- Các cột của dòng đầu tiên một câu trả về là giá trị cho các câu sau, theo tên hoặc alias của cột: "returning id as order_id" cho :order_id. MySQL không có returning: thêm câu "select last_insert_id() as order_id". Cột không ghi đè tham số hay :current_user, :current_role.
+- Một câu dùng :tên mà không câu trước nào trả cột đó (ví dụ câu trước không có dòng nào): mọi câu bị hoàn lại, 400 CUSTOM_API_STEP_MISSING_COLUMN.
+- Máy chủ không giới hạn số dòng bị ảnh hưởng: điều kiện nghiệp vụ (ví dụ còn hàng) nằm trong câu
+  SQL.
+- Trả về kết quả của câu cuối: { "data": [...] } khi câu cuối trả dòng; { "data": { "affected": n } } khi câu cuối là insert, update không trả dòng; { "data": [] } khi select không có dòng.
+
+MÃ TRẢ LỜI
+- 400 tham số sai, lỗi unique hoặc khóa ngoại; 401 chưa đăng nhập; 403 không có policy phù hợp; 404 không có endpoint đang bật khớp method và path; 500 lỗi khác của database hoặc hết timeout (chỉ có mã lỗi, không có thông báo của database).
+
+HÃY TRẢ VỀ
+1. Method, Path, Số dòng trả về, Timeout.
+2. Bảng tham số: Tên, Vị trí, Kiểu, Danh sách giá trị, Bắt buộc, Mặc định, Nhỏ nhất, Lớn nhất, Độ dài tối đa.
+3. Câu SQL (GET) hoặc script (POST, PATCH), đúng cú pháp của loại database đã chọn.
+4. Một lệnh curl mẫu (header Authorization: Bearer <token>).
+5. Các giả định và những điều tôi cần kiểm lại.
+```
 
 ## Liên quan
 

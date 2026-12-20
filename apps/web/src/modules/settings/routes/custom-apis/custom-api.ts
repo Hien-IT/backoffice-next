@@ -17,14 +17,6 @@ export interface Param {
 	max_length: number | null;
 }
 
-export interface Step {
-	name: string;
-	sql: string;
-	min_rows: number | null;
-	max_rows: number | null;
-	outputs: string[];
-}
-
 export interface Endpoint {
 	id?: string;
 	name: string;
@@ -32,8 +24,8 @@ export interface Endpoint {
 	path: string;
 	status: 'active' | 'inactive';
 	params: Param[];
+	/** One select for GET, a script of 1 to 10 statements for POST and PATCH (owner change 2026-12-21). */
 	sql: string | null;
-	steps: Step[] | null;
 	policies: string[];
 	row_limit: number;
 	timeout: number;
@@ -41,7 +33,6 @@ export interface Endpoint {
 
 export const METHODS: Method[] = ['GET', 'POST', 'PATCH'];
 export const TYPES: ParamType[] = ['string', 'integer', 'number', 'boolean', 'uuid', 'date', 'json'];
-export const MAX_STEPS = 10;
 
 /** Badge recipe, Light, size sm (recipe Q-60 question 7). */
 const BADGE = 'inline-flex items-center justify-center gap-1 rounded-full px-2.5 py-0.5 text-theme-xs font-medium';
@@ -58,7 +49,6 @@ export function newEndpoint(): Endpoint {
 		status: 'active',
 		params: [],
 		sql: '',
-		steps: null,
 		policies: [],
 		row_limit: 100,
 		timeout: 5,
@@ -78,10 +68,6 @@ export function newParam(): Param {
 		max: null,
 		max_length: null,
 	};
-}
-
-export function newStep(): Step {
-	return { name: '', sql: '', min_rows: 0, max_rows: 1, outputs: [] };
 }
 
 /** Locations a parameter may take for a method (`body` only with POST and PATCH). */
@@ -123,21 +109,10 @@ export function cleanParam(param: Param): Param {
 	};
 }
 
-/**
- * A step writes when its first word is insert or update (the server's `firstKeyword` rule, checks.ts): only then it
- * has a range of affected rows, and the server refuses a range on any other step. A guess for the form only.
- */
-export const isWriteStep = (sql: string): boolean =>
-	/^[\s(]*(insert|update)\b/i.test(sql.replace(/^(\s|--[^\n]*(\n|$)|\/\*[\s\S]*?\*\/)+/, ''));
-
-/** The range controls show while the statement is empty (a new step) or writes. */
-export const showsRange = (sql: string): boolean => sql.trim() === '' || isWriteStep(sql);
-
-/** The part of the definition the chosen method keeps (question 13: the other part stays on the page only). */
+/** The definition as the API takes it. */
 export function payloadFor(endpoint: Endpoint): Omit<Endpoint, 'id'> {
-	// Only the keys the API takes: a loaded item also carries path_shape and the date/user columns, which it refuses.
-	const { name, method, path, status, policies, row_limit, timeout } = endpoint;
-	const get = method === 'GET';
+	// Only the keys the API takes: a loaded item also carries steps (always null), path_shape and the date/user columns.
+	const { name, method, path, status, sql, policies, row_limit, timeout } = endpoint;
 
 	return {
 		name,
@@ -148,12 +123,7 @@ export function payloadFor(endpoint: Endpoint): Omit<Endpoint, 'id'> {
 		row_limit,
 		timeout,
 		params: endpoint.params.map(cleanParam),
-		sql: get ? endpoint.sql : null,
-		steps: get
-			? null
-			: (endpoint.steps ?? []).map((step) =>
-					isWriteStep(step.sql) ? step : { ...step, min_rows: null, max_rows: null },
-				),
+		sql,
 	};
 }
 

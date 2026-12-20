@@ -1,5 +1,6 @@
 // Backoffice (spec 042, T088/T092/T094, recipe Q-60): the Custom API form in chromium: no serious axe violation in light
-// and dark (GET form with a parameter and test-run rows, a test-run database error, POST steps with server errors);
+// and dark (GET form with a parameter and test-run rows, a test-run database error, a POST script with server errors
+// and the syntax hint);
 // the SQL editor is labelled and described (note + leave hint), Esc then Tab leaves it (question 14); a server error is
 // linked to its control; the list page with its rows. T111: the GET and POST forms again at 1024 px (contracts/web.md
 // "A11y": 768, 1024, 1280 px; E2E covers 768 and 1280).
@@ -13,6 +14,7 @@ import { replaceQueue } from '../../../../api/sdk.ts';
 import BoInput from '../../../../components/BoInput.vue';
 import BoSelect from '../../../../components/BoSelect.vue';
 import { _resetCustomApis } from '../../../../composables/use-custom-apis.ts';
+import { _resetEnvironmentSync } from '../../../../composables/use-environment-sync.ts';
 import { resetNotices } from '../../../../composables/use-notices.ts';
 import { i18n } from '../../../../lang/index.ts';
 import { useUserStore } from '../../../../stores/user.ts';
@@ -21,7 +23,7 @@ import { json, mockApi } from '../../../../test-utils/fetch.ts';
 import { mountLayout } from '../../../../test-utils/layout.ts';
 import CustomApiItemRoute from './CustomApiItemRoute.vue';
 import CustomApisRoute from './CustomApisRoute.vue';
-import StepList from './components/StepList.vue';
+import SqlEditor from './components/SqlEditor.vue';
 
 enableAutoUnmount(afterEach);
 
@@ -49,23 +51,8 @@ const POST_ENDPOINT = {
 	path: '/orders',
 	status: 'inactive',
 	params: [{ name: 'note', in: 'body', type: 'string', array: false, required: true }],
-	sql: null,
-	steps: [
-		{
-			name: 'add',
-			sql: 'insert into orders (note) values (:note) returning id',
-			min_rows: 1,
-			max_rows: 1,
-			outputs: ['id'],
-		},
-		{
-			name: 'back',
-			sql: 'select id, note from orders where id = :add_id',
-			min_rows: null,
-			max_rows: null,
-			outputs: [],
-		},
-	],
+	sql: 'insert into orders (note) values (:note) returning id as order_id;\nselect id, note from orders where id = :order_id',
+	steps: null,
 	policies: [],
 	row_limit: 100,
 	timeout: 5,
@@ -89,6 +76,7 @@ afterAll(() => noTransitions.remove());
 
 beforeEach(async () => {
 	_resetCustomApis();
+	_resetEnvironmentSync();
 	resetNotices();
 	await replaceQueue();
 });
@@ -202,7 +190,7 @@ test('test-run database error: the code and the message in an alert; axe clean i
 	await bothSchemes();
 });
 
-test('POST steps with server errors: linked to their controls, the summary focused; axe clean in light and dark', async () => {
+test('POST script with server errors and a syntax hint: linked to the editor, the summary focused; axe clean in light and dark', async () => {
 	const { wrapper } = await open('/settings/custom-apis/+', {
 		'POST /backoffice/custom-apis': () =>
 			json(
@@ -211,12 +199,13 @@ test('POST steps with server errors: linked to their controls, the summary focus
 						{ message: 'x', extensions: { code: 'RECORD_NOT_UNIQUE', field: 'path' } },
 						{
 							message: 'y',
-							extensions: { code: 'FAILED_VALIDATION', field: 'steps.0.sql', type: 'custom_api_sql_kind' },
+							extensions: { code: 'FAILED_VALIDATION', field: 'sql', type: 'custom_api_sql_kind', path: [1] },
 						},
 					],
 				},
 				400,
 			),
+		'GET /backoffice/sync': { vendor: 'postgres' },
 	});
 
 	wrapper
@@ -224,10 +213,7 @@ test('POST steps with server errors: linked to their controls, the summary focus
 		.find((c) => c.props('label') === t('custom_api_method'))!
 		.vm.$emit('update:modelValue', 'POST');
 	await flushPromises();
-	wrapper.findComponent(StepList).vm.$emit('update:modelValue', [
-		{ name: 'add', sql: 'delete from t', min_rows: 0, max_rows: 1, outputs: ['id'] },
-		{ name: 'back', sql: 'select a from t where id = :add_id', min_rows: null, max_rows: null, outputs: [] },
-	]);
+	wrapper.findComponent(SqlEditor).vm.$emit('update:modelValue', 'delete from t;\nselect a frm t where id = :id');
 	wrapper
 		.findAllComponents(BoInput)
 		.find((c) => c.props('label') === t('custom_api_name'))!
@@ -237,7 +223,15 @@ test('POST steps with server errors: linked to their controls, the summary focus
 		.find((c) => c.props('label') === t('custom_api_path'))!
 		.vm.$emit('update:modelValue', '/orders');
 	await flushPromises();
-	await vi.waitUntil(() => document.querySelectorAll('.CodeMirror').length === 2);
+	await vi.waitUntil(() => document.querySelectorAll('.CodeMirror').length === 1);
+
+	// The parser hint (a warning) is read with the editor; Save stays open.
+	const hint = await vi.waitUntil(
+		() => [...document.querySelectorAll<HTMLElement>('main [id$="-syntax"]')].find((el) => el.textContent?.trim()),
+		{ timeout: 5000 },
+	);
+	expect(hint.textContent).toMatch(/line 2, column \d+/);
+	expect(document.querySelector('.CodeMirror textarea')!.getAttribute('aria-describedby')).toContain(hint.id);
 
 	document.querySelector<HTMLButtonElement>(`button[aria-label="${t('save')}"]`)!.click();
 	await flushPromises();
@@ -254,13 +248,15 @@ test('POST steps with server errors: linked to their controls, the summary focus
 		.map((id) => document.getElementById(id)?.textContent);
 	expect(pathError.join(' ')).toContain(t('custom_api_error_path_unique'));
 
-	const stepSql = document.querySelectorAll<HTMLTextAreaElement>('.CodeMirror textarea')[0]!;
-	expect(stepSql.getAttribute('aria-invalid')).toBe('true');
-	const stepError = stepSql
+	const sql = document.querySelector<HTMLTextAreaElement>('.CodeMirror textarea')!;
+	expect(sql.getAttribute('aria-invalid')).toBe('true');
+	const sqlError = sql
 		.getAttribute('aria-describedby')!
 		.split(' ')
 		.map((id) => document.getElementById(id)?.textContent);
-	expect(stepError.join(' ')).toContain(t('custom_api_error_sql_kind'));
+	expect(sqlError.join(' ')).toContain(
+		t('custom_api_statement_error', { n: 1, error: t('custom_api_error_sql_kind') }),
+	);
 
 	await bothSchemes();
 });
@@ -271,7 +267,7 @@ test('list page: axe clean in light and dark', async () => {
 	await bothSchemes();
 });
 
-test('1024 px: the GET form with test-run rows and the POST form with steps, axe clean in light and dark', async () => {
+test('1024 px: the GET form with test-run rows and the POST form with its script, axe clean in light and dark', async () => {
 	await page.viewport(1024, 768);
 	expect(window.innerWidth).toBe(1024);
 	try {
@@ -286,7 +282,7 @@ test('1024 px: the GET form with test-run rows and the POST form with steps, axe
 		get.wrapper.unmount();
 
 		await open('/settings/custom-apis/e2', { 'GET /backoffice/custom-apis/e2': POST_ENDPOINT });
-		await vi.waitUntil(() => document.querySelectorAll('.CodeMirror').length === 2);
+		await vi.waitUntil(() => document.querySelectorAll('.CodeMirror').length === 1);
 		await bothSchemes();
 	} finally {
 		await page.viewport(1440, 900);

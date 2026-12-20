@@ -34,7 +34,9 @@ create button.
 
 ![The form of a GET endpoint: the Endpoint card with the name, method GET, path /products/low-stock, status Enabled, 100 rows returned and a 5 second timeout; the Parameters card with the parameter below in the query, type integer, default value 20](./images/custom-apis-1.png)
 
-In the SQL editor, Tab indents. To leave the editor with the keyboard, press Esc, then Tab.
+In the SQL editor, Tab indents. To leave the editor with the keyboard, press Esc, then Tab. When a statement may be
+wrong, a hint under the editor gives the line, the column and the text near the error, for the database type of the
+API. The hint does not block saving: the database decides when the statement runs.
 
 **Rows Returned** is 100 by default; `-1` returns every row. **Statement Timeout (Seconds)** is 5 by default; `-1`
 means no timeout. A GET statement runs in a read-only transaction enforced by the database: any write in it is refused
@@ -44,7 +46,7 @@ by the database.
 
 | Field | Meaning |
 | --- | --- |
-| **Name** | Lowercase letters, numbers and underscores, starting with a letter. Not `current_user`, `current_role` or the name of a step. |
+| **Name** | Lowercase letters, numbers and underscores, starting with a letter. Not `current_user` or `current_role`. |
 | **Location** | `path`, `query`; also `body` for POST and PATCH. A path parameter is always required. |
 | **Type** | `string`, `integer`, `number`, `boolean`, `uuid`, `date`; `json` only in the body (the value goes into the statement whole). |
 | **List of Values** | An array of a single type, for `in (:name)`; at most 100 items, not in the path. In the query, repeat the key (`?ids=1&ids=2`). |
@@ -59,23 +61,28 @@ with 400 and the name of the parameter.
 
 ## POST and PATCH endpoints
 
-Choose the **Method** `POST` or `PATCH`: the SQL card becomes the **Steps** card. An endpoint has 1 to 10 steps that run
-in order in **one transaction**; if a step fails, every step is rolled back. Do not write `begin`, `commit`, `rollback`
-or `savepoint`: the server holds the transaction. Changing the method keeps the SQL and the steps being edited.
+Choose the **Method** `POST` or `PATCH`: the SQL card becomes the **SQL Statements** card. Write 1 to 10 statements
+separated by `;`, as in a SQL tool. They run in order in **one transaction**; if a statement fails, every statement is
+rolled back. Do not write `begin`, `commit`, `rollback` or `savepoint`: the server holds the transaction.
 
-- Each step is one `insert`, `update` or `select` statement. There is no `delete` statement yet.
-- An `insert` or `update` step has a **Minimum Affected Rows** (0 by default) and a **Maximum Affected Rows** (1 by
-  default, `-1` for no limit). A count outside the range rolls back every step and the caller gets 400
-  `CUSTOM_API_STEP_REJECTED` with the step name. This way an `update` without a `where` is rolled back; set the minimum
-  to 1 when a step must match a row (for example taking stock).
-- **Output Columns**: a later step reads values of the first row of an earlier step as `:<step name>_<column>`. A step
-  with output columns that returns no row rolls back every step (400 `CUSTOM_API_STEP_NO_ROW`); so does a row missing a
-  declared column (400 `CUSTOM_API_STEP_MISSING_COLUMN`).
-- Drag a step to change the order.
+- Each statement is one `insert`, `update` or `select`. There is no `delete` statement yet.
+- The columns of the first row a statement returns are values for the later statements, under the column name or alias:
+  `returning id as order_id` gives `:order_id`. On MySQL (no `returning`) use `select last_insert_id() as order_id`. A
+  column never overwrites a declared parameter or `:current_user`, `:current_role`.
+- A statement using a name no earlier statement returned (for example the earlier one had no row) rolls back every
+  statement and the caller gets 400 `CUSTOM_API_STEP_MISSING_COLUMN` with the statement number and the name.
+- The server does not count the affected rows: business conditions (for example stock left) go in the SQL.
+- A save error of one statement reads "Statement n: ...".
 
-The caller gets the result of the last step: `{ "data": [...] }` when the last step returns rows,
+```sql
+insert into orders (customer, total) values (:current_user, :total) returning id as order_id;
+update stock set qty = qty - 1 where product = :product and qty > 0;
+select id, total from orders where id = :order_id
+```
+
+The caller gets the result of the last statement: `{ "data": [...] }` when it returns rows,
 `{ "data": { "affected": <count> } }` when it does not (for example an `insert` on MySQL, which has no `returning`). Add a
-final `select` step for the same shape on every database.
+final `select` statement for the same shape on every database.
 
 ## Test run
 
@@ -102,14 +109,14 @@ curl -X POST -H "Authorization: Bearer <token>" -H "Content-Type: application/js
 | Answer | When |
 | --- | --- |
 | 200 | Success. |
-| 400 | A wrong parameter (named), a rejected step, a unique or foreign key error. |
+| 400 | A wrong parameter (named), a statement using a name no earlier statement returned, a unique or foreign key error. |
 | 401 | Not signed in, or a share session. |
 | 403 | No policy of the endpoint's list. |
 | 404 | No enabled endpoint matches the method and path, or the feature is off. |
 | 500 | Another database error or a timeout; only a filtered error code, never the database message. |
 
 The database message (table names, column names, the SQL) is never sent to the caller; admins see it in the test run and
-in the server log. Each POST or PATCH call writes one server log line (endpoint, caller, rows per step, duration,
+in the server log. Each POST or PATCH call writes one server log line (endpoint, caller, rows per statement, duration,
 result), without the body or the parameter values. Answers are not cached; after a write commits, the cache is cleared
 as for a write through `/items` (when `CACHE_AUTO_PURGE` is on).
 
@@ -138,6 +145,10 @@ two-factor secret, `auth_data`) is refused too; joining the users table to read 
   instance can serve the old definition for up to 60 seconds.
 - Values in the path and the query are part of the URL, so they can end up in request logs and proxy logs; send
   sensitive data in the body.
+- The server does not limit the rows one statement writes: an `update` without a `where` runs on every row. Whoever
+  writes the SQL sets the condition.
+- The syntax hint comes from a parser in the browser, not from the database: it may flag a form only one database has,
+  or miss an error the database reports.
 
 ## Environment sync
 
@@ -145,6 +156,75 @@ two-factor secret, `auth_data`) is refused too; joining the users table to read 
 same method and path as the same endpoint; each access policy in the list is a dependency. The group only syncs between
 two databases of the same type; otherwise its rows cannot be ticked and give the reason. The group still syncs while the
 feature is off at the target: the endpoints only serve once it is on.
+
+## Brief for AI tools
+
+To have an AI tool help you write the SQL and set up an endpoint: press **Copy** on the block below, fill in the lines
+under "FILL IN", and paste it into the tool. For an admin, the database line already names the database of this API. The block lists the rules of the feature, so the answer can be saved
+as it is. The answer is a draft only: run it in the test run (GET), read the SQL and call the endpoint with an account
+that is not an admin before you turn it on.
+
+```text
+Help me write the SQL and the settings of a Backoffice "Custom API". Follow the rules below; when a rule is unclear, ask me instead of guessing.
+
+FILL IN
+- Database type: <PostgreSQL | MySQL | SQLite>
+- The tables and columns involved (paste CREATE TABLE or the columns and their types): <...>
+- What the API does, who calls it, what values they send, what they get back: <...>
+
+THE FEATURE
+- An admin defines an HTTP endpoint with parameterized SQL; it is called at /api/<path>.
+- Callers must be signed in (session, static token or API token). Admins can always call; others need at least one access policy from the endpoint's list. An empty list means admins only.
+- The SQL runs directly on the database: no field permissions, validation, flows, activity or revisions, and no automatic uuid, created date, created by or hashing. The SQL does that if needed.
+
+ENDPOINT SETTINGS
+- Name: required.
+- Method: GET, POST or PATCH (no DELETE yet).
+- Path: lowercase letters, digits, "-", "/" and ":name" segments for path parameters, for example /orders/:id. Method and path are unique; two paths that differ only in a ":name" are the same.
+- Status: enabled or disabled (disabled answers 404).
+- Rows returned: 100 by default, -1 for no limit.
+- Statement timeout (seconds): 5 by default, -1 for no timeout.
+- Access policies allowed to call: a list of policies.
+
+PARAMETERS (each value the caller sends)
+- Name: matches ^[a-z][a-z0-9_]*$; not current_user, current_role or access_token; unique.
+- Location: path or query; body only for POST and PATCH. Each ":name" segment of the path needs exactly one path parameter with that name and the other way round; path parameters are required.
+- Type: string, integer, number, boolean, uuid, date; json only in the body (bound as one value).
+- List of values: an array of one simple type, at most 100 items, not in the path, used in "in (:name)". In the query, repeat the key: ?ids=1&ids=2.
+- Required; Default value (a missing value gets the default, or null); Minimum, Maximum (numbers); Maximum length (strings).
+- An undeclared key, a wrong type or a value out of range: 400 naming the parameter.
+
+WRITING THE SQL
+- Values go in only as :name. Never build SQL by joining strings.
+- Two values set by the server for each request: :current_user (the caller's id) and :current_role (the caller's role, or null).
+- Each :name must be a declared parameter, :current_user, :current_role, or (POST, PATCH) a column an earlier statement returns.
+- Do not use "?" as a placeholder. PostgreSQL: write a real question mark as \? everywhere, even in strings. MySQL, SQLite: ? only inside strings or comments.
+- Do not write :name: or ??. PostgreSQL: do not put a parameter name right after :: (like ::status).
+- Words refused in every statement: begin, commit, rollback, savepoint, release, delete, truncate, drop, alter, create, grant, revoke, into outfile, into dumpfile. The server holds the transaction.
+- Do not use the tables that hold only secrets (sessions, tokens, passkeys, password history). For the users and shares tables: no * and no secret columns (password, token, tfa_secret, auth_data); names and emails are fine.
+
+GET
+- Exactly one select statement (one starting with with is fine, without insert or update inside).
+- Runs in a read-only transaction; the server adds a limit from Rows returned.
+- Answers { "data": [ ...rows... ] }.
+
+POST, PATCH
+- A script of 1 to 10 insert, update or select statements separated by ";", run in order in one transaction; if one statement fails, every statement is rolled back.
+- The columns of the first row a statement returns are values for the later statements, under the column name or alias: "returning id as order_id" gives :order_id. MySQL has no returning: add "select last_insert_id() as order_id". A column never overwrites a parameter or :current_user, :current_role.
+- A statement using a :name no earlier statement returned (for example the earlier one had no row): everything is rolled back, 400 CUSTOM_API_STEP_MISSING_COLUMN.
+- The server does not limit the affected rows: business conditions (for example stock left) go in the SQL.
+- Answers the result of the last statement: { "data": [...] } when it returns rows; { "data": { "affected": n } } when it is an insert or update returning no row; { "data": [] } for a select with no row.
+
+ANSWERS
+- 400 wrong parameter, unique or foreign key error; 401 not signed in; 403 no matching policy; 404 no enabled endpoint matches the method and path; 500 another database error or a timeout (an error code only, never the database message).
+
+PLEASE RETURN
+1. Method, Path, Rows returned, Timeout.
+2. A parameter table: Name, Location, Type, List of values, Required, Default, Minimum, Maximum, Maximum length.
+3. The SQL (GET) or the script (POST, PATCH), in the syntax of the chosen database.
+4. A sample curl command (header Authorization: Bearer <token>).
+5. Your assumptions and what I should check.
+```
 
 ## Related
 

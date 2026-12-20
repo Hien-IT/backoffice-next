@@ -26,8 +26,10 @@ chủ dự án.
 - **`custom-api/runner.ts`** (SQLite thật trong test; Postgres, MySQL qua parity):
   - đọc: câu bọc và giới hạn, -1, `QUERY_LIMIT_MAX`; lệnh ghi trong GET bị từ chối và bảng nguyên; `PRAGMA` được tắt
     lại cả khi câu lỗi; timeout; bind mảng; `current_user`, `current_role` không ghi đè được bằng query hay body;
-  - ghi: nhiều bước commit; một bước lỗi rollback hết; khoảng số dòng (dưới, trên, -1); cột xuất ra tới bước sau;
-    ba mã `CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW`, `CUSTOM_API_STEP_MISSING_COLUMN`; dạng câu trả lời của bước cuối (dòng, `[]`, `affected`); cắt theo `row_limit`;
+  - ghi (script, đổi 2026-12-21): nhiều câu commit; một câu lỗi rollback hết; cột hay alias một câu trả về tới câu
+    sau; cột không ghi đè tham số, giá trị dành riêng; `::text` không bị thay; tên thiếu giá trị thành
+    `CUSTOM_API_STEP_MISSING_COLUMN` kèm `statement`, `name`; không giới hạn số dòng; dạng câu trả lời của câu cuối
+    (dòng, `[]`, `affected`); cắt theo `row_limit`;
   - lỗi: thông báo của database không có trong lỗi ném ra; mã đã lọc; unique và khóa ngoại thành 400 không kèm tên.
   - chèn SQL (SC-004): giá trị `'; drop table t; --`, `1 or 1=1`, tên key lạ; bảng nguyên sau mỗi ca.
 - **Quyền gọi**: admin; user có policy trong danh sách; policy có `ip_access` không khớp; không policy; danh sách rỗng;

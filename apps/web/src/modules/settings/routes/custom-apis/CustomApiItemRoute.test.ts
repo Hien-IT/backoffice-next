@@ -1,6 +1,7 @@
 // Backoffice (spec 042, T087/T091/T093/T096, contracts/web.md "Form", recipe Q-60): the Custom API form: the five
 // cards, POST on create and PATCH on edit with the part of the chosen method, server errors under their control and a
-// focused summary, the method change keeping the SQL and steps (question 13), deleted policy ids dropped on load, the
+// focused summary, one SQL editor for every method (a script for POST and PATCH since the owner change of 2026-12-21,
+// errors named by statement, a syntax hint), deleted policy ids dropped on load, the
 // test run, delete, the 503 reason and the Settings not-found page when the probe says no.
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -11,15 +12,16 @@ import BoInput from '../../../../components/BoInput.vue';
 import BoMultiSelect from '../../../../components/BoMultiSelect.vue';
 import BoSelect from '../../../../components/BoSelect.vue';
 import { _resetCustomApis } from '../../../../composables/use-custom-apis.ts';
+import { _resetEnvironmentSync } from '../../../../composables/use-environment-sync.ts';
 import { resetNotices } from '../../../../composables/use-notices.ts';
 import { i18n } from '../../../../lang/index.ts';
+import { useFieldsStore } from '../../../../stores/fields.ts';
 import { useUserStore } from '../../../../stores/user.ts';
 import { assertOnlyKnownRequests, calls, json, mockApi } from '../../../../test-utils/fetch.ts';
 import { mountLayout } from '../../../../test-utils/layout.ts';
 import CustomApiItemRoute from './CustomApiItemRoute.vue';
 import ParamList from './components/ParamList.vue';
 import SqlEditor from './components/SqlEditor.vue';
-import StepList from './components/StepList.vue';
 import TestRunPanel from './components/TestRunPanel.vue';
 
 enableAutoUnmount(afterEach);
@@ -30,6 +32,7 @@ let fetch: ReturnType<typeof mockApi>;
 
 beforeEach(async () => {
 	_resetCustomApis();
+	_resetEnvironmentSync();
 	resetNotices();
 	await replaceQueue();
 });
@@ -49,6 +52,7 @@ const ENDPOINT = {
 	params: [{ name: 'id', in: 'path', type: 'integer', array: false, required: true }],
 	sql: 'select * from orders where id = :id',
 	steps: null,
+	path_shape: '/orders/:',
 	policies: ['p-sales', 'p-gone'],
 	row_limit: 100,
 	timeout: 5,
@@ -140,7 +144,6 @@ test('create GET: the five cards, POST with the GET part only, back to the list'
 			status: 'active',
 			params: [],
 			sql: 'select 1 as one',
-			steps: null,
 			policies: [],
 			row_limit: 100,
 			timeout: 5,
@@ -149,7 +152,7 @@ test('create GET: the five cards, POST with the GET part only, back to the list'
 	expect(router.currentRoute.value.name).toBe('list');
 });
 
-test('edit: deleted policy ids are dropped on load; PATCH; method POST keeps the SQL and starts one step', async () => {
+test('edit: deleted policy ids are dropped on load; PATCH; method POST shows the script editor with the same SQL', async () => {
 	const { wrapper, router } = await open(`/settings/custom-apis/${ID}`, {
 		[`PATCH /backoffice/custom-apis/${ID}`]: ENDPOINT,
 	});
@@ -163,54 +166,75 @@ test('edit: deleted policy ids are dropped on load; PATCH; method POST keeps the
 
 	select(wrapper, t('custom_api_method')).vm.$emit('update:modelValue', 'POST');
 	await flushPromises();
-	// Each step has its own SQL editor; the GET statement editor is gone.
-	expect(wrapper.findAllComponents(SqlEditor).map((c) => c.props('note'))).not.toContain(t('custom_api_sql_note'));
+	const editor = wrapper.findComponent(SqlEditor);
+	expect(editor.props()).toMatchObject({
+		label: t('custom_api_statements'),
+		note: t('custom_api_statements_note'),
+		modelValue: ENDPOINT.sql,
+	});
 	expect(wrapper.findComponent(TestRunPanel).exists()).toBe(false);
-	expect(wrapper.findComponent(StepList).props('modelValue')).toHaveLength(1);
-	expect(document.querySelector('main section:nth-of-type(3) h2')!.textContent).toContain(t('custom_api_steps'));
+	expect(document.querySelector('main section:nth-of-type(3) h2')!.textContent).toContain(t('custom_api_statements'));
 
-	// Question 13: back to GET, the SQL is still there.
 	select(wrapper, t('custom_api_method')).vm.$emit('update:modelValue', 'GET');
 	await flushPromises();
-	expect(wrapper.findComponent(SqlEditor).props('modelValue')).toBe(ENDPOINT.sql);
+	expect(wrapper.findComponent(SqlEditor).props('label')).toBe(t('custom_api_sql'));
 
 	input(wrapper, t('custom_api_name')).vm.$emit('update:modelValue', 'Orders v2');
 	await flushPromises();
 	await save();
 
 	const [body] = bodyOf('PATCH');
-	expect(body).toMatchObject({
-		name: 'Orders v2',
-		method: 'GET',
-		sql: ENDPOINT.sql,
-		steps: null,
-		policies: ['p-sales'],
-	});
+	expect(body).toMatchObject({ name: 'Orders v2', method: 'GET', sql: ENDPOINT.sql, policies: ['p-sales'] });
+	expect(body).not.toHaveProperty('steps');
+	expect(body).not.toHaveProperty('path_shape');
 	expect(body.id).toBeUndefined();
 	expect(router.currentRoute.value.name).toBe('list');
 });
 
-test('POST: a select step sends no row range', async () => {
-	const { wrapper } = await open('/settings/custom-apis/+', { 'POST /backoffice/custom-apis': { id: 'new' } });
+test('POST: the script goes in sql; an error of statement n reads "Statement n: ..." under the editor', async () => {
+	const { wrapper } = await open('/settings/custom-apis/+', {
+		'POST /backoffice/custom-apis': () =>
+			json(
+				{
+					errors: [
+						{
+							message: 'x',
+							extensions: { code: 'FAILED_VALIDATION', field: 'sql', type: 'custom_api_sql_kind', path: [2] },
+						},
+					],
+				},
+				400,
+			),
+	});
 
 	select(wrapper, t('custom_api_method')).vm.$emit('update:modelValue', 'POST');
-	await flushPromises();
-	wrapper.findComponent(StepList).vm.$emit('update:modelValue', [
-		{ name: 'add', sql: 'insert into t (a) values (:a)', min_rows: 1, max_rows: 1, outputs: [] },
-		{ name: 'back', sql: 'select a from t', min_rows: 0, max_rows: 1, outputs: [] },
-	]);
+	wrapper.findComponent(SqlEditor).vm.$emit('update:modelValue', 'insert into t (a) values (:a); drop table t');
 	input(wrapper, t('custom_api_name')).vm.$emit('update:modelValue', 'Add');
 	input(wrapper, t('custom_api_path')).vm.$emit('update:modelValue', '/add');
 	await flushPromises();
 	await save();
 
-	expect(bodyOf('POST')[0]).toMatchObject({
-		method: 'POST',
-		sql: null,
-		steps: [
-			{ name: 'add', min_rows: 1, max_rows: 1 },
-			{ name: 'back', min_rows: null, max_rows: null },
-		],
+	expect(bodyOf('POST')[0]).toMatchObject({ method: 'POST', sql: 'insert into t (a) values (:a); drop table t' });
+	expect(wrapper.findComponent(SqlEditor).props('error')).toBe(
+		t('custom_api_statement_error', { n: 2, error: t('custom_api_error_sql_kind') }),
+	);
+});
+
+test('the hint gets the vendor of the sync probe and names a table or column missing from the fields store', async () => {
+	const { wrapper } = await open('/settings/custom-apis/+', {
+		'GET /backoffice/sync': { vendor: 'postgres' },
+	});
+	useFieldsStore().fields = [
+		{ collection: 'orders', field: 'id', schema: {} },
+		{ collection: 'orders', field: 'status', schema: {} },
+		{ collection: 'orders', field: 'notes', schema: null },
+	] as never;
+
+	const editor = wrapper.findComponent(SqlEditor);
+	expect(editor.props('vendor')).toBe('postgres');
+	editor.vm.$emit('update:modelValue', 'select id, notes from orders o join items i on i.id = o.id');
+	await vi.waitUntil(() => document.body.textContent?.includes(t('custom_api_sql_unknown_names', { names: 'items' })), {
+		timeout: 3000,
 	});
 });
 

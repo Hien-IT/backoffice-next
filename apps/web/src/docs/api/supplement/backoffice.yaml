@@ -1049,7 +1049,7 @@ paths:
     post:
       operationId: callCustomApiPost
       summary: Gọi một endpoint tùy chỉnh POST
-      description: 'Chạy các bước của endpoint POST có path khớp, theo thứ tự trong một transaction: một bước lỗi, số dòng bị ảnh hưởng của một bước `insert`, `update` ngoài khoảng `min_rows`..`max_rows`, hoặc một bước có cột xuất ra mà không trả dòng thì mọi bước bị hoàn lại. Cột xuất ra của một bước thành `:<bước>_<cột>` cho các bước sau. Tham số ở path, query và body theo khai báo; body là một object JSON. Câu trả lời là các dòng của bước cuối (cắt theo số dòng của endpoint), `{ affected }` khi bước cuối là `insert`, `update` không trả dòng, hoặc `[]`. Sau khi commit, cache câu trả lời được xóa khi `CACHE_AUTO_PURGE` bật. Mỗi lần gọi ghi một dòng log không có body hay giá trị tham số; không có activity, revision. Thứ tự trả lời và điều kiện như `GET`.'
+      description: 'Chạy các câu trong script của endpoint POST có path khớp, theo thứ tự trong một transaction: một câu lỗi, hoặc một câu dùng `:tên` mà không câu trước nào trả cột đó, thì mọi câu bị hoàn lại. Cột của dòng đầu tiên một câu trả về thành `:<tên hoặc alias của cột>` cho các câu sau, không ghi đè tham số đã khai báo hay `:current_user`, `:current_role`. Máy chủ không giới hạn số dòng bị ảnh hưởng. Tham số ở path, query và body theo khai báo; body là một object JSON. Câu trả lời là các dòng của câu cuối (cắt theo số dòng của endpoint), `{ affected }` khi câu cuối là `insert`, `update` không trả dòng, hoặc `[]`. Sau khi commit, cache câu trả lời được xóa khi `CACHE_AUTO_PURGE` bật. Mỗi lần gọi ghi một dòng log không có body hay giá trị tham số; không có activity, revision. Thứ tự trả lời và điều kiện như `GET`.'
       tags: [Backoffice]
       x-access: authenticated
       parameters:
@@ -1066,12 +1066,12 @@ paths:
               schema:
                 type: object
                 properties:
-                  data: { oneOf: [{ type: array, items: { type: object } }, { type: object, properties: { affected: { type: integer } } }], description: 'Các dòng của bước cuối, hoặc `{ affected }` khi bước cuối không trả dòng.', example: [{ id: 51 }] }
-        '400': { description: 'Tham số sai; bước bị từ chối (`CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW`, `CUSTOM_API_STEP_MISSING_COLUMN`, kèm `step`); vi phạm unique hoặc khóa ngoại (`RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`, không kèm tên bảng, cột hay giá trị). Mọi bước đã hoàn lại.' }
+                  data: { oneOf: [{ type: array, items: { type: object } }, { type: object, properties: { affected: { type: integer } } }], description: 'Các dòng của câu cuối, hoặc `{ affected }` khi câu cuối không trả dòng.', example: [{ id: 51 }] }
+        '400': { description: 'Tham số sai; một câu dùng tên mà không câu trước nào trả (`CUSTOM_API_STEP_MISSING_COLUMN`, kèm `statement` và `name`); vi phạm unique hoặc khóa ngoại (`RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`, không kèm tên bảng, cột hay giá trị). Mọi câu đã hoàn lại.' }
         '401': { $ref: '#/components/responses/UnauthorizedError' }
         '403': { description: 'Người gọi không có chính sách nào trong danh sách của endpoint' }
         '404': { description: 'Không có endpoint đang bật nào khớp method và path' }
-        '500': { description: 'Cơ sở dữ liệu báo lỗi hoặc hết timeout; chỉ có `database_code`, không có thông báo của cơ sở dữ liệu; mọi bước đã hoàn lại' }
+        '500': { description: 'Cơ sở dữ liệu báo lỗi hoặc hết timeout; chỉ có `database_code`, không có thông báo của cơ sở dữ liệu; mọi câu đã hoàn lại' }
     patch:
       operationId: callCustomApiPatch
       summary: Gọi một endpoint tùy chỉnh PATCH
@@ -1092,12 +1092,12 @@ paths:
               schema:
                 type: object
                 properties:
-                  data: { oneOf: [{ type: array, items: { type: object } }, { type: object, properties: { affected: { type: integer } } }], description: 'Các dòng của bước cuối, hoặc `{ affected }` khi bước cuối không trả dòng.', example: [{ id: 51 }] }
-        '400': { description: 'Tham số sai; bước bị từ chối (`CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW`, `CUSTOM_API_STEP_MISSING_COLUMN`, kèm `step`); vi phạm unique hoặc khóa ngoại (`RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`, không kèm tên bảng, cột hay giá trị). Mọi bước đã hoàn lại.' }
+                  data: { oneOf: [{ type: array, items: { type: object } }, { type: object, properties: { affected: { type: integer } } }], description: 'Các dòng của câu cuối, hoặc `{ affected }` khi câu cuối không trả dòng.', example: [{ id: 51 }] }
+        '400': { description: 'Tham số sai; một câu dùng tên mà không câu trước nào trả (`CUSTOM_API_STEP_MISSING_COLUMN`, kèm `statement` và `name`); vi phạm unique hoặc khóa ngoại (`RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`, không kèm tên bảng, cột hay giá trị). Mọi câu đã hoàn lại.' }
         '401': { $ref: '#/components/responses/UnauthorizedError' }
         '403': { description: 'Người gọi không có chính sách nào trong danh sách của endpoint' }
         '404': { description: 'Không có endpoint đang bật nào khớp method và path' }
-        '500': { description: 'Cơ sở dữ liệu báo lỗi hoặc hết timeout; chỉ có `database_code`, không có thông báo của cơ sở dữ liệu; mọi bước đã hoàn lại' }
+        '500': { description: 'Cơ sở dữ liệu báo lỗi hoặc hết timeout; chỉ có `database_code`, không có thông báo của cơ sở dữ liệu; mọi câu đã hoàn lại' }
 components:
   schemas:
     BackofficeCustomApi:
@@ -1110,8 +1110,8 @@ components:
         path_shape: { type: string, readOnly: true, description: 'Path với các đoạn `:tên` bỏ tên; chỉ đọc.', example: '/orders/:' }
         status: { type: string, enum: [active, inactive], description: 'Endpoint tắt không phục vụ (404).', example: active }
         params: { type: array, items: { type: object }, description: 'Tham số: `name`, `in` (`path`, `query`, `body`), `type` (`string`, `integer`, `number`, `boolean`, `uuid`, `date`, `json`), `array`, `max_items`, `required`, `default`, `min`, `max`, `max_length`.', example: [{ name: status, in: path, type: string, max_length: 20 }] }
-        sql: { type: string, nullable: true, description: 'Câu `select` của endpoint GET; dùng `:tên` cho tham số, `:current_user`, `:current_role` cho người gọi.', example: 'select id, total from orders where status = :status and owner = :current_user' }
-        steps: { type: array, items: { type: object }, nullable: true, description: 'Các bước của endpoint POST, PATCH: `name`, `sql`, `min_rows`, `max_rows`, `outputs`.', example: null }
+        sql: { type: string, nullable: true, description: 'Câu `select` của endpoint GET, hoặc script từ 1 tới 10 câu `insert`, `update`, `select` cách nhau bằng `;` của endpoint POST, PATCH; dùng `:tên` cho tham số, `:current_user`, `:current_role` cho người gọi. Lỗi khi lưu của một câu trong script có `path: [n]` (số thứ tự của câu).', example: 'select id, total from orders where status = :status and owner = :current_user' }
+        steps: { type: array, items: { type: object }, nullable: true, description: 'Luôn `null` (cột cũ; từ 2026-12-21 script của POST, PATCH nằm ở `sql`).', example: null }
         policies: { type: array, items: { type: string, format: uuid }, description: 'Các chính sách truy cập được gọi; rỗng là chỉ quản trị viên.', example: [2e1f3c5d-8a51-4b4c-9a0b-0f1e2d3c4b5a] }
         row_limit: { type: integer, description: 'Số dòng tối đa; mặc định 100, -1 là không giới hạn (`QUERY_LIMIT_MAX` vẫn áp).', example: 100 }
         timeout: { type: integer, description: 'Số giây tối đa của mỗi câu lệnh; mặc định 5, -1 là không giới hạn.', example: 5 }

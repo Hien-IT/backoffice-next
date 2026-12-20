@@ -1,55 +1,28 @@
-// Backoffice (spec 042): the pure helpers of the form: the step kind follows the server rule of checks.ts (insert or
-// update after leading spaces, comments and brackets), the payload carries only the part of the method, and the
-// parameter options that do not fit are cleared.
+// Backoffice (spec 042): the pure helpers of the form: the payload carries only the keys the API takes (the SQL for
+// every method since the owner change of 2026-12-21), and the parameter options that do not fit are cleared.
 import { expect, test } from 'vitest';
-import {
-	cleanParam,
-	errorKey,
-	isWriteStep,
-	newEndpoint,
-	newStep,
-	paramControls,
-	payloadFor,
-	showsRange,
-} from './custom-api.ts';
+import { cleanParam, errorKey, newEndpoint, paramControls, payloadFor } from './custom-api.ts';
 
-test('isWriteStep / showsRange follow the first keyword', () => {
-	expect(isWriteStep('insert into t values (1)')).toBe(true);
-	expect(isWriteStep('  -- note\n/* c */ (UPDATE t set a = 1)')).toBe(true);
-	expect(isWriteStep('with x as (select 1) insert into t select * from x')).toBe(false);
-	expect(isWriteStep('select 1')).toBe(false);
-	expect(showsRange('')).toBe(true);
-	expect(showsRange('   ')).toBe(true);
-	expect(showsRange('select 1')).toBe(false);
-});
-
-test('payloadFor: GET keeps sql, drops steps; POST drops sql and the range of non-write steps; no id', () => {
-	const get = { ...newEndpoint(), id: 'x', sql: 'select 1', steps: [newStep()] } as never;
-	expect(payloadFor(get)).toMatchObject({ method: 'GET', sql: 'select 1', steps: null });
+test('payloadFor: the SQL for every method, no id, no steps, no read-only columns', () => {
+	const get = { ...newEndpoint(), id: 'x', sql: 'select 1' } as never;
+	expect(payloadFor(get)).toMatchObject({ method: 'GET', sql: 'select 1' });
 	expect(payloadFor(get)).not.toHaveProperty('id');
 
-	// A loaded item: the read-only columns of the API answer never go back (T107: PATCH answered 400 on path_shape).
-	const loaded = { ...newEndpoint(), id: 'x', path_shape: '/a', date_created: 'd', user_created: 'u' } as never;
-	expect(Object.keys(payloadFor(loaded)).sort()).toEqual(
-		['method', 'name', 'params', 'path', 'policies', 'row_limit', 'sql', 'status', 'steps', 'timeout'].sort(),
-	);
+	const post = { ...newEndpoint(), method: 'POST', sql: 'insert into t (a) values (1); select 1' } as never;
+	expect(payloadFor(post)).toMatchObject({ method: 'POST', sql: 'insert into t (a) values (1); select 1' });
 
-	const post = {
+	// A loaded item: the read-only columns of the API answer never go back (T107: PATCH answered 400 on path_shape).
+	const loaded = {
 		...newEndpoint(),
-		method: 'POST',
-		sql: 'select 1',
-		steps: [
-			{ ...newStep(), name: 'a', sql: 'update t set a = 1' },
-			{ ...newStep(), name: 'b', sql: 'select a from t' },
-		],
+		id: 'x',
+		steps: null,
+		path_shape: '/a',
+		date_created: 'd',
+		user_created: 'u',
 	} as never;
-	expect(payloadFor(post)).toMatchObject({
-		sql: null,
-		steps: [
-			{ name: 'a', min_rows: 0, max_rows: 1 },
-			{ name: 'b', min_rows: null, max_rows: null },
-		],
-	});
+	expect(Object.keys(payloadFor(loaded)).sort()).toEqual(
+		['method', 'name', 'params', 'path', 'policies', 'row_limit', 'sql', 'status', 'timeout'].sort(),
+	);
 });
 
 test('cleanParam: path is required, no array for json, no range on strings, no max_length on numbers', () => {

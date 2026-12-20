@@ -4678,7 +4678,7 @@
 			"method": "POST",
 			"path": "/api/{path}",
 			"summary": "Call a custom POST endpoint",
-			"description": "Runs the steps of the POST endpoint whose path matches, in order, in one transaction: a failing step, an `insert` or `update` step whose affected rows fall outside `min_rows`..`max_rows`, or a step with output columns that returns no row rolls every step back. The output columns of a step become `:<step>_<column>` for the later steps. Parameters in the path, query and body as declared; the body is a JSON object. The answer is the rows of the last step (cut to the row limit of the endpoint), `{ affected }` when the last step is an `insert` or `update` that returns no row, or `[]`. After the commit the response cache is cleared when `CACHE_AUTO_PURGE` is on. Each call writes one log line without the body or parameter values; no activity, no revision. Order of answers and conditions as for `GET`.",
+			"description": "Runs the statements of the script of the POST endpoint whose path matches, in order, in one transaction: a failing statement, or a statement using a `:name` no earlier statement returned, rolls every statement back. The columns of the first row a statement returns become `:<column name or alias>` for the later statements, never over a declared parameter or `:current_user`, `:current_role`. The server does not limit the affected rows. Parameters in the path, query and body as declared; the body is a JSON object. The answer is the rows of the last statement (cut to the row limit of the endpoint), `{ affected }` when the last statement is an `insert` or `update` that returns no row, or `[]`. After the commit the response cache is cleared when `CACHE_AUTO_PURGE` is on. Each call writes one log line without the body or parameter values; no activity, no revision. Order of answers and conditions as for `GET`.",
 			"lang": "en",
 			"query": [],
 			"pathParams": [
@@ -4726,7 +4726,7 @@
 										}
 									}
 								],
-								"description": "The rows of the last step, or `{ affected }` when the last step returns no row.",
+								"description": "The rows of the last statement, or `{ affected }` when the last statement returns no row.",
 								"example": [
 									{
 										"id": 51
@@ -4738,7 +4738,7 @@
 				},
 				{
 					"status": "400",
-					"description": "A wrong parameter; a rejected step (`CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW`, `CUSTOM_API_STEP_MISSING_COLUMN`, with `step`); a unique or foreign key violation (`RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`, without table, column or value names). Every step was rolled back."
+					"description": "A wrong parameter; a statement using a name no earlier statement returned (`CUSTOM_API_STEP_MISSING_COLUMN`, with `statement` and `name`); a unique or foreign key violation (`RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`, without table, column or value names). Every statement was rolled back."
 				},
 				{
 					"status": "401",
@@ -4771,7 +4771,7 @@
 				},
 				{
 					"status": "500",
-					"description": "The database reported an error or the timeout passed; `database_code` only, never the database message; every step was rolled back"
+					"description": "The database reported an error or the timeout passed; `database_code` only, never the database message; every statement was rolled back"
 				}
 			],
 			"rest": "curl -X POST \"https://backoffice.example.com/api/<path>\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"customer\":7,\"total\":120}'",
@@ -4840,7 +4840,7 @@
 										}
 									}
 								],
-								"description": "The rows of the last step, or `{ affected }` when the last step returns no row.",
+								"description": "The rows of the last statement, or `{ affected }` when the last statement returns no row.",
 								"example": [
 									{
 										"id": 51
@@ -4852,7 +4852,7 @@
 				},
 				{
 					"status": "400",
-					"description": "A wrong parameter; a rejected step (`CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW`, `CUSTOM_API_STEP_MISSING_COLUMN`, with `step`); a unique or foreign key violation (`RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`, without table, column or value names). Every step was rolled back."
+					"description": "A wrong parameter; a statement using a name no earlier statement returned (`CUSTOM_API_STEP_MISSING_COLUMN`, with `statement` and `name`); a unique or foreign key violation (`RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`, without table, column or value names). Every statement was rolled back."
 				},
 				{
 					"status": "401",
@@ -4885,7 +4885,7 @@
 				},
 				{
 					"status": "500",
-					"description": "The database reported an error or the timeout passed; `database_code` only, never the database message; every step was rolled back"
+					"description": "The database reported an error or the timeout passed; `database_code` only, never the database message; every statement was rolled back"
 				}
 			],
 			"rest": "curl -X PATCH \"https://backoffice.example.com/api/<path>\" \\\n  -H \"Authorization: Bearer <token>\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"customer\":7,\"total\":120}'",
@@ -5054,7 +5054,7 @@
 				"sql": {
 					"type": "string",
 					"nullable": true,
-					"description": "The `select` of a GET endpoint; use `:name` for parameters, `:current_user` and `:current_role` for the caller.",
+					"description": "The `select` statement of a GET endpoint, or the script of 1 to 10 `insert`, `update`, `select` statements separated by `;` of a POST or PATCH endpoint; `:name` for parameters, `:current_user`, `:current_role` for the caller. A save error of one statement of a script has `path: [n]` (the statement number).",
 					"example": "select id, total from orders where status = :status and owner = :current_user"
 				},
 				"steps": {
@@ -5063,7 +5063,7 @@
 						"type": "object"
 					},
 					"nullable": true,
-					"description": "The steps of a POST or PATCH endpoint: `name`, `sql`, `min_rows`, `max_rows`, `outputs`.",
+					"description": "Always `null` (an old column; since 2026-12-21 the script of a POST or PATCH endpoint is in `sql`).",
 					"example": null
 				},
 				"policies": {

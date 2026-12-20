@@ -44,7 +44,8 @@ Phần còn lại của file này là khi cờ bật.
 }
 ```
 
-Dạng của `params` và `steps`: [data-model.md](../data-model.md). `path_shape` chỉ đọc: có trong câu trả lời, body
+Dạng của `params` và script trong `sql`: [data-model.md](../data-model.md); `steps` chỉ nhận `null` (đổi 2026-12-21).
+Lỗi khi lưu của một câu trong script có `extensions.path: [n]` (số thứ tự của câu, đếm từ 1). `path_shape` chỉ đọc: có trong câu trả lời, body
 gửi khóa này bị 400 `INVALID_PAYLOAD`.
 
 ### `GET /backoffice/custom-apis`
@@ -154,20 +155,21 @@ không tham gia so khớp: request rơi xuống endpoint `active` khác khớp p
 
 ### `POST`, `PATCH`
 
-Các bước chạy theo thứ tự trong một transaction.
+Các câu của script (cột `sql`, đổi 2026-12-21) chạy theo thứ tự trong một transaction; máy chủ không giới hạn số dòng
+bị ảnh hưởng.
 
-- 200 `{ "data": [ …dòng của bước cuối… ] }` khi bước cuối trả dòng (cắt theo `row_limit`); `{ "data": [] }` khi bước
-  cuối là `select` không có dòng; `{ "data": { "affected": 3 } }` khi bước cuối là `insert` hoặc `update` không trả
+- 200 `{ "data": [ …dòng của câu cuối… ] }` khi câu cuối trả dòng (cắt theo `row_limit`); `{ "data": [] }` khi câu
+  cuối là `select` không có dòng; `{ "data": { "affected": 3 } }` khi câu cuối là `insert` hoặc `update` không trả
   dòng.
-- 400 với một trong ba mã của D-237.5 (chốt 2026-12-19, điểm 4 của plan), mọi bước đã rollback:
+- 400 `CUSTOM_API_STEP_MISSING_COLUMN` (D-237.5) khi một câu dùng `:name` mà không câu trước nào trả cột đó, mọi câu
+  đã rollback:
 
   ```json
-  { "errors": [{ "message": "Step \"stock\" was rejected.",
-                 "extensions": { "code": "CUSTOM_API_STEP_REJECTED", "step": "stock" } }] }
+  { "errors": [{ "message": "Statement 3 uses :found_id, which no earlier statement returned.",
+                 "extensions": { "code": "CUSTOM_API_STEP_MISSING_COLUMN", "statement": 3, "name": "found_id" } }] }
   ```
 
-  `CUSTOM_API_STEP_REJECTED`: số dòng ngoài khoảng `min_rows`..`max_rows`. `CUSTOM_API_STEP_NO_ROW`: có cột xuất ra mà
-  không trả dòng. `CUSTOM_API_STEP_MISSING_COLUMN`: dòng đầu không có cột đã khai báo.
+  `CUSTOM_API_STEP_REJECTED`, `CUSTOM_API_STEP_NO_ROW` bỏ từ 2026-12-21.
 - 400 `RECORD_NOT_UNIQUE`, `INVALID_FOREIGN_KEY`: mã và status như các route khác; không kèm tên collection,
   field, value (chốt 2026-12-19, điểm 5 của plan).
 - Sau commit: response cache dùng chung được xóa khi `CACHE_AUTO_PURGE` bật; rollback không xóa.

@@ -34,11 +34,15 @@ con lặp lại và cho bảng xem trước kết quả. Design owner duyệt ng
   Ô policy bỏ id không có trong `GET /policies` khi nạp; lần lưu sau ghi danh sách sạch (chốt 2026-12-19, điểm 22 của plan).
 - Tham số: tên, vị trí, kiểu, là mảng, số phần tử tối đa, bắt buộc, mặc định, nhỏ nhất, lớn nhất, độ dài tối đa. Ô
   không áp dụng cho kiểu đang chọn thì ẩn (vị trí `body` chỉ có ở POST, PATCH; kiểu `json` chỉ ở `body`).
-- Bước: tên, câu SQL, số dòng tối thiểu, tối đa (ẩn khi câu là `select` [Inference: nhận biết ở client bằng từ khóa
-  đầu; máy chủ vẫn là nơi quyết định]), cột xuất ra (danh sách tên).
+- Script (POST, PATCH; đổi 2026-12-21, thay cho danh sách bước): cùng ô soạn SQL với nhãn "SQL Statements" và chú thích
+  cách viết; nhiều câu cách nhau bằng `;`.
+- Gợi ý dưới ô SQL (GET và script, đổi 2026-12-21): node-sql-parser theo vendor của probe 032 (gói tải khi cần), 400 ms
+  sau lần gõ cuối; lỗi cú pháp (dòng, cột, chữ gần chỗ sai) hoặc các bảng, cột không có trong schema của store fields
+  (alias, CTE, bảng ở schema khác không bị báo). Màu warning, `aria-live="polite"`, gắn vào ô bằng `aria-describedby`;
+  không chặn lưu.
 - Lưu: `POST` hoặc `PATCH`; lỗi `FAILED_VALIDATION` của máy chủ gắn vào đúng ô theo `field` (`params.0.name`,
-  `steps.1.sql`) bằng `aria-describedby` và `aria-invalid`, cộng một notice tổng ở đầu form; `RECORD_NOT_UNIQUE` gắn vào
-  ô path. Không kiểm SQL ở client.
+  `sql`; lỗi của câu n trong script có `path: [n]` và đọc "Statement n: ...") bằng `aria-describedby` và `aria-invalid`,
+  cộng một notice tổng ở đầu form; `RECORD_NOT_UNIQUE` gắn vào ô path. Kiểm SQL ở client chỉ là gợi ý ở trên.
 - Rời trang khi có thay đổi chưa lưu: hỏi trước (`useEditsGuard`). `meta+s` lưu.
 - Xóa: hộp thoại xác nhận (FR-007); xong về danh sách, toast.
 - Ghi chú cố định trên form (FR-049, G-1, G-6): SQL chạy thẳng trên database, bỏ qua quyền theo field; việc chặn bảng
@@ -137,15 +141,12 @@ Duyệt như bảng cùng Q-60 (2026-12-19). Lượt web được thêm khóa ch
 | `custom_api_sql` | SQL Statement | Câu SQL |
 | `custom_api_sql_note` | One select statement. Values go in as :name. | Một câu select. Giá trị đi vào dưới dạng :name. |
 | `custom_api_raw_sql_warning` | SQL runs directly on the database. It skips field permissions, validation, flows, activity and revisions. Blocking of sensitive tables is a guard against mistakes, not a security boundary. | SQL chạy thẳng trên database, bỏ qua quyền theo field, validation, flow, activity và revision. Việc chặn bảng nhạy cảm là chốt chống sơ suất, không phải ranh giới bảo mật. |
-| `custom_api_steps` | Steps | Các bước |
-| `custom_api_step_add` | Add Step | Thêm bước |
-| `custom_api_step_remove` | Remove step: {name} | Xóa bước: {name} |
-| `custom_api_step_name` | Step Name | Tên bước |
-| `custom_api_step_min_rows` | Minimum Affected Rows | Số dòng bị ảnh hưởng tối thiểu |
-| `custom_api_step_max_rows` | Maximum Affected Rows | Số dòng bị ảnh hưởng tối đa |
-| `custom_api_step_max_rows_note` | -1 means no limit. | -1 là không giới hạn. |
-| `custom_api_step_outputs` | Output Columns | Cột xuất ra |
-| `custom_api_step_outputs_note` | Later steps read them as :step_column. | Bước sau dùng dưới dạng :tênbước_têncột. |
+| `custom_api_statements` | SQL Statements | Các câu lệnh SQL |
+| `custom_api_statements_note` | One to 10 insert, update or select statements, separated by ;. … | Từ 1 tới 10 câu insert, update hoặc select, cách nhau bằng ;. … |
+| `custom_api_sql_syntax` | Possible syntax error at line {line}, column {column}, near "{found}". | Có thể sai cú pháp ở dòng {line}, cột {column}, gần "{found}". |
+| `custom_api_sql_syntax_end` | Possible syntax error at line {line}, column {column}: the statement ends too early. | Có thể sai cú pháp ở dòng {line}, cột {column}: câu lệnh kết thúc quá sớm. |
+| `custom_api_sql_unknown_names` | Not found in the schema: {names}. The database decides when the statement runs. | Không thấy trong schema: {names}. Database quyết định khi câu chạy. |
+| `custom_api_statement_error` | Statement {n}: {error} | Câu {n}: {error} |
 | `custom_api_policies` | Access Policies Allowed to Call | Access policy được gọi |
 | `custom_api_policies_note` | Admins can always call. With no policy, only admins can. | Admin luôn gọi được. Không chọn policy nào thì chỉ admin gọi được. |
 | `custom_api_test` | Test Run | Chạy thử |
@@ -164,7 +165,7 @@ Duyệt như bảng cùng Q-60 (2026-12-19). Lượt web được thêm khóa ch
 | `custom_api_error_name_reserved` | This name is reserved. | Tên này được dành riêng. |
 | `custom_api_error_name_duplicate` | This name is already used. | Tên này đã được dùng. |
 | `custom_api_error_param_rule` | These options do not fit together for this parameter. | Các lựa chọn này không đi cùng nhau cho tham số này. |
-| `custom_api_error_steps_count` | A POST or PATCH API needs 1 to 10 steps. A GET API has none. | API POST hoặc PATCH cần từ 1 tới 10 bước. API GET không có bước. |
+| `custom_api_error_statements_count` | Write 1 to 10 statements, separated by ;. | Viết từ 1 tới 10 câu lệnh, cách nhau bằng ;. |
 | `custom_api_error_sql_required` | Enter a SQL statement. | Nhập một câu SQL. |
 | `custom_api_error_sql_multiple` | Only one statement is allowed. | Chỉ được một câu lệnh. |
 | `custom_api_error_sql_kind` | This kind of statement is not allowed here. | Loại câu lệnh này không dùng được ở đây. |

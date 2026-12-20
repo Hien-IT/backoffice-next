@@ -27,7 +27,7 @@ export function toEndpoint(row: Record<string, any>): Endpoint {
 		status: row['status'],
 		params: fromJson(row['params'], []),
 		sql: row['sql'] ?? null,
-		steps: fromJson(row['steps'], null),
+		steps: null,
 		policies: fromJson(row['policies'], []),
 		row_limit: Number(row['row_limit']),
 		timeout: Number(row['timeout']),

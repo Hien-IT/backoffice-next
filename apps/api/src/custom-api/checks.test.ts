@@ -1,7 +1,15 @@
 // Backoffice (spec 042, T044): every save-time rule (data-model "Lỗi khi lưu", research R8, M-7, M-11).
 import { describe, expect, test } from 'vitest';
-import { checkDefinition, checkSql, scan, withoutTrailingSemicolon, type DefinitionInput } from './checks.js';
-import type { EndpointParam, EndpointStep } from './types.js';
+import {
+	bindingNames,
+	checkDefinition,
+	checkSql,
+	scan,
+	splitStatements,
+	withoutTrailingSemicolon,
+	type DefinitionInput,
+} from './checks.js';
+import type { EndpointParam } from './types.js';
 
 const NAMES = new Set(['status', 'ids', 'current_user', 'current_role']);
 const types = (sql: string, usage: 'get' | 'step' = 'get', vendor: 'postgres' | 'mysql' | 'sqlite' = 'postgres') =>
@@ -123,44 +131,47 @@ const p = (over: Partial<EndpointParam>): EndpointParam => ({
 	...over,
 });
 
-const s = (over: Partial<EndpointStep>): EndpointStep => ({
-	name: 'order',
-	sql: 'insert into orders (total) values (:total) returning id',
-	min_rows: null,
-	max_rows: null,
-	outputs: [],
-	...over,
-});
-
 const def = (over: Partial<DefinitionInput>): DefinitionInput => ({
 	method: 'GET',
 	path: '/orders',
 	params: [p({})],
 	sql: 'select id from orders where status = :status',
-	steps: null,
 	row_limit: 100,
 	timeout: 5,
 	...over,
 });
 
 const issues = (input: DefinitionInput, vendor: 'postgres' | 'mysql' | 'sqlite' = 'postgres') =>
-	checkDefinition(input, vendor).map((i) => `${i.field}:${i.type}`);
+	checkDefinition(input, vendor).map((i) => `${i.field}${i.statement ? `.${i.statement}` : ''}:${i.type}`);
+
+const script = (sql: string, params: EndpointParam[] = []) => def({ method: 'POST', params, sql });
+
+describe('splitStatements', () => {
+	test('splits at each ; outside literals and comments, drops blank pieces', () => {
+		expect(
+			splitStatements(`insert into t (a) values (';') returning id;\n-- note; here\nupdate t set a = 1;\n`),
+		).toEqual([`insert into t (a) values (';') returning id`, `-- note; here\nupdate t set a = 1`]);
+		expect(splitStatements('select 1')).toEqual(['select 1']);
+		expect(splitStatements(' ; -- only a comment ;')).toEqual([]);
+	});
+});
+
+describe('bindingNames', () => {
+	test('names as Knex reads them: no escape, identifier, cast or number', () => {
+		expect([...bindingNames(`select :a, \\:b, :c:, x::int, :1, :order_id`)]).toEqual(['a', 'order_id']);
+	});
+});
 
 describe('checkDefinition', () => {
-	test('a valid GET and a valid POST', () => {
+	test('a valid GET and a valid POST script', () => {
 		expect(issues(def({}))).toEqual([]);
 		expect(
 			issues(
-				def({
-					method: 'POST',
-					path: '/orders',
-					params: [p({ name: 'total', in: 'body', type: 'number' })],
-					sql: null,
-					steps: [
-						s({ outputs: ['id'], min_rows: 1, max_rows: 1 }),
-						s({ name: 'line', sql: 'insert into lines (o) values (:order_id)' }),
-					],
-				}),
+				script(
+					`insert into orders (total) values (:total) returning id as order_id;
+					insert into lines (o) values (:order_id)`,
+					[p({ name: 'total', in: 'body', type: 'number' })],
+				),
 			),
 		).toEqual([]);
 	});
@@ -191,8 +202,7 @@ describe('checkDefinition', () => {
 				def({
 					method,
 					params: [p(param)],
-					sql: method === 'GET' ? 'select :status' : null,
-					steps: method === 'GET' ? null : [s({ sql: 'select :status' })],
+					sql: 'select :status',
 				}),
 			);
 
@@ -212,55 +222,34 @@ describe('checkDefinition', () => {
 		expect(rule({ type: 'uuid', default: 'x' })).toEqual(['params.0.default:custom_api_param_rule']);
 	});
 
-	test('steps count and SQL by method', () => {
-		expect(issues(def({ steps: [s({})] }))).toContain('steps:custom_api_steps_count');
-		expect(issues(def({ method: 'POST', steps: [], params: [], sql: null }))).toEqual(['steps:custom_api_steps_count']);
-		expect(issues(def({ method: 'POST', params: [], sql: 'select 1', steps: [s({ sql: 'select 1' })] }))).toEqual([
-			'sql:custom_api_steps_count',
+	test('a script: 1 to 10 statements, each checked with its number', () => {
+		expect(issues(script(''))).toEqual(['sql:custom_api_sql_required']);
+		expect(issues(script(Array.from({ length: 11 }, () => 'select 1').join(';')))).toEqual([
+			'sql:custom_api_statements_count',
 		]);
-		expect(
-			issues(
-				def({
-					method: 'PATCH',
-					params: [],
-					sql: null,
-					steps: Array.from({ length: 11 }, (_, i) => s({ name: `s${i}`, sql: 'select 1' })),
-				}),
-			),
-		).toEqual(['steps:custom_api_steps_count']);
+		expect(issues(script('select 1; delete from t'))).toEqual([
+			'sql.2:custom_api_sql_kind',
+			'sql.2:custom_api_sql_forbidden',
+		]);
+		// A GET keeps one statement.
+		expect(issues(def({ sql: 'select 1; select 2' }))).toEqual(['sql:custom_api_sql_multiple']);
 	});
 
-	test('step outputs: names of later steps only, unique', () => {
-		const later = issues(
-			def({
-				method: 'POST',
-				params: [],
-				sql: null,
-				steps: [s({ name: 'a', sql: 'select :b_id' }), s({ name: 'b', sql: 'select 1 as id', outputs: ['id'] })],
-			}),
+	test('a later statement may use a word of an earlier one, never a name nothing mentions before it', () => {
+		expect(issues(script('select :order_id; insert into t (a) values (1) returning id as order_id'))).toEqual([
+			'sql.1:custom_api_sql_unknown_name',
+		]);
+		expect(issues(script('insert into t (a) values (1) returning ID AS Order_Id; update t set b = :order_id'))).toEqual(
+			[],
 		);
-
-		expect(later).toEqual(['steps.0.sql:custom_api_sql_unknown_name']);
-
-		const clash = issues(
-			def({
-				method: 'POST',
-				params: [p({ name: 'a_id', in: 'body' })],
-				sql: null,
-				steps: [s({ name: 'a', sql: 'select 1 as id', outputs: ['id'] })],
-			}),
-		);
-
-		expect(clash).toEqual(['steps.0.outputs:custom_api_name_duplicate']);
-	});
-
-	test('step rows: none on a select, min not above max', () => {
-		const one = (step: Partial<EndpointStep>) =>
-			issues(def({ method: 'POST', params: [], sql: null, steps: [s({ sql: 'update t set a = 1', ...step })] }));
-
-		expect(one({ min_rows: 2, max_rows: 1 })).toEqual(['steps.0.min_rows:custom_api_param_rule']);
-		expect(one({ min_rows: 2, max_rows: -1 })).toEqual([]);
-		expect(one({ sql: 'select 1', min_rows: 1 })).toEqual(['steps.0.min_rows:custom_api_param_rule']);
+		expect(issues(script('select last_insert_id() as order_id; update t set b = :order_idd'))).toEqual([
+			'sql.2:custom_api_sql_unknown_name',
+		]);
+		// A cast may take a returned word (each statement only gets the values it names), not a parameter (M-11).
+		expect(issues(script('select 1 as text; select id::text from t'))).toEqual([]);
+		expect(issues(script('select id::status from t', [p({ name: 'status', in: 'body' })]))).toEqual([
+			'sql.1:custom_api_sql_cast_name',
+		]);
 	});
 
 	test('row_limit and timeout: positive or -1', () => {

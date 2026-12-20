@@ -6,8 +6,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { ref } from 'vue';
 import type { RouteRecordRaw } from 'vue-router';
 import { renderDoc } from '../../../docs/render.ts';
+import { _resetEnvironmentSync } from '../../../composables/use-environment-sync.ts';
 import { i18n } from '../../../lang/index.ts';
 import { useUserStore } from '../../../stores/user.ts';
+import { mockApi } from '../../../test-utils/fetch.ts';
 import { mountLayout } from '../../../test-utils/layout.ts';
 import type { AppUser } from '../../../types/user.ts';
 import { _resetDocsLang } from '../use-docs-lang.ts';
@@ -80,6 +82,16 @@ async function open(path: string, beforeMount?: (pinia: Pinia) => void) {
 const title = () => document.querySelector('#main-content h1')?.textContent?.trim();
 
 describe('DocsRoute', () => {
+	test('the AI brief of the Custom API guide names the database of the API when the probe gives it', async () => {
+		_resetEnvironmentSync();
+		mockApi({ 'GET /backoffice/sync': { vendor: 'mysql' } });
+		const { wrapper } = await open('/docs/guides/custom-apis');
+
+		await vi.waitFor(() => expect(wrapper.find('code[data-lang="text"]').text()).toContain('Loại database: MySQL'));
+		expect(wrapper.find('code[data-lang="text"]').text()).not.toContain('<PostgreSQL | MySQL | SQLite>');
+		_resetEnvironmentSync();
+	});
+
 	test('/docs is the introduction: title, lead, article, the menu in the sidebar, "On this page", the next page', async () => {
 		const { wrapper } = await open('/docs');
 

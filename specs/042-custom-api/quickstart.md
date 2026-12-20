@@ -76,10 +76,13 @@ E2E_CONFIG=proxy-api pnpm nx run web-e2e:e2e -- --project chromium-1280 settings
 7. **Kiểm khi lưu (SC-009)**: lần lượt thử lưu: hai câu lệnh trong một ô; `delete from qs_orders`; `select * from
    directus_users`; `select token from directus_users`; `select id from directus_sessions`; `:name` chưa khai báo. Mỗi
    lần bị từ chối, lỗi hiện ở đúng ô. `select first_name, email from directus_users` lưu được.
-8. **POST hai bước (SC-007)**: endpoint POST `/orders`, tham số body `total` (number); bước `order`: `insert into
-   qs_orders (status, total) values ('new', :total) returning id` (Postgres, SQLite) với cột xuất ra `id`; bước `mark`:
-   `update qs_orders set status = 'paid' where id = :order_id`, tối thiểu 1, tối đa 1. Gọi: 200. Sửa bước `mark` thành
-   `where id = -1` rồi gọi: 400 `CUSTOM_API_STEP_REJECTED` với `step: mark`; bảng không có dòng mới.
+8. **POST hai câu (SC-007; script từ 2026-12-21)**: endpoint POST `/orders`, tham số body `total` (number); script
+   `insert into qs_orders (status, total) values ('new', :total) returning id as order_id;` (Postgres, SQLite) rồi
+   `update qs_orders set status = 'paid' where id = :order_id`. Gọi: 200. Thêm ở giữa câu
+   `select id as order_id from qs_orders where id = -1;` (không dòng nào, nên `:order_id` vẫn là giá trị của câu 1) và
+   đổi câu cuối dùng `:missing_id` từ một câu `select id as missing_id ... where id = -1`: 400
+   `CUSTOM_API_STEP_MISSING_COLUMN` với `statement` và `name`; bảng không có dòng mới. Gõ sai `frm` hoặc tên cột: dòng
+   gợi ý hiện dưới ô, lưu vẫn được.
 
    ```bash
    curl -s -X POST -H "Authorization: Bearer $USER" -H "Content-Type: application/json" -d '{"total":12.5}' "$API/api/orders"
@@ -117,7 +120,7 @@ trên image web mới.
 | 5 | Đạt | Chạy thử câu update bị từ chối ở ô ("This kind of statement is not allowed here."); câu update sửa thẳng trong DB: 500 chỉ có mã 42601 (lỗi cú pháp của câu bọc, chưa tới lớp chỉ đọc); ca thêm `select nextval(...)`: 500 mã 25006 (transaction chỉ đọc), sequence không đổi; bảng nguyên. Khung chạy thử ghi "The custom API was not saved. Fix the marked fields." khi câu bị từ chối ở bước kiểm: câu này nói về việc lưu, chưa sửa (chờ chủ thiết kế chọn câu). |
 | 6 | Đạt | 200 `data: []`, bảng nguyên. |
 | 7 | Đạt (qua API) | Sáu câu bị từ chối 400 `FAILED_VALIDATION` ở field `sql`; `select first_name, email from directus_users` lưu được. Chưa thử lần lượt từng câu trong form. |
-| 8 | Đạt | Tạo trong form; gọi: 200 `{"data":{"affected":1}}`, dòng mới `paid 12.50`; `where id = -1`: 400 `CUSTOM_API_STEP_REJECTED`, `step: mark`, không có dòng mới. |
+| 8 | Đạt (bản bước, 2026-12-19) | Tạo trong form; gọi: 200 `{"data":{"affected":1}}`, dòng mới `paid 12.50`; `where id = -1`: 400 `CUSTOM_API_STEP_REJECTED`, `step: mark`, không có dòng mới. Bản script 2026-12-21: chưa chạy lại tay; parity `write.test.ts` trên Postgres đạt, dòng gợi ý cú pháp và tên đã xem trong trình duyệt. |
 | 9 | Đạt | Một dòng INFO mỗi lần gọi (user, IP, số dòng từng bước, thời gian, commit/rollback kèm mã); `12.5` không có trong log; activity và revisions không có dòng cho `qs_orders`. |
 | 10 | Đạt | 500 chỉ có `database_code` 42703; chạy thử trong form hiện mã và thông báo của database. |
 | 11 | Đạt | Xóa policy trong Settings: id bị gỡ, danh sách policy của endpoint về rỗng (API và form); user 403; admin 200. |

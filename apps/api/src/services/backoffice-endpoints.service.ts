@@ -43,14 +43,6 @@ const param = Joi.object({
 	max_length: Joi.number().integer().min(1).allow(null).default(null),
 });
 
-const step = Joi.object({
-	name: Joi.string().required(),
-	sql: Joi.string().allow('').required(),
-	min_rows: Joi.number().integer().min(0).allow(null).default(null),
-	max_rows: Joi.number().integer().min(-1).invalid(0).allow(null).default(null),
-	outputs: Joi.array().items(Joi.string()).default([]),
-});
-
 const definition = Joi.object({
 	name: Joi.string().trim().min(1).max(255),
 	method: Joi.string().valid(...METHODS),
@@ -58,7 +50,8 @@ const definition = Joi.object({
 	status: Joi.string().valid('active', 'inactive'),
 	params: Joi.array().items(param),
 	sql: Joi.string().allow('', null),
-	steps: Joi.array().items(step).allow(null),
+	// Owner change 2026-12-21: the script of a POST or PATCH endpoint is in `sql`; the column stays, always null.
+	steps: Joi.valid(null),
 	policies: Joi.array().items(Joi.string().guid()).unique(),
 	row_limit: Joi.number().integer(),
 	timeout: Joi.number().integer(),
@@ -134,7 +127,6 @@ export class BackofficeEndpointsService extends ItemsService {
 			path,
 			params: value.params,
 			sql: value.sql,
-			steps: null,
 			row_limit: TEST_ROW_LIMIT,
 			timeout: value.timeout,
 		};
@@ -189,7 +181,8 @@ export class BackofficeEndpointsService extends ItemsService {
 
 		if (rows.some((row) => row.path_shape === shape)) failOn([{ field: 'path', type: 'custom_api_path_shape' }]);
 
-		const payload: Partial<Item> = { ...value, path_shape: shape };
+		// Owner change 2026-12-21: steps of an older row go with the next save.
+		const payload: Partial<Item> = { ...value, steps: null, path_shape: shape };
 		if (key === null) Object.assign(payload, { ...DEFAULTS, ...value, path_shape: shape });
 		if ('sql' in payload && payload['sql'] === '') payload['sql'] = null;
 
@@ -229,13 +222,14 @@ export async function removePolicies(knex: Knex, keys: PrimaryKey[]): Promise<nu
 	return changed;
 }
 
-function failOn(issues: { field: string; type: string; invalid?: string }[]): void {
+function failOn(issues: { field: string; type: string; invalid?: string; statement?: number }[]): void {
 	if (issues.length === 0) return;
 
 	const errors: BackofficeError<unknown>[] = issues.map(
-		({ field, type, invalid }) =>
+		({ field, type, invalid, statement }) =>
 			new FailedValidationError({
-				path: [],
+				// Owner change 2026-12-21: the 1-based statement of a POST or PATCH script.
+				path: statement === undefined ? [] : [statement],
 				field,
 				type: type as `custom_api_${string}`,
 				...(invalid === undefined ? {} : { invalid }),

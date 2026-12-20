@@ -271,6 +271,11 @@
 		line-height: 1.5rem;
 	}
 
+	/* A plain text block (a brief to paste into another tool) wraps instead of scrolling sideways. */
+	.docs-code code[data-lang='text'] {
+		white-space: pre-wrap;
+	}
+
 	/* The dark page is gray-900 too: a border sets the block apart. */
 	.dark .docs-code pre {
 		border-color: var(--color-gray-700);

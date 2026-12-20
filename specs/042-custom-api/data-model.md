@@ -17,8 +17,8 @@ Backoffice (D-237.2).
 | `path_shape` | string(255) | không | `path` với mọi `:name` thay bằng `:`; service ghi lại mỗi lần lưu; unique `(method, path_shape)` (chốt 2026-12-19, điểm 21 của plan); không nhận từ API, không có trong sync |
 | `status` | string(16) | không | `active` (mặc định) hoặc `inactive` |
 | `params` | json | có ở DDL | mảng Tham số; service luôn ghi mảng |
-| `sql` | text | có | câu `select` của endpoint GET; rỗng với POST, PATCH |
-| `steps` | json | có | mảng Bước của POST, PATCH (1–10); rỗng với GET |
+| `sql` | text | có | câu `select` của endpoint GET; script 1–10 câu cách nhau bằng `;` của POST, PATCH (đổi 2026-12-21) |
+| `steps` | json | có | luôn rỗng từ 2026-12-21 (cột giữ lại, không migration; API chỉ nhận `null`) |
 | `policies` | json | có ở DDL | mảng id của `directus_policies`; service luôn ghi mảng |
 | `row_limit` | integer | không | mặc định 100; số nguyên dương hoặc -1 |
 | `timeout` | integer | không | giây, mặc định 5; số nguyên dương không trần, hoặc -1 là không có timeout (chốt 2026-12-19, điểm 1 của plan); 0 bị từ chối |
@@ -62,34 +62,24 @@ Hai cột timestamp cho phép rỗng khai `nullable()` rõ ràng (ghi chú MySQL
 Chốt 2026-12-19 (điểm 6 của plan): tham số `query` được trùng tên một key query chung của API (`fields`, `filter`,
 `limit`, `sort`, `search`, `export`, …); không có luật khi lưu. Trang hướng dẫn nêu các tên nên tránh (M-15).
 
-## Bước (phần tử của `steps`)
+## Câu của script (POST, PATCH; đổi 2026-12-21, thay cho Bước)
 
-```json
-{
-  "name": "order",
-  "sql": "insert into orders (customer, total) values (:customer, :total) returning id",
-  "min_rows": 1,
-  "max_rows": 1,
-  "outputs": ["id"]
-}
+```sql
+insert into orders (customer, total) values (:current_user, :total) returning id as order_id;
+update stock set qty = qty - 1 where product = :product and qty > 0;
+select id, total from orders where id = :order_id
 ```
 
-| Khóa | Giá trị | Luật |
-|------|---------|------|
-| `name` | chuỗi | như tên tham số; duy nhất trong endpoint; không là `current_user`, `current_role` |
-| `sql` | chuỗi | một câu `insert`, `update` hoặc `select` (R8) |
-| `min_rows` | số nguyên ≥ 0 hoặc rỗng | mặc định 0; rỗng với bước `select` |
-| `max_rows` | số nguyên ≥ 1, hoặc -1, hoặc rỗng | mặc định 1; -1 = không giới hạn; rỗng với bước `select` |
-| `outputs` | mảng tên cột | mỗi tên khớp `^[a-z][a-z0-9_]*$`; bước sau dùng `:<name>_<cột>` |
-
-Tên `<bước>_<cột>` không được trùng tên một tham số hay một tên cùng dạng khác (FR-017).
+Script tách ở `;` ngoài chuỗi, tên trong ngoặc kép và chú thích (`splitStatements` trong `checks.ts`); mỗi câu là một
+câu `insert`, `update` hoặc `select` (R8). Cột của dòng đầu tiên một câu trả về thành giá trị cho các câu sau theo tên
+hoặc alias, không ghi đè tham số hay giá trị dành riêng (FR-034). Không có khoảng số dòng (FR-032).
 
 ## Tên dùng được trong câu SQL
 
 | Chỗ dùng | `:name` hợp lệ |
 |----------|----------------|
 | Câu của GET | tham số đã khai báo, `current_user`, `current_role` |
-| Bước thứ n | như trên, cộng `:<bước>_<cột>` của các bước 1 tới n-1 |
+| Câu thứ n của script | như trên, cộng một từ có trong các câu 1 tới n-1 (kiểm theo chữ khi lưu; lúc chạy thiếu giá trị thì `CUSTOM_API_STEP_MISSING_COLUMN`) |
 
 Tên do máy chủ sinh (`__limit`, `__<tham số>_<i>` cho mảng) bắt đầu bằng `__`, không khai báo và không viết được trong
 câu SQL của admin (bộ kiểm coi là tên chưa khai báo).
@@ -101,13 +91,13 @@ câu SQL của admin (bộ kiểm coi là tên chưa khai báo).
 | `custom_api_path_format` | path có ký tự ngoài chữ thường, số, `-`, `/`, đoạn `:name`; đoạn rỗng |
 | `custom_api_path_params` | đoạn `:name` và tham số `path` không khớp một một |
 | `custom_api_path_shape` | cùng method có path cùng hình dạng (`/a/:x` và `/a/:y`) |
-| `custom_api_name_format` | tên tham số, bước, cột xuất ra sai dạng |
+| `custom_api_name_format` | tên tham số sai dạng |
 | `custom_api_name_reserved` | `current_user`, `current_role`, `access_token` (tên query chung của API được phép: điểm 6 của plan) |
 | `custom_api_name_duplicate` | tên trùng (FR-017) |
 | `custom_api_param_rule` | tổ hợp `in`, `type`, `array`, `default`, khoảng không hợp lệ |
-| `custom_api_steps_count` | POST, PATCH không có bước hoặc quá 10; GET có bước |
+| `custom_api_statements_count` | script của POST, PATCH quá 10 câu (đổi 2026-12-21; `custom_api_steps_count` bỏ) |
 | `custom_api_sql_required` | ô SQL rỗng |
-| `custom_api_sql_multiple` | hơn một câu lệnh |
+| `custom_api_sql_multiple` | câu của GET có hơn một câu lệnh |
 | `custom_api_sql_kind` | từ khóa đầu câu không đúng chỗ dùng |
 | `custom_api_sql_forbidden` | từ bị cấm; `extensions.invalid` nêu từ đó |
 | `custom_api_sql_placeholder` | `?` không hợp lệ theo vendor (FR-042: Postgres mọi `?` không có `\`; MySQL, SQLite `?` ngoài chuỗi), `\?` trên SQLite, hoặc `:name:` |

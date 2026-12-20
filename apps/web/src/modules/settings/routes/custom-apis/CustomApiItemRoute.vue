@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // Backoffice (spec 042, D-237, contracts/web.md "Form", recipe Q-60): create and edit a Custom API. Cards stacked:
-// Endpoint, Parameters, SQL Statement or Steps, Access Policies, and the Test Run for GET. Save POST/PATCH with the part
-// of the chosen method (question 13: the SQL and the steps stay on the page while it is open), server validation errors
-// under their control and a summary notice at the top that gets the focus; delete asks first. 503: only the reason.
+// Endpoint, Parameters, SQL (one select for GET, a script of statements for POST and PATCH since the owner change of
+// 2026-12-21), Access Policies, and the Test Run for GET. Save POST/PATCH, server validation errors under their control
+// (a script error names its statement) and a summary notice at the top that gets the focus; delete asks first. 503:
+// only the reason.
 // Hidden when the probe says no (DR or flag off 404, non-admin 403): the Settings not-found page.
 import { computed, nextTick, ref, useId, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -18,6 +19,7 @@ import BoNotice from '../../../../components/BoNotice.vue';
 import BoSelect from '../../../../components/BoSelect.vue';
 import { useCustomApis } from '../../../../composables/use-custom-apis.ts';
 import { useEditsGuard } from '../../../../composables/use-edits-guard.ts';
+import { useEnvironmentSync } from '../../../../composables/use-environment-sync.ts';
 import { notify, showUnexpectedError } from '../../../../composables/use-notices.ts';
 import { useShortcut } from '../../../../composables/use-shortcut.ts';
 import { translateAPIError, type APIError } from '../../../../lang/index.ts';
@@ -28,9 +30,8 @@ import ContentNotFound from '../../../content/routes/ContentNotFound.vue';
 import SettingsNavigation from '../../components/SettingsNavigation.vue';
 import ParamList from './components/ParamList.vue';
 import SqlEditor from './components/SqlEditor.vue';
-import StepList from './components/StepList.vue';
 import TestRunPanel from './components/TestRunPanel.vue';
-import { type Endpoint, errorKey, type Method, METHODS, newEndpoint, newStep, payloadFor } from './custom-api.ts';
+import { type Endpoint, errorKey, type Method, METHODS, newEndpoint, payloadFor } from './custom-api.ts';
 
 const props = defineProps<{ primaryKey: string }>();
 
@@ -43,6 +44,8 @@ const { t, te } = useI18n();
 const router = useRouter();
 const uid = useId();
 const { available, unsupported, ready } = useCustomApis();
+// The database vendor picks the dialect of the syntax hint (the 032 probe answer, no new request).
+const { vendor } = useEnvironmentSync();
 
 const isNew = computed(() => props.primaryKey === '+');
 
@@ -77,7 +80,7 @@ ready.then(async (ok) => {
 			const known = new Set(list.map((p) => p.id));
 			const clean = { ...item, policies: (item.policies ?? []).filter((id) => known.has(id)) };
 			original.value = clean;
-			form.value = { ...clean, sql: clean.sql ?? '', steps: clean.steps ?? null };
+			form.value = { ...clean, sql: clean.sql ?? '' };
 		}
 	} catch (error) {
 		showUnexpectedError(error);
@@ -94,12 +97,6 @@ const title = computed(() => {
 
 function set<K extends keyof Endpoint>(key: K, value: Endpoint[K]) {
 	form.value = { ...form.value, [key]: value };
-}
-
-function setMethod(method: Method) {
-	// Question 13: the steps a POST or PATCH needs start with one empty step; the SQL and the steps stay while open.
-	const steps = method !== 'GET' && (form.value.steps ?? []).length === 0 ? [newStep()] : form.value.steps;
-	form.value = { ...form.value, method, steps };
 }
 
 const toNumber = (value: string) => (value.trim() === '' ? (null as unknown as number) : Number(value));
@@ -138,7 +135,13 @@ function setServerErrors(list: ApiError[]) {
 
 	for (const error of list) {
 		const field = error.extensions?.['code'] === 'RECORD_NOT_UNIQUE' ? 'path' : error.extensions?.['field'];
-		if (typeof field === 'string' && !byField[field]) byField[field] = textOf(error);
+		// A script error carries its 1-based statement in `path`.
+		const statement = (error.extensions?.['path'] as unknown[] | undefined)?.[0];
+		const text =
+			typeof statement === 'number'
+				? t('custom_api_statement_error', { n: statement, error: textOf(error) })
+				: textOf(error);
+		if (typeof field === 'string' && !byField[field]) byField[field] = text;
 	}
 
 	serverErrors.value = byField;
@@ -288,7 +291,7 @@ const ERROR_LINE = 'mt-1.5 mb-0 flex items-center gap-1 text-theme-xs text-error
 								:items="methodItems"
 								:model-value="form.method"
 								:described-by="err('method') ? id('method-error') : undefined"
-								@update:model-value="setMethod($event as Method)"
+								@update:model-value="set('method', $event as Method)"
 							/>
 							<p v-if="err('method')" :id="id('method-error')" role="alert" :class="ERROR_LINE">
 								<BoIcon name="error" size="sm" />
@@ -353,25 +356,18 @@ const ERROR_LINE = 'mt-1.5 mb-0 flex items-center gap-1 text-theme-xs text-error
 
 				<section :class="CARD" :aria-labelledby="id('sql')">
 					<h2 :id="id('sql')" :class="CARD_TITLE">
-						{{ form.method === 'GET' ? $t('custom_api_sql') : $t('custom_api_steps') }}
+						{{ form.method === 'GET' ? $t('custom_api_sql') : $t('custom_api_statements') }}
 					</h2>
 					<div :class="CARD_BODY" class="flex flex-col gap-4">
 						<BoNotice type="warning">{{ $t('custom_api_raw_sql_warning') }}</BoNotice>
 						<SqlEditor
-							v-if="form.method === 'GET'"
-							:label="$t('custom_api_sql')"
-							:note="$t('custom_api_sql_note')"
+							:label="form.method === 'GET' ? $t('custom_api_sql') : $t('custom_api_statements')"
+							:note="form.method === 'GET' ? $t('custom_api_sql_note') : $t('custom_api_statements_note')"
+							:vendor="vendor"
 							:model-value="form.sql"
 							:error="err('sql')"
 							@update:model-value="set('sql', $event)"
 						/>
-						<template v-else>
-							<StepList :model-value="form.steps ?? []" :errors="errors" @update:model-value="set('steps', $event)" />
-							<p v-if="err('steps')" role="alert" :class="ERROR_LINE">
-								<BoIcon name="error" size="sm" />
-								{{ err('steps') }}
-							</p>
-						</template>
 					</div>
 				</section>
 

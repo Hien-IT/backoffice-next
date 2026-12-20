@@ -113,7 +113,7 @@ describe.skipIf(!SUPPORTED)(`definitions on ${VENDOR}`, () => {
 			method: 'POST',
 			path: `${base}/dup/:id`,
 			params: [{ name: 'id', in: 'path', type: 'integer' }],
-			steps: [{ name: 'one', sql: 'select :id as id' }],
+			sql: 'select :id as id',
 		});
 	});
 
@@ -190,9 +190,9 @@ describe.skipIf(!SUPPORTED)(`definitions on ${VENDOR}`, () => {
 			['FAILED_VALIDATION:sql:custom_api_sql_secret_column'],
 		],
 		[
-			'steps on GET',
-			{ sql: null, steps: [{ name: 'a', sql: 'select 1' }] },
-			['FAILED_VALIDATION:steps:custom_api_steps_count', 'FAILED_VALIDATION:sql:custom_api_sql_required'],
+			'eleven statements in a POST script',
+			{ method: 'POST', sql: Array(11).fill('select 1 as a').join(';\n') },
+			['FAILED_VALIDATION:sql:custom_api_statements_count'],
 		],
 		['row limit 0', { row_limit: 0 }, ['FAILED_VALIDATION:row_limit:custom_api_row_limit']],
 		['timeout 0', { timeout: 0 }, ['FAILED_VALIDATION:timeout:custom_api_timeout']],

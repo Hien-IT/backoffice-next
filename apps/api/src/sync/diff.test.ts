@@ -462,7 +462,7 @@ describe('Custom API endpoints', () => {
 			endpoints: [
 				endpoint(),
 				endpoint({ id: 's2', path: '/changed', sql: 'select 2' }),
-				endpoint({ id: 's3', method: 'POST', path: '/orders/paid', sql: null, steps: [] }),
+				endpoint({ id: 's3', method: 'POST', path: '/orders/paid', sql: 'update orders set paid = true' }),
 			],
 		};
 		const target: SyncState = {

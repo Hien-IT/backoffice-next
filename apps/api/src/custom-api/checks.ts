@@ -7,12 +7,14 @@ import { checkBlocklist } from './blocklist.js';
 import type { CustomApiVendor } from './enabled.js';
 import { isIsoDate, KNEX_NAMED_BINDING, UUID } from './params.js';
 import { isValidPath, pathParamNames } from './path.js';
-import { PARAM_TYPES as TYPES, RESERVED_NAMES, type EndpointParam, type EndpointStep } from './types.js';
+import { PARAM_TYPES as TYPES, RESERVED_NAMES, type EndpointParam } from './types.js';
 
 export interface CheckIssue {
 	field: string;
 	type: string;
 	invalid?: string;
+	/** Owner change 2026-12-21: the 1-based statement of a POST or PATCH script the issue is about. */
+	statement?: number;
 }
 
 /** The SQL with the content of literals, quoted identifiers and comments replaced by spaces (same length). */
@@ -90,19 +92,65 @@ const PHRASES = [/\binto\s+outfile\b/, /\binto\s+dumpfile\b/];
 export type SqlUsage = 'get' | 'step';
 
 /** The first keyword of a statement, lower case, opening parentheses skipped. */
+/** At most this many statements in the script of a POST or PATCH endpoint (FR-030). */
+export const MAX_STATEMENTS = 10;
+
+/**
+ * Owner change 2026-12-21: the statements of a POST or PATCH script, split at each `;` outside literals and comments
+ * (the scanner's rules); a piece of spaces and comments only is dropped.
+ */
+export function splitStatements(sql: string): string[] {
+	const code = scan(sql);
+	const out: string[] = [];
+	let start = 0;
+
+	for (let i = 0; i <= code.length; i++) {
+		if (i < code.length && code[i] !== ';') continue;
+		if (code.slice(start, i).trim() !== '') out.push(sql.slice(start, i).trim());
+		start = i + 1;
+	}
+
+	return out;
+}
+
+/** The `:name` values a statement uses, read like Knex does (`\:`, `:name:`, `::cast` and `:1` are not names). */
+export function bindingNames(sql: string): Set<string> {
+	const names = new Set<string>();
+
+	for (const match of sql.matchAll(KNEX_NAMED_BINDING)) {
+		const [full, , identifier1, identifier2, name] = match;
+		if (full.startsWith('\\') || identifier1 || identifier2 || !name || /^\d/.test(name)) continue;
+		if (sql[match.index! - 1] === ':') continue;
+		names.add(name);
+	}
+
+	return names;
+}
+
+/**
+ * The words of a statement outside literals and comments, as written and lower-cased (Postgres folds an unquoted alias):
+ * the column names it may return. A text rule: a later statement may only use a name an earlier one mentions, the
+ * database answers whether it really returns it when the endpoint runs.
+ */
+function mentionedNames(statement: string): string[] {
+	return [...scan(statement).matchAll(/(?<![:\w])[A-Za-z_]\w*/g)].flatMap(([word]) => [word, word.toLowerCase()]);
+}
+
 export function firstKeyword(sql: string): string {
 	return /^[\s(]*([a-z]+)/i.exec(scan(sql))?.[1]?.toLowerCase() ?? '';
 }
 
 /**
- * The issues of one SQL cell (without `field`). `names` are the `:name` values the cell may use: its parameters,
- * `current_user`, `current_role` and, for step n, `<step>_<column>` of steps 1 to n-1.
+ * The issues of one statement (without `field`). `names` are the `:name` values it may use: its parameters,
+ * `current_user`, `current_role` and, for statement n of a script, the words of statements 1 to n-1. `declared` (the
+ * parameters and the two reserved names, `names` by default) are the names a `::cast` may not take (M-11).
  */
 export function checkSql(
 	sql: string | null | undefined,
 	usage: SqlUsage,
 	vendor: CustomApiVendor,
 	names: ReadonlySet<string>,
+	declared: ReadonlySet<string> = names,
 ): Omit<CheckIssue, 'field'>[] {
 	if (typeof sql !== 'string' || sql.trim() === '') return [{ type: 'custom_api_sql_required' }];
 
@@ -146,7 +194,7 @@ export function checkSql(
 
 		// `x::int`: Knex reads `:int` as a name, so a declared name right after `::` changes the cast (M-11).
 		if (sql[match.index! - 1] === ':') {
-			if (names.has(name)) casts.add(name);
+			if (declared.has(name)) casts.add(name);
 			continue;
 		}
 
@@ -181,7 +229,6 @@ export interface DefinitionInput {
 	path: string;
 	params: EndpointParam[];
 	sql: string | null;
-	steps: EndpointStep[] | null;
 	row_limit: number;
 	timeout: number;
 }
@@ -189,8 +236,13 @@ export interface DefinitionInput {
 /** Every save-time issue of a definition, the path-shape uniqueness aside (the service reads the database for it). */
 export function checkDefinition(input: DefinitionInput, vendor: CustomApiVendor): CheckIssue[] {
 	const issues: CheckIssue[] = [];
-	const add = (field: string, type: string, invalid?: string) =>
-		issues.push(invalid === undefined ? { field, type } : { field, type, invalid });
+	const add = (field: string, type: string, invalid?: string, statement?: number) =>
+		issues.push({
+			field,
+			type,
+			...(invalid === undefined ? {} : { invalid }),
+			...(statement === undefined ? {} : { statement }),
+		});
 
 	const isGet = input.method === 'GET';
 	const validPath = isValidPath(input.path);
@@ -223,40 +275,20 @@ export function checkDefinition(input: DefinitionInput, vendor: CustomApiVendor)
 	const names = new Set<string>([...RESERVED_NAMES, ...input.params.map((p) => p.name)]);
 
 	if (isGet) {
-		if (input.steps !== null && input.steps.length > 0) add('steps', 'custom_api_steps_count');
 		for (const issue of checkSql(input.sql, 'get', vendor, names)) add('sql', issue.type, issue.invalid);
 	} else {
-		if (input.sql !== null && input.sql !== '') add('sql', 'custom_api_steps_count');
+		// Owner change 2026-12-21: one script of 1 to 10 statements; a later statement uses a column an earlier one
+		// returns by its name or alias (`returning id as order_id` → `:order_id`).
+		const statements = splitStatements(input.sql ?? '');
+		const declared = new Set(names);
 
-		const steps = input.steps ?? [];
-		if (steps.length < 1 || steps.length > 10) add('steps', 'custom_api_steps_count');
+		if (statements.length === 0) add('sql', 'custom_api_sql_required');
+		if (statements.length > MAX_STATEMENTS) add('sql', 'custom_api_statements_count');
 
-		steps.forEach((step, i) => {
-			checkName(`steps.${i}.name`, step.name, RESERVED_NAMES);
-
-			const keyword = firstKeyword(step.sql ?? '');
-			const writes = keyword === 'insert' || keyword === 'update';
-			const min = step.min_rows ?? 0;
-			const max = step.max_rows ?? 1;
-
-			if (!writes && (step.min_rows !== null || step.max_rows !== null))
-				add(`steps.${i}.min_rows`, 'custom_api_param_rule');
-			if (writes && max !== -1 && min > max) add(`steps.${i}.min_rows`, 'custom_api_param_rule');
-
-			for (const issue of checkSql(step.sql, 'step', vendor, names)) add(`steps.${i}.sql`, issue.type, issue.invalid);
-
-			for (const column of step.outputs) {
-				if (typeof column !== 'string' || !NAME.test(column)) {
-					add(`steps.${i}.outputs`, 'custom_api_name_format');
-					continue;
-				}
-
-				// FR-017: `<step>_<column>` is a name like the others, unique in the endpoint.
-				const output = `${step.name}_${column}`;
-				if (seen.has(output)) add(`steps.${i}.outputs`, 'custom_api_name_duplicate', output);
-				seen.add(output);
-				names.add(output);
-			}
+		statements.forEach((statement, i) => {
+			for (const issue of checkSql(statement, 'step', vendor, names, declared))
+				add('sql', issue.type, issue.invalid, i + 1);
+			for (const name of mentionedNames(statement)) names.add(name);
 		});
 	}
 

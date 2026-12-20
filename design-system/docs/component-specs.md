@@ -2542,22 +2542,22 @@ frame (EditorFrame), the database message block of Q-59, Card, Badge.
      Statement Timeout (integer BoInput with their notes).
   2. `custom_api_params` (question 3): each parameter a bordered block
      (`relative rounded-xl border border-gray-200 p-4 dark:border-gray-800`, `role="group"` named
-     `custom_api_param_group`, `bg-white dark:bg-white/[0.03]` like a step row); Name, Location, Type, then the inputs
+     `custom_api_param_group`, `bg-white dark:bg-white/[0.03]`); Name, Location, Type, then the inputs
      that fit the type (Default Value, Minimum, Maximum, Maximum Length, Maximum Items) in one `grid gap-4 pe-10
      md:grid-cols-3`, the switches (Required, List of Values) in a row under it (`mt-4 flex flex-wrap gap-x-8 gap-y-3`;
      owner 2026-12-21: a switch in the input grid sat off the input line); the remove button (ghost `sm` square `delete`, `custom_api_param_remove`) at `absolute end-3 top-3`. Under the blocks
      a secondary `sm` `add` button `custom_api_param_add`; no block: `custom_api_params_none` in
      `text-sm text-gray-500 dark:text-gray-400`.
-  3. `custom_api_sql` (GET) or `custom_api_steps` (POST, PATCH): a BoNotice `warning` `custom_api_raw_sql_warning` at
-     the top of the body (question 11). GET: `input-code` with `language="sql"`, labelled through `FORM_FIELD_A11Y`, at
-     the D-195 minimum height and resizable (question 5), note `custom_api_sql_note`. Steps (question 4): BoSortableList
-     (drag handle and the Move up / Move down menu, `itemLabel` `custom_api_step_group`), each row a BoDetail opened by
-     default titled `custom_api_step_group` with Step Name, the SQL editor, Minimum and Maximum Affected Rows (shown
-     while the statement is empty or its first keyword, after spaces, comments and brackets, is `insert` or `update`:
-     the rule of the server's save check), Output Columns (BoTagsInput, note
-     `custom_api_step_outputs_note`); a remove item in the row menu; `custom_api_step_add` under the list, disabled at
-     10 steps. The row is top-aligned (`items-start py-3`), so the drag handle (`mt-2.75`) and the menu button (`mt-1`)
-     are moved onto the centre line of the BoDetail header (owner 2026-12-21).
+  3. `custom_api_sql` (GET) or `custom_api_statements` (POST, PATCH; owner 2026-12-21, one script replaces the step
+     list): a BoNotice `warning` `custom_api_raw_sql_warning` at the top of the body (question 11). One `input-code`
+     with `language="sql"`, labelled through `FORM_FIELD_A11Y`, at the D-195 minimum height and resizable (question 5),
+     note `custom_api_sql_note` (GET) or `custom_api_statements_note` (POST, PATCH). Under the note a hint line
+     (owner 2026-12-21; `components/SqlEditor.vue` + `syntax.ts`): node-sql-parser in the dialect of the 032 probe
+     vendor, 400 ms after the last change: `custom_api_sql_syntax` / `custom_api_sql_syntax_end` (line, column, text
+     near the error) or `custom_api_sql_unknown_names` (tables and columns missing from the fields store; aliases, CTE
+     names and other schemas are not flagged); `text-theme-xs text-warning-700 dark:text-warning-400` with the
+     `warning` icon, `aria-live="polite"`, in the editor's `aria-describedby` while shown; a hint, never an error: Save
+     stays open. A save error of statement n reads `custom_api_statement_error` ("Statement n: ...").
   4. `custom_api_policies`: BoMultiSelect of the access policy names (`GET /policies`), note `custom_api_policies_note`;
      ids no longer in `/policies` are dropped when the form loads.
   5. `custom_api_test`, GET only (question 8): note `custom_api_test_note`; one BoInput per declared parameter labelled
@@ -2576,13 +2576,12 @@ frame (EditorFrame), the database message block of Q-59, Card, Badge.
   reads `custom_api_error_unknown`, a duplicate method and path `custom_api_error_path_unique`); a danger BoNotice at the
   top of the form (`tabindex="-1"`, focused after a failed save) says `custom_api_save_failed`, or the error itself when it
   belongs to no control (network, 500).
-- Method change (question 13): the SQL and the steps stay while the page is open, only the part of the chosen method is
-  sent; a `body` parameter left when the method is GET shows `custom_api_error_param_rule` under its Location; the focus
+- Method change (question 13): the SQL stays while the page is open (one editor for every method since 2026-12-21); a `body` parameter left when the method is GET shows `custom_api_error_param_rule` under its Location; the focus
   stays on the Method select.
 - Sync page (question 9): the eleventh group checkbox `sync_group_endpoints` keeps the `lg:grid-cols-5` grid (rows of 5,
   5 and 1).
 - Built: `modules/settings/routes/custom-apis/{CustomApisRoute,CustomApiItemRoute}.vue`,
-  `components/{ParamList,SqlEditor,StepList,TestRunPanel}.vue`, `composables/use-custom-apis.ts`. No new component, no new color
+  `components/{ParamList,SqlEditor,TestRunPanel}.vue`, `syntax.ts`, `composables/use-custom-apis.ts`. No new component, no new color
   pair. Zoom (question 15): no check beyond the 768 px width of the handoff checklist.
 
 ## Acceptance criteria

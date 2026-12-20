@@ -327,7 +327,7 @@ describe('/backoffice/custom-apis', () => {
 			method: 'POST',
 			path: '/orders/:status',
 			params: [param({ in: 'path' })],
-			steps: [{ name: 'order', sql: 'insert into orders (status) values (:status)' }],
+			sql: 'insert into orders (status) values (:status)',
 		});
 	});
 });
@@ -555,19 +555,11 @@ describe('POST, PATCH /api/* (FR-030..FR-037, FR-052..FR-055)', () => {
 			param({ name: 'total', in: 'body', type: 'integer', required: true }),
 			param({ name: 'meta', in: 'body', type: 'json' }),
 		],
-		steps: [
-			{
-				name: 'order',
-				sql: "insert into orders (status, total, owner) values ('new', :total, :current_user) returning id",
-				min_rows: 1,
-				outputs: ['id'],
-			},
-			{ name: 'note', sql: 'insert into notes (order_id, meta) values (:order_id, :meta)' },
-			{
-				name: 'read',
-				sql: 'select o.id, o.total, n.meta from orders o join notes n on n.order_id = o.id where o.id = :order_id',
-			},
-		],
+		sql: [
+			"insert into orders (status, total, owner) values ('new', :total, :current_user) returning id as order_id;",
+			'insert into notes (order_id, meta) values (:order_id, :meta);',
+			'select o.id, o.total, n.meta from orders o join notes n on n.order_id = o.id where o.id = :order_id',
+		].join('\n'),
 		policies: [POLICY],
 	};
 
@@ -583,7 +575,7 @@ describe('POST, PATCH /api/* (FR-030..FR-037, FR-052..FR-055)', () => {
 		});
 	});
 
-	test('steps commit in one transaction; one info line without body values; cache rule after the commit', async () => {
+	test('statements commit in one transaction; one info line without body values; cache rule after the commit', async () => {
 		const agent = await start();
 		const created = await create(agent, newOrder);
 		vi.clearAllMocks();
@@ -600,36 +592,35 @@ describe('POST, PATCH /api/* (FR-030..FR-037, FR-052..FR-055)', () => {
 		expect(infoLines()).toHaveLength(1);
 		const [line] = infoLines();
 		expect(line).toContain(`Custom API ${created.id} POST /orders user=${USER}`);
-		expect(line).toMatch(/steps=order=1,note=1,read=1 \d+ms commit$/);
+		expect(line).toMatch(/steps=1=1,2=1,3=1 \d+ms commit$/);
 		expect(line).not.toContain('note-7f3a');
 		expect(line).not.toContain('987654');
 		expect(vi.mocked(shouldClearCache)).toHaveBeenCalledTimes(1);
 	});
 
-	test('a rejected step rolls back: 400 with its code and step, rollback in the log, no cache clear (FR-033)', async () => {
+	test('a name no earlier statement returned rolls back: 400 with its code, statement and name, no cache clear (FR-035)', async () => {
 		const agent = await start();
 		await create(agent, {
 			...newOrder,
 			method: 'PATCH',
 			path: '/orders/close',
 			params: [],
-			steps: [
-				{ name: 'first', sql: "insert into orders (status) values ('x')" },
-				{ name: 'all', sql: "update orders set status = 'closed'" },
-			],
+			sql: "insert into orders (status) values ('x');\nselect id as open_id from orders where status = 'none';\nupdate orders set status = 'closed' where id = :open_id",
 		});
 		vi.clearAllMocks();
 
 		const res = await agent.patch('/api/orders/close').set('Authorization', userToken());
 		expect(res.status).toBe(400);
 		expect(res.body.errors).toEqual([
-			{ message: 'Step "all" was rejected.', extensions: { code: 'CUSTOM_API_STEP_REJECTED', step: 'all' } },
+			{
+				message: 'Statement 3 uses :open_id, which no earlier statement returned.',
+				extensions: { code: 'CUSTOM_API_STEP_MISSING_COLUMN', statement: 3, name: 'open_id' },
+			},
 		]);
 		expect(await orderCount()).toBe(3);
-		expect(await state.db('orders').where({ status: 'closed' }).count({ n: '*' }).first()).toEqual({ n: 0 });
 
 		expect(infoLines()).toHaveLength(1);
-		expect(infoLines()[0]).toMatch(/steps=first=1,all=4 \d+ms rollback \(CUSTOM_API_STEP_REJECTED\)$/);
+		expect(infoLines()[0]).toMatch(/steps=1=1,2=0 \d+ms rollback \(CUSTOM_API_STEP_MISSING_COLUMN\)$/);
 		expect(vi.mocked(shouldClearCache)).not.toHaveBeenCalled();
 	});
 
@@ -640,7 +631,7 @@ describe('POST, PATCH /api/* (FR-030..FR-037, FR-052..FR-055)', () => {
 			method: 'PATCH',
 			path: '/orders/:status/total',
 			params: [param({ in: 'path' }), param({ name: 'total', in: 'body', type: 'integer' })],
-			steps: [{ name: 'set', sql: 'update orders set total = :total where status = :status', max_rows: -1 }],
+			sql: 'update orders set total = :total where status = :status',
 		});
 
 		const res = await agent.patch('/api/orders/paid/total').set('Authorization', userToken()).send({ total: 5 });
@@ -654,7 +645,7 @@ describe('POST, PATCH /api/* (FR-030..FR-037, FR-052..FR-055)', () => {
 			...newOrder,
 			path: '/notes',
 			params: [param({ name: 'code', in: 'body' })],
-			steps: [{ name: 'add', sql: 'insert into notes (code) values (:code)' }],
+			sql: 'insert into notes (code) values (:code)',
 		});
 		await state.db('notes').insert({ code: 'taken' });
 
@@ -667,16 +658,13 @@ describe('POST, PATCH /api/* (FR-030..FR-037, FR-052..FR-055)', () => {
 		expect(logger.error).not.toHaveBeenCalled();
 	});
 
-	test('a database error in a step: 500 with the code only; earlier steps rolled back; message in the log', async () => {
+	test('a database error in a statement: 500 with the code only; earlier ones rolled back; message in the log', async () => {
 		const agent = await start();
 		await create(agent, {
 			...newOrder,
 			path: '/broken',
 			params: [],
-			steps: [
-				{ name: 'first', sql: "insert into orders (status) values ('x')" },
-				{ name: 'second', sql: 'update notes set meta = 1 where id = 1' },
-			],
+			sql: "insert into orders (status) values ('x'); update notes set meta = 1 where id = 1",
 		});
 		await state.db.schema.dropTable('notes');
 		vi.clearAllMocks();
@@ -685,11 +673,11 @@ describe('POST, PATCH /api/* (FR-030..FR-037, FR-052..FR-055)', () => {
 		expect(res.status).toBe(500);
 		expect(res.body.errors[0].extensions).toEqual({ code: 'INTERNAL_SERVER_ERROR', database_code: 'SQLITE_ERROR' });
 		expect(await orderCount()).toBe(3);
-		expect(infoLines()[0]).toMatch(/steps=first=1 \d+ms rollback \(SQLITE_ERROR\)$/);
+		expect(infoLines()[0]).toMatch(/steps=1=1 \d+ms rollback \(SQLITE_ERROR\)$/);
 		expect(String((logger.error.mock.calls[0]?.[0] as Error).message)).toContain('notes');
 	});
 
-	test('body values are checked first: unknown key or wrong type is 400 and no step runs (FR-014)', async () => {
+	test('body values are checked first: unknown key or wrong type is 400 and no statement runs (FR-014)', async () => {
 		const agent = await start();
 		await create(agent, newOrder);
 
