@@ -135,11 +135,18 @@ export const showsRange = (sql: string): boolean => sql.trim() === '' || isWrite
 
 /** The part of the definition the chosen method keeps (question 13: the other part stays on the page only). */
 export function payloadFor(endpoint: Endpoint): Omit<Endpoint, 'id'> {
-	const { id: _id, ...rest } = endpoint;
-	const get = endpoint.method === 'GET';
+	// Only the keys the API takes: a loaded item also carries path_shape and the date/user columns, which it refuses.
+	const { name, method, path, status, policies, row_limit, timeout } = endpoint;
+	const get = method === 'GET';
 
 	return {
-		...rest,
+		name,
+		method,
+		path,
+		status,
+		policies,
+		row_limit,
+		timeout,
 		params: endpoint.params.map(cleanParam),
 		sql: get ? endpoint.sql : null,
 		steps: get

@@ -4,7 +4,7 @@
 // of the form to POST /backoffice/custom-apis/test. Results: a status line (role status), then Table and JSON tabs in
 // keyboard-reachable scroll regions; a database error is a danger notice with the code and the message block of Q-59.
 // Save-time errors go back to the form (`validation`), as when saving. Nothing is kept: leaving the page drops it.
-import { computed, ref, useId } from 'vue';
+import { computed, nextTick, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { requestEndpoint, sdk } from '../../../../../api/sdk.ts';
 import BoButton from '../../../../../components/BoButton.vue';
@@ -29,6 +29,7 @@ const result = ref<{ rows: Record<string, unknown>[]; duration_ms: number } | nu
 const database = ref<{ message: string; code: string | null } | null>(null);
 const failure = ref<string | null>(null);
 const tab = ref('table');
+const runButton = ref<{ $el: HTMLElement } | null>(null);
 
 const named = computed(() => props.params.filter((param) => param.name !== ''));
 const columns = computed(() => Object.keys(result.value?.rows[0] ?? {}));
@@ -59,6 +60,8 @@ function payloadValues() {
 }
 
 async function run() {
+	// contracts/web.md: focus stays after a test run, but the loading BoButton is disabled meanwhile and drops it to body.
+	const hadFocus = runButton.value?.$el === document.activeElement;
 	running.value = true;
 	result.value = null;
 	database.value = null;
@@ -89,6 +92,11 @@ async function run() {
 		else failure.value = errors[0]?.extensions?.['reason'] ?? translateAPIError(error as never);
 	} finally {
 		running.value = false;
+
+		if (hadFocus && (document.activeElement === document.body || document.activeElement === null)) {
+			await nextTick();
+			runButton.value?.$el.focus();
+		}
 	}
 }
 
@@ -121,7 +129,7 @@ const TH = 'px-4 py-3 text-start text-theme-xs font-medium whitespace-nowrap tex
 		</div>
 
 		<div class="flex flex-wrap items-center gap-3">
-			<BoButton variant="secondary" icon="play_arrow" :loading="running" @click="run">
+			<BoButton ref="runButton" variant="secondary" icon="play_arrow" :loading="running" @click="run">
 				{{ $t('custom_api_test_run') }}
 			</BoButton>
 			<p :id="`${uid}-status`" role="status" class="m-0 text-sm text-gray-500 dark:text-gray-400">{{ status }}</p>

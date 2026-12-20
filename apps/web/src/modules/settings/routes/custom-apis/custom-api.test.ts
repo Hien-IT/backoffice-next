@@ -28,6 +28,12 @@ test('payloadFor: GET keeps sql, drops steps; POST drops sql and the range of no
 	expect(payloadFor(get)).toMatchObject({ method: 'GET', sql: 'select 1', steps: null });
 	expect(payloadFor(get)).not.toHaveProperty('id');
 
+	// A loaded item: the read-only columns of the API answer never go back (T107: PATCH answered 400 on path_shape).
+	const loaded = { ...newEndpoint(), id: 'x', path_shape: '/a', date_created: 'd', user_created: 'u' } as never;
+	expect(Object.keys(payloadFor(loaded)).sort()).toEqual(
+		['method', 'name', 'params', 'path', 'policies', 'row_limit', 'sql', 'status', 'steps', 'timeout'].sort(),
+	);
+
 	const post = {
 		...newEndpoint(),
 		method: 'POST',

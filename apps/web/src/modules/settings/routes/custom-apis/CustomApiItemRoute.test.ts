@@ -64,7 +64,10 @@ async function open(path: string, answers: Record<string, unknown> = {}, probe =
 	fetch = mockApi({
 		'GET /backoffice/custom-apis': () => json({ data: [] }, probe),
 		[`GET /backoffice/custom-apis/${ID}`]: ENDPOINT,
-		'GET /policies': [{ id: 'p-sales', name: 'Sales' }],
+		'GET /policies': [
+			{ id: 'p-public', name: '$t:public_label' },
+			{ id: 'p-sales', name: 'Sales' },
+		],
 		...answers,
 	});
 
@@ -153,7 +156,10 @@ test('edit: deleted policy ids are dropped on load; PATCH; method POST keeps the
 
 	expect(document.querySelector('main h1')!.textContent).toContain('Orders');
 	expect(wrapper.findComponent(BoMultiSelect).props('modelValue')).toEqual(['p-sales']);
-	expect(wrapper.findComponent(BoMultiSelect).props('items')).toEqual([{ text: 'Sales', value: 'p-sales' }]);
+	expect(wrapper.findComponent(BoMultiSelect).props('items')).toEqual([
+		{ text: t('public_label'), value: 'p-public' },
+		{ text: 'Sales', value: 'p-sales' },
+	]);
 
 	select(wrapper, t('custom_api_method')).vm.$emit('update:modelValue', 'POST');
 	await flushPromises();

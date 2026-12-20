@@ -100,3 +100,28 @@ E2E_CONFIG=proxy-api pnpm nx run web-e2e:e2e -- --project chromium-1280 settings
     không có dòng menu.
 15. **Giao diện (SC-014)**: danh sách, form GET có kết quả chạy thử, form POST hai bước ở 768, 1024, 1280 px, sáng và
     tối; trình đọc màn hình đọc được nhãn, lỗi và kết quả chạy thử.
+
+## Kết quả chạy tay (T107, 2026-12-20)
+
+Môi trường: parity Postgres, profile `web` và `sync` ở máy (proxy-api 8162, cors 8181 với API 8163 cờ tắt, proxy-directus
+8161, Directus 8155, hai node đích 10856/10857). Trình duyệt trong app, curl và psql; bảng `qs_orders` 3 dòng, policy
+thử và hai user thử (một có policy, một không). Ba lỗi tìm thấy đã sửa trong cùng commit với phần ghi này, rồi chạy lại
+trên image web mới.
+
+| # | Kết quả | Ghi chú |
+| --- | --- | --- |
+| 1 | Đạt | API 8163: 404 ở cả hai lệnh; app 8181 không có dòng Custom APIs (Environment Sync vẫn có). |
+| 2 | Đạt, có lỗi đã sửa | Tạo, chạy thử (2 dòng, bảng, JSON, thời gian), lưu ở 1280 px: 62 giây do công cụ thao tác, không phải người đo, nên SC-001 chưa có số đo của người. Làm lại bằng bàn phím: chỉ phần chạy thử (gõ giá trị, Tab, Enter); lần đầu focus rơi về `body` sau khi chạy, trái với contracts/web.md và recipe Q-60 ("focus stays on the Run button") → **lỗi 2** đã sửa. Ô chọn policy hiện policy Public là chuỗi thô `$t:public_label` → **lỗi 3** đã sửa. Chưa làm lại toàn bộ việc tạo chỉ bằng bàn phím. |
+| 3 | Đạt | 200 với các dòng `paid`. |
+| 4 | Đạt, có lỗi đã sửa | 401 không token (cả path lạ), 403 user không policy, 404 path lạ, 400 `"x" is not allowed`. Tắt endpoint trong form: lưu báo `"path_shape" is not allowed`, không sửa được endpoint nào đã có trong form → **lỗi 1** (`payloadFor` gửi lại cả cột chỉ đọc của câu trả lời) đã sửa; sau sửa: Disabled lưu được, admin và user đều 404. |
+| 5 | Đạt | Chạy thử câu update bị từ chối ở ô ("This kind of statement is not allowed here."); câu update sửa thẳng trong DB: 500 chỉ có mã 42601 (lỗi cú pháp của câu bọc, chưa tới lớp chỉ đọc); ca thêm `select nextval(...)`: 500 mã 25006 (transaction chỉ đọc), sequence không đổi; bảng nguyên. Khung chạy thử ghi "The custom API was not saved. Fix the marked fields." khi câu bị từ chối ở bước kiểm: câu này nói về việc lưu, chưa sửa (chờ chủ thiết kế chọn câu). |
+| 6 | Đạt | 200 `data: []`, bảng nguyên. |
+| 7 | Đạt (qua API) | Sáu câu bị từ chối 400 `FAILED_VALIDATION` ở field `sql`; `select first_name, email from directus_users` lưu được. Chưa thử lần lượt từng câu trong form. |
+| 8 | Đạt | Tạo trong form; gọi: 200 `{"data":{"affected":1}}`, dòng mới `paid 12.50`; `where id = -1`: 400 `CUSTOM_API_STEP_REJECTED`, `step: mark`, không có dòng mới. |
+| 9 | Đạt | Một dòng INFO mỗi lần gọi (user, IP, số dòng từng bước, thời gian, commit/rollback kèm mã); `12.5` không có trong log; activity và revisions không có dòng cho `qs_orders`. |
+| 10 | Đạt | 500 chỉ có `database_code` 42703; chạy thử trong form hiện mã và thông báo của database. |
+| 11 | Đạt | Xóa policy trong Settings: id bị gỡ, danh sách policy của endpoint về rỗng (API và form); user 403; admin 200. |
+| 12 | Không chạy ở máy | Cùng nội dung đã có ở test deploy `tests/parity/src/deploy/custom-api.test.ts` (3 replica), job `deploy` xanh ở CI 50519178240. |
+| 13 | Đạt (qua API) | So sánh `access` + `endpoints` ở node đích: endpoint `source_only` phụ thuộc policy mới; chỉ chọn nhóm `endpoints` thì `sync_needs_row`; áp dụng endpoint + policy: `created {access: 1, endpoints: 1}`; cả hai node đích trả 200 sau khi tạo bảng thử ở đích. `GET /backoffice/sync/state?groups=endpoints` (nội dung file export) có 4 endpoint. Chưa làm trên trang sync. |
+| 14 | Đạt | Directus 8155: `ROUTE_NOT_FOUND` ở cả hai URL; app 8161 không có dòng Custom APIs. |
+| 15 | Đạt, có giới hạn | Form GET có kết quả chạy thử ở 768 tối và 1024 sáng, form POST hai bước ở 768 tối, danh sách và form ở 1280 sáng: không cuộn ngang, mọi ô có nhãn, dòng kết quả là `role="status"`, lỗi database là `role="alert"`. Không chạy trình đọc màn hình thật; axe sáng và tối đã có ở `CustomApiItemRoute.browser.test.ts`. |

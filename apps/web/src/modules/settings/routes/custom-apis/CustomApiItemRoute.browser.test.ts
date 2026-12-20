@@ -149,12 +149,15 @@ test('GET form with test-run rows: axe clean in light and dark; the SQL editor i
 			json({ data: { rows: [{ id: 7, note: null, meta: { a: 1 } }], duration_ms: 4, error: null } }),
 	});
 
+	runButton().focus();
 	runButton().click();
 	await flushPromises();
 	await vi.waitUntil(() => document.querySelector('main table'));
 	expect(document.querySelector('main .test-run [role="status"]')!.textContent).toBe(
 		t('custom_api_test_result', { rows: 1, ms: 4 }),
 	);
+	// T107: the loading button dropped the focus to body.
+	expect(document.activeElement, 'focus stays on Run').toBe(runButton());
 	await bothSchemes();
 
 	const input = document.querySelector<HTMLTextAreaElement>('.CodeMirror textarea')!;

@@ -681,6 +681,8 @@ nhóm endpoints.
       của `SPECKIT-GUIDE.md`, và suite `custom-api` cùng D-237 vào `tests/parity/README.md`.
 - [ ] T107 Chạy các kịch bản tay của `cl/quickstart.md` trên môi trường `proxy-api` và ghi kết quả vào
       `cl/quickstart.md`; đo SC-001 (dưới 3 phút) một lần.
+      2026-12-20: 15 kịch bản đã chạy bằng trình duyệt trong app, curl, psql (bảng kết quả ở cuối `quickstart.md`), ba
+      lỗi web đã sửa. Còn lại cho người: đo SC-001, tạo lại chỉ bằng bàn phím, trình đọc màn hình thật.
 - [X] T108 Đóng lượt 3: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e` và `eslint apps/web-e2e`;
       `pnpm nx run web:test:unit -- use-custom-apis CustomApi ParamList StepList TestRunPanel SettingsNavigation sync
       lang content sync-docs`; `pnpm --dir apps/web exec vitest run --project browser --coverage.enabled=false CustomApi

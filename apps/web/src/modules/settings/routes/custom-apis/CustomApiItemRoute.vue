@@ -23,6 +23,7 @@ import { useShortcut } from '../../../../composables/use-shortcut.ts';
 import { translateAPIError, type APIError } from '../../../../lang/index.ts';
 import PrivateView from '../../../../layout/PrivateView.vue';
 import { fetchAll } from '../../../../utils/fetch-all.ts';
+import { translateString } from '../../../../utils/translate-object-values.ts';
 import ContentNotFound from '../../../content/routes/ContentNotFound.vue';
 import SettingsNavigation from '../../components/SettingsNavigation.vue';
 import ParamList from './components/ParamList.vue';
@@ -121,7 +122,8 @@ const statusItems = computed(() => [
 	{ text: t('custom_api_status_active'), value: 'active' },
 	{ text: t('custom_api_status_inactive'), value: 'inactive' },
 ]);
-const policyItems = computed(() => policies.value.map((p) => ({ text: p.name, value: p.id })));
+// The Public policy is named $t:public_label.
+const policyItems = computed(() => policies.value.map((p) => ({ text: translateString(p.name), value: p.id })));
 
 function textOf(error: ApiError): string {
 	const ext = error.extensions ?? {};
