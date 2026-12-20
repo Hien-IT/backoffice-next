@@ -2543,8 +2543,9 @@ frame (EditorFrame), the database message block of Q-59, Card, Badge.
   2. `custom_api_params` (question 3): each parameter a bordered block
      (`relative rounded-xl border border-gray-200 p-4 dark:border-gray-800`, `role="group"` named
      `custom_api_param_group`); row one Name, Location, Type, row two the controls that fit the type (List of Values,
-     Maximum Items, Required, Default Value, Minimum, Maximum, Maximum Length), both `grid gap-4 md:grid-cols-3`; the
-     remove button (ghost `sm` square `delete`, `custom_api_param_remove`) at `absolute end-3 top-3`. Under the blocks
+     Maximum Items, Required, Default Value, Minimum, Maximum, Maximum Length), both `grid gap-4 pe-10 md:grid-cols-3`
+     so the columns line up beside the remove button, a BoSwitch there with `md:pt-9` so its track sits on the line of
+     the inputs (owner 2026-12-21); the remove button (ghost `sm` square `delete`, `custom_api_param_remove`) at `absolute end-3 top-3`. Under the blocks
      a secondary `sm` `add` button `custom_api_param_add`; no block: `custom_api_params_none` in
      `text-sm text-gray-500 dark:text-gray-400`.
   3. `custom_api_sql` (GET) or `custom_api_steps` (POST, PATCH): a BoNotice `warning` `custom_api_raw_sql_warning` at

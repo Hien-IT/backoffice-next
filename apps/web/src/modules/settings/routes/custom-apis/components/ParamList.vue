@@ -128,10 +128,12 @@ const ERROR_LINE = 'mt-1.5 flex items-center gap-1 text-theme-xs text-error-600 
 				</div>
 			</div>
 
-			<div class="mt-4 grid gap-4 md:grid-cols-3">
+			<!-- pe-10 like row one, so the columns line up beside the remove button. -->
+			<div class="mt-4 grid gap-4 pe-10 md:grid-cols-3">
 				<BoSwitch
 					v-if="paramControls(param).array"
 					:id="id(index, 'array')"
+					class="md:pt-9"
 					:label="$t('custom_api_param_array')"
 					:model-value="param.array"
 					:error="error(index, 'array')"
@@ -146,9 +148,11 @@ const ERROR_LINE = 'mt-1.5 flex items-center gap-1 text-theme-xs text-error-600 
 					:error="error(index, 'max_items')"
 					@update:model-value="update(index, { max_items: toNumber($event) })"
 				/>
+				<!-- md:pt-9: the switch has no label above it, so its track sits on the line of the inputs beside it. -->
 				<BoSwitch
 					v-if="paramControls(param).required"
 					:id="id(index, 'required')"
+					class="md:pt-9"
 					:label="$t('custom_api_param_required')"
 					:model-value="param.required"
 					:error="error(index, 'required')"
