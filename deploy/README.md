@@ -50,7 +50,8 @@ Giới hạn (FR-024):
 - Đổi image nâng DB lên schema của Directus 11.17.4: mọi node Directus còn chạy trên DB đó phải là 11.17.4.
 - Bỏ mọi ghi đè `command`/`args` gọi CLI Directus (ví dụ `npx directus bootstrap && pm2-runtime ...`): CMD của image đã
   làm việc đó. Trên Kubernetes, ghi đè `command` còn bỏ qua `tini` (ENTRYPOINT của image).
-- Extension của Directus không chạy trên Backoffice.
+- Extension đã build cho Directus 11.17.4 chạy trên Backoffice, trừ loại `theme` (spec 020): xem mục
+  [Extensions](#extensions-spec-020).
 - `SERVE_APP=true` chỉ gây một dòng cảnh báo: app quản trị chạy ở image web. Các biến `PM2_*` không có tác dụng (không
   phải biến của Directus, chỉ PM2 trong image Directus đọc): muốn thêm tiến trình thì tăng số replica.
 
