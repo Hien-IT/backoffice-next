@@ -81,8 +81,6 @@ package/package.json
 
 ### Lưu ý khi đóng gói
 
-- Máy chủ không chạy `npm install`. File trong `dist` phải chứa sẵn mọi thư viện mà extension dùng; lệnh build của
-  `@directus/extensions-sdk` gộp chúng vào file build.
 - Luôn khai `"files": ["dist"]`. Không có `files` mà `dist` nằm trong `.gitignore` thì `npm pack` bỏ `dist` ra khỏi
   gói; extension vẫn cài được nhưng không có file để chạy.
 - Không có `files` thì `npm pack` lấy mọi file của thư mục, gồm cả file `.tgz` của lần đóng gói trước. Xóa file
@@ -99,46 +97,6 @@ mkdir package && cp -R package.json dist package/
 
 ```bash
 COPYFILE_DISABLE=1 tar -czf my-endpoint-1.0.0.tgz package
-```
-
-### Ví dụ bundle
-
-Một bundle gom nhiều extension vào một gói. Lệnh build tạo hai file, một cho app và một cho máy chủ:
-
-```text
-my-bundle/
-├── package.json
-├── src/
-│   ├── my-interface/
-│   │   ├── index.js
-│   │   └── interface.vue
-│   └── my-display/
-│       ├── index.js
-│       └── display.vue
-└── dist/
-    ├── app.js
-    └── api.js
-```
-
-```json
-{
-	"name": "my-bundle",
-	"version": "1.0.0",
-	"type": "module",
-	"files": ["dist"],
-	"directus:extension": {
-		"type": "bundle",
-		"path": {
-			"app": "dist/app.js",
-			"api": "dist/api.js"
-		},
-		"entries": [
-			{ "type": "interface", "name": "my-interface", "source": "src/my-interface/index.js" },
-			{ "type": "display", "name": "my-display", "source": "src/my-display/index.js" }
-		],
-		"host": "^11.0.0"
-	}
-}
 ```
 
 ### Lỗi thường gặp

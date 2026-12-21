@@ -81,8 +81,6 @@ package/package.json
 
 ### Packaging notes
 
-- The server does not run `npm install`. The files in `dist` must already hold every library the extension uses; the
-  build command of `@directus/extensions-sdk` bundles them into the built file.
 - Always declare `"files": ["dist"]`. Without `files`, when `dist` is in `.gitignore`, `npm pack` leaves `dist` out of
   the package; the extension still installs but has no file to run.
 - Without `files`, `npm pack` takes every file of the folder, including the `.tgz` of the previous run. Delete the old
@@ -99,47 +97,6 @@ mkdir package && cp -R package.json dist package/
 
 ```bash
 COPYFILE_DISABLE=1 tar -czf my-endpoint-1.0.0.tgz package
-```
-
-### Bundle example
-
-A bundle puts several extensions in one package. The build command writes two files, one for the app and one for the
-server:
-
-```text
-my-bundle/
-├── package.json
-├── src/
-│   ├── my-interface/
-│   │   ├── index.js
-│   │   └── interface.vue
-│   └── my-display/
-│       ├── index.js
-│       └── display.vue
-└── dist/
-    ├── app.js
-    └── api.js
-```
-
-```json
-{
-	"name": "my-bundle",
-	"version": "1.0.0",
-	"type": "module",
-	"files": ["dist"],
-	"directus:extension": {
-		"type": "bundle",
-		"path": {
-			"app": "dist/app.js",
-			"api": "dist/api.js"
-		},
-		"entries": [
-			{ "type": "interface", "name": "my-interface", "source": "src/my-interface/index.js" },
-			{ "type": "display", "name": "my-display", "source": "src/my-display/index.js" }
-		],
-		"host": "^11.0.0"
-	}
-}
 ```
 
 ### Common errors
