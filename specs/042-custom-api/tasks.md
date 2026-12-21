@@ -821,8 +821,10 @@ Directus.
 
   Nightly 50671152547 (2026-12-21, 8663c0e3): `custom-api/` xanh trên maria (read 9, 1 bỏ qua chỉ Postgres; write 9),
   postgres10, mysql, sqlite3; các ca đỏ ở mọi vendor trùng danh sách của nightly 50582943533, không ca mới.
-- [ ] T117 Chạy lại tay mục 8 của quickstart với một script ghi nhiều câu trong form (bản bước đã chạy 2026-12-19) per
+- [X] T117 Chạy lại tay mục 8 của quickstart với một script ghi nhiều câu trong form (bản bước đã chạy 2026-12-19) per
       FR-029..FR-037
+
+  Chạy 2026-12-22 ở parity Postgres local (image từ 10f2ad81), kết quả ở dòng 8 của bảng trong `quickstart.md`.
 
 ## Phase 19: Sửa sau lượt thử OWASP Top 10 (2026-12-21)
 
