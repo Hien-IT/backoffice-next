@@ -4770,6 +4770,10 @@
 					"description": "Không có endpoint đang bật nào khớp method và path"
 				},
 				{
+					"status": "415",
+					"description": "Người gọi đăng nhập bằng cookie phiên gửi `Content-Type` khác `application/json`"
+				},
+				{
 					"status": "500",
 					"description": "Cơ sở dữ liệu báo lỗi hoặc hết timeout; chỉ có `database_code`, không có thông báo của cơ sở dữ liệu; mọi câu đã hoàn lại"
 				}
@@ -4882,6 +4886,10 @@
 				{
 					"status": "404",
 					"description": "Không có endpoint đang bật nào khớp method và path"
+				},
+				{
+					"status": "415",
+					"description": "Người gọi đăng nhập bằng cookie phiên gửi `Content-Type` khác `application/json`"
 				},
 				{
 					"status": "500",

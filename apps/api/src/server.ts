@@ -11,7 +11,7 @@ import type { Request } from 'express';
 import { once } from 'lodash-es';
 import qs from 'qs';
 import { createApp } from './app.js';
-import getDatabase from './database/index.js';
+import getDatabase, { destroyCustomApiDatabase } from './database/index.js';
 import emitter from './emitter.js';
 import { useLogger } from './logger/index.js';
 import { _cache as redisCache } from './redis/lib/use-redis.js';
@@ -121,6 +121,7 @@ export async function createServer(): Promise<http.Server> {
 	async function onSignal() {
 		// Backoffice (spec 030, D-210): the index builds of this replica are marked failed while the pool is still open.
 		await failRunningIndexJobs();
+		await destroyCustomApiDatabase();
 		const database = getDatabase();
 		await database.destroy();
 

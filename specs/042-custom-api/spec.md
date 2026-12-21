@@ -412,6 +412,13 @@ hai app sau khi tính năng bật và có endpoint.
   `QUERY_LIMIT_MAX` được đặt, số dòng bị hạ xuống mức đó.
 - **FR-022**: Timeout của mỗi câu lệnh mặc định là 5 giây; admin đặt được số giây nguyên dương bất kỳ, không có mức
   trần, hoặc `-1` là không có timeout (chốt 2026-12-19, điểm 1 của plan); `0` bị từ chối). Câu lệnh quá timeout PHẢI bị dừng. Đo 2026-12-19 trên ba vendor (research M-3).
+- **FR-022a** (2026-12-21, sau lượt thử OWASP): Trên Postgres và MySQL, câu SQL của `/api/*` và của chạy thử PHẢI chạy
+  trên một pool connection riêng của mỗi instance, tách khỏi pool của các route khác; số connection tối đa lấy từ
+  `BACKOFFICE_CUSTOM_API_DB_POOL_MAX` (mặc định 5), không giữ connection khi rảnh, đóng khi instance tắt. Nạp định
+  nghĩa, kiểm quyền và dịch lỗi dùng pool chính. SQLite dùng pool chính.
+- **FR-022b** (2026-12-21, sau lượt thử OWASP): Trên Postgres, trước khi commit máy chủ PHẢI đưa thiết lập phiên của
+  connection về mặc định (`reset all`, `reset role`, `reset session authorization`) và đặt lại search path, để thiết
+  lập một câu đã đổi không sống qua lần gọi. Bảng tạm và advisory lock của phiên không được dọn.
 - **FR-023**: Câu trả lời thành công PHẢI có dạng `{ "data": [...] }` như các route khác.
 
 **Chạy thử (chỉ GET)**
@@ -471,6 +478,14 @@ dùng phần này, không chuyển dữ liệu cũ).
   schema mà app đã tải (cột thật của mọi bảng; alias, tên CTE và bảng ở schema khác như catalog không bị báo; cột không
   ghi tên bảng chỉ được kiểm khi mọi bảng của câu đều có trong schema). Gợi ý là cảnh báo, KHÔNG chặn lưu (bộ phân tích
   có thể không biết mọi cú pháp của database); database vẫn là bên quyết định khi câu chạy.
+- **FR-041b** (2026-12-21, sau lượt thử OWASP): SQL của một endpoint, khi lưu, khi chạy thử, khi tới qua Environment
+  Sync và khi nạp, PHẢI dài không quá 20.000 ký tự; dài hơn bị từ chối với `custom_api_sql_length` và không luật SQL
+  nào khác chạy trên nó.
+- **FR-042a** (2026-12-21, sau lượt thử OWASP): Cú pháp mà database đọc khác bộ quét của bước lưu PHẢI bị từ chối với
+  `custom_api_sql_forbidden` kèm cú pháp đó: Postgres chuỗi `$$`/`$tag$`, chú thích lồng nhau, dấu backtick, tên
+  `U&"..."` và chuỗi `U&'...'`; MySQL `/*! */`, `/*M! */`, chú thích `#`, `--` không có dấu cách hay ký tự điều khiển
+  theo sau; SQLite `[tên]`; Postgres và MySQL: chuỗi có số lẻ dấu `\` ngay trước dấu nháy hoặc cuối chuỗi. Chú thích
+  `--` kết thúc ở `\r` hoặc `\n`.
 - **FR-042**: Loại câu lệnh PHẢI đúng chỗ dùng: GET chỉ `select`; mỗi câu của script chỉ `insert`, `update`, `select`. Chốt 2026-12-19 (điểm 8, 10, 16 của
   plan): từ bị cấm ở mọi câu, gồm các câu điều khiển transaction, là `begin`, `commit`, `rollback`, `savepoint`, `release`, `delete`, `truncate`, `drop`, `alter`,
   `create`, `grant`, `revoke` và cụm `into outfile`, `into dumpfile`; GET có thêm `insert`, `update`, `merge`. Câu bắt
@@ -483,6 +498,11 @@ dùng phần này, không chuyển dữ liệu cũ).
   `backoffice_password_history`) PHẢI bị từ chối. Tiêu chí của danh sách: bảng mà mọi cột dữ liệu là bí mật hoặc dẫn
   xuất của bí mật (token, hash, khóa); feature nào thêm một bảng `backoffice_*` PHẢI xếp loại bảng đó (thêm 2026-12-19
   sau checklist security).
+- **FR-044a** (chủ dự án 2026-12-21, "Thêm danh sách chặn"): Câu SQL nêu một tên chỉ superuser của Postgres dùng được
+  PHẢI bị từ chối với `custom_api_sql_forbidden` kèm tên đó, đọc trên câu như đã viết (cả trong nháy kép, chuỗi, chú
+  thích): các hàm `public` không được execute và các catalog `public` không được select trên Postgres 16, `set_config`,
+  các hàm chạy SQL từ một chuỗi (`*_to_xml*`, `ts_stat`, `dblink*`). Danh sách ở `SUPERUSER_ONLY` của `blocklist.ts`,
+  áp cho mọi vendor. Như FR-049, đây là chốt chống sơ suất: hàm của extension không nằm trong danh sách.
 - **FR-045**: Câu SQL có `directus_users` hoặc `directus_shares` kèm dấu `*` hoặc tên một cột bí mật PHẢI bị từ chối. Cột
   bí mật là các field ẩn giá trị của hệ thống (hiện có: `password`, `tfa_secret`, `token` của `directus_users`,
   `password` của `directus_shares`) và `auth_data`; field ẩn giá trị thêm sau cũng được tính. Dấu `*` ở bất kỳ đâu trong câu có một trong
@@ -504,6 +524,9 @@ dùng phần này, không chuyển dữ liệu cũ).
   và hết timeout 500. Thứ tự kiểm (bảng "Thứ tự trả lời" của `contracts/api.md`): chưa đăng nhập hoặc phiên share (401,
   FR-038), không tồn tại hoặc đang tắt, không có quyền, tham số sai; 403 đứng trước 400 để người không có policy
   không dò được tham số của endpoint.
+- **FR-050a** (2026-12-21, sau lượt thử OWASP): Lời gọi POST, PATCH của `/api/*` đăng nhập bằng cookie phiên (không có
+  token ở header hay query) PHẢI có `Content-Type: application/json`, kể cả khi không có body; không thì 415
+  `UNSUPPORTED_MEDIA_TYPE`, sau bước kiểm quyền và trước bước kiểm tham số. Lời gọi bằng token không đổi.
 - **FR-051**: Câu trả lời 500 CHỈ kèm mã lỗi đã lọc. Thông báo của database (tên bảng, tên cột, câu SQL) KHÔNG được trả
   cho người gọi ở bất kỳ mã trả lời nào; chỉ admin thấy ở chạy thử và trong log của máy chủ.
 
@@ -582,8 +605,9 @@ Chủ dự án chấp nhận 2026-12-19.
 - **G-2**: Kết quả được đọc hết vào bộ nhớ; -1 dòng trên bảng lớn có thể làm API hết bộ nhớ.
 - **G-3**: Timeout dài hơn timeout của load balancer (300 giây ở cấu hình compose) thì người gọi mất kết nối trước.
   Timeout `-1` (không có timeout, FR-022) để một câu treo giữ connection tới khi database tự dừng nó.
-  Câu chạy lâu cũng giữ một connection của pool database tới khi xong hoặc hết timeout; nhiều lần gọi cùng lúc có thể
-  làm các route khác của instance đó phải chờ connection [Inference; thêm 2026-12-19 sau checklist security].
+  Câu chạy lâu cũng giữ một connection của pool database tới khi xong hoặc hết timeout; nhiều lần gọi cùng lúc làm
+  các lời gọi Custom API khác của instance đó phải chờ connection; từ 2026-12-21 các route khác không còn chờ trên
+  Postgres và MySQL (pool riêng, xem Clarifications "Session 2026-12-21"), trên SQLite vẫn chờ.
 - **G-4**: Rate limiter sẵn có tắt mặc định (`RATE_LIMITER_ENABLED`); muốn giới hạn thì người vận hành phải bật.
 - **G-5**: Extension endpoint tên `api` không gọi được khi tính năng bật [Inference, lượt 1 đo thứ tự route].
 - **G-6**: Việc chặn tên bảng và cột bí mật khi lưu không phải ranh giới cứng [Inference: ví dụ tên bảng ghép từ nhiều
@@ -670,6 +694,47 @@ trong dòng). Câu "Directus trả 404" của D-237 đã đo ở lượt 1 (2026
 - Tên chuỗi en-US và vi-VN (đề xuất "Custom APIs" / "API tùy chỉnh"; bảng đầy đủ ở plan).
 
 ## Clarifications
+
+### Session 2026-12-21 (sau lượt thử OWASP Top 10)
+
+Chủ dự án chọn "Sửa 3, 5, 6, 7" sau lượt thử trên API local (Postgres 16; MySQL 8 bằng CLI). Bốn thay đổi, không DDL,
+không dependency mới:
+
+- Q: Bộ quét đọc khác database (đo: script POST `with a as (select $$'$$), d as (delete ... /* ' */) ...` lưu được và
+  đã xóa dòng trên Postgres; `select 1 /*! into outfile ... */` qua luật và MySQL 8 ghi file, kể cả dạng `(<câu>) limit n`
+  của G-11)? → A: Từ chối khi lưu cú pháp bộ quét không đọc được (FR-042, `custom_api_sql_forbidden` kèm cú pháp đó):
+  Postgres `$$`/`$tag$`, chú thích lồng, backtick; MySQL `/*! */`, `/*M! */`, `#`, `--` không có dấu cách hay ký tự điều
+  khiển theo sau; SQLite `[`; Postgres và MySQL: chuỗi có số lẻ dấu `\` ngay trước dấu nháy hoặc cuối chuỗi. Chú thích
+  `--` kết thúc ở `\r` hoặc `\n`. Định nghĩa đã lưu có cú pháp này không còn được phục vụ sau lần nạp kế (FR-063).
+- Q: Thiết lập phiên một câu đặt (`set_config(..., false)`) sống qua lần gọi trên connection của pool (đo:
+  `default_transaction_read_only = on` làm mọi lệnh ghi và đăng nhập của instance trả 500)? → A: Trên Postgres, trước
+  commit máy chủ chạy `reset all; reset role; reset session authorization` rồi đặt lại search path của Knex. Còn lại:
+  bảng tạm và advisory lock của phiên.
+- Q: Cột `sql` không giới hạn độ dài (đo: 160 KB `/*` chạy 11,5 giây với timeout 5 giây, 900 KB hơn 5 phút)? → A: Tối đa
+  20.000 ký tự cho định nghĩa và chạy thử, mã `custom_api_sql_length`.
+- Q: POST với cookie phiên và `Content-Type: text/plain` từ site khác chạy được câu ghi (cookie `SameSite=Lax` là chốt
+  duy nhất)? → A: POST, PATCH đăng nhập bằng cookie phiên phải có `Content-Type: application/json`, không thì 415
+  `UNSUPPORTED_MEDIA_TYPE` trước khi kiểm tham số; lời gọi có token ở header hay query không đổi.
+
+- Q: Role database của compose là superuser (`pg_read_file('/etc/passwd')` chạy được); chặn thêm tên hàm được không? →
+  A: Chủ dự án chọn "Thêm danh sách chặn" (2026-12-21): `SUPERUSER_ONLY` của `blocklist.ts`, đọc trên câu như đã viết
+  như bảng bí mật (FR-044), mã `custom_api_sql_forbidden` kèm tên: các hàm `public` không được execute và các catalog
+  `public` không được select trên Postgres 16 (đo bằng `has_function_privilege`, `has_table_privilege`), `set_config`,
+  các hàm chạy SQL từ chuỗi (`*_to_xml*`, `ts_stat`, `dblink*`); Postgres từ chối thêm `U&"..."` và `U&'...'`, vì cú
+  pháp này viết được mọi tên bằng escape. Là chốt chống sơ suất như G-6, không phải ranh giới: hàm của extension
+  (ví dụ PostGIS), ghi thẳng catalog khác `pg_authid` và hàm của phiên bản Postgres khác không nằm trong danh sách;
+  role vẫn là superuser ở compose.
+
+- Q: Một người gọi được phép gửi 40 lời gọi cùng lúc tới endpoint chạy 4 giây làm `GET /users` chờ 15,9 giây (G-3, đo
+  trên Postgres 16, pool 10)? → A: Chủ dự án chọn "C1" (2026-12-21): trên Postgres và MySQL, câu SQL của `/api/*` và của
+  chạy thử chạy trên một pool riêng của mỗi instance (`getCustomApiDatabase()`, cùng cấu hình kết nối, tối đa
+  `BACKOFFICE_CUSTOM_API_DB_POOL_MAX` connection, mặc định 5, không giữ connection khi rảnh); nạp định nghĩa, kiểm
+  quyền và dịch lỗi vẫn dùng pool chính. Đo lại: `GET /users` 23-26 ms trong lúc 40 lời gọi chạy, 5 câu chạy cùng lúc,
+  40 lời gọi xong sau 32 giây. Còn lại: pool riêng đầy thì lời gọi Custom API khác phải chờ (đo: 30,9 giây); SQLite
+  dùng pool chính; mỗi instance mở tới `DB_POOL__MAX` + mức này connection.
+
+Chưa sửa, chủ dự án chưa quyết: đổi role database của compose sang role không phải superuser, blocklist không thấy
+`to_jsonb(u)`, `u::text` (G-6).
 
 ### Session 2026-12-19
 

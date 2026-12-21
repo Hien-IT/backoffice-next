@@ -23,6 +23,9 @@ type QueryInfo = Partial<Knex.Sql> & {
 
 let database: Knex | null = null;
 let inspector: SchemaInspector | null = null;
+// Backoffice (spec 042): the config getDatabase() built, and the Custom API instance made from it.
+let databaseConfig: Knex.Config | null = null;
+let customApiDatabase: Knex | null = null;
 
 export default getDatabase;
 
@@ -33,7 +36,6 @@ export function getDatabase(): Knex {
 
 	const env = useEnv();
 	const logger = useLogger();
-	const metrics = useMetrics();
 
 	const {
 		client,
@@ -164,8 +166,47 @@ export function getDatabase(): Knex {
 	}
 
 	database = knex.default(knexConfig);
+	databaseConfig = knexConfig;
 	validateDatabaseCharset(database);
+	observeQueries(database);
 
+	return database;
+}
+
+/**
+ * Backoffice (spec 042, owner 2026-12-21 after the OWASP run, "C1"): the statements of Custom API run on a pool of their
+ * own on Postgres and MySQL, so calls that hold connections (measured: 40 calls of a 4 s endpoint kept GET /users
+ * waiting 15.9 s) leave the pool of the other routes alone. Same connection settings; BACKOFFICE_CUSTOM_API_DB_POOL_MAX
+ * connections at most, none kept while idle. SQLite, a transaction or an instance that is not getDatabase()'s: `main`.
+ */
+export function getCustomApiDatabase(main: Knex = getDatabase()): Knex {
+	if (main !== database || !databaseConfig) return main;
+	if (customApiDatabase) return customApiDatabase;
+
+	const client = getDatabaseClient(main);
+	if (client !== 'postgres' && client !== 'mysql') return main;
+
+	// The connection object goes in as it is: Knex made its password non-enumerable (a spread would drop it, measured)
+	// and clones it for each instance.
+	customApiDatabase = knex.default({
+		...databaseConfig,
+		pool: { ...databaseConfig.pool, min: 0, max: useEnv()['BACKOFFICE_CUSTOM_API_DB_POOL_MAX'] as number },
+	} as Knex.Config);
+
+	observeQueries(customApiDatabase);
+
+	return customApiDatabase;
+}
+
+/** Shutdown: closes the Custom API pool when one was opened. */
+export async function destroyCustomApiDatabase(): Promise<void> {
+	await customApiDatabase?.destroy();
+	customApiDatabase = null;
+}
+
+function observeQueries(database: Knex): void {
+	const logger = useLogger();
+	const metrics = useMetrics();
 	const times = new Map<string, number>();
 
 	database
@@ -195,8 +236,6 @@ export function getDatabase(): Knex {
 		.on('query-error', (_, queryInfo: QueryInfo) => {
 			times.delete(queryInfo.__knexUid);
 		});
-
-	return database;
 }
 
 export function getSchemaInspector(database?: Knex): SchemaInspector {

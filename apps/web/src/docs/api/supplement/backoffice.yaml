@@ -1071,6 +1071,7 @@ paths:
         '401': { $ref: '#/components/responses/UnauthorizedError' }
         '403': { description: 'Người gọi không có chính sách nào trong danh sách của endpoint' }
         '404': { description: 'Không có endpoint đang bật nào khớp method và path' }
+        '415': { description: 'Người gọi đăng nhập bằng cookie phiên gửi `Content-Type` khác `application/json`' }
         '500': { description: 'Cơ sở dữ liệu báo lỗi hoặc hết timeout; chỉ có `database_code`, không có thông báo của cơ sở dữ liệu; mọi câu đã hoàn lại' }
     patch:
       operationId: callCustomApiPatch
@@ -1097,6 +1098,7 @@ paths:
         '401': { $ref: '#/components/responses/UnauthorizedError' }
         '403': { description: 'Người gọi không có chính sách nào trong danh sách của endpoint' }
         '404': { description: 'Không có endpoint đang bật nào khớp method và path' }
+        '415': { description: 'Người gọi đăng nhập bằng cookie phiên gửi `Content-Type` khác `application/json`' }
         '500': { description: 'Cơ sở dữ liệu báo lỗi hoặc hết timeout; chỉ có `database_code`, không có thông báo của cơ sở dữ liệu; mọi câu đã hoàn lại' }
 components:
   schemas:

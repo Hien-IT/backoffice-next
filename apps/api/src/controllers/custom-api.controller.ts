@@ -2,7 +2,12 @@
 // SQL. DR has no such route (404). With BACKOFFICE_CUSTOM_API_ENABLED off the handler passes the request on, so an
 // extension named `api` and the 404 handler answer as before 042 (SC-015); on, every method below `/api` lands here.
 import { useEnv } from '@backoffice/env';
-import { ForbiddenError, InvalidCredentialsError, RouteNotFoundError } from '@backoffice/errors';
+import {
+	ForbiddenError,
+	InvalidCredentialsError,
+	RouteNotFoundError,
+	UnsupportedMediaTypeError,
+} from '@backoffice/errors';
 import { All, Controller, Next, Req, Res } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { getCache } from '../cache.js';
@@ -15,7 +20,7 @@ import { readValues } from '../custom-api/params.js';
 import { matchPath } from '../custom-api/path.js';
 import { CustomApiRunError, effectiveLimit, runSelect, runWrite, type StepCount } from '../custom-api/runner.js';
 import type { Endpoint } from '../custom-api/types.js';
-import getDatabase, { getDatabaseClient } from '../database/index.js';
+import getDatabase, { getCustomApiDatabase, getDatabaseClient } from '../database/index.js';
 import { useLogger } from '../logger/index.js';
 import { respond } from '../middleware/respond.js';
 import { destroyOnDisconnect } from '../utils/destroy-on-disconnect.js';
@@ -60,6 +65,16 @@ export class CustomApiController {
 		const { endpoint } = match;
 		if (!(await canCall(endpoint, accountability, { knex, schema: req.schema }))) throw new ForbiddenError();
 
+		// OWASP run 2026-12-21 (measured): a browser sends the session cookie by itself, so a form on another site could
+		// run a write as text/plain. A JSON content type cannot leave a browser cross-site without a CORS preflight.
+		// Callers with a token in the header or the query are not concerned.
+		const cookie = req.cookies?.[useEnv()['SESSION_COOKIE_NAME'] as string];
+		const mediaType = req.headers['content-type'] ?? '';
+
+		if (method !== 'GET' && cookie && cookie === req.token && !/^application\/json\s*(;|$)/i.test(mediaType)) {
+			throw new UnsupportedMediaTypeError({ mediaType: mediaType || 'none', where: 'Content-Type header' });
+		}
+
 		const values = readValues(endpoint.params, { path: match.params, query: req.query, body: req.body });
 		const bindings = {
 			...values,
@@ -78,7 +93,7 @@ export class CustomApiController {
 		try {
 			data =
 				endpoint.method === 'GET'
-					? await runSelect(knex, vendor, {
+					? await runSelect(getCustomApiDatabase(knex), vendor, {
 							sql: endpoint.sql ?? '',
 							bindings,
 							limit,
@@ -86,7 +101,7 @@ export class CustomApiController {
 							signal: abort.signal,
 						})
 					: await runWrite(
-							knex,
+							getCustomApiDatabase(knex),
 							vendor,
 							{
 								statements: splitStatements(endpoint.sql ?? ''),

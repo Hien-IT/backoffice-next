@@ -120,6 +120,43 @@ describe.skipIf(!SUPPORTED)(`POST, PATCH endpoints on ${VENDOR}`, () => {
 		expect(await count(N, { text: 'first' })).toBe(1);
 	});
 
+	// A form of another site can post text/plain or a form with the session cookie, never JSON without a preflight.
+	it('OWASP 2026-12-21: a call signed in by the session cookie needs a JSON content type, a token call does not', async () => {
+		const { path } = await createEndpoint({ method: 'POST', path: `${base}/cookie`, sql: 'select 1 as one' });
+		const login = await fetch(new URL('/auth/login', appUrl('backoffice')), {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ email: 'admin@example.com', password: 'password', mode: 'session' }),
+		});
+		const cookie = login.headers
+			.getSetCookie()
+			.map((pair) => pair.split(';')[0]!)
+			.find((pair) => pair.startsWith('directus_session_token='))!;
+		expect(cookie).toBeTruthy();
+
+		const post = async (headers: Record<string, string>, text?: string) => {
+			const res = await fetch(new URL(`/api${path}`, appUrl('backoffice')), {
+				method: 'POST',
+				headers,
+				...(text === undefined ? {} : { body: text }),
+			});
+			return { status: res.status, json: (await res.json()) as any };
+		};
+
+		for (const type of ['text/plain', 'application/x-www-form-urlencoded']) {
+			const refused = await post({ cookie, 'content-type': type }, '{}');
+			expect(refused.status, type).toBe(415);
+			expect(refused.json.errors[0].extensions.code).toBe('UNSUPPORTED_MEDIA_TYPE');
+		}
+
+		expect((await post({ cookie })).status).toBe(415);
+		expect(await post({ cookie, 'content-type': 'application/json; charset=utf-8' }, '{}')).toEqual({
+			status: 200,
+			json: { data: [{ one: 1 }] },
+		});
+		expect((await post({ authorization: `Bearer ${await adminToken('backoffice')}` })).status).toBe(200);
+	});
+
 	it('SC-007: a failing statement rolls every statement back; the caller gets 500 with the filtered code only', async () => {
 		const { path } = await createEndpoint({
 			method: 'POST',

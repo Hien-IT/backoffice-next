@@ -212,6 +212,8 @@ export const DEFAULTS: Env = {
 	BACKOFFICE_FILES_IMPORT_URL_ENABLED: false,
 	// D-237.3 (Backoffice only, spec 042): Custom API (/api/*, /backoffice/custom-apis) is off until it is turned on.
 	BACKOFFICE_CUSTOM_API_ENABLED: false,
+	// Spec 042 (Backoffice only, 2026-12-21): connections of the Custom API pool of each instance (Postgres, MySQL).
+	BACKOFFICE_CUSTOM_API_DB_POOL_MAX: 5,
 
 	CROSS_ORIGIN_OPENER_POLICY_ENABLED: true,
 	CROSS_ORIGIN_OPENER_POLICY: 'same-origin-allow-popups',

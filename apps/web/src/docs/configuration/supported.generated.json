@@ -967,6 +967,11 @@
 			"default": "false"
 		},
 		{
+			"pattern": "BACKOFFICE_CUSTOM_API_DB_POOL_MAX",
+			"exact": true,
+			"default": "5"
+		},
+		{
 			"pattern": "ACCEPT_TERMS",
 			"exact": true,
 			"default": "false"

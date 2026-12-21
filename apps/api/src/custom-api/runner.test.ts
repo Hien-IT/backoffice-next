@@ -249,3 +249,46 @@ test('effectiveLimit: QUERY_LIMIT_MAX lowers -1 and larger numbers (FR-021)', ()
 	expect(effectiveLimit(10, { QUERY_LIMIT_MAX: 500 })).toBe(10);
 	expect(effectiveLimit(10, { QUERY_LIMIT_MAX: 'x' })).toBe(10);
 });
+
+// OWASP run 2026-12-21: a session setting a statement changed outlived the commit on the pooled connection. No real
+// Postgres in this file, and since `set_config` is refused at save no saved definition reaches it: a fake transaction.
+describe('Postgres: the session is reset before the commit', () => {
+	function fakePostgres(calls: string[]): Knex {
+		const conn = {};
+		const raw = (sql: string) => {
+			calls.push(sql);
+			const result: any = sql.includes('boom')
+				? Promise.reject(Object.assign(new Error('column "boom" does not exist'), { code: '42703' }))
+				: Promise.resolve({ rows: [{ n: 1 }] });
+			result.options = () => result;
+			return result;
+		};
+		const client = {
+			acquireConnection: async () => conn,
+			setSchemaSearchPath: async (given: unknown) => void calls.push(given === conn ? 'search path' : 'other'),
+			cancelQuery: async () => undefined,
+		};
+		return { client, transaction: async (work: any) => work({ raw, client }) } as unknown as Knex;
+	}
+
+	test('after the statements: reset all, the role, the session authorization, then the search path of Knex', async () => {
+		const calls: string[] = [];
+		const rows = await runSelect(fakePostgres(calls), 'postgres', {
+			sql: 'select 1 as n',
+			bindings: {},
+			limit: 100,
+			timeout: 5,
+		});
+		expect(rows).toEqual([{ n: 1 }]);
+		expect(calls[0]).toContain('statement_timeout');
+		expect(calls[1]).toContain('select 1 as n');
+		expect(calls.slice(2)).toEqual(['reset all; reset role; reset session authorization', 'search path']);
+	});
+
+	test('a failed statement: no reset, the rollback undoes the settings', async () => {
+		const calls: string[] = [];
+		const run = runSelect(fakePostgres(calls), 'postgres', { sql: 'select boom', bindings: {}, limit: 100, timeout: 5 });
+		await expect(run).rejects.toMatchObject({ databaseCode: '42703' });
+		expect(calls.some((sql) => sql.startsWith('reset'))).toBe(false);
+	});
+});

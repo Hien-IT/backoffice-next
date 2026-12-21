@@ -1,8 +1,9 @@
 // Backoffice (spec 042, FR-040..FR-048, research R8, data-model "Lỗi khi lưu"): the checks of a definition when it is
 // saved and before a test run. Text rules, no database: a scanner blanks string literals, quoted identifiers and
-// comments the way standard SQL writes them (it does not know MySQL `\'` or Postgres `$$`; when unsure the text counts
-// as code, so a mistake only refuses too much). The one-statement, first-keyword and forbidden-word rules read the
-// blanked text; the `:name`, `?` and blocklist rules read the text as written, like Knex does.
+// comments the way standard SQL writes them. Syntax a database reads another way (MySQL `\'`, `#`, `/*! */`; Postgres
+// `$$`, nested comments; SQLite `[x]`) is refused by `unreadable`, as text the scanner blanks would run there (OWASP run
+// 2026-12-21, measured). The one-statement, first-keyword and forbidden-word rules read the blanked text; the `:name`,
+// `?` and blocklist rules read the text as written, like Knex does.
 import { checkBlocklist } from './blocklist.js';
 import type { CustomApiVendor } from './enabled.js';
 import { isIsoDate, KNEX_NAMED_BINDING, UUID } from './params.js';
@@ -17,8 +18,13 @@ export interface CheckIssue {
 	statement?: number;
 }
 
-/** The SQL with the content of literals, quoted identifiers and comments replaced by spaces (same length). */
-export function scan(sql: string): string {
+const LINE_END = /[\r\n]/g;
+
+/**
+ * The SQL with the content of literals, quoted identifiers and comments replaced by spaces (same length). `spans` gets
+ * each literal, quoted identifier and comment as written.
+ */
+export function scan(sql: string, spans?: string[]): string {
 	let out = '';
 	let i = 0;
 
@@ -39,19 +45,22 @@ export function scan(sql: string): string {
 			// j is the closing quote, or the end of the text when the literal is not closed.
 			const closed = j < sql.length;
 			out += char + ' '.repeat(Math.min(j, sql.length) - i - 1) + (closed ? char : '');
+			spans?.push(sql.slice(i, j + 1));
 			i = j + 1;
 			continue;
 		}
 
 		if (char === '-' && next === '-') {
-			end = sql.indexOf('\n', i);
-			end = end === -1 ? sql.length : end;
+			// Postgres ends a line comment at `\r` too; for the others the rest of that line then counts as code.
+			LINE_END.lastIndex = i;
+			end = LINE_END.exec(sql)?.index ?? sql.length;
 		} else if (char === '/' && next === '*') {
 			end = sql.indexOf('*/', i + 2);
 			end = end === -1 ? sql.length : end + 2;
 		}
 
 		if (end !== -1) {
+			spans?.push(sql.slice(i, end));
 			out += sql.slice(i, end).replace(/[^\n]/g, ' ');
 			i = end;
 			continue;
@@ -89,11 +98,58 @@ const FORBIDDEN = [
 const READ_ONLY_FORBIDDEN = ['insert', 'update', 'merge'];
 const PHRASES = [/\binto\s+outfile\b/, /\binto\s+dumpfile\b/];
 
+/** An odd run of `\` right before a quote or the end of a literal: with backslash escapes that quote does not close it. */
+const ODD_BACKSLASH = /(?<!\\)(?:\\\\)*\\(?:['"]|$)/;
+
+/**
+ * OWASP run 2026-12-21 (measured on Postgres 16 and MySQL 8): what a database reads another way than the scanner, so
+ * that text the scanner blanks as a literal or a comment runs (`with a as (select $$'$$), d as (delete ... /* ' *\/)`
+ * saved and deleted; `select 1 /*! into outfile ... *\/` wrote a file). Each one is refused where it first shows, in
+ * text the scanner still reads right. Returns what was found, as written.
+ */
+function unreadable(sql: string, vendor: CustomApiVendor): string[] {
+	const spans: string[] = [];
+	const code = scan(sql, spans);
+	const found = new Set<string>();
+
+	// Postgres dollar quoting `$tag$ ... $tag$`; MySQL `#` line comment; SQLite `[identifier]`.
+	if (vendor === 'postgres' && /\$[^\s$]*\$/.test(code)) found.add('$$');
+	// A `U&"..."` name or string spells any word with escapes, so the blocklist would not see it.
+	if (vendor === 'postgres' && /\bu&["']/i.test(code)) found.add('U&');
+	if (vendor === 'mysql' && code.includes('#')) found.add('#');
+	if (vendor === 'sqlite' && code.includes('[')) found.add('[');
+
+	for (const span of spans) {
+		if (span.startsWith('/*')) {
+			// Postgres nests comments; MySQL and MariaDB run the text of `/*! */` and `/*M! */`.
+			if (vendor === 'postgres' && span.includes('/*', 2)) found.add('/* /*');
+			if (vendor === 'mysql' && /^\/\*M?!/i.test(span)) found.add(span.slice(0, span.indexOf('!') + 1));
+		} else if (span.startsWith('--')) {
+			// MySQL only takes `--` for a comment before a space or a control character.
+			if (vendor === 'mysql' && span.charCodeAt(2) > 0x20) found.add(span.slice(0, 3));
+		} else if (span.startsWith('`')) {
+			// Not a quote on Postgres.
+			if (vendor === 'postgres') found.add('`');
+		} else if (vendor !== 'sqlite' && ODD_BACKSLASH.test(span.slice(1, -1))) {
+			// MySQL strings, Postgres `E''` strings (every string with standard_conforming_strings off).
+			found.add(`\\${span[0]}`);
+		}
+	}
+
+	return [...found];
+}
+
 export type SqlUsage = 'get' | 'step';
 
 /** The first keyword of a statement, lower case, opening parentheses skipped. */
 /** At most this many statements in the script of a POST or PATCH endpoint (FR-030). */
 export const MAX_STATEMENTS = 10;
+
+/**
+ * OWASP run 2026-12-21: at most this many characters of SQL in a definition or a test run. Postgres reads a run of `/*`
+ * in quadratic time before any timeout counts (measured: 20 KB 0.2 s, 160 KB 11 s with a 5 s timeout, 900 KB over 5 min).
+ */
+export const MAX_SQL_LENGTH = 20_000;
 
 /**
  * Owner change 2026-12-21: the statements of a POST or PATCH script, split at each `;` outside literals and comments
@@ -175,6 +231,8 @@ export function checkSql(
 		const hit = phrase.exec(code)?.[0];
 		if (hit) issues.push({ type: 'custom_api_sql_forbidden', invalid: hit.replace(/\s+/, ' ') });
 	}
+
+	for (const invalid of unreadable(sql, vendor)) issues.push({ type: 'custom_api_sql_forbidden', invalid });
 
 	issues.push(...placeholderIssues(sql, code, vendor));
 
@@ -274,7 +332,9 @@ export function checkDefinition(input: DefinitionInput, vendor: CustomApiVendor)
 
 	const names = new Set<string>([...RESERVED_NAMES, ...input.params.map((p) => p.name)]);
 
-	if (isGet) {
+	if ((input.sql ?? '').length > MAX_SQL_LENGTH) {
+		add('sql', 'custom_api_sql_length');
+	} else if (isGet) {
 		for (const issue of checkSql(input.sql, 'get', vendor, names)) add('sql', issue.type, issue.invalid);
 	} else {
 		// Owner change 2026-12-21: one script of 1 to 10 statements; a later statement uses a column an earlier one

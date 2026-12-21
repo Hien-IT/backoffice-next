@@ -133,12 +133,28 @@ two-factor secret, `auth_data`) is refused too; joining the users table to read 
 - The result is read into memory: `-1` rows on a large table can make the API run out of memory. When `QUERY_LIMIT_MAX`
   is set, the row count is lowered to it, even when the endpoint sets `-1`.
 - A timeout longer than the load balancer timeout (300 seconds in the compose setup) loses the caller's connection
-  first. A `-1` timeout lets a stuck statement hold its connection until the database stops it; a long statement holds a
-  pool connection, and many calls at once can make other routes wait.
+  first. A `-1` timeout lets a stuck statement hold its connection until the database stops it.
+- On PostgreSQL and MySQL the statements run on a connection pool of their own (`BACKOFFICE_CUSTOM_API_DB_POOL_MAX`, 5 on
+  each instance by default), so long statements do not make other routes wait. When that pool is full, the next call
+  to a custom endpoint waits for its turn: one caller with many slow calls still delays the other callers of custom
+  endpoints. On SQLite there is one connection for everything.
 - The built-in rate limiter is off by default (`RATE_LIMITER_ENABLED`); the operator turns it on to limit calls.
 - An extension endpoint named `api` cannot be called while the feature is on.
 - Blocking secret tables and columns is a guard against mistakes, not a security boundary: dynamic SQL or a view can
   still read them.
+- On PostgreSQL, names that only a database superuser may use are refused when you save, also inside a string or a
+  comment: server file functions (`pg_read_file`, `pg_ls_dir`, `lo_import` and the like), server administration
+  functions, the catalogs with role passwords (`pg_authid`, `pg_shadow`), `set_config`, functions that run SQL from a
+  string (`query_to_xml` and the like, `ts_stat`, `dblink`), and `U&"..."` names and `U&'...'` strings. This is a guard
+  as well: functions of an extension are not listed, so the operator should give the API a database role that is not a
+  superuser.
+- The SQL of an endpoint holds at most 20,000 characters.
+- Syntax that only one database has, and that would let text in a string or a comment run, is refused when you save:
+  PostgreSQL `$$` strings, a comment inside a comment, a backtick; MySQL `/*! */`, `#` comments, `--` without a space
+  after it; SQLite `[name]`; on PostgreSQL and MySQL a string where an odd number of `\` comes right before a quote or
+  the end (write `\\`).
+- A POST or PATCH call signed in by the session cookie must send `Content-Type: application/json`, also with an empty
+  body; any other content type answers 415. Calls with a token are not concerned.
 - With `MARKETPLACE_TRUST=sandbox`, this is a new level of power for admins (reading and writing the database directly);
   this is why the feature is off by default.
 - Editing, disabling or deleting an endpoint takes effect on every instance; if a message between instances is lost, an
@@ -204,6 +220,7 @@ WRITING THE SQL
 - Do not use "?" as a placeholder. PostgreSQL: write a real question mark as \? everywhere, even in strings. MySQL, SQLite: ? only inside strings or comments.
 - Do not write :name: or ??. PostgreSQL: do not put a parameter name right after :: (like ::status).
 - Words refused in every statement: begin, commit, rollback, savepoint, release, delete, truncate, drop, alter, create, grant, revoke, into outfile, into dumpfile. The server holds the transaction.
+- Also refused: PostgreSQL $$ strings, nested comments, backticks; MySQL /*! */, # comments, -- without a space after it; SQLite [name]; PostgreSQL and MySQL: a string with an odd number of backslashes right before a quote or its end. PostgreSQL: no U&"..." or U&'...', no set_config, no server file or administration functions (pg_read_file, pg_ls_dir, lo_import, ...), no pg_authid or pg_shadow, no query_to_xml, ts_stat or dblink. At most 20,000 characters of SQL.
 - Do not use the tables that hold only secrets (sessions, tokens, passkeys, password history). For the users and shares tables: no * and no secret columns (password, token, tfa_secret, auth_data); names and emails are fine.
 
 GET
@@ -219,7 +236,7 @@ POST, PATCH
 - Answers the result of the last statement: { "data": [...] } when it returns rows; { "data": { "affected": n } } when it is an insert or update returning no row; { "data": [] } for a select with no row.
 
 ANSWERS
-- 400 wrong parameter, unique or foreign key error; 401 not signed in; 403 no matching policy; 404 no enabled endpoint matches the method and path; 500 another database error or a timeout (an error code only, never the database message).
+- 400 wrong parameter, unique or foreign key error; 401 not signed in; 403 no matching policy; 404 no enabled endpoint matches the method and path; 415 a POST or PATCH call signed in by the session cookie without Content-Type: application/json; 500 another database error or a timeout (an error code only, never the database message).
 
 PLEASE RETURN
 1. Method, Path, Rows returned, Timeout.

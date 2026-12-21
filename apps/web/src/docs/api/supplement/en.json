@@ -319,6 +319,7 @@
 	"Giá trị của từng tham số theo tên.": "The value of each parameter by name.",
 	"Gọi một endpoint tùy chỉnh": "Call a custom endpoint",
 	"Không có endpoint đang bật nào khớp method và path": "No active endpoint matches the method and path",
+	"Người gọi đăng nhập bằng cookie phiên gửi `Content-Type` khác `application/json`": "A caller signed in by the session cookie sent a `Content-Type` other than `application/json`",
 	"Kiểm khi lưu: dạng path, tên tham số, mỗi ô SQL là một câu lệnh đúng loại (GET chỉ `select`), mọi `:tên` trong câu đã khai báo, không nêu bảng hoặc cột bí mật. Mỗi lỗi trả một mục `FAILED_VALIDATION` với `field` là ô bị sai. Cặp method và path, và hình dạng path (path với các đoạn `:tên` bỏ tên), không trùng endpoint khác. Định nghĩa có hiệu lực trên mọi instance ngay sau khi lưu. Endpoint POST và PATCH lưu được nhưng chưa phục vụ ở bản này.": "Checks on save: path format, parameter names, each SQL box is one statement of the right kind (GET only `select`), every `:name` in it is declared, no secret table or column is named. Each error is one `FAILED_VALIDATION` entry whose `field` is the box at fault. The method and path pair, and the path shape (the path with the names of its `:name` segments left out), are unique. The definition takes effect on every instance right after the save. POST and PATCH endpoints can be saved but are not served in this version.",
 	"Liệt kê endpoint tùy chỉnh": "List custom endpoints",
 	"Lần sửa gần nhất.": "Last change.",

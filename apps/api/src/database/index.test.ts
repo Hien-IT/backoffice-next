@@ -41,6 +41,38 @@ afterEach(() => vi.restoreAllMocks());
 
 const pg = { DB_CLIENT: 'pg', DB_HOST: 'h', DB_PORT: 5432, DB_DATABASE: 'd', DB_USER: 'u', DB_PASSWORD: 'p' };
 
+describe('getCustomApiDatabase() (spec 042, pool of its own)', () => {
+	test('pg: one more instance with the same connection settings and its own pool; closed at shutdown', async () => {
+		const { mod, db } = await load({ ...pg, DB_POOL__MAX: 20, BACKOFFICE_CUSTOM_API_DB_POOL_MAX: 5 });
+		db.destroy = vi.fn();
+		mod.getCustomApiDatabase();
+		mod.getCustomApiDatabase();
+		expect(knex).toHaveBeenCalledTimes(2);
+
+		const [main, own] = vi.mocked(knex).mock.calls.map((call) => call[0] as any);
+		expect(main.pool).toEqual({ max: 20 });
+		expect(own.pool).toEqual({ min: 0, max: 5 });
+		// The same object: Knex hides its password from a copy.
+		expect(own.connection).toBe(main.connection);
+		expect(own.client).toBe('pg');
+
+		await mod.destroyCustomApiDatabase();
+		expect(db.destroy).toHaveBeenCalledOnce();
+		await mod.destroyCustomApiDatabase();
+		expect(db.destroy).toHaveBeenCalledOnce();
+	});
+
+	test('sqlite, and an instance that is not the main one (a transaction): the instance itself', async () => {
+		const { mod } = await load({ DB_CLIENT: 'sqlite3', DB_FILENAME: 'f' }, fakeKnex('Client_SQLite3'));
+		expect(mod.getCustomApiDatabase()).toBe(mod.getDatabase());
+		expect(knex).toHaveBeenCalledOnce();
+
+		const other = fakeKnex();
+		expect(mod.getCustomApiDatabase(other)).toBe(other);
+		expect(knex).toHaveBeenCalledOnce();
+	});
+});
+
 describe('getDatabase() knex config per client', () => {
 	test('pg: connection from DB_*, required vars, cached instance', async () => {
 		const { mod, config } = await load(pg);

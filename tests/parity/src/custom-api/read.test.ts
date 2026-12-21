@@ -153,6 +153,32 @@ describe.skipIf(!SUPPORTED)(`GET endpoints on ${VENDOR}`, () => {
 		60_000,
 	);
 
+	// Twelve calls of 3 s: on the pool of the other routes (10 connections) the list below waited for one of them.
+	it.skipIf(VENDOR === 'sqlite3')(
+		'OWASP 2026-12-21: slow calls keep to the pool of Custom API, another route answers meanwhile',
+		async () => {
+			const { path } = await createEndpoint({
+				path: `${base}/hold`,
+				timeout: 10,
+				sql: POSTGRES ? 'select pg_sleep(3) as slept' : 'select sleep(3) as slept',
+			});
+			const token = await adminToken('backoffice');
+			const flood = Array.from({ length: 12 }, () =>
+				fetch(new URL(`/api${path}`, appUrl('backoffice')), { headers: { authorization: `Bearer ${token}` } }).then(
+					(res) => res.status,
+				),
+			);
+			await new Promise((resolve) => setTimeout(resolve, 500));
+
+			const started = Date.now();
+			const other = await bo('GET', `${MANAGE}?limit=1`);
+			expect(other.status).toBe(200);
+			expect(Date.now() - started).toBeLessThan(2000);
+			expect(await Promise.all(flood)).toEqual(Array(12).fill(200));
+		},
+		60_000,
+	);
+
 	it('a database error and a timeout: 500 with the filtered code only (FR-051, SC-006)', async () => {
 		const bad = await createEndpoint({ path: `${base}/bad`, sql: `select no_such_column from ${T}` });
 		const failed = await bo('GET', `/api${bad.path}`);

@@ -722,6 +722,11 @@ admin định nghĩa bằng câu SQL. Bảng được tạo dù cờ `BACKOFFICE
 tắt cờ và được phục vụ lại khi bật (D-237.2, D-237.3).
 
 - **Nâng cấp cuốn chiếu**: replica chưa có 042 trả 404 cho `/api/*` và `/backoffice/custom-apis` như khi cờ tắt.
+- **Pool riêng** (2026-12-21, Postgres và MySQL): các câu SQL của Custom API chạy trên pool riêng của mỗi replica, tối đa
+  `BACKOFFICE_CUSTOM_API_DB_POOL_MAX` connection (mặc định 5), mở khi có lời gọi đầu tiên và đóng khi rảnh. Số
+  connection tối đa tới database là số replica × (`DB_POOL__MAX` + số này): tính lại so với `max_connections` của
+  database trước khi bật cờ. Pool đầy thì lời gọi Custom API chờ; quá hạn chờ connection của Knex thì trả 500
+  `database_code: TIMEOUT`.
 - **Gỡ tay** (Postgres), rồi `node cli.js cache clear --system`:
 
   ```sql

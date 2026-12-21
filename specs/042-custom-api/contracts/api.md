@@ -127,6 +127,7 @@ static token, token có tên của 037; `access_token` ở query như mọi rout
 | 2 | Không user | 401 `INVALID_CREDENTIALS`, với mọi path và method |
 | 3 | Database không hỗ trợ; method khác ba method trên; không endpoint `active` nào khớp method và path (endpoint `inactive` không tham gia so khớp) | 404 `ROUTE_NOT_FOUND` (cả với admin) |
 | 4 | Không phải admin và không có access policy nào (đã lọc theo IP) nằm trong `policies` của endpoint | 403 `FORBIDDEN` |
+| 4a | POST, PATCH đăng nhập bằng cookie phiên (không token ở header hay query) mà `Content-Type` không phải `application/json` (2026-12-21, sau lượt thử OWASP) | 415 `UNSUPPORTED_MEDIA_TYPE` |
 | 5 | Tham số thiếu, sai kiểu, ngoài khoảng, quá dài, quá số phần tử, mảng rỗng, key không khai báo | 400 `INVALID_QUERY` (path, query) hoặc `INVALID_PAYLOAD` (body); `reason` nêu tên tham số |
 | 6 | Chạy | bên dưới |
 

@@ -598,6 +598,30 @@ describe('POST, PATCH /api/* (FR-030..FR-037, FR-052..FR-055)', () => {
 		expect(vi.mocked(shouldClearCache)).toHaveBeenCalledTimes(1);
 	});
 
+	test('OWASP 2026-12-21: a write signed in by the session cookie needs a JSON content type, a token caller does not', async () => {
+		const agent = await start();
+		await create(agent, {
+			...newOrder,
+			path: '/orders/touch',
+			params: [],
+			sql: "update orders set total = total + 1 where status = 'open'",
+		});
+		const cookie = `directus_session_token=${userToken().slice('Bearer '.length)}`;
+		const total = async () => (await state.db('orders').where({ status: 'open' }).first()).total;
+
+		// What a form on another site can send: the cookie and a simple content type, or no body at all.
+		const form = await agent.post('/api/orders/touch').set('Cookie', cookie).type('text/plain').send('x=1');
+		expect(form.status).toBe(415);
+		expect(codes(form.body)).toEqual(['UNSUPPORTED_MEDIA_TYPE']);
+		expect((await agent.post('/api/orders/touch').set('Cookie', cookie)).status).toBe(415);
+		expect(await total()).toBe(30);
+
+		const json = await agent.post('/api/orders/touch').set('Cookie', cookie).send({});
+		expect(json.status, JSON.stringify(json.body)).toBe(200);
+		expect((await agent.post('/api/orders/touch').set('Authorization', userToken())).status).toBe(200);
+		expect(await total()).toBe(32);
+	});
+
 	test('a cache clear that fails after the commit logs the commit only, never a rollback (audit 2026-12-21)', async () => {
 		const agent = await start();
 		await create(agent, newOrder);

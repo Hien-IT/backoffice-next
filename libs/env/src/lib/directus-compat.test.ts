@@ -69,6 +69,11 @@ describe('§1 sources and precedence', () => {
 		expect(env({ BACKOFFICE_FILES_IMPORT_URL_ENABLED: 'true' })['BACKOFFICE_FILES_IMPORT_URL_ENABLED']).toBe(true);
 	});
 
+	test('BACKOFFICE_CUSTOM_API_DB_POOL_MAX (Backoffice only, spec 042) is 5 by default, a number', () => {
+		expect(env({})['BACKOFFICE_CUSTOM_API_DB_POOL_MAX']).toBe(5);
+		expect(env({ BACKOFFICE_CUSTOM_API_DB_POOL_MAX: '8' })['BACKOFFICE_CUSTOM_API_DB_POOL_MAX']).toBe(8);
+	});
+
 	test('D-237.3: BACKOFFICE_CUSTOM_API_ENABLED (Backoffice only, spec 042) is off by default, a boolean', () => {
 		expect(env({})['BACKOFFICE_CUSTOM_API_ENABLED']).toBe(false);
 		expect(env({ BACKOFFICE_CUSTOM_API_ENABLED: 'true' })['BACKOFFICE_CUSTOM_API_ENABLED']).toBe(true);

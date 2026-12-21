@@ -10,6 +10,26 @@ test('the four secret tables, whatever the case or quoting', () => {
 	}
 });
 
+test('OWASP 2026-12-21: names only a superuser may use on Postgres, also quoted, in a string or with a schema', () => {
+	expect(hits(`select pg_read_file('/etc/hostname')`)).toEqual(['custom_api_sql_forbidden:pg_read_file']);
+	expect(hits(`select "PG_READ_FILE"('/etc/hostname')`)).toEqual(['custom_api_sql_forbidden:pg_read_file']);
+	expect(hits(`select pg_catalog.pg_read_binary_file('/etc/hostname')`)).toEqual([
+		'custom_api_sql_forbidden:pg_read_binary_file',
+	]);
+	expect(hits(`select * from pg_ls_dir('.')`)).toEqual(['custom_api_sql_forbidden:pg_ls_dir']);
+	expect(hits(`select set_config('role', 'x', false)`)).toEqual(['custom_api_sql_forbidden:set_config']);
+	expect(hits('select rolpassword from pg_authid')).toEqual(['custom_api_sql_forbidden:pg_authid']);
+	expect(hits(`select query_to_xml('select 1', false, true, '')`)).toEqual(['custom_api_sql_forbidden:query_to_xml']);
+	expect(hits(`select query_to_xml_and_xmlschema('select 1', false, true, '')`)).toEqual([
+		'custom_api_sql_forbidden:query_to_xml_and_xmlschema',
+	]);
+	expect(hits(`select word from ts_stat('select 1')`)).toEqual(['custom_api_sql_forbidden:ts_stat']);
+
+	// Whole names only; the statistics views and current_setting stay.
+	expect(hits('select pid, query from pg_stat_activity')).toEqual([]);
+	expect(hits(`select current_setting('timezone'), my_set_config, pg_stat_file_count from orders`)).toEqual([]);
+});
+
 test('secret columns come from system data (special conceal) plus auth_data', () => {
 	expect(secretColumns().get('directus_users')?.sort()).toEqual(['auth_data', 'password', 'tfa_secret', 'token']);
 	expect(secretColumns().get('directus_shares')).toEqual(['password']);

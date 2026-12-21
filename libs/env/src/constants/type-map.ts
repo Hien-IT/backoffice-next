@@ -32,6 +32,7 @@ export const TYPE_MAP: Record<string, EnvType> = {
 	FILES_DELETE_ORIGINAL_ON_MOVE: 'boolean',
 	BACKOFFICE_FILES_IMPORT_URL_ENABLED: 'boolean',
 	BACKOFFICE_CUSTOM_API_ENABLED: 'boolean', // Backoffice (spec 042, D-237.3)
+	BACKOFFICE_CUSTOM_API_DB_POOL_MAX: 'number', // Backoffice (spec 042)
 
 	ASSETS_CACHE_REVALIDATE: 'boolean',
 

@@ -42,6 +42,19 @@ chủ dự án.
   controller; 401, 403, 503; `res.locals.cache` là `false`; sáu route quản lý; bảng "Thứ tự trả lời" của `/api/*` từng
   dòng; một dòng log cho POST, PATCH, không có body hay giá trị tham số trong dòng đó; GET không có dòng riêng; xóa cache
   lỗi sau commit: 500, chỉ một dòng `commit`, không dòng `rollback` (audit 2026-12-21).
+- **Sau lượt thử OWASP 2026-12-21** (FR-022a, FR-022b, FR-041b, FR-042a, FR-044a, FR-050a):
+  - `checks.test.ts`: cú pháp bị từ chối theo từng vendor kèm tên cú pháp, các dạng hợp lệ gần đó vẫn qua; chú thích
+    `--` kết thúc ở `\r`; SQL hơn 20.000 ký tự chỉ ra `custom_api_sql_length`; `U&` trên Postgres.
+  - `blocklist.test.ts`: tên chỉ superuser dùng được, cả trong nháy kép, sau schema, trong chuỗi; `pg_stat_activity`,
+    `current_setting` và tên chứa một phần không bị chặn.
+  - `runner.test.ts`: với transaction giả của Postgres, sau các câu là `reset all; reset role; reset session
+    authorization` rồi search path; câu lỗi thì không reset. Không ca parity: `set_config` bị từ chối khi lưu, nên không
+    định nghĩa nào đổi được thiết lập phiên qua API (đo tay 2026-12-21 trước khi có danh sách chặn).
+  - `custom-api.controller.test.ts`: cookie phiên với `text/plain` hoặc không body 415, với JSON 200, Bearer không body
+    200.
+  - `database/index.test.ts`: `getCustomApiDatabase()` trên pg tạo instance thứ hai với pool riêng và cùng object
+    connection, đóng ở shutdown; SQLite và instance không phải instance chính trả về chính nó. `libs/env`:
+    `BACKOFFICE_CUSTOM_API_DB_POOL_MAX` mặc định 5, kiểu số.
 - **`custom-api-cache-guard`**: cờ bật đặt hai dấu cho hai tiền tố; cờ tắt không đặt gì; path khác không đặt gì.
 - **`policies.service.test.ts`**: xóa policy gỡ id khỏi mọi endpoint trong cùng transaction; lỗi khi xóa thì cột
   `policies` nguyên.
@@ -62,6 +75,7 @@ Cờ bật ở env của cặp chính; cặp `assets-limit` giữ tắt. Bảng 
 | `read.test.ts` | GET đọc đúng dòng; tham số path, query, mảng, mặc định; 400 nêu tên tham số; giới hạn số dòng (giữ `order by ... desc`, audit 2026-12-21); người gọi ngắt giữa chừng: câu bị hủy, các lần gọi sau vẫn trả lời (Postgres, MySQL); timeout → 500 chỉ có mã; lệnh ghi trong GET bị database từ chối và bảng nguyên; chạy thử: bảng, lỗi của database chỉ ở đây, tối đa 20 dòng, câu bị chặn không chạy |
 | `access.test.ts` | 401 mọi path khi chưa đăng nhập; 404 path lạ, endpoint tắt (cả admin); endpoint tắt cạnh endpoint có đoạn tham số đang bật: endpoint đang bật trả lời; 403 không policy; 401 phiên share; policy có IP; static token và token có tên gọi được |
 | `write.test.ts` | POST, PATCH: script nhiều câu commit; rollback khi một câu lỗi; câu SQL quyết định số dòng (không khoảng); `CUSTOM_API_STEP_MISSING_COLUMN`; cột hay alias giữa các câu (`RETURNING ... AS` trên Postgres, SQLite; `select last_insert_id() AS` trên MySQL); mảng JSON một câu trả về tới câu sau nguyên khối (audit 2026-12-21); dạng câu trả lời; unique, khóa ngoại 400; không activity, không revision; cache dùng chung chỉ bị xóa sau commit khi `CACHE_AUTO_PURGE` bật (cặp chính của ba vendor bật biến đó, research R12); hai lần gọi khóa lẫn nhau trên Postgres, MySQL (M-6) |
+| (thêm 2026-12-21, sau lượt thử OWASP) | `definitions.test.ts`: cú pháp bị từ chối của vendor đang chạy, năm tên chỉ superuser dùng được trên mọi vendor, SQL hơn 20.000 ký tự; `write.test.ts`: cookie phiên với `text/plain`, form, không body 415, JSON 200, Bearer không body 200; `read.test.ts` (Postgres, MySQL): 12 lời gọi 3 giây cùng lúc, route quản lý vẫn trả lời dưới 2 giây và cả 12 trả 200 (FR-022a) |
 | `policy-delete.test.ts` | xóa policy ở Backoffice gỡ id khỏi hai endpoint; xóa ở Directus để lại id mồ côi, không lỗi |
 | `cache.test.ts` | gọi GET nhiều lần: không khóa nào của `/api/*` hay `/backoffice/custom-apis` trong cache dùng chung; dữ liệu đổi thì câu trả lời đổi |
 

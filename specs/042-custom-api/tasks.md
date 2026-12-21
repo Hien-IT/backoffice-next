@@ -823,3 +823,30 @@ Directus.
   postgres10, mysql, sqlite3; các ca đỏ ở mọi vendor trùng danh sách của nightly 50582943533, không ca mới.
 - [ ] T117 Chạy lại tay mục 8 của quickstart với một script ghi nhiều câu trong form (bản bước đã chạy 2026-12-19) per
       FR-029..FR-037
+
+## Phase 19: Sửa sau lượt thử OWASP Top 10 (2026-12-21)
+
+Chủ dự án chọn "Sửa 3, 5, 6, 7", rồi "Thêm danh sách chặn" (điểm 1) và "C1" (điểm 2); xem Clarifications "Session
+2026-12-21 (sau lượt thử OWASP Top 10)".
+
+- [X] T118 Từ chối khi lưu cú pháp database đọc khác bộ quét, chú thích `--` kết thúc ở `\r` per FR-042a (`checks.ts`
+      `unreadable()`, `checks.test.ts`)
+- [X] T119 SQL tối đa 20.000 ký tự, mã `custom_api_sql_length`, chuỗi overlay en-US, vi-VN per FR-041b (`checks.ts`,
+      `checks.test.ts`, overlay)
+- [X] T120 Trên Postgres reset thiết lập phiên và đặt lại search path trước commit per FR-022b (`runner.ts`,
+      `runner.test.ts`)
+- [X] T121 POST, PATCH bằng cookie phiên cần `Content-Type: application/json`, không thì 415 per FR-050a
+      (`custom-api.controller.ts`, `custom-api.controller.test.ts`, API supplement)
+- [X] T122 Danh sách tên chỉ superuser của Postgres dùng được và cú pháp `U&` per FR-044a, FR-042a (`blocklist.ts`,
+      `blocklist.test.ts`, `checks.ts`)
+- [X] T123 Pool connection riêng cho câu SQL của Custom API trên Postgres, MySQL; biến
+      `BACKOFFICE_CUSTOM_API_DB_POOL_MAX` per FR-022a (`database/index.ts`, `server.ts`, controller, service, `libs/env`,
+      trang Configuration, `deploy/README.md`)
+- [X] T124 Hướng dẫn vi, en (Giới hạn, khối cho công cụ AI), `data-model.md`, `contracts/api.md`, `contracts/tests.md`
+- [X] T125 Ca parity mới trong `definitions.test.ts`, `write.test.ts`, `read.test.ts` chạy xanh trên Postgres, MySQL,
+      SQLite per FR-022a, FR-041b, FR-042a, FR-044a, FR-050a
+
+  Chạy local 2026-12-21 (working tree, `src/custom-api` + `src/server/info.test.ts`): postgres 94 qua, 18 bỏ qua; mysql 92
+  qua, 19 bỏ qua; sqlite3 86 qua, 22 bỏ qua. CI chưa chạy.
+- [ ] T126 Chủ dự án quyết: role database không phải superuser ở compose; `to_jsonb(u)`, `u::text` trên
+      `directus_users` (G-6)

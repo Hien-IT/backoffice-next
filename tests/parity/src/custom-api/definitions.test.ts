@@ -12,12 +12,40 @@ import {
 	errorOf,
 	failures,
 	MANAGE,
+	POSTGRES,
 	prefix,
 	SUPPORTED,
 	VENDOR,
 } from './helpers.js';
 
 const base = prefix('definitions');
+const MYSQL = !POSTGRES && VENDOR !== 'sqlite3';
+
+// OWASP run 2026-12-21 (spec 042 Clarifications): [case, sql, what the error names]. The syntax a database reads another
+// way than the save scanner, per vendor, then the names only a Postgres superuser may use, refused on every vendor.
+const REFUSED: [string, string, string][] = [
+	...((POSTGRES
+		? [
+				['dollar-quoted string', 'select $$a$$ as a', '$$'],
+				['nested comment', 'select 1 as a /* x /* y */ z */', '/* /*'],
+				['backtick', 'select 1 as `a`', '`'],
+				['string ending in a backslash', "select 'a\\' as a", "\\'"],
+				['U& string', "select U&'\\0041' as a", 'U&'],
+			]
+		: MYSQL
+			? [
+					['executable comment', 'select 1 /*! as a */', '/*!'],
+					['# comment', 'select 1 as a # c', '#'],
+					['-- without a space', 'select 1 as a --c', '--c'],
+					['backslash before a quote', "select 'a\\'' as a", "\\'"],
+				]
+			: [['bracket identifier', 'select 1 as [a]', '[']]) as [string, string, string][]),
+	['server file function', "select pg_read_file('/etc/hostname') as f", 'pg_read_file'],
+	['quoted function name', `select "PG_LS_DIR"('.') as f`, 'pg_ls_dir'],
+	['session setting', "select set_config('a.b', 'c', false) as s", 'set_config'],
+	['SQL from a string', "select query_to_xml('select 1', false, true, '') as x", 'query_to_xml'],
+	['role passwords', 'select rolname from pg_authid', 'pg_authid'],
+];
 let user: TestUser;
 
 beforeAll(async () => {
@@ -194,6 +222,11 @@ describe.skipIf(!SUPPORTED)(`definitions on ${VENDOR}`, () => {
 			{ method: 'POST', sql: Array(11).fill('select 1 as a').join(';\n') },
 			['FAILED_VALIDATION:sql:custom_api_statements_count'],
 		],
+		[
+			'SQL over 20 000 characters',
+			{ sql: `select 1 as a /* ${'x'.repeat(20_000)} */` },
+			['FAILED_VALIDATION:sql:custom_api_sql_length'],
+		],
 		['row limit 0', { row_limit: 0 }, ['FAILED_VALIDATION:row_limit:custom_api_row_limit']],
 		['timeout 0', { timeout: 0 }, ['FAILED_VALIDATION:timeout:custom_api_timeout']],
 	])('SC-009 %s: 400 with the box and the rule', async (_case, change, expected) => {
@@ -208,6 +241,17 @@ describe.skipIf(!SUPPORTED)(`definitions on ${VENDOR}`, () => {
 		});
 		expect(answer.status, JSON.stringify(answer.json)).toBe(400);
 		expect(failures(answer).sort()).toEqual([...expected].sort());
+	});
+
+	it.each(REFUSED)('OWASP 2026-12-21 %s: 400 custom_api_sql_forbidden naming it', async (_case, sql, invalid) => {
+		const answer = await bo('POST', MANAGE, {
+			body: { name: 'x', method: 'GET', path: `${base}/refused/${Math.random().toString(16).slice(2, 8)}`, sql },
+		});
+		expect(answer.status, JSON.stringify(answer.json)).toBe(400);
+		const named = (answer.json.errors as { extensions: { type?: string; invalid?: string } }[])
+			.filter((error) => error.extensions.type === 'custom_api_sql_forbidden')
+			.map((error) => error.extensions.invalid);
+		expect(named).toContain(invalid);
 	});
 
 	it('a join to directus_users for names and emails is saved (FR-046)', async () => {

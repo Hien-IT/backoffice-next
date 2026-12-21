@@ -102,7 +102,7 @@ async function inTransaction<T>(
 					if (queryOnly) await trx.raw('PRAGMA query_only = ON');
 
 					try {
-						return await work(async (sql, bindings) => {
+						const result = await work(async (sql, bindings) => {
 							let query = trx.raw(sql, bindings);
 							// M-2: without the extended protocol a statement with no binding may carry several commands.
 							if (vendor === 'postgres') query = query.options({ queryMode: 'extended' });
@@ -123,6 +123,19 @@ async function inTransaction<T>(
 								clearTimeout(timer);
 							}
 						});
+
+						// OWASP run 2026-12-21: a statement can change a session setting (`set_config(..., false)`), which
+						// outlives the commit on the pooled connection (measured: default_transaction_read_only = on failed
+						// every later write and login). A rollback undoes it itself. RESET ALL leaves the role (measured) and
+						// drops the search path Knex set when it opened the connection, so that one is set again.
+						// shortcut: temporary tables and advisory locks stay (DISCARD ALL cannot run in a transaction);
+						// close the connection after each call if those ever matter.
+						if (vendor === 'postgres') {
+							await trx.raw('reset all; reset role; reset session authorization');
+							await (trx.client as any).setSchemaSearchPath(conn);
+						}
+
+						return result;
 					} finally {
 						if (queryOnly) {
 							await trx.raw('PRAGMA query_only = OFF').catch((error: unknown) => {

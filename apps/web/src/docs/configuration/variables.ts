@@ -596,6 +596,11 @@ export const configTables: Record<string, ConfigTable[]> = {
 					'Bật Custom API: endpoint `/api/<path>` do admin định nghĩa bằng câu SQL. Đúng hoặc sai, mặc định tắt. Khi tắt, `/api/*` và `/backoffice/custom-apis` trả `404`.',
 					'Khi bật, admin đọc và ghi thẳng database qua các endpoint này. Đặt cùng một giá trị trên mọi instance.',
 				),
+				v(
+					'BACKOFFICE_CUSTOM_API_DB_POOL_MAX',
+					'Số connection tối đa của pool mà các câu SQL của Custom API dùng trên mỗi instance, tách khỏi pool của các route khác (PostgreSQL, MySQL). Số nguyên dương.',
+					'Mỗi instance mở tới `DB_POOL__MAX` cộng số này connection tới database; không giữ connection nào khi không có lời gọi. Khi pool này đầy, lời gọi Custom API kế tiếp chờ tới lượt.',
+				),
 			],
 		},
 	],

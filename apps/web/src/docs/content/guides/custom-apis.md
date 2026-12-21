@@ -126,12 +126,28 @@ cũng bị từ chối; nối tới bảng người dùng để lấy tên, emai
 - Kết quả được đọc hết vào bộ nhớ: `-1` dòng trên bảng lớn có thể làm API hết bộ nhớ. Khi `QUERY_LIMIT_MAX` được đặt, số
   dòng bị hạ xuống mức đó, cả khi endpoint đặt `-1`.
 - Timeout dài hơn timeout của load balancer (300 giây ở cấu hình compose) thì người gọi mất kết nối trước. Timeout `-1`
-  để một câu treo giữ connection tới khi database tự dừng nó; câu chạy lâu giữ một connection của pool, nhiều lần gọi
-  cùng lúc có thể làm các route khác phải chờ.
+  để một câu treo giữ connection tới khi database tự dừng nó.
+- Trên PostgreSQL và MySQL, các câu chạy trên một pool connection riêng (`BACKOFFICE_CUSTOM_API_DB_POOL_MAX`, mặc định 5
+  trên mỗi instance), nên câu chạy lâu không làm các route khác phải chờ. Khi pool đó đầy, lời gọi endpoint tùy chỉnh kế
+  tiếp chờ tới lượt: một người gọi nhiều lần câu chậm vẫn làm chậm những người gọi endpoint tùy chỉnh khác. Trên SQLite
+  chỉ có một connection cho mọi việc.
 - Rate limiter sẵn có tắt mặc định (`RATE_LIMITER_ENABLED`); muốn giới hạn số lần gọi thì người vận hành phải bật.
 - Extension endpoint tên `api` không gọi được khi tính năng bật.
 - Việc chặn bảng và cột bí mật là chốt chống sơ suất, không phải ranh giới cứng: một câu SQL động hay một view vẫn có thể
   đọc được.
+- Trên PostgreSQL, các tên chỉ superuser của database dùng được bị từ chối khi lưu, cả khi nằm trong chuỗi hay chú
+  thích: hàm đọc file của máy chủ (`pg_read_file`, `pg_ls_dir`, `lo_import` và các hàm cùng loại), hàm quản trị máy
+  chủ, catalog chứa mật khẩu của role (`pg_authid`, `pg_shadow`), `set_config`, hàm chạy SQL từ một chuỗi
+  (`query_to_xml` và các hàm cùng loại, `ts_stat`, `dblink`), tên `U&"..."` và chuỗi `U&'...'`. Đây cũng là chốt chống
+  sơ suất: hàm của extension không nằm trong danh sách, nên người vận hành nên cấp cho API một role database không phải
+  superuser.
+- SQL của một endpoint dài tối đa 20.000 ký tự.
+- Cú pháp chỉ một loại database có, và làm cho chữ trong chuỗi hay chú thích chạy được, bị từ chối khi lưu: PostgreSQL
+  chuỗi `$$`, chú thích lồng trong chú thích, dấu backtick; MySQL `/*! */`, chú thích `#`, `--` không có dấu cách theo
+  sau; SQLite `[tên]`; trên PostgreSQL và MySQL, chuỗi có số lẻ dấu `\` đứng ngay trước dấu nháy hoặc cuối chuỗi (viết
+  `\\`).
+- Lời gọi POST, PATCH đăng nhập bằng cookie phiên phải gửi `Content-Type: application/json`, cả khi body rỗng; content
+  type khác trả 415. Lời gọi bằng token không bị ảnh hưởng.
 - Khi `MARKETPLACE_TRUST=sandbox`, đây là mức quyền mới cho admin (đọc, ghi thẳng database); vì vậy tính năng tắt mặc
   định.
 - Sửa, tắt, xóa một endpoint có hiệu lực trên mọi instance; nếu thông báo giữa các instance bị mất, một instance có thể
@@ -195,6 +211,7 @@ VIẾT SQL
 - Không dùng "?" làm placeholder. PostgreSQL: dấu ? thật viết \? ở mọi chỗ, kể cả trong chuỗi. MySQL, SQLite: ? chỉ được nằm trong chuỗi hoặc chú thích.
 - Không viết :tên: hay ??. PostgreSQL: không đặt tên một tham số ngay sau :: (ví dụ ::status).
 - Từ bị cấm ở mọi câu: begin, commit, rollback, savepoint, release, delete, truncate, drop, alter, create, grant, revoke, into outfile, into dumpfile. Máy chủ tự giữ transaction.
+- Cũng bị từ chối: PostgreSQL chuỗi $$, chú thích lồng nhau, dấu backtick; MySQL /*! */, chú thích #, -- không có dấu cách theo sau; SQLite [tên]; PostgreSQL và MySQL: chuỗi có số lẻ dấu \ đứng ngay trước dấu nháy hoặc cuối chuỗi. PostgreSQL: không dùng U&"..." hay U&'...', không set_config, không hàm đọc file hay quản trị máy chủ (pg_read_file, pg_ls_dir, lo_import, ...), không pg_authid hay pg_shadow, không query_to_xml, ts_stat hay dblink. SQL dài tối đa 20.000 ký tự.
 - Không dùng bảng chỉ chứa bí mật (phiên đăng nhập, token, passkey, lịch sử mật khẩu). Với bảng người dùng và bảng share: không dùng * và không dùng cột bí mật (password, token, tfa_secret, auth_data); lấy tên, email thì được.
 
 GET
@@ -211,7 +228,7 @@ POST, PATCH
 - Trả về kết quả của câu cuối: { "data": [...] } khi câu cuối trả dòng; { "data": { "affected": n } } khi câu cuối là insert, update không trả dòng; { "data": [] } khi select không có dòng.
 
 MÃ TRẢ LỜI
-- 400 tham số sai, lỗi unique hoặc khóa ngoại; 401 chưa đăng nhập; 403 không có policy phù hợp; 404 không có endpoint đang bật khớp method và path; 500 lỗi khác của database hoặc hết timeout (chỉ có mã lỗi, không có thông báo của database).
+- 400 tham số sai, lỗi unique hoặc khóa ngoại; 401 chưa đăng nhập; 403 không có policy phù hợp; 404 không có endpoint đang bật khớp method và path; 415 lời gọi POST, PATCH đăng nhập bằng cookie phiên không có Content-Type: application/json; 500 lỗi khác của database hoặc hết timeout (chỉ có mã lỗi, không có thông báo của database).
 
 HÃY TRẢ VỀ
 1. Method, Path, Số dòng trả về, Timeout.

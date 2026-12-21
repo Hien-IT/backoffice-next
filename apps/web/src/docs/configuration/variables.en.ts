@@ -736,6 +736,11 @@ export const configTablesEn: Record<string, ConfigTable[]> = {
 					'Turns on Custom API: `/api/<path>` endpoints that admins define with SQL. Boolean, off by default. When off, `/api/*` and `/backoffice/custom-apis` answer `404`.',
 					'When on, admins read and write the database directly through these endpoints. Set the same value on every instance.',
 				),
+				v(
+					'BACKOFFICE_CUSTOM_API_DB_POOL_MAX',
+					'The most connections of the pool that the SQL of Custom API uses on each instance, apart from the pool of the other routes (PostgreSQL, MySQL). A positive integer.',
+					'Each instance opens up to `DB_POOL__MAX` plus this number of connections to the database; none is kept while no call runs. When this pool is full, the next Custom API call waits for its turn.',
+				),
 			],
 		},
 	],

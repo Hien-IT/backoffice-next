@@ -4770,6 +4770,10 @@
 					"description": "No active endpoint matches the method and path"
 				},
 				{
+					"status": "415",
+					"description": "A caller signed in by the session cookie sent a `Content-Type` other than `application/json`"
+				},
+				{
 					"status": "500",
 					"description": "The database reported an error or the timeout passed; `database_code` only, never the database message; every statement was rolled back"
 				}
@@ -4882,6 +4886,10 @@
 				{
 					"status": "404",
 					"description": "No active endpoint matches the method and path"
+				},
+				{
+					"status": "415",
+					"description": "A caller signed in by the session cookie sent a `Content-Type` other than `application/json`"
 				},
 				{
 					"status": "500",

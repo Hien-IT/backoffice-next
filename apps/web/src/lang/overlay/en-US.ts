@@ -618,6 +618,7 @@ export default {
 	custom_api_error_statements_count: 'Write 1 to 10 statements, separated by ;.',
 	custom_api_error_sql_required: 'Enter a SQL statement.',
 	custom_api_error_sql_multiple: 'Only one statement is allowed.',
+	custom_api_error_sql_length: 'The SQL is longer than 20,000 characters.',
 	custom_api_error_sql_kind: 'This kind of statement is not allowed here.',
 	custom_api_error_sql_forbidden: '"{invalid}" is not allowed.',
 	custom_api_error_sql_placeholder: 'Write values as :name. Write a literal question mark as \\?.',

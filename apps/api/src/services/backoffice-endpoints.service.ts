@@ -23,7 +23,7 @@ import { readValues } from '../custom-api/params.js';
 import { pathShape } from '../custom-api/path.js';
 import { CustomApiRunError, runSelect, TEST_ROW_LIMIT } from '../custom-api/runner.js';
 import { METHODS, PARAM_TYPES } from '../custom-api/types.js';
-import { getDatabaseClient } from '../database/index.js';
+import { getCustomApiDatabase, getDatabaseClient } from '../database/index.js';
 import { ItemsService } from './items.service.js';
 
 export const TABLE = 'backoffice_endpoints';
@@ -138,7 +138,7 @@ export class BackofficeEndpointsService extends ItemsService {
 		const started = performance.now();
 
 		try {
-			const rows = await runSelect(this.knex, this.vendor, {
+			const rows = await runSelect(getCustomApiDatabase(this.knex), this.vendor, {
 				sql: value.sql,
 				bindings: { ...values, current_user: this.caller?.user ?? null, current_role: this.caller?.role ?? null },
 				limit: TEST_ROW_LIMIT,

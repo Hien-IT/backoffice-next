@@ -75,6 +75,37 @@ describe('checkSql', () => {
 		);
 	});
 
+	test('OWASP 2026-12-21: syntax the database reads another way than the scanner is refused', () => {
+		// Postgres: dollar quoting, nested comments, backslash escapes, a backtick.
+		expect(
+			types("with a as (select $$'$$ as x), d as (delete from t returning 1 /* ' */) select * from d", 'step'),
+		).toContain('custom_api_sql_forbidden:$$');
+		expect(types("select $tag$ ' $tag$ as a")).toContain('custom_api_sql_forbidden:$$');
+		expect(types("select 1 /* /* */ ' */ as a, '' /* ' */")).toContain('custom_api_sql_forbidden:/* /*');
+		expect(types("select E'\\'' as a, 1 /* ' */")).toContain("custom_api_sql_forbidden:\\'");
+		expect(types('select 1 as `a`')).toContain('custom_api_sql_forbidden:`');
+
+		// MySQL: text that runs inside a comment, # comments, -- without a space, backslash escapes.
+		expect(types("select 1 /*! into outfile '/x' */", 'step', 'mysql')).toContain('custom_api_sql_forbidden:/*!');
+		expect(types("select 1 /*M! into outfile '/x' */", 'step', 'mysql')).toContain('custom_api_sql_forbidden:/*M!');
+		expect(types("select '\\'' as a, 2 into outfile '/x' -- '", 'step', 'mysql')).toContain(
+			"custom_api_sql_forbidden:\\'",
+		);
+		expect(types("select 1 # '\n into outfile '/x' -- '", 'step', 'mysql')).toContain('custom_api_sql_forbidden:#');
+		expect(types("select 1 --1 into outfile '/x'", 'step', 'mysql')).toContain('custom_api_sql_forbidden:--1');
+
+		// SQLite: a quote inside a [bracket] name.
+		expect(types("select 1 as [a'b], 2 as [c'd]", 'get', 'sqlite')).toContain('custom_api_sql_forbidden:[');
+
+		// Postgres ends a line comment at \r: what follows is code.
+		expect(types('select 1 -- c\rfrom t; commit')).toContain('custom_api_sql_forbidden:commit');
+
+		// Still allowed: an even run of backslashes, a backslash away from the quote, plain comments, hints.
+		expect(types("select 'a\\\\' as a, '%\\_%' as b, `c` /*+ hint */ from t -- d", 'get', 'mysql')).toEqual([]);
+		expect(types("select '%\\_%' as b, \"c\" /* d */ from t -- e")).toEqual([]);
+		expect(types("select 'a$$b' as a, json_extract(j, '$[0]') as b from t", 'get', 'sqlite')).toEqual([]);
+	});
+
 	test('M-11: ? by vendor', () => {
 		// Postgres turns every bare ? into $n, in literals too.
 		expect(types("select 'a?b'", 'get', 'postgres')).toContain('custom_api_sql_placeholder:?');
@@ -100,6 +131,12 @@ describe('checkSql', () => {
 
 	test('a declared name right after :: is refused', () => {
 		expect(types('select a::status from t')).toEqual(['custom_api_sql_cast_name:status']);
+	});
+
+	test('OWASP 2026-12-21: a Postgres U& name or string is refused, since it hides a blocked name', () => {
+		expect(types(`select U&"pg\\005fread\\005ffile"('/etc/hostname')`)).toEqual(['custom_api_sql_forbidden:U&']);
+		expect(types(`select u&'\\0041' as a`)).toEqual(['custom_api_sql_forbidden:U&']);
+		expect(types(`select 'U&"x"' as a, u & 1 as b from t`)).toEqual([]);
 	});
 
 	test('blocklist', () => {
@@ -174,6 +211,13 @@ describe('checkDefinition', () => {
 				),
 			),
 		).toEqual([]);
+	});
+
+	test('OWASP 2026-12-21: SQL longer than 20 000 characters is refused before any other SQL rule', () => {
+		const long = 'select 1 ' + '/*'.repeat(10_000);
+		expect(issues(def({ sql: long }))).toEqual(['sql:custom_api_sql_length']);
+		expect(issues(script(long, []))).toEqual(['sql:custom_api_sql_length']);
+		expect(issues(def({ sql: 'select 1 -- ' + 'x'.repeat(19_988) }))).toEqual([]);
 	});
 
 	test('path format and path params', () => {

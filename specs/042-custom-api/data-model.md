@@ -98,8 +98,9 @@ câu SQL của admin (bộ kiểm coi là tên chưa khai báo).
 | `custom_api_statements_count` | script của POST, PATCH quá 10 câu (đổi 2026-12-21; `custom_api_steps_count` bỏ) |
 | `custom_api_sql_required` | ô SQL rỗng |
 | `custom_api_sql_multiple` | câu của GET có hơn một câu lệnh |
+| `custom_api_sql_length` | SQL dài hơn 20.000 ký tự (2026-12-21, sau lượt thử OWASP); không luật SQL nào khác chạy |
 | `custom_api_sql_kind` | từ khóa đầu câu không đúng chỗ dùng |
-| `custom_api_sql_forbidden` | từ bị cấm; `extensions.invalid` nêu từ đó |
+| `custom_api_sql_forbidden` | từ bị cấm, hoặc cú pháp database đọc khác bộ quét (2026-12-21: Postgres `$$`, `/* /*`, backtick, `\'`; MySQL `/*!`, `/*M!`, `#`, `--x`, `\'`; SQLite `[`), hoặc tên chỉ superuser của Postgres dùng được (`SUPERUSER_ONLY` của `blocklist.ts`, đọc trên câu như đã viết; Postgres thêm `U&`); `extensions.invalid` nêu từ, cú pháp hay tên đó |
 | `custom_api_sql_placeholder` | `?` không hợp lệ theo vendor (FR-042: Postgres mọi `?` không có `\`; MySQL, SQLite `?` ngoài chuỗi), `\?` trên SQLite, hoặc `:name:` |
 | `custom_api_sql_unknown_name` | `:name` không trỏ tới tên hợp lệ; `extensions.invalid` nêu tên |
 | `custom_api_sql_cast_name` | tên tham số xuất hiện ngay sau `::` |

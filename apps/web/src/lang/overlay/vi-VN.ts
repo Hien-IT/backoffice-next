@@ -605,6 +605,7 @@ export default {
 	custom_api_error_statements_count: 'Viết từ 1 tới 10 câu lệnh, cách nhau bằng ;.',
 	custom_api_error_sql_required: 'Nhập một câu SQL.',
 	custom_api_error_sql_multiple: 'Chỉ được một câu lệnh.',
+	custom_api_error_sql_length: 'SQL dài hơn 20.000 ký tự.',
 	custom_api_error_sql_kind: 'Loại câu lệnh này không dùng được ở đây.',
 	custom_api_error_sql_forbidden: 'Không được dùng "{invalid}".',
 	custom_api_error_sql_placeholder: 'Viết giá trị dưới dạng :name. Dấu hỏi chữ viết là \\?.',
