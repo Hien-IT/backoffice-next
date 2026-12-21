@@ -10,10 +10,15 @@
 			"decoratorMetadata": true
 		},
 		"target": "es2022",
-		"keepClassNames": true
+		"keepClassNames": true,
+		"minify": {
+			"compress": { "keep_classnames": true, "keep_fargs": true },
+			"mangle": { "keepClassNames": true }
+		}
 	},
 	"module": {
 		"type": "es6"
 	},
-	"sourceMaps": true
+	"minify": true,
+	"sourceMaps": false
 }
