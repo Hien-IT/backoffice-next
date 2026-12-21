@@ -36,7 +36,7 @@ my-endpoint/
 └── node_modules/    not part of the package
 ```
 
-### package.json
+### Sandbox rules
 
 When `MARKETPLACE_TRUST` is `sandbox` (the default):
 

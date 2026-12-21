@@ -36,7 +36,7 @@ my-endpoint/
 └── node_modules/    không vào gói
 ```
 
-### package.json
+### Quy tắc sandbox
 
 Khi `MARKETPLACE_TRUST` là `sandbox` (mặc định):
 
