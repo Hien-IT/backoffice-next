@@ -7,7 +7,7 @@ import formatTitle from '@directus/format-title';
 import type { FlowRaw, Item, PrimaryKey } from '@directus/types';
 import { computed, inject, provide, type Ref, ref, unref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { requestEndpoint, sdk } from '../api/sdk.ts';
+import { apiFetch } from '../api/sdk.ts';
 import { useFlowsStore } from '../stores/flows.ts';
 import { useNotificationsStore } from '../stores/notifications.ts';
 import { translate } from '../utils/translate-object-values.ts';
@@ -248,28 +248,34 @@ export function useFlows(options: UseFlowsOptions) {
 		runningFlows.value = [...runningFlows.value, flowId];
 
 		try {
-			// Backoffice: api.post → sdk (contracts/api-calls.md #48).
+			// Backoffice: api.post → apiFetch (contracts/api-calls.md #48), not sdk.request: a flow answers any JSON (its
+			// last value: a string, a number, null), and the SDK throws reading one (`'errors' in "…"`) on a 200.
+			const trigger = async (body: Record<string, unknown>) => {
+				const response = await apiFetch(`/flows/trigger/${flowId}`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(body),
+				});
+
+				if (!response.ok) {
+					throw Object.assign(
+						new Error(`Flow trigger failed with status ${response.status}`),
+						await response.json().catch(() => ({})),
+					);
+				}
+			};
+
 			if (
 				location === 'collection' &&
 				currentFlow.value.options?.['requireSelection'] === false &&
 				selection.value.length === 0
 			) {
-				await sdk.request(
-					requestEndpoint(`/flows/trigger/${flowId}`, {
-						method: 'POST',
-						body: { ...(confirmValues.value ?? {}), collection: collection.value },
-					}),
-				);
+				await trigger({ ...(confirmValues.value ?? {}), collection: collection.value });
 			} else {
 				const pk = unref(primaryKey);
 				const keys = pk ? [pk] : selection.value || [];
 
-				await sdk.request(
-					requestEndpoint(`/flows/trigger/${flowId}`, {
-						method: 'POST',
-						body: { ...confirmValues.value, collection: collection.value, keys },
-					}),
-				);
+				await trigger({ ...confirmValues.value, collection: collection.value, keys });
 			}
 
 			selection.value = [];

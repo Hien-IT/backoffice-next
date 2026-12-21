@@ -175,6 +175,24 @@ describe('useFlows (default run)', () => {
 		expect(JSON.parse(String(post[1]!.body))).toEqual({ collection: 'bo_groups', keys: [1] });
 	});
 
+	// UAT 2026-12-21: a flow whose last operation returns a key answers a JSON string, null when it returns nothing.
+	test.each([['a string', '"01a273d2-d565-77c7-b68f-ad5aa4b29f20"'], ['null', 'null']])(
+		'a 200 answer that is %s is a success',
+		async (_name, body) => {
+			const answer = () => new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } });
+			await setup({ 'POST /flows/trigger/bo-6': answer }, { requireConfirmation: false });
+			const ran = vi.fn();
+			const flows = withSetup(() => useInjectRunManualFlow(fallback(ran)));
+
+			flows.runManualFlow('bo-6');
+			await settled(flows.runningFlows);
+
+			expect(ran).toHaveBeenCalledOnce();
+			expect(useNotices().dialogs.value).toEqual([]);
+			expect(useNotices().queue.value.map((notice) => notice.title)).toEqual(['Flow "bo-flow" triggered successfully']);
+		},
+	);
+
 	test('an API error opens the error dialog with the translated error, ran is not called', async () => {
 		const forbidden = () => json({ errors: [{ message: 'Forbidden', extensions: { code: 'FORBIDDEN' } }] }, 403);
 		await setup({ 'POST /flows/trigger/bo-6': forbidden }, { requireConfirmation: false });
