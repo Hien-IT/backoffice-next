@@ -116,6 +116,8 @@ describe('sync-docs-api', () => {
 		const text = Object.values(renderFiles(spec, supplements)).join('\n');
 
 		expect(text).not.toMatch(/(?<![A-Za-z])Directus(?![A-Za-z])/);
+		// Owner 2026-12-21: the example values of the static description that name the brand are replaced too.
+		expect(text).not.toMatch(/directus\.io|directus-extension-/);
 	});
 
 	// Amendment 2026-11-18: the English output has every resource and operation, in English, with English anchors.

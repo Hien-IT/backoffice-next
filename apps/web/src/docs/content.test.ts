@@ -97,6 +97,11 @@ describe.each(LANGS)('docs content (%s)', (lang) => {
 		for (const file of imageFiles(lang))
 			expect(statSync(join(imagesDir(lang), file)).size, file).toBeLessThanOrEqual(300 * 1024);
 	});
+
+	// Owner 2026-12-21 (FR-047): the guides carry no `directus`, lower case included.
+	test('no brand word in the guides, lower case included', () => {
+		for (const page of markdownPages) expect(sourceOf(page, lang), page.source).not.toMatch(/directus/i);
+	});
 });
 
 describe('the English pages', () => {

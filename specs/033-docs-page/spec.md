@@ -225,7 +225,9 @@ API của Directus.
 - Tiêu đề tiếng Việt có dấu: anchor chép vào thanh địa chỉ, chat hay email rồi mở lại vẫn tới đúng chỗ.
 - User đổi ngôn ngữ hoặc giao diện sáng, tối khi đang đọc: khung đổi theo, vị trí đọc giữ nguyên.
 - Tên kỹ thuật viết thường có chứa `directus` (tên bảng hệ thống, tên cookie mặc định, tên gói của extension): giữ
-  nguyên trong tài liệu vì người đọc phải gõ đúng; từ "Directus" đứng riêng thì không xuất hiện (FR-047).
+  nguyên trong tài liệu vì người đọc phải gõ đúng; từ "Directus" đứng riêng thì không xuất hiện (FR-047). Sửa đổi
+  2026-12-21 (chủ dự án): chỉ tài liệu API còn những tên này (tên bảng, tên cookie, khóa của câu trả lời); trang hướng
+  dẫn, giá trị ví dụ của API và cột Mặc định của phần Cấu hình không có chữ `directus` (FR-033, FR-047).
 - Đăng nhập bằng SSO sau khi mở một URL có anchor: [Inference, đọc code ở lượt 1, chưa chạy] anchor nằm trong tham
   số `redirect` của trang đăng nhập nên đi qua vòng chuyển hướng của nhà cung cấp (research "Kết quả lượt 1"). Không
   có E2E cho trường hợp này.
@@ -321,7 +323,10 @@ API của Directus.
 - **FR-032**: Họ biến theo mẫu (app nhận mọi biến có cùng tiền tố) có một dòng nêu mẫu tên và cách dùng; các biến
   thường dùng trong họ có thể có dòng riêng.
 - **FR-033**: Mặc định ghi trong tài liệu PHẢI bằng mặc định app dùng; biến không có mặc định để trống ô đó. Cột Mặc
-  định được sinh từ danh sách mặc định của app, không viết tay (plan 2026-11-17, duyệt cùng ngày).
+  định được sinh từ danh sách mặc định của app, không viết tay (plan 2026-11-17, duyệt cùng ngày). Sửa đổi 2026-12-21
+  (chủ dự án): mặc định có chữ `directus` (tên cookie, tiền tố, namespace, thư mục tạm, danh sách collection) không
+  hiện, ô để trống và mô tả của biến ghi "để trống thì dùng mặc định của API"; mô tả của `REDIS_BUS_NAMESPACE` cũng
+  không nêu giá trị.
 
 **Ảnh**
 
@@ -378,7 +383,10 @@ API của Directus.
   sung API và dữ liệu phần Cấu hình. Chữ trong ảnh không quét tự động được: người chụp rà ảnh trước khi commit
   (sửa khi checklist 2026-11-17). Chỗ cần nói tới hệ thống chạy cùng DB thì viết theo vai trò (ví dụ "hệ thống dùng
   chung cơ sở dữ liệu"), không gọi tên. Mô tả API tĩnh có đúng một giá trị ví dụ chứa từ đó (tên dự án mẫu); giá trị
-  này được thay khi sinh nội dung tài liệu, mô tả tĩnh không sửa (plan 2026-11-17, duyệt cùng ngày).
+  này được thay khi sinh nội dung tài liệu, mô tả tĩnh không sửa (plan 2026-11-17, duyệt cùng ngày). Sửa đổi 2026-12-21
+  (chủ dự án): hai giá trị ví dụ viết thường của mô tả tĩnh cũng được thay khi sinh (`origin` của activity
+  `https://directus.io` thành `https://backoffice.example.com`, tên bundle của extension
+  `directus-extension-my-bundle` thành `my-bundle`); trang hướng dẫn không có chữ `directus` kể cả viết thường.
 
 **Tương thích**
 
@@ -608,6 +616,21 @@ Hệ quả của câu 1 và câu 5 so với đề xuất ban đầu: không có 
   lazy (khoảng 0,8 MB chưa nén mỗi ngôn ngữ, tải một lần). SC-002 (tra không cần tìm kiếm) giữ nguyên.
 - [Inference] Bỏ dấu làm "dong" khớp cả "đóng", "đồng", "động"; kết quả có chữ trong tiêu đề xếp trước nên mục đúng
   thường ở đầu, nhưng danh sách dài hơn khi gõ không dấu. Chưa đo với người dùng.
+
+### Sửa đổi 2026-12-21: chữ `directus` trong tài liệu (chủ dự án)
+
+- Hướng dẫn Tải extension lên (vi, en), mục Đóng gói extension: câu mở đầu nói rõ `package/` là thư mục trong file
+  nén do `npm pack` tạo; cây thư mục là thư mục mã nguồn, tên tùy ý (tiêu đề "Cấu trúc thư mục mã nguồn"); bỏ ví dụ
+  `package.json` và bảng khóa, câu "máy chủ không chạy `npm install`", mục Ví dụ bundle; mục còn lại về sandbox tên
+  "Quy tắc sandbox"; chú thích của `package.json` trong cây thư mục không nêu tên khóa.
+- Tài liệu API: hai giá trị ví dụ được thay khi sinh (FR-047, `BRAND_EXAMPLES` của `sync-docs-api.mjs`); mô tả tĩnh
+  `libs/specs` không đổi nên `/server/specs/oas` giữ nguyên.
+- Phần Cấu hình: mặc định có chữ `directus` không hiện (FR-033, `shown` của `sync-docs-config.mjs`). Cùng ngày D-238
+  của 001 (constitution 3.5.0) đổi mặc định `METRICS_NAME_PREFIX`, `METRICS_HEALTH_CHECK_PREFIX` thành `backoffice_`,
+  `backoffice-metric-`, nên hai biến này hiện mặc định mới; ghi chú của `METRICS_NAME_PREFIX` không còn khuyên giữ
+  mặc định.
+- Tên bảng `directus_*`, tên cookie và khóa `directus` trong câu trả lời của API vẫn có trong tài liệu API: đó là tên
+  người đọc phải gõ đúng.
 
 ## Assumptions
 
