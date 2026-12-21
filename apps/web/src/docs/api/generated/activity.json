@@ -139,7 +139,7 @@
 						"timestamp": "2019-12-05T22:52:09Z",
 						"ip": "127.0.0.1",
 						"user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_1) AppleWebKit/537.36 (KHTML,like Gecko) Chrome/78.0.3904.108 Safari/537.36",
-						"origin": "https://directus.io",
+						"origin": "https://backoffice.example.com",
 						"collection": "",
 						"item": "328",
 						"comment": null
@@ -251,7 +251,7 @@
 					"timestamp": "2019-12-05T22:52:09Z",
 					"ip": "127.0.0.1",
 					"user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_1) AppleWebKit/537.36 (KHTML,like Gecko) Chrome/78.0.3904.108 Safari/537.36",
-					"origin": "https://directus.io",
+					"origin": "https://backoffice.example.com",
 					"collection": "",
 					"item": "328",
 					"comment": null
@@ -316,7 +316,7 @@
 				},
 				"origin": {
 					"description": "Origin of the request when the action took place.",
-					"example": "https://directus.io",
+					"example": "https://backoffice.example.com",
 					"type": "string"
 				},
 				"collection": {

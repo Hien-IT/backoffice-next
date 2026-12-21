@@ -59,7 +59,7 @@
 			"responseExample": {
 				"data": [
 					{
-						"bundle": "directus-extension-my-bundle",
+						"bundle": "my-bundle",
 						"name": "my-bundle-operation",
 						"meta": {
 							"enabled": true
@@ -171,7 +171,7 @@
 			"graphql": "# POST /graphql/system\nmutation {\n  update_extensions_item(id: \"<id>\", data: { meta: { enabled: false } }) {\n    name\n  }\n}",
 			"responseExample": {
 				"data": {
-					"bundle": "directus-extension-my-bundle",
+					"bundle": "my-bundle",
 					"name": "my-bundle-operation",
 					"meta": {
 						"enabled": true
@@ -192,7 +192,7 @@
 			"properties": {
 				"bundle": {
 					"description": "Name of the bundle the extension is in.",
-					"example": "directus-extension-my-bundle",
+					"example": "my-bundle",
 					"type": "string",
 					"nullable": true
 				},

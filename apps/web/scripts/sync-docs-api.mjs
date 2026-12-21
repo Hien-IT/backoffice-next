@@ -520,9 +520,16 @@ function translate(value, english, missing) {
 	return value;
 }
 
+// Example values of the static description that name the brand (libs/specs stays as is: /server/specs/oas).
+const BRAND_EXAMPLES = [
+	['https://directus.io', HOST],
+	['directus-extension-my-bundle', 'my-bundle'],
+];
+
 /** Every string of the output without the brand word of FR-047 (one example value of the static description has it). */
 function rebrand(value) {
-	if (typeof value === 'string') return value.replace(BRAND, 'Backoffice');
+	if (typeof value === 'string')
+		return BRAND_EXAMPLES.reduce((text, [from, to]) => text.replaceAll(from, to), value).replace(BRAND, 'Backoffice');
 	if (Array.isArray(value)) return value.map(rebrand);
 	if (value && typeof value === 'object')
 		return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, rebrand(v)]));
