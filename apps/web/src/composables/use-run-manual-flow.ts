@@ -1,6 +1,6 @@
 // Ported from directus/app/src/composables/use-flows.ts
-// Backoffice: notify/unexpectedError have no snackbar store before feature 018 (D-45): the result is kept in
-// `flowDialogsContext.notice` and FlowDialogs.vue shows it as a BoNotice. useInjectRunManualFlow builds this
+// Backoffice: the result is a toast (notify) or the error dialog (showUnexpectedError) like DR (owner 2026-12-21; an
+// inline BoNotice under the page before, from D-45). useInjectRunManualFlow builds this
 // composable as a default when no screen provided one (FR-057, R10), so `header` and `presentation-links` run flows
 // on their own; DR falls back to a no-op there.
 import formatTitle from '@directus/format-title';
@@ -8,11 +8,11 @@ import type { FlowRaw, Item, PrimaryKey } from '@directus/types';
 import { computed, inject, provide, type Ref, ref, unref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { requestEndpoint, sdk } from '../api/sdk.ts';
-import { type APIError, translateAPIError } from '../lang/index.ts';
 import { useFlowsStore } from '../stores/flows.ts';
 import { useNotificationsStore } from '../stores/notifications.ts';
 import { translate } from '../utils/translate-object-values.ts';
 import { useCollection } from './use-collection.ts';
+import { notify, showUnexpectedError } from './use-notices.ts';
 
 interface UseFlowsOptions {
 	collection: Ref<string>;
@@ -28,9 +28,6 @@ export type ManualFlow = FlowRaw & {
 	isFlowDisabled: boolean;
 };
 
-/** Backoffice: what notify/unexpectedError would have shown (D-45). */
-export type FlowNotice = { type: 'success' | 'danger'; text: string };
-
 export interface FlowDialogsContext {
 	confirmButtonCTA: string;
 	confirmDialogDetails: { description: any; fields: any } | null;
@@ -43,7 +40,6 @@ export interface FlowDialogsContext {
 	isConfirmButtonDisabled: boolean;
 	resetConfirm: () => void;
 	updateFieldValues: (event: Record<string, any>) => void;
-	notice: FlowNotice | null;
 }
 
 export interface RunManualFlowContext {
@@ -67,7 +63,6 @@ export function useFlows(options: UseFlowsOptions) {
 	const confirmedUnsavedChanges = ref<boolean>(false);
 	const confirmedCustomDialog = ref<boolean>(false);
 	const currentFlowId = ref<string | null>(null);
-	const notice = ref<FlowNotice | null>(null);
 
 	const currentFlow = computed(() => {
 		if (!currentFlowId.value) return null;
@@ -98,7 +93,6 @@ export function useFlows(options: UseFlowsOptions) {
 		isConfirmButtonDisabled: isConfirmButtonDisabled.value,
 		resetConfirm,
 		updateFieldValues,
-		notice: notice.value,
 	}));
 
 	const confirmButtonCTA = computed(() => {
@@ -232,7 +226,6 @@ export function useFlows(options: UseFlowsOptions) {
 
 	async function runManualFlow(flowId: string) {
 		currentFlowId.value = flowId;
-		notice.value = null;
 
 		if (!currentFlowId.value || !currentFlow.value || !currentFlowConfirmations.value) return;
 
@@ -282,13 +275,11 @@ export function useFlows(options: UseFlowsOptions) {
 			selection.value = [];
 			onRefreshCallback();
 
-			notice.value = { type: 'success', text: t('trigger_flow_success', { flow: currentFlow.value.name }) };
+			notify({ title: t('trigger_flow_success', { flow: currentFlow.value.name }) });
 
 			await notificationStore.refreshUnreadCount();
 		} catch (error) {
-			// eslint-disable-next-line no-console
-			console.warn(error);
-			notice.value = { type: 'danger', text: translateAPIError(error as APIError) };
+			showUnexpectedError(error);
 		} finally {
 			resetConfirm();
 			runningFlows.value = runningFlows.value.filter((runningFlow) => runningFlow !== flowId);

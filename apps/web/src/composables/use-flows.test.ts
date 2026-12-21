@@ -3,7 +3,7 @@
 // injection). Real i18n, translate, useCollection and sdk on the fixture API (collection bo_content, contracts
 // api-calls #95) instead of the DR mocks; getManualFlowsForCollection is spied on the real flows store like the
 // mocked store; `primaryKey: undefined` is `ref(null)` (exactOptionalPropertyTypes). `api.post` failures are a 500
-// answer; the result is the notice instead of notify/unexpectedError.
+// answer; the result goes through notify/showUnexpectedError like DR (owner 2026-12-21).
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
@@ -13,6 +13,7 @@ import { useFieldsStore } from '../stores/fields.ts';
 import { useFlowsStore } from '../stores/flows.ts';
 import { calls, json, mockFixtureApi } from '../test-utils/fetch.ts';
 import { loadSnapshot } from '../test-utils/fixtures.ts';
+import { resetNotices, useNotices } from './use-notices.ts';
 import { useFlows } from './use-run-manual-flow.ts';
 
 let fetch: ReturnType<typeof mockFixtureApi>;
@@ -28,7 +29,10 @@ async function setup(answers = {}) {
 	fetch.mockClear();
 }
 
-beforeEach(() => setup());
+beforeEach(() => {
+	resetNotices();
+	return setup();
+});
 
 afterEach(() => {
 	vi.clearAllMocks();
@@ -324,7 +328,7 @@ describe('runManualFlow', () => {
 
 		const selection = ref([{ id: 'item1' }, { id: 'item2' }]);
 
-		const { runManualFlow, flowDialogsContext } = withSetup({
+		const { runManualFlow } = withSetup({
 			...useFlowsOptions,
 			primaryKey: ref(null),
 			selection,
@@ -334,7 +338,7 @@ describe('runManualFlow', () => {
 		await runManualFlow(mockFlows[4]!.id);
 
 		expect(selection.value).toEqual([]);
-		expect(flowDialogsContext.value.notice).toEqual({ type: 'success', text: 'Flow "Test" triggered successfully' });
+		expect(useNotices().queue.value.map((notice) => notice.title)).toEqual(['Flow "Test" triggered successfully']);
 	});
 
 	test('does not clear selection if flow API call fails', async () => {
@@ -344,7 +348,7 @@ describe('runManualFlow', () => {
 
 		const selection = ref([{ id: 'item1' }, { id: 'item2' }]);
 
-		const { runManualFlow, flowDialogsContext } = withSetup({
+		const { runManualFlow } = withSetup({
 			...useFlowsOptions,
 			primaryKey: ref(null),
 			selection,
@@ -354,7 +358,7 @@ describe('runManualFlow', () => {
 		await runManualFlow(mockFlows[4]!.id);
 
 		expect(selection.value).toEqual([{ id: 'item1' }, { id: 'item2' }]);
-		expect(flowDialogsContext.value.notice?.type).toBe('danger');
+		expect(useNotices().dialogs.value.map((notice) => notice.type)).toEqual(['error']);
 		expect(mockOnRefresh).not.toHaveBeenCalled();
 		warn.mockRestore();
 	});

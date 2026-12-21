@@ -9,6 +9,7 @@ import { useFieldsStore } from '../stores/fields.ts';
 import { useFlowsStore } from '../stores/flows.ts';
 import { assertOnlyKnownRequests, calls, json, mockFixtureApi } from '../test-utils/fetch.ts';
 import { loadSnapshot } from '../test-utils/fixtures.ts';
+import { resetNotices, useNotices } from './use-notices.ts';
 import { useFlows, useInjectRunManualFlow } from './use-run-manual-flow.ts';
 
 let fetch: ReturnType<typeof mockFixtureApi>;
@@ -56,7 +57,10 @@ const fallback = (onRefreshCallback = vi.fn()) => ({
 // The request queue (sdk.ts) may hold a request up to 500ms.
 const settled = (running: { value: string[] }) => vi.waitFor(() => expect(running.value).toEqual([]), 2000);
 
-beforeEach(() => setup());
+beforeEach(() => {
+	resetNotices();
+	return setup();
+});
 
 describe('useInjectRunManualFlow', () => {
 	test('without a provider nor a fallback: the Directus no-op', () => {
@@ -137,7 +141,8 @@ describe('useFlows (default run)', () => {
 		expect(JSON.parse(String(post[1]!.body))).toEqual({ note: 'Hello', collection: 'bo_groups', keys: [1] });
 		assertOnlyKnownRequests(calls(fetch));
 		expect(ran).toHaveBeenCalledOnce();
-		expect(context().notice).toEqual({ type: 'success', text: 'Flow "bo-flow" triggered successfully' });
+		// Owner 2026-12-21: a toast like DR notify, no inline notice.
+		expect(useNotices().queue.value.map((notice) => notice.title)).toEqual(['Flow "bo-flow" triggered successfully']);
 		expect(context().displayCustomConfirmDialog).toBe(false);
 		expect(flows.runningFlows.value).toEqual([]);
 	});
@@ -170,7 +175,7 @@ describe('useFlows (default run)', () => {
 		expect(JSON.parse(String(post[1]!.body))).toEqual({ collection: 'bo_groups', keys: [1] });
 	});
 
-	test('an API error shows the translated error, ran is not called', async () => {
+	test('an API error opens the error dialog with the translated error, ran is not called', async () => {
 		const forbidden = () => json({ errors: [{ message: 'Forbidden', extensions: { code: 'FORBIDDEN' } }] }, 403);
 		await setup({ 'POST /flows/trigger/bo-6': forbidden }, { requireConfirmation: false });
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -181,10 +186,10 @@ describe('useFlows (default run)', () => {
 		await settled(flows.runningFlows);
 
 		expect(ran).not.toHaveBeenCalled();
-		expect(flows.flowDialogsContext!.value.notice).toEqual({
-			type: 'danger',
-			text: i18n.global.t('errors.FORBIDDEN'),
-		});
+		// Owner 2026-12-21: the error dialog like DR unexpectedError, with the code and the API message.
+		expect(useNotices().dialogs.value).toMatchObject([
+			{ type: 'error', code: 'FORBIDDEN', title: i18n.global.t('errors.FORBIDDEN') },
+		]);
 		expect(warn).toHaveBeenCalled();
 		warn.mockRestore();
 	});

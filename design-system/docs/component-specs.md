@@ -1113,8 +1113,9 @@ Shared parts (each component declares the constants it uses locally; there is no
   (secondary) and the confirm button; custom confirmation (the flow's description as title) with the flow's fields as a
   form grid (autofocus), Cancel and the confirm button (disabled until the required fields are filled). Enter does not
   confirm (Directus `@apply`), the button does.
-- Result: a Notice (success / danger, `role="status"` / `"alert"`) under the dialogs (`mt-3`), because there is no
-  snackbar before feature 018 (D-45).
+- Result (owner 2026-12-21): a success toast (`notify`, NoticeStack) or the error dialog with the error code and
+  message (`showUnexpectedError`), as Directus `notify`/`unexpectedError`. Before, a Notice under the dialogs (D-45)
+  fell under the form at the end of the page, and an error without a translation read only "Unexpected Error".
 - Open: BoDialog (all 013 dialogs) has no close button in the corner; Esc, the outside click and Cancel close it. The
   Tier 1 Modal recipe has one. `persistent` (Directus `v-dialog persistent`, e.g. the 016 create role and create policy
   dialogs) ignores the outside click; Esc and Cancel still close.

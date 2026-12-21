@@ -1,13 +1,12 @@
 <!-- Ported from directus/app/src/views/private/components/flow-dialogs.vue -->
 <script setup lang="ts">
 // Backoffice: Modal recipe (BoDialog: Esc, outside click and focus return come from Reka); Enter does not confirm
-// (DR `@apply`), the confirm button does. The result of the run is shown as a BoNotice under the dialogs
-// because there is no snackbar before feature 018 (D-45). Shared by `header` and `presentation-links`.
+// (DR `@apply`), the confirm button does. The result of the run is a toast or the error dialog (use-run-manual-flow).
+// Shared by `header` and `presentation-links`.
 import type { Field } from '@directus/types';
 import { defineAsyncComponent } from 'vue';
 import BoButton from '../../components/BoButton.vue';
 import BoDialog from '../../components/BoDialog.vue';
-import BoNotice from '../../components/BoNotice.vue';
 import type { FlowDialogsContext } from '../../composables/use-run-manual-flow.ts';
 
 // Backoffice: lazy, so the interfaces that use these dialogs (through DrawerItem too) can be imported on their own:
@@ -51,6 +50,4 @@ defineProps<FlowDialogsContext>();
 			</BoButton>
 		</template>
 	</BoDialog>
-
-	<BoNotice v-if="notice" :type="notice.type" class="mt-3">{{ notice.text }}</BoNotice>
 </template>

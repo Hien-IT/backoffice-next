@@ -6,6 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vi
 import { computed, ref } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { FORM_FIELD_A11Y } from '../../components/form/types.ts';
+import { resetNotices, useNotices } from '../../composables/use-notices.ts';
 import { i18n } from '../../lang/index.ts';
 import { useCollectionsStore } from '../../stores/collections.ts';
 import { useFieldsStore } from '../../stores/fields.ts';
@@ -169,7 +170,8 @@ describe('header (fixture bo_groups)', () => {
 		wrapper.unmount();
 	});
 
-	test('a flow link runs the flow: confirmation form, POST #48, success notice, `ran` emitted', async () => {
+	test('a flow link runs the flow: confirmation form, POST #48, success toast, `ran` emitted', async () => {
+		resetNotices();
 		const wrapper = mountHeader({ links: [options('header')['links'][1]] });
 
 		await wrapper.get('.actions-container .action').trigger('click');
@@ -194,7 +196,9 @@ describe('header (fixture bo_groups)', () => {
 		expect(JSON.parse(String(post[1]!.body))).toEqual({ note: 'Hello', collection: 'bo_groups', keys: [1] });
 		assertOnlyKnownRequests(calls(fetch));
 		await flushPromises();
-		expect(wrapper.get('[role="status"]').text()).toContain('Flow "bo-flow" triggered successfully');
+		// Owner 2026-12-21: a toast of the NoticeStack (DR notify), not a notice in the field.
+		expect(useNotices().queue.value.map((notice) => notice.title)).toEqual(['Flow "bo-flow" triggered successfully']);
+		expect(wrapper.find('[role="status"]').exists()).toBe(false);
 		wrapper.unmount();
 	});
 
