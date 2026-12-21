@@ -142,7 +142,7 @@ export const configTables: Record<string, ConfigTable[]> = {
 				v('REDIS_USERNAME', 'Tên đăng nhập Redis. Chuỗi.'),
 				v('REDIS_PASSWORD', 'Mật khẩu Redis. Chuỗi.'),
 				v('REDIS_DB', 'Số thứ tự cơ sở dữ liệu của Redis. Số nguyên.'),
-				v('REDIS_BUS_NAMESPACE', 'Namespace của kênh truyền tin giữa các instance. Chuỗi; để trống là `directus:bus`.', SHARED),
+				v('REDIS_BUS_NAMESPACE', 'Namespace của kênh truyền tin giữa các instance. Chuỗi; để trống thì dùng mặc định của API.', SHARED),
 				v('REDIS_LOCK_NAMESPACE', 'Namespace của khóa phân tán. Chuỗi; để trống thì dùng mặc định của API.', SHARED),
 				v('REDIS_PERMISSIONS_NAMESPACE', 'Namespace của cache phân quyền. Chuỗi; để trống là `permissions`.', SHARED),
 			],

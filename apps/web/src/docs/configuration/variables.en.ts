@@ -146,7 +146,7 @@ export const configTablesEn: Record<string, ConfigTable[]> = {
 				v('REDIS_DB', 'Redis database number. Integer.'),
 				v(
 					'REDIS_BUS_NAMESPACE',
-					'Namespace of the message channel between instances. String; `directus:bus` when empty.',
+					'Namespace of the message channel between instances. String; the API default when empty.',
 					SHARED,
 				),
 				v('REDIS_LOCK_NAMESPACE', 'Namespace of the distributed locks. String; the API default when empty.', SHARED),
