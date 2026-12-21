@@ -18,11 +18,13 @@ Chỉ admin.
 ## Đóng gói extension
 
 Gói tải lên là file `.tgz` (hoặc `.tar.gz`) do `npm pack` tạo: một file tar nén gzip, mọi file nằm trong thư mục
-`package/`. File zip, hoặc file tar không có thư mục `package/`, bị từ chối.
+`package/` của file nén (`npm pack` tự tạo thư mục này). File zip, hoặc file
+tar không có thư mục `package/`, bị từ chối.
 
-### Cấu trúc thư mục
+### Cấu trúc thư mục mã nguồn
 
-Ví dụ một extension loại endpoint tên `my-endpoint`:
+Ví dụ thư mục mã nguồn của một extension loại endpoint tên `my-endpoint` (tên thư mục tùy ý). Khi đóng gói,
+`npm pack` đưa các file vào `package/`, xem [Kiểm tra gói trước khi tải lên](#kiem-tra-goi-truoc-khi-tai-len).
 
 ```text
 my-endpoint/

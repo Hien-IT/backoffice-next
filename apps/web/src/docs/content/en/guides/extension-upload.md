@@ -18,11 +18,13 @@ Admins only.
 ## Packaging an extension
 
 The uploaded package is a `.tgz` (or `.tar.gz`) file made by `npm pack`: a gzipped tar file with every file inside a
-`package/` folder. A zip file, or a tar file without a `package/` folder, is refused.
+`package/` folder of the archive (`npm pack` creates this folder). A zip file, or a tar
+file without a `package/` folder, is refused.
 
-### Folder structure
+### Source folder structure
 
-An example endpoint extension named `my-endpoint`:
+An example source folder of an endpoint extension named `my-endpoint` (any folder name works). When packing,
+`npm pack` puts the files into `package/`, see [Check the package before uploading](#check-the-package-before-uploading).
 
 ```text
 my-endpoint/
