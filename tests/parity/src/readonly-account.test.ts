@@ -81,7 +81,7 @@ describe.runIf(vendor === 'postgres')('read-only database account', () => {
 			headers: { authorization: 'Metrics readonly-token' },
 		});
 		expect(metrics.status).toBe(200);
-		expect(metrics.text).toMatch(/directus_db_pg_connection_errors 0/);
+		expect(metrics.text).toMatch(/backoffice_db_pg_connection_errors 0/);
 
 		expect(api.text()).not.toMatch(/permission denied/i);
 	});

@@ -15,7 +15,7 @@ export function createMetrics() {
 	const env = useEnv();
 
 	const services: MetricService[] = (env['METRICS_SERVICES'] as MetricService[] | undefined) ?? [];
-	const metricNamePrefix = env['METRICS_NAME_PREFIX'] ?? 'directus_';
+	const metricNamePrefix = env['METRICS_NAME_PREFIX'] ?? 'backoffice_';
 	const metricsHealthCheckPrefix = env['METRICS_HEALTH_CHECK_PREFIX'] as string;
 
 	async function generate() {

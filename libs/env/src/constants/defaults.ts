@@ -201,8 +201,9 @@ export const DEFAULTS: Env = {
 	METRICS_ENABLED: false,
 	METRICS_SERVICES: 'database,cache,redis,storage',
 	METRICS_SCHEDULE: '*/1 * * * *',
-	METRICS_NAME_PREFIX: 'directus_',
-	METRICS_HEALTH_CHECK_PREFIX: 'directus-metric-',
+	// D-238 (constitution 3.5.0): Backoffice names (DR: directus_, directus-metric-).
+	METRICS_NAME_PREFIX: 'backoffice_',
+	METRICS_HEALTH_CHECK_PREFIX: 'backoffice-metric-',
 
 	FILES_MIME_TYPE_ALLOW_LIST: '*/*',
 	FILES_DELETE_ORIGINAL_ON_MOVE: false,

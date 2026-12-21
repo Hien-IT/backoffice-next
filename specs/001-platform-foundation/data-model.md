@@ -126,7 +126,7 @@ Chuyển trạng thái:
 
 ### 2.7 Metric
 
-| Tên (`<p>` = `METRICS_NAME_PREFIX`, mặc định `directus_`) | Loại | Bật khi `METRICS_SERVICES` có |
+| Tên (`<p>` = `METRICS_NAME_PREFIX`, mặc định `backoffice_`, Directus `directus_`, D-238) | Loại | Bật khi `METRICS_SERVICES` có |
 |---|---|---|
 | `<p>db_<DB_CLIENT>_connection_errors` | Counter | `database` |
 | `<p>db_<DB_CLIENT>_response_time_ms` (bucket 1, 10, 20, 40, 60, 80, 100, 200, 500, 750, 1000) | Histogram | `database` |
@@ -188,7 +188,7 @@ Hai snapshot (trước và sau khi API mới chạy) phải bằng nhau tuyệt 
 | Cache (`CACHE_STORE`) | key `directus-health-<nanoid5>` trong namespace `CACHE_NAMESPACE` (định dạng key do `keyv@5.5.3` và `@keyv/redis@3.0.1` sinh, cùng bản với Directus) | Gọi `/server/health` khi `CACHE_ENABLED` | Ghi rồi xóa ngay, TTL 5 ms theo tham số gốc `cache.set(key, true, 5)` |
 | Rate limiter (`RATE_LIMITER_STORE`) | `rlflx:<ip>`, `rlflx:global-rate-limit` | Mỗi request khi bật rate limiter | Đếm chung với Directus |
 | Rate limiter | `rlflx:directus-health-<nanoid5>` | Gọi `/server/health` khi bật rate limiter | Consume rồi delete |
-| Redis | `directus-metric-<uuid>` (theo `METRICS_HEALTH_CHECK_PREFIX`) | Mỗi lượt sinh metric | Set rồi del |
+| Redis | `backoffice-metric-<uuid>` (theo `METRICS_HEALTH_CHECK_PREFIX`; Directus `directus-metric-<uuid>`, D-238) | Mỗi lượt sinh metric | Set rồi del |
 | Cache (`CACHE_STORE`) | key `<METRICS_HEALTH_CHECK_PREFIX><uuid>` trong namespace `CACHE_NAMESPACE` | Mỗi lượt sinh metric khi metric cache bật | Set rồi xóa ngay, TTL 5 ms (`cache.set(key, '1', 5)`) |
 | Storage (mỗi location) | `directus-health-file` | Gọi `/server/health` | Ghi đè cùng một file |
-| Storage (mỗi location) | `directus-metric-file` | Mỗi lượt sinh metric | Ghi đè cùng một file |
+| Storage (mỗi location) | `backoffice-metric-file` (`<METRICS_HEALTH_CHECK_PREFIX>file`; Directus `directus-metric-file`, D-238) | Mỗi lượt sinh metric | Ghi đè cùng một file |

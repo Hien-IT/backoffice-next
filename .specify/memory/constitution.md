@@ -1,4 +1,20 @@
 <!--
+Sync Impact Report (3.5.0, 2026-12-21)
+- Version change: 3.4.0 → 3.5.0
+- Modified principles: IX. Đổi thương hiệu Directus thành Backoffice: giá trị mặc định `METRICS_NAME_PREFIX` ra khỏi
+  danh sách "PHẢI giữ nguyên" và vào danh sách "ĐƯỢC đổi", cùng `METRICS_HEALTH_CHECK_PREFIX`: mặc định
+  `backoffice_` và `backoffice-metric-` (Directus `directus_`, `directus-metric-`).
+- Added sections: không. Removed sections: không.
+- MINOR theo yêu cầu của chủ dự án: nới một quy định giữ nguyên; tên biến môi trường không đổi, cấu hình đang dùng vẫn
+  chạy (Nguyên tắc VIII). Muốn dashboard giám sát dùng chung tên metric với Directus thì đặt
+  `METRICS_NAME_PREFIX=directus_`.
+- Lý do: chủ dự án (kiêm tech lead) chốt ngày 2026-12-21: tên metric và key, file kiểm tra của Backoffice mang tên
+  Backoffice.
+- Templates: ✅ SPECKIT-GUIDE.md (Nguyên tắc IX trong prompt constitution, mục "Sửa constitution theo feature");
+  plan, spec, tasks, checklist template không nhắc mục này.
+- Follow-up: spec 001 D-238 (`specs/001-platform-foundation/spec.md`, `contracts/observability.md`). Plan các feature
+  001–042 giữ Constitution Check theo phiên bản lúc viết.
+
 Sync Impact Report (3.4.0, 2026-10-29)
 - Version change: 3.3.0 → 3.4.0
 - Modified principles: II. Dùng chung database với Directus: ý "Dữ liệu app mới ghi ra (... uuid ...) PHẢI có định
@@ -411,12 +427,13 @@ Lý do: đội vận hành chỉ duy trì một bộ cấu hình cho cả hai ap
 - ĐƯỢC đổi: tên hiển thị, tiêu đề trang, logo, favicon, chuỗi dịch i18n, email template, tên mặc
   định khi `project_name` trống (ví dụ nhãn issuer TFA), header `X-Powered-By`, tiêu đề tài liệu
   OpenAPI, log message, tên package nội bộ (`@directus/*` copy sang thành `@backoffice/*`), tên
-  class, biến, comment trong code mới, key localStorage của FE.
+  class, biến, comment trong code mới, key localStorage của FE, giá trị mặc định `METRICS_NAME_PREFIX`
+  (`backoffice_`) và `METRICS_HEALTH_CHECK_PREFIX` (`backoffice-metric-`) (từ 3.5.0; muốn dashboard giám sát
+  dùng chung với Directus thì đặt `METRICS_NAME_PREFIX=directus_`).
 - PHẢI giữ nguyên vì ảnh hưởng luồng hoặc tương thích: tên bảng và cột `directus_*`; tên collection
   hệ thống trong API (`directus_users`...); JWT issuer `directus`; tên cookie mặc định
   (`directus_refresh_token`, `directus_session_token`); namespace Redis mặc định (`directus:bus`,
-  `directus:lock`, `system-cache`); giá trị mặc định `METRICS_NAME_PREFIX` `directus_` (để dashboard
-  giám sát dùng chung cho cả hai app); tên biến môi trường; tên event; mã lỗi; tên type GraphQL;
+  `directus:lock`, `system-cache`); tên biến môi trường; tên event; mã lỗi; tên type GraphQL;
   thư viện bên thứ ba (`@directus/sdk`); dữ liệu trong DB (không sửa `project_name` hay settings
   đang dùng chung).
 - Comment trong code của `apps/web` và `apps/api` viết Directus là "DR" (chủ dự án, 2026-10-24): đọc "DR"
@@ -530,4 +547,4 @@ này PHẢI giống Directus khi tính năng đó tắt.
 - Mỗi PR và mỗi lần review PHẢI kiểm tra tuân thủ. Vi phạm chỉ được chấp nhận khi ghi trong bảng
   "Complexity Tracking" của plan, có lý do và được tech lead duyệt.
 
-**Version**: 3.4.0 | **Ratified**: 2026-10-08 | **Last Amended**: 2026-10-29
+**Version**: 3.5.0 | **Ratified**: 2026-10-08 | **Last Amended**: 2026-12-21

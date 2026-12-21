@@ -320,11 +320,13 @@
 		},
 		{
 			"pattern": "METRICS_HEALTH_CHECK_PREFIX",
-			"exact": true
+			"exact": true,
+			"default": "backoffice-metric-"
 		},
 		{
 			"pattern": "METRICS_NAME_PREFIX",
-			"exact": true
+			"exact": true,
+			"default": "backoffice_"
 		},
 		{
 			"pattern": "EXTENSIONS_PATH",

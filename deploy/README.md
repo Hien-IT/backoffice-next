@@ -160,6 +160,17 @@ Khi bật, máy chủ tự gọi tới địa chỉ người dùng nhập: đặ
 chỉ chặn địa chỉ của chính máy và `169.254.169.254`). Directus chạy cạnh không đọc biến này nên vẫn import được từ URL.
 Extension phía server gọi thẳng `FilesService.importOne` không bị chặn.
 
+## Tên metric (D-238)
+
+Từ 2026-12-21 metric của Backoffice có tiền tố `backoffice_` (ví dụ `backoffice_db_pg_connection_errors`), Directus là
+`directus_`; key và file kiểm tra khi sinh metric là `backoffice-metric-<uuid>`, `backoffice-metric-file`. Dashboard
+hoặc cảnh báo Prometheus đang truy vấn `directus_*` sẽ không thấy các instance Backoffice nữa. Muốn giữ tên cũ thì đặt
+ở env của Backoffice:
+
+```
+METRICS_NAME_PREFIX=directus_
+```
+
 ## Custom API (spec 042)
 
 Endpoint do admin định nghĩa bằng câu SQL (`/api/*`, quản lý ở `/backoffice/custom-apis`) tắt theo mặc định. Bật ở env của

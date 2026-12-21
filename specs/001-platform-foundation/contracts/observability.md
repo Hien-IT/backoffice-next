@@ -52,8 +52,8 @@ HTTP (gồm `req.headers`, `req.query`, `res.headers`) với Directus sau khi b�
 | `METRICS_ENABLED` | `false` | Bật route `/metrics` và job sinh metric. Tắt: `/metrics` trả `404 ROUTE_NOT_FOUND` |
 | `METRICS_SCHEDULE` | `*/1 * * * *` | Cron sinh metric. Cron không hợp lệ thì không chạy job (như Directus) |
 | `METRICS_SERVICES` | `database,cache,redis,storage` | Nhóm metric được tạo |
-| `METRICS_NAME_PREFIX` | `directus_` | Tiền tố tên metric. Giữ nguyên mặc định để dashboard dùng chung (Nguyên tắc IX) |
-| `METRICS_HEALTH_CHECK_PREFIX` | `directus-metric-` | Tiền tố key/file kiểm tra |
+| `METRICS_NAME_PREFIX` | `backoffice_` | Tiền tố tên metric. D-238 (2026-12-21, constitution 3.5.0): Directus `directus_`; đặt `directus_` để dashboard giám sát dùng chung với Directus |
+| `METRICS_HEALTH_CHECK_PREFIX` | `backoffice-metric-` | Tiền tố key/file kiểm tra. D-238: Directus `directus-metric-` |
 | `METRICS_TOKENS` | (trống) | Token chấp nhận ở header `Authorization: Metrics <token>` |
 
 Tên metric và help text (giống hệt Directus):

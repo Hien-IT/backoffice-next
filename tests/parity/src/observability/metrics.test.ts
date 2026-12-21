@@ -7,11 +7,15 @@ import { profileUrls } from '../profiles.js';
 const suite = process.env['PARITY_SUITE'] ?? 'full';
 const TOKEN = { authorization: 'Metrics parity-metrics-token' };
 
-/** `# HELP` and `# TYPE` lines: metric names, help texts and types, without values. */
+/**
+ * `# HELP` and `# TYPE` lines: metric names, help texts and types, without values. D-238: the Backoffice prefix
+ * `backoffice_` is read as the DR `directus_`, the rest of each line must match.
+ */
 const descriptors = (text: string) =>
 	text
 		.split('\n')
 		.filter((l) => l.startsWith('# '))
+		.map((l) => l.replace(/^(# \w+ )backoffice_/, '$1directus_'))
 		.sort();
 
 describe('/metrics disabled (main pair)', () => {

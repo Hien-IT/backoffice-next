@@ -58,6 +58,12 @@ describe('§1 sources and precedence', () => {
 		expect(env({})['OPENAPI_ENABLED']).toBe(true);
 	});
 
+	test('D-238: METRICS_NAME_PREFIX and METRICS_HEALTH_CHECK_PREFIX default to Backoffice names (DR: directus_, directus-metric-)', () => {
+		expect(env({})['METRICS_NAME_PREFIX']).toBe('backoffice_');
+		expect(env({})['METRICS_HEALTH_CHECK_PREFIX']).toBe('backoffice-metric-');
+		expect(env({ METRICS_NAME_PREFIX: 'directus_' })['METRICS_NAME_PREFIX']).toBe('directus_');
+	});
+
 	test('D-236: BACKOFFICE_FILES_IMPORT_URL_ENABLED (Backoffice only) is off by default, a boolean', () => {
 		expect(env({})['BACKOFFICE_FILES_IMPORT_URL_ENABLED']).toBe(false);
 		expect(env({ BACKOFFICE_FILES_IMPORT_URL_ENABLED: 'true' })['BACKOFFICE_FILES_IMPORT_URL_ENABLED']).toBe(true);

@@ -234,8 +234,8 @@ hai app và so tên metric.
    có log HTTP cho request đó.
 6. **Given** `METRICS_ENABLED=true` và `METRICS_TOKENS` có token `abc`, **When** gọi `/metrics` với
    header `Authorization: Metrics abc`, **Then** nhận nội dung định dạng Prometheus, tên metric
-   dùng tiền tố `METRICS_NAME_PREFIX` (mặc định `directus_`) và trùng tên với Directus cho các
-   dịch vụ trong `METRICS_SERVICES`.
+   dùng tiền tố `METRICS_NAME_PREFIX` (mặc định `backoffice_` từ 2026-12-21, D-238; Directus `directus_`) và
+   trùng tên với Directus, ngoài tiền tố, cho các dịch vụ trong `METRICS_SERVICES`.
 7. **Given** `METRICS_ENABLED=true`, **When** gọi `/metrics` không có token hợp lệ, **Then** nhận
    lỗi `FORBIDDEN` giống Directus.
 8. **Given** `METRICS_ENABLED=false` (mặc định), **When** gọi `/metrics`, **Then** nhận
@@ -530,7 +530,8 @@ clone repo, cài dependency, chạy build, lint, test cho toàn workspace. Tất
 
 - **FR-070**: Khi `METRICS_ENABLED=true`, `/metrics` PHẢI trả định dạng Prometheus, cùng tên metric
   như Directus cho các dịch vụ trong `METRICS_SERVICES`, cùng tiền tố `METRICS_NAME_PREFIX`, cập
-  nhật theo `METRICS_SCHEDULE`.
+  nhật theo `METRICS_SCHEDULE`. (D-238, 2026-12-21: mặc định của tiền tố là `backoffice_`, Directus `directus_`;
+  cùng tiền tố thì cùng tên.)
 - **FR-071**: `/metrics` PHẢI chấp nhận header `Authorization: Metrics <token>` với token trong
   `METRICS_TOKENS`, và từ chối bằng `FORBIDDEN` khi không hợp lệ, giống Directus.
 
@@ -643,6 +644,7 @@ clone repo, cài dependency, chạy build, lint, test cho toàn workspace. Tất
 | D-21 | Lấy IP client qua proxy tin cậy khi địa chỉ ở dạng IPv4 ánh xạ IPv6 (`::ffff:a.b.c.d`) | `proxy-addr` 2.0.7: kiểm tra tin cậy có lỗi giả mạo IP (cảnh báo critical của `pnpm audit`) | `proxy-addr` 2.0.8 đã vá: IP dạng này được kiểm như IPv4 | Bản vá bảo mật (T107, Complexity Tracking của plan); chỉ khác khi `IP_TRUST_PROXY` tin một dải mạng và request đi qua địa chỉ dạng này. Test đối chiếu hiện có không gặp trường hợp này | khác (gỡ khi Directus tham chiếu dùng `proxy-addr` ≥ 2.0.8) | — |
 | D-22 | Hiệu năng `/server/specs/oas` dưới tải (SC-006) | Đọc policy và permission từ permissions cache (bộ nhớ và Redis, luôn bật): 8 câu SQL mỗi request khi `CACHE_SCHEMA=false`, `CACHE_ENABLED=false` | Đọc lại từ DB mỗi request: 14 câu SQL; trên runner CI p95 cao hơn 11–21%, req/s ngang nhau. Benchmark vẫn đo và in kết quả nhưng không chặn CI | Permissions cache cần bus để xóa cache trên mọi instance, thuộc feature 002 (D-20) | ngoài phạm vi (tạm thời) | 002 |
 | D-216 | Giá trị mặc định của `ROBOTS_TXT` (chủ dự án 2026-11-18) | Mặc định `User-agent: *\nDisallow: /`: `/robots.txt` trả `200` | Không có mặc định: `/robots.txt` trả `404 ROUTE_NOT_FOUND` cho tới khi đặt biến; khi đã đặt thì giống Directus. File env theo vendor của môi trường parity đặt biến này; mặc định được kiểm bằng unit test của `apps/api` và `libs/env` | Chủ dự án quyết định: không công bố `robots.txt` khi chưa cấu hình | khác | — |
+| D-238 | Giá trị mặc định của `METRICS_NAME_PREFIX` và `METRICS_HEALTH_CHECK_PREFIX` (chủ dự án 2026-12-21, constitution 3.5.0) | `directus_`, `directus-metric-`: metric `directus_db_pg_connection_errors`..., key Redis và cache `directus-metric-<uuid>`, file `directus-metric-file` | `backoffice_`, `backoffice-metric-`: metric `backoffice_db_pg_connection_errors`..., key `backoffice-metric-<uuid>`, file `backoffice-metric-file`; khi đặt biến thì giống Directus. Tên metric khác ở tiền tố, phần còn lại, help text và loại giống Directus (parity `observability/metrics.test.ts` đọc `backoffice_` như `directus_`); dashboard đang truy vấn `directus_*` đặt `METRICS_NAME_PREFIX=directus_` cho Backoffice | Chủ dự án quyết định: metric, key và file kiểm tra của Backoffice mang tên Backoffice (Nguyên tắc IX, 3.5.0) | khác | — |
 
 Bản đồ route của D-09 (mỗi mã là một mục trong danh sách khác biệt được chấp nhận):
 
@@ -665,8 +667,7 @@ D-09.9 và D-15 gỡ khỏi `accepted-differences.ts` ngày 2026-10-14 (feature 
 
 Giữ nguyên (không đổi thương hiệu): tên bảng `directus_*`; `project_name` và mọi giá trị đọc từ
 `directus_settings` (ví dụ `"Directus"` mặc định của cột); tên biến môi trường; mã lỗi; số phiên bản `11.17.4` báo cho client (FR-047);
-`METRICS_NAME_PREFIX` mặc định `directus_`; `METRICS_HEALTH_CHECK_PREFIX` mặc định
-`directus-metric-`; key tạm của health check trong cache và rate limiter (`directus-health-<id>`)
+key tạm của health check trong cache và rate limiter (`directus-health-<id>`)
 và file `directus-health-file` trong storage; namespace Redis mặc định; mã thoát của việc tắt máy theo
 tín hiệu; thư mục làm việc `/directus` (từ 2026-10-24 là `/backoffice`, D-174 của 019: mount dời theo) và
 các biến mặc định của Docker image Directus (để đường dẫn tương đối như `./uploads`, `.env` trỏ cùng
