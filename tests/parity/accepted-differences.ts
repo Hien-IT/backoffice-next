@@ -987,4 +987,12 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'CUSTOM_API_STEP_REJECTED, CUSTOM_API_STEP_NO_ROW, CUSTOM_API_STEP_MISSING_COLUMN (400 with the step name) answer a refused step of a POST or PATCH endpoint at /api/* only; they are defined in the Custom API code, not in the error codes ported from Directus.',
 	},
+	// Owner change 2026-12-21 (D-238, constitution 3.5.0): the metric name and check prefixes default to Backoffice names.
+	{
+		id: 'D-238',
+		feature: '001',
+		kind: 'doc',
+		reason:
+			'METRICS_NAME_PREFIX defaults to backoffice_ and METRICS_HEALTH_CHECK_PREFIX to backoffice-metric- (Directus directus_, directus-metric-): /metrics names differ in the prefix only. observability/metrics.test.ts reads backoffice_ as directus_ and compares the rest; the defaults are checked by the libs/env unit tests.',
+	},
 ];
