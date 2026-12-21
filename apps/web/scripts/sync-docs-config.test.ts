@@ -6,8 +6,15 @@ import { DISPLAY_DEFAULTS, loadSources, OUT, renderSupported, unlistedDefaults }
 test('renders names, patterns and defaults', () => {
 	const json = JSON.parse(
 		renderSupported(
-			[/^PORT$/, /^DB_.+$/, /^CONFIG_PATH$/, /^SECRET$/, /^CORS_METHODS$/],
-			{ PORT: 8055, CONFIG_PATH: '/home/me/.env', CORS_METHODS: ['GET', 'POST'], TUS_ENABLED: false, EMAIL_FROM: 'a@b.c' },
+			[/^PORT$/, /^DB_.+$/, /^CONFIG_PATH$/, /^SECRET$/, /^CORS_METHODS$/, /^SESSION_COOKIE_NAME$/],
+			{
+				PORT: 8055,
+				CONFIG_PATH: '/home/me/.env',
+				CORS_METHODS: ['GET', 'POST'],
+				SESSION_COOKIE_NAME: 'directus_session_token',
+				TUS_ENABLED: false,
+				EMAIL_FROM: 'a@b.c',
+			},
 			[/^EMAIL_FROM$/],
 		),
 	);
@@ -20,6 +27,8 @@ test('renders names, patterns and defaults', () => {
 		{ pattern: 'CONFIG_PATH', exact: true, default: DISPLAY_DEFAULTS.CONFIG_PATH },
 		{ pattern: 'SECRET', exact: true },
 		{ pattern: 'CORS_METHODS', exact: true, default: 'GET,POST' },
+		// A default with the brand word is left out.
+		{ pattern: 'SESSION_COOKIE_NAME', exact: true },
 		// Read by the API, in neither list: added. EMAIL_FROM is a listed variable the API does not support: left out.
 		{ pattern: 'TUS_ENABLED', exact: true, default: 'false' },
 	]);

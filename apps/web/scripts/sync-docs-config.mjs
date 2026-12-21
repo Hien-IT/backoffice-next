@@ -24,6 +24,10 @@ export const OUT = join(ROOT, 'apps/web/src/docs/configuration/supported.generat
 // Defaults that depend on the machine (a path resolved from the working directory) are shown as the API documents them.
 export const DISPLAY_DEFAULTS = { CONFIG_PATH: '.env' };
 
+// Defaults with the brand word of FR-047 (cookie names, prefixes, namespaces) are left out; their rows say the API
+// default applies when empty (owner 2026-12-21).
+const shown = (value) => (value !== undefined && /directus/i.test(value) ? undefined : value);
+
 const text = (value) => {
 	if (value === undefined || value === null) return undefined;
 	if (Array.isArray(value)) return value.join(',');
@@ -47,7 +51,7 @@ export function renderSupported(patterns, defaults, listed = []) {
 	const variables = [...patterns, ...extra].map((regexp) => {
 		const pattern = regexp.source.replace(/^\^/, '').replace(/\$$/, '');
 		const exact = /^[A-Z0-9_]+$/.test(pattern);
-		const value = exact ? (DISPLAY_DEFAULTS[pattern] ?? text(defaults[pattern])) : undefined;
+		const value = exact ? (DISPLAY_DEFAULTS[pattern] ?? shown(text(defaults[pattern]))) : undefined;
 
 		return { pattern, exact, ...(value === undefined ? {} : { default: value }) };
 	});
@@ -62,7 +66,7 @@ export function renderSupported(patterns, defaults, listed = []) {
 			.filter((name) => !variables.some((variable) => variable.exact && variable.pattern === name))
 			.filter((name) => families.some((family) => family.test(name)))
 			.sort()
-			.map((name) => [name, text(defaults[name])])
+			.map((name) => [name, shown(text(defaults[name]))])
 			.filter(([, value]) => value !== undefined),
 	);
 

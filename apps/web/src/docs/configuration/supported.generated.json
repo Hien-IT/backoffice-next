@@ -68,8 +68,7 @@
 		},
 		{
 			"pattern": "TEMP_PATH",
-			"exact": true,
-			"default": "./node_modules/.directus"
+			"exact": true
 		},
 		{
 			"pattern": "SERVER_.+",
@@ -85,8 +84,7 @@
 		},
 		{
 			"pattern": "SESSION_COOKIE_NAME",
-			"exact": true,
-			"default": "directus_session_token"
+			"exact": true
 		},
 		{
 			"pattern": "REDIS",
@@ -322,13 +320,11 @@
 		},
 		{
 			"pattern": "METRICS_HEALTH_CHECK_PREFIX",
-			"exact": true,
-			"default": "directus-metric-"
+			"exact": true
 		},
 		{
 			"pattern": "METRICS_NAME_PREFIX",
-			"exact": true,
-			"default": "directus_"
+			"exact": true
 		},
 		{
 			"pattern": "EXTENSIONS_PATH",
@@ -356,8 +352,7 @@
 		},
 		{
 			"pattern": "REFRESH_TOKEN_COOKIE_NAME",
-			"exact": true,
-			"default": "directus_refresh_token"
+			"exact": true
 		},
 		{
 			"pattern": "REFRESH_TOKEN_COOKIE_DOMAIN",
@@ -432,8 +427,7 @@
 		},
 		{
 			"pattern": "CACHE_AUTO_PURGE_IGNORE_LIST",
-			"exact": true,
-			"default": "directus_activity,directus_presets"
+			"exact": true
 		},
 		{
 			"pattern": "AUTH_PROVIDERS",
@@ -771,8 +765,7 @@
 		},
 		{
 			"pattern": "IMPORT_EXPORT_NAMESPACE",
-			"exact": true,
-			"default": "directus:import-export"
+			"exact": true
 		},
 		{
 			"pattern": "MAX_IMPORT_ERRORS",
