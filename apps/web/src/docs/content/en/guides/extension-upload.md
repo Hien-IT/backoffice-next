@@ -28,7 +28,7 @@ An example source folder of an endpoint extension named `my-endpoint` (any folde
 
 ```text
 my-endpoint/
-├── package.json     required: name, version, the "directus:extension" block
+├── package.json     required: name, version, the extension declaration block
 ├── src/
 │   └── index.js     source code
 ├── dist/

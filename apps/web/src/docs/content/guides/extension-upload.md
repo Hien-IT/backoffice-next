@@ -28,7 +28,7 @@ Ví dụ thư mục mã nguồn của một extension loại endpoint tên `my-e
 
 ```text
 my-endpoint/
-├── package.json     bắt buộc: tên, phiên bản, khối "directus:extension"
+├── package.json     bắt buộc: tên, phiên bản, khối khai báo extension
 ├── src/
 │   └── index.js     mã nguồn
 ├── dist/
