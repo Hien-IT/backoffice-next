@@ -38,44 +38,6 @@ my-endpoint/
 
 ### package.json
 
-```json
-{
-	"name": "my-endpoint",
-	"version": "1.0.0",
-	"type": "module",
-	"files": ["dist"],
-	"scripts": {
-		"build": "directus-extension build"
-	},
-	"devDependencies": {
-		"@directus/extensions-sdk": "^17.1.4"
-	},
-	"directus:extension": {
-		"type": "endpoint",
-		"path": "dist/index.js",
-		"source": "src/index.js",
-		"host": "^11.0.0",
-		"sandbox": {
-			"enabled": true,
-			"requestedScopes": {
-				"log": {}
-			}
-		}
-	}
-}
-```
-
-| Khóa | Nghĩa |
-| --- | --- |
-| `name` | Tên extension. Không trùng với extension nào đã có, kể cả extension cài từ marketplace hay có sẵn trong thư mục extension. |
-| `version` | Phiên bản, hiện trong danh sách extension. |
-| `files` | Các đường dẫn `npm pack` đưa vào gói. `package.json` luôn có trong gói. |
-| `directus:extension.type` | `interface`, `display`, `layout`, `module`, `panel`, `theme`, `hook`, `endpoint`, `operation` hoặc `bundle`. |
-| `directus:extension.path` | File đã build. Với `operation` và `bundle` là hai file: `{ "app": "dist/app.js", "api": "dist/api.js" }`. |
-| `directus:extension.source` | File nguồn mà lệnh build đọc. |
-| `directus:extension.host` | Bắt buộc. Dải phiên bản mà extension hỗ trợ, ví dụ `^11.0.0`. |
-| `directus:extension.sandbox` | Cho `hook`, `endpoint`, `operation`: `enabled: true` và `requestedScopes` (`request`, `log`, `sleep`). |
-
 Khi `MARKETPLACE_TRUST` là `sandbox` (mặc định):
 
 - `hook`, `endpoint`, `operation` phải có `sandbox.enabled: true`.

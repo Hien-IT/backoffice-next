@@ -38,44 +38,6 @@ my-endpoint/
 
 ### package.json
 
-```json
-{
-	"name": "my-endpoint",
-	"version": "1.0.0",
-	"type": "module",
-	"files": ["dist"],
-	"scripts": {
-		"build": "directus-extension build"
-	},
-	"devDependencies": {
-		"@directus/extensions-sdk": "^17.1.4"
-	},
-	"directus:extension": {
-		"type": "endpoint",
-		"path": "dist/index.js",
-		"source": "src/index.js",
-		"host": "^11.0.0",
-		"sandbox": {
-			"enabled": true,
-			"requestedScopes": {
-				"log": {}
-			}
-		}
-	}
-}
-```
-
-| Key | Meaning |
-| --- | --- |
-| `name` | Extension name. Must not be used by another extension, including one installed from the marketplace or present in the extensions folder. |
-| `version` | Version, shown in the extension list. |
-| `files` | The paths `npm pack` puts in the package. `package.json` is always included. |
-| `directus:extension.type` | `interface`, `display`, `layout`, `module`, `panel`, `theme`, `hook`, `endpoint`, `operation` or `bundle`. |
-| `directus:extension.path` | The built file. For `operation` and `bundle` two files: `{ "app": "dist/app.js", "api": "dist/api.js" }`. |
-| `directus:extension.source` | The source file the build command reads. |
-| `directus:extension.host` | Required. The version range the extension supports, for example `^11.0.0`. |
-| `directus:extension.sandbox` | For `hook`, `endpoint`, `operation`: `enabled: true` and `requestedScopes` (`request`, `log`, `sleep`). |
-
 When `MARKETPLACE_TRUST` is `sandbox` (the default):
 
 - `hook`, `endpoint`, `operation` need `sandbox.enabled: true`.
