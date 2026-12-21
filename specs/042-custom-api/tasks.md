@@ -847,6 +847,6 @@ Chủ dự án chọn "Sửa 3, 5, 6, 7", rồi "Thêm danh sách chặn" (đi�
       SQLite per FR-022a, FR-041b, FR-042a, FR-044a, FR-050a
 
   Chạy local 2026-12-21 (working tree, `src/custom-api` + `src/server/info.test.ts`): postgres 94 qua, 18 bỏ qua; mysql 92
-  qua, 19 bỏ qua; sqlite3 86 qua, 22 bỏ qua. CI chưa chạy.
+  qua, 19 bỏ qua; sqlite3 86 qua, 22 bỏ qua. CI 50751817706 (10f2ad81) xanh.
 - [ ] T126 Chủ dự án quyết: role database không phải superuser ở compose; `to_jsonb(u)`, `u::text` trên
       `directus_users` (G-6)
