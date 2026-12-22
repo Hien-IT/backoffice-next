@@ -17,7 +17,9 @@ export function createVitestConfig(options: SharedVitestOptions): UserConfig {
 	const t = options.coverageThreshold;
 
 	return defineConfig({
-		plugins: options.swc ? [swc.vite({ module: { type: 'es6' } })] : [],
+		// `swcrc: false`: the build's .swcrc minifies, and mangled code breaks vi.mock; decorators and target come from
+		// the tsconfig here.
+		plugins: options.swc ? [swc.vite({ swcrc: false, module: { type: 'es6' } })] : [],
 		test: {
 			environment: options.environment ?? 'node',
 			...(options.include ? { include: options.include } : {}),

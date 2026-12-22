@@ -13,7 +13,7 @@
 		"keepClassNames": true,
 		"minify": {
 			"compress": { "keep_classnames": true, "keep_fargs": true },
-			"mangle": { "keepClassNames": true }
+			"mangle": { "keepClassNames": true, "reserved": ["up", "down"] }
 		}
 	},
 	"module": {
