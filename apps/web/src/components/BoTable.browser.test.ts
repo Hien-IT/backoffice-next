@@ -254,6 +254,27 @@ test.each(['ltr', 'rtl'])(
 	},
 );
 
+test.each([
+	['light', '--color-gray-200'],
+	['dark', '--color-gray-700'],
+])('the scrollbar of the table has the color of the theme (%s)', (scheme, token) => {
+	document.documentElement.classList.toggle('dark', scheme === 'dark');
+
+	try {
+		const wrapper = mount(
+			() => [h('div', { class: 'custom-scrollbar' }), h('div', { style: `background-color: var(${token})` })],
+			{ attachTo: document.body },
+		);
+		const [scroller, color] = wrapper.findAll('div').map(({ element }) => element);
+		expect(getComputedStyle(scroller!, '::-webkit-scrollbar-thumb').backgroundColor).toBe(
+			getComputedStyle(color!).backgroundColor,
+		);
+		expect(getComputedStyle(scroller!, '::-webkit-scrollbar-corner').backgroundColor).toBe('rgba(0, 0, 0, 0)');
+	} finally {
+		document.documentElement.classList.remove('dark');
+	}
+});
+
 test.each(['light', 'dark'])('pinned cells are opaque in the color of their row (%s)', async (scheme) => {
 	document.documentElement.classList.toggle('dark', scheme === 'dark');
 

@@ -260,7 +260,8 @@
 }
 
 /* TailAdmin also has `.dark .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #344054 }`: the same
-   value as dark:bg-gray-700 below, so the raw-hex rule is dropped. */
+   value as gray-700 below, so the raw-hex rule is dropped. TailAdmin's `dark:bg-gray-700` on the thumb itself is
+   `::-webkit-scrollbar-thumb:where(.dark *)`, which never matches in chromium: the variant goes on the element. */
 @utility custom-scrollbar {
 	&::-webkit-scrollbar {
 		@apply size-1.5;
@@ -271,6 +272,17 @@
 	}
 
 	&::-webkit-scrollbar-thumb {
-		@apply bg-gray-200 rounded-full dark:bg-gray-700;
+		@apply bg-gray-200 rounded-full;
+	}
+
+	/* Where two scrollbars meet: white by default, also in dark. */
+	&::-webkit-scrollbar-corner {
+		@apply bg-transparent;
+	}
+
+	@variant dark {
+		&::-webkit-scrollbar-thumb {
+			@apply bg-gray-700;
+		}
 	}
 }
