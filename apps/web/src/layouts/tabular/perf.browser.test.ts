@@ -58,7 +58,8 @@ beforeEach(async () => {
 	]);
 });
 
-test('1 000 rows × 10 columns render in under 2 s; 10 scrolls redraw no row', async () => {
+// Also with pinned columns (D-241).
+test.each([0, 2])('1 000 rows × 10 columns, %i pinned: under 2 s; 10 scrolls redraw no row', async (pinned) => {
 	const fieldsStore = useFieldsStore();
 	const item = snapshot.items['bo_std']![0]!;
 	const seeded = (await sdk.request(
@@ -71,7 +72,7 @@ test('1 000 rows × 10 columns render in under 2 s; 10 scrolls redraw no row', a
 	const items = Array.from({ length: 1000 }, (_, index) => ({ ...seeded, id: index + 1 }));
 
 	// Headers as tabular/index.ts useTable builds them.
-	const tableHeaders: HeaderRaw[] = DISPLAY_FIELDS.map((key) => {
+	const tableHeaders: HeaderRaw[] = DISPLAY_FIELDS.map((key, index) => {
 		const field = fieldsStore.getField('bo_std', key)!;
 		return {
 			text: field.name,
@@ -80,6 +81,7 @@ test('1 000 rows × 10 columns render in under 2 s; 10 scrolls redraw no row', a
 			width: 144,
 			align: 'left',
 			sortable: true,
+			pinned: index < pinned,
 			field: {
 				display: field.meta?.display || getDefaultDisplayForType(field.type),
 				displayOptions: field.meta?.display_options,
@@ -145,7 +147,9 @@ test('1 000 rows × 10 columns render in under 2 s; 10 scrolls redraw no row', a
 
 	const factor = machineFactor();
 	// eslint-disable-next-line no-console
-	console.log(`SC-011 tabular 1000x10: ${elapsed.toFixed(1)} ms (machine factor ${factor.toFixed(2)})`);
+	console.log(
+		`SC-011 tabular 1000x10, ${pinned} pinned: ${elapsed.toFixed(1)} ms (machine factor ${factor.toFixed(2)})`,
+	);
 	expect(document.querySelectorAll('tbody tr')).toHaveLength(1000);
 	expect(elapsed).toBeLessThan(BUDGET_MS * factor);
 

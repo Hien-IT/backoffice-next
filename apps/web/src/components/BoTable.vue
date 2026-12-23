@@ -9,11 +9,13 @@
 // `header-context-menu` slot (the header button opens a Dropdown menu, as table-header.vue opens its VMenu),
 // `allowHeaderReorder` (native drag and drop of the header instead of vuedraggable on the header row, so the rows keep
 // the only Draggable; the keyboard path is the caller's header menu, D-69) and `manual-sort` ({ item, to } of v-table).
+// D-241 (no DR counterpart): `pinned` columns, given first by the caller, stay in place with the drag handle and select
+// columns while the others scroll sideways under them.
 import { moveInArray } from '@directus/utils';
 import { useEventListener } from '@vueuse/core';
 import { throttle } from 'lodash-es';
 import { DropdownMenuContent, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui';
-import { computed, getCurrentInstance, ref, useSlots } from 'vue';
+import { computed, type CSSProperties, getCurrentInstance, ref, useSlots } from 'vue';
 import Draggable from 'vuedraggable';
 import BoCheckbox from './BoCheckbox.vue';
 import BoIcon from './BoIcon.vue';
@@ -27,6 +29,8 @@ export type BoTableColumn = {
 	sortable?: boolean;
 	/** Path of a nested column ("A -> B"): `title` of the header and screen reader text. */
 	description?: string | null | undefined;
+	/** Stays in place while the table scrolls sideways (D-241); the caller puts the pinned columns first. */
+	pinned?: boolean;
 };
 
 /**
@@ -163,6 +167,68 @@ const minWidth = computed(
 		(hasItemAppendSlot.value ? props.appendWidth : 0),
 );
 
+/* ------------------------------------------------------------------ pinned columns (D-241) */
+
+/** The sticky cells by column key, `$sort` and `$select` for the columns before them; undefined without a pinned column. */
+const pinned = computed(() => {
+	const columns = internalColumns.value.filter((column) => column.pinned);
+	if (columns.length === 0) return undefined;
+
+	const cells: Record<string, CSSProperties> = {};
+	let width = 0;
+
+	const pin = (key: string, cellWidth: number) => {
+		// SCROLL_MARGIN is for the cells that scroll, not for these and what is in them.
+		cells[key] = { position: 'sticky', insetInlineStart: `${width}px`, '--bo-pinned-width': '0px' } as CSSProperties;
+		width += cellWidth;
+	};
+
+	if (props.showManualSort) pin('$sort', MANUAL_SORT_WIDTH);
+	if (showSelectColumn.value) pin('$select', SELECT_WIDTH);
+	for (const column of columns) pin(column.key, column.width);
+	return { cells, width, last: columns.at(-1)!.key };
+});
+
+const SCROLL_MARGIN = '[&_:is(td,a,button,[data-grid-editor])]:scroll-ms-(--bo-pinned-width)';
+
+/** A cell, link or button that gets the focus by keyboard is not left under the pinned columns: focus() may leave it there. */
+function onFocusin(event: FocusEvent) {
+	const target = event.target as HTMLElement;
+	if (pinned.value && target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+// z: over what scrolls, the cell with an editor or label wider than it over the pinned cells after it, all of them
+// under the header.
+// The cells cover the outline of a focused row, so they draw its lines themselves.
+const PINNED = {
+	th: 'z-2 bg-white dark:bg-gray-900',
+	td: 'z-2 bg-inherit has-[[data-grid-editor],[data-add-row]]:z-3 group-focus-visible:shadow-[inset_0_2px,inset_0_-2px] group-focus-visible:shadow-brand-500 dark:group-focus-visible:shadow-brand-400',
+};
+const PINNED_EDGE =
+	'after:absolute after:inset-y-0 after:end-0 after:-z-1 after:w-px after:bg-gray-300 dark:after:bg-gray-700';
+
+// The border of a collapsed table does not move with a sticky cell.
+const PINNED_DROP = 'before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-brand-500';
+
+function pinnedClass(key: string, tag: 'th' | 'td') {
+	return pinned.value?.cells[key] && [PINNED[tag], key === pinned.value.last && PINNED_EDGE];
+}
+
+// Opaque with pinned columns: their cells take the row color, and the text that scrolls must not show through.
+function rowClass(row: Row) {
+	if (!pinned.value) {
+		return [
+			'hover:bg-gray-50 dark:hover:bg-white/[0.03]',
+			{ 'bg-gray-50 dark:bg-white/[0.03]': getSelectedState(row) },
+		];
+	}
+
+	return [
+		'hover:bg-gray-50 focus-visible:-outline-offset-2! dark:hover:bg-gray-800',
+		getSelectedState(row) ? 'bg-gray-50 dark:bg-gray-800' : 'bg-white dark:bg-gray-dark',
+	];
+}
+
 const sortedManually = computed(() => !!props.manualSortKey && internalSort.value.by === props.manualSortKey);
 
 function rowKeyOf(row: Row): Key {
@@ -276,6 +342,13 @@ function onHeaderDragStart(column: BoTableColumn, event: DragEvent) {
 
 function onHeaderDragOver(column: BoTableColumn, event: DragEvent) {
 	if (dragKey.value === null) return;
+
+	// D-241: pinned and other columns do not mix, the header menu pins.
+	if (!!column.pinned !== !!pinned.value?.cells[dragKey.value]) {
+		dropKey.value = null;
+		return;
+	}
+
 	event.preventDefault();
 	dropKey.value = column.key;
 }
@@ -335,12 +408,14 @@ function onPointerUp() {
 <template>
 	<div
 		class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]"
-		:class="{ 'select-none': resizing, 'flex max-h-full min-h-0 flex-col': fixedHeader }"
+		:class="{ 'select-none': resizing, 'flex max-h-full min-h-0 flex-col': fixedHeader, isolate: pinned }"
 	>
 		<div
 			class="custom-scrollbar max-w-full"
-			:class="fixedHeader ? 'min-h-0 flex-1 overflow-auto' : 'overflow-x-auto'"
+			:class="[fixedHeader ? 'min-h-0 flex-1 overflow-auto' : 'overflow-x-auto', pinned && SCROLL_MARGIN]"
+			:style="pinned && { '--bo-pinned-width': `${pinned.width}px` }"
 			:data-fixed-header="fixedHeader ? 'true' : undefined"
+			@focusin="onFocusin"
 		>
 			<!-- rows are not clickable while loading: v-table.vue:435-437 -->
 			<table
@@ -358,9 +433,15 @@ function onPointerUp() {
 					<col />
 					<col v-if="hasItemAppendSlot" :style="{ width: `${appendWidth}px` }" />
 				</colgroup>
-				<thead class="sticky top-0 bg-white dark:bg-gray-900" :class="grid ? 'z-2' : 'z-1'">
+				<thead class="sticky top-0 bg-white dark:bg-gray-900" :class="pinned ? 'z-4' : grid ? 'z-2' : 'z-1'">
 					<tr class="border-b border-gray-200 dark:border-gray-700">
-						<th v-if="showManualSort" scope="col" class="px-1 py-3 text-start">
+						<th
+							v-if="showManualSort"
+							scope="col"
+							class="px-1 py-3 text-start"
+							:class="pinnedClass('$sort', 'th')"
+							:style="pinned?.cells['$sort']"
+						>
 							<button
 								type="button"
 								class="inline-flex h-8 w-8 items-center justify-center rounded-lg hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-white/5"
@@ -377,7 +458,13 @@ function onPointerUp() {
 								<BoIcon name="sort" size="sm" />
 							</button>
 						</th>
-						<th v-if="showSelectColumn" scope="col" class="px-3 py-3 text-start">
+						<th
+							v-if="showSelectColumn"
+							scope="col"
+							class="px-3 py-3 text-start"
+							:class="pinnedClass('$select', 'th')"
+							:style="pinned?.cells['$select']"
+						>
 							<BoCheckbox
 								v-if="showSelect === 'multiple'"
 								:model-value="allItemsSelected"
@@ -395,8 +482,12 @@ function onPointerUp() {
 							class="group relative truncate px-3 py-3 text-theme-xs font-medium text-gray-500 dark:text-gray-400"
 							:class="[
 								ALIGN[column.align ?? 'left'],
-								{ 'border-s-2 border-brand-500': dropKey === column.key && dragKey !== column.key },
+								pinnedClass(column.key, 'th'),
+								dropKey === column.key &&
+									dragKey !== column.key &&
+									(column.pinned ? PINNED_DROP : 'border-s-2 border-brand-500'),
 							]"
+							:style="pinned?.cells[column.key]"
 							@dragover="onHeaderDragOver(column, $event)"
 							@drop="onHeaderDrop(column)"
 						>
@@ -521,18 +612,24 @@ function onPointerUp() {
 						<tr
 							:aria-selected="showSelectColumn ? (getSelectedState(row) ? 'true' : 'false') : undefined"
 							:tabindex="hasClickListener ? 0 : undefined"
-							class="group border-t border-gray-100 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-white/[0.03]"
+							class="group border-t border-gray-100 dark:border-gray-800"
 							:style="rowHeight ? { height: `${rowHeight}px` } : undefined"
 							:class="[
 								rowHeight ? '' : ROW_HEIGHTS[spacing],
-								{ 'bg-gray-50 dark:bg-white/[0.03]': getSelectedState(row) },
+								rowClass(row),
 								hasClickListener ? ['cursor-pointer', FOCUS, 'focus-visible:-outline-offset-2'] : '',
 							]"
 							@click="onRowClick(row, $event)"
 							@keydown="onRowKeydown(row, $event)"
 						>
 							<!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -- only stops the row click -->
-							<td v-if="showManualSort" class="px-1 py-0 text-center" @click.stop>
+							<td
+								v-if="showManualSort"
+								class="px-1 py-0 text-center"
+								:class="pinnedClass('$sort', 'td')"
+								:style="pinned?.cells['$sort']"
+								@click.stop
+							>
 								<BoIcon
 									v-if="isDataRow(row)"
 									name="drag_handle"
@@ -546,7 +643,13 @@ function onPointerUp() {
 								/>
 							</td>
 							<!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -- only stops the row click -->
-							<td v-if="showSelectColumn" class="px-3 py-0" @click.stop>
+							<td
+								v-if="showSelectColumn"
+								class="px-3 py-0"
+								:class="pinnedClass('$select', 'td')"
+								:style="pinned?.cells['$select']"
+								@click.stop
+							>
 								<slot v-if="!isDataRow(row)" name="item-select" :item="row" />
 								<BoCheckbox
 									v-else
@@ -560,7 +663,8 @@ function onPointerUp() {
 								v-for="column in internalColumns"
 								:key="column.key"
 								class="px-3 py-0 text-theme-sm text-gray-500 dark:text-gray-400"
-								:class="[grid ? '' : 'truncate', ALIGN[column.align ?? 'left']]"
+								:class="[grid ? '' : 'truncate', ALIGN[column.align ?? 'left'], pinnedClass(column.key, 'td')]"
+								:style="pinned?.cells[column.key]"
 								v-bind="grid?.cell(row, column.key)"
 							>
 								<slot :name="`item.${column.key}`" :item="row">{{ row[column.key] }}</slot>

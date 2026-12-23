@@ -6,6 +6,8 @@ export type LayoutOptions = {
 	align?: {
 		[field: string]: 'left' | 'center' | 'right';
 	};
+	// Backoffice (D-241): keys of the pinned columns.
+	pinned?: string[];
 	limit?: number;
 	spacing?: 'comfortable' | 'cozy' | 'compact';
 };

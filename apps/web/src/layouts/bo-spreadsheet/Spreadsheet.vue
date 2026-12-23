@@ -2,6 +2,7 @@
 // Backoffice (spec 043, D-239, recipe Q-63; no DR counterpart): the tabular layout in grid mode: cells edited in place,
 // a Save bar above the grid, new rows at its end. In the item drawer and in a preview it is the tabular layout.
 import type { Field, Item, PrimaryKey } from '@directus/types';
+import { partition } from 'lodash-es';
 import { computed, nextTick, onMounted, onUpdated, useAttrs, useId, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink } from 'vue-router';
@@ -76,6 +77,13 @@ const noticeElement = useTemplateRef<InstanceType<typeof BoNotice>>('noticeEleme
 const keyOf = (row: Item): PrimaryKey => row[props.primaryKeyField?.field ?? 'id'];
 
 /* ------------------------------------------------------------------ cells */
+
+/** The columns as Tabular.vue shows them: the pinned ones first (D-241). */
+const shownFields = computed(() =>
+	partition(props.tableHeaders, 'pinned')
+		.flat()
+		.map(({ value }) => value),
+);
 
 const { onKeydown, onFocusin, syncTabStop, currentCell, nextEditable } = useGridKeys(gridElement, edit, (cell) => {
 	const row = rowOf(cell);
@@ -156,7 +164,7 @@ const editedField = computed(
 function errorOf(row: Item, field: string): string | undefined {
 	const rowErrors = props.errors[keyOf(row)];
 	if (!rowErrors) return undefined;
-	const messages = [rowErrors[field], field === props.tableHeaders[0]?.value ? rowErrors[ROW] : undefined];
+	const messages = [rowErrors[field], field === shownFields.value[0] ? rowErrors[ROW] : undefined];
 	return messages.filter(Boolean).join(' ') || undefined;
 }
 
@@ -166,19 +174,20 @@ const errorId = (row: Item, field: string) => `${id}-${keyOf(row)}-${field}`;
 const firstField = computed(() => {
 	const last = props.rows.at(-1);
 	if (!last || !props.isEmptyRow(keyOf(last))) return undefined;
-	const editable = props.tableHeaders.map(({ value }) => value).filter((field) => props.canEdit(keyOf(last), field));
+	const editable = shownFields.value.filter((field) => props.canEdit(keyOf(last), field));
 	return editable.find((name) => isTyped(props.fieldsInCollection.find(({ field }) => field === name)!)) ?? editable[0];
 });
 
 /** "Add Item" of the empty row, away while the row is edited. */
 const isAddRow = (row: Item) => props.isEmptyRow(keyOf(row)) && props.editing?.key !== keyOf(row);
-const isLabelCell = (row: Item, field: string) => isAddRow(row) && field === props.tableHeaders[0]?.value;
+const isLabelCell = (row: Item, field: string) => isAddRow(row) && field === shownFields.value[0];
 
 // relative: the editor, the mark and the sr-only texts are placed in the cell, not in the page. scroll-mt: a focused
 // cell is not left under the sticky header.
 const CELL =
 	'relative scroll-mt-12 focus:outline-2 focus:-outline-offset-2 focus:outline-brand-500 dark:focus:outline-brand-400';
-const CELL_INVALID = 'shadow-[inset_0_0_0_1px] shadow-error-600 dark:shadow-error-400';
+// after: the edge line of the last pinned column.
+const CELL_INVALID = 'after:hidden shadow-[inset_0_0_0_1px] shadow-error-600 dark:shadow-error-400';
 
 const grid = computed<BoTableGrid | undefined>(() => {
 	if (!props.gridMode) return undefined;
@@ -278,9 +287,10 @@ async function onRemoveNewRow(row: Item) {
 	gridElement.value?.querySelector('tbody')?.rows[index]?.querySelector<HTMLElement>('td[data-grid-col]')?.focus();
 }
 
-// The row is drawn by the table: one tint over all its cells, the checkbox and the last column included.
+// The row is drawn by the table: one tint over all its cells, the checkbox and the last column included. Opaque in dark
+// too: pinned cells (D-241) take the color of the row.
 const ADD_ROW =
-	'[&_tr:has([data-add-row])]:cursor-pointer [&_tr:has([data-add-row]):hover]:bg-brand-50 dark:[&_tr:has([data-add-row]):hover]:bg-brand-500/10';
+	'[&_tr:has([data-add-row])]:cursor-pointer [&_tr:has([data-add-row]):hover]:bg-brand-50 dark:[&_tr:has([data-add-row]):hover]:bg-[color-mix(in_srgb,var(--color-brand-500)_10%,var(--color-gray-dark))]';
 
 const ROW_BTN =
 	'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400';

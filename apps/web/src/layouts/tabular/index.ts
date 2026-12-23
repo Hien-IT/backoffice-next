@@ -90,8 +90,16 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 			filterSystem,
 		});
 
-		const { tableSort, tableHeaders, tableRowHeight, onSortChange, onAlignChange, activeFields, tableSpacing } =
-			useTable();
+		const {
+			tableSort,
+			tableHeaders,
+			tableRowHeight,
+			onSortChange,
+			onAlignChange,
+			onPinChange,
+			activeFields,
+			tableSpacing,
+		} = useTable();
 
 		const showingCount = computed(() => {
 			// Don't show count if there are no items
@@ -118,6 +126,7 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 			onRowClick: onClick,
 			onSortChange,
 			onAlignChange,
+			onPinChange,
 			tableRowHeight,
 			page,
 			toPage,
@@ -233,10 +242,10 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 				},
 			);
 
-			const saveWidthsToLayoutOptions = debounce(() => {
-				layoutOptions.value = Object.assign({}, layoutOptions.value, {
-					widths: localWidths.value,
-				});
+			// Backoffice (D-241): takes the widths. A pin or an alignment within the 350 ms resets `localWidths`, and DR then
+			// saves no widths at all.
+			const saveWidthsToLayoutOptions = debounce((widths: { [field: string]: number }) => {
+				layoutOptions.value = Object.assign({}, layoutOptions.value, { widths });
 			}, 350);
 
 			const activeFields = computed<(Field & { key: string })[]>({
@@ -277,6 +286,8 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 							description,
 							width,
 							align: layoutOptions.value?.align?.[field.key] || 'left',
+							// Backoffice (D-241): shown first by Tabular.vue, the order of the fields stays.
+							pinned: layoutOptions.value?.pinned?.includes(field.key) ?? false,
 							field: {
 								display: field.meta?.display || getDefaultDisplayForType(field.type),
 								displayOptions: field.meta?.display_options,
@@ -299,7 +310,7 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 
 					localWidths.value = widths;
 
-					saveWidthsToLayoutOptions();
+					saveWidthsToLayoutOptions(widths);
 
 					fields.value = val.map((header) => header.value);
 				},
@@ -326,6 +337,7 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 				tableRowHeight,
 				onSortChange,
 				onAlignChange,
+				onPinChange,
 				activeFields,
 				getFieldDisplay,
 			};
@@ -351,6 +363,15 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 						...(layoutOptions.value?.align ?? {}),
 						[field]: align,
 					},
+				});
+			}
+
+			// Backoffice (D-241)
+			function onPinChange(field: string, pinned: boolean) {
+				const others = (layoutOptions.value?.pinned ?? []).filter((key) => key !== field);
+
+				layoutOptions.value = Object.assign({}, layoutOptions.value, {
+					pinned: pinned ? [...others, field] : others,
 				});
 			}
 

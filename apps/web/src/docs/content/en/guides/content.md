@@ -18,6 +18,10 @@ delete. You only see the collections and fields your role is allowed to read.
 - **Layout**: open the right sidebar (the **i** button) to switch the layout between table, cards, calendar, kanban and
   map, and to choose columns and sorting. The calendar layout also has **Color Field**: pick a color picker field to
   paint each event in the color of its item.
+- **Pin column**: in the table layout, click the header of a column and choose **Pin column**. A pinned column moves to
+  the start of the table and stays there while you scroll sideways; **Unpin column** puts it back in its place. The choice
+  is remembered like the column widths. Pin only a few columns on a narrow screen: when they are wider than the screen,
+  the other columns cannot be seen.
 - **Bookmarks**: after filtering, click the bookmark icon next to the title to save this view under a name; the bookmark
   shows in the menu on the left.
 
@@ -68,7 +72,7 @@ more. This layout is for viewing only: bars cannot be dragged to change dates.
 
 ### Spreadsheet
 
-Like the table layout, with cells you edit in place.
+Like the table layout, pinned columns included, with cells you edit in place.
 
 ![Spreadsheet layout of the Products collection: two changed price cells with a corner mark, one cell being edited, the Save bar above and the Add Item row at the end](./images/content-5.png)
 

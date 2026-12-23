@@ -1,8 +1,9 @@
 // T035 in a real browser (Reka menus and popovers): the tabular layout over the fixture API, rendered as the collection
 // screen does (`<component :is="layout.component" v-bind="layoutState">`, the actions and options slots likewise).
 import type { Filter } from '@directus/types';
-import { userEvent } from '@vitest/browser/context';
+import { page, userEvent } from '@vitest/browser/context';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
+import axe from 'axe-core';
 import { createPinia, type Pinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
@@ -18,6 +19,7 @@ import { useUserStore } from '../../stores/user.ts';
 import '../../styles/index.css';
 import { assertOnlyKnownRequests, calls, json, mockFixtureApi } from '../../test-utils/fetch.ts';
 import { type FixtureUser, loadSnapshot } from '../../test-utils/fixtures.ts';
+import { animationsDone } from '../../test-utils/ui-invariants.ts';
 import { createLayoutWrapper } from '../use-layout.ts';
 import tabular from './index.ts';
 
@@ -115,6 +117,11 @@ async function openHeaderMenu(index: number) {
 	await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull());
 }
 
+const menuItem = (key: string) =>
+	[...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) =>
+		el.textContent?.includes(i18n.global.t(key)),
+	)!;
+
 async function choose(text: string) {
 	const item = [...document.querySelectorAll<HTMLElement>('[role="menu"] [role^="menuitem"]')].find((el) =>
 		el.textContent?.includes(text),
@@ -196,9 +203,7 @@ test('header menu: sort, align, move left/right, width and hide', async () => {
 	expect(layoutOptions.value.align).toEqual({ title: 'right' });
 
 	await openHeaderMenu(3);
-	expect(
-		document.querySelectorAll<HTMLElement>('[role="menu"] [role="menuitem"]')[1]!.getAttribute('data-disabled'),
-	).toBe('');
+	expect(menuItem('move_right').getAttribute('data-disabled')).toBe('');
 	await choose(i18n.global.t('move_left'));
 	expect(layoutQuery.value.fields).toEqual(['body', 'date_published', 'title', 'status']);
 	await vi.waitFor(() => expect(headerTexts()).toEqual(['Body', 'Date Published', 'Title', 'Status']));
@@ -323,4 +328,84 @@ test('state slots: no-results with a user filter, no-items without, error with t
 	});
 	await mountTabular({}, false);
 	await vi.waitFor(() => expect(document.querySelector('[data-test="error"]')?.textContent).toBe('No access'));
+});
+
+/* D-241: pinned columns. */
+
+const WIDTHS = { body: 300, date_published: 300, status: 140, title: 160 };
+const scroller = () => document.querySelector<HTMLElement>('[data-fixed-header]')!;
+const headerButton = (index: number) => document.querySelectorAll<HTMLElement>('[data-reorder-handle] button')[index]!;
+
+test('pin a column by keyboard: it comes first and stays while the rest scrolls; unpin puts it back (D-241)', async () => {
+	await page.viewport(768, 800);
+	const { layoutQuery, layoutOptions } = await mountTabular({ layoutOptions: { widths: WIDTHS } });
+
+	const press = async (index: number, key: string) => {
+		headerButton(index).focus();
+		await userEvent.keyboard('{Enter}');
+		await vi.waitFor(() => expect(menuItem(key)).toBeDefined());
+		for (let i = 0; i < 9 && document.activeElement !== menuItem(key); i++) await userEvent.keyboard('{ArrowDown}');
+		expect(document.activeElement).toBe(menuItem(key));
+		await userEvent.keyboard('{Enter}');
+		await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull());
+	};
+
+	await press(2, 'pin_column');
+	expect(headerTexts()).toEqual(['Status', 'Body', 'Date Published', 'Title']);
+	expect(layoutOptions.value).toEqual({ widths: WIDTHS, pinned: ['status'] });
+	expect(layoutQuery.value).toBeNull();
+	await vi.waitFor(() => expect(document.activeElement).toBe(headerButton(0)));
+
+	// drag handle, select, Status, Body
+	const cells = [...document.querySelector<HTMLTableRowElement>('tbody tr')!.cells].slice(0, 4);
+	const lefts = () => cells.map((cell) => Math.round(cell.getBoundingClientRect().left));
+	const before = lefts();
+	scroller().scrollLeft = 120;
+	await new Promise((resolve) => requestAnimationFrame(resolve));
+	expect(lefts()).toEqual([...before.slice(0, 3), before[3]! - 120]);
+	expect(document.documentElement.scrollWidth).toBe(768);
+
+	await press(0, 'unpin_column');
+	expect(headerTexts()).toEqual(['Body', 'Date Published', 'Status', 'Title']);
+	expect(layoutOptions.value.pinned).toEqual([]);
+});
+
+test('pinned columns move among themselves; a move and a width leave the other fields where they are (D-241)', async () => {
+	const { layoutQuery, layoutOptions } = await mountTabular({ layoutOptions: { pinned: ['status', 'title'] } });
+	const off = (key: string) => menuItem(key).hasAttribute('data-disabled');
+
+	expect(headerTexts()).toEqual(['Status', 'Title', 'Body', 'Date Published']);
+	await openHeaderMenu(1);
+	expect([off('move_left'), off('move_right')]).toEqual([false, true]);
+	await choose(i18n.global.t('move_left'));
+	expect(layoutQuery.value.fields).toEqual(['body', 'date_published', 'title', 'status']);
+	expect(headerTexts()).toEqual(['Title', 'Status', 'Body', 'Date Published']);
+
+	await openHeaderMenu(2);
+	expect([off('move_left'), off('move_right')]).toEqual([true, false]);
+	await userEvent.fill(document.querySelector<HTMLInputElement>('[role="menu"] input[type="number"]')!, '200');
+	await userEvent.keyboard('{Enter}');
+	await vi.waitFor(() => expect(layoutOptions.value.widths?.body).toBe(200), { timeout: 5000 });
+	expect(layoutQuery.value.fields).toEqual(['body', 'date_published', 'title', 'status']);
+	expect(layoutOptions.value.pinned).toEqual(['status', 'title']);
+	await userEvent.keyboard('{Escape}');
+});
+
+test.each(['light', 'dark'])('%s: axe with a pinned column, a selected row and the table scrolled', async (scheme) => {
+	await page.viewport(768, 800);
+	document.documentElement.classList.toggle('dark', scheme === 'dark');
+
+	try {
+		const { selection } = await mountTabular({
+			layoutOptions: { widths: WIDTHS, pinned: ['title'] },
+		});
+		selection.value = [2];
+		await flushPromises();
+		scroller().scrollLeft = 120;
+		await animationsDone();
+		const { violations } = await axe.run({ include: scroller(), exclude: '.drag-handle' });
+		expect(violations.map((v) => `${v.id}: ${v.nodes.map((node) => node.target).join(' ')}`)).toEqual([]);
+	} finally {
+		document.documentElement.classList.remove('dark');
+	}
 });

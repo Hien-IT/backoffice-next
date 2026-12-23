@@ -176,6 +176,46 @@ test(
 	},
 );
 
+test(
+	'pin a column: first and in place while the rest scrolls, also after a reload; the fields keep their order (D-241)',
+	{ tag: '@core' },
+	async ({ page }) => {
+		await api.call('PATCH', `/presets/${seeded!.id}`, {
+			data: { layout_options: { tabular: { widths: { title: 900, date_published: 900 } } } },
+		});
+
+		await signIn(page);
+		await openCollection(page, 'bo_content');
+		let table = await waitForTable(page);
+		await table.getByRole('columnheader', { name: 'Status' }).getByRole('button').click();
+		await page.getByRole('menuitem', { name: 'Pin column' }).click();
+
+		await expect
+			.poll(async () => (await adminPresets('bo_content'))[0]?.layout_options?.tabular?.pinned)
+			.toEqual(['status']);
+		expect((await adminPresets('bo_content'))[0]!.layout_query).toEqual(seeded!.layout_query);
+
+		await page.reload();
+		table = await waitForTable(page);
+		const status = table.getByRole('columnheader', { name: 'Status' });
+		const title = table.getByRole('columnheader', { name: 'Title' });
+		const start = (await status.boundingBox())!;
+		expect(start.x).toBeLessThan((await title.boundingBox())!.x);
+
+		await table.evaluate((element) => (element.parentElement!.scrollLeft = 1000));
+		await expect.poll(async () => (await title.boundingBox())!.x).toBeLessThan(0);
+		expect((await status.boundingBox())!.x).toBe(start.x);
+
+		// Tab to a column under the pinned one brings it out.
+		await status.getByRole('button').focus();
+		await page.keyboard.press('Tab');
+		await expect(title.getByRole('button')).toBeFocused();
+		await expect
+			.poll(async () => (await title.getByRole('button').boundingBox())!.x)
+			.toBeGreaterThanOrEqual(start.x + start.width);
+	},
+);
+
 test('an API error shows the error state and the reset button (FR-028)', { tag: '@core' }, async ({ page }) => {
 	await signIn(page);
 	await page.route(/\/items\/bo_std\?(?!.*aggregate)/, (route) =>

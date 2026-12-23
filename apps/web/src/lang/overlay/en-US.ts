@@ -45,6 +45,9 @@ export default {
 	// Feature 014: keyboard path of the kanban, calendar and manual sort drag and drop (D-69).
 	move_left: 'Move left',
 	move_right: 'Move right',
+	// D-241: header menu of the table.
+	pin_column: 'Pin column',
+	unpin_column: 'Unpin column',
 	move_to_group: 'Move to group…',
 	move_item_to_group: 'Move {item} to group',
 	// Feature 014: sort announcement of the table count line (FR-115b, no DR key).

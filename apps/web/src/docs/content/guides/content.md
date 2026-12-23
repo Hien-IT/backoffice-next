@@ -17,6 +17,9 @@ collection và các trường mà vai trò của bạn được đọc.
   bằng nhóm "và", "hoặc".
 - **Bố cục**: mở thanh bên phải (nút **i**) để đổi bố cục giữa bảng, thẻ, lịch, kanban và bản đồ, chọn cột và cách sắp
   xếp. Bố cục lịch có thêm **Trường màu**: chọn một trường kiểu chọn màu để tô mỗi sự kiện bằng màu của bản ghi.
+- **Ghim cột**: ở bố cục bảng, bấm tiêu đề một cột rồi chọn **Ghim cột**. Cột ghim chuyển lên đầu bảng và đứng yên khi
+  bạn cuộn ngang; **Bỏ ghim cột** đưa cột về chỗ cũ. Lựa chọn được nhớ như độ rộng cột. Trên màn hình hẹp chỉ nên ghim ít
+  cột: phần cột ghim rộng hơn màn hình thì không xem được các cột còn lại.
 - **Dấu trang**: sau khi lọc, bấm biểu tượng dấu trang cạnh tiêu đề để lưu cách xem này với một tên; dấu trang hiện
   trong menu bên trái.
 
@@ -65,7 +68,7 @@ chỉ để xem: không kéo thanh để đổi ngày được.
 
 ### Bảng tính
 
-Như bố cục bảng, nhưng sửa được ngay trong ô.
+Như bố cục bảng, kể cả ghim cột, nhưng sửa được ngay trong ô.
 
 ![Bố cục Bảng tính của collection Sản phẩm: hai ô giá đã đổi có dấu ở góc, một ô đang sửa, thanh Lưu phía trên và dòng Thêm item ở cuối](./images/content-5.png)
 

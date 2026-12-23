@@ -1,4 +1,4 @@
-import { userEvent } from '@vitest/browser/context';
+import { page, userEvent } from '@vitest/browser/context';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, expect, test, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
@@ -181,4 +181,133 @@ test('showResize: the resize line is drawn inside the header cell, which clips i
 	expect(line.height).toBe('16px');
 	// elementFromPoint honours overflow clipping: a line outside the th would hit the next header cell.
 	expect(document.elementFromPoint(x, box.top + box.height / 2)).toBe(handle);
+});
+
+/* D-241: pinned columns. */
+
+const WIDE: BoTableColumn[] = [
+	{ key: 'name', label: 'Name', width: 120, pinned: true },
+	{ key: 'city', label: 'City', width: 100, pinned: true },
+	{ key: 'age', label: 'Age', width: 200 },
+	{ key: 'link', label: 'Link', width: 200 },
+	{ key: 'end', label: 'End', width: 200 },
+];
+
+async function mountPinned(dir = 'ltr') {
+	await page.viewport(800, 600);
+	mount(
+		{
+			render: () =>
+				h('div', { dir, style: 'width: 600px; height: 300px; display: flex; flex-direction: column' }, [
+					h(
+						BoTable,
+						{
+							columns: WIDE,
+							rows: ROWS,
+							showSelect: 'multiple',
+							modelValue: [2],
+							showManualSort: true,
+							manualSortKey: 'sort',
+							showResize: true,
+							allowHeaderReorder: true,
+							fixedHeader: true,
+							'onClick:row': () => undefined,
+						},
+						{ 'item.link': () => h('a', { href: '#x' }, 'a link') },
+					),
+				]),
+		},
+		{ global: { plugins: [i18n] }, attachTo: document.body },
+	);
+
+	const scroller = document.querySelector<HTMLElement>('[data-fixed-header]')!;
+	return { scroller, rows: [...document.querySelectorAll<HTMLTableRowElement>('table tr')] };
+}
+
+const left = (cell: Element) => Math.round(cell.getBoundingClientRect().left);
+
+test.each(['ltr', 'rtl'])(
+	'pinned columns stay in place, over the cells and handles that scroll, under the header (%s)',
+	async (dir) => {
+		const { scroller, rows } = await mountPinned(dir);
+		const pinnedCells = rows.slice(0, 4).flatMap((row) => [...row.cells].slice(0, 4));
+		const before = pinnedCells.map(left);
+		const age = left(rows[1]!.cells[4]!);
+
+		scroller.scrollLeft = dir === 'rtl' ? -150 : 150;
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(pinnedCells.map(left)).toEqual(before);
+		expect(Math.abs(left(rows[1]!.cells[4]!) - age)).toBe(150);
+
+		for (const cell of pinnedCells) {
+			const box = cell.getBoundingClientRect();
+			for (const x of [box.left + 3, box.right - 3]) {
+				expect(cell.contains(document.elementFromPoint(x, box.top + box.height / 2))).toBe(true);
+			}
+		}
+
+		scroller.scrollTop = 60;
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		const header = rows[0]!.cells[2]!;
+		const box = header.getBoundingClientRect();
+		expect(header.contains(document.elementFromPoint(box.left + 40, box.bottom - 4))).toBe(true);
+	},
+);
+
+test.each(['light', 'dark'])('pinned cells are opaque in the color of their row (%s)', async (scheme) => {
+	document.documentElement.classList.toggle('dark', scheme === 'dark');
+
+	try {
+		const { rows } = await mountPinned();
+		const color = (element: Element) => getComputedStyle(element).backgroundColor;
+		await userEvent.hover(rows[4]!.cells[5]!);
+
+		// A plain, the selected and the hovered row.
+		const colors = [rows[1]!, rows[2]!, rows[4]!].map((row) => {
+			for (const cell of [...row.cells].slice(0, 4)) expect(color(cell)).toBe(color(row));
+			expect(color(row)).toMatch(/^rgb\(/);
+			return color(row);
+		});
+
+		expect(colors[1]).not.toBe(colors[0]);
+		expect(colors[2]).toBe(colors[1]);
+		for (const cell of [...rows[0]!.cells].slice(0, 4)) expect(color(cell)).toMatch(/^rgb\(/);
+	} finally {
+		document.documentElement.classList.remove('dark');
+	}
+});
+
+test('a link or header button that gets the focus is not left under the pinned columns; a pinned one scrolls nothing', async () => {
+	const { scroller, rows } = await mountPinned();
+	const edge = () => rows[1]!.cells[3]!.getBoundingClientRect().right;
+
+	for (const target of [rows[1]!.cells[5]!.querySelector('a')!, rows[0]!.cells[4]!.querySelector('button')!]) {
+		scroller.scrollLeft = scroller.scrollWidth;
+		expect(target.getBoundingClientRect().left).toBeLessThan(edge());
+		target.focus();
+		await vi.waitFor(() => expect(target.getBoundingClientRect().left).toBeGreaterThanOrEqual(edge()));
+	}
+
+	scroller.scrollLeft = 150;
+	rows[0]!.cells[3]!.querySelector('button')!.focus();
+	await new Promise((resolve) => setTimeout(resolve, 100));
+	expect(scroller.scrollLeft).toBe(150);
+});
+
+test('a header is dropped among the pinned columns or among the others, not across', async () => {
+	const { rows } = await mountPinned();
+	const [, , name, city, age, link] = [...rows[0]!.cells];
+	const dataTransfer = new DataTransfer();
+
+	const drag = (type: string, target: Element) => {
+		const event = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer });
+		target.dispatchEvent(event);
+		return event.defaultPrevented;
+	};
+
+	drag('dragstart', name!.querySelector('[data-reorder-handle]')!);
+	expect([drag('dragover', city!), drag('dragover', age!)]).toEqual([true, false]);
+	drag('dragend', name!.querySelector('[data-reorder-handle]')!);
+	drag('dragstart', age!.querySelector('[data-reorder-handle]')!);
+	expect([drag('dragover', city!), drag('dragover', link!)]).toEqual([false, true]);
 });

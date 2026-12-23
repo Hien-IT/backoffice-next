@@ -149,6 +149,44 @@ test('setting the headers writes the fields at once and the widths after 350 ms'
 	expect(layoutOptions.value).toEqual({ widths: { title: 200, body: 144 } });
 });
 
+test('pinning writes the keys to the options and leaves the fields alone; a key that is no column is ignored (D-241)', async () => {
+	const { state, layoutQuery, layoutOptions } = await mountTabular({
+		layoutQuery: { fields: ['title', 'status', 'body'] },
+		layoutOptions: { align: { title: 'right' }, pinned: ['gone'] },
+	});
+
+	const pinned = () => state()['tableHeaders'].map((header: any) => [header.value, header.pinned]);
+
+	state()['onPinChange']('body', true);
+	await flushPromises();
+	expect(layoutOptions.value).toEqual({ align: { title: 'right' }, pinned: ['gone', 'body'] });
+	expect(layoutQuery.value.fields).toEqual(['title', 'status', 'body']);
+	expect(pinned()).toEqual([
+		['title', false],
+		['status', false],
+		['body', true],
+	]);
+
+	state()['onPinChange']('body', false);
+	await flushPromises();
+	expect(layoutOptions.value.pinned).toEqual(['gone']);
+	expect(pinned().flat()).not.toContain(true);
+});
+
+test('pinning right after a width change keeps the widths (D-241)', async () => {
+	const { state, layoutOptions } = await mountTabular({
+		layoutQuery: { fields: ['title', 'body'] },
+		layoutOptions: { widths: { title: 300, body: 144 } },
+	});
+
+	const [title, body] = state()['tableHeaders'];
+	state()['onUpdate:tableHeaders']([title, { ...body, width: 200 }]);
+	state()['onPinChange']('body', true);
+
+	await new Promise((resolve) => setTimeout(resolve, 400));
+	expect(layoutOptions.value).toEqual({ widths: { title: 300, body: 200 }, pinned: ['body'] });
+});
+
 test('selectAll, download, toPage and refresh', async () => {
 	const { state, selection } = await mountTabular();
 

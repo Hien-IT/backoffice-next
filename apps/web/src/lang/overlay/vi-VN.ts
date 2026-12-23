@@ -43,6 +43,9 @@ export default {
 	// Feature 014: keyboard path of the kanban, calendar and manual sort drag and drop (D-69).
 	move_left: 'Chuyển trái',
 	move_right: 'Chuyển phải',
+	// D-241: header menu of the table.
+	pin_column: 'Ghim cột',
+	unpin_column: 'Bỏ ghim cột',
 	move_to_group: 'Chuyển sang nhóm…',
 	move_item_to_group: 'Chuyển {item} sang nhóm',
 	// Feature 014: sort announcement of the table count line (FR-115b, no DR key).

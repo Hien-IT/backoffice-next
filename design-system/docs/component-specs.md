@@ -1154,11 +1154,19 @@ Built: `components/BoTable.vue`, `components/BoPagination.vue`,
 - Header button: the label, then `arrow_upward` / `arrow_downward` on the sorted column, else `arrow_drop_down` (`sm`,
   gray-500), `FOCUS`; it opens a Reka Dropdown menu (shared menu classes): radio group `sort_asc` / `sort_desc`
   (disabled when the column cannot sort), separator, radio group `left_align` / `center_align` / `right_align`,
-  separator, `move_left` / `move_right` (D-69, disabled at the ends), a width row (`field_width` text and a number input
+  separator, `pin_column` (icon `keep`) or `unpin_column` (`keep_off`) (D-241), `move_left` / `move_right` (D-69,
+  disabled at the ends and at the edge of the pinned columns), a width row (`field_width` text and a number input
   `h-8 w-24`, min 32, Enter applies), separator, `hide_field`. `aria-sort` stays on `th`.
 - Column reorder: the header content is draggable (`cursor-grab`), the target `th` shows `border-s-2 border-brand-500`;
   keyboard path = Move left / Move right, announced in a polite live region. Deviation: native HTML drag and drop on the
   header instead of vuedraggable on the header row, so the rows keep the only Draggable.
+- Pinned columns (D-241, owner 2026-12-24; column `pinned`, the caller puts them first): the drag handle, select and
+  pinned cells are `position: sticky` with an inline `inset-inline-start`, `z-2` in the row, `thead` `z-4`, the table
+  `isolate`. They take the row color (`bg-inherit`), so the rows are opaque then: `bg-white dark:bg-gray-dark`, hovered or
+  selected `bg-gray-50 dark:bg-gray-800`; header cells `bg-white dark:bg-gray-900`. Edge after the last one: a 1 px line,
+  `gray-300 dark:gray-700` (`after:`, a border of a collapsed table does not move with a sticky cell). A header is dropped
+  among the pinned or among the other columns only. A cell, link or button that gets the focus by keyboard scrolls out
+  from under them. Without a pinned column the table is unchanged.
 - Add column: the `header-append` cell holds an `ICON_BTN` `add` (`aria-label` and `title` `add_field`) opening a
   `POPOVER` (`w-80`, `align="end"`) with `FieldList` (fields already shown are disabled).
 - Manual sort: the 013 row drag handle; while the table is sorted manually each row also has a row menu (`ICON_BTN`
@@ -2687,9 +2695,9 @@ column widths and pagination, the form interfaces, Notice, the Discard dialog of
   above the grid, only while something is changed: the count (`role="status"`, always in the DOM), the reason why batch
   actions are off (question 6), `spreadsheet_cancel` (secondary), `spreadsheet_save` (primary, icon `check`).
 - Add row (question 4, redesigned by the owner 2026-12-24, mock-up A): the empty row at the end reads as one button: the
-  icon `add` in the select column and `spreadsheet_add_item` in the first cell, over the empty cells after it, both
-  `font-medium text-brand-600 dark:text-brand-400`; hover tints the whole row `bg-brand-50 dark:bg-brand-500/10` with a
-  pointer. A click anywhere in it, or Enter, F2 or typing in its first cell, opens the first text or number cell; the
+  icon `add` in the select column and `spreadsheet_add_item` in the first cell on screen (a pinned column first, D-241),
+  over the empty cells after it, both `font-medium text-brand-600 dark:text-brand-400`; hover tints the whole row
+  `bg-brand-50`, in dark `brand-500` 10% mixed into `gray-dark` (opaque for the pinned cells), with a pointer. A click anywhere in it, or Enter, F2 or typing in its first cell, opens the first text or number cell; the
   label is away while the row is edited, and a click on another cell then opens that cell. No text such as "Type here"
   and no dashed frame.
 - New rows: a row that was added reads "New" (`text-theme-xs font-medium text-brand-600 dark:text-brand-400`) in the

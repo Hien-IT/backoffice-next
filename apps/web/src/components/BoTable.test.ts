@@ -224,6 +224,23 @@ describe('BoTable', () => {
 		expect(row.attributes('tabindex')).toBeUndefined();
 	});
 
+	test('pinned columns are sticky with the columns before them; without one nothing is (D-241)', () => {
+		const props = { showSelect: 'multiple', showManualSort: true };
+		expect(mountTable(props).html()).not.toMatch(/position: sticky|--bo-pinned|isolate|bg-inherit/);
+
+		const pinned = [
+			{ ...columns[1]!, pinned: true },
+			{ ...columns[0]!, pinned: true },
+			{ key: 'id', label: 'Id' },
+		];
+		const wrapper = mountTable({ ...props, columns: pinned });
+
+		for (const row of ['thead tr', 'tbody tr']) {
+			const starts = [...wrapper.get(row).element.children].map((cell) => (cell as HTMLElement).style.insetInlineStart);
+			expect(starts.slice(0, 5).map((start) => start || null)).toEqual(['0px', '40px', '84px', '164px', null]);
+		}
+	});
+
 	test('rows are not focusable without a click:row listener', () => {
 		expect(mountTable().get('tbody tr').attributes('tabindex')).toBeUndefined();
 	});

@@ -70,8 +70,14 @@ afterEach(() => {
 	document.documentElement.classList.remove('dark');
 });
 
-async function mountGrid(props: Record<string, unknown> = {}, rows = 4, height = 'h-150', fields = FIELDS) {
-	const options = ref<Record<string, any> | null>(null);
+async function mountGrid(
+	props: Record<string, unknown> = {},
+	rows = 4,
+	height = 'h-150',
+	fields = FIELDS,
+	layoutOptions: Record<string, any> | null = null,
+) {
+	const options = ref(layoutOptions);
 	const query = ref<Record<string, any> | null>({ fields, sort: ['id'], page: 1, limit: 25 });
 	const selection = ref<(string | number)[]>([]);
 	let state: Record<string, any> = {};
@@ -572,6 +578,82 @@ test('768 px: the page does not scroll sideways, a cell reached by the keys is i
 	const { left, right } = document.activeElement!.getBoundingClientRect();
 	expect(left).toBeGreaterThanOrEqual(0);
 	expect(right).toBeLessThanOrEqual(768);
+});
+
+describe('pinned columns (D-241)', () => {
+	const scroller = () => document.querySelector<HTMLElement>('[data-fixed-header]')!;
+	const box = (element: Element) => element.getBoundingClientRect();
+	/** What is drawn in the middle of the height of a cell, `x` px from its start. */
+	const at = (element: Element, x: number) =>
+		document.elementFromPoint(box(element).left + x, box(element).top + box(element).height / 2);
+
+	async function mountPinned() {
+		await page.viewport(768, 800);
+		// Shown: amount, active, title, status, date_published, author.
+		await mountGrid({}, 4, 'h-150', FIELDS, { pinned: ['amount', 'active'], widths: { amount: 100, active: 100 } });
+		expect(
+			[...tableRows()[0]!.querySelectorAll('td[data-grid-col]')].map((td) => (td as HTMLElement).dataset['gridCol']),
+		).toEqual(['amount', 'active', 'title', 'status', 'date_published', 'author']);
+	}
+
+	test('the keys and Tab bring a cell out from under them; moving in them scrolls nothing', async () => {
+		await mountPinned();
+		const edge = () => box(cell(0, 'active')).right;
+		const end = () => (scroller().scrollLeft = scroller().scrollWidth);
+
+		end();
+		expect(box(cell(0, 'title')).left).toBeLessThan(edge());
+		cell(0, 'active').focus();
+		const scrolled = scroller().scrollLeft;
+		await userEvent.keyboard('{ArrowDown}{ArrowLeft}{ArrowUp}{ArrowRight}');
+		expect(active()).toBe('active');
+		expect(scroller().scrollLeft).toBe(scrolled);
+
+		await userEvent.keyboard('{ArrowRight}');
+		expect(active()).toBe('title');
+		await vi.waitFor(() => expect(box(cell(0, 'title')).left).toBeGreaterThanOrEqual(edge()));
+
+		// Tab from an open editor to the next cell that can be edited.
+		await open(0, 'active');
+		end();
+		await userEvent.keyboard('{Tab}');
+		await vi.waitFor(() => expect(cell(0, 'title').contains(document.activeElement)).toBe(true));
+		await vi.waitFor(() => expect(box(editor()!).left).toBeGreaterThanOrEqual(edge()));
+	});
+
+	test('an editor wider than its cell is over the next pinned cell; one that scrolls away is under them', async () => {
+		await mountPinned();
+		await open(0, 'amount');
+		expect(box(editor()!).width).toBeGreaterThan(box(cell(0, 'amount')).width + 50);
+		expect(editor()!.contains(at(cell(0, 'active'), 50))).toBe(true);
+		await userEvent.keyboard('{Escape}');
+
+		await open(1, 'title');
+		scroller().scrollLeft = 100;
+		await new Promise((resolve) => requestAnimationFrame(resolve));
+		expect(cell(1, 'active').contains(at(cell(1, 'active'), 80))).toBe(true);
+		await userEvent.keyboard('{Escape}');
+	});
+
+	test('"Add Item" is in the first shown column, over the pinned cell after it, and opens the first text cell', async () => {
+		await mountPinned();
+		const label = tableRows().at(-1)!.querySelector('[data-add-row]')!;
+		expect(cell(-1, 'amount').contains(label)).toBe(true);
+		await userEvent.click(label);
+		await vi.waitFor(() => expect(cell(-1, 'amount').contains(document.activeElement)).toBe(true));
+	});
+
+	test.each([[['amount']], [['amount', 'active']]])(
+		'"Add Item" is not cut by a pinned column narrower than its text (%s)',
+		async (pinned) => {
+			await page.viewport(768, 800);
+			await mountGrid({}, 4, 'h-150', FIELDS, { pinned, widths: { amount: 48, active: 100 } });
+			const label = tableRows().at(-1)!.querySelector('[data-add-row]')!;
+			expect(cell(-1, 'amount').contains(label)).toBe(true);
+			expect(box(label).right).toBeGreaterThan(box(cell(-1, 'amount')).right + 10);
+			expect(label.contains(at(label, box(label).width - 4))).toBe(true);
+		},
+	);
 });
 
 test.each(['light', 'dark'])('%s: axe on the grid, with changes, an open editor and an open list', async (scheme) => {

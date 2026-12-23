@@ -7,7 +7,11 @@
 // loads: the pagination shows once the count is there); `useShortcut('meta+a')` is a keydown on the table box.
 // Backoffice (spec 043, D-239): the Spreadsheet layout wraps this component: `grid` (grid mode of BoTable) and the
 // `cell`, `append` and `item-select` slots; without them nothing changes here.
+// Backoffice (D-241): "Pin column" / "Unpin column" in the header menu; pinned columns are shown first and stay in place
+// (BoTable), `tableHeaders` keeps the saved field order.
+import { moveInArray } from '@directus/utils';
 import type { AppCollection, Field, Filter, Item, PrimaryKey, ShowSelect } from '@directus/types';
+import { partition } from 'lodash-es';
 import {
 	DropdownMenuItem,
 	DropdownMenuRadioGroup,
@@ -64,6 +68,7 @@ interface Props {
 	search?: string | null | undefined;
 	onSortChange: (newSort: Sort | null) => void;
 	onAlignChange?: (field: string, align: Alignment) => void;
+	onPinChange?: (field: string, pinned: boolean) => void;
 	grid?: BoTableGrid | undefined;
 }
 
@@ -79,6 +84,7 @@ const props = withDefaults(defineProps<Props>(), {
 	filterUser: undefined,
 	search: undefined,
 	onAlignChange: () => undefined,
+	onPinChange: () => undefined,
 	grid: undefined,
 });
 
@@ -145,14 +151,17 @@ function removeField(fieldKey: string) {
 const headersByKey = computed(() => new Map(props.tableHeaders.map((header) => [header.value, header])));
 
 const columns = computed<BoTableColumn[]>(() =>
-	props.tableHeaders.map((header) => ({
-		key: header.value,
-		label: header.text,
-		width: header.width ?? null,
-		align: header.align ?? 'left',
-		sortable: header.sortable !== false,
-		description: header.description ?? null,
-	})),
+	partition(props.tableHeaders, 'pinned')
+		.flat()
+		.map((header) => ({
+			key: header.value,
+			label: header.text,
+			width: header.width ?? null,
+			align: header.align ?? 'left',
+			sortable: header.sortable !== false,
+			description: header.description ?? null,
+			pinned: !!header['pinned'],
+		})),
 );
 
 // The `field` part of a header (tabular/index.ts useTable) as RenderDisplay props.
@@ -170,28 +179,29 @@ function displayProps(key: string) {
 	};
 }
 
+// `next` has the pinned columns first: they, and the others, fill the places their kind has in the saved order.
 function onColumnsUpdate(next: BoTableColumn[]) {
+	const [pinned, others] = partition(next, 'pinned');
+
 	emit(
 		'update:tableHeaders',
-		next.map((column) => ({ ...headersByKey.value.get(column.key)!, width: column.width ?? null })),
+		props.tableHeaders.map((header) => {
+			const column = (header['pinned'] ? pinned : others).shift()!;
+			return { ...headersByKey.value.get(column.key)!, width: column.width ?? null };
+		}),
 	);
 }
 
 function moveColumn(index: number, offset: -1 | 1) {
-	const next = [...props.tableHeaders];
-	[next[index], next[index + offset]] = [next[index + offset]!, next[index]!];
-	emit('update:tableHeaders', next);
+	onColumnsUpdate(moveInArray(columns.value, index, index + offset));
 }
 
 // Minimum width 32 px as the table-header.vue resize.
 function setWidth(index: number, event: Event) {
 	const width = Number((event.target as HTMLInputElement).value);
 	if (!Number.isFinite(width) || width <= 0) return;
-	emit(
-		'update:tableHeaders',
-		props.tableHeaders.map((header, i) =>
-			i === index ? { ...header, width: Math.max(32, Math.round(width)) } : header,
-		),
+	onColumnsUpdate(
+		columns.value.map((column, i) => (i === index ? { ...column, width: Math.max(32, Math.round(width)) } : column)),
 	);
 }
 
@@ -323,11 +333,24 @@ const POPOVER =
 
 					<DropdownMenuSeparator :class="SEPARATOR" />
 
-					<DropdownMenuItem :disabled="index === 0" :class="ITEM" @select="moveColumn(index, -1)">
+					<DropdownMenuItem :class="ITEM" @select="onPinChange?.(column.key, !column.pinned)">
+						<BoIcon :name="column.pinned ? 'keep_off' : 'keep'" size="sm" :class="ITEM_ICON" />
+						{{ $t(column.pinned ? 'unpin_column' : 'pin_column') }}
+					</DropdownMenuItem>
+					<!-- A column moves among the pinned ones or among the others. -->
+					<DropdownMenuItem
+						:disabled="columns[index - 1]?.pinned !== column.pinned"
+						:class="ITEM"
+						@select="moveColumn(index, -1)"
+					>
 						<BoIcon name="arrow_back" size="sm" :class="ITEM_ICON" />
 						{{ $t('move_left') }}
 					</DropdownMenuItem>
-					<DropdownMenuItem :disabled="index === columns.length - 1" :class="ITEM" @select="moveColumn(index, 1)">
+					<DropdownMenuItem
+						:disabled="columns[index + 1]?.pinned !== column.pinned"
+						:class="ITEM"
+						@select="moveColumn(index, 1)"
+					>
 						<BoIcon name="arrow_forward" size="sm" :class="ITEM_ICON" />
 						{{ $t('move_right') }}
 					</DropdownMenuItem>
