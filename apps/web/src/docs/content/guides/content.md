@@ -70,11 +70,11 @@ chỉ để xem: không kéo thanh để đổi ngày được.
 
 Như bố cục bảng, kể cả ghim cột, nhưng sửa được ngay trong ô.
 
-![Bố cục Bảng tính của collection Sản phẩm: hai ô giá đã đổi có dấu ở góc, một ô đang sửa, thanh Lưu phía trên và dòng Thêm item ở cuối](./images/content-5.png)
+![Bố cục Bảng tính của collection Sản phẩm: hai ô giá đã đổi có dấu ở góc, một ô đang sửa, thanh Lưu phía trên và dòng cuối có khung chờ nhập ở từng cột](./images/content-5.png)
 
 1. Bấm đúp một ô, hoặc chọn ô rồi nhấn **Enter** hay **F2**. Nhấn **Enter** để giữ giá trị, **Esc** để bỏ, **Tab** để
    sang ô kế.
-2. Bấm **Thêm item** ở cuối bảng rồi nhập để thêm bản ghi mới.
+2. Bấm một khung nét đứt ở dòng cuối bảng rồi nhập để thêm bản ghi mới. Mỗi khung ghi tên cột của nó.
 3. Bấm **Lưu thay đổi** để ghi tất cả, hoặc **Hủy thay đổi** để bỏ.
 
 Thay đổi **chỉ được lưu khi bấm Lưu thay đổi**. Khi còn thay đổi chưa lưu, trang hỏi lại trước khi bạn sang trang khác, đổi

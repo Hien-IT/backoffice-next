@@ -80,7 +80,7 @@ function onFocusout(event: FocusEvent) {
 	<div
 		ref="root"
 		data-grid-editor
-		class="absolute start-0 -top-px z-1 w-full min-w-56 in-[tr:last-child]:-top-0.5 rounded-lg bg-white text-start whitespace-normal dark:bg-gray-900"
+		class="absolute start-0 -top-px z-1 w-full in-[tr:last-child]:-top-0.5 rounded-lg bg-white text-start whitespace-normal dark:bg-gray-900"
 		@keydown.capture="onKeydown"
 		@focusout="onFocusout"
 	>

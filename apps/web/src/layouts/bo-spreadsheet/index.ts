@@ -98,6 +98,9 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 
 		const newRowsAllowed = computed(() => createAllowed.value && createFields.value.size > 0);
 
+		/** A column a new row has a value in, also while saving. */
+		const canCreate = (field: string) => createFields.value.has(field);
+
 		const canEdit = (key: PrimaryKey, field: string) =>
 			!saving.value && (isNewRow(key) ? createFields.value : updateFields.value).has(field);
 
@@ -435,6 +438,7 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 			hasEdits,
 			confirmOpen,
 			loadFailed: computed(() => !!error.value),
+			canCreate,
 			canEdit,
 			isNewRow,
 			isEmptyRow,

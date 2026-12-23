@@ -2689,20 +2689,25 @@ column widths and pagination, the form interfaces, Notice, the Discard dialog of
   no background (gray-500 on brand-50 is 4.46:1).
 - Cell, error: an `error-600 dark:error-400` outline, the icon `error` before the value (added while building: color is
   not the only sign) and the message as sr-only text, `title` and `aria-describedby`; under the control while editing.
-- Editor (question 2): the interface of the field over the cell (`absolute z-1 min-w-56`), so the row keeps its height; the
-  smallest row height is `cozy` (43 px).
+- Editor (question 2): the interface of the field over the cell (`absolute z-1 min-w-56`; `min-w-36`
+  in a new row, so that the box or value beside it stays in sight), so the row keeps its height; the smallest row height
+  is `cozy` (43 px).
 - Save bar (question 3): `sticky top-(--bo-sticky-top,0px) z-3 rounded-xl border bg-white px-4 py-2 dark:bg-gray-900`
   above the grid, only while something is changed: the count (`role="status"`, always in the DOM), the reason why batch
   actions are off (question 6), `spreadsheet_cancel` (secondary), `spreadsheet_save` (primary, icon `check`).
-- Add row (question 4, redesigned by the owner 2026-12-24, mock-up A): the empty row at the end reads as one button: the
-  icon `add` in the select column and `spreadsheet_add_item` in the first cell on screen (a pinned column first, D-241),
-  over the empty cells after it, both `font-medium text-brand-600 dark:text-brand-400`; hover tints the whole row
-  `bg-brand-50`, in dark `brand-500` 10% mixed into `gray-dark` (opaque for the pinned cells), with a pointer. A click anywhere in it, or Enter, F2 or typing in its first cell, opens the first text or number cell; the
-  label is away while the row is edited, and a click on another cell then opens that cell. No text such as "Type here"
-  and no dashed frame.
-- New rows: a row that was added reads "New" (`text-theme-xs font-medium text-brand-600 dark:text-brand-400`) in the
-  select column and has a `close` button in the `item-append` column. One click or typing edits its cells; the cells of
-  an item keep double click, Enter and F2.
+- Add row (question 4, redesigned by the owner 2026-12-24, mock-up B "a waiting box in each column"; mock-up A, one "Add
+  Item" button over the row, was used for a few hours): the empty row at the end has the icon `add` (brand-600 dark:brand-400,
+  `title` = `spreadsheet_add_item`) in the select column and, in every cell that can have a value, a dashed box with the name
+  of the column: `rounded-lg border border-dashed border-gray-300 px-2 py-1.5 text-theme-xs text-gray-500
+  dark:border-gray-600 dark:text-gray-400`, hovered `border-brand-500 text-brand-600` (dark `brand-400` both), `cursor-text`.
+  A press on a box opens that cell, on the icon the first text or number cell on screen (a pinned column first, D-241);
+  Enter, F2 or typing in a cell opens it. The boxes of the other cells stay while one is edited. The box is `aria-hidden`:
+  the cell already has the column name as sr-only text.
+- New rows: a row that was added keeps the boxes of its cells without a value, reads "New" (`text-theme-xs font-medium
+  text-brand-600 dark:text-brand-400`) in the select column and has a `close` button in the `item-append` column. One press
+  or typing edits its cells; the cells of an item keep double click, Enter and F2.
+- Presses act on mousedown, not on click: taking the value of the open editor may show the Save bar, which moves the grid
+  74 px away from the pointer before the button is up.
 - Opening an item (question 5): the `launch` link in the `item-append` column. A changed row that left the page after a
   reload stays, with the icon `visibility_off` (`text-warning-700 dark:text-warning-400`) and its text as `title` (added
   while building).

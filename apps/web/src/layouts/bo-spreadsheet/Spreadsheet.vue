@@ -42,6 +42,7 @@ const props = defineProps<{
 	changeCount: number;
 	hasEdits: boolean;
 	confirmOpen: boolean;
+	canCreate: (field: string) => boolean;
 	canEdit: (key: PrimaryKey, field: string) => boolean;
 	isNewRow: (key: PrimaryKey) => boolean;
 	isEmptyRow: (key: PrimaryKey) => boolean;
@@ -113,12 +114,8 @@ function rowOf(element: HTMLElement): Item | undefined {
 
 function edit(cell: HTMLElement): boolean {
 	const row = rowOf(cell);
-	if (!row) return false;
-	const key = keyOf(row);
-	return props.startEdit(key, cell.dataset['gridCol']!) || (props.isEmptyRow(key) && editFirst(key));
+	return !!row && props.startEdit(keyOf(row), cell.dataset['gridCol']!);
 }
-
-const editFirst = (key: PrimaryKey) => !!firstField.value && props.startEdit(key, firstField.value);
 
 function onDblclick(event: MouseEvent) {
 	const target = event.target as HTMLElement;
@@ -126,18 +123,26 @@ function onDblclick(event: MouseEvent) {
 	if (cell && !target.closest('[data-grid-editor]')) edit(cell);
 }
 
-/** The row that was edited when the mouse button went down: its editor is closed again by the time of the click. */
-let editedOnPress: PrimaryKey | undefined;
-
-/** One click edits a cell of a new row; the empty row is one button ("Add Item") that opens its first cell. */
-function onClick(event: MouseEvent) {
+/**
+ * One press edits a cell of a new row; the plus icon of the empty row opens its first cell. On mousedown, not on click: a
+ * value taken from the open editor may show the Save bar, which moves the grid away from the pointer.
+ */
+function onPress(event: MouseEvent) {
 	const target = event.target as HTMLElement;
 	const row = rowOf(target);
-	if (!row || target.closest('[data-grid-editor], button')) return;
+	if (event.button !== 0 || !row || target.closest('[data-grid-editor], button')) return;
 
-	const cell = target.closest<HTMLElement>('td[data-grid-col]');
-	if (props.isEmptyRow(keyOf(row)) && editedOnPress !== keyOf(row)) editFirst(keyOf(row));
-	else if (cell && props.isNewRow(keyOf(row))) props.startEdit(keyOf(row), cell.dataset['gridCol']!);
+	const key = keyOf(row);
+	if (!props.isNewRow(key)) return;
+
+	const pressed = target.closest<HTMLElement>('td[data-grid-col]')?.dataset['gridCol'];
+	const field = pressed ?? (props.isEmptyRow(key) ? firstField.value : undefined);
+	if (!field || !props.canEdit(key, field)) return;
+
+	event.preventDefault();
+	// An open editor gives its value when it loses the focus; both in one render.
+	cellOf(key, field)?.focus();
+	props.startEdit(key, field);
 }
 
 async function closeEditor(accept: boolean, focus: 'cell' | 'next' | 'previous' | null) {
@@ -170,17 +175,11 @@ function errorOf(row: Item, field: string): string | undefined {
 
 const errorId = (row: Item, field: string) => `${id}-${keyOf(row)}-${field}`;
 
-/** The cell the empty row opens: a text or number box if there is one, so that typing works at once. */
+/** The cell the plus icon opens: a text or number box if there is one, so that typing works at once. */
 const firstField = computed(() => {
-	const last = props.rows.at(-1);
-	if (!last || !props.isEmptyRow(keyOf(last))) return undefined;
-	const editable = shownFields.value.filter((field) => props.canEdit(keyOf(last), field));
+	const editable = shownFields.value.filter(props.canCreate);
 	return editable.find((name) => isTyped(props.fieldsInCollection.find(({ field }) => field === name)!)) ?? editable[0];
 });
-
-/** "Add Item" of the empty row, away while the row is edited. */
-const isAddRow = (row: Item) => props.isEmptyRow(keyOf(row)) && props.editing?.key !== keyOf(row);
-const isLabelCell = (row: Item, field: string) => isAddRow(row) && field === shownFields.value[0];
 
 // relative: the editor, the mark and the sr-only texts are placed in the cell, not in the page. scroll-mt: a focused
 // cell is not left under the sticky header.
@@ -201,8 +200,7 @@ const grid = computed<BoTableGrid | undefined>(() => {
 			return {
 				tabindex: -1,
 				'data-grid-col': field,
-				// Enter on the "Add Item" cell opens the row, also when its own field cannot be edited.
-				'aria-readonly': props.canEdit(keyOf(row), field) ? 'false' : isLabelCell(row, field) ? undefined : 'true',
+				'aria-readonly': props.canEdit(keyOf(row), field) ? 'false' : 'true',
 				'aria-invalid': error ? 'true' : undefined,
 				'aria-describedby': error ? errorId(row, field) : undefined,
 				class: [CELL, error ? CELL_INVALID : ''],
@@ -287,10 +285,9 @@ async function onRemoveNewRow(row: Item) {
 	gridElement.value?.querySelector('tbody')?.rows[index]?.querySelector<HTMLElement>('td[data-grid-col]')?.focus();
 }
 
-// The row is drawn by the table: one tint over all its cells, the checkbox and the last column included. Opaque in dark
-// too: pinned cells (D-241) take the color of the row.
-const ADD_ROW =
-	'[&_tr:has([data-add-row])]:cursor-pointer [&_tr:has([data-add-row]):hover]:bg-brand-50 dark:[&_tr:has([data-add-row]):hover]:bg-[color-mix(in_srgb,var(--color-brand-500)_10%,var(--color-gray-dark))]';
+/** The box of a cell of a new row that has no value yet. */
+const WAITING =
+	'block cursor-text truncate rounded-lg border border-dashed border-gray-300 px-2 py-1.5 text-theme-xs text-gray-500 hover:border-brand-500 hover:text-brand-600 dark:border-gray-600 dark:text-gray-400 dark:hover:border-brand-400 dark:hover:text-brand-400';
 
 const ROW_BTN =
 	'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400';
@@ -340,17 +337,15 @@ const ROW_BTN =
 		<div
 			ref="gridElement"
 			class="min-h-0 flex-1"
-			:class="ADD_ROW"
 			@keydown.capture="gridMode && onKeydown($event)"
 			@focusin="gridMode && ((refocus = false), onFocusin($event))"
-			@mousedown.capture="editedOnPress = editing?.key"
-			@click.capture="gridMode && onClick($event)"
+			@mousedown.capture="gridMode && onPress($event)"
+			@click.capture="gridMode && $event.detail === 0 && onPress($event)"
 			@dblclick="gridMode && onDblclick($event)"
 		>
 			<Tabular v-bind="tabularProps()">
 				<template v-if="gridMode" #cell="{ item, column, display }">
-					<!-- "Add Item" runs over the empty cells after it. -->
-					<div :class="isEmptyRow(keyOf(item)) ? 'whitespace-nowrap' : 'truncate'">
+					<div class="truncate">
 						<!-- FR-049b: a cell is read with its column, a new row with its name. -->
 						<span class="sr-only">
 							{{ isNewRow(keyOf(item)) ? `${t('spreadsheet_new_row')}, ` : '' }}{{ column.label }}:
@@ -363,15 +358,14 @@ const ROW_BTN =
 							<BoIcon name="error" size="sm" class="me-1 align-middle" />
 							<span :id="errorId(item, column.key)" class="sr-only">{{ errorOf(item, column.key) }}</span>
 						</span>
-						<template v-if="isEmptyRow(keyOf(item))">
-							<span
-								v-if="isLabelCell(item, column.key)"
-								data-add-row
-								class="font-medium text-brand-600 dark:text-brand-400"
-							>
-								{{ t('spreadsheet_add_item') }}
-							</span>
-						</template>
+						<span
+							v-if="isNewRow(keyOf(item)) && !(column.key in item) && canCreate(column.key)"
+							aria-hidden="true"
+							data-waiting
+							:class="WAITING"
+						>
+							{{ column.label }}
+						</span>
 						<!-- The temporary key of a new row is not a value. -->
 						<RenderDisplay
 							v-else-if="!isNewRow(keyOf(item)) || (column.key in item && column.key !== primaryKeyField?.field)"
@@ -392,6 +386,7 @@ const ROW_BTN =
 						:model-value="editing!.value"
 						:label="column.label"
 						:error="errorOf(item, column.key)"
+						:class="isNewRow(keyOf(item)) ? 'min-w-36' : 'min-w-56'"
 						:primary-key="isNewRow(keyOf(item)) ? '+' : keyOf(item)"
 						@update:model-value="emit('update:editing', { ...editing!, value: $event, touched: true })"
 						@accept="closeEditor(true, $event)"
@@ -403,7 +398,12 @@ const ROW_BTN =
 					<span
 						class="-mx-2 flex items-center justify-center text-theme-xs font-medium text-brand-600 dark:text-brand-400"
 					>
-						<BoIcon v-if="isEmptyRow(keyOf(item))" name="add" />
+						<BoIcon
+							v-if="isEmptyRow(keyOf(item))"
+							name="add"
+							class="cursor-pointer"
+							:title="t('spreadsheet_add_item')"
+						/>
 						<template v-else>{{ t('spreadsheet_new') }}</template>
 					</span>
 				</template>

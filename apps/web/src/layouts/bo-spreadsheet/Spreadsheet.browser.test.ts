@@ -452,12 +452,20 @@ describe('save and discard', () => {
 	});
 });
 
+/** The names of the boxes that wait for a value, by row from the end. */
+const waiting = (row = -1) =>
+	[...tableRows().at(row)!.querySelectorAll('[data-waiting]')].map((box) =>
+		box.textContent!.trim().replace(/\s/g, ' '),
+	);
+
 describe('new rows', () => {
 	test('typing in the last row adds a row and another empty one; the button removes it', async () => {
 		const { state } = await mountGrid();
-		expect(cell(-1, 'title').textContent).toContain('Add Item');
+		expect(waiting()).toEqual(['Title', 'Status', 'Amount', 'Active', 'Date Published']);
 		await type(3, 'title', 'Fresh');
 		await vi.waitFor(() => expect(tableRows()).toHaveLength(5));
+		// A row that was added keeps the boxes of the cells without a value.
+		expect(waiting(3)).toEqual(['Status', 'Amount', 'Active', 'Date Published']);
 		await focused(() => cell(3, 'title'));
 		expect(tableRows()[3]!.textContent).toContain(i18n.global.t('spreadsheet_new'));
 
@@ -467,43 +475,49 @@ describe('new rows', () => {
 		await focused(() => cell(3, 'title'));
 	});
 
-	test.each(['the label', 'the plus icon', 'a date cell', 'a cell that cannot be edited'])(
-		'"Add Item": a click on %s opens the first text cell',
-		async (target) => {
-			await mountGrid({}, 4, 'h-150', ['author', 'date_published', 'title']);
-			const row = tableRows().at(-1)!;
-			expect(row.textContent).toContain('Add Item');
-			await userEvent.click(
-				{
-					'the label': row.querySelector('[data-add-row]')!,
-					'the plus icon': row.cells[0]!,
-					'a date cell': cell(-1, 'date_published'),
-					'a cell that cannot be edited': cell(-1, 'author'),
-				}[target]!,
-			);
-			await vi.waitFor(() => expect(cell(-1, 'title').contains(document.activeElement)).toBe(true));
-			expect(row.querySelector('[data-add-row]')).toBeNull();
-			await userEvent.keyboard('{Escape}');
-			await vi.waitFor(() => expect(row.querySelector('[data-add-row]')).not.toBeNull());
-		},
-	);
+	test('a press on a box opens its cell, the other boxes stay; none opens for a cell that cannot be edited', async () => {
+		await mountGrid();
+		const all = waiting();
 
-	test('"Add Item" being edited: a click on another cell opens that one, or none when it cannot be edited', async () => {
+		for (const field of ['amount', 'title', 'date_published']) {
+			await userEvent.click(cell(3, field).querySelector('[data-waiting]')!);
+			await vi.waitFor(() => expect(cell(3, field).contains(editor())).toBe(true));
+			await vi.waitFor(() => expect(editor()!.contains(document.activeElement)).toBe(true));
+			expect(waiting()).toEqual(all);
+		}
+
+		// The value of the cell beside it is not covered.
+		expect(editor()!.getBoundingClientRect().right).toBeLessThanOrEqual(
+			cell(3, 'date_published').getBoundingClientRect().right + 1,
+		);
+
+		await userEvent.click(cell(3, 'author'));
+		await vi.waitFor(() => expect(editor()).toBeNull());
+		expect(tableRows()).toHaveLength(4);
+	});
+
+	test('the plus icon opens the first text cell', async () => {
+		await mountGrid({}, 4, 'h-150', ['author', 'date_published', 'title']);
+		await userEvent.click(tableRows().at(-1)!.cells[0]!);
+		await vi.waitFor(() => expect(cell(-1, 'title').contains(document.activeElement)).toBe(true));
+	});
+
+	test('a press on the next cell with a value typed: that cell opens at once, though the Save bar moves the grid', async () => {
 		await mountGrid();
 		await userEvent.click(cell(3, 'title'));
 		await vi.waitFor(() => expect(cell(3, 'title').contains(document.activeElement)).toBe(true));
+		await userEvent.keyboard('Quick');
 
-		for (const field of ['amount', 'date_published']) {
-			await userEvent.click(cell(3, field));
-			await vi.waitFor(() => expect(cell(3, field).contains(editor())).toBe(true));
-			await vi.waitFor(() => expect(editor()!.contains(document.activeElement)).toBe(true));
-		}
+		const top = cell(3, 'amount').getBoundingClientRect().top;
+		await userEvent.click(cell(3, 'amount'), { delay: 100 });
+		expect(cell(3, 'amount').contains(editor())).toBe(true);
+		expect(cell(3, 'amount').getBoundingClientRect().top).toBeGreaterThan(top);
+		expect(cell(3, 'title').textContent).toContain('Quick');
+		await userEvent.keyboard('{Escape}');
 
-		// The open editor is wider than its cell: the end of the next one is free.
-		await userEvent.click(cell(3, 'author'), { position: { x: 130, y: 20 } });
-		await vi.waitFor(() => expect(tableRows()[3]!.textContent).toContain('Add Item'));
-		expect(editor()).toBeNull();
-		expect(tableRows()).toHaveLength(4);
+		// A click without a mouse, as from a screen reader.
+		cell(-1, 'title').click();
+		await vi.waitFor(() => expect(cell(-1, 'title').contains(editor())).toBe(true));
 	});
 
 	test('one click edits a cell of a row that was added', async () => {
@@ -528,20 +542,6 @@ describe('new rows', () => {
 		cell(0, 'title').focus();
 		await userEvent.keyboard('x');
 		expect(editor()).toBeNull();
-	});
-
-	test('"Add Item" by keyboard: Enter or typing in its cell opens the first text cell', async () => {
-		await mountGrid({}, 4, 'h-150', ['author', 'date_published', 'title']);
-		expect(cell(-1, 'author').hasAttribute('aria-readonly')).toBe(false);
-		await open(3, 'author');
-		expect(cell(3, 'title').contains(editor())).toBe(true);
-		await userEvent.keyboard('{Escape}');
-		await vi.waitFor(() => expect(editor()).toBeNull());
-
-		cell(3, 'author').focus();
-		await userEvent.keyboard('Fresh{Enter}');
-		await vi.waitFor(() => expect(tableRows()).toHaveLength(5));
-		expect(cell(3, 'title').textContent).toContain('Fresh');
 	});
 
 	test('a required field that is no column: the row names it', async () => {
@@ -635,25 +635,14 @@ describe('pinned columns (D-241)', () => {
 		await userEvent.keyboard('{Escape}');
 	});
 
-	test('"Add Item" is in the first shown column, over the pinned cell after it, and opens the first text cell', async () => {
-		await mountPinned();
-		const label = tableRows().at(-1)!.querySelector('[data-add-row]')!;
-		expect(cell(-1, 'amount').contains(label)).toBe(true);
-		await userEvent.click(label);
+	test('the plus icon opens the first text cell on screen; a box stays in a narrow pinned column', async () => {
+		await page.viewport(768, 800);
+		await mountGrid({}, 4, 'h-150', FIELDS, { pinned: ['amount'], widths: { amount: 48 } });
+		const waits = cell(-1, 'amount').querySelector('[data-waiting]')!;
+		expect(box(waits).right).toBeLessThanOrEqual(box(cell(-1, 'amount')).right);
+		await userEvent.click(tableRows().at(-1)!.cells[0]!);
 		await vi.waitFor(() => expect(cell(-1, 'amount').contains(document.activeElement)).toBe(true));
 	});
-
-	test.each([[['amount']], [['amount', 'active']]])(
-		'"Add Item" is not cut by a pinned column narrower than its text (%s)',
-		async (pinned) => {
-			await page.viewport(768, 800);
-			await mountGrid({}, 4, 'h-150', FIELDS, { pinned, widths: { amount: 48, active: 100 } });
-			const label = tableRows().at(-1)!.querySelector('[data-add-row]')!;
-			expect(cell(-1, 'amount').contains(label)).toBe(true);
-			expect(box(label).right).toBeGreaterThan(box(cell(-1, 'amount')).right + 10);
-			expect(label.contains(at(label, box(label).width - 4))).toBe(true);
-		},
-	);
 });
 
 test.each(['light', 'dark'])('%s: axe on the grid, with changes, an open editor and an open list', async (scheme) => {

@@ -197,12 +197,12 @@ function onFocusin(event: FocusEvent) {
 	if (pinned.value && target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
-// z: over what scrolls, the cell with an editor or label wider than it over the pinned cells after it, all of them
+// z: over what scrolls, the cell with an editor wider than it over the pinned cells after it, all of them
 // under the header.
 // The cells cover the outline of a focused row, so they draw its lines themselves.
 const PINNED = {
 	th: 'z-2 bg-white dark:bg-gray-900',
-	td: 'z-2 bg-inherit has-[[data-grid-editor],[data-add-row]]:z-3 group-focus-visible:shadow-[inset_0_2px,inset_0_-2px] group-focus-visible:shadow-brand-500 dark:group-focus-visible:shadow-brand-400',
+	td: 'z-2 bg-inherit has-[[data-grid-editor]]:z-3 group-focus-visible:shadow-[inset_0_2px,inset_0_-2px] group-focus-visible:shadow-brand-500 dark:group-focus-visible:shadow-brand-400',
 };
 const PINNED_EDGE =
 	'after:absolute after:inset-y-0 after:end-0 after:-z-1 after:w-px after:bg-gray-300 dark:after:bg-gray-700';
