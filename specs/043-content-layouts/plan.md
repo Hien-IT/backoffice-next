@@ -233,7 +233,7 @@ Cột "Đề xuất của plan" là điều plan sẽ làm nếu được duyệ
 | 20 | Ngân sách bundle | `BUDGET_043 = BUDGET_033 + 6 KB` gzip; lượt 1 đo, số khác thì báo | con số khác |
 | 21 | Chia lượt | ba lượt như bảng trên | - |
 | 22 | Icon và tên layout | `account_tree`, `view_timeline`, `table_view`; "Cây", "Dòng thời gian", "Bảng tính" | tên, icon khác (Q-61 câu 7) |
-| 23 | `use-navigation-guard.ts` (thêm sau analyze) | không sửa trong 043; `beforeunload` hỏng thì dừng và báo (research R6.6) | sửa composable chung, trang item cũng đổi |
+| 23 | `use-navigation-guard.ts` (thêm sau analyze) | không sửa trong 043; `beforeunload` hỏng thì dừng và báo (research R6.6) | sửa composable chung, trang item cũng đổi. **Chủ dự án chọn phương án này 2026-12-24** (D-240, spec 014) |
 
 **Đã chốt sau `/speckit.analyze` 2026-12-23** (chủ dự án: "Sửa tất cả"): M2 và SC-002 đo trên 10 triệu dòng, theo
 Nguyên tắc X.

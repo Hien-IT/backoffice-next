@@ -416,7 +416,7 @@ export default {
 	password_lockout_attempts_note:
 		'Số lần đăng nhập sai liên tiếp, từ 1 đến 100, đếm trong khoảng Số phút khóa tạm. Sai mật khẩu, sai mã OTP và passkey không hợp lệ đều tính.',
 	password_lockout_note:
-		'Để trống cả hai nếu policy này không đặt khóa tạm. Khóa tạm của policy mặc định vẫn áp dụng. Hết thời gian, tài khoản tự mở lại, khác trạng thái Tạm ngưng.',
+		'Từ 1 đến 1440 phút. Để trống cả hai nếu policy này không đặt khóa tạm. Khóa tạm của policy mặc định vẫn áp dụng. Hết thời gian, tài khoản tự mở lại, khác trạng thái Tạm ngưng.',
 	user_locked_until:
 		'Tài khoản này bị khóa tạm do đăng nhập sai nhiều lần, tới {date}. Khác trạng thái Tạm ngưng, khóa này tự hết.',
 	unlock: 'Mở khóa',

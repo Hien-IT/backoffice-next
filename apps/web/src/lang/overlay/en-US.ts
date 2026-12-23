@@ -426,7 +426,7 @@ export default {
 	password_lockout_attempts_note:
 		'Failed logins in a row, 1 to 100, counted within the lockout duration. A wrong password, a wrong one-time code and a failed passkey all count.',
 	password_lockout_note:
-		'Leave both empty to set no temporary lockout in this policy. The temporary lockout of the default policy still applies. When the time is up the account opens again by itself, unlike Suspended.',
+		'1 to 1440 minutes. Leave both empty to set no temporary lockout in this policy. The temporary lockout of the default policy still applies. When the time is up the account opens again by itself, unlike Suspended.',
 	user_locked_until:
 		'This account is temporarily locked after failed logins until {date}. Unlike Suspended, this lock ends by itself.',
 	unlock: 'Unlock',

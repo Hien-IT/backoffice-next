@@ -4,7 +4,6 @@
 // whole or not at all by the API.
 import type { Field, Item, PrimaryKey } from '@directus/types';
 import { getEndpoint } from '@directus/utils';
-import { useEventListener } from '@vueuse/core';
 import { isNil } from 'lodash-es';
 import { computed, defineAsyncComponent, type Ref, ref, toRefs, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -220,11 +219,6 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 		}
 
 		watch(collection, discardEdits);
-
-		// useNavigationGuard listens on the document, which gets no `beforeunload`.
-		useEventListener(window, 'beforeunload', (event) => {
-			if (hasEdits.value) event.preventDefault();
-		});
 
 		/* -------------------------------------------------------------- ask before the changes are lost (FR-042) */
 

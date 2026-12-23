@@ -162,7 +162,7 @@ Directus app; so body `POST`/`PATCH`/`DELETE /items/*` (sau JSON round-trip, b�
 4. **Given** API trả `FAILED_VALIDATION`, **When** lưu, **Then** form hiện lỗi tổng hợp và theo field (013), không rời
    trang; lỗi khác hiện hộp thoại lỗi.
 5. **Given** có thay đổi chưa lưu, **When** bấm link khác (kể cả đổi `?version=`), **Then** hộp `unsaved_changes` với
-   "Bỏ thay đổi" / "Tiếp tục sửa"; đóng tab thì `beforeunload` của trình duyệt như Directus.
+   "Bỏ thay đổi" / "Tiếp tục sửa"; đóng tab thì trình duyệt hỏi (`beforeunload`, D-240).
 6. **Given** collection có `archive_field`, **When** bấm archive, **Then** hỏi xác nhận, `PATCH` giá trị
    `archive_value`, về danh sách; item đã archive thì nút là unarchive và ở lại trang; không có quyền thì nút khóa với
    tooltip `not_allowed`.
@@ -679,7 +679,7 @@ Directus app qua proxy (`tests/directus-app-e2e`) và app mới, so body ghi.
   `directus_versions`); nút lưu khóa (`disabled`) với tooltip `not_allowed`; form `disabled` vẫn có menu field (xem/chép
   giá trị thô) như Directus.
 - **FR-057**: Rời trang khi `hasEdits` (cờ của 013 FR-084) PHẢI hỏi `unsaved_changes` (`use-edits-guard`: so cả query
-  `version`; "Bỏ thay đổi" đi tiếp, "Tiếp tục sửa" ở lại); `beforeunload` khi đóng tab; "bỏ thay đổi" trong menu xóa
+  `version`; "Bỏ thay đổi" đi tiếp, "Tiếp tục sửa" ở lại); `beforeunload` khi đóng tab (D-240); "bỏ thay đổi" trong menu xóa
   `edits`.
 - **FR-058**: Singleton (`collection-or-item.vue`): `GET /items/:collection` là item; không có thì form với mặc định; mọi
   lưu là `PATCH`; không có nút quay lại; breadcrumb "Content"; `/content/<singleton>/<pk>` → không tìm thấy; khóa chính
@@ -954,6 +954,7 @@ D-66 (notice tại chỗ thay snackbar, tới 018) áp dụng cho mọi màn c�
 | D-225 | Nút quay lại của trang item | Có lịch sử trong app (`history.state.back`) thì lùi lịch sử trình duyệt, không có thì mở trang collection (`routes/item.vue:627-635`) | Luôn mở trang collection (giữ `?bookmark=`), như trang file | Ngay sau đăng nhập, trang trước là trang login nên nút quay lại mở trang login (chủ dự án, 2026-12-10) | khác | — |
 | D-232 | Tiêu đề trang item (có `display_template`) và tiêu đề drawer item | Chỉ giá trị của display template | `<Tên collection>: ` màu nhạt (gray-500, dark gray-400) trước giá trị, nối bằng khoảng trắng không ngắt; tên lấy từ `collection_names_singular.<collection>` nếu có bản dịch, không thì tên collection của store; không có collection thì không thêm | Như Directus 12 (#28078), owner duyệt 2026-12-12 | khác | — |
 | D-233 | Layout calendar: tùy chọn `colorField` trong `layout_options` | Không có; mọi sự kiện cùng màu brand | Ô chọn "Color Field" (chỉ field có interface `select-color`, có Deselect); field được đọc kèm danh sách; sự kiện có giá trị màu lấy màu đó làm nền, chữ gray-900 hoặc trắng theo tương phản WCAG (như D-163; Directus 12 dùng YIQ), màu trong suốt mà kết quả khác giữa nền sáng và tối thì giữ màu chữ của trang; giá trị không phải màu thì như cũ; preset/bookmark lưu `colorField`, app Directus 11 bỏ qua khoá này | Như Directus 12 (#28366), owner duyệt 2026-12-12 | khác | — |
+| D-240 | Đóng hay tải lại tab khi còn thay đổi chưa lưu (mọi trang dùng `useEditsGuard`: item, file, user, dashboard, flow, các form Settings, Spreadsheet) | Không hỏi: `use-navigation-guard.ts` gắn `beforeunload` vào `document`, trình duyệt phát sự kiện này ở `window` (đọc code 11.17.4, chưa đo trên app Directus) | Trình duyệt hỏi trước khi đóng, bằng hộp hỏi của chính nó | Tránh mất thay đổi; chủ dự án yêu cầu 2026-12-24 (đo trên chromium: bản cũ đóng tab luôn) | khác | — |
 | D-124 | Giá trị gửi khi khôi phục revision có field `input-rich-text-html` khác nhau | Gửi HTML đã chèn thẻ tô màu diff (`<span class="comparison-diff--added">`), vì `processRichTextHtmlFields` ghi đè chính `incoming`/`base` mà `comparison-modal` dùng để khôi phục (đọc code 11.17.4, chưa đo) | Hiển thị diff như Directus; khôi phục gửi giá trị gốc trước khi chèn thẻ (`raw` của comparison) | Không ghi markup hiển thị vào dữ liệu | khác | — |
 | D-129 | Nút mở/đóng nhóm trong cây collection của sidebar | Mũi tên sau tên (`v-list-group`) | Mũi tên `expand_more` ở cuối dòng (xoay 180° khi mở); các mục cùng cấp thẳng hàng, mục con thụt 16 px so với cha (trước đó nút ở đầu dòng làm mục con lệch trái hơn icon của cha) | Owner 2026-10-21 | khác | — |
 | D-133 | Viền thẻ đang chọn của layout cards | Viền chọn của `v-card` | Viền brand 2px vẽ bên trong thẻ (`border-brand-500` + `ring-1 ring-inset`); trước đó `ring-2` vẽ ra ngoài bị khung cuộn của trang `fill` cắt mất ở thẻ sát mép | Owner 2026-10-21 (lỗi hiển thị) | khác | — |
@@ -992,6 +993,7 @@ D-66 (notice tại chỗ thay snackbar, tới 018) áp dụng cho mọi màn c�
 | D-225 | `modules/content/routes/ItemRoute.vue`: `back` luôn là `collectionRoute` (`ItemRoute.test.ts`) | Chủ dự án yêu cầu 2026-12-10 |
 | D-232 | `components/render/RenderTemplate.vue` prop `showCollectionName` (`.collection-name`, thay span canh dọc, căn baseline); bật ở `ItemRoute.vue` và `DrawerItem.vue`; `RenderTemplate.test.ts` | Owner duyệt (2026-12-12) |
 | D-233 | `layouts/calendar/index.ts` (`colorFields`, `colorField`, `getEventStyling`), `CalendarOptions.vue` (BoSelect `calendar_color_field`), `types.ts`, `calendar.css` (ô chọn của select mode theo màu chữ sự kiện); `index.test.ts`, `CalendarOptions.test.ts` | Owner duyệt (2026-12-12) |
+| D-240 | `composables/use-navigation-guard.ts` nghe `beforeunload` ở `window`; `use-edits-guard.test.ts`, `CollectionRoute.test.ts`; E2E `content-item.spec.ts` đóng tab thật trên chromium | Chủ dự án yêu cầu 2026-12-24 |
 | D-124 | `components/comparison/use-comparison.ts` (`raw`), `ComparisonModal.vue` (khôi phục đọc `raw`); `use-comparison.test.ts` | Chủ dự án duyệt, tech lead duyệt 2026-10-20 |
 | D-129 | `modules/content/components/NavigationItem.vue` (nút ở cuối dòng); `design-system/docs/layout-patterns.md` §9 | Owner yêu cầu (2026-10-21) |
 | D-133 | `layouts/cards/components/Card.vue`; `Cards.browser.test.ts`; `design-system/docs/component-specs.md` (Cards grid) | Owner yêu cầu (2026-10-21) |

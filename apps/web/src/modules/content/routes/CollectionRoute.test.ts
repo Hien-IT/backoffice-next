@@ -336,6 +336,14 @@ describe('CollectionRoute with changes not saved in the layout', () => {
 		expect(wrapper.findComponent(ExportSidebarDetail).props('importBlocked')).toBeUndefined();
 	});
 
+	test('closing the tab asks only while there are changes', async () => {
+		await open();
+		const leave = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+		expect(leave()).toBe(true);
+		hasEdits.value = false;
+		expect(leave()).toBe(false);
+	});
+
 	test('search and filter ask first: kept, the box shows the search in use again; discarded, they apply', async () => {
 		const { stand, search } = await open();
 		const input = search.get('input').element as HTMLInputElement;

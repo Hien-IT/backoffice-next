@@ -247,14 +247,6 @@ describe('changes', () => {
 		expect(state()['hasEdits']).toBe(false);
 		expect(writes).toEqual([]);
 	});
-
-	test('closing the tab asks only while there are changes', async () => {
-		const { state } = await mountState();
-		const leave = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
-		expect(leave()).toBe(false);
-		state()['setCell'](1, 'title', 'Changed');
-		expect(leave()).toBe(true);
-	});
 });
 
 describe('permissions and modes', () => {

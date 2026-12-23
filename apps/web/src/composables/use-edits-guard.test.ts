@@ -112,11 +112,11 @@ test('beforeunload is prevented only while there are edits', async () => {
 	const { hasEdits } = await setup(true);
 
 	const first = new Event('beforeunload', { cancelable: true });
-	document.dispatchEvent(first);
+	window.dispatchEvent(first);
 	expect(first.defaultPrevented).toBe(true);
 
 	hasEdits.value = false;
 	const second = new Event('beforeunload', { cancelable: true });
-	document.dispatchEvent(second);
+	window.dispatchEvent(second);
 	expect(second.defaultPrevented).toBe(false);
 });

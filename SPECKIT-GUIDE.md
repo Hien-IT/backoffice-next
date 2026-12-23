@@ -359,7 +359,7 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
 - **Feature 043** soạn ngày 2026-12-23 từ trao đổi với chủ dự án cùng ngày: chốt hai điểm (layout nội bộ của Backoffice,
   cả ba layout trong một feature), các điểm khác là đề xuất ở bảng cuối file của feature; chưa có số đo. Mã D-239, recipe
   Q-61, Q-62, Q-63 (D-238 và Q-60 là số cuối đã dùng trong repo ngày 2026-12-23); đã kiểm với Spec Kit 1.5.0. Ba lượt viết xong 2026-12-24; số đo ở `research.md`;
-  sau 043 mã D kế tiếp là D-240, recipe kế tiếp Q-64.
+  D-240 (hỏi trước khi đóng tab, spec 014, chủ dự án 2026-12-24) dùng ngay sau đó; mã D kế tiếp là D-241, recipe kế tiếp Q-64.
 
 Mỗi feature có một file riêng trong `docs/speckit/` (tách khỏi file này ngày 2026-12-05, nội dung giữ nguyên). Feature mới
 thêm file `docs/speckit/<số>-<tên thư mục spec>.md` và một dòng ở danh sách dưới.

@@ -110,7 +110,7 @@ test(
 	},
 );
 
-test('leaving with edits asks first (FR-084 of 013, FR-060)', { tag: '@core' }, async ({ page }) => {
+test('leaving with edits asks first (FR-084 of 013, FR-060)', { tag: '@core' }, async ({ page, browserName }) => {
 	await signIn(page);
 	await openItem(page, 'bo_content', 2);
 	await title(page).fill('unsaved');
@@ -121,6 +121,17 @@ test('leaving with edits asks first (FR-084 of 013, FR-060)', { tag: '@core' }, 
 	await expect(dialog).toBeVisible();
 	await dialog.getByRole('button', { name: 'Keep Editing' }).click();
 	await expect(page).toHaveURL(/\/bo_content\/2$/);
+
+	// D-240: closing the tab asks too, with the question of the browser. A real close: an event sent by a test also
+	// reaches a listener the browser never calls.
+	if (browserName === 'chromium') {
+		const asked = page.waitForEvent('dialog');
+		await page.close({ runBeforeUnload: true });
+		const question = await asked;
+		expect(question.type()).toBe('beforeunload');
+		await question.dismiss();
+		await expect(title(page)).toHaveValue('unsaved');
+	}
 
 	// D-101 of 016: no breadcrumb; the back button leaves the page.
 	await page.getByRole('link', { name: 'Back' }).click();
