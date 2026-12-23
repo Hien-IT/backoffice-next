@@ -75,11 +75,12 @@ function onFocusout(event: FocusEvent) {
 </script>
 
 <template>
+	<!-- The control is 1 px higher than the row: in the last one it ends with the row, or the table would scroll. -->
 	<!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- keys of the control inside -->
 	<div
 		ref="root"
 		data-grid-editor
-		class="absolute start-0 -top-px z-1 w-full min-w-56 rounded-lg bg-white text-start whitespace-normal dark:bg-gray-900"
+		class="absolute start-0 -top-px z-1 w-full min-w-56 in-[tr:last-child]:-top-0.5 rounded-lg bg-white text-start whitespace-normal dark:bg-gray-900"
 		@keydown.capture="onKeydown"
 		@focusout="onFocusout"
 	>

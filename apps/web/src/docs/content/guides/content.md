@@ -71,7 +71,7 @@ Như bố cục bảng, nhưng sửa được ngay trong ô.
 
 1. Bấm đúp một ô, hoặc chọn ô rồi nhấn **Enter** hay **F2**. Nhấn **Enter** để giữ giá trị, **Esc** để bỏ, **Tab** để
    sang ô kế.
-2. Nhập vào dòng trống ở cuối để thêm bản ghi mới.
+2. Bấm vào dòng trống ở cuối rồi nhập để thêm bản ghi mới.
 3. Bấm **Lưu thay đổi** để ghi tất cả, hoặc **Hủy thay đổi** để bỏ.
 
 Thay đổi **chỉ được lưu khi bấm Lưu thay đổi**. Khi còn thay đổi chưa lưu, trang hỏi lại trước khi bạn sang trang khác, đổi

@@ -74,7 +74,7 @@ Like the table layout, with cells you edit in place.
 
 1. Double-click a cell, or select it and press **Enter** or **F2**. Press **Enter** to keep the value, **Esc** to cancel,
    **Tab** to go to the next cell.
-2. Type in the empty row at the end to add a new item.
+2. Click the empty row at the end and type to add a new item.
 3. Click **Save Changes** to write everything, or **Discard** to drop it.
 
 Changes are **saved only when you click Save Changes**. While some are not saved, the page asks before you go to another

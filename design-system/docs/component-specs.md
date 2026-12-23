@@ -2309,7 +2309,7 @@ Approved by the owner and design owner on 2026-12-02.
   owner 2026-12-05: after Regex) (`input` for text, integer
   `input` with min/max for numbers, `boolean` for the four Require toggles, Regex in `font-mono`). Every field has a
   note (owner 2026-12-24): what it does and, for a number, the allowed range and that empty or 0 turns the rule off; the
-  lockout pair says once how to turn it off, under the duration (`password_lockout_note`, no range). Page header: icon
+  lockout pair says once how to turn it off, under the duration (`password_lockout_note`). Page header: icon
   `check` save (primary) and icon `delete` (hover danger) on an existing row (Q-8); API validation errors under the
   field and in the ValidationErrors notice; leaving with edits asks first like the other item pages.
 - Delete dialog: BoDialog `password_policy_delete_confirm` with `password_policy_in_use` and the list (System default,
@@ -2687,7 +2687,9 @@ column widths and pagination, the form interfaces, Notice, the Discard dialog of
   above the grid, only while something is changed: the count (`role="status"`, always in the DOM), the reason why batch
   actions are off (question 6), `spreadsheet_cancel` (secondary), `spreadsheet_save` (primary, icon `check`).
 - New rows (question 4): the empty row at the end has the icon `add` in the select column (added while building) and the
-  hint in its first editable cell, over the empty cells after it; a new row reads "New" (`text-theme-xs font-medium
+  hint in its first editable text or number cell, over the empty cells after it. One click edits a cell of a new row (a
+  click where nothing can be edited goes to the hint cell), and so does typing in it (owner 2026-12-24); the cells of an
+  item keep double click, Enter and F2; a new row reads "New" (`text-theme-xs font-medium
   text-brand-600 dark:text-brand-400`) in the select column and has a `close` button in the `item-append` column.
 - Opening an item (question 5): the `launch` link in the `item-append` column. A changed row that left the page after a
   reload stays, with the icon `visibility_off` (`text-warning-700 dark:text-warning-400`) and its text as `title` (added

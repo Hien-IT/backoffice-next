@@ -25,6 +25,11 @@ export function isEditable(field: Field): boolean {
 	return !!EDITABLE[meta?.interface ?? getDefaultInterfaceForType(type)]?.includes(type);
 }
 
+/** Whether the editor of an editable field is a text or number box, so that typing in its cell enters the text. */
+export function isTyped({ meta, type }: Field): boolean {
+	return ['input', 'input-multiline'].includes(meta?.interface ?? getDefaultInterfaceForType(type));
+}
+
 /** Whether two values of a field are the same once read as its type; an empty string is not null (FR-040). */
 export function isSameValue(type: string, a: unknown, b: unknown): boolean {
 	const left = a ?? null;

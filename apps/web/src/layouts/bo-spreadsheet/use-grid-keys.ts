@@ -5,7 +5,12 @@ import type { Ref } from 'vue';
 
 const TARGET = '[data-grid-col]';
 
-export function useGridKeys(root: Ref<HTMLElement | null>, startEdit: (cell: HTMLElement) => boolean) {
+export function useGridKeys(
+	root: Ref<HTMLElement | null>,
+	startEdit: (cell: HTMLElement) => boolean,
+	/** Typing in the cell edits it, as Enter does. */
+	editsOnTyping: (cell: HTMLElement) => boolean,
+) {
 	const targets = (parent: Element) => [...parent.querySelectorAll<HTMLElement>(TARGET)];
 	const currentCell = () => root.value?.querySelector<HTMLElement>(`tbody ${TARGET}[tabindex="0"]`) ?? null;
 
@@ -63,6 +68,9 @@ export function useGridKeys(root: Ref<HTMLElement | null>, startEdit: (cell: HTM
 			move(cell, event.key)?.focus();
 		} else if (cell.tagName === 'TD' && ['Enter', 'F2'].includes(event.key) && startEdit(cell)) {
 			event.preventDefault();
+			event.stopPropagation();
+		} else if (cell.tagName === 'TD' && event.key.length === 1 && editsOnTyping(cell) && startEdit(cell)) {
+			// Not prevented: the editor has the focus by the time the browser enters the character.
 			event.stopPropagation();
 		}
 	}

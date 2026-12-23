@@ -17,6 +17,7 @@ import { getItemRoute } from '../../utils/get-item-route.ts';
 import Tabular from '../tabular/Tabular.vue';
 import type { HeaderRaw, Sort } from '../tabular/types.ts';
 import SpreadsheetEditor from './SpreadsheetEditor.vue';
+import { isTyped } from './editable.ts';
 import { type Editing, type Errors, ROW, type SaveNotice } from './types.ts';
 import { useGridKeys } from './use-grid-keys.ts';
 
@@ -76,7 +77,10 @@ const keyOf = (row: Item): PrimaryKey => row[props.primaryKeyField?.field ?? 'id
 
 /* ------------------------------------------------------------------ cells */
 
-const { onKeydown, onFocusin, syncTabStop, currentCell, nextEditable } = useGridKeys(gridElement, edit);
+const { onKeydown, onFocusin, syncTabStop, currentCell, nextEditable } = useGridKeys(gridElement, edit, (cell) => {
+	const row = rowOf(cell);
+	return !!row && props.isNewRow(keyOf(row));
+});
 
 onMounted(syncTabStop);
 
@@ -94,8 +98,13 @@ function cellOf(key: PrimaryKey, field: string) {
 	return row?.querySelector<HTMLElement>(`[data-grid-col="${CSS.escape(field)}"]`) ?? null;
 }
 
+function rowOf(element: HTMLElement): Item | undefined {
+	const row = element.closest<HTMLTableRowElement>('tbody tr');
+	return row ? props.rows[row.sectionRowIndex] : undefined;
+}
+
 function edit(cell: HTMLElement): boolean {
-	const row = props.rows[(cell.closest('tr') as HTMLTableRowElement).sectionRowIndex];
+	const row = rowOf(cell);
 	return !!row && props.startEdit(keyOf(row), cell.dataset['gridCol']!);
 }
 
@@ -103,6 +112,18 @@ function onDblclick(event: MouseEvent) {
 	const target = event.target as HTMLElement;
 	const cell = target.closest<HTMLElement>('td[data-grid-col]');
 	if (cell && !target.closest('[data-grid-editor]')) edit(cell);
+}
+
+/** The empty row asks to type in it: one click edits a cell of a new row, or its hint cell where nothing can be edited. */
+function onClick(event: MouseEvent) {
+	const target = event.target as HTMLElement;
+	const row = rowOf(target);
+	if (!row || !props.isNewRow(keyOf(row)) || target.closest('[data-grid-editor], button')) return;
+
+	const cell = target.closest<HTMLElement>('td[data-grid-col]');
+	if (cell && edit(cell)) return;
+	const hint = props.isEmptyRow(keyOf(row)) && hintField.value ? cellOf(keyOf(row), hintField.value) : null;
+	if (hint) edit(hint);
 }
 
 async function closeEditor(accept: boolean, focus: 'cell' | 'next' | 'previous' | null) {
@@ -138,7 +159,9 @@ const errorId = (row: Item, field: string) => `${id}-${keyOf(row)}-${field}`;
 const hintField = computed(() => {
 	const last = props.rows.at(-1);
 	if (!last || !props.isEmptyRow(keyOf(last))) return null;
-	return props.tableHeaders.find((header) => props.canEdit(keyOf(last), header.value))?.value ?? null;
+	const editable = props.tableHeaders.map(({ value }) => value).filter((field) => props.canEdit(keyOf(last), field));
+	// "Type here" is not true for a date or a list.
+	return editable.find((name) => isTyped(props.fieldsInCollection.find(({ field }) => field === name)!)) ?? editable[0];
 });
 
 // relative: the editor, the mark and the sr-only texts are placed in the cell, not in the page. scroll-mt: a focused
@@ -288,12 +311,13 @@ const ROW_BTN =
 			<span :id="`${id}-hint`" class="sr-only">{{ $t('spreadsheet_edit_hint') }}</span>
 		</template>
 
-		<!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- keys and double click of the cells -->
+		<!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- keys and clicks of the cells -->
 		<div
 			ref="gridElement"
 			class="min-h-0 flex-1"
 			@keydown.capture="gridMode && onKeydown($event)"
 			@focusin="gridMode && ((refocus = false), onFocusin($event))"
+			@click="gridMode && onClick($event)"
 			@dblclick="gridMode && onDblclick($event)"
 		>
 			<Tabular v-bind="tabularProps()">

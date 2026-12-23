@@ -360,7 +360,11 @@ test('Spreadsheet: edit by keyboard, a new row, one Save writes both @core', asy
 	await gridCell(page, 0, 'title').press('ArrowDown');
 	await expect(gridCell(page, 1, 'title')).toBeFocused();
 	await typeInCell(page, 1, 'title', 'Research');
-	await typeInCell(page, 9, 'title', 'Fresh');
+	// The empty row: one click, then type.
+	await gridCell(page, 9, 'title').click();
+	await expect(gridCell(page, 9, 'title').getByRole('textbox')).toBeFocused();
+	await page.keyboard.type('Fresh');
+	await page.keyboard.press('Enter');
 	await expect(grid(page).locator('tbody tr')).toHaveCount(ROWS.length + 2);
 	await expect(grid(page).getByText('3 unsaved changes')).toBeVisible();
 	await expect(gridCell(page, 0, 'parent')).toHaveAttribute('aria-readonly', 'true');

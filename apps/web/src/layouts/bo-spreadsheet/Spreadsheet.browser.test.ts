@@ -70,9 +70,9 @@ afterEach(() => {
 	document.documentElement.classList.remove('dark');
 });
 
-async function mountGrid(props: Record<string, unknown> = {}, rows = 4, height = 'h-150') {
+async function mountGrid(props: Record<string, unknown> = {}, rows = 4, height = 'h-150', fields = FIELDS) {
 	const options = ref<Record<string, any> | null>(null);
-	const query = ref<Record<string, any> | null>({ fields: FIELDS, sort: ['id'], page: 1, limit: 25 });
+	const query = ref<Record<string, any> | null>({ fields, sort: ['id'], page: 1, limit: 25 });
 	const selection = ref<(string | number)[]>([]);
 	let state: Record<string, any> = {};
 	const Wrapper = createLayoutWrapper(spreadsheet);
@@ -205,6 +205,13 @@ describe('the grid', () => {
 		expect(height).toBeGreaterThanOrEqual(43);
 		await open(0, 'title');
 		expect(tableRows()[0]!.getBoundingClientRect().height).toBe(height);
+	});
+
+	test('the editor of the last row ends with the row, so that no scrollbar appears', async () => {
+		await mountGrid();
+		await open(3, 'title');
+		const bottom = (element: Element) => element.getBoundingClientRect().bottom;
+		expect(bottom(editor()!)).toBeLessThanOrEqual(bottom(cell(3, 'title')));
 	});
 
 	test('Enter on the link opens the item', async () => {
@@ -452,6 +459,42 @@ describe('new rows', () => {
 		await vi.waitFor(() => expect(tableRows()).toHaveLength(4));
 		expect(state()['hasEdits']).toBe(false);
 		await focused(() => cell(3, 'title'));
+	});
+
+	test('one click edits a cell of a new row; a click where nothing can be edited goes to the hint', async () => {
+		await mountGrid();
+		await userEvent.click(cell(3, 'title'));
+		await vi.waitFor(() => expect(cell(3, 'title').contains(document.activeElement)).toBe(true));
+		await userEvent.keyboard('Fresh{Enter}');
+		await vi.waitFor(() => expect(tableRows()).toHaveLength(5));
+		expect(cell(3, 'title').textContent).toContain('Fresh');
+
+		await userEvent.click(cell(3, 'amount'));
+		await vi.waitFor(() => expect(cell(3, 'amount').contains(document.activeElement)).toBe(true));
+		await userEvent.keyboard('{Escape}');
+		await vi.waitFor(() => expect(editor()).toBeNull());
+
+		await userEvent.click(cell(4, 'author'));
+		await vi.waitFor(() => expect(cell(4, 'title').contains(document.activeElement)).toBe(true));
+	});
+
+	test('typing in a cell of a new row enters the text, first character included; not in an item', async () => {
+		await mountGrid();
+		cell(3, 'title').focus();
+		await userEvent.keyboard('Fresh{Enter}');
+		await vi.waitFor(() => expect(tableRows()).toHaveLength(5));
+		expect(cell(3, 'title').textContent).toContain('Fresh');
+
+		cell(0, 'title').focus();
+		await userEvent.keyboard('x');
+		expect(editor()).toBeNull();
+	});
+
+	test('the hint is in the first text or number column', async () => {
+		await mountGrid({}, 4, 'h-150', ['date_published', 'status', 'amount', 'title']);
+		const hint = i18n.global.t('spreadsheet_new_row_hint');
+		expect(cell(-1, 'date_published').textContent).not.toContain(hint);
+		expect(cell(-1, 'amount').textContent).toContain(hint);
 	});
 
 	test('a required field that is no column: the row names it', async () => {

@@ -327,7 +327,7 @@ route, nhưng route đọc được state của layout qua `layoutRef.value?.sta
 
 [Inference] `use-navigation-guard.ts` gắn `beforeunload` vào `document`, trong khi trình duyệt phát sự kiện đó ở
 `window`; chưa thử. Lượt 3 kiểm việc đóng tab ở E2E; hỏng thì dừng và báo chủ dự án: sửa composable chung làm đổi cả
-trang item và nằm ngoài các file của plan (điểm 23 ở plan).
+trang item và nằm ngoài các file của plan (điểm 23 ở plan). (Đã sửa 2026-12-24, xem R15.)
 
 ### R6.7 Bàn phím (FR-043)
 
@@ -555,6 +555,10 @@ hướng dẫn khác không có câu nào về danh sách layout.
 test trình duyệt 93 file, 542 test đạt; `vue-tsc`, `tsc` của `apps/web-e2e`, ESLint 0 lỗi; `web:build` và `web:check-bundle`
 xanh; E2E `content-layouts-bo` và `content-layouts` xanh ở ba cấu hình (chromium).
 
-**Phát hiện, chưa sửa**: `apps/web/src/composables/use-navigation-guard.ts` nghe `beforeunload` ở `document`; sự kiện đó chỉ
-tới `window`, nên các trang dùng nó không hỏi khi đóng tab. Spreadsheet có listener riêng ở `window`. Sửa composable chung
-chờ chủ dự án (điểm 23 của `plan.md`).
+**Đã sửa sau khi viết xong (chủ dự án 2026-12-24)**: `apps/web/src/composables/use-navigation-guard.ts` nghe `beforeunload` ở
+`document`; sự kiện đó chỉ tới `window`, nên các trang dùng nó không hỏi khi đóng tab (đo bằng E2E đóng tab thật trên
+chromium). Composable chung giờ nghe ở `window` (D-240 của spec 014) và listener riêng của Spreadsheet được bỏ.
+
+Dòng trống của Spreadsheet ghi "Type here to add an item" nhưng chỉ vào sửa bằng Enter, F2 hoặc bấm đúp, và chữ gợi ý nằm ở cột
+ngày khi cột đó đứng đầu. Giờ một lần bấm hoặc gõ chữ là vào sửa ở dòng trống và dòng mới (FR-044), chữ gợi ý ở cột chữ hoặc số
+đầu tiên. Ô sửa của dòng cuối không còn dài hơn dòng nửa pixel (trước đó bảng hiện thanh cuộn dọc khi mở ô).
