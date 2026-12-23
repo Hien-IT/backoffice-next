@@ -11,7 +11,9 @@ Sync Impact Report (3.5.0, 2026-12-21)
 - Lý do: chủ dự án (kiêm tech lead) chốt ngày 2026-12-21: tên metric và key, file kiểm tra của Backoffice mang tên
   Backoffice.
 - Templates: ✅ SPECKIT-GUIDE.md (Nguyên tắc IX trong prompt constitution, mục "Sửa constitution theo feature");
-  plan, spec, tasks, checklist template không nhắc mục này.
+  plan, spec, tasks, checklist template không nhắc mục này. ✅ 2026-12-23: số phiên bản ở dòng đầu Constitution Check
+  của `.specify/templates/overrides/plan-template.md` đổi 3.4.0 → 3.5.0 (lúc đó chưa đổi; cổng IX của template không
+  nêu metric nên giữ nguyên).
 - Follow-up: spec 001 D-238 (`specs/001-platform-foundation/spec.md`, `contracts/observability.md`). Plan các feature
   001–042 giữ Constitution Check theo phiên bản lúc viết.
 
