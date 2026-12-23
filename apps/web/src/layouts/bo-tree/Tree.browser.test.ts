@@ -225,22 +225,24 @@ test('a refused move puts the row back and shows the error', async () => {
 	expect(titles()).toEqual(['Root', 'Leaf', 'Many']);
 });
 
-/** Sortable's fallback drag (as in ListO2MTreeView.browser.test.ts). */
-async function drag(handle: Element, to: () => { x: number; y: number }) {
+/** Sortable's fallback drag to a point read once: the rows slide (150 ms) under the pointer, which does not follow them. */
+async function drag(handle: Element, end: { x: number; y: number }) {
 	const start = handle.getBoundingClientRect();
 	const from = { x: start.left + start.width / 2, y: start.top + start.height / 2 };
 	const init = (p: { x: number; y: number }) => ({ bubbles: true, cancelable: true, clientX: p.x, clientY: p.y });
+	const move = (p: { x: number; y: number }) => document.dispatchEvent(new PointerEvent('pointermove', init(p)));
+	const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 	handle.dispatchEvent(new PointerEvent('pointerdown', { ...init(from), button: 0 }));
 
-	for (let step = 1; step <= 25; step++) {
-		const end = to();
-		const part = Math.min(step, 15) / 15;
-		const point = { x: from.x + (end.x - from.x) * part, y: from.y + (end.y - from.y) * part };
-		document.dispatchEvent(new PointerEvent('pointermove', init(point)));
-		await new Promise((resolve) => requestAnimationFrame(resolve));
+	for (let step = 1; step <= 15; step++) {
+		move({ x: from.x + ((end.x - from.x) * step) / 15, y: from.y + ((end.y - from.y) * step) / 15 });
+		await pause(30);
 	}
 
-	document.dispatchEvent(new MouseEvent('mouseup', init(to())));
+	await pause(200);
+	move(end);
+	await pause(200);
+	document.dispatchEvent(new MouseEvent('mouseup', init(end)));
 }
 
 test('drag into an open item and into an item without children', async () => {
@@ -248,19 +250,16 @@ test('drag into an open item and into an item without children', async () => {
 	byLabel('Expand Root')!.click();
 	await vi.waitFor(() => expect(titles()).toContain('Child A'));
 
-	await drag(rowOf('Leaf').querySelector('.drag-handle')!, () => {
-		const target = rowOf('Child A').getBoundingClientRect();
-		return { x: target.left + 60, y: target.top + 6 };
-	});
+	const childA = rowOf('Child A').getBoundingClientRect();
+	await drag(rowOf('Leaf').querySelector('.drag-handle')!, { x: childA.left + 60, y: childA.top + 6 });
 	await vi.waitFor(() => expect(patches()).toHaveLength(1));
 	expect(patches()[0][0]).toMatchObject({ id: 5, parent: 1 });
 	expect(rowOf('Root').contains(rowOf('Leaf'))).toBe(true);
 
 	await vi.waitFor(() => expect(live()).toBe('Moved under Root'));
-	await drag(rowOf('Child B').querySelector('.drag-handle')!, () => {
-		const target = rowOf('Leaf').getBoundingClientRect();
-		return { x: target.left + 80, y: target.bottom - 5 };
-	});
+	await animationsDone();
+	const leaf = rowOf('Leaf').getBoundingClientRect();
+	await drag(rowOf('Child B').querySelector('.drag-handle')!, { x: leaf.left + 80, y: leaf.bottom - 5 });
 	await vi.waitFor(() => expect(patches()).toHaveLength(2));
 	expect(patches()[1][0]).toMatchObject({ id: 4, parent: 5 });
 	expect(rowOf('Leaf').contains(rowOf('Child B'))).toBe(true);
