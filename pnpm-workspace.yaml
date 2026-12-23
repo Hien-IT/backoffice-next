@@ -353,6 +353,7 @@ auditConfig:
     - GHSA-3g43-6gmg-66jw # axios
     - GHSA-3pq3-5fj3-cg6v # axios
     - GHSA-542g-h47m-68v8 # axios
+    - GHSA-6746-99mh-37fc # axios: fetch adapter with an AbortSignal, the API uses neither (owner 2026-12-23)
     - GHSA-6chq-wfr3-2hj9 # axios
     - GHSA-777c-7fjr-54vf # axios
     - GHSA-hfxv-24rg-xrqf # axios
