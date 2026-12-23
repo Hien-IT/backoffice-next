@@ -46,7 +46,7 @@ catalog:
   '@types/express': 5.0.3
   knex: 3.1.0
   pg: 8.16.3
-  mysql2: 3.22.6 # security patch, Directus 11.17.4 has 3.15.3 (plan.md Complexity Tracking)
+  mysql2: 3.25.0 # security patch (GHSA-f763-mv98-7rv9), Directus 11.17.4 has 3.15.3 (plan.md Complexity Tracking)
   sqlite3: 5.1.7
   tedious: 18.6.1
   oracledb: 6.10.0
@@ -152,7 +152,7 @@ catalog:
   fflate: 0.8.3 # tests/parity only: reads the zip archives of /assets (FR-041)
   # System collections (feature 010), same versions as directus/pnpm-workspace.yaml
   ky: 1.14.0
-  papaparse: 5.5.3
+  papaparse: 5.7.1 # security patch (GHSA-2m3w-6mh6-8j3w), Directus 11.17.4 has 5.5.3
   '@types/papaparse': 5.5.0
   stream-json: 1.9.1
   '@types/stream-json': 1.7.8
