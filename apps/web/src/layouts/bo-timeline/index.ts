@@ -98,7 +98,7 @@ export default defineLayout<LayoutOptions>({
 			if (!startDateField.value) return null;
 
 			const start = formatISO(period.value.start);
-			const end = format(subMilliseconds(period.value.end, 1), "yyyy-MM-dd'T'HH:mm:ss.SSSxxx");
+			const end = format(subMilliseconds(period.value.end, 1), "yyyy-MM-dd'T'HH:mm:ss.SSSXXX");
 			const startsHere = { [startDateField.value]: { _between: [start, end] } };
 			if (!endDateField.value) return startsHere as Filter;
 
