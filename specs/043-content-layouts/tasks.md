@@ -352,7 +352,7 @@ component khẳng định request có lọc khoảng, mốc cho item thiếu ng�
 
 ### Đóng lượt 2
 
-- [ ] T055 Đóng lượt 2: lint, typecheck, unit, test trình duyệt (kể cả `PERF=1` của `bo-timeline/perf`), build và kiểm
+- [X] T055 (CI 51418568949 xanh) Đóng lượt 2: lint, typecheck, unit, test trình duyệt (kể cả `PERF=1` của `bo-timeline/perf`), build và kiểm
       bundle (marker `bo-timeline` và `apexcharts-canvas` chỉ ở chunk nạp chậm), E2E `content-layouts-bo` ở ba cấu hình;
       chạy lại phần kiểm SC-008 của T042; rà `design-system/qa/handoff-checklist.md` cho Timeline; cập nhật Status và
       đoạn trạng thái như T043; commit `feat(web): Timeline layout for Content (spec 043, lượt 2)` với trailer
@@ -466,7 +466,7 @@ hai ô ở hai dòng rồi Lưu gửi một `PATCH` mảng chỉ có field đã 
 - [X] T079 Chạy phần kiểm tay của `cl/quickstart.md` mục 6 và 7 (mười sáu bước, kể cả bước bấm giờ của SC-001, SC-005,
       SC-013, và bước Directus app; chế độ tối, 768px, tiếng Việt); ghi kết quả vào `cl/research.md`. Bước nào không
       chạy được thì ghi rõ là chưa chạy.
-- [ ] T080 Đóng lượt 3: lint, typecheck (`web`, `apps/web-e2e`); toàn bộ unit và test trình duyệt của web, kể cả
+- [X] T080 (CI 51418568949 xanh) Đóng lượt 3: lint, typecheck (`web`, `apps/web-e2e`); toàn bộ unit và test trình duyệt của web, kể cả
       `PERF=1` của `bo-spreadsheet/perf`; coverage web từ 60%; build và kiểm bundle (ba marker chỉ ở chunk nạp chậm,
       SC-010); E2E `content-layouts-bo` và `content-layouts` ở ba cấu hình (SC-012); rà
       `design-system/qa/handoff-checklist.md` cho Spreadsheet; bảng SC-001..SC-014 với bằng chứng ở `cl/research.md`.
