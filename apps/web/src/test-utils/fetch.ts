@@ -695,6 +695,23 @@ export function mockFixtureApi(
 		rows = searched(collection, rows, params.get('search'));
 
 		const aggregate = param(url, 'aggregate') as Record<string, unknown> | undefined;
+		const groupBy = toList(param(url, 'groupBy') ?? []).map(String);
+
+		if (aggregate && groupBy.length > 0) {
+			// One row per group with the group fields, as both APIs answer (spec 043, M2); no row for an empty group.
+			const groups = new Map<string, Row[]>();
+
+			for (const row of rows) {
+				const key = JSON.stringify(groupBy.map((field) => row[field] ?? null));
+				groups.set(key, [...(groups.get(key) ?? []), row]);
+			}
+
+			return [...groups.values()].map((group) => ({
+				...Object.fromEntries(groupBy.map((field) => [field, group[0]![field] ?? null])),
+				...aggregated(group, aggregate),
+			}));
+		}
+
 		if (aggregate) return [aggregated(rows, aggregate)];
 
 		const sort = params.get('sort');

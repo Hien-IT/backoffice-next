@@ -629,4 +629,25 @@ export default {
 	custom_api_error_path_unique: 'Một API tùy chỉnh khác cùng method đã dùng path này.',
 	custom_api_test_code: 'Mã: {code}',
 	code_editor_leave_hint: 'Nhấn Esc rồi Tab để rời ô soạn.',
+	// Spec 043: the Tree layout (D-239).
+	// No underscore: `translate()` reads `$t:` names up to the first one.
+	'layout-bo-tree': 'Cây',
+	tree_parent_field: 'Field cha',
+	tree_subtitle: 'Dòng phụ',
+	tree_sort_by: 'Sắp theo',
+	tree_sort_direction: 'Chiều',
+	tree_no_parent_field: 'Layout này cần một field nhiều-một trỏ về chính collection này.',
+	tree_choose_parent_field: 'Chọn field cha ở tùy chọn của layout.',
+	tree_flat_notice: 'Cây tạm tắt khi đang tìm kiếm hoặc lọc.',
+	tree_no_root_items: 'Không có item nào ở gốc. Tìm kiếm hoặc lọc để xem các item dạng danh sách.',
+	tree_load_more: 'Nạp thêm {count}',
+	tree_expand: 'Mở {item}',
+	tree_collapse: 'Đóng {item}',
+	tree_level_loaded: 'Đã nạp 1 item | Đã nạp {count} item',
+	tree_move_to_root: 'Chuyển ra gốc',
+	tree_moved_under: 'Đã chuyển vào {parent}',
+	tree_moved_to_root: 'Đã chuyển ra gốc',
+	tree_move_into: 'Chuyển vào…',
+	tree_move_into_refused:
+		'Không chuyển vào đó được: đích là chính item này, là con cháu của nó, hoặc không đọc được các cấp cha của đích.',
 };

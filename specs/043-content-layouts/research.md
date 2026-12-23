@@ -3,10 +3,10 @@
 **Feature**: 043-content-layouts | **Ngày**: 2026-12-23 | **Spec**: [spec.md](./spec.md)
 
 Cách đọc file này: mỗi mục R là một quyết định của plan (Decision, Rationale, Alternatives). Mỗi mục M là một phép đo
-của lượt 1, chưa chạy. Câu có nhãn `[Inference]` là suy ra từ code đã đọc, chưa chạy thử. Câu có nhãn `[Unverified]` là
+của lượt 1 (chạy 2026-12-23, kết quả ở "Kết quả đo lượt 1" sau R9). Câu có nhãn `[Inference]` là suy ra từ code đã đọc, chưa chạy thử. Câu có nhãn `[Unverified]` là
 chưa có nguồn. Mọi số dòng là của code ở commit 77258c9b.
 
-Chưa có phép đo nào được chạy khi viết plan. Mọi quyết định dựa trên phép đo đều ghi kèm "kết quả nào thì dừng".
+Plan viết trước khi đo. Mọi quyết định dựa trên phép đo đều ghi kèm "kết quả nào thì dừng".
 
 ## Nguồn đã đọc
 
@@ -101,9 +101,9 @@ archive); ở chế độ cây không có bộ lọc người dùng (R4.5).
 Request "nút nào có con" chạy một lần cho mỗi lần nạp một trang của một cấp (tối đa 100 id). Kết quả là số con của
 từng nút, nên cũng cho biết cấp con còn trang nữa hay không; không cần request đếm riêng cho mỗi cấp.
 
-[Inference] `aggregate` cùng `groupBy` ở cấp trên cùng của một request `/items` chưa được dùng ở đâu trong `apps/web`
+`aggregate` cùng `groupBy` ở cấp trên cùng của một request `/items` chưa được dùng ở đâu trong `apps/web`
 (chỗ gần nhất: `_aggregate` + `_groupBy` trong `deep`, `RolesCollectionRoute.vue:80-94`). Dạng trả về
-(`[{ <parent>: id, count: { <pk>: "3" } }]`, số đếm là chuỗi) và thời gian được đo ở M2 trên cả hai API.
+(`[{ <parent>: id, count: { <pk>: "3" } }]`, số đếm là chuỗi) và thời gian đã đo ở M2 trên cả hai API: đúng dạng đó.
 
 API giả của test (`test-utils/fetch.ts:697`) trả một dòng cho mọi `aggregate` và không biết `groupBy`: lượt 1 thêm
 `groupBy` vào API giả đó.
@@ -138,7 +138,7 @@ hỏi Q-61.
   `POST /utils/sort`). Lý do: `/utils/sort` đánh số lại từng dòng của cả collection khi field sắp xếp có số trùng
   (`utils.service.ts:91-101`; Directus có cùng đoạn), và số trùng là bình thường vì interface cây của 013 đánh số từ 0
   trong từng cha (`NestedDraggable.vue:188-193`). Với một request, cha và thứ tự được ghi hoặc bị từ chối cùng nhau
-  ([Inference] một transaction; M4 đo). Đánh đổi: mỗi anh em đổi số là một dòng activity và revision, và luật theo item
+  (một transaction, đo ở M4). Đánh đổi: mỗi anh em đổi số là một dòng activity và revision, và luật theo item
   của một anh em có thể làm cả thao tác bị từ chối.
 - Quyền sửa một field: chưa có hàm `(collection, field, 'update')`. Dùng mẫu của
   `use-permissions/collection/lib/is-sort-allowed.ts` (admin, hoặc `getPermission(collection, 'update')` cùng
@@ -199,9 +199,9 @@ Hình dạng của nút chuyển là một phần của Q-62.
 
 **Chưa có nguồn**:
 
-- [Unverified] `rangeBar` nhận formatter cho nhãn trục dọc, vẽ được 500 dòng, và `dataPointSelection` đưa đủ
+- (M3 đã xác nhận) `rangeBar` nhận formatter cho nhãn trục dọc, vẽ được 500 dòng, và `dataPointSelection` đưa đủ
   `MouseEvent` (ctrl, meta). Chỉ mới đọc `types/apexcharts.d.ts` (dòng 117, 137, 142). M3 đo.
-- [Unverified] Cách vẽ một mốc bằng `rangeBar` (thanh có độ rộng tối thiểu, hoặc `annotations.points`). M3 thử.
+- (M3 đã thử, chờ chủ thiết kế chọn) Cách vẽ một mốc bằng `rangeBar` (thanh có độ rộng tối thiểu, hoặc `annotations.points`). M3 thử.
 - Độ dài của khoảng theo mức thời gian chưa có trong spec. Đề xuất: ngày = 14 ngày, tuần = 12 tuần, tháng = 12 tháng,
   quý = 8 quý. Chủ dự án duyệt (bảng ở plan).
 
@@ -272,7 +272,7 @@ trỏ tới lỗi của ô. Chiều cao: `boolean` cao `h-11` (44px), dòng củ
   `{ <pk>: id, ...field đã đổi }`. Bước 2 lỗi thì không gửi bước 3. Sau cùng `refresh()`.
 - Một transaction cho mỗi request: `updateBatch` và `createMany` chạy trong `transaction(this.knex, ...)`
   (`items.service.ts:674`, `:440`; Directus `items.ts:669`, `:436`), lời gọi lồng dùng lại transaction ngoài
-  (`utils/transaction.ts:19-20`). [Inference] Một dòng lỗi thì cả request bị hoàn lại ở cả hai API; M4 đo.
+  (`utils/transaction.ts:19-20`). Một dòng lỗi thì cả request bị hoàn lại ở cả hai API (đo ở M4).
 - Hai request là hai transaction. Bước 2 thành công mà bước 3 lỗi thì item mới đã có (FR-039 đã ghi; chủ dự án duyệt
   2026-12-23).
 - Giới hạn: `MAX_BATCH_MUTATION` mặc định vô hạn, `MAX_PAYLOAD_SIZE` mặc định `1mb`; một trang có tối đa 1000 dòng.
@@ -282,7 +282,7 @@ trỏ tới lỗi của ô. Chiều cao: `boolean` cao `h-11` (44px), dòng củ
 
 ### R6.5 Lỗi về đúng ô (FR-041)
 
-Đã đọc trong code, chưa đo: lỗi của một lô không nêu item nào hỏng (không có chỉ số, không có khóa chính), vòng lặp
+Đã đọc trong code và đo ở M4: lỗi của một lô không nêu item nào hỏng (không có chỉ số, không có khóa chính), vòng lặp
 dừng ở dòng lỗi đầu tiên, `FAILED_VALIDATION` không có `collection`, `FORBIDDEN` chỉ có một câu `reason`. Vì vậy:
 
 | Nguồn lỗi | Hiện ở đâu |
@@ -337,7 +337,7 @@ Plan không chọn thay chủ thiết kế. Mỗi recipe được duyệt trư�
 
 ## R9. Phép đo của lượt 1
 
-Chạy trước khi viết layout đầu tiên. Kết quả ghi vào file này (thay chữ "chưa chạy").
+Chạy trước khi viết layout đầu tiên. Kết quả ở mục "Kết quả đo lượt 1" ngay sau.
 
 | Mã | Đo gì | Cách đo | Dừng và báo khi |
 |---|---|---|---|
@@ -348,14 +348,82 @@ Chạy trước khi viết layout đầu tiên. Kết quả ghi vào file này (
 
 Ngưỡng 2 giây của M3 là đề xuất của plan (spec chỉ nói "không đạt thì dừng"); chủ dự án duyệt.
 
-[Inference] Dự đoán cho M1 từ `directus/app/src/modules/content/routes/collection.vue:507`
+Dự đoán cho M1 trước khi đo (M1 cho kết quả đúng như vậy) từ `directus/app/src/modules/content/routes/collection.vue:507`
 (`<component :is="\`layout-${layout || 'tabular'}\`">`) và `packages/composables/src/use-layout.ts:205`: Directus app
 lấy state của layout bảng nhưng dựng component `layout-bo-tree` không tồn tại, nên vùng nội dung trống; ô Layout vẫn
-đổi được. Đây là dự đoán, D-239.1 chỉ ghi theo số đo.
+đổi được.
 
 Hệ quả cho thiết kế, không chờ M1: ba layout chỉ đọc các khóa của mình trong `layout_options` và `layout_query`, kiểm
 kiểu, bỏ qua khóa lạ; Tree và Timeline không dùng `fields`, `sort`, `page`, `limit` của `layout_query` với nghĩa khác
 layout bảng.
+
+## Kết quả đo lượt 1 (2026-12-23)
+
+Môi trường: parity Postgres 16 trên máy phát triển (Apple M-series; hai API chạy amd64 giả lập trong Docker), Directus
+11.17.4 ở 8155, Backoffice ở 8156; request có `Cache-Control: no-store`. Không phép đo nào chạm cột "Dừng và báo khi".
+
+**M1, Directus app với preset `bo-tree`** (chromium, 1280×800):
+
+| Phạm vi preset | Khi mở collection | Chọn Table ở ô Layout | Preset sau đó |
+|---|---|---|---|
+| user | vùng nội dung trống, có một phần tử `<layout-bo-tree>` rỗng; ô Layout hiện chữ `bo-tree`; không request ghi preset; không lỗi, không cảnh báo ở console | bảng hiện, còn sau khi nạp lại trang | `PATCH`: preset đó thành `tabular`, `layout_options["bo-tree"]` còn nguyên |
+| role | như trên | như trên | `POST`: preset mới của user với `tabular`; preset của role giữ `bo-tree` |
+| global | như trên | như trên | `POST`: preset mới của user với `tabular`; preset global giữ `bo-tree` |
+
+**M2, 10 triệu dòng tự tham chiếu** (781 MB, 1000 gốc, mỗi nút 100 con; ms qua API, ba lần liên tiếp):
+
+| Request | Không index: Directus / Backoffice | Có index trên field cha: Directus / Backoffice |
+|---|---|---|
+| T1 cấp gốc | 546, 292, 294 / 535, 302, 299 | 24, 7, 6 / 17, 17, 11 |
+| T2 con của một nút | 304, 318, 304 / 321, 304, 307 | 9, 11, 15 / 36, 28, 16 |
+| T3 số con của 100 nút | 1982, 1571, 1585 / 1996, 1620, 1572 | 9, 10, 7 / 15, 14, 13 |
+| T4 dòng đếm | 309, 314, 310 / 309, 302, 303 | 374, 431, 332 / 457, 381, 365 |
+
+- Hai API trả thân giống hệt nhau ở cả bốn request. T3: `[{ "parent": 10, "count": { "id": "100" } }, ...]`; nút không có
+  con thì không có dòng.
+- `EXPLAIN ANALYZE` có index: T1 `Index Scan` trên field cha rồi sort, 2,7 ms; T3 `Index Scan`, 5,0 ms.
+- Role không đọc được item 50: item 50 không có ở T1. T2 với `parent = 50` vẫn trả các con và con vẫn có `parent: 50`;
+  `GET /items/m2/50` trả 403. Trong cây, các con đó không tới được vì nút 50 không hiện; ở "Chuyển vào…" chuỗi cha qua
+  item 50 bị từ chối (FR-019).
+
+**M3, apexcharts `rangeBar`** (chromium headless, máy có `machineFactor()` 1,7):
+
+| Số thanh | Thời gian vẽ (ms, ba lần) |
+|---|---|
+| 100 | 18, 16, 16 |
+| 500 | 92, 93, 93 |
+| 2000 | 870, 908, 886 |
+
+- `dataPointSelection` chạy cho từng thanh, tham số đầu là `MouseEvent` kiểu `mousedown` có `ctrlKey`, `metaKey`.
+- Formatter của `yaxis.labels` nhận giá trị `x` của từng dòng. Chiều cao đặt được theo số dòng: 500 dòng × 32px ra SVG cao
+  16040px, thanh cao 19px. Biểu đồ không có phần tử nào nhận focus.
+- Mốc: thanh có hai đầu bằng nhau thì rộng 0 (không thấy). Hai cách thử đều vẽ được và bấm được: thanh có độ rộng tối
+  thiểu (sự kiện như mọi thanh) và `annotations.points` hình thoi (sự kiện `click` riêng của điểm; 100 điểm ở 500 dòng không làm
+  chậm hơn). Chọn cách nào là Q-62 câu 3, chủ thiết kế duyệt trước lượt 2.
+
+**M4, thân mảng có một dòng sai** (bảng ba dòng, đọc lại database sau mỗi request; hai API giống nhau ở mọi ca):
+
+| Request | Mã | Lỗi | Database |
+|---|---|---|---|
+| PATCH, dòng 2 null ở field bắt buộc | 400 | `FAILED_VALIDATION`, `field: title`, `type: nnull`, `path: []` | hoàn lại cả lô |
+| PATCH, dòng 2 trùng unique | 400 | `RECORD_NOT_UNIQUE`, `field: code`, `value: c3` | hoàn lại cả lô |
+| PATCH, dòng 2 ngoài luật theo item | 403 | `FORBIDDEN`, `reason` nêu field và collection | hoàn lại cả lô |
+| PATCH, dòng 2 không tồn tại | 403 | như trên | hoàn lại cả lô |
+| POST, dòng 2 thiếu field bắt buộc | 400 | `FAILED_VALIDATION`, `field: title`, `type: required` | hoàn lại cả lô |
+| POST, dòng 2 trùng unique | 400 | `RECORD_NOT_UNIQUE`, `field: code`, `value: c1` | hoàn lại cả lô |
+| POST, dòng 2 trái luật tạo | 400 | `FAILED_VALIDATION`, `field: owner`, `type: eq` | hoàn lại cả lô |
+
+- Không lỗi nào nêu dòng (không chỉ số, không khóa chính); `RECORD_NOT_UNIQUE` nêu giá trị trùng.
+- Lô lỗi không để lại dòng activity nào. Flow action trên `items.update` chạy cho dòng đứng trước dòng lỗi (một lần ở mỗi ca
+  PATCH) dù dữ liệu được hoàn lại; ở các ca POST thì không chạy.
+
+**Hai điều tìm thấy khi chạy E2E** (cùng ngày):
+
+- `DELETE /collections/:c` của collection có quan hệ trỏ về chính nó trả 500 (`alter table ... drop column "parent" - relation
+  ... does not exist`) ở Directus 11.17.4; ở Backoffice collection thử cũng không bị xóa. Có trước 043, không sửa ở đây;
+  E2E xóa field cha trước.
+- Kéo thả: với `empty-insert-threshold` 20px của cây Data Model, vùng thả của nút kề bên phủ mép dòng, nên không thả
+  được vào giữa hai dòng. Danh sách có slot `children` dùng 4px và `inverted-swap-threshold` 0.6; Data Model giữ nguyên.
 
 ## R10. Test
 

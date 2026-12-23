@@ -159,3 +159,43 @@ test('a `group` list slides rows, swaps at 30%, drags its clone on body and take
 	});
 	expect(options(mountList())).toMatchObject({ animation: 0, swapThreshold: 1, fallbackOnBody: false });
 });
+
+// Spec 043: the options of the Tree layout.
+test('reorder false leaves no Move up / Move down, moveActions come after the built-in moves', async () => {
+	const chosen: string[] = [];
+
+	const wrapper = mountList({
+		reorder: false,
+		tree: true,
+		moveActions: (row: Row) => [{ text: 'To root', onSelect: () => chosen.push(row.name) }],
+	});
+
+	const items = await openMenu(wrapper, 1);
+	expect(items.map((item) => item.textContent?.replace(/^format_indent_\w+?ase/, '').trim())).toEqual([
+		'Indent',
+		'Outdent',
+		'To root',
+	]);
+	await select(items.at(-1)!);
+	expect(chosen).toEqual(['Beta']);
+	expect(wrapper.findComponent(Draggable).vm.$attrs['sort']).toBe(false);
+});
+
+test('locked keeps the menu with its move items disabled', async () => {
+	const wrapper = mountList({ locked: true });
+	const items = await openMenu(wrapper, 1);
+	expect(items.map((item) => item.hasAttribute('data-disabled'))).toEqual([true, true]);
+	expect(wrapper.findComponent(Draggable).vm.$attrs['disabled']).toBe(true);
+});
+
+test('the children slot is a line of the row after its menu', () => {
+	const wrapper = mount(BoSortableList<Row>, {
+		props: { modelValue: rows, itemKey: 'id' },
+		slots: { item: () => h('span', 'row'), children: () => h('span', { class: 'child' }, 'child') },
+		global: { plugins: [i18n] },
+	});
+
+	const row = wrapper.find('li').element;
+	const menu = row.querySelector('.row-menu')!;
+	expect(menu.compareDocumentPosition(row.querySelector('.child')!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});

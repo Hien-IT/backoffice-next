@@ -10,6 +10,8 @@ import SidebarDetail from './SidebarDetail.vue';
 
 const props = defineProps<{
 	modelValue: string | null;
+	/** Backoffice (spec 043, D-239.2): a user collection also lists the Backoffice layouts. */
+	collection?: string | undefined;
 }>();
 
 const emit = defineEmits<{
@@ -17,13 +19,13 @@ const emit = defineEmits<{
 }>();
 
 const layouts = computed(() =>
-	getLayouts().map((layout) => ({ text: translate(layout.name), value: layout.id, icon: layout.icon })),
+	getLayouts(props.collection).map((layout) => ({ text: translate(layout.name), value: layout.id, icon: layout.icon })),
 );
 
 const layout = computed({
 	get() {
 		// Backoffice: an unknown layout id shows the tabular fallback, like currentLayout of DR.
-		return getLayout(props.modelValue ?? 'tabular') ? (props.modelValue ?? 'tabular') : 'tabular';
+		return getLayout(props.modelValue ?? 'tabular', props.collection) ? (props.modelValue ?? 'tabular') : 'tabular';
 	},
 	set(value) {
 		emit('update:modelValue', value);

@@ -32,7 +32,7 @@ import { showUnexpectedError } from '../../../composables/use-notices.ts';
 import { translateAPIError } from '../../../lang/index.ts';
 import { usePreset } from '../../../composables/use-preset.ts';
 import PrivateView from '../../../layout/PrivateView.vue';
-import { getLayout } from '../../../layouts/index.ts';
+import { getLayout, getLayouts } from '../../../layouts/index.ts';
 import { useLayout } from '../../../layouts/use-layout.ts';
 import { usePermissionsStore } from '../../../stores/permissions.ts';
 import { useUserStore } from '../../../stores/user.ts';
@@ -88,10 +88,11 @@ const {
 
 const { bookmarkDialogActive, creatingBookmark, createBookmark } = useBookmarks();
 
-const { layoutWrapper } = useLayout(layout);
+// Backoffice (spec 043, D-239.2): the layouts of this collection.
+const { layoutWrapper } = useLayout(layout, () => getLayouts(collection.value));
 
 // Backoffice: the layout config whose component and slots render inside the wrapper (tabular when unknown).
-const currentLayout = computed(() => getLayout(layout.value) ?? getLayout('tabular'));
+const currentLayout = computed(() => getLayout(layout.value, collection.value) ?? getLayout('tabular'));
 
 watch(
 	collection,
@@ -548,7 +549,7 @@ function clearFilters() {
 			</component>
 
 			<template #sidebar>
-				<LayoutSidebarDetail v-model="layout">
+				<LayoutSidebarDetail v-model="layout" :collection="collection">
 					<component :is="currentLayout?.slots.options" v-if="currentLayout?.slots.options" v-bind="layoutState" />
 				</LayoutSidebarDetail>
 				<component :is="currentLayout?.slots.sidebar" v-if="currentLayout?.slots.sidebar" v-bind="layoutState" />

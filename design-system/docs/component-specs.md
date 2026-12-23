@@ -2593,6 +2593,43 @@ frame (EditorFrame), the database message block of Q-59, Card, Badge.
   `components/{ParamList,SqlEditor,TestRunPanel}.vue`, `syntax.ts`, `composables/use-custom-apis.ts`. No new component, no new color
   pair. Zoom (question 15): no check beyond the 768 px width of the handoff checklist.
 
+### Content Tree layout (Q-61; spec 043, D-239, no Directus counterpart)
+
+Approved by the design owner on 2026-12-23 (eight questions as proposed in specs/043-content-layouts/contracts/web.md).
+Reused as they are: SortableList with its row menu (D-60) and nested-drag settings, the collection tree of
+layout-patterns §12 (Q-20), Checkbox, BoInfo, Notice, Pagination, the item drawer (D-226).
+
+- Structure (question 2): nested lists with an expand button, not `role="tree"`. `data-layout="bo-tree"`.
+- Row (question 1): the SortableList row; its content line is `flex min-h-9 items-center gap-3` (44 px with the row
+  padding): drag handle, checkbox (`select_item_key`), title, expand button, `more_vert` menu. The title is a button that
+  opens the item (`block w-full truncate rounded text-start text-sm text-gray-800 dark:text-white/90 FOCUS`), the
+  optional second line under it `truncate text-theme-xs text-gray-500 dark:text-gray-400`. The expand button is an
+  `ICON_BTN` (`unfold_more` / `unfold_less`, `aria-expanded`, `tree_expand` / `tree_collapse` with the title), only on an
+  item with children. Tab order: checkbox, title, expand, menu, then the children (the `children` slot of BoSortableList
+  comes after the menu).
+- Children: `mt-2 ms-2 ps-4 border-s border-gray-100 dark:border-gray-800`, the values of the Data Model rows.
+- Dropping into an item without open children (question 3): its empty list is a drop target of no layout height; while a
+  row is dragged it shows the dashed frame of D-131 (`rounded-lg border border-dashed border-gray-300
+  dark:border-gray-700`). Not shown at rest: every leaf of the tree would have one.
+  Over a row, the top and middle are the place before or after it, the bottom edge its children (empty lists take a drop
+  from 4 px, not the 20 px of the Data Model tree, which covered the place between two rows).
+- Row menu: Move up, Move down (only in a fully loaded level of a collection with a manual sort field), Indent, Outdent,
+  `tree_move_to_root` (`first_page`), `tree_move_into` (`drive_file_move`, opens the item drawer). While a move is being
+  saved these items are disabled and dragging is off. After a move the focus is on the menu button of the moved row and a
+  polite live region says the new parent.
+- Load more (question 4): the CheckboxGroup "show more" text button at the end of the level, `tree_load_more` with the
+  number of items left; the focus stays on it, and goes to the first new title when the level is complete.
+- Loading (question 8): three `h-4 animate-pulse rounded bg-gray-200 dark:bg-gray-800` lines (`motion-reduce`: no pulse) in
+  the level, `aria-busy` on the level.
+- Search or filter (question 5): a BoNotice `info` without a role above a flat list of the same rows, without handle, expand
+  button and menu; Pagination and per page as the cards layout. No parent field, several to choose from, or no item at
+  the root: BoInfo `account_tree`.
+- Options (question 6): parent field, display template, second line, then sort by and direction (both hidden when the
+  collection has a manual sort field).
+- Layout select (question 7): icon `account_tree`, order by id as the others.
+- Built: `layouts/bo-tree/{Tree,TreeLevel,TreeRow,TreeOptions,TreeActions}.vue`; BoSortableList props `reorder`, `locked`,
+  `moveActions`, event `drag`, slot `children`. No new color pair.
+
 ## Acceptance criteria
 
 - Recipes above copied as they are; only theme classes; `dark:` classes present.

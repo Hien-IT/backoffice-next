@@ -261,6 +261,48 @@ describe('DrawerCollection layouts (014 FR-029)', () => {
 		expect(drawerCalls().some((call) => call.includes('/presets'))).toBe(false);
 	});
 
+	// Spec 043 (FR-008a): the tree in select mode; the moves need no request here, so none is offered.
+	test('a preset in bo-tree opens the drawer as a tree to select from', async () => {
+		usePresetsStore().collectionPresets = [
+			{ id: 1, bookmark: null, user: null, role: null, collection: 'bo_tree', layout: 'bo-tree' },
+		] as any;
+
+		const wrapper = mount(DrawerCollection, {
+			props: {
+				collection: 'bo_tree',
+				active: true,
+				'onUpdate:active': (active: boolean) => wrapper.setProps({ active }),
+			},
+			global: {
+				plugins: [
+					i18n,
+					createRouter({
+						history: createMemoryHistory(),
+						routes: [{ path: '/:p(.*)*', component: { render: () => null } }],
+					}),
+				],
+			},
+			attachTo: document.body,
+		});
+
+		await vi.waitFor(() => expect(panel().querySelector('.tree-title')).not.toBeNull(), { timeout: 4000 });
+		expect(panel().querySelector('.drag-handle, .row-menu, table')).toBeNull();
+		panel().querySelector<HTMLElement>('.tree-title')!.click();
+		await flushPromises();
+		saveButton().click();
+		await flushPromises();
+		expect(wrapper.emitted('input')?.[0]).toEqual([[1]]);
+	});
+
+	test('a system collection keeps the table for such a preset', async () => {
+		usePresetsStore().collectionPresets = [
+			{ id: 1, bookmark: null, user: null, role: null, collection: 'directus_files', layout: 'bo-tree' },
+		] as any;
+
+		await mountDrawer({ collection: 'directus_files' });
+		expect(panel().querySelector('[data-layout="bo-tree"]')).toBeNull();
+	});
+
 	test('a preset in cards opens the drawer in cards; selecting a card emits its key', async () => {
 		usePresetsStore().collectionPresets = [
 			{ id: 1, bookmark: null, user: null, role: null, collection: 'bo_rel_target', layout: 'cards' },

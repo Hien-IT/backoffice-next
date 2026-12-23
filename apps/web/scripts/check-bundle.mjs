@@ -31,6 +31,9 @@ export const BUDGET_020 = BUDGET_018 + 3 * 1024;
 // Feature 033 (SC-007, research R12): at most 2 KB over the 020 budget for the `docs` module record and the user menu
 // item; the documentation area, its content and highlight.js stay in lazy chunks.
 export const BUDGET_033 = BUDGET_020 + 2 * 1024;
+// Feature 043 (SC-010, research R1): at most 6 KB over the 033 budget for the state of the Backoffice layouts; their
+// components (found by their Vue names) stay in lazy chunks.
+export const BUDGET_043 = BUDGET_033 + 6 * 1024;
 // TinyMCE by its UI class: `tinymce` alone also names the option `tinymceOverrides` and its help links. FullCalendar by
 // its CSS class, the split panel by its root class, json-to-graphql-query by its alias keyword, tus-js-client by its
 // protocol header, Cropper.js (image editor) by its container class, highlight.js (spec 033) by its class prefix.
@@ -47,6 +50,7 @@ export const LAZY_ONLY = [
 	'apexcharts-canvas',
 	'VErrorBoundary',
 	'hljs-',
+	'LayoutBoTree',
 ];
 
 // Feature 015 (T101, CHK088): the lazy chunks of the image editor, resumable uploads and the theme data stay small. Each
@@ -90,12 +94,16 @@ export const LAZY_BUDGETS_018 = [
 // extensions; the shim chunk alone, without the chunks it shares with the screens.
 export const LAZY_BUDGETS_020 = [{ name: 'v-* shim', marker: 'VErrorBoundary', limit: 150 * 1024 }];
 
+// Feature 043: the display of the Backoffice layouts.
+export const LAZY_BUDGETS_043 = [{ name: 'tree layout', marker: 'LayoutBoTree', limit: 15 * 1024 }];
+
 export const LAZY_BUDGETS = [
 	...LAZY_BUDGETS_015,
 	...LAZY_BUDGETS_016,
 	...LAZY_BUDGETS_017,
 	...LAZY_BUDGETS_018,
 	...LAZY_BUDGETS_020,
+	...LAZY_BUDGETS_043,
 ];
 
 /**
@@ -156,7 +164,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
 	const kb = (gzip / 1024).toFixed(1);
 
 	const leaks = lazyLeaks(files);
-	const limit = Math.min(LIMIT, BUDGET_033);
+	const limit = Math.min(LIMIT, BUDGET_043);
 
 	process.stdout.write(
 		`check-bundle: ${file} and ${files.length - 1} static imports ${kb} KB gzip (limit ${(limit / 1024).toFixed(1)} KB)\n`,

@@ -56,7 +56,12 @@ const router = useRouter();
 const collectionsStore = useCollectionsStore();
 const presetsStore = usePresetsStore();
 // Backoffice: the layouts of the registry (useExtensions in DR, names translated as its extensions store does).
-const layouts = computed(() => getLayouts().map((layout) => ({ id: layout.id, name: translate(layout.name) })));
+// Spec 043 (D-239.2): the Backoffice layouts for the preset of a user collection.
+const presetCollection = computed<string | null>(() => values.value['collection'] ?? null);
+
+const layouts = computed(() =>
+	getLayouts(presetCollection.value).map((layout) => ({ id: layout.id, name: translate(layout.name) })),
+);
 
 const isNew = computed(() => props.id === '+');
 
@@ -77,10 +82,10 @@ const layoutFilter = computed<any>({
 
 const layout = computed(() => values.value['layout']);
 
-const { layoutWrapper } = useLayout(layout);
+const { layoutWrapper } = useLayout(layout, () => getLayouts(presetCollection.value));
 
 // Backoffice: the registry layout rendered in the preview (DR `layout-${values.layout}`).
-const currentLayout = computed(() => getLayout(values.value['layout']));
+const currentLayout = computed(() => getLayout(values.value['layout'], presetCollection.value));
 
 const layoutProps = computed(() => {
 	if (values.value['layout'] === 'calendar') {

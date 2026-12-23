@@ -45,7 +45,12 @@ vi.mock('../../../layouts/index.ts', () => {
 		setup: () => ({}),
 	};
 
-	return { getLayouts: () => [tabular], getLayout: (id: string) => (id === 'tabular' ? tabular : undefined) };
+	// Spec 043: a stand-in for each Backoffice layout.
+	const tree = { ...tabular, id: 'bo-tree', name: 'Tree' };
+
+	const getLayouts = (collection?: string) => (((window as any).__layoutsOf = collection), [tabular, tree]);
+
+	return { getLayouts, getLayout: (id: string) => [tabular, tree].find((layout) => layout.id === id) };
 });
 
 enableAutoUnmount(afterEach);
@@ -88,6 +93,8 @@ describe('CollectionRoute', () => {
 		expect((wrapper.findComponent(PageHeader).props('breadcrumb') as { name: string }[])[0]!.name).toBe('Content');
 		expect(wrapper.find('[data-layout]').exists()).toBe(true);
 		expect(wrapper.find('[data-actions]').exists()).toBe(true);
+		// Spec 043 (D-239.2): the layouts of this collection.
+		expect((window as any).__layoutsOf).toBe('articles');
 		// The detail panel is a closed drawer below `xl` (happy-dom width): its sections are checked through the store.
 		useSidebarStore().activeAccordionItem = 'layout';
 		await flushPromises();
@@ -224,5 +231,52 @@ describe('CollectionRoute toggles', () => {
 
 		const both = await exportPanel({ bo_show_export: false });
 		expect(both.props()).toMatchObject({ showImport: true, showExport: false });
+	});
+});
+
+// Spec 043 (US5): a Backoffice layout uses the page like the tabular layout.
+describe.each(['bo-tree'])('CollectionRoute with the layout %s', (layout) => {
+	const layoutOptions = { parentField: 'parent' };
+
+	const mountBookmark = (meta: Record<string, unknown> = {}) =>
+		mountLayout(CollectionRoute, {
+			props: { collection: 'articles', bookmark: '4' },
+			beforeMount() {
+				useCollectionsStore().collections = [{ ...articles, meta: { ...articles.meta, ...meta } } as Collection];
+				useUserStore().currentUser = { id: 'u1', admin_access: true, app_access: true, role: null } as AppUser;
+				usePermissionsStore().permissions = { articles: { read: { access: 'full', fields: ['*'] } } };
+				usePresetsStore().collectionPresets = [
+					{
+						id: 4,
+						collection: 'articles',
+						user: 'u1',
+						role: null,
+						bookmark: 'Drafts',
+						layout,
+						layout_options: { [layout]: layoutOptions },
+						search: 'abc',
+					},
+				] as unknown as Preset[];
+			},
+		});
+
+	test('a bookmark opens it with its options; a selection shows the batch buttons', async () => {
+		const { wrapper } = await mountBookmark();
+		const stand = wrapper.findComponent({ name: `${layout}-wrapper` });
+		expect(stand.props('layoutOptions')).toEqual(layoutOptions);
+		expect(wrapper.find('button[aria-label="Delete"]').exists()).toBe(false);
+
+		stand.vm.$emit('update:selection', [1, 2]);
+		await flushPromises();
+		for (const label of ['Delete', 'Archive', 'Edit'])
+			expect(wrapper.find(`button[aria-label^="${label}"]`).exists()).toBe(true);
+	});
+
+	test('the search and export toggles of the collection apply (022)', async () => {
+		const { wrapper } = await mountBookmark({ bo_show_search: false, bo_show_import: false, bo_show_export: false });
+		expect(wrapper.findComponent({ name: `${layout}-wrapper` }).props('search')).toBeNull();
+		useSidebarStore().activeAccordionItem = 'export';
+		await flushPromises();
+		expect(wrapper.findComponent(ExportSidebarDetail).exists()).toBe(false);
 	});
 });

@@ -166,6 +166,12 @@ describe('mockFixtureApi lists', () => {
 		expect(await get('/items/bo_rel_target', { aggregate: { countDistinct: 'status' } })).toEqual([
 			{ countDistinct: { status: '3' } },
 		]);
+		// Spec 043: one row per group, none for a group without rows.
+		expect(await get('/items/bo_tree', { aggregate: { count: 'id' }, groupBy: ['parent'] })).toEqual([
+			{ parent: null, count: { id: '1' } },
+			{ parent: 1, count: { id: '2' } },
+			{ parent: 2, count: { id: '1' } },
+		]);
 		await expect(get('/items/bo_rel_target', { aggregate: { sum: 'id' } })).rejects.toThrow(
 			'unsupported aggregate sum',
 		);

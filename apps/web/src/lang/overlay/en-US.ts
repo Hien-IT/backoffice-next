@@ -643,4 +643,25 @@ export default {
 	custom_api_error_path_unique: 'Another custom API with this method already uses this path.',
 	custom_api_test_code: 'Code: {code}',
 	code_editor_leave_hint: 'Press Esc, then Tab, to leave the editor.',
+	// Spec 043: the Tree layout (D-239).
+	// No underscore: `translate()` reads `$t:` names up to the first one.
+	'layout-bo-tree': 'Tree',
+	tree_parent_field: 'Parent Field',
+	tree_subtitle: 'Second Line',
+	tree_sort_by: 'Sort By',
+	tree_sort_direction: 'Direction',
+	tree_no_parent_field: 'This layout needs a many-to-one field that points to this collection.',
+	tree_choose_parent_field: 'Choose the parent field in the layout options.',
+	tree_flat_notice: 'The tree is off while a search or filter is active.',
+	tree_no_root_items: 'There are no items without a parent. Search or filter to see the items as a list.',
+	tree_load_more: 'Load {count} more',
+	tree_expand: 'Expand {item}',
+	tree_collapse: 'Collapse {item}',
+	tree_level_loaded: 'Loaded 1 item | Loaded {count} items',
+	tree_move_to_root: 'Move to Root',
+	tree_moved_under: 'Moved under {parent}',
+	tree_moved_to_root: 'Moved to the root',
+	tree_move_into: 'Move into…',
+	tree_move_into_refused:
+		'This item cannot be moved there: the target is the item itself, one of its descendants, or its parents cannot be read.',
 };

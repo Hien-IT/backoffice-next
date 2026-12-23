@@ -27,9 +27,9 @@ export function getLayout(id: string | null | undefined, collection?: string | n
 
 | Layout | `id` | `name` | `icon` (Material Symbols, đề xuất) |
 |---|---|---|---|
-| Tree | `bo-tree` | `$t:layout_bo_tree` | `account_tree` |
-| Timeline | `bo-timeline` | `$t:layout_bo_timeline` | `view_timeline` |
-| Spreadsheet | `bo-spreadsheet` | `$t:layout_bo_spreadsheet` | `table_view` |
+| Tree | `bo-tree` | `$t:layout-bo-tree` | `account_tree` |
+| Timeline | `bo-timeline` | `$t:layout-bo-timeline` | `view_timeline` |
+| Spreadsheet | `bo-spreadsheet` | `$t:layout-bo-spreadsheet` | `table_view` |
 
 ## 2. Tree
 
@@ -46,7 +46,8 @@ export function getLayout(id: string | null | undefined, collection?: string | n
 | T5 | chế độ phẳng (có `search` hoặc `filterUser`) | request của `useItems`: `filter`, `search`, `sort=S`, `page`, `limit` |
 | T6 | sau khi chọn đích ở "Chuyển vào…" | `GET /items/:c/:id?fields=<pk>,P`, lặp theo chuỗi cha (§2.2) |
 
-Nút có số con lớn hơn 0 ở T3 thì có nút mở; số con lớn hơn số item đã nạp của cấp đó thì có "nạp thêm".
+Nút có số con lớn hơn 0 ở T3 thì có nút mở; số con lớn hơn số item đã nạp của cấp đó thì có "nạp thêm". Số item của cấp
+gốc: khi trang nhận về đầy `limit` thì thêm một request dạng T4 với bộ lọc của cấp đó.
 
 ### 2.2 Request ghi
 
@@ -150,7 +151,8 @@ câu hỏi mở. Cặp màu mới của một recipe được duyệt thì thêm
 **Kết quả duyệt** (chủ dự án kiêm chủ thiết kế, 2026-12-23). Cột "Đề xuất" của các bảng dưới đây là câu trả lời, trừ
 các chỗ ghi khác:
 
-- Q-61: cả tám câu theo đề xuất.
+- Q-61: cả tám câu theo đề xuất. Khi viết, câu 3 làm khác một điểm, chờ chủ thiết kế xem: khung viền đứt chỉ hiện trong
+  lúc đang kéo một dòng và lúc thường không chiếm chiều cao, vì mỗi nút lá đều có một vùng thả như vậy.
 - Q-62: câu 1 chọn thanh công cụ trong layout như calendar (đề xuất ban đầu là header trang; dòng của bảng đã sửa); câu
   5 chọn error-500; câu 10 chọn dòng bấm được; câu 2, 4, 6, 7, 8, 9 theo đề xuất; câu 3 chờ phép đo M3, chưa duyệt.
 - Sau khi đánh giá checklist (cùng ngày, "Sửa và đánh dấu"): menu của nút Tree có thêm mục "Chuyển vào…" mở drawer chọn
@@ -205,15 +207,16 @@ các chỗ ghi khác:
 
 | Khóa | en-US | vi-VN |
 |---|---|---|
-| `layout_bo_tree` | Tree | Cây |
-| `layout_bo_timeline` | Timeline | Dòng thời gian |
-| `layout_bo_spreadsheet` | Spreadsheet | Bảng tính |
+| `layout-bo-tree` | Tree | Cây |
+| `layout-bo-timeline` | Timeline | Dòng thời gian |
+| `layout-bo-spreadsheet` | Spreadsheet | Bảng tính |
 | `tree_parent_field` | Parent Field | Field cha |
 | `tree_subtitle` | Second Line | Dòng phụ |
 | `tree_sort_by` | Sort By | Sắp theo |
 | `tree_sort_direction` | Direction | Chiều |
 | `tree_no_parent_field` | This layout needs a many-to-one field that points to this collection. | Layout này cần một field nhiều-một trỏ về chính collection này. |
 | `tree_choose_parent_field` | Choose the parent field in the layout options. | Chọn field cha ở tùy chọn của layout. |
+| `tree_no_root_items` | There are no items without a parent. Search or filter to see the items as a list. | Không có item nào ở gốc. Tìm kiếm hoặc lọc để xem các item dạng danh sách. |
 | `tree_flat_notice` | The tree is off while a search or filter is active. | Cây tạm tắt khi đang tìm kiếm hoặc lọc. |
 | `tree_load_more` | Load {count} more | Nạp thêm {count} |
 | `tree_expand` | Expand {item} | Mở {item} |

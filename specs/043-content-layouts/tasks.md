@@ -85,65 +85,66 @@ recipe của layout đó được duyệt và CI của lượt trước xanh.
 
 ### Phép đo
 
-- [ ] T003 M1 (`cl/research.md` R9): ở cấu hình proxy-directus, đặt preset của user, rồi của role, rồi global của một
+- [x] T003 M1 (`cl/research.md` R9): ở cấu hình proxy-directus, đặt preset của user, rồi của role, rồi global của một
       collection thử thành `layout: "bo-tree"` qua API; mở collection ở Directus app bằng `e2e/helpers/directus-app.ts`;
       ghi: vùng nội dung hiện gì, ô Layout hiện gì, đổi về Table được không, lỗi console, preset đọc lại sau khi đổi.
-- [ ] T004 [P] M2: seed bảng tự tham chiếu 10 triệu dòng (Nguyên tắc X) trên Postgres của môi trường parity
+- [x] T004 [P] M2: seed bảng tự tham chiếu 10 triệu dòng (Nguyên tắc X) trên Postgres của môi trường parity
       (`generate_series`), đăng ký thành collection; gửi ba request T1, T2, T3 của `cl/contracts/web.md` §2.1 tới
       Backoffice và Directus, có và không có index trên field cha (030); ghi thời gian, `EXPLAIN ANALYZE`, dạng trả về
       của `aggregate` + `groupBy`. Thêm một role chỉ đọc được một phần item (luật theo item) và ghi: item có cha không
       đọc được hiện ở đâu trong T1, T2 (edge case của `cl/spec.md`).
-- [ ] T005 [P] M3: test trình duyệt tạm (chromium) dựng apexcharts `rangeBar` qua `web/panels/shared/apex-charts.ts` với
+- [x] T005 [P] M3: test trình duyệt tạm (chromium) dựng apexcharts `rangeBar` qua `web/panels/shared/apex-charts.ts` với
       100, 500, 2000 thanh; ghi thời gian vẽ, `dataPointSelection` có `MouseEvent` (ctrl, meta) không, formatter nhãn
       trục dọc, hai cách vẽ mốc (thanh rộng tối thiểu, `annotations.points`), chiều cao biểu đồ.
-- [ ] T006 [P] M4: gửi `PATCH /items/:c` và `POST /items/:c` thân mảng có một dòng sai (thiếu field bắt buộc, trùng
+- [x] T006 [P] M4: gửi `PATCH /items/:c` và `POST /items/:c` thân mảng có một dòng sai (thiếu field bắt buộc, trùng
       unique, không có quyền) tới Backoffice và Directus của môi trường parity; ghi mã, thân lỗi, và đọc lại database để
       biết cả lô có bị hoàn lại không. Thêm: một flow kiểu action trên `items.update` có chạy cho dòng đứng trước dòng lỗi
       không (chỉ ghi lại). Tree dùng cùng dạng `PATCH` mảng ở lượt 1, nên kết quả này chặn cả Tree.
-- [ ] T007 Ghi kết quả T003–T006 vào `cl/research.md` (mục "Kết quả đo lượt 1") và so với Bảng dừng. Chạm điều kiện
+- [x] T007 Ghi kết quả T003–T006 vào `cl/research.md` (mục "Kết quả đo lượt 1") và so với Bảng dừng. Chạm điều kiện
       dừng: dừng, báo chủ dự án, không làm Phase 3 trở đi. Không chạm: ghi D-239.1 theo M1 vào bảng "Khác biệt so với
       Directus" của `cl/spec.md`; sửa `[Inference]`, `[Unverified]` ở `cl/research.md` R4.1, R5, R6.4, R9 thành kết quả
       đo; điều chỉnh `cl/contracts/web.md` §2.1, §3 nếu dạng trả về khác dự kiến. Viết lại theo số đo các câu của
       `cl/spec.md` còn chữ "(đề xuất)" hoặc nhãn chưa đo: SC-002, SC-009, FR-034, FR-039, mục Assumptions, hai edge case
       của Spreadsheet về lỗi theo dòng (M4) và edge case "item có cha không đọc được" (M2).
-- [ ] T008 Thêm ba mục `{ id: 'D-239' | 'D-239.1' | 'D-239.2', feature: '043', kind: 'doc', reason }` vào
+- [x] T008 Thêm ba mục `{ id: 'D-239' | 'D-239.1' | 'D-239.2', feature: '043', kind: 'doc', reason }` vào
       `tests/parity/accepted-differences.ts` (FR-055); `pnpm --filter @backoffice/parity-tests exec vitest run
       src/accepted-differences.test.ts` xanh.
-- [ ] T009 Ghi recipe Q-61 (theo câu trả lời đã duyệt ngày 2026-12-23 ở `cl/contracts/web.md` §6 và các quy tắc ở
+- [x] T009 Ghi recipe Q-61 (theo câu trả lời đã duyệt ngày 2026-12-23 ở `cl/contracts/web.md` §6 và các quy tắc ở
       `cl/research.md` R14; tài liệu design-system đã đọc nốt ngày 2026-12-23) vào
       `design-system/docs/component-specs.md` sau Q-60; đọc các dòng R14 ghi "chưa được kiểm lại" trước khi viết; cặp
       màu mới thì thêm dòng vào bảng Contrast của `design-system/docs/migration-guide.md`.
 
 ### Tests của phần chung (viết trước, chạy đỏ)
 
-- [ ] T010 [P] `lay/index.test.ts`: ca của `cl/contracts/web.md` §1 cho `bo-tree` (`getLayouts()` như trước 043;
+- [x] T010 [P] `lay/index.test.ts`: ca của `cl/contracts/web.md` §1 cho `bo-tree` (`getLayouts()` như trước 043;
       `getLayouts('x')` có thêm; `getLayouts('directus_users')` không; `getLayout('bo-tree')` và
       `getLayout('bo-tree', 'directus_files')` là `undefined`; extension cùng id thua layout nội bộ, research R3).
-- [ ] T011 [P] `web/components/sidebar/LayoutSidebarDetail.test.ts`: có prop `collection` của người dùng thì có mục mới;
+- [x] T011 [P] `web/components/sidebar/LayoutSidebarDetail.test.ts`: có prop `collection` của người dùng thì có mục mới;
       không có prop thì danh sách như cũ (FR-002, D-239.2). Thêm vào
       `web/modules/content/routes/CollectionRoute.test.ts` ca: trang truyền `collection` cho `getLayout` và cho
       `LayoutSidebarDetail` (test của T017).
-- [ ] T012 [P] `web/components/drawers/DrawerCollection.test.ts`: collection hệ thống có preset `bo-tree` rơi về bảng;
+- [x] T012 [P] `web/components/drawers/DrawerCollection.test.ts`: collection hệ thống có preset `bo-tree` rơi về bảng;
       collection người dùng nhận layout theo collection (FR-008).
-- [ ] T013 [P] `web/modules/settings/routes/presets/PresetItemRoute.test.ts` (file mới): preset của collection người
-      dùng liệt kê layout mới; preset của `directus_users` không (FR-008).
-- [ ] T014 [P] `web/test-utils/fetch.ts`: API giả trả một dòng mỗi nhóm cho `aggregate` + `groupBy` (dạng đo ở M2),
+- [x] T013 [P] `web/modules/settings/routes/presets/PresetItemRoute.test.ts` (file mới): preset của collection người
+      dùng liệt kê layout mới; preset của `directus_users` không (FR-008). (Làm: ca nằm trong `presets.test.ts` có sẵn,
+      không tạo file mới.)
+- [x] T014 [P] `web/test-utils/fetch.ts`: API giả trả một dòng mỗi nhóm cho `aggregate` + `groupBy` (dạng đo ở M2),
       kèm ca test trong file test của API giả (research R4.1).
 
 ### Implementation của phần chung
 
-- [ ] T015 `lay/index.ts`: `BO_LAYOUTS`, `getLayouts(collection?)`, `getLayout(id, collection?)` dùng
+- [x] T015 `lay/index.ts`: `BO_LAYOUTS`, `getLayouts(collection?)`, `getLayout(id, collection?)` dùng
       `isSystemCollection` của `web/utils/get-item-route.ts` (research R2); `getInternalLayouts()` không đổi.
-- [ ] T016 [P] `web/components/sidebar/LayoutSidebarDetail.vue`: prop tùy chọn `collection`, danh sách từ
+- [x] T016 [P] `web/components/sidebar/LayoutSidebarDetail.vue`: prop tùy chọn `collection`, danh sách từ
       `getLayouts(collection)`.
-- [ ] T017 [P] `web/modules/content/routes/CollectionRoute.vue`: `getLayout(layout, collection)`,
+- [x] T017 [P] `web/modules/content/routes/CollectionRoute.vue`: `getLayout(layout, collection)`,
       `useLayout(layout, () => getLayouts(collection))`, truyền `collection` cho `LayoutSidebarDetail`.
-- [ ] T018 [P] `web/components/drawers/DrawerCollection.vue`: truyền collection cho `getLayout` và `useLayout`.
-- [ ] T019 [P] `web/modules/settings/routes/presets/PresetItemRoute.vue`: danh sách layout và `getLayout` theo
+- [x] T018 [P] `web/components/drawers/DrawerCollection.vue`: truyền collection cho `getLayout` và `useLayout`.
+- [x] T019 [P] `web/modules/settings/routes/presets/PresetItemRoute.vue`: danh sách layout và `getLayout` theo
       collection của preset.
-- [ ] T020 [P] `apps/web/scripts/check-bundle.mjs`: `BUDGET_043`, `LAZY_BUDGETS_043` và ba marker
+- [x] T020 [P] `apps/web/scripts/check-bundle.mjs`: `BUDGET_043`, `LAZY_BUDGETS_043` và ba marker
       `data-layout="bo-*"` trong `LAZY_ONLY` (research R1, SC-010).
-- [ ] T021 [P] `e2e/content-layouts-bo.spec.ts`: khung file, `beforeAll` tạo collection thử qua `AdminApi` (các field
+- [x] T021 [P] `e2e/content-layouts-bo.spec.ts`: khung file, `beforeAll` tạo collection thử qua `AdminApi` (các field
       và item của `cl/contracts/tests.md` mục E2E), `afterAll` xóa; khôi phục preset ở `afterEach` như
       `e2e/content-layouts.spec.ts`.
 
@@ -160,12 +161,12 @@ khi mở nút, nút biết có con trước khi mở; không có field cha thì 
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T022 [P] [US1] `lay/bo-tree/index.test.ts` (phần đọc): request T1..T5 của `cl/contracts/web.md` §2.1 đúng
+- [x] T022 [P] [US1] `lay/bo-tree/index.test.ts` (phần đọc): request T1..T5 của `cl/contracts/web.md` §2.1 đúng
       `filter`, `fields` (có `sort_field`), `sort`, `limit`; field cha chọn sẵn khi có một; thứ tự theo FR-015; chế độ phẳng khi có
       `search` hoặc `filterUser` (FR-022); dòng đếm (FR-023); `layout_options` ghi ra; khóa lạ bị bỏ qua; collection có
       hai field cha thì không chọn sẵn và hiện lời báo; field cha đã lưu không còn trong collection thì lời báo của
       FR-006; item có cha không đọc được theo kết quả M2 (FR-012..FR-016, FR-022, FR-023, FR-053).
-- [ ] T023 [P] [US1] `lay/bo-tree/Tree.browser.test.ts` (phần xem): dựng cây, mở và đóng nút, nút "nạp thêm"
+- [x] T023 [P] [US1] `lay/bo-tree/Tree.browser.test.ts` (phần xem): dựng cây, mở và đóng nút, nút "nạp thêm"
       (focus ở lại nút; lần cuối thì sang item đầu tiên vừa nạp), vùng live và `aria-busy` khi một cấp nạp, lời báo khi
       rỗng, thứ tự focus trong dòng (FR-049a, FR-049b), `BoInfo`
       khi không có field cha (FR-006), lời báo chế độ phẳng, axe sáng và tối, không cuộn ngang ở 768px (FR-049, FR-050,
@@ -173,18 +174,19 @@ khi mở nút, nút biết có con trước khi mở; không có field cha thì 
 
 ### Implementation for User Story 1
 
-- [ ] T024 [US1] `lay/bo-tree/types.ts` và `lay/bo-tree/index.ts`: `defineLayout` (`id`, `name`, `icon` theo
+- [x] T024 [US1] `lay/bo-tree/types.ts` và `lay/bo-tree/index.ts`: `defineLayout` (`id`, `name`, `icon` theo
       `cl/contracts/web.md` §1), component nạp chậm; tùy chọn theo `data-model.md` §1.1 (`bo-tree.parentField`,
       `bo-tree.template`, `bo-tree.subtitle`, `bo-tree.sortField`, `bo-tree.sortDirection`, `bo-tree.page`,
       `bo-tree.limit`), kiểm kiểu và bỏ khóa lạ; nạp theo cấp 100 item (FR-014); `refresh`; state trang theo
       `data-model.md` §2.
-- [ ] T025 [US1] `lay/bo-tree/Tree.vue` và `lay/bo-tree/TreeNode.vue`: `BoSortableList` lồng nhau ở chế độ chỉ xem
+- [x] T025 [US1] `lay/bo-tree/Tree.vue` và `lay/bo-tree/TreeNode.vue`: `BoSortableList` lồng nhau ở chế độ chỉ xem
       (`disabled`), nút mở và đóng có `aria-expanded`, tiêu đề và dòng phụ bằng `RenderTemplate`, bấm dòng qua
-      `useLayoutClickHandler`, chế độ phẳng với `BoPagination`, `data-layout="bo-tree"`; theo recipe Q-61.
-- [ ] T026 [P] [US1] `lay/bo-tree/TreeOptions.vue`: field cha, hai template, sắp theo, chiều (thứ tự theo Q-61, Q-9).
-- [ ] T027 [P] [US1] Chuỗi của Tree (phần xem) ở `web/lang/overlay/en-US.ts` và `vi-VN.ts` theo `cl/contracts/web.md`
-      §7 (`tree_level_loaded`, `layout_bo_tree`, `tree_parent_field` ... `tree_collapse`).
-- [ ] T028 [US1] Chạy `pnpm nx run web:test:unit -- layouts/index bo-tree` và `pnpm nx run web:test -- --project
+      `useLayoutClickHandler`, chế độ phẳng với `BoPagination`, `data-layout="bo-tree"`; theo recipe Q-61. (Làm: ba file
+      `Tree.vue`, `TreeLevel.vue`, `TreeRow.vue` thay `TreeNode.vue`; danh sách phẳng dùng chung `TreeRow`.)
+- [x] T026 [P] [US1] `lay/bo-tree/TreeOptions.vue`: field cha, hai template, sắp theo, chiều (thứ tự theo Q-61, Q-9).
+- [x] T027 [P] [US1] Chuỗi của Tree (phần xem) ở `web/lang/overlay/en-US.ts` và `vi-VN.ts` theo `cl/contracts/web.md`
+      §7 (`tree_level_loaded`, `layout-bo-tree`, `tree_parent_field` ... `tree_collapse`).
+- [x] T028 [US1] Chạy `pnpm nx run web:test:unit -- layouts/index bo-tree` và `pnpm nx run web:test -- --project
       browser bo-tree`; T010, T022, T023 xanh.
 
 **Checkpoint**: Tree chọn được ở trang Content và hiện đúng cây; chưa kéo thả.
@@ -200,33 +202,34 @@ menu; thả vào con cháu không gửi request.
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T029 [P] [US2] `lay/bo-tree/index.test.ts` (phần ghi): bảng của `cl/contracts/web.md` §2.2 và §2.3: chuyển cha và
+- [x] T029 [P] [US2] `lay/bo-tree/index.test.ts` (phần ghi): bảng của `cl/contracts/web.md` §2.2 và §2.3: chuyển cha và
       đổi thứ tự gửi đúng một `PATCH` mảng, chỉ có `P` và `sort_field` (SC-014), không gọi `/utils/sort`; cấp đích chưa
       nạp hết thì chỉ có `P`; lỗi thì cha, vị trí, số con, trạng thái mở của hai cấp trở về và có lời báo (FR-021); thao
       tác thứ hai bị khóa khi request trước chưa xong (FR-021a); "Chuyển vào…" đọc chuỗi cha (T6), từ chối con cháu chưa
       nạp, chuỗi có vòng lặp và chuỗi không đọc được (FR-019); thả vào nút đang đóng thì
       nút đích hiện là có con; xóa một nút có con rồi `refresh` thì cây nạp lại; `isDescendant` chặn trước khi gửi
       (FR-019); không quyền, `readonly`, chế độ phẳng thì không có thao tác (FR-017, FR-018, SC-003).
-- [ ] T030 [P] [US2] `lay/bo-tree/Tree.browser.test.ts` (phần ghi): kéo thật theo mẫu `drag()` của
+- [x] T030 [P] [US2] `lay/bo-tree/Tree.browser.test.ts` (phần ghi): kéo thật theo mẫu `drag()` của
       `web/interfaces/list-o2m-tree-view/ListO2MTreeView.browser.test.ts`; thả vào con cháu không gửi request; menu:
       lên, xuống, vào nút đứng trước, "Chuyển vào…" (mở drawer, chọn đích), ra ngoài một cấp, ra gốc, mỗi mục trả focus và có thông báo `aria-live` (FR-020).
-- [ ] T031 [P] [US2] `web/components/BoSortableList.test.ts`: mục menu thêm; Indent, Outdent có thông báo và trả focus
+- [x] T031 [P] [US2] `web/components/BoSortableList.test.ts`: mục menu thêm; Indent, Outdent có thông báo và trả focus
       khi bật; các ca hiện có không sửa kỳ vọng.
 
 ### Implementation for User Story 2
 
-- [ ] T032 [US2] `web/components/BoSortableList.vue`: chỗ cho mục menu thêm và thông báo, trả focus cho Indent,
+- [x] T032 [US2] `web/components/BoSortableList.vue`: chỗ cho mục menu thêm và thông báo, trả focus cho Indent,
       Outdent, mặc định tắt (research R4.2).
-- [ ] T033 [US2] `lay/bo-tree/index.ts`: chuyển cha và đổi thứ tự bằng một `PATCH` mảng, chụp và hoàn lại hai cấp, khóa khi
+- [x] T033 [US2] `lay/bo-tree/index.ts`: chuyển cha và đổi thứ tự bằng một `PATCH` mảng, chụp và hoàn lại hai cấp, khóa khi
       đang ghi, `isDescendant`, kiểm chuỗi cha của đích, quyền sửa
       field cha theo mẫu `web/composables/use-permissions/collection/lib/is-sort-allowed.ts`, `sortAllowed`
       (research R4.3).
-- [ ] T034 [US2] `lay/bo-tree/Tree.vue` và `lay/bo-tree/TreeNode.vue`: bật kéo thả (`group`, `tree`, `nested`), vùng
+- [x] T034 [US2] `lay/bo-tree/Tree.vue` và `lay/bo-tree/TreeNode.vue`: bật kéo thả (`group`, `tree`, `nested`), vùng
       thả của nút chưa có con, menu của nút có "Chuyển vào…" (`DrawerCollection`, chọn một) và "Chuyển ra gốc".
-- [ ] T035 [P] [US2] Chuỗi `tree_move_to_root`, `tree_moved_under`, `tree_moved_to_root`, `tree_move_into`,
+- [x] T035 [P] [US2] Chuỗi `tree_move_to_root`, `tree_moved_under`, `tree_moved_to_root`, `tree_move_into`,
       `tree_move_into_refused` ở hai file overlay; thêm menu
-      của nút Tree vào `web/components/form/ui-invariants.browser.test.ts`.
-- [ ] T036 [US2] Chạy lại unit và test trình duyệt của `bo-tree`, `BoSortableList`, `list-o2m-tree-view`,
+      của nút Tree vào `web/components/form/ui-invariants.browser.test.ts`. (Làm: bộ quét đó chỉ duyệt field của form,
+      nên các phép kiểm của `test-utils/ui-invariants.ts` chạy trên menu ở `Tree.browser.test.ts`.)
+- [x] T036 [US2] Chạy lại unit và test trình duyệt của `bo-tree`, `BoSortableList`, `list-o2m-tree-view`,
       `data-model`; T029–T031 xanh, test cũ không sửa kỳ vọng.
 
 **Checkpoint**: US1 và US2 chạy độc lập với hai layout còn lại.
@@ -242,10 +245,10 @@ tác hàng loạt hiện; drawer chọn item dựng cây ở chế độ chọn.
 
 ### Tests for User Story 5 (MANDATORY) ⚠️
 
-- [ ] T037 [P] [US5] `lay/bo-tree/index.test.ts` (phần chung): `selection` đổi khi chọn; `selectMode` và `showSelect =
+- [x] T037 [P] [US5] `lay/bo-tree/index.test.ts` (phần chung): `selection` đổi khi chọn; `selectMode` và `showSelect =
       'one'` theo `cl/contracts/web.md` §5.1; `download` tải các item đang hiện; `refresh` nạp lại các cấp đang mở
       (FR-003, FR-005, FR-008a).
-- [ ] T038 [P] [US5] `web/components/drawers/DrawerCollection.test.ts`: preset `bo-tree` dựng Tree với `selectMode`,
+- [x] T038 [P] [US5] `web/components/drawers/DrawerCollection.test.ts`: preset `bo-tree` dựng Tree với `selectMode`,
       không tay kéo, không menu di chuyển; `web/modules/content/routes/CollectionRoute.test.ts`, một bộ ca tham số hóa
       theo id layout (lượt 1 chỉ có `bo-tree`; T053 và T073 thêm id): mở bookmark có layout đó thì layout và tùy chọn
       hiện lại; chọn hai item thì nút xóa, lưu trữ, sửa hàng loạt hiện theo quyền; ô tìm kiếm và mục CSV ẩn theo công
@@ -253,9 +256,9 @@ tác hàng loạt hiện; drawer chọn item dựng cây ở chế độ chọn.
 
 ### Implementation for User Story 5
 
-- [ ] T039 [US5] `lay/bo-tree/index.ts`, `lay/bo-tree/Tree.vue`: ô chọn của nút, chế độ chọn, `download`; bỏ sót nào
+- [x] T039 [US5] `lay/bo-tree/index.ts`, `lay/bo-tree/Tree.vue`: ô chọn của nút, chế độ chọn, `download`; bỏ sót nào
       T037, T038 chỉ ra thì sửa ở đây.
-- [ ] T040 [US5] `e2e/content-layouts-bo.spec.ts`: ca "Tree `@core`", "Tree kéo thả", "Tree lọc", "Drawer chọn item",
+- [x] T040 [US5] `e2e/content-layouts-bo.spec.ts`: ca "Tree `@core`", "Tree kéo thả", "Tree lọc", "Drawer chọn item",
       "Nơi khác" của `cl/contracts/tests.md` (FR-002, FR-003, FR-008, FR-008a, FR-014, FR-017, FR-020, FR-022, SC-001).
 
 ---
@@ -268,11 +271,11 @@ tác hàng loạt hiện; drawer chọn item dựng cây ở chế độ chọn.
 
 ### Tests for User Story 6 (MANDATORY) ⚠️
 
-- [ ] T041 [US6] Ca "Directus app" của `cl/contracts/tests.md` trong `e2e/content-layouts-bo.spec.ts` (chỉ
+- [x] T041 [US6] Ca "Directus app" của `cl/contracts/tests.md` trong `e2e/content-layouts-bo.spec.ts` (chỉ
       proxy-directus, chromium-1280): preset của user, của role, global thành `bo-tree`; khẳng định đúng kết quả T003;
       đổi về Table bằng `layoutOption`; preset đọc lại. Tách file riêng thì thêm tên vào `DIRECTUS_APP_SPECS` của
       `apps/web-e2e/playwright.config.ts` (FR-051, FR-054, SC-009).
-- [ ] T042 [US6] SC-008: chạy unit và test trình duyệt của `tabular`, `cards`, `calendar`, `kanban`, `map`, `BoTable`,
+- [x] T042 [US6] SC-008: chạy unit và test trình duyệt của `tabular`, `cards`, `calendar`, `kanban`, `map`, `BoTable`,
       `BoSortableList`; `git diff --stat` của các file test đó không có dòng kỳ vọng nào bị sửa; chạy
       `e2e/content-layouts.spec.ts` ở proxy-api (FR-009).
 
@@ -339,7 +342,7 @@ component khẳng định request có lọc khoảng, mốc cho item thiếu ng�
       dòng bấm được của `BoTable` (Q-62 câu 10, đã duyệt), cột chọn ở chế độ chọn (FR-030, `cl/contracts/web.md` §5.1).
 - [ ] T051 [P] [US3] `lay/bo-timeline/TimelineOptions.vue` và `lay/bo-timeline/TimelineActions.vue`: field bắt đầu,
       kết thúc, template, màu, mức thời gian; lùi, tới, hôm nay, Biểu đồ / Bảng (FR-027).
-- [ ] T052 [P] [US3] Chuỗi `layout_bo_timeline`, `timeline_*` ở hai file overlay theo `cl/contracts/web.md` §7.
+- [ ] T052 [P] [US3] Chuỗi `layout-bo-timeline`, `timeline_*` ở hai file overlay theo `cl/contracts/web.md` §7.
 - [ ] T053 [US5] Nới test về danh sách layout cho `bo-timeline` (`lay/index.test.ts`,
       `web/components/sidebar/LayoutSidebarDetail.test.ts`); thêm vào `lay/bo-timeline/index.test.ts` các ca chung
       (`selection`, `selectMode`, `showSelect = 'one'`, `download`) và vào
@@ -429,7 +432,7 @@ hai ô ở hai dòng rồi Lưu gửi một `PATCH` mảng chỉ có field đã 
 - [ ] T071 [US4] `web/modules/content/routes/CollectionRoute.vue`: `useEditsGuard` với `hasEdits` của layout và
       `compareQuery` của bookmark, archive; gọi `confirmDiscard` trước khi áp tìm kiếm, bộ lọc, layout, xóa bộ lọc, đặt
       lại preset; tắt ba nút hàng loạt, import và chạy flow bằng tay khi `hasEdits` (FR-042, FR-042a).
-- [ ] T072 [P] [US4] Chuỗi `layout_bo_spreadsheet`, `spreadsheet_*` ở hai file overlay theo `cl/contracts/web.md` §7;
+- [ ] T072 [P] [US4] Chuỗi `layout-bo-spreadsheet`, `spreadsheet_*` ở hai file overlay theo `cl/contracts/web.md` §7;
       thêm ô sửa `select-dropdown`, `datetime` trong lưới và hộp hỏi vào
       `web/components/form/ui-invariants.browser.test.ts`.
 - [ ] T073 [US5] Nới test về danh sách layout cho `bo-spreadsheet` (`lay/index.test.ts`,

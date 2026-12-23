@@ -77,7 +77,9 @@ vi.mock('../../../../layouts/index.ts', () => {
 
 	const layouts = [layout('cards'), layout('tabular')];
 
-	return { getLayouts: () => layouts, getLayout: (id: string) => layouts.find((l) => l.id === id) };
+	const getLayouts = (collection?: string) => (((window as any).__layoutsOf = collection), layouts);
+
+	return { getLayouts, getLayout: (id: string) => layouts.find((l) => l.id === id) };
 });
 
 enableAutoUnmount(afterEach);
@@ -338,6 +340,8 @@ describe('PresetItemRoute', () => {
 			form.vm.$emit('update:modelValue', { name: 'Mine', collection: 'bo_content', scope: 'role_r1' });
 			await flushPromises();
 			expect(layoutEl()?.dataset).toMatchObject({ layout: 'tabular', collection: 'bo_content', readonly: 'true' });
+			// Spec 043 (D-239.2): the layouts of the chosen collection.
+			expect((window as any).__layoutsOf).toBe('bo_content');
 
 			button('Save')!.click();
 			await flushPromises();

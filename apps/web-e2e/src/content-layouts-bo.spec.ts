@@ -1,0 +1,310 @@
+// Spec 043 (contracts/tests.md "E2E"): the Backoffice layouts of the Content module, on a collection made for the run
+// through the API of the configuration. They use only routes both APIs have, so the steps are the same in the three
+// configurations. The last test measures the Directus app with such a preset (D-239.1).
+import { randomBytes } from 'node:crypto';
+import type { Locator, Page } from '@playwright/test';
+import { AdminApi } from './helpers/api.js';
+import { ADMIN, e2eConfig } from './helpers/config.js';
+import { chooseLayout, clearAdminPresets, openCollection, openLayoutOptions } from './helpers/content.js';
+import { goto, layoutOption, onDirectusApp, openSidebarSection, sidebar } from './helpers/directus-app.js';
+import { login, resetLastPage } from './helpers/login.js';
+import { expect, test } from './helpers/requests.js';
+
+const TREE = `bo_e2e_tree_${randomBytes(3).toString('hex')}`;
+const LINKS = `${TREE}_links`;
+
+type Row = { id: number; title: string; parent: number | null; sort: number };
+
+/** Two roots with children, one of them three levels deep, and a root without children. */
+const ROWS: [id: number, title: string, parent: number | null, sort: number][] = [
+	[1, 'Company', null, 1],
+	[2, 'Engineering', 1, 1],
+	[3, 'Platform', 2, 1],
+	[4, 'Mobile', 2, 2],
+	[5, 'Sales', 1, 2],
+	[6, 'Partners', null, 2],
+	[7, 'North', 6, 1],
+	[8, 'South', 6, 2],
+	[9, 'Archive', null, 3],
+];
+
+let api: AdminApi;
+
+test.describe.configure({ mode: 'serial' });
+
+test.beforeAll(async ({ playwright }) => {
+	api = new AdminApi(await playwright.request.newContext());
+
+	const id = {
+		field: 'id',
+		type: 'integer',
+		meta: { hidden: true },
+		schema: { is_primary_key: true, has_auto_increment: true },
+	};
+
+	await api.call('POST', '/collections', {
+		data: {
+			collection: TREE,
+			schema: {},
+			meta: { display_template: '{{title}}', sort_field: 'sort' },
+			fields: [
+				id,
+				{
+					field: 'title',
+					type: 'string',
+					meta: { interface: 'input', required: true },
+					schema: { is_nullable: false },
+				},
+				{ field: 'parent', type: 'integer', meta: { interface: 'select-dropdown-m2o', special: ['m2o'] }, schema: {} },
+				{ field: 'sort', type: 'integer', meta: { interface: 'input', hidden: true }, schema: {} },
+			],
+		},
+	});
+	await api.call('POST', '/relations', { data: { collection: TREE, field: 'parent', related_collection: TREE } });
+
+	await api.call('POST', '/collections', {
+		data: {
+			collection: LINKS,
+			schema: {},
+			meta: {},
+			fields: [
+				id,
+				{
+					field: 'target',
+					type: 'integer',
+					meta: { interface: 'select-dropdown-m2o', special: ['m2o'], options: { template: '{{title}}' } },
+					schema: {},
+				},
+			],
+		},
+	});
+	await api.call('POST', '/relations', { data: { collection: LINKS, field: 'target', related_collection: TREE } });
+});
+
+test.beforeEach(async () => {
+	await api.call('DELETE', `/items/${TREE}`, { data: { query: { filter: { id: { _nnull: true } }, limit: -1 } } });
+	await api.call('POST', `/items/${TREE}`, {
+		data: ROWS.map(([id, title, parent, sort]) => ({ id, title, parent, sort })),
+	});
+	await clearAdminPresets(api, TREE);
+	await resetLastPage(api);
+});
+
+test.afterAll(async () => {
+	await clearAdminPresets(api, TREE).catch(() => undefined);
+	await api.call('DELETE', `/collections/${LINKS}`);
+	// Both APIs answer 500 to the delete of a collection with a relation to itself: the parent field goes first.
+	await api.call('DELETE', `/fields/${TREE}/parent`);
+	await api.call('DELETE', `/collections/${TREE}`);
+});
+
+const row = (id: number) => api.call<Row>('GET', `/items/${TREE}/${id}?fields=id,title,parent,sort`);
+
+const me = async () => (await api.call<{ id: string }>('GET', '/users/me?fields=id')).id;
+
+const presets = () =>
+	api.call<{ id: number; layout: string; user: string | null; layout_options: any }[]>(
+		'GET',
+		`/presets?limit=-1&filter[collection][_eq]=${TREE}&filter[bookmark][_null]=true&sort=id`,
+	);
+
+async function signIn(page: Page) {
+	await page.goto('/admin/login');
+	await login(page, ADMIN);
+	await expect(page).toHaveURL(/\/admin\/(?!login)/);
+}
+
+const treeOf = (page: Page | Locator) => page.locator('[data-layout="bo-tree"]');
+const titles = (scope: Page | Locator) => treeOf(scope).locator('.tree-title');
+
+/** Opens the collection in the Tree layout from a preset. */
+async function openTree(page: Page) {
+	await api.call('POST', '/presets', { data: { collection: TREE, layout: 'bo-tree', user: await me() } });
+	await api.call('POST', '/utils/cache/clear');
+	await signIn(page);
+	await openCollection(page, TREE);
+	await expect(titles(page)).toHaveText(['Company', 'Partners', 'Archive']);
+}
+
+async function rowMenu(page: Page, title: string, item: string) {
+	await page.getByRole('button', { name: `Options for ${title}`, exact: true }).click();
+	await page.getByRole('menuitem', { name: item }).click();
+}
+
+test('Tree: choose the layout, open an item, move by the menu; the preset stays @core', async ({ page }, testInfo) => {
+	await signIn(page);
+	await openCollection(page, TREE);
+	const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/presets'));
+	await chooseLayout(page, 'Tree');
+	await saved;
+	await page.keyboard.press('Escape');
+
+	await expect(titles(page)).toHaveText(['Company', 'Partners', 'Archive']);
+	await expect(page.getByText('9 Items', { exact: true })).toBeAttached();
+	await page.getByRole('button', { name: 'Expand Company' }).click();
+	await expect(titles(page)).toHaveText(['Company', 'Engineering', 'Sales', 'Partners', 'Archive']);
+
+	const patched = page.waitForRequest((r) => r.method() === 'PATCH' && r.url().endsWith(`/items/${TREE}`));
+	await rowMenu(page, 'Archive', 'Indent');
+	expect((await patched).postDataJSON()).toEqual([{ id: 9, parent: 6 }]);
+	await expect(titles(page)).toHaveText(['Company', 'Engineering', 'Sales', 'Partners', 'North', 'South', 'Archive']);
+	await expect(page.getByRole('button', { name: 'Options for Archive', exact: true })).toBeFocused();
+	expect(await row(9)).toMatchObject({ parent: 6 });
+
+	await rowMenu(page, 'Sales', 'Move up');
+	await expect(titles(page)).toHaveText(['Company', 'Sales', 'Engineering', 'Partners', 'North', 'South', 'Archive']);
+	await expect.poll(async () => (await row(5)).sort).toBe(1);
+	expect((await row(2)).sort).toBe(2);
+
+	if (testInfo.project.name.endsWith('-768')) {
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+	}
+
+	await page.reload();
+	await expect(titles(page)).toHaveText(['Company', 'Partners']);
+	expect(await presets()).toMatchObject([{ layout: 'bo-tree' }]);
+});
+
+test('Tree: "Move into…" picks the new parent in the item drawer, which is a tree to select from', async ({ page }) => {
+	await openTree(page);
+	await rowMenu(page, 'Archive', 'Move into…');
+
+	const drawer = page.getByRole('dialog', { name: /Select Item/ });
+	await expect(titles(drawer)).toHaveText(['Company', 'Partners', 'Archive']);
+	await expect(drawer.locator('.drag-handle, .row-menu')).toHaveCount(0);
+	await drawer.getByRole('button', { name: 'Expand Company' }).click();
+	await drawer.getByRole('button', { name: 'Sales', exact: true }).click();
+	await expect(drawer.getByRole('checkbox', { name: 'Select Sales' })).toBeChecked();
+	await drawer.getByRole('button', { name: 'Save', exact: true }).click();
+
+	await expect.poll(async () => (await row(9)).parent).toBe(5);
+	await expect(titles(page)).toHaveText(['Company', 'Partners']);
+
+	// An item cannot go under its own descendant, also when that one is not loaded in the tree.
+	await rowMenu(page, 'Company', 'Move into…');
+	await drawer.getByRole('button', { name: 'Expand Company' }).click();
+	await drawer.getByRole('button', { name: 'Engineering', exact: true }).click();
+	await drawer.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByText('This item cannot be moved there')).toBeVisible();
+	expect((await row(1)).parent).toBeNull();
+});
+
+test('Tree: drag an item between two children of another parent', async ({ page, browserName }) => {
+	test.skip(browserName !== 'chromium');
+	await openTree(page);
+	await page.getByRole('button', { name: 'Expand Partners' }).click();
+	await expect(titles(page)).toHaveText(['Company', 'Partners', 'North', 'South', 'Archive']);
+
+	const handle = (await page.locator('li[data-row-key="9"] .drag-handle').boundingBox())!;
+	const south = (await page.locator('li[data-row-key="8"]').boundingBox())!;
+	const from = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 };
+	await page.mouse.move(from.x, from.y);
+	await page.mouse.down();
+
+	// Up to the top of South, the place between North and South. The rows slide for 150 ms, so the pointer waits.
+	for (let step = 1; step <= 20; step++) {
+		await page.mouse.move(from.x + 4 * step, from.y + ((south.y + 14 - from.y) * step) / 20);
+		await page.waitForTimeout(40);
+	}
+
+	await page.waitForTimeout(200);
+	await page.mouse.up();
+	await expect(titles(page)).toHaveText(['Company', 'Partners', 'North', 'Archive', 'South']);
+	await expect.poll(() => row(9)).toMatchObject({ parent: 6, sort: 2 });
+	expect(await row(8)).toMatchObject({ parent: 6, sort: 3 });
+});
+
+test('Tree: a search shows a flat list and clearing it the tree', async ({ page }) => {
+	await openTree(page);
+	const search = page.getByRole('searchbox').or(page.getByPlaceholder('Search Items...')).first();
+	if (!(await search.isVisible())) await page.getByRole('button', { name: 'Search', exact: true }).first().click();
+	await search.fill('or');
+
+	await expect(page.getByText('The tree is off while a search or filter is active.')).toBeVisible();
+	await expect(titles(page)).toHaveCount(2);
+	expect((await titles(page).allTextContents()).map((title) => title.trim()).sort()).toEqual(['North', 'Platform']);
+	await expect(page.locator('.drag-handle, .row-menu')).toHaveCount(0);
+
+	await search.fill('');
+	await expect(titles(page)).toHaveText(['Company', 'Partners', 'Archive']);
+});
+
+test('the drawer of a relational field shows the tree of the preset and selects an item', async ({ page }) => {
+	await openTree(page);
+	await page.goto(`/admin/content/${LINKS}/+`);
+	await page.locator('[data-field="target"]').getByText('Select an item').first().click();
+
+	const drawer = page.getByRole('dialog', { name: /Select Item/ });
+	await drawer.getByRole('button', { name: 'Partners', exact: true }).click();
+	await drawer.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.locator('[data-field="target"]')).toContainText('Partners');
+});
+
+test('only user collections offer the layout (D-239.2)', async ({ page }) => {
+	await openTree(page);
+
+	const options = async () => {
+		await openLayoutOptions(page);
+		await page.getByRole('combobox', { name: 'Layout', exact: true }).click();
+		const names = await page.getByRole('option').allTextContents();
+		await page.keyboard.press('Escape');
+		return names.map((name) => name.trim()).join(' ');
+	};
+
+	expect(await options()).toContain('Tree');
+
+	for (const path of ['/admin/users', '/admin/files']) {
+		await page.goto(path);
+		await expect(page.getByRole('main')).toBeVisible();
+		const names = await options();
+		expect(names).toContain('Cards');
+		expect(names).not.toContain('Tree');
+	}
+
+	const [preset] = await presets();
+	await page.goto(`/admin/settings/presets/${preset!.id}`);
+	await expect(page.locator('[data-field="layout"]').getByRole('combobox')).toContainText('Tree');
+	await expect(titles(page)).toHaveCount(0);
+});
+
+test('Directus app: a preset with this layout shows an empty page, and Table brings it back (D-239.1)', async ({
+	browser,
+}, testInfo) => {
+	test.skip(e2eConfig !== 'proxy-directus' || testInfo.project.name !== 'chromium-1280', 'one run against Directus');
+	const user = await me();
+	const { role } = await api.call<{ role: string }>('GET', '/users/me?fields=role');
+	const layout_options = { 'bo-tree': { parentField: 'parent' } };
+
+	for (const scope of [{ user }, { role }, {}]) {
+		const all = await presets();
+		if (all.length) await api.call('DELETE', '/presets', { data: all.map(({ id }) => id) });
+		await api.call('POST', '/presets', { data: { collection: TREE, layout: 'bo-tree', layout_options, ...scope } });
+
+		await onDirectusApp(browser, async (page) => {
+			await goto(page, `/content/${TREE}`);
+			await expect(page.locator('layout-bo-tree')).toBeAttached();
+			await expect(page.locator('main table')).toHaveCount(0);
+			await openSidebarSection(page, 'Layout Options');
+			await expect(sidebar(page).locator('.v-input input').first()).toHaveValue('bo-tree');
+
+			await layoutOption(page, 'Layout', 'Table');
+			await expect(page.locator('main table')).toBeVisible();
+			await expect(page.locator('main').getByText('Company')).toBeVisible();
+			await expect.poll(async () => (await presets()).some(({ layout }) => layout === 'tabular')).toBe(true);
+		});
+
+		// The user preset is changed; a role or global one stays and the user gets an own preset.
+		const after = await presets();
+		expect(after.find((preset) => preset.user === user)?.layout).toBe('tabular');
+
+		if ('user' in scope) {
+			expect(after).toHaveLength(1);
+			expect(after[0]!.layout_options['bo-tree']).toEqual(layout_options['bo-tree']);
+		} else {
+			expect(after.map(({ layout }) => layout).sort()).toEqual(['bo-tree', 'tabular']);
+		}
+	}
+
+	const left = await presets();
+	await api.call('DELETE', '/presets', { data: left.map(({ id }) => id) });
+});

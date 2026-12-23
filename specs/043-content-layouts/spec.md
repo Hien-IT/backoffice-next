@@ -3,7 +3,7 @@
 **Feature Branch**: `043-content-layouts` (làm trên `main` như 012–042, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE_DIRECTORY=specs/043-content-layouts`)
 **Created**: 2026-12-23
-**Status**: Draft
+**Status**: Lượt 1 (phần chung và Tree) viết xong 2026-12-23; lượt 2 (Timeline) và lượt 3 (Spreadsheet) chưa bắt đầu
 **Input**: User description: "Feature 043: ba layout mới cho trang collection của module Content, chỉ có ở app
 Backoffice: Tree, Timeline, Spreadsheet. Bối cảnh: Content có năm layout của Directus (tabular, cards, calendar, kanban,
 map). Người dùng có dữ liệu cha con (danh mục, menu, đơn vị), dữ liệu có ngày bắt đầu và ngày kết thúc (kế hoạch, hợp
@@ -32,7 +32,8 @@ Chart; mọi thay đổi ở API." (bản đầy đủ: khối `/speckit.specify
 - D-239, D-239.2: chủ dự án duyệt ngày 2026-12-23. D-239.1 chờ số đo của lượt 1 rồi mới duyệt.
 - Recipe Q-61 (Tree) và Q-63 (Spreadsheet): chủ dự án kiêm chủ thiết kế duyệt ngày 2026-12-23. Q-62 (Timeline): duyệt
   cùng ngày, trừ câu 3 (hình của mốc) chờ phép đo M3. Câu trả lời ở [contracts/web.md](./contracts/web.md) §6.
-- Chưa có số đo nào. Câu nào trong spec dựa trên đọc code mà chưa chạy thử có nhãn [Inference] hoặc [Unverified].
+- Lượt 1 đã đo M1 đến M4 (2026-12-23, research.md mục "Kết quả đo lượt 1"). Câu dựa trên đọc code mà chưa chạy thử có
+  nhãn [Inference] hoặc [Unverified].
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -249,8 +250,8 @@ app, rồi mở lại ở Backoffice.
 - Tree: collection có hai field cha trở lên: không tự chọn, người dùng chọn ở tùy chọn; chưa chọn thì hiện lời báo.
 - Tree: dữ liệu đã có vòng lặp cha con (A là cha của B, B là cha của A): các item đó không có đường tới gốc nên không
   hiện trong cây; layout không tìm và không sửa vòng lặp (Giới hạn G-1). Chúng vẫn hiện ở danh sách phẳng khi lọc.
-- Tree: item có cha mà người dùng không được đọc: [Inference] item không hiện ở cấp gốc và không hiện dưới cha; lượt 1
-  đo ở M2 và ghi hành vi vào research.
+- Tree: item có cha mà người dùng không được đọc: item không hiện ở cấp gốc, và không tới được qua
+  cha vì cha cũng không hiện (đo ở M2, cả hai API). Item vẫn hiện ở danh sách phẳng khi lọc.
 - Tree: xóa một nút có con: kết quả theo luật xóa của quan hệ trong data model (như ở layout bảng); cây nạp lại.
 - Tree: chọn một nút cha không chọn các con của nó.
 - Tree: người khác đổi cây trong lúc mình đang xem: cây chỉ đúng sau khi nạp lại; một lần thả dựa trên dữ liệu cũ vẫn
@@ -262,9 +263,8 @@ app, rồi mở lại ở Backoffice.
 - Timeline: item rất dài, bắt đầu trước và kết thúc sau khoảng đang xem: thanh phủ hết khoảng, có dấu cho biết còn tiếp
   ở hai đầu.
 - Spreadsheet: tự làm mới trang (auto refresh) khi còn thay đổi chưa lưu: thay đổi chưa lưu giữ nguyên trên dữ liệu mới.
-- Spreadsheet: dòng có thay đổi chưa lưu bị người khác xóa: lần lưu bị API từ chối. [Inference] API không cho biết dòng
-  nào hỏng trong một lô (research R6.5), nên chỉ có lời báo chung (FR-041); lượt 1 đo ở M4, kết quả khác thì viết lại
-  câu này.
+- Spreadsheet: dòng có thay đổi chưa lưu bị người khác xóa: lần lưu bị API từ chối. API không cho biết dòng
+  nào hỏng trong một lô (đo ở M4: 403 chỉ nêu field và collection), nên chỉ có lời báo chung (FR-041).
 - Spreadsheet: người khác sửa cùng ô: lần ghi sau thắng, như trang item.
 - Spreadsheet: xóa, lưu trữ hoặc sửa hàng loạt khi còn thay đổi chưa lưu: các nút đó bị tắt tới khi Lưu hoặc Hủy
   (FR-042a).
@@ -272,11 +272,11 @@ app, rồi mở lại ở Backoffice.
 - Spreadsheet: phần tạo thành công, phần sửa bị từ chối: item mới đã có và hiện sau khi nạp lại; thay đổi của item đã có
   còn nguyên (FR-039).
 - Spreadsheet: người dùng có quyền tạo nhưng không có quyền sửa: dòng trống vẫn có; ô của item đã có chỉ hiện giá trị.
-- Spreadsheet: quyền theo từng item (luật của policy) chỉ biết khi lưu: ô vẫn sửa được. [Inference] API từ chối thì chỉ
-  có lời báo chung, vì lỗi quyền của API không nêu item và field (research R6.5, FR-041); lượt 1 đo ở M4.
-- Spreadsheet: flow và hook chạy theo từng item của lô. [Inference] Ở phần sửa, khi một item bị từ chối thì flow kiểu
-  action của các item đứng trước có thể đã chạy dù dữ liệu được hoàn lại (đọc `updateBatch` ở cả hai API); lượt 1 đo ở
-  M4. Điều này cũng áp cho lần chuyển nút của Tree.
+- Spreadsheet: quyền theo từng item (luật của policy) chỉ biết khi lưu: ô vẫn sửa được. API từ chối thì chỉ có
+  lời báo chung, vì lỗi quyền của API không nêu item (đo ở M4; FR-041).
+- Spreadsheet: flow và hook chạy theo từng item của lô. Ở phần sửa, khi một item bị từ chối thì flow kiểu action của
+  các item đứng trước đã chạy dù dữ liệu được hoàn lại (đo ở M4, cả hai API). Ở phần tạo thì flow không chạy. Điều này
+  cũng áp cho lần chuyển nút của Tree.
 - Spreadsheet: giá trị rỗng của field bắt buộc: báo ở ô trước khi lưu khi app biết được; nếu không, API báo.
 - Chung: preset có layout mới mà layout thiếu field phù hợp (field đã bị xóa): lời báo của FR-006, không lỗi.
 - Chung: màn hình hẹp (768px): ba layout không làm trang cuộn ngang; phần rộng tự cuộn bên trong.
@@ -343,7 +343,7 @@ app, rồi mở lại ở Backoffice.
 - **FR-021**: Khi API từ chối một lần lưu của Tree, cây PHẢI trở về trạng thái trước và hiện lời báo lỗi. Trạng thái trước
   gồm: field cha, vị trí, số con và trạng thái mở của hai cấp bị ảnh hưởng. Đổi cha và đổi thứ tự của một thao tác PHẢI
   gửi trong một request, nên không có ca ghi field cha xong mà thứ tự bị từ chối (chủ dự án, 2026-12-23; bản trước gửi
-  hai request). [Inference] Điều này dựa trên việc API ghi một lô trong một transaction; lượt 1 đo ở M4.
+  hai request). API ghi một lô trong một transaction (đo ở M4, cả hai API).
 - **FR-021a**: Khi một lần lưu của Tree chưa xong, kéo thả và các mục di chuyển PHẢI bị khóa tới khi có kết quả.
 - **FR-022**: Khi đang tìm kiếm hoặc có bộ lọc, Tree PHẢI hiện các item khớp thành danh sách phẳng (không thụt cấp, có
   phân trang như layout bảng) kèm lời báo rằng cây đang tắt vì đang lọc; không kéo thả, không menu di chuyển (chủ dự án,
@@ -377,8 +377,8 @@ app, rồi mở lại ở Backoffice.
   (chủ dự án, clarify 2026-12-23).
 - **FR-033**: Múi giờ và cách đọc `date`, `dateTime`, `timestamp` của Timeline như ở calendar.
 - **FR-034**: Timeline PHẢI vẽ bằng thư viện biểu đồ đã có trong app (thư viện của Insights, 018), không thêm dependency
-  (chủ dự án, clarify 2026-12-23). [Unverified] Thư viện đó vẽ được thanh theo khoảng thời gian và báo sự kiện bấm vào
-  thanh; lượt 1 chạy thử với 100, 500, 2000 thanh trước khi viết layout, không đạt thì dừng và báo chủ dự án. Người dùng
+  (chủ dự án, clarify 2026-12-23). Thư viện đó vẽ được 500 thanh trong dưới 0,1 giây và báo sự kiện bấm vào thanh
+  (đo ở M3 trên máy phát triển). Người dùng
   bàn phím tới từng item qua bảng thay thế của FR-030, không qua từng thanh.
 
 **Spreadsheet**
@@ -396,8 +396,8 @@ app, rồi mở lại ở Backoffice.
   thay đổi bị từ chối thì không thay đổi nào của phần đó được ghi. Các item mới (FR-044) gửi thành một phần riêng, cũng
   tất cả hoặc không gì cả, trước phần sửa; phần tạo bị từ chối thì phần sửa không được gửi. Khi phần tạo thành công mà
   phần sửa bị từ chối, các item mới đã có, thay đổi của item đã có còn nguyên để sửa tiếp, và lời báo PHẢI nói rõ điều
-  đó (thứ tự hai phần: chủ dự án duyệt 2026-12-23). [Inference] API ghi một lô trong một transaction; lượt 1 đo cả lô
-  sửa và lô tạo ở cả hai API, kết quả khác thì dừng và báo chủ dự án.
+  đó (thứ tự hai phần: chủ dự án duyệt 2026-12-23). API hoàn lại cả lô sửa và cả lô tạo khi có một
+  dòng sai (đo ở M4, cả hai API).
 - **FR-039a**: Trong lúc đang lưu, nút Lưu, nút Hủy và việc sửa ô PHẢI bị khóa, để một lần bấm không gửi hai lô.
 - **FR-039b**: Khi request Lưu không có trả lời (mất mạng, hết giờ), mọi thay đổi và dòng mới còn nguyên, và lời báo PHẢI
   nói app không biết dữ liệu đã ghi hay chưa. Lưới PHẢI nạp lại được trước khi cho Lưu lần nữa, để người dùng đối chiếu
@@ -512,18 +512,18 @@ clarify 2026-12-23 đưa drawer vào (FR-008a), đưa thêm dòng tại chỗ v�
 
 ### Đánh giá hiện trạng và chạy song song với Directus 11.17.4
 
-Đọc code ngày 2026-12-23 (chi tiết: phần "Ghi chú" của `docs/speckit/043-content-layouts.md`); chưa có số đo.
+Đọc code ngày 2026-12-23 (chi tiết: phần "Ghi chú" của `docs/speckit/043-content-layouts.md`); các dòng ghi "đo" có số ở research.md.
 
 | Điều đã đọc | Kết quả |
 |-------------|---------|
 | Layout hiện có ở Backoffice | Năm layout của Directus; layout của extension chạy được từ 020 |
 | Backoffice gặp id layout lạ trong preset | Rơi về layout bảng (FR-020 của 014) |
-| Directus app gặp id layout lạ trong preset | [Inference] Vùng danh sách trống, ô chọn layout vẫn dùng được (đọc `directus/app/src/modules/content/routes/collection.vue`, `views/private/components/layout-sidebar-detail.vue`); chưa đo |
+| Directus app gặp id layout lạ trong preset | Vùng danh sách trống, ô Layout hiện chữ `bo-tree` và vẫn đổi được (đo ở M1) |
 | Ô chọn Layout | Dùng chung ở sáu trang: Content, Files, Users, Activity, Presets, Translations; chưa lọc theo trang |
-| Ghi nhiều item trong một request | Cả hai API nhận; [Inference] một transaction; chưa đo |
+| Ghi nhiều item trong một request | Cả hai API nhận, trong một transaction: một dòng sai thì cả lô được hoàn lại (đo ở M4) |
 | Thứ có sẵn để dùng lại | Cây kéo thả lồng nhau của interface quan hệ dạng cây (013), thư viện biểu đồ của Insights (018), bảng của layout bảng (014) |
 
-Lượt 1 đo và ghi vào research: Directus app với preset có layout mới (user, role, global); ba request của Tree trên bảng
+Lượt 1 đã đo và ghi vào research (2026-12-23): Directus app với preset có layout mới (user, role, global); ba request của Tree trên bảng
 tự tham chiếu lớn, có và không có index trên field cha; thư viện biểu đồ với 100, 500, 2000 thanh; ghi một lô có một dòng
 sai ở cả hai API.
 
@@ -536,7 +536,7 @@ mã chờ tech lead duyệt sau `/speckit.plan`; D-239.1 và D-239.2 viết lạ
 | Mã | Hạng mục | Directus 11.17.4 | App mới | Lý do | Loại (đổi thương hiệu / ngoài phạm vi / khác) | Gỡ ở |
 |----|----------|------------------|---------|-------|-----------------------------------------------|-------|
 | D-239 | Giao diện: layout của trang collection Content | Năm layout: tabular, cards, calendar, kanban, map | Thêm ba layout nội bộ Tree, Timeline, Spreadsheet; chỉ dùng các route cả hai API đều có; không đổi API, DB | Yêu cầu chủ dự án 2026-12-23 | khác (`doc`, duyệt 2026-12-23) | — |
-| D-239.1 | Preset trong bảng dùng chung có id của layout mới | [Inference] Directus app không có layout đó: vùng danh sách trống, người dùng đổi lại layout ở sidebar; ghi lại theo số đo của lượt 1 | Hiện layout mới; id lạ khác rơi về bảng | Preset dùng chung (Nguyên tắc II); Backoffice không ghi gì ngoài dạng preset sẵn có | khác (`doc`, chờ số đo và duyệt) | — |
+| D-239.1 | Preset trong bảng dùng chung có id của layout mới | Directus app không có layout đó (đo ở M1 với preset của user, role, global): vùng danh sách trống, không lỗi console, không ghi gì khi mở; ô Layout hiện chữ `bo-tree`; chọn Table ở ô đó thì bảng hiện lại (preset của user bị sửa thành `tabular`; với preset của role, global thì app tạo preset riêng cho user, preset chung giữ `bo-tree`) | Hiện layout mới; id lạ khác rơi về bảng | Preset dùng chung (Nguyên tắc II); Backoffice không ghi gì ngoài dạng preset sẵn có | khác (`doc`, đã đo, chờ duyệt) | — |
 | D-239.2 | Nơi ô chọn Layout liệt kê layout | Mọi layout đã đăng ký hiện ở mọi trang có ô chọn Layout và trong drawer chọn item | Ba layout mới ở trang collection Content, form preset và drawer chọn item (chế độ chọn); không có ở các trang Files, Users, Activity, danh sách Presets, Translations | Ba layout viết cho collection người dùng; chủ dự án chọn ở clarify 2026-12-23 | khác (`doc`, duyệt 2026-12-23) | — |
 
 **Cần xác nhận** (design owner, Nguyên tắc XII; plan viết câu hỏi và đề xuất, không tự chọn). Đã duyệt ngày
@@ -619,7 +619,7 @@ Duyệt sau `/speckit.plan` (chủ dự án kiêm chủ thiết kế, 2026-12-23
 - **SC-001**: Người dùng chuyển một item sang cha khác trong dưới 30 giây mà không mở trang item, bằng chuột và bằng bàn
   phím.
 - **SC-002**: Ở collection 10 triệu item có index trên field cha, cấp gốc của cây và con của một nút hiện trong dưới 2
-  giây mỗi lần (đề xuất; lượt 1 đo, số khác thì báo chủ dự án). Cỡ 10 triệu theo Nguyên tắc X (chủ dự án, sau
+  giây mỗi lần (M2 đo dưới 0,05 giây mỗi request qua API, cả hai app). Cỡ 10 triệu theo Nguyên tắc X (chủ dự án, sau
   `/speckit.analyze` 2026-12-23; bản đầu ghi 1 triệu).
 - **SC-003**: 100% thao tác kéo thả của Tree (đổi thứ tự, vào một nút, ra ngoài một cấp, ra gốc) có cách làm tương đương
   bằng một trong sáu mục menu của FR-020; 0 lần thả vào con cháu gửi request.
@@ -635,7 +635,8 @@ Duyệt sau `/speckit.plan` (chủ dự án kiêm chủ thiết kế, 2026-12-23
   `design-system/qa/handoff-checklist.md` khi đóng mỗi lượt.
 - **SC-008**: Test của năm layout có sẵn xanh mà không sửa kỳ vọng nào về request hay preset.
 - **SC-009**: Hành vi của Directus app với preset có layout mới được đo và ghi ở D-239.1 trước khi layout đầu tiên được
-  viết; người dùng Directus app trở về một layout của Directus trong không quá 3 thao tác (đề xuất; theo số đo).
+  viết; người dùng Directus app trở về một layout của Directus trong không quá 3 thao tác (M1: ba lần bấm:
+  mở mục Layout Options, mở ô Layout, chọn Table).
 - **SC-010**: Mở trang Content với layout bảng không tải phần hiển thị của ba layout mới (kiểm tự động).
 - **SC-011**: Trang hướng dẫn Content có mục cho cả ba layout ở hai ngôn ngữ, mỗi layout ít nhất một ảnh.
 - **SC-012**: E2E của ba layout xanh ở cả ba cấu hình.
@@ -651,8 +652,6 @@ Duyệt sau `/speckit.plan` (chủ dự án kiêm chủ thiết kế, 2026-12-23
 - Phân quyền, kiểm tra dữ liệu, flow, activity, revision đi qua API như mọi lần ghi của trang Content; feature không đổi
   chúng.
 - Ba layout không cần route mới, nên chạy được khi API là Directus. [Inference] Chưa đo.
-- [Unverified] Thư viện biểu đồ đã có trong app vẽ được thanh theo khoảng thời gian và báo được sự kiện bấm vào thanh;
-  lượt 1 chạy thử.
 - [Unverified] Một thư viện trục thời gian của bên thứ ba cần giấy phép thương mại; chưa kiểm, nên đề xuất không dùng.
 
 **Điểm chờ `/speckit.clarify`** (mười hai đề xuất của Claude; cả mười hai chốt ở hai lượt clarify 2026-12-23, câu trả

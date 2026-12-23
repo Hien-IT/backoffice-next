@@ -12,7 +12,13 @@ vi.mock('../../layouts/index.ts', () => {
 		{ id: 'tabular', name: '$t:layouts.tabular.tabular', icon: 'table_rows' },
 	];
 
-	return { getLayouts: () => layouts, getLayout: (id: string) => layouts.find((l) => l.id === id) };
+	const tree = { id: 'bo-tree', name: '$t:layout-bo-tree', icon: 'account_tree' };
+	const getLayouts = (collection?: string) => (collection ? [tree, ...layouts] : layouts);
+
+	return {
+		getLayouts,
+		getLayout: (id: string, collection?: string) => getLayouts(collection).find((l) => l.id === id),
+	};
 });
 
 enableAutoUnmount(afterEach);
@@ -22,9 +28,9 @@ beforeEach(() => {
 	useSidebarStore().activeAccordionItem = 'layout';
 });
 
-function setup(modelValue: string | null) {
+function setup(modelValue: string | null, collection?: string) {
 	return mount(LayoutSidebarDetail, {
-		props: { modelValue },
+		props: { modelValue, collection },
 		slots: { default: '<p data-options>options</p>' },
 		global: { plugins: [i18n] },
 	});
@@ -52,4 +58,12 @@ test('null or an unknown layout shows tabular; choosing emits the id', async () 
 
 	wrapper.findComponent(BoSelect).vm.$emit('update:modelValue', 'cards');
 	expect(wrapper.emitted('update:modelValue')).toEqual([['cards']]);
+});
+
+// Spec 043 (D-239.2)
+test('the layouts of the given collection', () => {
+	const select = setup('bo-tree', 'articles').findComponent(BoSelect);
+	expect((select.props('items') as { text: string }[]).map(({ text }) => text)).toEqual(['Tree', 'Cards', 'Table']);
+	expect(select.props('modelValue')).toBe('bo-tree');
+	expect(setup('bo-tree').findComponent(BoSelect).props('modelValue')).toBe('tabular');
 });

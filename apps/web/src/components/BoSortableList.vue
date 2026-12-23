@@ -38,6 +38,12 @@ const props = withDefaults(
 		rowClass?: ((item: T) => string | undefined) | undefined;
 		/** "Indent" is enabled for this row (default: any row but the first). */
 		canIndent?: ((item: T, index: number) => boolean) | undefined;
+		/** Spec 043: false = rows only move to other lists of the group (no order to save): no "Move up" / "Move down". */
+		reorder?: boolean;
+		/** Spec 043: a save is running: no dragging, the move items stay but are disabled (the focused menu button too). */
+		locked?: boolean;
+		/** Spec 043: more move items, after the built-in ones. */
+		moveActions?: ((item: T, index: number) => BoMenuItem[]) | undefined;
 	}>(),
 	{
 		disabled: false,
@@ -50,6 +56,9 @@ const props = withDefaults(
 		listClass: 'space-y-2',
 		rowClass: undefined,
 		canIndent: undefined,
+		reorder: true,
+		locked: false,
+		moveActions: undefined,
 	},
 );
 
@@ -64,9 +73,15 @@ const emit = defineEmits<{
 	indent: [index: number];
 	outdent: [index: number];
 	change: [event: SortableChange<T>];
+	/** Spec 043: a row is being dragged (true) or was dropped (false). */
+	drag: [active: boolean];
 }>();
 
-defineSlots<{ item(props: { element: T; index: number }): unknown }>();
+defineSlots<{
+	item(props: { element: T; index: number }): unknown;
+	/** Spec 043: the nested list of a row, on its own line after the row menu (so the menu comes before it in Tab order). */
+	children?(props: { element: T; index: number }): unknown;
+}>();
 
 const { t } = useI18n();
 
@@ -102,10 +117,17 @@ function menuItems(item: T, index: number): BoMenuItem[] {
 
 	const last = props.modelValue.length - 1;
 
-	const moves: BoMenuItem[] = [
-		{ text: t('move_up'), icon: 'arrow_upward', disabled: index === 0, onSelect: () => move(index, index - 1) },
-		{ text: t('move_down'), icon: 'arrow_downward', disabled: index === last, onSelect: () => move(index, index + 1) },
-	];
+	const moves: BoMenuItem[] = props.reorder
+		? [
+				{ text: t('move_up'), icon: 'arrow_upward', disabled: index === 0, onSelect: () => move(index, index - 1) },
+				{
+					text: t('move_down'),
+					icon: 'arrow_downward',
+					disabled: index === last,
+					onSelect: () => move(index, index + 1),
+				},
+			]
+		: [];
 
 	if (props.tree) {
 		moves.push(
@@ -124,7 +146,9 @@ function menuItems(item: T, index: number): BoMenuItem[] {
 		);
 	}
 
-	return [...actions, ...moves];
+	moves.push(...(props.moveActions?.(item, index) ?? []));
+
+	return [...actions, ...(props.locked ? moves.map((action) => ({ ...action, disabled: true })) : moves)];
 }
 
 async function move(from: number, to: number) {
@@ -153,6 +177,10 @@ const NESTED_DRAG = {
 	'fallback-on-body': true,
 	'empty-insert-threshold': 20,
 };
+
+// Spec 043: with a list under every row (the `children` slot) the 20px of the empty lists covered the edges of the next
+// row, the only place where a row from another list swaps, so nothing could be dropped between two rows.
+const NESTED_CHILDREN = { ...NESTED_DRAG, 'empty-insert-threshold': 4, 'inverted-swap-threshold': 0.6 };
 </script>
 
 <template>
@@ -165,17 +193,20 @@ const NESTED_DRAG = {
 			handle=".drag-handle"
 			draggable=".draggable"
 			:group="group"
-			:disabled="disabled"
+			:disabled="disabled || locked"
+			:sort="reorder"
 			ghost-class="shadow-theme-lg"
 			chosen-class="opacity-50"
-			v-bind="{ 'force-fallback': true, ...(group ? NESTED_DRAG : {}) }"
+			v-bind="{ 'force-fallback': true, ...(group ? ($slots['children'] ? NESTED_CHILDREN : NESTED_DRAG) : {}) }"
+			@start="emit('drag', true)"
+			@end="emit('drag', false)"
 			@change="onChange"
 		>
 			<template #item="{ element, index }">
 				<li
 					:data-row-key="keyOf(element)"
-					class="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-800 dark:bg-white/[0.03]"
-					:class="[{ draggable: draggable(element) }, rowClass?.(element)]"
+					class="flex items-center gap-x-2 rounded-lg border border-gray-200 bg-white px-3 py-2 dark:border-gray-800 dark:bg-white/[0.03]"
+					:class="[{ draggable: draggable(element), 'flex-wrap': $slots['children'] }, rowClass?.(element)]"
 				>
 					<BoIcon
 						v-if="draggable(element)"
@@ -198,6 +229,9 @@ const NESTED_DRAG = {
 							</button>
 						</template>
 					</BoMenu>
+					<div v-if="$slots['children']" class="w-full min-w-0">
+						<slot name="children" :element="element" :index="index" />
+					</div>
 				</li>
 			</template>
 		</Draggable>

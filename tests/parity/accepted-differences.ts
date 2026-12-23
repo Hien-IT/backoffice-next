@@ -995,4 +995,26 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'METRICS_NAME_PREFIX defaults to backoffice_ and METRICS_HEALTH_CHECK_PREFIX to backoffice-metric- (Directus directus_, directus-metric-): /metrics names differ in the prefix only. observability/metrics.test.ts reads backoffice_ as directus_ and compares the rest; the defaults are checked by the libs/env unit tests.',
 	},
+	// Spec 043 (D-239..D-239.2): three Content layouts of the Backoffice app.
+	{
+		id: 'D-239',
+		feature: '043',
+		kind: 'doc',
+		reason:
+			'The Content collection page has three internal layouts more than Directus (bo-tree, bo-timeline, bo-spreadsheet). They only use routes both APIs have; no API, database or preset shape change.',
+	},
+	{
+		id: 'D-239.1',
+		feature: '043',
+		kind: 'doc',
+		reason:
+			'A preset in the shared directus_presets may hold a layout id Directus does not have. Measured (M1, research.md of 043): the Directus app shows an empty list area, writes nothing on open, and choosing Table in the Layout select brings the table back. apps/web-e2e/src/content-layouts-bo.spec.ts at proxy-directus.',
+	},
+	{
+		id: 'D-239.2',
+		feature: '043',
+		kind: 'doc',
+		reason:
+			'The three layouts are listed on the Content collection page, in the preset form and in the item select drawer, for user collections only; Directus lists every registered layout wherever it has a Layout select.',
+	},
 ];

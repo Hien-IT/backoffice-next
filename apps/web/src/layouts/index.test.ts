@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, test, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
-import { getInternalLayouts, getLayout, registerLayouts } from './index.ts';
+import { BO_LAYOUTS, getInternalLayouts, getLayout, getLayouts, registerLayouts } from './index.ts';
 import type { LayoutConfig } from './types.ts';
 
 const Broken = defineComponent({
@@ -50,5 +50,27 @@ describe('registerLayouts (spec 020, FR-064, FR-067)', () => {
 
 		registerLayouts(getInternalLayouts());
 		expect(getLayout('ext')).toBeUndefined();
+	});
+});
+
+describe('Backoffice layouts (spec 043, D-239, D-239.2)', () => {
+	const ids = (collection?: string | null) => getLayouts(collection).map(({ id }) => id);
+
+	test('listed for a user collection only', () => {
+		expect(ids('articles')).toContain('bo-tree');
+		expect(getLayout('bo-tree', 'articles')?.icon).toBe('account_tree');
+
+		for (const collection of [undefined, null, 'directus_users', 'directus_files']) {
+			expect(ids(collection)).toEqual(['calendar', 'cards', 'kanban', 'map', 'tabular']);
+			expect(getLayout('bo-tree', collection)).toBeUndefined();
+		}
+	});
+
+	test('an extension cannot take their ids', () => {
+		const taken = BO_LAYOUTS.map((id) => ({ id, name: 'Taken', icon: 'box', component: Echo, slots: {} }));
+		registerLayouts([...getInternalLayouts(), ...(taken as unknown as LayoutConfig[])]);
+		expect(getLayouts('articles').some(({ name }) => name === 'Taken')).toBe(false);
+		expect(getLayout('bo-tree', 'articles')).toBe(getInternalLayouts().find(({ id }) => id === 'bo-tree'));
+		registerLayouts(getInternalLayouts());
 	});
 });

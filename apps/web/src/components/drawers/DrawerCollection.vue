@@ -13,7 +13,7 @@ import { computed, ref, toRefs, unref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useCollection } from '../../composables/use-collection.ts';
 import { usePreset } from '../../composables/use-preset.ts';
-import { getLayout } from '../../layouts/index.ts';
+import { getLayout, getLayouts } from '../../layouts/index.ts';
 import { useLayout } from '../../layouts/use-layout.ts';
 import BoButton from '../BoButton.vue';
 import { translateAPIError } from '../../lang/index.ts';
@@ -86,8 +86,9 @@ const layoutSelection = computed<any>({
 	},
 });
 
-const { layoutWrapper } = useLayout(layout);
-const currentLayout = computed(() => getLayout(layout.value) ?? getLayout('tabular'));
+// Backoffice (spec 043, D-239.2): the layouts of this collection.
+const { layoutWrapper } = useLayout(layout, () => getLayouts(collection.value));
+const currentLayout = computed(() => getLayout(layout.value, collection.value) ?? getLayout('tabular'));
 
 function useActiveState() {
 	const localActive = ref(false);
