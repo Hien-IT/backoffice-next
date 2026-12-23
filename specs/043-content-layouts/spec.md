@@ -425,10 +425,10 @@ app, rồi mở lại ở Backoffice.
   Esc tiếp theo bỏ sửa; Ctrl/Cmd + A khi đang sửa chọn hết chữ của ô.
 - **FR-044**: Người có quyền tạo item PHẢI thêm được item mới ngay trên lưới: cuối lưới có một dòng trống, nhập vào các ô
   sửa được tại chỗ của dòng đó là thêm một item chờ lưu; item mới được tạo khi bấm Lưu (chủ dự án, clarify 2026-12-23;
-  đề xuất ban đầu là không thêm dòng). Ở dòng trống và dòng mới, một lần bấm vào ô hoặc gõ chữ khi đang ở ô là vào sửa;
-  bấm vào chỗ không sửa được của dòng trống thì vào sửa ở ô có chữ gợi ý; chữ gợi ý nằm ở cột chữ hoặc số đầu tiên sửa
-  được (chủ dự án báo lỗi khi xem giao diện, 2026-12-24). Nút tạo item vẫn mở trang item như hiện nay. Người không có
-  quyền tạo, và drawer chọn item, không có dòng trống.
+  đề xuất ban đầu là không thêm dòng). Dòng trống hiện như một nút "Thêm item": bấm vào chỗ nào của dòng, hoặc Enter, F2
+  hay gõ chữ ở ô của dòng đó, là vào sửa; bấm thì vào ô chữ hoặc số đầu tiên sửa được. Ở dòng mới đã có giá trị, một lần
+  bấm hoặc gõ chữ là vào sửa ô đó (chủ dự án chọn mẫu A, 2026-12-24). Nút tạo item vẫn mở trang item như hiện nay. Người
+  không có quyền tạo, và drawer chọn item, không có dòng trống.
 - **FR-044a**: Sau khi một dòng trống có giá trị, một dòng trống mới PHẢI hiện ra, để thêm được nhiều item trong một lần
   lưu. Dòng mới chưa lưu có dấu riêng, được tính vào số thay đổi chưa lưu, bỏ được từng dòng, và mất khi Hủy (chủ dự án
   duyệt 2026-12-23).

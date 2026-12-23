@@ -560,5 +560,6 @@ xanh; E2E `content-layouts-bo` và `content-layouts` xanh ở ba cấu hình (ch
 chromium). Composable chung giờ nghe ở `window` (D-240 của spec 014) và listener riêng của Spreadsheet được bỏ.
 
 Dòng trống của Spreadsheet ghi "Type here to add an item" nhưng chỉ vào sửa bằng Enter, F2 hoặc bấm đúp, và chữ gợi ý nằm ở cột
-ngày khi cột đó đứng đầu. Giờ một lần bấm hoặc gõ chữ là vào sửa ở dòng trống và dòng mới (FR-044), chữ gợi ý ở cột chữ hoặc số
-đầu tiên. Ô sửa của dòng cuối không còn dài hơn dòng nửa pixel (trước đó bảng hiện thanh cuộn dọc khi mở ô).
+ngày khi cột đó đứng đầu. Chủ dự án báo lỗi rồi chọn mẫu mới: cả dòng là một nút "Thêm item" (FR-044, recipe Q-63). Dấu `add` ở
+cột chọn cũng nhận click: `BoTable` chặn click ở cột đó nên lưới nghe ở pha capture. Ô sửa của dòng cuối không còn dài hơn dòng
+nửa pixel (trước đó bảng hiện thanh cuộn dọc khi mở ô).

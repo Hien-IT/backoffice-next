@@ -2686,11 +2686,14 @@ column widths and pagination, the form interfaces, Notice, the Discard dialog of
 - Save bar (question 3): `sticky top-(--bo-sticky-top,0px) z-3 rounded-xl border bg-white px-4 py-2 dark:bg-gray-900`
   above the grid, only while something is changed: the count (`role="status"`, always in the DOM), the reason why batch
   actions are off (question 6), `spreadsheet_cancel` (secondary), `spreadsheet_save` (primary, icon `check`).
-- New rows (question 4): the empty row at the end has the icon `add` in the select column (added while building) and the
-  hint in its first editable text or number cell, over the empty cells after it. One click edits a cell of a new row (a
-  click where nothing can be edited goes to the hint cell), and so does typing in it (owner 2026-12-24); the cells of an
-  item keep double click, Enter and F2; a new row reads "New" (`text-theme-xs font-medium
-  text-brand-600 dark:text-brand-400`) in the select column and has a `close` button in the `item-append` column.
+- Add row (question 4, redesigned by the owner 2026-12-24, mock-up A): the empty row at the end reads as one button: the
+  icon `add` in the select column and `spreadsheet_add_item` in the first cell, over the empty cells after it, both
+  `font-medium text-brand-600 dark:text-brand-400`; hover tints the whole row `bg-brand-50 dark:bg-brand-500/10` with a
+  pointer. A click anywhere in it, or Enter, F2 or typing in its first cell, opens the first text or number cell; the
+  label is away while the row is edited. No text such as "Type here" and no dashed frame.
+- New rows: a row that was added reads "New" (`text-theme-xs font-medium text-brand-600 dark:text-brand-400`) in the
+  select column and has a `close` button in the `item-append` column. One click or typing edits its cells; the cells of
+  an item keep double click, Enter and F2.
 - Opening an item (question 5): the `launch` link in the `item-append` column. A changed row that left the page after a
   reload stays, with the icon `visibility_off` (`text-warning-700 dark:text-warning-400`) and its text as `title` (added
   while building).

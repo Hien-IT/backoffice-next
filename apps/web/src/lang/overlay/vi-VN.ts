@@ -694,7 +694,7 @@ export default {
 	spreadsheet_cancel: 'Hủy thay đổi',
 	spreadsheet_new_row: 'Item mới',
 	spreadsheet_remove_new_row: 'Bỏ item mới',
-	spreadsheet_new_row_hint: 'Nhập vào đây để thêm item',
+	spreadsheet_add_item: 'Thêm item',
 	spreadsheet_required_missing:
 		'{field} là bắt buộc và không nhập được ở lưới này. Thêm cột đó hoặc dùng nút tạo item.',
 	spreadsheet_save_failed: 'Chưa có gì được lưu. Sửa các ô được đánh dấu rồi lưu lại.',

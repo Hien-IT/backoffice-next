@@ -708,7 +708,7 @@ export default {
 	spreadsheet_cancel: 'Discard',
 	spreadsheet_new_row: 'New item',
 	spreadsheet_remove_new_row: 'Remove new item',
-	spreadsheet_new_row_hint: 'Type here to add an item',
+	spreadsheet_add_item: 'Add Item',
 	spreadsheet_required_missing:
 		'{field} is required and cannot be entered in this grid. Add its column or use Create Item.',
 	spreadsheet_save_failed: 'Nothing was saved. Fix the marked cells and save again.',

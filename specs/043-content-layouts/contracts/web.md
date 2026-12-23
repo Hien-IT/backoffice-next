@@ -200,7 +200,7 @@ các chỗ ghi khác:
 | 1 | Ô đang chọn, ô đang sửa, ô đã đổi, ô lỗi, ô không sửa được trông thế nào? | chọn: viền 2px brand-500 / dark brand-400 nằm trong ô; đang sửa: chỉ một đường viền (ô sửa không vẽ thêm viền thứ hai, component-specs L50-57); đã đổi: tam giác brand-500 / dark brand-400 ở góc trên, nền giữ nguyên (không dùng nền brand-50: chữ gray-500 của ô chỉ còn 4.46:1); lỗi: viền error-600 / dark error-400 (`FIELD_INVALID`) và chữ lỗi qua `aria-describedby`; không sửa được: như layout bảng |
 | 2 | Ô sửa cao hơn dòng (`boolean` 44px, dòng 29/43/58px)? | ô sửa mở đè lên ô, không đổi chiều cao dòng; `spacing` nhỏ nhất của Spreadsheet là `cozy` |
 | 3 | Thanh Lưu, Hủy và số thay đổi nằm ở đâu? | một thanh dính phía trên lưới (`top-(--bo-sticky-top,0px)`), chỉ hiện khi có thay đổi; số thay đổi nằm trong một vùng `role="status"` luôn có trong DOM. Tiền lệ khác: nút `check` ở header trang và `discard_all_changes` trong menu, như trang item (component-specs L1407-1410) |
-| 4 | Dòng trống ở cuối lưới và dòng mới chưa lưu trông thế nào, bỏ một dòng mới bằng gì? | dòng trống có chữ gợi ý ở ô đầu; dòng mới có nhãn "Mới" ở cột chọn và nút `close` ở cột `item-append` (recipe Remove, component-specs L1060) |
+| 4 | Dòng trống ở cuối lưới và dòng mới chưa lưu trông thế nào, bỏ một dòng mới bằng gì? | dòng trống có chữ gợi ý ở ô đầu (đổi 2026-12-24: cả dòng là một nút "Thêm item", mẫu A của chủ dự án); dòng mới có nhãn "Mới" ở cột chọn và nút `close` ở cột `item-append` (recipe Remove, component-specs L1060) |
 | 5 | Mở item từ lưới bằng gì? | đã có recipe: link `ICON_BTN` `launch` (`navigate_to_item`) ở cột `item-append` (component-specs L931, L1046) |
 | 6 | Nút xóa, lưu trữ, sửa hàng loạt khi bị tắt (FR-042a) giải thích bằng gì? | tên truy cập và `title` của nút, như `not_allowed` của các nút đó ở trang item (component-specs L1415); 043 dùng chuỗi riêng nói cần Lưu hoặc Hủy trước, và chuỗi đó cũng hiện thành chữ trên thanh Lưu (`BoButton` bị tắt là `disabled` thật, không nhận focus) |
 | 7 | Lời báo lỗi chung khi Lưu? | `BoNotice` danger phía trên lưới, `role="alert"` (lỗi do thao tác, component-specs L233) |
@@ -252,7 +252,7 @@ các chỗ ghi khác:
 | `spreadsheet_cancel` | Discard | Hủy thay đổi |
 | `spreadsheet_new_row` | New item | Item mới |
 | `spreadsheet_remove_new_row` | Remove new item | Bỏ item mới |
-| `spreadsheet_new_row_hint` | Type here to add an item | Nhập vào đây để thêm item |
+| `spreadsheet_add_item` | Add Item | Thêm item |
 | `spreadsheet_required_missing` | {field} is required and cannot be entered in this grid. Add its column or use Create Item. | {field} là bắt buộc và không nhập được ở lưới này. Thêm cột đó hoặc dùng nút tạo item. |
 | `spreadsheet_save_failed` | Nothing was saved. Fix the marked cells and save again. | Chưa có gì được lưu. Sửa các ô được đánh dấu rồi lưu lại. |
 | `spreadsheet_save_failed_after_create` | 1 new item was created. The changes to existing items were not saved. \| {count} new items were created. The changes to existing items were not saved. | Đã tạo 1 item mới. Thay đổi của các item đã có chưa được lưu. \| Đã tạo {count} item mới. Thay đổi của các item đã có chưa được lưu. |

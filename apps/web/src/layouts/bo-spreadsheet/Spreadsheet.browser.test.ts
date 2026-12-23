@@ -449,7 +449,7 @@ describe('save and discard', () => {
 describe('new rows', () => {
 	test('typing in the last row adds a row and another empty one; the button removes it', async () => {
 		const { state } = await mountGrid();
-		expect(cell(-1, 'title').textContent).toContain(i18n.global.t('spreadsheet_new_row_hint'));
+		expect(cell(-1, 'title').textContent).toContain('Add Item');
 		await type(3, 'title', 'Fresh');
 		await vi.waitFor(() => expect(tableRows()).toHaveLength(5));
 		await focused(() => cell(3, 'title'));
@@ -461,7 +461,28 @@ describe('new rows', () => {
 		await focused(() => cell(3, 'title'));
 	});
 
-	test('one click edits a cell of a new row; a click where nothing can be edited goes to the hint', async () => {
+	test.each(['the label', 'the plus icon', 'a date cell', 'a cell that cannot be edited'])(
+		'"Add Item": a click on %s opens the first text cell',
+		async (target) => {
+			await mountGrid({}, 4, 'h-150', ['author', 'date_published', 'title']);
+			const row = tableRows().at(-1)!;
+			expect(row.textContent).toContain('Add Item');
+			await userEvent.click(
+				{
+					'the label': row.querySelector('[data-add-row]')!,
+					'the plus icon': row.cells[0]!,
+					'a date cell': cell(-1, 'date_published'),
+					'a cell that cannot be edited': cell(-1, 'author'),
+				}[target]!,
+			);
+			await vi.waitFor(() => expect(cell(-1, 'title').contains(document.activeElement)).toBe(true));
+			expect(row.querySelector('[data-add-row]')).toBeNull();
+			await userEvent.keyboard('{Escape}');
+			await vi.waitFor(() => expect(row.querySelector('[data-add-row]')).not.toBeNull());
+		},
+	);
+
+	test('one click edits a cell of a row that was added', async () => {
 		await mountGrid();
 		await userEvent.click(cell(3, 'title'));
 		await vi.waitFor(() => expect(cell(3, 'title').contains(document.activeElement)).toBe(true));
@@ -471,11 +492,6 @@ describe('new rows', () => {
 
 		await userEvent.click(cell(3, 'amount'));
 		await vi.waitFor(() => expect(cell(3, 'amount').contains(document.activeElement)).toBe(true));
-		await userEvent.keyboard('{Escape}');
-		await vi.waitFor(() => expect(editor()).toBeNull());
-
-		await userEvent.click(cell(4, 'author'));
-		await vi.waitFor(() => expect(cell(4, 'title').contains(document.activeElement)).toBe(true));
 	});
 
 	test('typing in a cell of a new row enters the text, first character included; not in an item', async () => {
@@ -490,11 +506,18 @@ describe('new rows', () => {
 		expect(editor()).toBeNull();
 	});
 
-	test('the hint is in the first text or number column', async () => {
-		await mountGrid({}, 4, 'h-150', ['date_published', 'status', 'amount', 'title']);
-		const hint = i18n.global.t('spreadsheet_new_row_hint');
-		expect(cell(-1, 'date_published').textContent).not.toContain(hint);
-		expect(cell(-1, 'amount').textContent).toContain(hint);
+	test('"Add Item" by keyboard: Enter or typing in its cell opens the first text cell', async () => {
+		await mountGrid({}, 4, 'h-150', ['author', 'date_published', 'title']);
+		expect(cell(-1, 'author').hasAttribute('aria-readonly')).toBe(false);
+		await open(3, 'author');
+		expect(cell(3, 'title').contains(editor())).toBe(true);
+		await userEvent.keyboard('{Escape}');
+		await vi.waitFor(() => expect(editor()).toBeNull());
+
+		cell(3, 'author').focus();
+		await userEvent.keyboard('Fresh{Enter}');
+		await vi.waitFor(() => expect(tableRows()).toHaveLength(5));
+		expect(cell(3, 'title').textContent).toContain('Fresh');
 	});
 
 	test('a required field that is no column: the row names it', async () => {
