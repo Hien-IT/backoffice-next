@@ -513,7 +513,9 @@ Directus app qua proxy (`tests/directus-app-e2e`) và app mới, so body ghi.
   layout qua `useLayout` (wrapper nhận `collection`, `selection`, `layoutOptions`, `layoutQuery`, `filter`,
   `filterUser`, `filterSystem`, `search`, `selectMode`, `showSelect`, `readonly`, `resetPreset`, `clearFilters`) và
   phát `layoutState` cho slot như Directus. Layout không có (`layout` lạ) rơi về `tabular`.
-- **FR-021**: Mục Layout của panel PHẢI cho chọn layout (menu năm mục, icon) và hiện `layout-options-<id>` của layout
+  (043: thêm ba layout chỉ có ở Backoffice `bo-tree`, `bo-timeline`, `bo-spreadsheet` cho collection của người dùng,
+  D-239, D-239.2.)
+- **FR-021**: Mục Layout của panel PHẢI cho chọn layout (menu năm mục, icon; 043: tám mục ở collection của người dùng) và hiện `layout-options-<id>` của layout
   đang chọn; đổi layout ghi `layout` vào preset.
 - **FR-022**: Nạp item PHẢI theo `useItems` (013 đã port, mở rộng nếu thiếu): request `/items/:collection` với `limit`,
   `page`, `fields` (luôn thêm khóa chính, bỏ field `$...`), `alias`, `sort`, `search`, `filter`, `deep`; hủy request
@@ -546,7 +548,8 @@ Directus app qua proxy (`tests/directus-app-e2e`) và app mới, so body ghi.
   ở chế độ chọn (`selectMode`, `showSelect` một/nhiều, `readonly` false; map chọn một = thay thế, chọn nhiều = cộng
   dồn khi giữ Shift như `handleSelect`), ô tìm kiếm có nút bộ lọc nâng cao (FR-041) hợp với bộ lọc của interface
   (`filterSystem`), panel option layout trong drawer qua slot `sidebar` mới của `BoDrawer` (panel phải 240 px; dưới
-  `xl` thành mục gập ở đầu body; recipe §8 cập nhật, test 013 giữ); gỡ D-58.
+  `xl` thành mục gập ở đầu body; recipe §8 cập nhật, test 013 giữ); gỡ D-58. (043: ba layout của Backoffice có trong
+  drawer ở chế độ chọn, không kéo thả và không sửa ô.)
 
 **Layout bảng (`tabular`)**
 

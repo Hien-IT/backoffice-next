@@ -317,7 +317,7 @@ Làm theo thứ tự. Mỗi dòng là một lần `/speckit.specify`.
 | 040 | Trang trạng thái hệ thống trong Settings (migration, index job, cache, Redis, storage, extension, flow); chỉ Backoffice (xong 2026-12-06: D-224, D-224.1, recipe Q-58; bổ sung D-224.2 gom mọi instance, lượt 3 và 4 xong cùng ngày) | 001, 016, 020, 021, 022, 030, 032, 033 | BE, FE |
 | 041 | Đổi kiểu dữ liệu và độ dài của field đã có trên giao diện Data Model (danh sách cặp kiểu theo vendor, tự tạo lại index); chỉ Backoffice (lượt 1 parity và lượt 2 web xong 2026-12-15, CI 49481380837; còn ảnh docs:shots, kiểm tay, converge) | 006, 016, 030, 032, 033 | FE |
 | 042 | Custom API: endpoint do admin định nghĩa bằng SQL có tham số (GET, POST, PATCH dưới `/api`, nhiều bước trong một transaction, bảng backoffice_endpoints, có trong Environment Sync); chỉ Backoffice (ba lượt implement 2026-12-19: be70b264 API đọc, 4ed1b4c6 API ghi và sync, lượt 3 web và docs; recipe Q-60) | 003, 004, 016, 020, 021, 022, 032, 033, 037 | BE, FE |
-| 043 | Ba layout riêng của Backoffice cho Content: Tree, Timeline, Spreadsheet (không đổi API, DB; preset dùng chung với Directus); chỉ Backoffice (lượt 1 Tree viết xong 2026-12-23, lượt 2 Timeline 2026-12-24; còn Spreadsheet) | 013, 014, 018, 020, 022, 025, 030, 033 | FE |
+| 043 | Ba layout riêng của Backoffice cho Content: Tree, Timeline, Spreadsheet (không đổi API, DB; preset dùng chung với Directus); chỉ Backoffice (ba lượt viết xong: Tree 2026-12-23, Timeline và Spreadsheet 2026-12-24) | 013, 014, 018, 020, 022, 025, 030, 033 | FE |
 
 **Mẹo:** API mới giống hệt Directus, nên FE (012–018) có thể bắt đầu ngay, trỏ vào Directus thật. Khi BE xong thì đổi
 URL sang NestJS. Hai mảng chạy song song được.
@@ -358,7 +358,8 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
   Q-59 là số cuối đã dùng trong repo ngày 2026-12-19); sau 042 mã D kế tiếp là D-238, recipe kế tiếp Q-61.
 - **Feature 043** soạn ngày 2026-12-23 từ trao đổi với chủ dự án cùng ngày: chốt hai điểm (layout nội bộ của Backoffice,
   cả ba layout trong một feature), các điểm khác là đề xuất ở bảng cuối file của feature; chưa có số đo. Mã D-239, recipe
-  Q-61, Q-62, Q-63 (D-238 và Q-60 là số cuối đã dùng trong repo ngày 2026-12-23); đã kiểm với Spec Kit 1.5.0.
+  Q-61, Q-62, Q-63 (D-238 và Q-60 là số cuối đã dùng trong repo ngày 2026-12-23); đã kiểm với Spec Kit 1.5.0. Ba lượt viết xong 2026-12-24; số đo ở `research.md`;
+  sau 043 mã D kế tiếp là D-240, recipe kế tiếp Q-64.
 
 Mỗi feature có một file riêng trong `docs/speckit/` (tách khỏi file này ngày 2026-12-05, nội dung giữ nguyên). Feature mới
 thêm file `docs/speckit/<số>-<tên thư mục spec>.md` và một dòng ở danh sách dưới.

@@ -14,7 +14,8 @@ vi.mock('../../layouts/index.ts', () => {
 
 	const tree = { id: 'bo-tree', name: '$t:layout-bo-tree', icon: 'account_tree' };
 	const timeline = { id: 'bo-timeline', name: '$t:layout-bo-timeline', icon: 'view_timeline' };
-	const getLayouts = (collection?: string) => (collection ? [timeline, tree, ...layouts] : layouts);
+	const spreadsheet = { id: 'bo-spreadsheet', name: '$t:layout-bo-spreadsheet', icon: 'table_view' };
+	const getLayouts = (collection?: string) => (collection ? [spreadsheet, timeline, tree, ...layouts] : layouts);
 
 	return {
 		getLayouts,
@@ -65,6 +66,7 @@ test('null or an unknown layout shows tabular; choosing emits the id', async () 
 test('the layouts of the given collection', () => {
 	const select = setup('bo-tree', 'articles').findComponent(BoSelect);
 	expect((select.props('items') as { text: string }[]).map(({ text }) => text)).toEqual([
+		'Spreadsheet',
 		'Timeline',
 		'Tree',
 		'Cards',

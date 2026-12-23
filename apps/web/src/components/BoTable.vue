@@ -29,6 +29,16 @@ export type BoTableColumn = {
 	description?: string | null | undefined;
 };
 
+/**
+ * Grid mode (spec 043, recipe Q-63): the table is a `role="grid"`, its data cells take the attributes of `cell` (the
+ * focus target of a row and column has `data-grid-col`) and rows that are not data have no checkbox and no drag handle.
+ */
+export type BoTableGrid = {
+	attrs?: Record<string, unknown>;
+	cell: (row: Record<string, any>, column: string) => Record<string, unknown>;
+	isDataRow: (row: Record<string, any>) => boolean;
+};
+
 export type BoTableSort = { by: string | null; desc: boolean };
 
 type Row = Record<string, any>;
@@ -67,6 +77,8 @@ const props = withDefaults(
 		allowHeaderReorder?: boolean;
 		/** Rows are clickable (v-table `clickable`, spec 020); undefined: when the caller listens to `click:row`. */
 		clickable?: boolean | undefined;
+		/** Spec 043: grid mode, off without it. */
+		grid?: BoTableGrid | undefined;
 	}>(),
 	{
 		rowKey: 'id',
@@ -89,6 +101,7 @@ const props = withDefaults(
 		rowHeight: undefined,
 		allowHeaderReorder: false,
 		clickable: undefined,
+		grid: undefined,
 	},
 );
 
@@ -175,8 +188,11 @@ function onRowKeydown(row: Row, event: KeyboardEvent) {
 	if ((event.target as HTMLElement)?.tagName === 'TR' && ['Enter', ' '].includes(event.key)) onRowClick(row, event);
 }
 
+const isDataRow = (row: Row) => props.grid?.isDataRow(row) ?? true;
+const dataRows = computed(() => (props.grid ? props.rows.filter(isDataRow) : props.rows));
+
 const allItemsSelected = computed<boolean>(() => {
-	return props.loading === false && props.rows.length > 0 && props.modelValue.length === props.rows.length;
+	return props.loading === false && dataRows.value.length > 0 && props.modelValue.length === dataRows.value.length;
 });
 
 const someItemsSelected = computed<boolean>(() => {
@@ -207,7 +223,7 @@ function onItemSelected(row: Row, value: boolean) {
 
 function onToggleSelectAll(value: boolean) {
 	if (props.disabled) return;
-	emit('update:modelValue', value ? props.rows.map((row) => row[props.rowKey]) : []);
+	emit('update:modelValue', value ? dataRows.value.map((row) => row[props.rowKey]) : []);
 }
 
 function ariaSort(column: BoTableColumn) {
@@ -332,6 +348,7 @@ function onPointerUp() {
 				:class="{ 'pointer-events-none': loading }"
 				:style="{ minWidth: `${minWidth}px` }"
 				:aria-busy="loading ? 'true' : undefined"
+				v-bind="grid ? { role: 'grid', ...grid.attrs } : {}"
 			>
 				<caption v-if="caption" class="sr-only">{{ caption }}</caption>
 				<colgroup>
@@ -341,7 +358,7 @@ function onPointerUp() {
 					<col />
 					<col v-if="hasItemAppendSlot" :style="{ width: `${appendWidth}px` }" />
 				</colgroup>
-				<thead class="sticky top-0 z-1 bg-white dark:bg-gray-900">
+				<thead class="sticky top-0 bg-white dark:bg-gray-900" :class="grid ? 'z-2' : 'z-1'">
 					<tr class="border-b border-gray-200 dark:border-gray-700">
 						<th v-if="showManualSort" scope="col" class="px-1 py-3 text-start">
 							<button
@@ -517,6 +534,7 @@ function onPointerUp() {
 							<!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -- only stops the row click -->
 							<td v-if="showManualSort" class="px-1 py-0 text-center" @click.stop>
 								<BoIcon
+									v-if="isDataRow(row)"
 									name="drag_handle"
 									size="sm"
 									class="drag-handle"
@@ -529,7 +547,10 @@ function onPointerUp() {
 							</td>
 							<!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -- only stops the row click -->
 							<td v-if="showSelectColumn" class="px-3 py-0" @click.stop>
+								<slot v-if="!isDataRow(row)" name="item-select" :item="row" />
 								<BoCheckbox
+									v-else
+									v-bind="grid ? { tabindex: -1, 'data-grid-col': '$select' } : {}"
 									:model-value="getSelectedState(row)"
 									:aria-label="$t('select_item')"
 									@update:model-value="onItemSelected(row, $event)"
@@ -538,8 +559,9 @@ function onPointerUp() {
 							<td
 								v-for="column in internalColumns"
 								:key="column.key"
-								class="truncate px-3 py-0 text-theme-sm text-gray-500 dark:text-gray-400"
-								:class="ALIGN[column.align ?? 'left']"
+								class="px-3 py-0 text-theme-sm text-gray-500 dark:text-gray-400"
+								:class="[grid ? '' : 'truncate', ALIGN[column.align ?? 'left']]"
+								v-bind="grid?.cell(row, column.key)"
 							>
 								<slot :name="`item.${column.key}`" :item="row">{{ row[column.key] }}</slot>
 							</td>

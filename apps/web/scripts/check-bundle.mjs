@@ -52,6 +52,7 @@ export const LAZY_ONLY = [
 	'hljs-',
 	'LayoutBoTree',
 	'LayoutBoTimeline',
+	'LayoutBoSpreadsheet',
 ];
 
 // Feature 015 (T101, CHK088): the lazy chunks of the image editor, resumable uploads and the theme data stay small. Each
@@ -99,6 +100,7 @@ export const LAZY_BUDGETS_020 = [{ name: 'v-* shim', marker: 'VErrorBoundary', l
 export const LAZY_BUDGETS_043 = [
 	{ name: 'tree layout', marker: 'LayoutBoTree', limit: 15 * 1024 },
 	{ name: 'timeline layout', marker: 'LayoutBoTimeline', limit: 15 * 1024 },
+	{ name: 'spreadsheet layout', marker: 'LayoutBoSpreadsheet', limit: 15 * 1024 },
 ];
 
 export const LAZY_BUDGETS = [

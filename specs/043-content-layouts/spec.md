@@ -3,8 +3,8 @@
 **Feature Branch**: `043-content-layouts` (làm trên `main` như 012–042, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE_DIRECTORY=specs/043-content-layouts`)
 **Created**: 2026-12-23
-**Status**: Lượt 1 (phần chung và Tree) viết xong 2026-12-23; lượt 2 (Timeline) viết xong
-2026-12-24; lượt 3 (Spreadsheet) chưa bắt đầu
+**Status**: Lượt 1 (phần chung và Tree) viết xong 2026-12-23; lượt 2 (Timeline) và lượt 3
+(Spreadsheet, tài liệu) viết xong 2026-12-24. CI lượt 1: 51389783637 xanh
 **Input**: User description: "Feature 043: ba layout mới cho trang collection của module Content, chỉ có ở app
 Backoffice: Tree, Timeline, Spreadsheet. Bối cảnh: Content có năm layout của Directus (tabular, cards, calendar, kanban,
 map). Người dùng có dữ liệu cha con (danh mục, menu, đơn vị), dữ liệu có ngày bắt đầu và ngày kết thúc (kế hoạch, hợp

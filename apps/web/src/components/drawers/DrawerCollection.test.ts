@@ -321,6 +321,21 @@ describe('DrawerCollection layouts (014 FR-029)', () => {
 		expect(drawerCalls().some((call) => call.includes('/presets'))).toBe(false);
 	});
 
+	test('a preset in bo-spreadsheet opens the drawer as a table to select from, without cells to edit', async () => {
+		usePresetsStore().collectionPresets = [
+			{ id: 1, bookmark: null, user: null, role: null, collection: 'bo_content', layout: 'bo-spreadsheet' },
+		] as any;
+
+		const wrapper = await mountDrawer({ collection: 'bo_content' });
+		await vi.waitFor(() => expect(panel().querySelector('[data-layout="bo-spreadsheet"] tbody tr')).not.toBeNull());
+		expect(panel().querySelector('[role="grid"], [data-grid-col]')).toBeNull();
+		panel().querySelector<HTMLElement>('tbody tr[tabindex]')!.click();
+		await flushPromises();
+		saveButton().click();
+		await flushPromises();
+		expect(wrapper.emitted('input')).toEqual([[[expect.any(Number)]]]);
+	});
+
 	test('a system collection keeps the table for such a preset', async () => {
 		usePresetsStore().collectionPresets = [
 			{ id: 1, bookmark: null, user: null, role: null, collection: 'directus_files', layout: 'bo-tree' },

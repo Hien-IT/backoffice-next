@@ -1149,7 +1149,8 @@ Built: `components/BoTable.vue`, `components/BoPagination.vue`,
   `min-h-0 flex-1 overflow-auto` scroller of the layout height, the header stays sticky), column `width`, `align`
   (`text-start` / `text-center` / `text-end` on `th` and cells), `description` (header `title` plus an sr-only
   "(description)"), `sortable`, `rowHeight` (Directus spacing), `allowHeaderReorder`, the `manual-sort` event
-  (`{ item, to }`) and a `header-context-menu` slot.
+  (`{ item, to }`) and a `header-context-menu` slot. `grid` (043) makes it a `role="grid"` with one focusable cell: the
+  Spreadsheet layout (Q-63) only.
 - Header button: the label, then `arrow_upward` / `arrow_downward` on the sorted column, else `arrow_drop_down` (`sm`,
   gray-500), `FOCUS`; it opens a Reka Dropdown menu (shared menu classes): radio group `sort_asc` / `sort_desc`
   (disabled when the column cannot sort), separator, radio group `left_align` / `center_align` / `right_align`,
@@ -2662,6 +2663,45 @@ clickable rows, Notice, BoInfo, the chart theme of layout-patterns §14, the ite
 - Options: start date field, end date field, display template, color field, time scale.
 - Built: `layouts/bo-timeline/{Timeline,TimelineOptions,TimelineActions}.vue`, `period.ts`. ApexCharts draws the bars and
   diamonds only, the rest is HTML around it. No new component, no new color pair.
+
+### Content Spreadsheet layout (Q-63; spec 043, D-239, no Directus counterpart)
+
+Approved by the design owner on 2026-12-23 (nine questions of specs/043-content-layouts/contracts/web.md); the parts
+marked "added while building" came on 2026-12-24. Reused as they are: the Data table recipe (Q-2) with its header menu,
+column widths and pagination, the form interfaces, Notice, the Discard dialog of layout-patterns §8.
+
+- Grid: `BoTable` with its optional `grid` prop: `role="grid"`, one cell with `tabindex="0"`, the others `-1`, cells
+  `relative` and not `truncate` (the text inside is). The buttons of the column headers keep their own tab stops (added
+  while building). Without the prop the table is the one of Q-2.
+- Cell, chosen (question 1): a 2 px `brand-500 dark:brand-400` outline inside the cell. Being edited: the control only,
+  with its own focus border, no second line.
+- Cell, changed: a `border-t-8 border-s-8` triangle in `brand-500 dark:brand-400` at the top end corner plus sr-only text;
+  no background (gray-500 on brand-50 is 4.46:1).
+- Cell, error: an `error-600 dark:error-400` outline, the icon `error` before the value (added while building: color is
+  not the only sign) and the message as sr-only text, `title` and `aria-describedby`; under the control while editing.
+- Editor (question 2): the interface of the field over the cell (`absolute z-1 min-w-56`), so the row keeps its height; the
+  smallest row height is `cozy` (43 px).
+- Save bar (question 3): `sticky top-(--bo-sticky-top,0px) z-3 rounded-xl border bg-white px-4 py-2 dark:bg-gray-900`
+  above the grid, only while something is changed: the count (`role="status"`, always in the DOM), the reason why batch
+  actions are off (question 6), `spreadsheet_cancel` (secondary), `spreadsheet_save` (primary, icon `check`).
+- New rows (question 4): the empty row at the end has the icon `add` in the select column (added while building) and the
+  hint in its first editable cell, over the empty cells after it; a new row reads "New" (`text-theme-xs font-medium
+  text-brand-600 dark:text-brand-400`) in the select column and has a `close` button in the `item-append` column.
+- Opening an item (question 5): the `launch` link in the `item-append` column. A changed row that left the page after a
+  reload stays, with the icon `visibility_off` (`text-warning-700 dark:text-warning-400`) and its text as `title` (added
+  while building).
+- Batch actions (question 6): the page buttons delete, archive, edit, import and manual flows are disabled while something
+  is changed, with the reason as name and `title`.
+- Errors of a save (question 7): a danger BoNotice above the grid (`role="alert"`) with a button to the first cell with an
+  error; when the answer never came, a button that reloads the page of items, and Save is off until then.
+- Keys (questions 8 and 9): arrows, Home, End, Enter or F2 to edit, Esc, Tab to the next cell. Ctrl/Cmd + A selects every
+  row, inside an editor its text.
+- Leaving with changes (page, sort, search, filter, layout, bookmark, route): the dialog `unsaved_changes` with
+  `discard_changes` and `keep_editing`. Rows cannot be dragged meanwhile; the drag handle is a disabled control then.
+- Select mode (item drawer): the table of Q-2, no editor, no new row, no bar.
+- Options: row height without `compact`.
+- Built: `layouts/bo-spreadsheet/{Spreadsheet,SpreadsheetEditor,SpreadsheetOptions}.vue`, `use-grid-keys.ts`,
+  `editable.ts`. No new color pair.
 
 ## Acceptance criteria
 

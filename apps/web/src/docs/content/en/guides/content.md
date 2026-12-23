@@ -25,6 +25,68 @@ Two kinds of filter that only Backoffice has are described on their own pages:
 [filtering by a path in a JSON field](/docs/guides/json-path-filter) and
 [comparing two fields](/docs/guides/field-compare-filter).
 
+## The three Backoffice layouts
+
+Besides the five layouts above, the item list of the Content module has **Tree**, **Timeline** and **Spreadsheet**. Choose
+them in the **Layout** box of the right sidebar; their options are right under that box and are remembered like those of
+the table. The Files and Users pages do not have these three layouts.
+
+### Tree
+
+For a collection with a many-to-one field that points to the collection itself, such as the parent of a category.
+
+![Tree layout of the Categories collection: the first category is open and shows its children, each row has a drag handle and a menu](./images/content-3.png)
+
+1. Choose the parent field in the options; it is already chosen when the collection has only one that fits.
+2. Click the arrow of a row to open its children. Click the title to open the item.
+3. Drag the handle at the start of a row to change the order or to move the item under another parent. The menu at the end
+   of the row has the same moves for the keyboard: up, down, indent, outdent, to the root and **Move into…**.
+
+Each drag or menu choice is **saved at once**; there is no Save button.
+
+- While a search or filter is active, the result is a flat list and nothing can be dragged.
+- Which rows are open is not remembered.
+- Changing the order needs a sort field on the collection. The numbers start again in each level, so sorting by hand in
+  the table layout later can change the order in the tree.
+- Items in a parent loop (A is the parent of B, B is the parent of A) do not show in the tree.
+- A collection with many items needs an [index](/docs/guides/collection-indexes) on the parent field to open rows fast.
+
+### Timeline
+
+For a collection with at least one date field.
+
+![Timeline layout of the Campaigns collection: four campaigns on a twelve-month axis, one of them a diamond milestone, with the line of today](./images/content-4.png)
+
+1. Choose the start date field; an end date field and a color field are optional.
+2. Choose **Day**, **Week**, **Month** or **Quarter**, then use the previous, next and **Today** buttons to change the
+   period.
+3. Click a bar to open its item, or switch to **Table** to see the same items as a table.
+
+An item without an end date, or with one that is not after its start date, is a diamond. An item without a start date does
+not show and is counted next to the number of items. At most 500 items show at a time; the page tells you when there are
+more. This layout is for viewing only: bars cannot be dragged to change dates.
+
+### Spreadsheet
+
+Like the table layout, with cells you edit in place.
+
+![Spreadsheet layout of the Products collection: two changed price cells with a corner mark, one cell being edited, the Save bar above and the empty row at the end](./images/content-5.png)
+
+1. Double-click a cell, or select it and press **Enter** or **F2**. Press **Enter** to keep the value, **Esc** to cancel,
+   **Tab** to go to the next cell.
+2. Type in the empty row at the end to add a new item.
+3. Click **Save Changes** to write everything, or **Discard** to drop it.
+
+Changes are **saved only when you click Save Changes**. While some are not saved, the page asks before you go to another
+page, change the sorting, search, filter or leave, and the delete, archive, batch edit and import buttons are off. When
+something is wrong, the cell is marked and your changes stay so that you can fix them.
+
+- Edited in place: text, numbers, yes or no, dates and times, and choice lists. For relations, files, JSON, rich text and
+  fields with display conditions, open the item (the button at the end of the row).
+- Several cells cannot be pasted at once, and there is no drag to fill.
+- New items are saved first, then the changed ones. When the second part is refused, the page says that the new items were
+  created.
+
 ## Creating, editing and deleting items
 
 1. Click the **+** button in the top corner to create a new item, or click a row to open an item.

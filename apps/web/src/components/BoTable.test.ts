@@ -75,7 +75,11 @@ describe('BoTable', () => {
 
 		await button().trigger('click');
 
-		expect(wrapper.emitted('update:sort')).toEqual([[{ by: 'name', desc: false }], [{ by: 'name', desc: true }], [null]]);
+		expect(wrapper.emitted('update:sort')).toEqual([
+			[{ by: 'name', desc: false }],
+			[{ by: 'name', desc: true }],
+			[null],
+		]);
 
 		const must = mountTable({ sort: { by: 'name', desc: true }, mustSort: true });
 		await must.get('thead th button').trigger('click');
@@ -222,5 +226,45 @@ describe('BoTable', () => {
 
 	test('rows are not focusable without a click:row listener', () => {
 		expect(mountTable().get('tbody tr').attributes('tabindex')).toBeUndefined();
+	});
+});
+
+// Spec 043 (T057): the grid mode of the Spreadsheet layout; keys and focus are in Spreadsheet.browser.test.ts.
+describe('BoTable grid mode', () => {
+	const grid = {
+		attrs: { 'aria-describedby': 'hint' },
+		cell: (row: Record<string, any>, column: string) => ({
+			tabindex: -1,
+			'data-grid-col': column,
+			'data-id': row['id'],
+		}),
+		isDataRow: (row: Record<string, any>) => row['id'] !== 2,
+	};
+
+	test('role, cell attributes, no checkbox on a row that is not data, select all without it', async () => {
+		const wrapper = mountTable(
+			{ grid, showSelect: 'multiple', modelValue: [], itemKey: 'id' },
+			{ 'item-select': '<i data-new>New</i>' },
+		);
+
+		expect(wrapper.get('table').attributes()).toMatchObject({ role: 'grid', 'aria-describedby': 'hint' });
+		expect(wrapper.findAll('td[data-grid-col="name"]').map((td) => td.attributes('data-id'))).toEqual(['1', '2']);
+		expect(wrapper.findAll('td.truncate')).toHaveLength(0);
+		expect(wrapper.findAll('tbody [role="checkbox"]')).toHaveLength(1);
+		expect(wrapper.get('tbody [role="checkbox"]').attributes()).toMatchObject({
+			tabindex: '-1',
+			'data-grid-col': '$select',
+		});
+		expect(wrapper.findAll('tbody tr')[1]!.find('[data-new]').exists()).toBe(true);
+
+		await wrapper.get('thead [role="checkbox"]').trigger('click');
+		expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([[1]]);
+	});
+
+	test('off: no role and no grid attribute', () => {
+		const wrapper = mountTable({ showSelect: 'multiple', modelValue: [] });
+		expect(wrapper.get('table').attributes('role')).toBeUndefined();
+		expect(wrapper.find('[data-grid-col], tbody [tabindex="-1"]').exists()).toBe(false);
+		expect(wrapper.findAll('td.truncate')).toHaveLength(4);
 	});
 });

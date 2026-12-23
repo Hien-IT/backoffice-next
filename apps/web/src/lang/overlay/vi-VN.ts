@@ -669,4 +669,29 @@ export default {
 	timeline_narrow_hint: 'Chọn mức thời gian ngắn hơn hoặc thêm bộ lọc để thấy phần còn lại.',
 	timeline_empty_period: 'Không có item nào trong khoảng này.',
 	timeline_milestone: 'Mốc',
+	// Spec 043: the Spreadsheet layout (D-239).
+	'layout-bo-spreadsheet': 'Bảng tính',
+	spreadsheet_unsaved_count: 'Không có thay đổi chưa lưu | 1 thay đổi chưa lưu | {count} thay đổi chưa lưu',
+	spreadsheet_save: 'Lưu thay đổi',
+	spreadsheet_cancel: 'Hủy thay đổi',
+	spreadsheet_new_row: 'Item mới',
+	spreadsheet_remove_new_row: 'Bỏ item mới',
+	spreadsheet_new_row_hint: 'Nhập vào đây để thêm item',
+	spreadsheet_required_missing:
+		'{field} là bắt buộc và không nhập được ở lưới này. Thêm cột đó hoặc dùng nút tạo item.',
+	spreadsheet_save_failed: 'Chưa có gì được lưu. Sửa các ô được đánh dấu rồi lưu lại.',
+	spreadsheet_save_failed_after_create:
+		'Đã tạo 1 item mới. Thay đổi của các item đã có chưa được lưu. | Đã tạo {count} item mới. Thay đổi của các item đã có chưa được lưu.',
+	spreadsheet_error_row_unknown: 'Máy chủ nêu field nhưng không nêu dòng. Kiểm các ô được đánh dấu.',
+	spreadsheet_created: 'Đã tạo 1 item | Đã tạo {count} item',
+	spreadsheet_batch_blocked: 'Lưu hoặc hủy thay đổi trước',
+	spreadsheet_cell_changed: 'Đã đổi',
+	spreadsheet_edit_hint: 'Nhấn Enter để sửa',
+	spreadsheet_go_to_error: 'Tới ô lỗi đầu tiên',
+	spreadsheet_save_unknown:
+		'Máy chủ không trả lời. Thay đổi có thể đã được lưu hoặc chưa. Nạp lại lưới và kiểm tra trước khi lưu lần nữa.',
+	spreadsheet_reload: 'Nạp lại',
+	spreadsheet_row_off_page: 'Không còn ở trang này',
+	spreadsheet_new: 'Mới',
+	spreadsheet_nothing_saved: 'Chưa có gì được lưu.',
 };

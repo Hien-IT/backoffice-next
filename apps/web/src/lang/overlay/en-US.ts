@@ -683,4 +683,29 @@ export default {
 	timeline_narrow_hint: 'Choose a shorter time scale or add a filter to see the rest.',
 	timeline_empty_period: 'No items in this period.',
 	timeline_milestone: 'Milestone',
+	// Spec 043: the Spreadsheet layout (D-239).
+	'layout-bo-spreadsheet': 'Spreadsheet',
+	spreadsheet_unsaved_count: 'No unsaved changes | 1 unsaved change | {count} unsaved changes',
+	spreadsheet_save: 'Save Changes',
+	spreadsheet_cancel: 'Discard',
+	spreadsheet_new_row: 'New item',
+	spreadsheet_remove_new_row: 'Remove new item',
+	spreadsheet_new_row_hint: 'Type here to add an item',
+	spreadsheet_required_missing:
+		'{field} is required and cannot be entered in this grid. Add its column or use Create Item.',
+	spreadsheet_save_failed: 'Nothing was saved. Fix the marked cells and save again.',
+	spreadsheet_save_failed_after_create:
+		'1 new item was created. The changes to existing items were not saved. | {count} new items were created. The changes to existing items were not saved.',
+	spreadsheet_error_row_unknown: 'The server names the field but not the row. Check the marked cells.',
+	spreadsheet_created: 'Created 1 item | Created {count} items',
+	spreadsheet_batch_blocked: 'Save or discard your changes first',
+	spreadsheet_cell_changed: 'Changed',
+	spreadsheet_edit_hint: 'Press Enter to edit',
+	spreadsheet_go_to_error: 'Go to the first error',
+	spreadsheet_save_unknown:
+		'The server did not answer. Your changes may or may not have been saved. Reload the grid and check before saving again.',
+	spreadsheet_reload: 'Reload',
+	spreadsheet_row_off_page: 'No longer on this page',
+	spreadsheet_new: 'New',
+	spreadsheet_nothing_saved: 'Nothing was saved.',
 };

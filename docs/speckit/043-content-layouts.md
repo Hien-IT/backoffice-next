@@ -9,7 +9,7 @@ layout, Spreadsheet có dòng mới ở cuối lưới, nút hàng loạt bị t
 chọn item ở chế độ chọn, Tree khi lọc là danh sách phẳng, Timeline vẽ bằng apexcharts đã cài). Khối specify và clarify
 dưới đây là prompt đã chạy; câu về drawer trong hai khối đó đã được clarify thay (spec FR-008a). Chủ dự án chốt hai điểm: viết layout nội bộ của Backoffice (không cài extension layout của Directus) và làm cả
 ba layout trong một feature. Mọi điểm khác là đề xuất của Claude, `/speckit.clarify` hỏi lại. Phần "Ghi chú" là đọc code
-của repo cùng ngày; số đo của lượt 1 ở `research.md` của feature. Lượt 1 (phần chung và Tree) viết xong 2026-12-23, lượt 2 (Timeline) 2026-12-24. Thư mục: `specs/043-content-layouts/`. Làm trên: `main`, không tạo branch. Model:
+của repo cùng ngày; số đo của lượt 1 ở `research.md` của feature. Lượt 1 (phần chung và Tree) viết xong 2026-12-23 (CI 51389783637 xanh), lượt 2 (Timeline) và lượt 3 (Spreadsheet, tài liệu) 2026-12-24. Thư mục: `specs/043-content-layouts/`. Làm trên: `main`, không tạo branch. Model:
 mục 8, cột "feature còn lại". Đã kiểm với Spec Kit 1.5.0 (`specify version`, 2026-12-23) và mục 2.
 
 [Inference] Không sửa constitution (3.5.0): feature chỉ thêm layout ở `apps/web`, không đổi route, luồng màn hình hay

@@ -5,6 +5,8 @@
 // path of the header drag and resize, D-69); manual sort keeps the row drag and adds a row menu "Move up" / "Move down"
 // while the table is sorted manually (D-69); the footer is BoPagination + BoSelect (no skeleton loader while the count
 // loads: the pagination shows once the count is there); `useShortcut('meta+a')` is a keydown on the table box.
+// Backoffice (spec 043, D-239): the Spreadsheet layout wraps this component: `grid` (grid mode of BoTable) and the
+// `cell`, `append` and `item-select` slots; without them nothing changes here.
 import type { AppCollection, Field, Filter, Item, PrimaryKey, ShowSelect } from '@directus/types';
 import {
 	DropdownMenuItem,
@@ -22,7 +24,7 @@ import BoIcon from '../../components/BoIcon.vue';
 import BoMenu from '../../components/BoMenu.vue';
 import BoPagination from '../../components/BoPagination.vue';
 import BoSelect from '../../components/BoSelect.vue';
-import BoTable, { type BoTableColumn } from '../../components/BoTable.vue';
+import BoTable, { type BoTableColumn, type BoTableGrid } from '../../components/BoTable.vue';
 import FieldList from '../../components/FieldList.vue';
 import RenderDisplay from '../../components/render/RenderDisplay.vue';
 import { useAliasFields } from '../../composables/use-alias-fields.ts';
@@ -62,6 +64,7 @@ interface Props {
 	search?: string | null | undefined;
 	onSortChange: (newSort: Sort | null) => void;
 	onAlignChange?: (field: string, align: Alignment) => void;
+	grid?: BoTableGrid | undefined;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -76,6 +79,7 @@ const props = withDefaults(defineProps<Props>(), {
 	filterUser: undefined,
 	search: undefined,
 	onAlignChange: () => undefined,
+	grid: undefined,
 });
 
 const emit = defineEmits<{
@@ -213,7 +217,7 @@ function pkOf(item: Item): PrimaryKey {
 
 function rowMoves(item: Item) {
 	const index = props.items.indexOf(item);
-	const last = props.items.length - 1;
+	const last = (props.grid ? props.items.filter(props.grid.isDataRow) : props.items).length - 1;
 
 	const move = async (to: number) => {
 		await props.changeManualSort({ item: pkOf(item), to: pkOf(props.items[to]!) });
@@ -258,7 +262,9 @@ const POPOVER =
 				:caption="info?.name ?? collection"
 				:show-manual-sort="sortAllowed"
 				:manual-sort-key="sortField ?? undefined"
-				:append-width="48"
+				:append-width="$slots['append'] ? 88 : 48"
+				:clickable="grid ? false : undefined"
+				:grid="grid"
 				@update:model-value="emit('update:selection', $event)"
 				@update:columns="onColumnsUpdate"
 				@update:sort="onSortChange"
@@ -266,7 +272,18 @@ const POPOVER =
 				@manual-sort="changeManualSort"
 			>
 				<template v-for="column in columns" :key="column.key" #[`item.${column.key}`]="{ item }">
-					<RenderDisplay v-bind="displayProps(column.key)" :value="getFromAliasedItem(item, column.key)" />
+					<slot
+						v-if="$slots['cell']"
+						name="cell"
+						:item="item"
+						:column="column"
+						:display="{ ...displayProps(column.key), value: getFromAliasedItem(item, column.key) }"
+					/>
+					<RenderDisplay v-else v-bind="displayProps(column.key)" :value="getFromAliasedItem(item, column.key)" />
+				</template>
+
+				<template v-if="$slots['item-select']" #item-select="{ item }">
+					<slot name="item-select" :item="item" />
 				</template>
 
 				<template #header-context-menu="{ column, index }">
@@ -356,14 +373,20 @@ const POPOVER =
 					</PopoverRoot>
 				</template>
 
-				<template v-if="sortAllowed && sortedManually" #item-append="{ item }">
+				<template v-if="$slots['append'] || (sortAllowed && sortedManually)" #item-append="{ item }">
 					<div class="flex items-center justify-end">
-						<BoMenu :items="rowMoves(item)" align="end">
+						<slot name="append" :item="item" />
+						<BoMenu
+							v-if="sortAllowed && sortedManually && (grid?.isDataRow(item) ?? true)"
+							:items="rowMoves(item)"
+							align="end"
+						>
 							<template #trigger>
 								<button
 									type="button"
 									class="row-menu"
 									:class="ROW_BTN"
+									v-bind="grid ? { tabindex: -1, 'data-grid-col': '$menu' } : {}"
 									:aria-label="t('item_options', { item: pkOf(item) })"
 								>
 									<BoIcon name="more_vert" size="sm" />

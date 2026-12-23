@@ -51,6 +51,15 @@ test('a subpath of the current item does not ask', async () => {
 	expect(guard.confirmLeave.value).toBe(false);
 });
 
+test('includeSubpaths: a subpath of the current page asks too (spec 043)', async () => {
+	const { router, guard } = await setup(true, { includeSubpaths: true });
+
+	await router.push('/content/articles/1/sub');
+
+	expect(router.currentRoute.value.path).toBe('/content/articles/1');
+	expect(guard.leaveTo.value).toBe('/content/articles/1/sub');
+});
+
 test('changing ?version= asks when compareQuery has version', async () => {
 	const { router, guard } = await setup(true, { compareQuery: ['version'] });
 

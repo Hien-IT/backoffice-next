@@ -8,6 +8,22 @@ const EN: Record<string, string> = {
 	// Spec 042 (custom-apis.shots.ts)
 	'Sản phẩm sắp hết hàng': 'Low-stock products',
 	Chạy: 'Run',
+	// Spec 043 (content.shots.ts)
+	Tên: 'Name',
+	'Danh mục': 'Categories',
+	'Chiến dịch': 'Campaigns',
+	'Thời trang nữ': "Women's Fashion",
+	Áo: 'Tops',
+	Váy: 'Dresses',
+	'Thời trang nam': "Men's Fashion",
+	'Áo sơ mi': 'Shirts',
+	Quần: 'Trousers',
+	'Phụ kiện thời trang': 'Fashion Accessories',
+	'Bộ sưu tập hè': 'Summer Collection',
+	'Mua sắm trực tuyến': 'Online Shopping',
+	'Khai trương cửa hàng': 'Store Opening',
+	'Bộ sưu tập đông': 'Winter Collection',
+	'Hủy thay đổi': 'Discard',
 	// Sample data (seed.ts)
 	'Trạng thái': 'Status',
 	'Đang bán': 'On Sale',

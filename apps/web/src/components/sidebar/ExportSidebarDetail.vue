@@ -65,6 +65,8 @@ const props = withDefaults(
 		/** Backoffice (spec 022 D-179): bo_show_import and bo_show_export of the collection. */
 		showImport?: boolean;
 		showExport?: boolean;
+		/** Backoffice (spec 043, FR-042a): why the import is off for now; undefined: it is not. */
+		importBlocked?: string | undefined;
 	}>(),
 	{
 		layoutQuery: undefined,
@@ -73,6 +75,7 @@ const props = withDefaults(
 		onDownload: undefined,
 		showImport: true,
 		showExport: true,
+		importBlocked: undefined,
 	},
 );
 
@@ -611,7 +614,13 @@ const POPOVER =
 
 				<BoCheckbox v-model="backgroundImport" :label="$t('import_background')" :disabled="uploading || importing" />
 
-				<BoButton full-width :disabled="!file" :loading="uploading || importing" @click="importData">
+				<BoButton
+					full-width
+					:disabled="!file || !!importBlocked"
+					:title="importBlocked"
+					:loading="uploading || importing"
+					@click="importData"
+				>
 					{{ $t('import_data_button') }}
 				</BoButton>
 

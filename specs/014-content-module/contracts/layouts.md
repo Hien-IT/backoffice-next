@@ -17,7 +17,7 @@ interface LayoutConfig<Options = any, Query = any> {
 }
 ```
 
-`layouts/index.ts`: `getLayouts()` (5, sắp theo id), `getLayout(id)` → config hoặc `undefined` (màn rơi về
+`layouts/index.ts`: `getLayouts()` (5, sắp theo id; 043: `getLayouts(collection)`, 8 với collection của người dùng), `getLayout(id)` → config hoặc `undefined` (màn rơi về
 `tabular`).
 
 ## 2. `LayoutProps` và `useLayout` (`layouts/use-layout.ts`)

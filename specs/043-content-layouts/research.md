@@ -243,6 +243,9 @@ Trước khi viết `Spreadsheet.vue`, lượt 3 thử cách nhỏ hơn: `Tabula
 dùng khi mọi test hiện có của layout bảng xanh mà không sửa kỳ vọng (SC-008); không thì `Spreadsheet.vue` dùng
 `BoTable` trực tiếp và chép phần menu header.
 
+**Kết quả T065 (2026-12-24)**: giữ cách bọc `Tabular.vue`. `Tabular.vue` thêm prop `grid` và các slot `cell`,
+`item-select`, `append`; 20 test unit và 15 test trình duyệt có sẵn của `tabular/` và `BoTable` xanh, không sửa kỳ vọng.
+
 **Rationale**: `BoTable` đã có header (sắp xếp, menu, đổi độ rộng, đổi chỗ cột), cột chọn, header dính, trạng thái
 nạp. Hiện `BoTable` là `<table>` thường, không có `role="grid"` và không có phím chuyển ô; trong `apps/web` chưa có
 lưới nào (`role="grid"` chỉ có ở lịch của Reka).
@@ -511,3 +514,47 @@ dữ liệu áp bằng `style` (L355-356), tooltip không là nơi duy nhất ma
 
 Kết quả duyệt Q-61..Q-63 (2026-12-23) ở [contracts/web.md](./contracts/web.md) §6. Một câu khác đề xuất ban đầu: thanh
 công cụ của Timeline nằm trong layout như calendar (Q-62 câu 1).
+
+## R15. Kết quả khi đóng lượt 3 (2026-12-24)
+
+**Rà tài liệu cũ (T077)**: thêm ghi chú `(043: ...)` ở `specs/014-content-module/spec.md` (FR-020, FR-021, FR-029),
+`specs/014-content-module/contracts/layouts.md` (`getLayouts`), `design-system/docs/component-specs.md` (Data table: prop
+`grid`), `design-system/docs/layout-patterns.md` (DrawerCollection). `deploy/README.md`, `tests/parity/README.md` và các
+hướng dẫn khác không có câu nào về danh sách layout.
+
+**Kiểm theo `quickstart.md` mục 6, 7**:
+
+| Bước | Kết quả |
+|---|---|
+| 1 đến 8, 13, mục 7 | bằng E2E `content-layouts-bo` (Directus app: ca D-239.1 ở `proxy-directus`) và test trình duyệt |
+| 9 đến 12 | bằng E2E và một lần chạy tay có script: sửa 20 ô ở 10 item, thanh hiện "20 unsaved changes", Lưu gửi một `PATCH` 10 phần tử; ô bắt buộc để trống thì không có request, lỗi ở ô |
+| 14 | xem ảnh chụp giao diện tối ở 768px và 1280px: đọc được, trang không cuộn ngang (`scrollWidth` 768) |
+| 15 | ảnh và mục mới ở hai ngôn ngữ, `content.test.ts` xanh |
+| 16 | số lần bấm và số request đúng (một `PATCH`, một `POST` 5 phần tử, không mở trang item). **Chưa có người bấm giờ** cho SC-001, SC-005, SC-013 |
+
+**Tiêu chí thành công**:
+
+| SC | Bằng chứng |
+|---|---|
+| SC-001 | E2E Tree (menu, "Chuyển vào…", kéo thả), không mở trang item; thời gian của người dùng chưa đo |
+| SC-002 | M2 (mục số đo của lượt 1 ở file này): dưới 0,05 giây mỗi request, 10 triệu item có index |
+| SC-003 | test trình duyệt của `bo-tree`: sáu mục menu; thả vào con cháu không gửi request |
+| SC-004 | test unit và trình duyệt của `bo-timeline`: lời báo khi quá 500, số item thiếu ngày bắt đầu |
+| SC-005 | 20 ô, 10 item, một lần bấm Lưu, một `PATCH`; thời gian của người dùng chưa đo |
+| SC-006 | `bo-spreadsheet/index.test.ts`, E2E ở hai API; mỗi phần tất cả hoặc không gì cả đo ở M4 |
+| SC-007 | axe sáng và tối ở test trình duyệt của ba layout; 768px ở test và ảnh chụp |
+| SC-008 | test có sẵn của năm layout xanh, không sửa kỳ vọng |
+| SC-009 | M1 và ca E2E D-239.1 |
+| SC-010 | `web:check-bundle` xanh: ba marker chỉ ở chunk nạp chậm |
+| SC-011 | `guides/content.md` vi và en, mỗi layout một ảnh |
+| SC-012 | E2E chromium ở ba cấu hình xanh trên máy; firefox và webkit chạy ở CI |
+| SC-013 | 5 dòng mới, một lần bấm Lưu, một `POST` |
+| SC-014 | test của ba layout khẳng định từng request ghi |
+
+**Lần chạy đóng lượt 3 trên máy**: unit của `apps/web` 539 file, 5328 test đạt, 1 todo; độ phủ câu lệnh 91,38% (ngưỡng 60%);
+test trình duyệt 93 file, 542 test đạt; `vue-tsc`, `tsc` của `apps/web-e2e`, ESLint 0 lỗi; `web:build` và `web:check-bundle`
+xanh; E2E `content-layouts-bo` và `content-layouts` xanh ở ba cấu hình (chromium).
+
+**Phát hiện, chưa sửa**: `apps/web/src/composables/use-navigation-guard.ts` nghe `beforeunload` ở `document`; sự kiện đó chỉ
+tới `window`, nên các trang dùng nó không hỏi khi đóng tab. Spreadsheet có listener riêng ở `window`. Sửa composable chung
+chờ chủ dự án (điểm 23 của `plan.md`).

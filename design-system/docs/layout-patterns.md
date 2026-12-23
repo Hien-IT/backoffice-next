@@ -448,7 +448,8 @@ surface changes.
   hidden until opened). Not resizeable.
 - DrawerItem body: file preview (files collection), then the empty state, or `flex flex-col gap-12` with the
   ValidationErrors notice, the junction form and the main form (order swapped as Directus).
-- DrawerCollection (014, D-58 lifted): the layout of the collection preset (tabular, cards, calendar, kanban, map) from
+- DrawerCollection (014, D-58 lifted): the layout of the collection preset (tabular, cards, calendar, kanban, map; since
+  043 also bo-tree, bo-timeline, bo-spreadsheet, D-239.2) from
   the layout registry, in select mode (`showSelect` one or multiple); the layout actions (count line) and `SearchInput`
   (Q-7) sit in the header actions before the save Button; the drawer sidebar holds the caller's `sidebar` slot (folders
   of the files drawer) then the Layout section (Q-9) with the layout options; the body is the layout itself (its own

@@ -255,7 +255,7 @@ các chỗ ghi khác:
 | `spreadsheet_new_row_hint` | Type here to add an item | Nhập vào đây để thêm item |
 | `spreadsheet_required_missing` | {field} is required and cannot be entered in this grid. Add its column or use Create Item. | {field} là bắt buộc và không nhập được ở lưới này. Thêm cột đó hoặc dùng nút tạo item. |
 | `spreadsheet_save_failed` | Nothing was saved. Fix the marked cells and save again. | Chưa có gì được lưu. Sửa các ô được đánh dấu rồi lưu lại. |
-| `spreadsheet_save_failed_after_create` | {count} new items were created. The changes to existing items were not saved. | Đã tạo {count} item mới. Thay đổi của các item đã có chưa được lưu. |
+| `spreadsheet_save_failed_after_create` | 1 new item was created. The changes to existing items were not saved. \| {count} new items were created. The changes to existing items were not saved. | Đã tạo 1 item mới. Thay đổi của các item đã có chưa được lưu. \| Đã tạo {count} item mới. Thay đổi của các item đã có chưa được lưu. |
 | `spreadsheet_error_row_unknown` | The server names the field but not the row. Check the marked cells. | Máy chủ nêu field nhưng không nêu dòng. Kiểm các ô được đánh dấu. |
 | `spreadsheet_created` | Created 1 item \| Created {count} items | Đã tạo 1 item \| Đã tạo {count} item |
 | `spreadsheet_batch_blocked` | Save or discard your changes first | Lưu hoặc hủy thay đổi trước |
@@ -265,5 +265,7 @@ các chỗ ghi khác:
 | `spreadsheet_save_unknown` | The server did not answer. Your changes may or may not have been saved. Reload the grid and check before saving again. | Máy chủ không trả lời. Thay đổi có thể đã được lưu hoặc chưa. Nạp lại lưới và kiểm tra trước khi lưu lần nữa. |
 | `spreadsheet_reload` | Reload | Nạp lại |
 | `spreadsheet_row_off_page` | No longer on this page | Không còn ở trang này |
+| `spreadsheet_new` | New | Mới |
+| `spreadsheet_nothing_saved` | Nothing was saved. | Chưa có gì được lưu. |
 
 Chuỗi cuối cùng được chốt cùng recipe; khóa mới thêm sau đó cũng là khóa phẳng và có cả hai ngôn ngữ (FR-046).

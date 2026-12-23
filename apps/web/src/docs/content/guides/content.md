@@ -23,6 +23,66 @@ collection và các trường mà vai trò của bạn được đọc.
 Hai kiểu lọc chỉ có ở Backoffice được mô tả ở trang riêng: [lọc theo đường dẫn trong field JSON](/docs/guides/json-path-filter)
 và [so sánh hai field](/docs/guides/field-compare-filter).
 
+## Ba bố cục của Backoffice
+
+Ngoài năm bố cục trên, danh sách bản ghi của module Nội dung còn có **Cây**, **Dòng thời gian** và **Bảng tính**. Chọn
+chúng ở ô **Bố cục** của thanh bên phải; các tùy chọn nằm ngay dưới ô đó và được nhớ như của bố cục bảng. Các trang File
+và Người dùng không có ba bố cục này.
+
+### Cây
+
+Dùng cho collection có một trường quan hệ nhiều-một trỏ về chính nó, ví dụ danh mục cha của một danh mục.
+
+![Bố cục Cây của collection Danh mục: danh mục đầu tiên đang mở và hiện các danh mục con, mỗi dòng có tay kéo và menu](./images/content-3.png)
+
+1. Chọn trường cha trong tùy chọn; khi collection chỉ có một trường phù hợp thì trường đó được chọn sẵn.
+2. Bấm mũi tên của một dòng để mở các bản ghi con. Bấm tiêu đề để mở bản ghi.
+3. Kéo tay cầm ở đầu dòng để đổi thứ tự hoặc chuyển bản ghi sang cha khác. Menu ở cuối dòng có cùng các thao tác đó cho
+   bàn phím: chuyển lên, xuống, vào trong, ra ngoài, ra gốc và **Chuyển vào…**.
+
+Mỗi lần kéo hay chọn trong menu được **lưu ngay**, không có nút Lưu.
+
+- Khi đang tìm kiếm hoặc lọc, kết quả là danh sách phẳng và không kéo thả được.
+- Trạng thái mở, đóng của các dòng không được nhớ.
+- Muốn đổi thứ tự thì collection cần có trường sắp xếp; số thứ tự được đánh riêng trong từng cấp, nên sắp xếp tay ở bố
+  cục bảng sau đó có thể làm đổi thứ tự trong cây.
+- Bản ghi nằm trong một vòng cha con (A là cha của B, B là cha của A) không hiện trong cây.
+- Collection có nhiều bản ghi cần [index](/docs/guides/collection-indexes) trên trường cha để cây mở nhanh.
+
+### Dòng thời gian
+
+Dùng cho collection có ít nhất một trường ngày.
+
+![Bố cục Dòng thời gian của collection Chiến dịch: bốn chiến dịch trên trục mười hai tháng, một chiến dịch là mốc hình thoi, có vạch hôm nay](./images/content-4.png)
+
+1. Chọn trường ngày bắt đầu; có thể chọn thêm trường ngày kết thúc và trường màu.
+2. Chọn mức **Ngày**, **Tuần**, **Tháng** hoặc **Quý**, rồi dùng nút lùi, tới và **Hôm nay** để đổi khoảng đang xem.
+3. Bấm một thanh để mở bản ghi, hoặc chuyển sang **Bảng** để xem cùng các bản ghi đó dưới dạng bảng.
+
+Bản ghi không có ngày kết thúc, hoặc ngày kết thúc không sau ngày bắt đầu, là một hình thoi. Bản ghi không có ngày bắt đầu
+không hiện và được đếm ở dòng số bản ghi. Mỗi lần hiện nhiều nhất 500 bản ghi; khi còn nữa, trang báo cho bạn. Bố cục này
+chỉ để xem: không kéo thanh để đổi ngày được.
+
+### Bảng tính
+
+Như bố cục bảng, nhưng sửa được ngay trong ô.
+
+![Bố cục Bảng tính của collection Sản phẩm: hai ô giá đã đổi có dấu ở góc, một ô đang sửa, thanh Lưu phía trên và dòng trống ở cuối](./images/content-5.png)
+
+1. Bấm đúp một ô, hoặc chọn ô rồi nhấn **Enter** hay **F2**. Nhấn **Enter** để giữ giá trị, **Esc** để bỏ, **Tab** để
+   sang ô kế.
+2. Nhập vào dòng trống ở cuối để thêm bản ghi mới.
+3. Bấm **Lưu thay đổi** để ghi tất cả, hoặc **Hủy thay đổi** để bỏ.
+
+Thay đổi **chỉ được lưu khi bấm Lưu thay đổi**. Khi còn thay đổi chưa lưu, trang hỏi lại trước khi bạn sang trang khác, đổi
+sắp xếp, tìm kiếm, lọc hay rời đi, và các nút xóa, lưu trữ, sửa hàng loạt, import tạm tắt. Khi có lỗi, ô sai được đánh dấu
+và các thay đổi vẫn còn để bạn sửa tiếp.
+
+- Sửa được trong ô: chữ, số, có hay không, ngày giờ và danh sách lựa chọn. Quan hệ, file, JSON, văn bản có định dạng và
+  trường có điều kiện hiển thị thì mở bản ghi để sửa (nút ở cuối dòng).
+- Không dán nhiều ô cùng lúc và không kéo để điền.
+- Bản ghi mới được lưu trước, bản ghi đã sửa được lưu sau. Nếu phần sau bị từ chối, trang nói rõ bản ghi mới đã được tạo.
+
 ## Tạo, sửa, xóa bản ghi
 
 1. Bấm nút **+** ở góc trên để tạo bản ghi mới, hoặc bấm một dòng để mở bản ghi.

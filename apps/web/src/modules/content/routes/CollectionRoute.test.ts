@@ -3,7 +3,7 @@
 import type { Preset } from '@directus/types';
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { defineComponent, h } from 'vue';
+import { computed, defineComponent, h, ref } from 'vue';
 import { mockApi } from '../../../test-utils/fetch.ts';
 import { forbidden, expectLayoutErrorReset } from '../../../test-utils/layout-error.ts';
 import { mountLayout } from '../../../test-utils/layout.ts';
@@ -50,6 +50,8 @@ vi.mock('../../../layouts/index.ts', () => {
 		tabular,
 		{ ...tabular, id: 'bo-tree', name: 'Tree' },
 		{ ...tabular, id: 'bo-timeline', name: 'Timeline' },
+		// With changes that are not saved: `window.__edits` sets them and holds the answer of the dialog.
+		{ ...tabular, id: 'bo-spreadsheet', name: 'Spreadsheet', setup: () => (window as any).__edits ?? {} },
 	];
 
 	const getLayouts = (collection?: string) => (((window as any).__layoutsOf = collection), layouts);
@@ -86,6 +88,7 @@ beforeEach(() => {
 	mockApi({});
 	localStorage.clear();
 	(window as any).__layoutError = undefined;
+	(window as any).__edits = undefined;
 });
 
 describe('CollectionRoute', () => {
@@ -239,7 +242,7 @@ describe('CollectionRoute toggles', () => {
 });
 
 // Spec 043 (US5): a Backoffice layout uses the page like the tabular layout.
-describe.each(['bo-tree', 'bo-timeline'])('CollectionRoute with the layout %s', (layout) => {
+describe.each(['bo-tree', 'bo-timeline', 'bo-spreadsheet'])('CollectionRoute with the layout %s', (layout) => {
 	const layoutOptions = { parentField: 'parent' };
 
 	const mountBookmark = (meta: Record<string, unknown> = {}) =>
@@ -282,5 +285,104 @@ describe.each(['bo-tree', 'bo-timeline'])('CollectionRoute with the layout %s', 
 		useSidebarStore().activeAccordionItem = 'export';
 		await flushPromises();
 		expect(wrapper.findComponent(ExportSidebarDetail).exists()).toBe(false);
+	});
+});
+
+// Spec 043 (FR-042, FR-042a): the page while the Spreadsheet layout has changes that are not saved.
+describe('CollectionRoute with changes not saved in the layout', () => {
+	const BLOCKED = 'Save or discard your changes first';
+	const hasEdits = ref(true);
+	const confirmDiscard = vi.fn<() => Promise<boolean>>();
+
+	beforeEach(() => {
+		hasEdits.value = true;
+		confirmDiscard.mockReset().mockResolvedValue(false);
+		(window as any).__edits = { hasEdits: computed(() => hasEdits.value), confirmDiscard };
+	});
+
+	async function open() {
+		const mounted = await mountLayout(CollectionRoute, {
+			props: { collection: 'articles', bookmark: '4' },
+			beforeMount() {
+				useCollectionsStore().collections = [articles];
+				useUserStore().currentUser = { id: 'u1', admin_access: true, app_access: true, role: null } as AppUser;
+				usePermissionsStore().permissions = { articles: { read: { access: 'full', fields: ['*'] } } };
+				usePresetsStore().collectionPresets = [
+					{ id: 4, collection: 'articles', user: 'u1', bookmark: 'Drafts', layout: 'bo-spreadsheet', search: 'abc' },
+				] as unknown as Preset[];
+			},
+		});
+
+		const stand = mounted.wrapper.findComponent({ name: 'bo-spreadsheet-wrapper' });
+		return { ...mounted, stand, search: mounted.wrapper.findComponent(SearchInput) };
+	}
+
+	test('the batch buttons and the import are off and say why; without changes they are on', async () => {
+		const { wrapper, stand } = await open();
+		stand.vm.$emit('update:selection', [1]);
+		await flushPromises();
+		const blocked = () => wrapper.findAll(`button[aria-label="${BLOCKED}"]`);
+		expect(blocked()).toHaveLength(3);
+		for (const button of blocked()) expect(button.attributes('disabled')).toBeDefined();
+
+		useSidebarStore().activeAccordionItem = 'export';
+		await flushPromises();
+		expect(wrapper.findComponent(ExportSidebarDetail).props('importBlocked')).toBe(BLOCKED);
+
+		hasEdits.value = false;
+		await flushPromises();
+		expect(blocked()).toHaveLength(0);
+		expect(wrapper.get('button[aria-label="Delete"]').attributes('disabled')).toBeUndefined();
+		expect(wrapper.findComponent(ExportSidebarDetail).props('importBlocked')).toBeUndefined();
+	});
+
+	test('search and filter ask first: kept, the box shows the search in use again; discarded, they apply', async () => {
+		const { stand, search } = await open();
+		const input = search.get('input').element as HTMLInputElement;
+		input.value = 'abcd';
+		search.vm.$emit('update:modelValue', 'abcd');
+		await flushPromises();
+		expect(confirmDiscard).toHaveBeenCalledTimes(1);
+		expect(stand.props('search')).toBe('abc');
+		expect(input.value).toBe('abc');
+
+		const filter = { status: { _eq: 'draft' } };
+		search.vm.$emit('update:filter', filter);
+		await flushPromises();
+		expect(confirmDiscard).toHaveBeenCalledTimes(2);
+		expect(stand.props('filterUser')).toBeNull();
+
+		confirmDiscard.mockResolvedValue(true);
+		search.vm.$emit('update:filter', filter);
+		await flushPromises();
+		expect(stand.props('filterUser')).toEqual(filter);
+	});
+
+	test('another layout and Reset Page Preferences ask first', async () => {
+		const { wrapper, stand } = await open();
+		await stand.props('resetPreset')();
+		expect(confirmDiscard).toHaveBeenCalledTimes(1);
+
+		useSidebarStore().activeAccordionItem = 'layout';
+		await flushPromises();
+		const detail = wrapper.findComponent({ name: 'LayoutSidebarDetail' });
+		detail.vm.$emit('update:modelValue', 'tabular');
+		await flushPromises();
+		expect(confirmDiscard).toHaveBeenCalledTimes(2);
+		expect(wrapper.findComponent({ name: 'bo-spreadsheet-wrapper' }).exists()).toBe(true);
+
+		confirmDiscard.mockResolvedValue(true);
+		detail.vm.$emit('update:modelValue', 'tabular');
+		await flushPromises();
+		expect(wrapper.findComponent({ name: 'tabular-wrapper' }).exists()).toBe(true);
+	});
+
+	test('nothing asks without changes', async () => {
+		hasEdits.value = false;
+		const { stand, search } = await open();
+		search.vm.$emit('update:modelValue', 'abcd');
+		await flushPromises();
+		expect(stand.props('search')).toBe('abcd');
+		expect(confirmDiscard).not.toHaveBeenCalled();
 	});
 });

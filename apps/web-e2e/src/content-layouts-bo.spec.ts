@@ -322,6 +322,135 @@ test('Timeline: choose the fields, bars and a milestone, another period, the tab
 	await expect(page).toHaveURL(new RegExp(`/admin/content/${TREE}/2$`));
 });
 
+const grid = (page: Page) => page.locator('[data-layout="bo-spreadsheet"]');
+const gridRow = (page: Page, index: number) => grid(page).locator('tbody tr').nth(index);
+const gridCell = (page: Page, index: number, field: string) =>
+	gridRow(page, index).locator(`td[data-grid-col="${field}"]`);
+
+/** Opens the collection in the Spreadsheet layout from a preset. */
+async function openSpreadsheet(page: Page) {
+	await api.call('POST', '/presets', {
+		data: {
+			collection: TREE,
+			layout: 'bo-spreadsheet',
+			layout_query: { 'bo-spreadsheet': { fields: ['title', 'color', 'parent'], sort: ['id'] } },
+			user: await me(),
+		},
+	});
+	await api.call('POST', '/utils/cache/clear');
+	await signIn(page);
+	await openCollection(page, TREE);
+	// The nine items and the empty row for a new one.
+	await expect(grid(page).locator('tbody tr')).toHaveCount(ROWS.length + 1);
+}
+
+async function typeInCell(page: Page, index: number, field: string, text: string) {
+	await gridCell(page, index, field).press('Enter');
+	const input = gridCell(page, index, field).getByRole('textbox');
+	await expect(input).toBeFocused();
+	await input.fill(text);
+	await input.press('Enter');
+	await expect(input).toHaveCount(0);
+	await expect(gridCell(page, index, field)).toBeFocused();
+}
+
+test('Spreadsheet: edit by keyboard, a new row, one Save writes both @core', async ({ page }, testInfo) => {
+	await openSpreadsheet(page);
+	await typeInCell(page, 0, 'title', 'Head Office');
+	await gridCell(page, 0, 'title').press('ArrowDown');
+	await expect(gridCell(page, 1, 'title')).toBeFocused();
+	await typeInCell(page, 1, 'title', 'Research');
+	await typeInCell(page, 9, 'title', 'Fresh');
+	await expect(grid(page).locator('tbody tr')).toHaveCount(ROWS.length + 2);
+	await expect(grid(page).getByText('3 unsaved changes')).toBeVisible();
+	await expect(gridCell(page, 0, 'parent')).toHaveAttribute('aria-readonly', 'true');
+
+	if (testInfo.project.name.endsWith('-768')) {
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+	}
+
+	const writes: { method: string; body: unknown }[] = [];
+
+	page.on('request', (request) => {
+		if (['POST', 'PATCH'].includes(request.method()) && request.url().endsWith(`/items/${TREE}`)) {
+			writes.push({ method: request.method(), body: request.postDataJSON() });
+		}
+	});
+
+	await grid(page).getByRole('button', { name: 'Save Changes' }).click();
+	await expect(page.getByText('Created 1 item')).toBeVisible();
+	expect(writes).toEqual([
+		{ method: 'POST', body: [{ title: 'Fresh' }] },
+		{
+			method: 'PATCH',
+			body: [
+				{ id: 1, title: 'Head Office' },
+				{ id: 2, title: 'Research' },
+			],
+		},
+	]);
+	await expect(grid(page).getByRole('button', { name: 'Save Changes' })).toHaveCount(0);
+	expect(await row(1)).toMatchObject({ title: 'Head Office', parent: null, sort: 1 });
+	expect(await row(2)).toMatchObject({ title: 'Research', parent: 1 });
+	const created = await api.call<Row[]>('GET', `/items/${TREE}?filter[title][_eq]=Fresh&fields=id,title`);
+	expect(created).toHaveLength(1);
+});
+
+test('Spreadsheet: an error stays at its cell with the changes, and is saved once it is fixed', async ({ page }) => {
+	await openSpreadsheet(page);
+	await typeInCell(page, 0, 'title', 'Good');
+	// The API refuses a second value of a unique column; the page cannot know it before.
+	await api.call('PATCH', `/fields/${TREE}/title`, { data: { schema: { is_unique: true } } });
+
+	try {
+		await typeInCell(page, 1, 'title', 'Archive');
+		await grid(page).getByRole('button', { name: 'Save Changes' }).click();
+		await expect(grid(page).getByRole('alert')).toContainText('Nothing was saved');
+		await expect(grid(page).getByRole('alert')).toBeFocused();
+		await expect(gridCell(page, 1, 'title')).toHaveAttribute('aria-invalid', 'true');
+		await expect(gridCell(page, 0, 'title')).not.toHaveAttribute('aria-invalid', 'true');
+		expect(await row(1)).toMatchObject({ title: 'Company' });
+
+		await grid(page).getByRole('button', { name: 'Go to the First Error' }).click();
+		await expect(gridCell(page, 1, 'title')).toBeFocused();
+		await typeInCell(page, 1, 'title', 'Unique');
+		await grid(page).getByRole('button', { name: 'Save Changes' }).click();
+		await expect(grid(page).getByRole('button', { name: 'Save Changes' })).toHaveCount(0);
+		expect(await row(1)).toMatchObject({ title: 'Good' });
+		expect(await row(2)).toMatchObject({ title: 'Unique' });
+	} finally {
+		await api.call('PATCH', `/fields/${TREE}/title`, { data: { schema: { is_unique: false } } });
+	}
+});
+
+test('Spreadsheet: asks before the changes are lost; batch actions wait for Save or Discard', async ({ page }) => {
+	await openSpreadsheet(page);
+	await grid(page).locator('tbody').getByRole('checkbox').first().click();
+	await expect(page.getByRole('button', { name: 'Delete', exact: true })).toBeEnabled();
+	await typeInCell(page, 0, 'title', 'Changed');
+	await expect(page.getByRole('button', { name: 'Save or discard your changes first' }).first()).toBeDisabled();
+
+	const dialog = page.getByRole('dialog', { name: 'Unsaved Changes' });
+	const openItem = () => gridRow(page, 1).getByRole('link').click();
+
+	// An item is a path under this page.
+	await openItem();
+	await dialog.getByRole('button', { name: 'Keep Editing' }).click();
+	await expect(dialog).toHaveCount(0);
+	await expect(page).toHaveURL(new RegExp(`/admin/content/${TREE}$`));
+	await expect(gridCell(page, 0, 'title')).toContainText('Changed');
+
+	await grid(page).getByRole('columnheader', { name: /Title/ }).getByRole('button').first().click();
+	await page.getByRole('menuitemradio', { name: 'Sort Descending' }).click();
+	await dialog.getByRole('button', { name: 'Keep Editing' }).click();
+	await expect(gridCell(page, 0, 'title')).toContainText('Changed');
+
+	await openItem();
+	await dialog.getByRole('button', { name: 'Discard Changes' }).click();
+	await expect(page).toHaveURL(new RegExp(`/admin/content/${TREE}/2$`));
+	expect(await row(1)).toMatchObject({ title: 'Company' });
+});
+
 test('only user collections offer the layout (D-239.2)', async ({ page }) => {
 	await openTree(page);
 

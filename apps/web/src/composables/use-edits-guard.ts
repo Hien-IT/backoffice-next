@@ -7,6 +7,8 @@ import { useNavigationGuard } from './use-navigation-guard.ts';
 type EditsGuardOptions = {
 	ignorePrefix?: MaybeRef<string>;
 	compareQuery?: MaybeRef<string[]>;
+	/** Backoffice (spec 043, FR-042): also asks for a path below the current one, as an item opened from its list. */
+	includeSubpaths?: boolean;
 };
 
 export function useEditsGuard(hasEdits: Ref<boolean>, opts?: EditsGuardOptions) {
@@ -18,7 +20,8 @@ export function useEditsGuard(hasEdits: Ref<boolean>, opts?: EditsGuardOptions) 
 
 		if (
 			hasEdits.value &&
-			((!isSubpath(path, to.path) && !isIgnoredPath(to.path)) || hasChangedQuery(query, to.query))
+			((!(opts?.includeSubpaths ? path === to.path : isSubpath(path, to.path)) && !isIgnoredPath(to.path)) ||
+				hasChangedQuery(query, to.query))
 		) {
 			confirmLeave.value = true;
 			leaveTo.value = to.fullPath;

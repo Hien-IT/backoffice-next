@@ -281,7 +281,7 @@ tác hàng loạt hiện; drawer chọn item dựng cây ở chế độ chọn.
 
 ### Đóng lượt 1
 
-- [ ] T043 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e` và `eslint apps/web-e2e`;
+- [X] T043 Đóng lượt 1: `pnpm nx run-many -t lint,typecheck -p web`; `tsc -p apps/web-e2e` và `eslint apps/web-e2e`;
       unit và test trình duyệt liên quan; `pnpm nx run web:build` và `pnpm nx run web:check-bundle` (`BUDGET_043`,
       marker `bo-tree` chỉ ở chunk nạp chậm; số đo khác 6 KB thì ghi vào `cl/research.md` R1 và báo); E2E
       `content-layouts-bo` ở ba cấu hình theo `cl/quickstart.md` mục 5; rà `design-system/qa/handoff-checklist.md` cho
@@ -304,7 +304,7 @@ component khẳng định request có lọc khoảng, mốc cho item thiếu ng�
 
 ### Cổng lượt 2
 
-- [ ] T044 Cổng lượt 2: CI của lượt 1 xanh; M3 không chạm điều kiện dừng. Điểm 7–10 của `cl/plan.md` và Q-62 đã được
+- [X] T044 Cổng lượt 2: CI của lượt 1 xanh; M3 không chạm điều kiện dừng. Điểm 7–10 của `cl/plan.md` và Q-62 đã được
       duyệt ngày 2026-12-23 (thanh công cụ trong layout như calendar, vạch "hôm nay" error-500, chế độ Bảng mở item bằng
       dòng bấm được, `bo-timeline.view` có lưu), trừ câu 3 (hình của mốc): hỏi chủ thiết kế câu 3 với kết quả M3, thiếu
       câu trả lời thì dừng. FR-030, FR-031 và US3 kịch bản 7, 8 của `cl/spec.md` đã sửa. Ghi recipe Q-62 vào
@@ -371,7 +371,7 @@ hai ô ở hai dòng rồi Lưu gửi một `PATCH` mảng chỉ có field đã 
 
 ### Cổng lượt 3
 
-- [ ] T056 Cổng lượt 3: CI của lượt 2 xanh; M4 không chạm điều kiện dừng. Điểm 11–18 của `cl/plan.md` và Q-63 đã được
+- [X] T056 Cổng lượt 3: CI của lượt 2 xanh; M4 không chạm điều kiện dừng. Điểm 11–18 của `cl/plan.md` và Q-63 đã được
       duyệt ngày 2026-12-23 theo đề xuất (thanh Lưu, Hủy dính phía trên lưới); US4 kịch bản 5, 6, 9, FR-039, FR-041,
       FR-043 và FR-044a..FR-044c của `cl/spec.md` đã sửa. Việc còn lại của cổng: xác nhận không có câu trả lời nào đổi
       sau ngày đó. Ghi recipe Q-63 vào `design-system/docs/component-specs.md`; cặp màu mới thì thêm dòng vào bảng
@@ -379,12 +379,12 @@ hai ô ở hai dòng rồi Lưu gửi một `PATCH` mảng chỉ có field đã 
 
 ### Tests for User Story 4 (MANDATORY) ⚠️
 
-- [ ] T057 [P] [US4] `web/components/BoTable.browser.test.ts` và `web/components/BoTable.test.ts`: chế độ lưới có
+- [X] T057 [P] [US4] `web/components/BoTable.browser.test.ts` và `web/components/BoTable.test.ts`: chế độ lưới có
       `role="grid"`, một ô `tabindex="0"`; tắt chế độ lưới thì DOM như trước; ca hiện có không sửa kỳ vọng
       (research R6.2, SC-008).
-- [ ] T058 [P] [US4] `lay/bo-spreadsheet/editable.test.ts`: từng dòng của bảng ở `cl/research.md` R6.3 (interface có
+- [X] T058 [P] [US4] `lay/bo-spreadsheet/editable.test.ts`: từng dòng của bảng ở `cl/research.md` R6.3 (interface có
       trong registry); từng loại field của FR-037 không sửa được (FR-036, FR-037).
-- [ ] T059 [P] [US4] `lay/bo-spreadsheet/index.test.ts`: request đọc bằng request của layout bảng; `layout_options`,
+- [X] T059 [P] [US4] `lay/bo-spreadsheet/index.test.ts`: request đọc bằng request của layout bảng; `layout_options`,
       `layout_query` ghi dưới `bo-spreadsheet` (`data-model.md` §1.3); bốn bước Lưu của `cl/contracts/web.md` §4 (`POST`
       mảng rồi `PATCH` mảng, chỉ field đã đổi; `POST` lỗi thì không `PATCH`); lỗi về ô theo `cl/research.md` R6.5;
       chuyển trạng thái của `data-model.md` §2; Hủy không gửi gì; `refresh()` giữ `edits`; giá trị về gốc thì hết thay
@@ -393,53 +393,53 @@ hai ô ở hai dòng rồi Lưu gửi một `PATCH` mảng chỉ có field đã 
       khi nạp lại (FR-039b); so sánh theo kiểu của field, chuỗi rỗng khác null (FR-040); tạo xong mà sửa bị từ chối:
       `created` rỗng, `edits` còn, lần Lưu sau không tạo lại; dòng có thay đổi không còn trên trang vẫn hiện (FR-045);
       đổi độ rộng cột ghi preset mà không mất thay đổi; bỏ cột đang có thay đổi thì hỏi (FR-042) (FR-035, FR-038..FR-041, FR-044..FR-045, FR-053, SC-006).
-- [ ] T060 [P] [US4] `lay/bo-spreadsheet/Spreadsheet.browser.test.ts`: phím theo `cl/research.md` R6.7 (mũi tên, Home,
+- [X] T060 [P] [US4] `lay/bo-spreadsheet/Spreadsheet.browser.test.ts`: phím theo `cl/research.md` R6.7 (mũi tên, Home,
       End, Enter, F2, Esc, Tab; lưới là một điểm dừng Tab; Ctrl/Cmd + A theo Q-63 câu 9; ô không sửa được, ô boolean, Esc khi bộ chọn đang mở, FR-043);
       focus sau Lưu, sau lỗi, sau hộp hỏi (FR-049a); nút tới ô lỗi đầu tiên (FR-041); tên ô, tên dòng mới,
       `aria-readonly` (FR-049b); chữ giải thích trên thanh Lưu (FR-042a); từng interface của R6.3 sửa
       được trong ô; dấu ô đã đổi; dòng trống thêm dòng mới, bỏ được từng dòng (FR-044a); lỗi field bắt buộc ở dòng
       (FR-044b); hộp hỏi khi đổi trang, sắp xếp; axe sáng và tối; 768px (FR-036, FR-038, FR-042..FR-044b, FR-049,
       FR-050, SC-007).
-- [ ] T061 [P] [US4] `lay/bo-spreadsheet/perf.browser.test.ts` (`PERF=1`): 1000 dòng × 10 cột trong ngưỡng của
+- [X] T061 [P] [US4] `lay/bo-spreadsheet/perf.browser.test.ts` (`PERF=1`): 1000 dòng × 10 cột trong ngưỡng của
       `lay/tabular/perf.browser.test.ts`; 10 lần cuộn không đổi DOM của `tbody` (FR-035).
-- [ ] T062 [P] [US4] `web/modules/content/routes/CollectionRoute.test.ts`: `hasEdits` tắt ba nút hàng loạt, import và
+- [X] T062 [P] [US4] `web/modules/content/routes/CollectionRoute.test.ts`: `hasEdits` tắt ba nút hàng loạt, import và
       chạy flow bằng tay kèm lời giải thích (FR-042a); `confirmDiscard` được gọi trước khi đổi tìm kiếm, bộ lọc, layout, xóa bộ lọc, đặt lại
       preset (FR-042); layout không có hai khóa đó thì như cũ.
-- [ ] T063 [P] [US4] `web/composables/use-edits-guard.test.ts`: tùy chọn mới chặn đường dẫn con; không có tùy chọn thì
+- [X] T063 [P] [US4] `web/composables/use-edits-guard.test.ts`: tùy chọn mới chặn đường dẫn con; không có tùy chọn thì
       như cũ (FR-042).
 
 ### Implementation for User Story 4
 
-- [ ] T064 [US4] `web/components/BoTable.vue`: chế độ lưới, mặc định tắt (research R6.2).
-- [ ] T065 [US4] Thử cách bọc `lay/tabular/Tabular.vue` bằng một slot ô (research R6.2): chỉ giữ khi mọi test hiện có
+- [X] T064 [US4] `web/components/BoTable.vue`: chế độ lưới, mặc định tắt (research R6.2).
+- [X] T065 [US4] Thử cách bọc `lay/tabular/Tabular.vue` bằng một slot ô (research R6.2): chỉ giữ khi mọi test hiện có
       của `lay/tabular/` xanh mà không sửa kỳ vọng; không thì hoàn lại `Tabular.vue` và dùng `BoTable` trực tiếp. Ghi
       cách đã chọn vào `cl/research.md` R6.2.
-- [ ] T066 [P] [US4] `lay/bo-spreadsheet/editable.ts`: bảng interface và kiểu, luật loại trừ (research R6.3).
-- [ ] T067 [US4] `lay/bo-spreadsheet/index.ts`: `defineLayout`; gọi `setup` của `lay/tabular/index.ts` dưới khóa preset
+- [X] T066 [P] [US4] `lay/bo-spreadsheet/editable.ts`: bảng interface và kiểu, luật loại trừ (research R6.3).
+- [X] T067 [US4] `lay/bo-spreadsheet/index.ts`: `defineLayout`; gọi `setup` của `lay/tabular/index.ts` dưới khóa preset
       của mình (`bo-spreadsheet.widths`, `bo-spreadsheet.align`, `bo-spreadsheet.spacing`, `bo-spreadsheet.fields`,
       `bo-spreadsheet.sort`, `bo-spreadsheet.page`, `bo-spreadsheet.limit` theo `data-model.md` §1.3); `edits`,
       `created`, `errors`, `saving`, `hasEdits`, `save`, `discardEdits`, `confirmDiscard` theo `data-model.md` §2 và
       `cl/contracts/web.md` §4, §5.2; kiểm ở client bằng `validateItem`; ánh xạ lỗi R6.5; xóa bộ nhớ đếm sau Lưu.
-- [ ] T068 [P] [US4] `lay/bo-spreadsheet/use-grid-keys.ts`: phím của lưới (research R6.7).
-- [ ] T069 [US4] `lay/bo-spreadsheet/Spreadsheet.vue`: lưới, ô sửa bằng `FormFieldInterface` có `FORM_FIELD_A11Y`,
+- [X] T068 [P] [US4] `lay/bo-spreadsheet/use-grid-keys.ts`: phím của lưới (research R6.7).
+- [X] T069 [US4] `lay/bo-spreadsheet/Spreadsheet.vue`: lưới, ô sửa bằng `FormFieldInterface` có `FORM_FIELD_A11Y`,
       dấu ô đã đổi và ô lỗi, thanh Lưu và Hủy với số thay đổi và chữ giải thích (FR-042a), nút tới ô lỗi đầu tiên, tắt
       sắp xếp tay bằng kéo dòng khi còn thay đổi, dòng trống và dòng mới, nút mở item ở cột cuối, hộp hỏi
       (`BoDialog`), toast số item đã tạo (FR-044c), chế độ chọn không có ô sửa (FR-008a),
       `data-layout="bo-spreadsheet"`; theo recipe Q-63.
-- [ ] T070 [P] [US4] `web/composables/use-edits-guard.ts`: tùy chọn chặn đường dẫn con, mặc định tắt; kiểm
+- [X] T070 [P] [US4] `web/composables/use-edits-guard.ts`: tùy chọn chặn đường dẫn con, mặc định tắt; kiểm
       `beforeunload` của `web/composables/use-navigation-guard.ts` (research R6.6); hỏng thì dừng và báo chủ dự án,
       không sửa file đó trong 043 (điểm 23 của `cl/plan.md`).
-- [ ] T071 [US4] `web/modules/content/routes/CollectionRoute.vue`: `useEditsGuard` với `hasEdits` của layout và
+- [X] T071 [US4] `web/modules/content/routes/CollectionRoute.vue`: `useEditsGuard` với `hasEdits` của layout và
       `compareQuery` của bookmark, archive; gọi `confirmDiscard` trước khi áp tìm kiếm, bộ lọc, layout, xóa bộ lọc, đặt
       lại preset; tắt ba nút hàng loạt, import và chạy flow bằng tay khi `hasEdits` (FR-042, FR-042a).
-- [ ] T072 [P] [US4] Chuỗi `layout-bo-spreadsheet`, `spreadsheet_*` ở hai file overlay theo `cl/contracts/web.md` §7;
+- [X] T072 [P] [US4] Chuỗi `layout-bo-spreadsheet`, `spreadsheet_*` ở hai file overlay theo `cl/contracts/web.md` §7;
       thêm ô sửa `select-dropdown`, `datetime` trong lưới và hộp hỏi vào
       `web/components/form/ui-invariants.browser.test.ts`.
-- [ ] T073 [US5] Nới test về danh sách layout cho `bo-spreadsheet` (`lay/index.test.ts`,
+- [X] T073 [US5] Nới test về danh sách layout cho `bo-spreadsheet` (`lay/index.test.ts`,
       `web/components/sidebar/LayoutSidebarDetail.test.ts`, `PresetItemRoute.test.ts`: đủ tám layout, US5 kịch bản 1);
       thêm vào `web/components/drawers/DrawerCollection.test.ts` ca preset `bo-spreadsheet` (không ô sửa, không dòng
       trống, không hộp hỏi); thêm `bo-spreadsheet` vào bộ ca tham số hóa của T038; sửa `lay/bo-spreadsheet/` cho xanh.
-- [ ] T074 [US4] Ca "Spreadsheet `@core`", "Spreadsheet lỗi", "Spreadsheet hỏi lại" trong
+- [X] T074 [US4] Ca "Spreadsheet `@core`", "Spreadsheet lỗi", "Spreadsheet hỏi lại" trong
       `e2e/content-layouts-bo.spec.ts` (FR-038..FR-044c, SC-005, SC-006, SC-013).
 
 **Checkpoint**: ba layout chạy; mọi story kiểm được độc lập.
@@ -448,22 +448,22 @@ hai ô ở hai dòng rồi Lưu gửi một `PATCH` mảng chỉ có field đã 
 
 ## Phase 9: Polish + đóng lượt 3
 
-- [ ] T075 [P] Thêm ba mục Tree, Timeline, Spreadsheet vào `web/docs/content/guides/content.md` và
+- [X] T075 [P] Thêm ba mục Tree, Timeline, Spreadsheet vào `web/docs/content/guides/content.md` và
       `web/docs/content/en/guides/content.md` (FR-047): điều kiện dữ liệu, cách dùng, giới hạn G-1..G-7,
       Tree lưu ngay còn Spreadsheet chờ nút Lưu; không chữ
       Directus; `web/docs/content.test.ts` xanh.
-- [ ] T076 Thêm ba ảnh vào `e2e/docs-shots/content.shots.ts` và chạy `pnpm --filter @backoffice/web-e2e docs:shots`
+- [X] T076 Thêm ba ảnh vào `e2e/docs-shots/content.shots.ts` và chạy `pnpm --filter @backoffice/web-e2e docs:shots`
       cho tiếng Việt, rồi với `DOCS_LANG=en`; ảnh ở `web/docs/content/images` và `web/docs/content/images/en`; đặt lại
       ngôn ngữ của admin về `en-US` sau khi chạy (SC-011).
-- [ ] T077 [P] Rà spec và tài liệu cũ (BẮT BUỘC): tìm trong `specs/`, `docs/speckit/`, `SPECKIT-GUIDE.md`,
+- [X] T077 [P] Rà spec và tài liệu cũ (BẮT BUỘC): tìm trong `specs/`, `docs/speckit/`, `SPECKIT-GUIDE.md`,
       `deploy/README.md`, `tests/parity/README.md`, `design-system/docs/` và `apps/web/src/docs` các câu về danh sách
       layout của Content ("năm layout"), `getLayouts`, `LayoutSidebarDetail`, `DrawerCollection` theo layout của preset
       (D-58), `BoTable`, `BoSortableList`, `useEditsGuard`, ngân sách bundle; chỗ không còn đúng thì thêm ghi chú
       `(043: ...)` cạnh câu đó (dự kiến `specs/014-content-module/spec.md`, component-specs Table và SortableList);
       không có gì cần ghi chú thì ghi kết quả đó vào `cl/research.md`.
-- [ ] T078 [P] Cập nhật trạng thái 043: `docs/speckit/043-content-layouts.md`, dòng 043 ở `SPECKIT-GUIDE.md` mục 5 và
+- [X] T078 [P] Cập nhật trạng thái 043: `docs/speckit/043-content-layouts.md`, dòng 043 ở `SPECKIT-GUIDE.md` mục 5 và
       6, mục 043 ở "Active Technologies" và "Recent Changes" của `CLAUDE.md`, `cl/spec.md` Status.
-- [ ] T079 Chạy phần kiểm tay của `cl/quickstart.md` mục 6 và 7 (mười sáu bước, kể cả bước bấm giờ của SC-001, SC-005,
+- [X] T079 Chạy phần kiểm tay của `cl/quickstart.md` mục 6 và 7 (mười sáu bước, kể cả bước bấm giờ của SC-001, SC-005,
       SC-013, và bước Directus app; chế độ tối, 768px, tiếng Việt); ghi kết quả vào `cl/research.md`. Bước nào không
       chạy được thì ghi rõ là chưa chạy.
 - [ ] T080 Đóng lượt 3: lint, typecheck (`web`, `apps/web-e2e`); toàn bộ unit và test trình duyệt của web, kể cả

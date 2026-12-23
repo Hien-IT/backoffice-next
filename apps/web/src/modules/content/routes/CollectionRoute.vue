@@ -26,6 +26,7 @@ import LayoutSidebarDetail from '../../../components/sidebar/LayoutSidebarDetail
 import FlowDialogs from '../../../interfaces/presentation-header/FlowDialogs.vue';
 import { useFlows } from '../../../composables/use-run-manual-flow.ts';
 import { useAutoRefresh } from '../../../composables/use-auto-refresh.ts';
+import { useEditsGuard } from '../../../composables/use-edits-guard.ts';
 import { useCollection } from '../../../composables/use-collection.ts';
 import { useCollectionPermissions } from '../../../composables/use-permissions/index.ts';
 import { showUnexpectedError } from '../../../composables/use-notices.ts';
@@ -137,6 +138,44 @@ async function refresh() {
 
 useAutoRefresh(refreshInterval, refresh);
 
+// Backoffice (spec 043, FR-042, FR-042a): a layout with changes not saved yet (Spreadsheet) has `hasEdits` and asks through
+// `confirmDiscard` before they are lost; without them nothing changes here.
+const hasLayoutEdits = computed<boolean>(() => layoutRef.value?.state?.hasEdits === true);
+const blockedText = computed(() => (hasLayoutEdits.value ? t('spreadsheet_batch_blocked') : undefined));
+
+const { confirmLeave, leaveTo } = useEditsGuard(hasLayoutEdits, {
+	compareQuery: ['bookmark', 'archive'],
+	includeSubpaths: true,
+});
+
+watch(confirmLeave, async (asked) => {
+	if (!asked) return;
+	confirmLeave.value = false;
+	if (await layoutRef.value.state.confirmDiscard()) router.push(leaveTo.value!);
+});
+
+/** Runs an action that replaces the shown items; resolves to false when the user keeps the changes. */
+async function guarded(action: () => unknown): Promise<boolean> {
+	if (hasLayoutEdits.value && !(await layoutRef.value.state.confirmDiscard())) return false;
+	await action();
+	return true;
+}
+
+/** What was typed while the dialog asks; the box shows the search in use again when it was refused. */
+const typedSearch = ref<string | null>();
+
+async function onSearch(value: string | null) {
+	typedSearch.value = value;
+	await guarded(() => (search.value = value));
+	typedSearch.value = undefined;
+}
+
+const shownFlows = computed(() =>
+	blockedText.value
+		? manualFlows.value.map((flow) => ({ ...flow, tooltip: blockedText.value!, isFlowDisabled: true }))
+		: manualFlows.value,
+);
+
 const downloadHandler = computed(() => layoutRef.value?.state?.download);
 
 // Backoffice (spec 022 D-179): the toggles of directus_collections (bo_show_*); null or missing means shown (FR-007).
@@ -189,6 +228,10 @@ const archiveFilter = computed<Filter | null>(() => {
 });
 
 const title = computed(() => (props.bookmark ? bookmarkTitle.value : currentCollection.value?.name) ?? undefined);
+
+async function resetLayoutPreset() {
+	await guarded(resetPreset);
+}
 
 async function batchRefresh() {
 	selection.value = [];
@@ -329,8 +372,10 @@ function useBookmarks() {
 }
 
 function clearFilters() {
-	filter.value = null;
-	search.value = null;
+	guarded(() => {
+		filter.value = null;
+		search.value = null;
+	});
 }
 </script>
 
@@ -347,7 +392,7 @@ function clearFilters() {
 		:filter="mergeFilters(filter, archiveFilter)"
 		:search="activeSearch"
 		:collection="collection"
-		:reset-preset="resetPreset"
+		:reset-preset="resetLayoutPreset"
 		:clear-filters="clearFilters"
 	>
 		<ContentNotFound v-if="!currentCollection || isSystemCollection(collection)" />
@@ -408,7 +453,7 @@ function clearFilters() {
 						class="text-gray-500 dark:text-gray-400"
 						:aria-label="$t('reset_bookmark')"
 						:title="$t('reset_bookmark')"
-						@click="clearLocalSave"
+						@click="guarded(clearLocalSave)"
 					>
 						<BoIcon name="settings_backup_restore" size="sm" />
 					</button>
@@ -421,12 +466,14 @@ function clearFilters() {
 				<!-- Backoffice (spec 023, D-187): "JSON path" under json fields of the filter; spec 028 (D-206): a field of the
 				     same type group as the filter value. -->
 				<SearchInput
-					v-model="search"
-					v-model:filter="filter"
+					:model-value="typedSearch === undefined ? search : typedSearch"
+					:filter="filter"
 					:collection="collection"
 					:show-search="showSearch"
 					include-json-path
 					include-field-compare
+					@update:model-value="onSearch"
+					@update:filter="guarded(() => (filter = $event))"
 				/>
 
 				<template v-if="selection.length > 0">
@@ -434,9 +481,9 @@ function clearFilters() {
 						variant="secondary"
 						icon="delete"
 						class="hover:bg-error-600 hover:text-white"
-						:aria-label="batchDeleteAllowed ? $t('delete_label') : $t('not_allowed')"
-						:title="batchDeleteAllowed ? $t('delete_label') : $t('not_allowed')"
-						:disabled="batchDeleteAllowed !== true"
+						:aria-label="blockedText ?? (batchDeleteAllowed ? $t('delete_label') : $t('not_allowed'))"
+						:title="blockedText ?? (batchDeleteAllowed ? $t('delete_label') : $t('not_allowed'))"
+						:disabled="batchDeleteAllowed !== true || hasLayoutEdits"
 						@click="confirmDelete = true"
 					/>
 
@@ -444,18 +491,18 @@ function clearFilters() {
 						v-if="currentCollection.meta && currentCollection.meta.archive_field && archive !== 'archived'"
 						variant="secondary"
 						icon="archive"
-						:aria-label="batchArchiveAllowed ? $t('archive') : $t('not_allowed')"
-						:title="batchArchiveAllowed ? $t('archive') : $t('not_allowed')"
-						:disabled="batchArchiveAllowed !== true"
+						:aria-label="blockedText ?? (batchArchiveAllowed ? $t('archive') : $t('not_allowed'))"
+						:title="blockedText ?? (batchArchiveAllowed ? $t('archive') : $t('not_allowed'))"
+						:disabled="batchArchiveAllowed !== true || hasLayoutEdits"
 						@click="confirmArchive = true"
 					/>
 
 					<BoButton
 						variant="secondary"
 						icon="edit"
-						:aria-label="batchEditAllowed ? $t('edit') : $t('not_allowed')"
-						:title="batchEditAllowed ? $t('edit') : $t('not_allowed')"
-						:disabled="batchEditAllowed === false"
+						:aria-label="blockedText ?? (batchEditAllowed ? $t('edit') : $t('not_allowed'))"
+						:title="blockedText ?? (batchEditAllowed ? $t('edit') : $t('not_allowed'))"
+						:disabled="batchEditAllowed === false || hasLayoutEdits"
 						@click="batchEditActive = true"
 					/>
 				</template>
@@ -549,7 +596,11 @@ function clearFilters() {
 			</component>
 
 			<template #sidebar>
-				<LayoutSidebarDetail v-model="layout" :collection="collection">
+				<LayoutSidebarDetail
+					:model-value="layout"
+					:collection="collection"
+					@update:model-value="guarded(() => (layout = $event))"
+				>
 					<component :is="currentLayout?.slots.options" v-if="currentLayout?.slots.options" v-bind="layoutState" />
 				</LayoutSidebarDetail>
 				<component :is="currentLayout?.slots.sidebar" v-if="currentLayout?.slots.sidebar" v-bind="layoutState" />
@@ -564,9 +615,10 @@ function clearFilters() {
 					:search="activeSearch ?? undefined"
 					:layout-query="layoutQuery"
 					:on-download="downloadHandler"
+					:import-blocked="blockedText"
 					@refresh="refresh"
 				/>
-				<FlowSidebarDetail :manual-flows="manualFlows" />
+				<FlowSidebarDetail :manual-flows="shownFlows" />
 			</template>
 		</PrivateView>
 	</component>

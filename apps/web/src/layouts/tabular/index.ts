@@ -78,6 +78,7 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 			getItems,
 			getItemCount,
 			getTotalCount,
+			clearCountCache,
 		} = useItems(collection, {
 			sort,
 			limit,
@@ -142,6 +143,8 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 			fieldsWithRelationalAliased,
 			aliasedFields,
 			aliasedKeys,
+			// Backoffice (spec 043, D-239): the Spreadsheet layout counts again after it created items.
+			clearCountCache,
 		};
 
 		async function resetPresetAndRefresh() {
