@@ -474,6 +474,10 @@ hai ô ở hai dòng rồi Lưu gửi một `PATCH` mảng chỉ có field đã 
       rỗng; commit `feat(web): Spreadsheet layout for Content and the 043 docs (spec 043, lượt 3)` với trailer
       Co-Authored-By; push khi CI của commit trước xanh; theo dõi CI (`quality`, `e2e-web`) xanh, sửa đỏ.
       `graphify update .`.
+- [X] T081 Đổi của chủ dự án sau khi viết xong (2026-12-24, FR-044, recipe Q-63 câu 4): dòng trống của Spreadsheet có khung
+      chờ nhập ở từng cột (mẫu B); lưới nhận cú bấm ở `mousedown`; bấm ra ngoài ô đóng ô nhập. Test ở
+      `web/layouts/bo-spreadsheet/Spreadsheet.browser.test.ts` và `e2e/content-layouts-bo.spec.ts`; `cl/research.md`,
+      `contracts/tests.md`, hướng dẫn hai ngôn ngữ, ảnh `content-5.png`.
 
 ---
 

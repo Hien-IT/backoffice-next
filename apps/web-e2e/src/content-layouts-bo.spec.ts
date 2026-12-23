@@ -400,6 +400,33 @@ test('Spreadsheet: edit by keyboard, a new row, one Save writes both @core', asy
 	expect(created).toHaveLength(1);
 });
 
+test('Spreadsheet: a box in each column of the empty row; a press outside keeps the value and closes the cell @core', async ({
+	page,
+}) => {
+	await openSpreadsheet(page);
+	const editor = grid(page).locator('[data-grid-editor]');
+	const empty = gridRow(page, ROWS.length);
+	const boxes = await empty.locator('[data-waiting]').allTextContents();
+	expect(boxes.map((name) => name.trim())).toContain('Title');
+
+	// The end of the row, which takes no focus.
+	await empty.locator('[data-waiting]', { hasText: 'Title' }).click();
+	await expect(editor.getByRole('textbox')).toBeFocused();
+	await expect(empty.locator('[data-waiting]')).toHaveCount(boxes.length);
+	await empty.locator('td').last().click();
+	await expect(editor).toHaveCount(0);
+
+	// The empty page under the table.
+	await empty.locator('[data-add]').click();
+	await expect(editor.getByRole('textbox')).toBeFocused();
+	await page.keyboard.type('Kept');
+	const { width, height } = page.viewportSize()!;
+	await page.mouse.click(width - 100, height - 20);
+	await expect(editor).toHaveCount(0);
+	await expect(gridCell(page, ROWS.length, 'title')).toContainText('Kept');
+	await expect(grid(page).getByText('1 unsaved change')).toBeVisible();
+});
+
 test('Spreadsheet: an error stays at its cell with the changes, and is saved once it is fixed', async ({ page }) => {
 	await openSpreadsheet(page);
 	await typeInCell(page, 0, 'title', 'Good');

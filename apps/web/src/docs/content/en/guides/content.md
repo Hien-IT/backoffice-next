@@ -76,8 +76,8 @@ Like the table layout, pinned columns included, with cells you edit in place.
 
 ![Spreadsheet layout of the Products collection: two changed price cells with a corner mark, one cell being edited, the Save bar above and the last row with a waiting box in each column](./images/content-5.png)
 
-1. Double-click a cell, or select it and press **Enter** or **F2**. Press **Enter** to keep the value, **Esc** to cancel,
-   **Tab** to go to the next cell.
+1. Double-click a cell, or select it and press **Enter** or **F2**. Press **Enter** or click outside the cell to keep the
+   value, **Esc** to cancel, **Tab** to go to the next cell.
 2. Click a dashed box in the last row of the table and type to add a new item. Each box has the name of its column.
 3. Click **Save Changes** to write everything, or **Discard** to drop it.
 

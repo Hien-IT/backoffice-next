@@ -72,8 +72,8 @@ Như bố cục bảng, kể cả ghim cột, nhưng sửa được ngay trong �
 
 ![Bố cục Bảng tính của collection Sản phẩm: hai ô giá đã đổi có dấu ở góc, một ô đang sửa, thanh Lưu phía trên và dòng cuối có khung chờ nhập ở từng cột](./images/content-5.png)
 
-1. Bấm đúp một ô, hoặc chọn ô rồi nhấn **Enter** hay **F2**. Nhấn **Enter** để giữ giá trị, **Esc** để bỏ, **Tab** để
-   sang ô kế.
+1. Bấm đúp một ô, hoặc chọn ô rồi nhấn **Enter** hay **F2**. Nhấn **Enter** hoặc bấm ra ngoài ô để giữ giá trị, **Esc**
+   để bỏ, **Tab** để sang ô kế.
 2. Bấm một khung nét đứt ở dòng cuối bảng rồi nhập để thêm bản ghi mới. Mỗi khung ghi tên cột của nó.
 3. Bấm **Lưu thay đổi** để ghi tất cả, hoặc **Hủy thay đổi** để bỏ.
 
