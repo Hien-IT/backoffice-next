@@ -127,6 +127,8 @@ const cell = (index: number, field: string) =>
 	tableRows().at(index)!.querySelector<HTMLElement>(`[data-grid-col="${field}"]`)!;
 const editor = () => document.querySelector<HTMLElement>('[data-grid-editor]');
 const control = () => editor()!.querySelector<HTMLElement>('input, textarea, button')!;
+/** Under the grid: nothing there takes the focus. */
+const pressPage = () => userEvent.click(document.documentElement, { position: { x: 640, y: 780 }, force: true });
 const popup = () => document.querySelector('[data-reka-popper-content-wrapper]');
 const status = () => document.querySelector<HTMLElement>('[role="status"]')!;
 const button = (name: string) =>
@@ -364,6 +366,29 @@ describe('editing', () => {
 		await vi.waitFor(() => expect(editor()).toBeNull());
 		expect(state()['edits']).toEqual({ 1: { title: 'Kept' } });
 	});
+
+	test('a press on the empty page, which takes no focus, keeps the value and closes the editor', async () => {
+		const { state } = await mountGrid();
+		await open(0, 'title');
+		await userEvent.keyboard('Kept');
+		await pressPage();
+		await vi.waitFor(() => expect(editor()).toBeNull());
+		expect(state()['edits']).toEqual({ 1: { title: 'Kept' } });
+	});
+
+	test.each(['date_published', 'status'])(
+		'%s: a press on the page with its list or picker open closes both',
+		async (field) => {
+			const { state } = await mountGrid();
+			await open(0, field);
+			await userEvent.click(control());
+			await vi.waitFor(() => expect(popup()).not.toBeNull());
+			await pressPage();
+			await vi.waitFor(() => expect(editor()).toBeNull());
+			await vi.waitFor(() => expect(popup()).toBeNull());
+			expect(state()['hasEdits']).toBe(false);
+		},
+	);
 });
 
 describe('save and discard', () => {
@@ -496,10 +521,19 @@ describe('new rows', () => {
 		expect(tableRows()).toHaveLength(4);
 	});
 
-	test('the plus icon opens the first text cell', async () => {
+	test('the plus icon opens the first text cell, and leaves it open; the end of the row closes it', async () => {
 		await mountGrid({}, 4, 'h-150', ['author', 'date_published', 'title']);
-		await userEvent.click(tableRows().at(-1)!.cells[0]!);
-		await vi.waitFor(() => expect(cell(-1, 'title').contains(document.activeElement)).toBe(true));
+
+		for (let press = 0; press < 2; press++) {
+			await userEvent.click(tableRows().at(-1)!.querySelector('[data-add]')!);
+			await vi.waitFor(() => expect(editor()?.contains(document.activeElement)).toBe(true));
+			expect(cell(-1, 'title').contains(editor())).toBe(true);
+		}
+
+		for (let press = 0; press < 2; press++) {
+			await userEvent.click([...tableRows().at(-1)!.cells].at(-1)!);
+			await vi.waitFor(() => expect(editor()).toBeNull());
+		}
 	});
 
 	test('a press on the next cell with a value typed: that cell opens at once, though the Save bar moves the grid', async () => {
@@ -640,7 +674,7 @@ describe('pinned columns (D-241)', () => {
 		await mountGrid({}, 4, 'h-150', FIELDS, { pinned: ['amount'], widths: { amount: 48 } });
 		const waits = cell(-1, 'amount').querySelector('[data-waiting]')!;
 		expect(box(waits).right).toBeLessThanOrEqual(box(cell(-1, 'amount')).right);
-		await userEvent.click(tableRows().at(-1)!.cells[0]!);
+		await userEvent.click(tableRows().at(-1)!.querySelector('[data-add]')!);
 		await vi.waitFor(() => expect(cell(-1, 'amount').contains(document.activeElement)).toBe(true));
 	});
 });

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // Backoffice (spec 043, FR-036, FR-043, recipe Q-63): the interface of a field over its cell. The row keeps its height.
+import { useEventListener } from '@vueuse/core';
 import { computed, nextTick, onMounted, provide, useId, useTemplateRef } from 'vue';
 import FormFieldInterface from '../../components/form/FormFieldInterface.vue';
 import { FORM_FIELD_A11Y, type FormField } from '../../components/form/types.ts';
@@ -64,9 +65,24 @@ function onKeydown(event: KeyboardEvent) {
 	event.stopPropagation();
 }
 
-/** Focus on something else keeps the value, except on what the control itself opened or a dialog. */
-function onFocusout(event: FocusEvent) {
-	const to = event.relatedTarget as HTMLElement | null;
+/** The last press since the editor opened: what takes no focus, such as the empty page, is not named by `focusout`. */
+let pressed: Element | null = null;
+
+useEventListener(
+	document,
+	'mousedown',
+	({ target }) => {
+		pressed = target as Element;
+		// The focus is in the list or picker of the control: no `focusout` of the control follows.
+		if (!root.value?.contains(document.activeElement)) leave(pressed);
+	},
+	{ capture: true },
+);
+
+const onFocusout = (event: FocusEvent) => leave((event.relatedTarget as Element | null) ?? pressed);
+
+/** Going to something else keeps the value, except to what the control itself opened or a dialog. */
+function leave(to: Element | null) {
 	if (!to || root.value?.contains(to)) return;
 	if (to.closest('[data-reka-popper-content-wrapper], [data-reka-focus-guard], [role="dialog"], [role="listbox"]'))
 		return;

@@ -135,11 +135,13 @@ function onPress(event: MouseEvent) {
 	const key = keyOf(row);
 	if (!props.isNewRow(key)) return;
 
-	const pressed = target.closest<HTMLElement>('td[data-grid-col]')?.dataset['gridCol'];
-	const field = pressed ?? (props.isEmptyRow(key) ? firstField.value : undefined);
+	const cell = target.closest('td');
+	const field = cell?.querySelector('[data-add]') ? firstField.value : cell?.dataset['gridCol'];
 	if (!field || !props.canEdit(key, field)) return;
 
 	event.preventDefault();
+	// The plus icon while its cell is edited.
+	if (props.editing?.key === key && props.editing.field === field) return;
 	// An open editor gives its value when it loses the focus; both in one render.
 	cellOf(key, field)?.focus();
 	props.startEdit(key, field);
@@ -401,6 +403,7 @@ const ROW_BTN =
 						<BoIcon
 							v-if="isEmptyRow(keyOf(item))"
 							name="add"
+							data-add
 							class="cursor-pointer"
 							:title="t('spreadsheet_add_item')"
 						/>

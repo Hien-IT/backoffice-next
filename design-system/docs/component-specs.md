@@ -2706,6 +2706,8 @@ column widths and pagination, the form interfaces, Notice, the Discard dialog of
 - New rows: a row that was added keeps the boxes of its cells without a value, reads "New" (`text-theme-xs font-medium
   text-brand-600 dark:text-brand-400`) in the select column and has a `close` button in the `item-append` column. One press
   or typing edits its cells; the cells of an item keep double click, Enter and F2.
+- A press anywhere else, also where nothing takes the focus (the empty page, the end of the empty row), keeps the value
+  and closes the editor, with the list or picker it has open.
 - Presses act on mousedown, not on click: taking the value of the open editor may show the Save bar, which moves the grid
   74 px away from the pointer before the button is up.
 - Opening an item (question 5): the `launch` link in the `item-append` column. A changed row that left the page after a

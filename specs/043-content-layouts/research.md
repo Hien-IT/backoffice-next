@@ -564,6 +564,7 @@ ngày khi cột đó đứng đầu. Chủ dự án báo lỗi, chọn mẫu A (
 từng cột; FR-044, recipe Q-63). Đo từng khung hình với cú bấm 90 ms, trước khi sửa: chữ "Thêm item" nháy lại khoảng 100 ms mỗi lần
 chuyển ô, và cú bấm bị mất khi ô đang sửa có giá trị (thanh Lưu hiện ở `mousedown` đẩy lưới xuống 74 px, `click` rơi vào `tbody`).
 Vì vậy lưới nghe `mousedown` ở pha capture (`BoTable` chặn click ở cột chọn); `click` chỉ dùng khi không có chuột (`detail` 0). Sau
-khi sửa, ô mới mở trong một khung hình (6 đến 10 ms). Ô sửa của dòng mới rộng bằng cột (ít nhất 144 px) để không che giá trị của ô
+khi sửa, ô mới mở trong một khung hình (6 đến 10 ms). Bấm vào chỗ không nhận focus thì `focusout` không có `relatedTarget`, giống
+lúc chuyển cửa sổ, nên ô nhập nhớ phần tử vừa bấm (`mousedown` ở `document`) để phân biệt hai trường hợp. Ô sửa của dòng mới rộng bằng cột (ít nhất 144 px) để không che giá trị của ô
 bên cạnh; ô sửa của item vẫn rộng ít nhất 224 px. Ô sửa của dòng cuối không còn dài hơn dòng nửa pixel (trước đó bảng hiện thanh
 cuộn dọc khi mở ô).

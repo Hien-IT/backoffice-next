@@ -429,7 +429,8 @@ app, rồi mở lại ở Backoffice.
   hiện một khung nét đứt ghi tên cột (chủ dự án chọn mẫu B, 2026-12-24): bấm khung nào, hoặc Enter, F2 hay gõ chữ ở ô đó,
   là vào sửa ô đó; bấm dấu cộng ở đầu dòng thì vào ô chữ hoặc số đầu tiên. Khung của các ô khác đứng yên trong lúc sửa.
   Dòng mới đã có giá trị giữ khung ở các ô còn trống. Bấm sang ô khác khi vừa gõ xong PHẢI mở đúng ô đó, kể cả khi thanh
-  Lưu vừa hiện ra đẩy lưới xuống. Nút tạo item vẫn mở trang item như hiện nay. Người không có quyền tạo, và drawer chọn
+  Lưu vừa hiện ra đẩy lưới xuống. Bấm ra ngoài ô đang sửa, kể cả vào khoảng trống của trang hay cuối dòng, PHẢI giữ giá trị
+  và đóng ô nhập. Nút tạo item vẫn mở trang item như hiện nay. Người không có quyền tạo, và drawer chọn
   item, không có dòng trống.
 - **FR-044a**: Sau khi một dòng trống có giá trị, một dòng trống mới PHẢI hiện ra, để thêm được nhiều item trong một lần
   lưu. Dòng mới chưa lưu có dấu riêng, được tính vào số thay đổi chưa lưu, bỏ được từng dòng, và mất khi Hủy (chủ dự án
