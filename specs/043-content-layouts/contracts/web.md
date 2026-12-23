@@ -84,8 +84,11 @@ lặp có sẵn), hoặc một request lỗi: không ghi, hiện `tree_move_into
 | L2 | cùng lúc với L1 | request đếm của `useItems` (`aggregate[countDistinct]`, cùng `filter`, `search`) |
 | L3 | cùng lúc với L1 | `GET /items/:c?aggregate[countDistinct]=<pk>&filter={"_and":[F,{"<start>":{"_null":true}}]}&search=` |
 
-Lọc khoảng `[a, b]` (`formatISO`): chỉ có start → `{"<start>":{"_between":[a,b]}}`; có end →
-`{"_or":[{"<start>":{"_between":[a,b]}},{"<end>":{"_between":[a,b]}},{"_and":[{"<start>":{"_lte":a}},{"<end>":{"_gte":b}}]}]}`.
+Lọc khoảng `[a, b]` (`a` theo `formatISO`; `b` là mili giây cuối của khoảng): chỉ có start →
+`{"<start>":{"_between":[a,b]}}`; có end →
+`{"_or":[{"<start>":{"_between":[a,b]}},{"_and":[{"<start>":{"_lt":a}},{"<end>":{"_gt":a}}]}]}` (`_gte` khi end là
+`date`, vì ngày kết thúc tính cả ngày đó). Khi viết lượt 2, hai nhánh này thay ba nhánh của calendar: ba nhánh còn nạp item
+không có ngày bắt đầu và item có end trước start nằm ngoài khoảng, là các item không vẽ được trong khoảng.
 
 Không có request ghi. Lùi, tới, hôm nay, đổi mức thời gian và đổi Biểu đồ / Bảng ghi `layout_options`.
 
@@ -95,7 +98,7 @@ Không có request ghi. Lùi, tới, hôm nay, đổi mức thời gian và đ�
 | collection không có field ngày | `BoInfo` nêu loại field cần có (FR-006) |
 | L2 lớn hơn `limit` | `BoNotice` warning `dataset_too_large_currently_showing_n_items` cùng `timeline_narrow_hint` |
 | L3 lớn hơn 0 | một dòng báo số item không có ngày bắt đầu (FR-026) |
-| không item nào trong khoảng | slot `no-results` hoặc `no-items` của trang, trục vẫn hiện |
+| không item nào trong khoảng | collection rỗng: slot `no-items`; đang lọc hoặc tìm: slot `no-results`; còn lại: dòng `timeline_empty_period`; trục vẫn hiện |
 
 ## 4. Spreadsheet
 
@@ -154,7 +157,8 @@ các chỗ ghi khác:
 - Q-61: cả tám câu theo đề xuất. Khi viết, câu 3 làm khác một điểm, chủ thiết kế duyệt cùng ngày: khung viền đứt chỉ hiện trong
   lúc đang kéo một dòng và lúc thường không chiếm chiều cao, vì mỗi nút lá đều có một vùng thả như vậy.
 - Q-62: câu 1 chọn thanh công cụ trong layout như calendar (đề xuất ban đầu là header trang; dòng của bảng đã sửa); câu
-  5 chọn error-500; câu 10 chọn dòng bấm được; câu 2, 4, 6, 7, 8, 9 theo đề xuất; câu 3 chờ phép đo M3, chưa duyệt.
+  5 chọn error-500; câu 10 chọn dòng bấm được; câu 2, 4, 6, 7, 8, 9 theo đề xuất; câu 3 (duyệt 2026-12-24,
+  sau phép đo M3): hình thoi ở ngày bắt đầu.
 - Sau khi đánh giá checklist (cùng ngày, "Sửa và đánh dấu"): menu của nút Tree có thêm mục "Chuyển vào…" mở drawer chọn
   item có sẵn; Q-62 câu 7 thêm cột của field màu khi đã chọn; Q-63 câu 6 thêm chữ giải thích nhìn thấy được trên thanh
   Lưu.
@@ -180,7 +184,7 @@ các chỗ ghi khác:
 |---|---|---|
 | 1 | Thanh công cụ (lùi, tới, hôm nay, mức thời gian, Biểu đồ / Bảng) nằm ở đâu? | trong layout, một hàng ngay trên biểu đồ như calendar: nút outline `h-9`, không dính (component-specs L1235-1239); nút Biểu đồ / Bảng là nhóm segment (component-specs L800-802). Chạy được trong drawer chọn item, nơi layout không có header trang. Đề xuất ban đầu (không chọn): slot `actions` của header trang |
 | 2 | Tiêu đề item nằm ở nhãn trục dọc hay trên thanh? | nhãn trục dọc (không có chữ trên nền màu của item) |
-| 3 | Mốc trông thế nào? | theo kết quả M3 (chưa duyệt; hỏi lại trước lượt 2) |
+| 3 | Mốc trông thế nào? | hình thoi ở ngày bắt đầu (duyệt 2026-12-24). Không chọn: thanh có độ rộng tối thiểu |
 | 4 | Chiều cao một dòng, và khi nhiều dòng thì vùng biểu đồ cuộn thế nào? | 32px mỗi dòng; vùng biểu đồ tự cuộn dọc bên trong layout, vì trang danh sách là `fill` và trang không cuộn (layout-patterns §7, D-99); trục thời gian dính ở trên nếu M3 cho phép; trong drawer chọn item vùng đó có chiều cao tối đa riêng (popup cao theo nội dung, D-226) |
 | 5 | Vạch "hôm nay"? | một vạch dọc có nhãn, màu error-500 như vạch "bây giờ" của calendar (thanh mặc định đã là brand-500). Không chọn: brand-500 / dark brand-400 |
 | 6 | Thanh được chọn (chế độ chọn) có dấu gì ngoài màu? | như calendar (component-specs L1241-1242): viền 2px brand-300 quanh thanh và ô kiểm (radio khi chọn một) trước tiêu đề ở nhãn dòng |
@@ -234,12 +238,14 @@ các chỗ ghi khác:
 | `timeline_scale_quarter` | Quarter | Quý |
 | `timeline_previous` | Previous | Lùi |
 | `timeline_next` | Next | Tới |
+| `timeline_view` | View | Kiểu xem |
 | `timeline_view_chart` | Chart | Biểu đồ |
 | `timeline_view_table` | Table | Bảng |
 | `timeline_no_date_field` | This layout needs a date, datetime or timestamp field. | Layout này cần một field kiểu ngày, ngày giờ hoặc timestamp. |
 | `timeline_choose_start_field` | Choose the start date field in the layout options. | Chọn field ngày bắt đầu ở tùy chọn của layout. |
 | `timeline_without_start` | No items without a start date \| 1 item has no start date and is not shown \| {count} items have no start date and are not shown | Không có item nào thiếu ngày bắt đầu \| 1 item không có ngày bắt đầu nên không hiện \| {count} item không có ngày bắt đầu nên không hiện |
 | `timeline_narrow_hint` | Choose a shorter time scale or add a filter to see the rest. | Chọn mức thời gian ngắn hơn hoặc thêm bộ lọc để thấy phần còn lại. |
+| `timeline_empty_period` | No items in this period. | Không có item nào trong khoảng này. |
 | `timeline_milestone` | Milestone | Mốc |
 | `spreadsheet_unsaved_count` | No unsaved changes \| 1 unsaved change \| {count} unsaved changes | Không có thay đổi chưa lưu \| 1 thay đổi chưa lưu \| {count} thay đổi chưa lưu |
 | `spreadsheet_save` | Save Changes | Lưu thay đổi |

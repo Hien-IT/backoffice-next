@@ -650,4 +650,23 @@ export default {
 	tree_move_into: 'Chuyển vào…',
 	tree_move_into_refused:
 		'Không chuyển vào đó được: đích là chính item này, là con cháu của nó, hoặc không đọc được các cấp cha của đích.',
+	// Spec 043: the Timeline layout (D-239).
+	'layout-bo-timeline': 'Dòng thời gian',
+	timeline_scale: 'Mức thời gian',
+	timeline_scale_day: 'Ngày',
+	timeline_scale_week: 'Tuần',
+	timeline_scale_month: 'Tháng',
+	timeline_scale_quarter: 'Quý',
+	timeline_previous: 'Lùi',
+	timeline_next: 'Tới',
+	timeline_view: 'Kiểu xem',
+	timeline_view_chart: 'Biểu đồ',
+	timeline_view_table: 'Bảng',
+	timeline_no_date_field: 'Layout này cần một field kiểu ngày, ngày giờ hoặc timestamp.',
+	timeline_choose_start_field: 'Chọn field ngày bắt đầu ở tùy chọn của layout.',
+	timeline_without_start:
+		'Không có item nào thiếu ngày bắt đầu | 1 item không có ngày bắt đầu nên không hiện | {count} item không có ngày bắt đầu nên không hiện',
+	timeline_narrow_hint: 'Chọn mức thời gian ngắn hơn hoặc thêm bộ lọc để thấy phần còn lại.',
+	timeline_empty_period: 'Không có item nào trong khoảng này.',
+	timeline_milestone: 'Mốc',
 };

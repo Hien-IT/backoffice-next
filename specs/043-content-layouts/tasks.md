@@ -12,7 +12,7 @@ description: "Danh sách task cho feature 043: ba layout nội bộ của Conten
 
 **Trạng thái duyệt (2026-12-23)**: lúc viết file này chưa điểm nào được duyệt. Cùng ngày, chủ dự án kiêm chủ thiết kế
 duyệt: D-239, D-239.2; điểm 1 và 3 đến 23 của bảng "Điểm chủ dự án duyệt" ở `plan.md` (theo đề xuất); recipe Q-61, Q-63
-và Q-62 trừ câu 3 (câu trả lời ở `contracts/web.md` §6). D-239.1 duyệt sau M1, cùng ngày. Còn chờ: Q-62 câu 3 (sau M3). M2 và SC-002
+và Q-62 trừ câu 3 (câu trả lời ở `contracts/web.md` §6). D-239.1 duyệt sau M1, cùng ngày. Q-62 câu 3 (hình thoi) duyệt 2026-12-24. M2 và SC-002
 đo trên 10 triệu dòng (Nguyên tắc X). Các câu của spec phụ thuộc vào việc duyệt đã được sửa. Ba task cổng (T002, T044,
 T056) nay chỉ kiểm phần còn chờ và phép đo.
 
@@ -313,42 +313,42 @@ component khẳng định request có lọc khoảng, mốc cho item thiếu ng�
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T045 [P] [US3] `lay/bo-timeline/index.test.ts`: request L1..L3 của `cl/contracts/web.md` §3 (`filter` khi chỉ có
+- [x] T045 [P] [US3] `lay/bo-timeline/index.test.ts`: request L1..L3 của `cl/contracts/web.md` §3 (`filter` khi chỉ có
       start và khi có end, `sort`, `limit`); `layout_options` sau lùi, tới, hôm nay, đổi mức; mốc cho item không end
       hoặc end trước start (FR-025); field màu không phải `select-color` bị bỏ qua; lời báo vượt giới hạn (FR-028); bảng
       tình huống của §3; field bắt đầu `date` với field kết thúc `dateTime` (FR-033); item dài hơn khoảng đang xem có
       dấu còn tiếp ở hai đầu; không request ghi nào (SC-014) (FR-006, FR-024..FR-033, FR-053, SC-004).
-- [ ] T046 [P] [US3] `lay/bo-timeline/Timeline.browser.test.ts`: biểu đồ dựng và có `aria-hidden`; bấm thanh mở item
+- [x] T046 [P] [US3] `lay/bo-timeline/Timeline.browser.test.ts`: biểu đồ dựng và có `aria-hidden`; bấm thanh mở item
       (theo kết quả M3); chuyển sang Bảng bằng bàn phím, Enter trên dòng mở item (FR-030); cột của field màu khi đã chọn; vùng
       live khi đổi khoảng, `aria-busy`, lời báo khi rỗng (FR-049b); `timeline_narrow_hint` khi vượt 500 (FR-028); thứ tự
       focus (FR-049a); chế độ chọn; axe sáng và
       tối; 768px (FR-029, FR-049, FR-050, SC-007).
-- [ ] T047 [P] [US3] `lay/bo-timeline/perf.browser.test.ts` (`PERF=1`): 500 thanh vẽ trong ngưỡng của M3 nhân
+- [x] T047 [P] [US3] `lay/bo-timeline/perf.browser.test.ts` (`PERF=1`): 500 thanh vẽ trong ngưỡng của M3 nhân
       `machineFactor()` của `web/test-utils/perf.ts` (FR-028, FR-034).
 
 ### Implementation for User Story 3
 
-- [ ] T048 [US3] `lay/bo-timeline/types.ts` và `lay/bo-timeline/index.ts`: `defineLayout`; tùy chọn theo `data-model.md`
+- [x] T048 [US3] `lay/bo-timeline/types.ts` và `lay/bo-timeline/index.ts`: `defineLayout`; tùy chọn theo `data-model.md`
       §1.2 (`bo-timeline.startDateField`, `bo-timeline.endDateField`, `bo-timeline.template`, `bo-timeline.colorField`,
       `bo-timeline.scale`, `bo-timeline.viewStart`, `bo-timeline.view`; `view` có lưu, Q-62 câu 7 đã duyệt); lọc khoảng
       chép ý từ `lay/calendar/index.ts:101-122` (ghi nguồn); `useItems`; request L3; `refresh`, `download` (research
       R5).
-- [ ] T049 [US3] `lay/bo-timeline/Timeline.vue` (phần biểu đồ): `loadApexCharts()`, `rangeBar`, `THEME`, màu qua
+- [x] T049 [US3] `lay/bo-timeline/Timeline.vue` (phần biểu đồ): `loadApexCharts()`, `rangeBar`, `THEME`, màu qua
       `getEventStyling` của `lay/calendar/index.ts`, mốc theo M3, bấm qua `useLayoutClickHandler`, `BoInfo` và
       `BoNotice` của §3, `data-layout="bo-timeline"`; thanh công cụ (lùi, tới, hôm nay, mức thời gian, nhóm segment Biểu
       đồ / Bảng) là một hàng trong layout ngay trên biểu đồ, như calendar (Q-62 câu 1), không ở header trang; vạch "hôm
       nay" error-500 (câu 5); theo recipe Q-62 và layout-patterns §14.
-- [ ] T050 [US3] `lay/bo-timeline/Timeline.vue` (chế độ Bảng): `BoTable` có cột tiêu đề, bắt đầu, kết thúc, field màu khi đã chọn, mở item bằng
+- [x] T050 [US3] `lay/bo-timeline/Timeline.vue` (chế độ Bảng): `BoTable` có cột tiêu đề, bắt đầu, kết thúc, field màu khi đã chọn, mở item bằng
       dòng bấm được của `BoTable` (Q-62 câu 10, đã duyệt), cột chọn ở chế độ chọn (FR-030, `cl/contracts/web.md` §5.1).
-- [ ] T051 [P] [US3] `lay/bo-timeline/TimelineOptions.vue` và `lay/bo-timeline/TimelineActions.vue`: field bắt đầu,
+- [x] T051 [P] [US3] `lay/bo-timeline/TimelineOptions.vue` và `lay/bo-timeline/TimelineActions.vue`: field bắt đầu,
       kết thúc, template, màu, mức thời gian; lùi, tới, hôm nay, Biểu đồ / Bảng (FR-027).
-- [ ] T052 [P] [US3] Chuỗi `layout-bo-timeline`, `timeline_*` ở hai file overlay theo `cl/contracts/web.md` §7.
-- [ ] T053 [US5] Nới test về danh sách layout cho `bo-timeline` (`lay/index.test.ts`,
+- [x] T052 [P] [US3] Chuỗi `layout-bo-timeline`, `timeline_*` ở hai file overlay theo `cl/contracts/web.md` §7.
+- [x] T053 [US5] Nới test về danh sách layout cho `bo-timeline` (`lay/index.test.ts`,
       `web/components/sidebar/LayoutSidebarDetail.test.ts`); thêm vào `lay/bo-timeline/index.test.ts` các ca chung
       (`selection`, `selectMode`, `showSelect = 'one'`, `download`) và vào
       `web/components/drawers/DrawerCollection.test.ts` ca preset `bo-timeline`; thêm `bo-timeline` vào bộ ca tham số
       hóa của T038 ở `web/modules/content/routes/CollectionRoute.test.ts`; sửa `lay/bo-timeline/` cho xanh.
-- [ ] T054 [US3] Ca "Timeline `@core`" trong `e2e/content-layouts-bo.spec.ts` (FR-024..FR-030).
+- [x] T054 [US3] Ca "Timeline `@core`" trong `e2e/content-layouts-bo.spec.ts` (FR-024..FR-030).
 
 ### Đóng lượt 2
 

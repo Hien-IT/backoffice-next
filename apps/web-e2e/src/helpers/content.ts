@@ -56,7 +56,7 @@ export async function openLayoutOptions(page: Page): Promise<void> {
 /** Picks a layout in the sidebar "Layout Options" (Directus `layout` select). */
 export async function chooseLayout(
 	page: Page,
-	name: 'Table' | 'Cards' | 'Calendar' | 'Kanban' | 'Map' | 'Tree',
+	name: 'Table' | 'Cards' | 'Calendar' | 'Kanban' | 'Map' | 'Tree' | 'Timeline',
 ): Promise<void> {
 	await openLayoutOptions(page);
 	const select = page.getByRole('combobox', { name: 'Layout', exact: true });

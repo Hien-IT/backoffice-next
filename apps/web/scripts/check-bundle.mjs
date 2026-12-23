@@ -51,6 +51,7 @@ export const LAZY_ONLY = [
 	'VErrorBoundary',
 	'hljs-',
 	'LayoutBoTree',
+	'LayoutBoTimeline',
 ];
 
 // Feature 015 (T101, CHK088): the lazy chunks of the image editor, resumable uploads and the theme data stay small. Each
@@ -95,7 +96,10 @@ export const LAZY_BUDGETS_018 = [
 export const LAZY_BUDGETS_020 = [{ name: 'v-* shim', marker: 'VErrorBoundary', limit: 150 * 1024 }];
 
 // Feature 043: the display of the Backoffice layouts.
-export const LAZY_BUDGETS_043 = [{ name: 'tree layout', marker: 'LayoutBoTree', limit: 15 * 1024 }];
+export const LAZY_BUDGETS_043 = [
+	{ name: 'tree layout', marker: 'LayoutBoTree', limit: 15 * 1024 },
+	{ name: 'timeline layout', marker: 'LayoutBoTimeline', limit: 15 * 1024 },
+];
 
 export const LAZY_BUDGETS = [
 	...LAZY_BUDGETS_015,

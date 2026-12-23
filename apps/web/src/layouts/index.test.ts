@@ -57,7 +57,8 @@ describe('Backoffice layouts (spec 043, D-239, D-239.2)', () => {
 	const ids = (collection?: string | null) => getLayouts(collection).map(({ id }) => id);
 
 	test('listed for a user collection only', () => {
-		expect(ids('articles')).toContain('bo-tree');
+		expect(ids('articles')).toEqual(expect.arrayContaining(['bo-timeline', 'bo-tree']));
+		expect(getLayout('bo-timeline', 'articles')?.icon).toBe('view_timeline');
 		expect(getLayout('bo-tree', 'articles')?.icon).toBe('account_tree');
 
 		for (const collection of [undefined, null, 'directus_users', 'directus_files']) {

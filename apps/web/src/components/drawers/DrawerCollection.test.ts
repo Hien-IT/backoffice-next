@@ -294,6 +294,33 @@ describe('DrawerCollection layouts (014 FR-029)', () => {
 		expect(wrapper.emitted('input')?.[0]).toEqual([[1]]);
 	});
 
+	// The table view: the chart needs a real browser (Timeline.browser.test.ts).
+	test('a preset in bo-timeline opens the drawer with its items to select from', async () => {
+		usePresetsStore().collectionPresets = [
+			{
+				id: 1,
+				bookmark: null,
+				user: null,
+				role: null,
+				collection: 'bo_content',
+				layout: 'bo-timeline',
+				layout_options: {
+					'bo-timeline': { startDateField: 'date_published', viewStart: '2026-10-01', view: 'table' },
+				},
+			},
+		] as any;
+
+		const wrapper = await mountDrawer({ collection: 'bo_content' });
+		await vi.waitFor(() => expect(panel().querySelector('.timeline-table tbody tr[tabindex]')).not.toBeNull());
+		panel().querySelector<HTMLElement>('.timeline-table tbody tr[tabindex]')!.click();
+		await flushPromises();
+		saveButton().click();
+		await flushPromises();
+
+		expect(wrapper.emitted('input')).toEqual([[[expect.any(Number)]]]);
+		expect(drawerCalls().some((call) => call.includes('/presets'))).toBe(false);
+	});
+
 	test('a system collection keeps the table for such a preset', async () => {
 		usePresetsStore().collectionPresets = [
 			{ id: 1, bookmark: null, user: null, role: null, collection: 'directus_files', layout: 'bo-tree' },

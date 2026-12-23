@@ -13,7 +13,8 @@ vi.mock('../../layouts/index.ts', () => {
 	];
 
 	const tree = { id: 'bo-tree', name: '$t:layout-bo-tree', icon: 'account_tree' };
-	const getLayouts = (collection?: string) => (collection ? [tree, ...layouts] : layouts);
+	const timeline = { id: 'bo-timeline', name: '$t:layout-bo-timeline', icon: 'view_timeline' };
+	const getLayouts = (collection?: string) => (collection ? [timeline, tree, ...layouts] : layouts);
 
 	return {
 		getLayouts,
@@ -63,7 +64,12 @@ test('null or an unknown layout shows tabular; choosing emits the id', async () 
 // Spec 043 (D-239.2)
 test('the layouts of the given collection', () => {
 	const select = setup('bo-tree', 'articles').findComponent(BoSelect);
-	expect((select.props('items') as { text: string }[]).map(({ text }) => text)).toEqual(['Tree', 'Cards', 'Table']);
+	expect((select.props('items') as { text: string }[]).map(({ text }) => text)).toEqual([
+		'Timeline',
+		'Tree',
+		'Cards',
+		'Table',
+	]);
 	expect(select.props('modelValue')).toBe('bo-tree');
 	expect(setup('bo-tree').findComponent(BoSelect).props('modelValue')).toBe('tabular');
 });

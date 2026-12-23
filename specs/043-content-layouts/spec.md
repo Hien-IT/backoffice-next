@@ -3,7 +3,8 @@
 **Feature Branch**: `043-content-layouts` (làm trên `main` như 012–042, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE_DIRECTORY=specs/043-content-layouts`)
 **Created**: 2026-12-23
-**Status**: Lượt 1 (phần chung và Tree) viết xong 2026-12-23; lượt 2 (Timeline) và lượt 3 (Spreadsheet) chưa bắt đầu
+**Status**: Lượt 1 (phần chung và Tree) viết xong 2026-12-23; lượt 2 (Timeline) viết xong
+2026-12-24; lượt 3 (Spreadsheet) chưa bắt đầu
 **Input**: User description: "Feature 043: ba layout mới cho trang collection của module Content, chỉ có ở app
 Backoffice: Tree, Timeline, Spreadsheet. Bối cảnh: Content có năm layout của Directus (tabular, cards, calendar, kanban,
 map). Người dùng có dữ liệu cha con (danh mục, menu, đơn vị), dữ liệu có ngày bắt đầu và ngày kết thúc (kế hoạch, hợp
@@ -31,7 +32,7 @@ Chart; mọi thay đổi ở API." (bản đầy đủ: khối `/speckit.specify
   FR-044a đến FR-044c) được chủ dự án duyệt ngày 2026-12-23 sau `/speckit.plan`.
 - D-239, D-239.2: chủ dự án duyệt ngày 2026-12-23. D-239.1: duyệt theo số đo M1, cùng ngày.
 - Recipe Q-61 (Tree) và Q-63 (Spreadsheet): chủ dự án kiêm chủ thiết kế duyệt ngày 2026-12-23. Q-62 (Timeline): duyệt
-  cùng ngày, trừ câu 3 (hình của mốc) chờ phép đo M3. Câu trả lời ở [contracts/web.md](./contracts/web.md) §6.
+  cùng ngày; câu 3 (hình của mốc: hình thoi) duyệt 2026-12-24 sau phép đo M3. Câu trả lời ở [contracts/web.md](./contracts/web.md) §6.
 - Lượt 1 đã đo M1 đến M4 (2026-12-23, research.md mục "Kết quả đo lượt 1"). Câu dựa trên đọc code mà chưa chạy thử có
   nhãn [Inference] hoặc [Unverified].
 
@@ -540,7 +541,7 @@ mã chờ tech lead duyệt sau `/speckit.plan`; D-239.1 và D-239.2 viết lạ
 | D-239.2 | Nơi ô chọn Layout liệt kê layout | Mọi layout đã đăng ký hiện ở mọi trang có ô chọn Layout và trong drawer chọn item | Ba layout mới ở trang collection Content, form preset và drawer chọn item (chế độ chọn); không có ở các trang Files, Users, Activity, danh sách Presets, Translations | Ba layout viết cho collection người dùng; chủ dự án chọn ở clarify 2026-12-23 | khác (`doc`, duyệt 2026-12-23) | — |
 
 **Cần xác nhận** (design owner, Nguyên tắc XII; plan viết câu hỏi và đề xuất, không tự chọn). Đã duyệt ngày
-2026-12-23, trừ Q-62 câu 3 chờ M3; câu trả lời ở [contracts/web.md](./contracts/web.md) §6:
+2026-12-23, Q-62 câu 3 duyệt 2026-12-24; câu trả lời ở [contracts/web.md](./contracts/web.md) §6:
 
 - Q-61 Tree: hàng nút, thụt cấp, nút mở đóng, tay kéo, chỉ báo chỗ thả, menu di chuyển, nút nạp thêm, danh sách phẳng
   khi lọc, trạng thái rỗng và thiếu field.
@@ -603,7 +604,7 @@ Duyệt sau `/speckit.plan` (chủ dự án kiêm chủ thiết kế, 2026-12-23
 - Bảng "Điểm chủ dự án duyệt" của plan: điểm 1 và 3 đến 23 được duyệt theo đề xuất; điểm 2 là D-239.1.
 - Q-61 Tree: cả tám câu theo đề xuất; cây là danh sách lồng nhau như trang Data Model.
 - Q-62 Timeline: thanh công cụ nằm trong layout như calendar (đề xuất ban đầu của plan là header trang); vạch "hôm nay"
-  màu error-500; chế độ Bảng mở item bằng dòng bấm được; các câu 2, 4, 6, 7, 8, 9 theo đề xuất; câu 3 chờ M3.
+  màu error-500; chế độ Bảng mở item bằng dòng bấm được; các câu 2, 4, 6, 7, 8, 9 theo đề xuất; câu 3 (duyệt 2026-12-24): mốc là hình thoi.
 - Q-63 Spreadsheet: cả chín câu theo đề xuất; thanh Lưu, Hủy dính phía trên lưới.
 - Đánh giá hai checklist a11y và data-safety (chủ dự án: "Sửa và đánh dấu", 2026-12-23): 28 mục thiếu được bổ sung ở
   FR-014, FR-018 đến FR-021a, FR-028, FR-030, FR-039a đến FR-043, FR-045, FR-047, FR-049a đến FR-049c, G-1, G-7, SC-003,

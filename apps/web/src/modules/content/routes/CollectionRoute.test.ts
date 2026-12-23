@@ -46,11 +46,15 @@ vi.mock('../../../layouts/index.ts', () => {
 	};
 
 	// Spec 043: a stand-in for each Backoffice layout.
-	const tree = { ...tabular, id: 'bo-tree', name: 'Tree' };
+	const layouts = [
+		tabular,
+		{ ...tabular, id: 'bo-tree', name: 'Tree' },
+		{ ...tabular, id: 'bo-timeline', name: 'Timeline' },
+	];
 
-	const getLayouts = (collection?: string) => (((window as any).__layoutsOf = collection), [tabular, tree]);
+	const getLayouts = (collection?: string) => (((window as any).__layoutsOf = collection), layouts);
 
-	return { getLayouts, getLayout: (id: string) => [tabular, tree].find((layout) => layout.id === id) };
+	return { getLayouts, getLayout: (id: string) => layouts.find((layout) => layout.id === id) };
 });
 
 enableAutoUnmount(afterEach);
@@ -235,7 +239,7 @@ describe('CollectionRoute toggles', () => {
 });
 
 // Spec 043 (US5): a Backoffice layout uses the page like the tabular layout.
-describe.each(['bo-tree'])('CollectionRoute with the layout %s', (layout) => {
+describe.each(['bo-tree', 'bo-timeline'])('CollectionRoute with the layout %s', (layout) => {
 	const layoutOptions = { parentField: 'parent' };
 
 	const mountBookmark = (meta: Record<string, unknown> = {}) =>

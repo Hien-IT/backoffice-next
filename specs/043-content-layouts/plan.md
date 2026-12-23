@@ -8,7 +8,7 @@
 **Trạng thái**: plan viết xong, chưa có phép đo nào được chạy. Câu có nhãn `[Inference]` là suy ra từ code đã đọc; câu
 có nhãn `[Unverified]` là chưa có nguồn. Chủ dự án kiêm chủ thiết kế duyệt ngày 2026-12-23: D-239, D-239.2, các điểm 1
 và 3 đến 23 của bảng "Điểm chủ dự án duyệt", recipe Q-61, Q-63 và Q-62 trừ câu 3. D-239.1 (điểm 2) duyệt sau M1, cùng ngày. Còn chờ:
-Q-62 câu 3 (sau M3).
+không còn: Q-62 câu 3 (hình thoi) duyệt 2026-12-24.
 
 ## Summary
 
@@ -116,7 +116,7 @@ ngày 2026-12-23; bản 3.5.0 chỉ đổi Nguyên tắc IX về tiền tố met
 D-239..D-239.2 (tech lead), Q-61..Q-63 (chủ thiết kế), và các thay đổi ở component dùng chung (`BoTable` chế độ lưới,
 `BoSortableList` mục menu thêm, `useEditsGuard` tùy chọn mới), đều mặc định tắt. Plan không xin ngoại lệ a11y: kéo thả
 của Tree có menu bàn phím, biểu đồ của Timeline có chế độ Bảng. Hai nhóm sau và D-239, D-239.2 đã được duyệt ngày
-2026-12-23; D-239.1 duyệt sau M1, Q-62 câu 3 còn chờ.
+2026-12-23; D-239.1 duyệt sau M1, Q-62 câu 3 (hình thoi) duyệt 2026-12-24.
 
 ## Project Structure
 

@@ -664,4 +664,23 @@ export default {
 	tree_move_into: 'Move into…',
 	tree_move_into_refused:
 		'This item cannot be moved there: the target is the item itself, one of its descendants, or its parents cannot be read.',
+	// Spec 043: the Timeline layout (D-239).
+	'layout-bo-timeline': 'Timeline',
+	timeline_scale: 'Time Scale',
+	timeline_scale_day: 'Day',
+	timeline_scale_week: 'Week',
+	timeline_scale_month: 'Month',
+	timeline_scale_quarter: 'Quarter',
+	timeline_previous: 'Previous',
+	timeline_next: 'Next',
+	timeline_view: 'View',
+	timeline_view_chart: 'Chart',
+	timeline_view_table: 'Table',
+	timeline_no_date_field: 'This layout needs a date, datetime or timestamp field.',
+	timeline_choose_start_field: 'Choose the start date field in the layout options.',
+	timeline_without_start:
+		'No items without a start date | 1 item has no start date and is not shown | {count} items have no start date and are not shown',
+	timeline_narrow_hint: 'Choose a shorter time scale or add a filter to see the rest.',
+	timeline_empty_period: 'No items in this period.',
+	timeline_milestone: 'Milestone',
 };

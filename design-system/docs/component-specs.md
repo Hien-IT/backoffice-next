@@ -2631,6 +2631,38 @@ layout-patterns §12 (Q-20), Checkbox, BoInfo, Notice, Pagination, the item draw
 - Built: `layouts/bo-tree/{Tree,TreeLevel,TreeRow,TreeOptions,TreeActions}.vue`; BoSortableList props `reorder`, `locked`,
   `moveActions`, event `drag`, slot `children`. No new color pair.
 
+### Content Timeline layout (Q-62; spec 043, D-239, no Directus counterpart)
+
+Approved by the design owner on 2026-12-23, the milestone (question 3) on 2026-12-24 (ten questions of
+specs/043-content-layouts/contracts/web.md). Reused as they are: the calendar toolbar, the segment group, BoTable with
+clickable rows, Notice, BoInfo, the chart theme of layout-patterns §14, the item drawer (D-226).
+
+- Toolbar (question 1): one row in the layout above the chart, not sticky (`flex flex-wrap items-center gap-3`): outline
+  `h-9` buttons previous, next, `today`; the period (`text-lg font-semibold text-gray-800 dark:text-white/90`,
+  `aria-live="polite"`); two segment groups, `timeline_scale` (Day, Week, Month, Quarter) and `timeline_view` (Chart, Table).
+- Periods (question 8): 14 days, 12 weeks, 12 months, 8 quarters; previous and next move by a whole period.
+- Chart frame (question 4): `rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900`, scrolls
+  inside, `role="region"` `tabindex="0"`; `max-h-[60vh]` in the item drawer. Its content is `aria-hidden`: the table is
+  the way for the keyboard and screen readers.
+- Rows (questions 2 and 4): `h-8`; the title in its own column (`minmax(8rem,25%)`, `truncate text-theme-sm`), never on
+  the bar. The time axis (`h-12`, `text-theme-xs text-gray-500 dark:text-gray-400`) is sticky at the top; tick lines
+  `border-gray-100 dark:border-gray-800`.
+- Bar: the chart primary color (D-108) or the item's color from a `select-color` field; a bar that goes on before or after
+  the period has a `chevron_left` / `chevron_right` mark at that end.
+- Milestone (question 3): a diamond in the bar color at the start date, for an item without an end or with an end not
+  after its start.
+- Today (question 5): a 2 px `error-500` line with the label `today` (`text-error-600 dark:text-error-400`) in the axis.
+- Selected (question 6): a 2 px brand-300 border on the bar or diamond, and a checkbox icon (radio when one is chosen)
+  before the title in select mode.
+- Table (questions 7 and 10): BoTable with title, start, end and the color field when chosen; a row opens the item by
+  click, Enter or Space; the choice is kept in the preset.
+- Counts (question 9): the count line (`role="status"`) also says how many items have no start date.
+- Notices: over 500 items a `warning` BoNotice with `timeline_narrow_hint`; an empty period
+  `timeline_empty_period` under the axis; no date field or none chosen: BoInfo `view_timeline`.
+- Options: start date field, end date field, display template, color field, time scale.
+- Built: `layouts/bo-timeline/{Timeline,TimelineOptions,TimelineActions}.vue`, `period.ts`. ApexCharts draws the bars and
+  diamonds only, the rest is HTML around it. No new component, no new color pair.
+
 ## Acceptance criteria
 
 - Recipes above copied as they are; only theme classes; `dark:` classes present.

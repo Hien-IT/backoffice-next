@@ -201,9 +201,20 @@ Hình dạng của nút chuyển là một phần của Q-62.
 
 - (M3 đã xác nhận) `rangeBar` nhận formatter cho nhãn trục dọc, vẽ được 500 dòng, và `dataPointSelection` đưa đủ
   `MouseEvent` (ctrl, meta). Chỉ mới đọc `types/apexcharts.d.ts` (dòng 117, 137, 142). M3 đo.
-- (M3 đã thử, chờ chủ thiết kế chọn) Cách vẽ một mốc bằng `rangeBar` (thanh có độ rộng tối thiểu, hoặc `annotations.points`). M3 thử.
+- (M3 đã thử; chủ thiết kế chọn hình thoi 2026-12-24, vẽ bằng `annotations.points`) Cách vẽ một mốc bằng `rangeBar` (thanh có độ rộng tối thiểu, hoặc `annotations.points`). M3 thử.
 - Độ dài của khoảng theo mức thời gian chưa có trong spec. Đề xuất: ngày = 14 ngày, tuần = 12 tuần, tháng = 12 tháng,
   quý = 8 quý. Chủ dự án duyệt (bảng ở plan).
+
+**Khi viết lượt 2 (2026-12-24)**, khác bảng trên ở bốn chỗ:
+
+- ApexCharts chỉ vẽ thanh và mốc. Tên dòng, trục thời gian dính ở trên, vạch chia, vạch "hôm nay" và dấu còn tiếp là
+  HTML quanh nó: trục của thư viện nằm trong cùng SVG với các thanh nên không dính được khi vùng biểu đồ cuộn. Thư viện
+  chỉ nhận số thứ tự dòng, không nhận khóa hay tiêu đề của item.
+- `rangeBar` có cỡ marker mặc định lớn hơn 0, tạo lề 8,7px làm thanh lệch khỏi trục: đặt `markers: { size: 0 }`.
+- Lọc khoảng có hai nhánh, không phải ba nhánh của calendar (lý do ở [contracts/web.md](./contracts/web.md) §3).
+- Item có end bằng start (ngày giờ) cũng là một mốc; end kiểu `date` tính cả ngày đó.
+
+Số đo của layout đã viết: 500 dòng (400 thanh, 100 mốc) vẽ xong trong 0,58 giây trên máy phát triển.
 
 **Alternatives**: tự vẽ bằng lưới CSS; `@fullcalendar/timeline` (chưa kiểm giấy phép). Cả hai đã bị loại ở clarify.
 
@@ -399,7 +410,7 @@ Môi trường: parity Postgres 16 trên máy phát triển (Apple M-series; hai
   16040px, thanh cao 19px. Biểu đồ không có phần tử nào nhận focus.
 - Mốc: thanh có hai đầu bằng nhau thì rộng 0 (không thấy). Hai cách thử đều vẽ được và bấm được: thanh có độ rộng tối
   thiểu (sự kiện như mọi thanh) và `annotations.points` hình thoi (sự kiện `click` riêng của điểm; 100 điểm ở 500 dòng không làm
-  chậm hơn). Chọn cách nào là Q-62 câu 3, chủ thiết kế duyệt trước lượt 2.
+  chậm hơn). Q-62 câu 3: chủ thiết kế chọn hình thoi (2026-12-24).
 
 **M4, thân mảng có một dòng sai** (bảng ba dòng, đọc lại database sau mỗi request; hai API giống nhau ở mọi ca):
 

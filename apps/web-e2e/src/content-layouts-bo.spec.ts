@@ -57,6 +57,9 @@ test.beforeAll(async ({ playwright }) => {
 				},
 				{ field: 'parent', type: 'integer', meta: { interface: 'select-dropdown-m2o', special: ['m2o'] }, schema: {} },
 				{ field: 'sort', type: 'integer', meta: { interface: 'input', hidden: true }, schema: {} },
+				{ field: 'start', type: 'date', meta: { interface: 'datetime' }, schema: {} },
+				{ field: 'end', type: 'date', meta: { interface: 'datetime' }, schema: {} },
+				{ field: 'color', type: 'string', meta: { interface: 'select-color', display: 'color' }, schema: {} },
 			],
 		},
 	});
@@ -238,6 +241,85 @@ test('the drawer of a relational field shows the tree of the preset and selects 
 	await drawer.getByRole('button', { name: 'Partners', exact: true }).click();
 	await drawer.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.locator('[data-field="target"]')).toContainText('Partners');
+});
+
+test('Timeline: choose the fields, bars and a milestone, another period, the table by keyboard @core', async ({
+	page,
+}) => {
+	const day = (offset: number) => {
+		const date = new Date();
+		date.setDate(date.getDate() + offset);
+		return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+	};
+
+	await api.call('PATCH', `/items/${TREE}`, {
+		data: [
+			{ id: 1, start: day(-800), end: day(1200) },
+			{ id: 2, start: day(20), end: day(80), color: '#12B76A' },
+			{ id: 3, start: day(40) },
+			{ id: 4, start: day(-900), end: day(-800) },
+		],
+	});
+
+	await signIn(page);
+	await openCollection(page, TREE);
+	await chooseLayout(page, 'Timeline');
+	const layout = page.locator('[data-layout="bo-timeline"]');
+	await expect(layout).toContainText('Choose the start date field');
+
+	const saved = () => page.waitForResponse((r) => r.url().includes('/presets') && r.request().method() !== 'GET');
+
+	for (const [name, option] of [
+		['Start Date Field', 'Start'],
+		['End Date Field', 'End'],
+		['Color Field', 'Color'],
+	] as const) {
+		await openLayoutOptions(page);
+		const written = saved();
+		await page.getByRole('combobox', { name, exact: true }).click();
+		await page.getByRole('option', { name: option, exact: true }).click();
+		await written;
+	}
+
+	await openLayoutOptions(page);
+	const template = saved();
+	await page.getByRole('textbox', { name: 'Display Template', exact: true }).fill('{{title}}');
+	await template;
+
+	// This environment keeps cached answers after a write.
+	await api.call('POST', '/utils/cache/clear');
+	await page.goto(`/admin/content/${TREE}`);
+	const rows = layout.locator('.timeline-title');
+	await expect(rows).toHaveText(['Company', 'Engineering', 'Platform']);
+	await expect(layout.locator('.apexcharts-rangebar-area')).toHaveCount(3);
+	await expect(layout.locator('.apexcharts-point-annotation-marker')).toHaveCount(1);
+	await expect(page.getByRole('status').filter({ hasText: 'items have no start date' })).toContainText('3 of 9');
+
+	// The next period is kept in the preset.
+	const next = saved();
+	await layout.getByRole('button', { name: 'Next', exact: true }).click();
+	await next;
+	await expect(rows).toHaveText(['Company']);
+	await api.call('POST', '/utils/cache/clear');
+	await page.reload();
+	await expect(rows).toHaveText(['Company']);
+	await layout.getByRole('button', { name: 'Today', exact: true }).click();
+	await expect(rows).toHaveCount(3);
+
+	// The page saves a preset change after a short delay, so leaving at once would lose it.
+	const table = saved();
+	await layout.getByRole('button', { name: 'Table', exact: true }).press('Enter');
+	await table;
+	const line = layout.getByRole('row').filter({ hasText: 'Platform' });
+	await line.focus();
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(new RegExp(`/admin/content/${TREE}/3$`));
+	await page.goBack();
+
+	// A click on a bar opens its item too.
+	await layout.getByRole('button', { name: 'Chart', exact: true }).click();
+	await layout.locator('.apexcharts-rangebar-area').nth(1).click();
+	await expect(page).toHaveURL(new RegExp(`/admin/content/${TREE}/2$`));
 });
 
 test('only user collections offer the layout (D-239.2)', async ({ page }) => {
