@@ -53,7 +53,7 @@ Wrapper: `<LayoutWrapper ref v-slot="{ layoutState }" v-model:selection ... />`;
 
 | Layout | Query (`layout_query.<id>`) | Option (`layout_options.<id>`) | State riêng | Slot `actions` | Slot `options` |
 |--------|------------------------------|--------------------------------|-------------|----------------|----------------|
-| tabular | `{fields: string[] (4 đầu), sort: [field], page: 1, limit: 25}` | `{widths: {field: px}, align: {field: left\|center\|right}, spacing: cozy\|compact\|comfortable, limit?}` | `tableHeaders`, `tableSort`, `tableRowHeight`, `tableSpacing`, `activeFields`, `onSortChange`, `onAlignChange`, `onRowClick`, `changeManualSort`, `sortField`, `aliasedFields`, `aliasedKeys`, `fieldsWithRelationalAliased` | số đếm | khoảng cách dòng |
+| tabular | `{fields: string[] (4 đầu), sort: [field], page: 1, limit: 25}` | `{widths: {field: px}, align: {field: left\|center\|right}, pinned?: string[] (D-241), spacing: cozy\|compact\|comfortable, limit?}` | `tableHeaders`, `tableSort`, `tableRowHeight`, `tableSpacing`, `activeFields`, `onSortChange`, `onAlignChange`, `onRowClick`, `changeManualSort`, `sortField`, `aliasedFields`, `aliasedKeys`, `fieldsWithRelationalAliased` | số đếm | khoảng cách dòng |
 | cards | `{sort: [pk], page: 1, limit: 25}` (fields tính từ option) | `{size: 4, icon: 'box', imageSource: file đầu, imageFit: 'crop', title, subtitle}` | `fileFields`, `getLinkForItem`, `isSingleRow`, `width` | số đếm, sắp xếp, kích thước trang | ảnh, fit, tiêu đề, phụ đề, kích thước, icon |
 | calendar | — (page 1, limit = `queryLimit.max` hoặc 1000) | `{template, startDateField, endDateField, firstDay: 0, viewInfo: {type, startDateStr}}` | `createCalendar`, `destroyCalendar`, `resize`, `dateFields`, `filterWithCalendarView` | hôm nay/trước/sau/view (FullCalendar toolbar), số đếm tương đối | template, field ngày, ngày đầu tuần |
 | kanban | `{page, limit: 1000}` (sort = sort_field hoặc pk) | `{groupField, groupTitle, dateField, tagsField, userField, titleField, textField, imageSource, crop: true, showUngrouped: false, groupOrder: {groupField, sortMap}}` | `groupedItems`, `groups`, `isRelational`, `canReorder*`, `change`, `changeGroupSort`, `addGroup`, `editGroup`, `deleteGroup`, `fieldGroups`, `userFieldType`, `ungroupedDisabled` | số đếm tương đối | nhóm, tiêu đề nhóm, ảnh, fit, tiêu đề, text, ngày, tag, user, chưa nhóm |
@@ -67,7 +67,7 @@ Giá trị mặc định và tên khóa là của Directus 11.17.4; preset ghi r
 | Kéo thả | Đường bàn phím |
 |---------|----------------|
 | Sắp xếp tay bảng | menu dòng "Lên", "Xuống" (`BoSortableList` 013) |
-| Thứ tự cột, độ rộng | menu header "Chuyển trái", "Chuyển phải"; độ rộng: ô nhập trong menu header |
+| Thứ tự cột, độ rộng | menu header "Chuyển trái", "Chuyển phải", "Ghim cột" / "Bỏ ghim cột" (D-241); độ rộng: ô nhập trong menu header |
 | Thẻ kanban | menu thẻ "Chuyển sang nhóm…" (submenu), "Lên", "Xuống" |
 | Cột kanban | menu cột "Chuyển trái/phải" |
 | Sự kiện calendar | sửa ngày trong form item (không UI thêm) |

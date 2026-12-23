@@ -28,6 +28,10 @@ element has the focus-visible recipe. "Changed" lines say what differs from Tail
 - Global CSS that styles classes the app's own templates also carry goes in a layer below `utilities` (the Material
   Symbols font rule in `base`, the shim `.type-*` / `.form-grid` in `components`): unlayered CSS beats every utility, so
   `hidden` on an icon did nothing (2026-10-23). Third-party CSS for the library's own elements stays as shipped.
+- Scroll areas use the utility `custom-scrollbar` (`theme.css`): 6px, thumb `gray-200`, in dark `gray-700`, the corner
+  between two scrollbars transparent. Changed 2026-12-24: TailAdmin's `dark:bg-gray-700` on the
+  `::-webkit-scrollbar-thumb` itself never matches in chromium, so the thumb stayed `gray-200` in dark. A dark color of a
+  scrollbar goes in `@variant dark` on the element, around the pseudo-element.
 - Surfaces that content scrolls under (the CodeMirror gutter) use an opaque background in dark mode, not a
   `white/[0.03]` tint.
 
@@ -1161,12 +1165,13 @@ Built: `components/BoTable.vue`, `components/BoPagination.vue`,
   keyboard path = Move left / Move right, announced in a polite live region. Deviation: native HTML drag and drop on the
   header instead of vuedraggable on the header row, so the rows keep the only Draggable.
 - Pinned columns (D-241, owner 2026-12-24; column `pinned`, the caller puts them first): the drag handle, select and
-  pinned cells are `position: sticky` with an inline `inset-inline-start`, `z-2` in the row, `thead` `z-4`, the table
-  `isolate`. They take the row color (`bg-inherit`), so the rows are opaque then: `bg-white dark:bg-gray-dark`, hovered or
-  selected `bg-gray-50 dark:bg-gray-800`; header cells `bg-white dark:bg-gray-900`. Edge after the last one: a 1 px line,
-  `gray-300 dark:gray-700` (`after:`, a border of a collapsed table does not move with a sticky cell). A header is dropped
-  among the pinned or among the other columns only. A cell, link or button that gets the focus by keyboard scrolls out
-  from under them. Without a pinned column the table is unchanged.
+  pinned cells are `position: sticky` with an inline `inset-inline-start`, `z-2` in the row (`z-3` with an open editor,
+  which may be wider than its cell), `thead` `z-4`, the table `isolate`. They take the row color (`bg-inherit`), so the
+  rows are opaque then: `bg-white dark:bg-gray-dark`, hovered or selected `bg-gray-50 dark:bg-gray-800`; header cells
+  `bg-white dark:bg-gray-900`. Edge after the last one: a 1 px line, `gray-300 dark:gray-700` (`after:`, a border of a
+  collapsed table does not move with a sticky cell). A header is dropped among the pinned or among the other columns
+  only. A cell, link or button that gets the focus by keyboard scrolls out from under them. Without a pinned column the
+  table is unchanged.
 - Add column: the `header-append` cell holds an `ICON_BTN` `add` (`aria-label` and `title` `add_field`) opening a
   `POPOVER` (`w-80`, `align="end"`) with `FieldList` (fields already shown are disabled).
 - Manual sort: the 013 row drag handle; while the table is sorted manually each row also has a row menu (`ICON_BTN`

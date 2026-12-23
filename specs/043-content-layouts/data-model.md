@@ -60,7 +60,7 @@ Cùng khóa và cùng nghĩa với layout bảng (`tabular/types.ts`), dưới k
 
 | Nơi | Khóa |
 |---|---|
-| `layout_options` | `widths`, `align`, `spacing` |
+| `layout_options` | `widths`, `align`, `spacing`, `pinned` (D-241) |
 | `layout_query` | `fields`, `sort`, `page`, `limit` |
 
 ## 2. State chỉ có trên trang (không lưu)
