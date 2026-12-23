@@ -7,7 +7,7 @@
 
 **Trạng thái**: plan viết xong, chưa có phép đo nào được chạy. Câu có nhãn `[Inference]` là suy ra từ code đã đọc; câu
 có nhãn `[Unverified]` là chưa có nguồn. Chủ dự án kiêm chủ thiết kế duyệt ngày 2026-12-23: D-239, D-239.2, các điểm 1
-và 3 đến 23 của bảng "Điểm chủ dự án duyệt", recipe Q-61, Q-63 và Q-62 trừ câu 3. Còn chờ: D-239.1 (điểm 2, sau M1) và
+và 3 đến 23 của bảng "Điểm chủ dự án duyệt", recipe Q-61, Q-63 và Q-62 trừ câu 3. D-239.1 (điểm 2) duyệt sau M1, cùng ngày. Còn chờ:
 Q-62 câu 3 (sau M3).
 
 ## Summary
@@ -103,7 +103,7 @@ ngày 2026-12-23; bản 3.5.0 chỉ đổi Nguyên tắc IX về tiền tố met
 - [x] VIII. PASS: không biến môi trường mới.
 - [x] IX. PASS: chuỗi và docs không có chữ Directus; id `bo-*` là id mới của Backoffice; comment viết "DR".
 - [x] X. PASS: coverage web từ 60% (test ở contracts/tests.md); không gửi email; khác biệt D-239..D-239.2 ghi ở spec
-  (D-239, D-239.2 duyệt 2026-12-23; D-239.1 chờ M1); không đo so hiệu năng với Directus vì API không đổi.
+  (D-239, D-239.1, D-239.2 duyệt 2026-12-23); không đo so hiệu năng với Directus vì API không đổi.
 - [x] XI. PASS: không mục nào thuộc danh sách ngoài phạm vi; không cài extension layout của Directus.
 - [x] XII. PASS với ba câu hỏi mở. Lúc viết plan mới đọc `design-system/README.md`, một phần `component-specs.md`,
   `layout-patterns.md` §14 và `qa/handoff-checklist.md`; `/speckit.analyze` ghi đó là thiếu so với Nguyên tắc XII. Đã
@@ -116,7 +116,7 @@ ngày 2026-12-23; bản 3.5.0 chỉ đổi Nguyên tắc IX về tiền tố met
 D-239..D-239.2 (tech lead), Q-61..Q-63 (chủ thiết kế), và các thay đổi ở component dùng chung (`BoTable` chế độ lưới,
 `BoSortableList` mục menu thêm, `useEditsGuard` tùy chọn mới), đều mặc định tắt. Plan không xin ngoại lệ a11y: kéo thả
 của Tree có menu bàn phím, biểu đồ của Timeline có chế độ Bảng. Hai nhóm sau và D-239, D-239.2 đã được duyệt ngày
-2026-12-23; D-239.1 chờ M1, Q-62 câu 3 chờ M3.
+2026-12-23; D-239.1 duyệt sau M1, Q-62 câu 3 còn chờ.
 
 ## Project Structure
 

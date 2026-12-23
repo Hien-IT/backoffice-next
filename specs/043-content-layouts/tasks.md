@@ -12,7 +12,7 @@ description: "Danh sách task cho feature 043: ba layout nội bộ của Conten
 
 **Trạng thái duyệt (2026-12-23)**: lúc viết file này chưa điểm nào được duyệt. Cùng ngày, chủ dự án kiêm chủ thiết kế
 duyệt: D-239, D-239.2; điểm 1 và 3 đến 23 của bảng "Điểm chủ dự án duyệt" ở `plan.md` (theo đề xuất); recipe Q-61, Q-63
-và Q-62 trừ câu 3 (câu trả lời ở `contracts/web.md` §6). Còn chờ: D-239.1 (sau M1) và Q-62 câu 3 (sau M3). M2 và SC-002
+và Q-62 trừ câu 3 (câu trả lời ở `contracts/web.md` §6). D-239.1 duyệt sau M1, cùng ngày. Còn chờ: Q-62 câu 3 (sau M3). M2 và SC-002
 đo trên 10 triệu dòng (Nguyên tắc X). Các câu của spec phụ thuộc vào việc duyệt đã được sửa. Ba task cổng (T002, T044,
 T056) nay chỉ kiểm phần còn chờ và phép đo.
 

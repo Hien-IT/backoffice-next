@@ -151,7 +151,7 @@ câu hỏi mở. Cặp màu mới của một recipe được duyệt thì thêm
 **Kết quả duyệt** (chủ dự án kiêm chủ thiết kế, 2026-12-23). Cột "Đề xuất" của các bảng dưới đây là câu trả lời, trừ
 các chỗ ghi khác:
 
-- Q-61: cả tám câu theo đề xuất. Khi viết, câu 3 làm khác một điểm, chờ chủ thiết kế xem: khung viền đứt chỉ hiện trong
+- Q-61: cả tám câu theo đề xuất. Khi viết, câu 3 làm khác một điểm, chủ thiết kế duyệt cùng ngày: khung viền đứt chỉ hiện trong
   lúc đang kéo một dòng và lúc thường không chiếm chiều cao, vì mỗi nút lá đều có một vùng thả như vậy.
 - Q-62: câu 1 chọn thanh công cụ trong layout như calendar (đề xuất ban đầu là header trang; dòng của bảng đã sửa); câu
   5 chọn error-500; câu 10 chọn dòng bấm được; câu 2, 4, 6, 7, 8, 9 theo đề xuất; câu 3 chờ phép đo M3, chưa duyệt.

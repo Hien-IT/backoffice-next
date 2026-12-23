@@ -2610,7 +2610,8 @@ layout-patterns §12 (Q-20), Checkbox, BoInfo, Notice, Pagination, the item draw
 - Children: `mt-2 ms-2 ps-4 border-s border-gray-100 dark:border-gray-800`, the values of the Data Model rows.
 - Dropping into an item without open children (question 3): its empty list is a drop target of no layout height; while a
   row is dragged it shows the dashed frame of D-131 (`rounded-lg border border-dashed border-gray-300
-  dark:border-gray-700`). Not shown at rest: every leaf of the tree would have one.
+  dark:border-gray-700`). Not shown at rest (approved 2026-12-23): every leaf of
+  the tree would have one.
   Over a row, the top and middle are the place before or after it, the bottom edge its children (empty lists take a drop
   from 4 px, not the 20 px of the Data Model tree, which covered the place between two rows).
 - Row menu: Move up, Move down (only in a fully loaded level of a collection with a manual sort field), Indent, Outdent,

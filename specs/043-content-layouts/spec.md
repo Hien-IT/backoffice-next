@@ -29,7 +29,7 @@ Chart; mọi thay đổi ở API." (bản đầy đủ: khối `/speckit.specify
 - Chủ dự án chốt hai điểm ngày 2026-12-23 trước khi viết spec và mười hai điểm ở hai lượt `/speckit.clarify` cùng ngày
   (mục "Clarifications"). Mười hai điểm chờ ở Assumptions đều đã chốt; chi tiết mới của dòng thêm tại chỗ (FR-039,
   FR-044a đến FR-044c) được chủ dự án duyệt ngày 2026-12-23 sau `/speckit.plan`.
-- D-239, D-239.2: chủ dự án duyệt ngày 2026-12-23. D-239.1 chờ số đo của lượt 1 rồi mới duyệt.
+- D-239, D-239.2: chủ dự án duyệt ngày 2026-12-23. D-239.1: duyệt theo số đo M1, cùng ngày.
 - Recipe Q-61 (Tree) và Q-63 (Spreadsheet): chủ dự án kiêm chủ thiết kế duyệt ngày 2026-12-23. Q-62 (Timeline): duyệt
   cùng ngày, trừ câu 3 (hình của mốc) chờ phép đo M3. Câu trả lời ở [contracts/web.md](./contracts/web.md) §6.
 - Lượt 1 đã đo M1 đến M4 (2026-12-23, research.md mục "Kết quả đo lượt 1"). Câu dựa trên đọc code mà chưa chạy thử có
@@ -599,7 +599,7 @@ Sau `/speckit.analyze` 2026-12-23 (chủ dự án: "Sửa tất cả"):
 
 Duyệt sau `/speckit.plan` (chủ dự án kiêm chủ thiết kế, 2026-12-23: "Duyệt các điểm chờ"):
 
-- D-239 và D-239.2 được duyệt, loại `doc`. D-239.1 chờ phép đo M1.
+- D-239 và D-239.2 được duyệt, loại `doc`. D-239.1 chờ phép đo M1 (duyệt cùng ngày, sau khi lượt 1 viết xong).
 - Bảng "Điểm chủ dự án duyệt" của plan: điểm 1 và 3 đến 23 được duyệt theo đề xuất; điểm 2 là D-239.1.
 - Q-61 Tree: cả tám câu theo đề xuất; cây là danh sách lồng nhau như trang Data Model.
 - Q-62 Timeline: thanh công cụ nằm trong layout như calendar (đề xuất ban đầu của plan là header trang); vạch "hôm nay"
