@@ -197,6 +197,8 @@ test(
 
 		await page.reload();
 		table = await waitForTable(page);
+		// Firefox keeps the sideways scroll of the click on Status over a reload.
+		await table.evaluate((element) => (element.parentElement!.scrollLeft = 0));
 		const status = table.getByRole('columnheader', { name: 'Status' });
 		const title = table.getByRole('columnheader', { name: 'Title' });
 		const start = (await status.boundingBox())!;
