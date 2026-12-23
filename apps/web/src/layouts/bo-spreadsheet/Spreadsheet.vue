@@ -118,6 +118,9 @@ function onDblclick(event: MouseEvent) {
 	if (cell && !target.closest('[data-grid-editor]')) edit(cell);
 }
 
+/** The row that was edited when the mouse button went down: its editor is closed again by the time of the click. */
+let editedOnPress: PrimaryKey | undefined;
+
 /** One click edits a cell of a new row; the empty row is one button ("Add Item") that opens its first cell. */
 function onClick(event: MouseEvent) {
 	const target = event.target as HTMLElement;
@@ -125,8 +128,8 @@ function onClick(event: MouseEvent) {
 	if (!row || target.closest('[data-grid-editor], button')) return;
 
 	const cell = target.closest<HTMLElement>('td[data-grid-col]');
-	if (props.isEmptyRow(keyOf(row))) editFirst(keyOf(row));
-	else if (cell && props.isNewRow(keyOf(row))) edit(cell);
+	if (props.isEmptyRow(keyOf(row)) && editedOnPress !== keyOf(row)) editFirst(keyOf(row));
+	else if (cell && props.isNewRow(keyOf(row))) props.startEdit(keyOf(row), cell.dataset['gridCol']!);
 }
 
 async function closeEditor(accept: boolean, focus: 'cell' | 'next' | 'previous' | null) {
@@ -330,6 +333,7 @@ const ROW_BTN =
 			:class="ADD_ROW"
 			@keydown.capture="gridMode && onKeydown($event)"
 			@focusin="gridMode && ((refocus = false), onFocusin($event))"
+			@mousedown.capture="editedOnPress = editing?.key"
 			@click.capture="gridMode && onClick($event)"
 			@dblclick="gridMode && onDblclick($event)"
 		>

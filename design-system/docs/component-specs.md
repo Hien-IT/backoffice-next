@@ -2690,7 +2690,8 @@ column widths and pagination, the form interfaces, Notice, the Discard dialog of
   icon `add` in the select column and `spreadsheet_add_item` in the first cell, over the empty cells after it, both
   `font-medium text-brand-600 dark:text-brand-400`; hover tints the whole row `bg-brand-50 dark:bg-brand-500/10` with a
   pointer. A click anywhere in it, or Enter, F2 or typing in its first cell, opens the first text or number cell; the
-  label is away while the row is edited. No text such as "Type here" and no dashed frame.
+  label is away while the row is edited, and a click on another cell then opens that cell. No text such as "Type here"
+  and no dashed frame.
 - New rows: a row that was added reads "New" (`text-theme-xs font-medium text-brand-600 dark:text-brand-400`) in the
   select column and has a `close` button in the `item-append` column. One click or typing edits its cells; the cells of
   an item keep double click, Enter and F2.

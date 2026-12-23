@@ -482,6 +482,24 @@ describe('new rows', () => {
 		},
 	);
 
+	test('"Add Item" being edited: a click on another cell opens that one, or none when it cannot be edited', async () => {
+		await mountGrid();
+		await userEvent.click(cell(3, 'title'));
+		await vi.waitFor(() => expect(cell(3, 'title').contains(document.activeElement)).toBe(true));
+
+		for (const field of ['amount', 'date_published']) {
+			await userEvent.click(cell(3, field));
+			await vi.waitFor(() => expect(cell(3, field).contains(editor())).toBe(true));
+			await vi.waitFor(() => expect(editor()!.contains(document.activeElement)).toBe(true));
+		}
+
+		// The open editor is wider than its cell: the end of the next one is free.
+		await userEvent.click(cell(3, 'author'), { position: { x: 130, y: 20 } });
+		await vi.waitFor(() => expect(tableRows()[3]!.textContent).toContain('Add Item'));
+		expect(editor()).toBeNull();
+		expect(tableRows()).toHaveLength(4);
+	});
+
 	test('one click edits a cell of a row that was added', async () => {
 		await mountGrid();
 		await userEvent.click(cell(3, 'title'));
