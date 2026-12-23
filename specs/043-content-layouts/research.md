@@ -131,11 +131,15 @@ hỏi Q-61.
 
 | Thao tác | Request | Điều kiện |
 |---|---|---|
-| Đổi thứ tự trong cùng cha | `POST /utils/sort/:c` `{ item, to }` (như `use-items.ts:279-290`) | collection có `sort_field`, `sortAllowed` (`useCollectionPermissions`), cây không sắp theo field khác |
-| Chuyển sang cha khác hoặc ra gốc | `PATCH /items/:c/:id` `{ <parent>: <id cha mới hoặc null> }`; nếu có `sort_field` và cấp đích đã nạp, không rỗng: sau đó `POST /utils/sort/:c` | quyền sửa field cha |
+| Đổi thứ tự trong cùng cha | `PATCH /items/:c` thân mảng `{ <pk>, <sort_field> }` cho các anh em có số thay đổi | collection có `sort_field`, `sortAllowed` (`useCollectionPermissions`), cấp đã nạp hết |
+| Chuyển sang cha khác hoặc ra gốc | cùng `PATCH` mảng đó, dòng của nút có thêm `<parent>`; cấp đích chưa nạp hết hoặc không có quyền sắp xếp thì chỉ có `<parent>` | quyền sửa field cha |
 
-- Thứ tự PATCH rồi sort: PATCH là thay đổi chính. PATCH lỗi thì chưa có gì được ghi. Sort lỗi sau khi PATCH thành công
-  thì hiện lỗi và nạp lại cấp đích (item đã ở cha mới, vị trí theo server).
+- Một request cho một thao tác (đổi 2026-12-23, sau khi đánh giá checklist data-safety; bản trước: `PATCH` rồi
+  `POST /utils/sort`). Lý do: `/utils/sort` đánh số lại từng dòng của cả collection khi field sắp xếp có số trùng
+  (`utils.service.ts:91-101`; Directus có cùng đoạn), và số trùng là bình thường vì interface cây của 013 đánh số từ 0
+  trong từng cha (`NestedDraggable.vue:188-193`). Với một request, cha và thứ tự được ghi hoặc bị từ chối cùng nhau
+  ([Inference] một transaction; M4 đo). Đánh đổi: mỗi anh em đổi số là một dòng activity và revision, và luật theo item
+  của một anh em có thể làm cả thao tác bị từ chối.
 - Quyền sửa một field: chưa có hàm `(collection, field, 'update')`. Dùng mẫu của
   `use-permissions/collection/lib/is-sort-allowed.ts` (admin, hoặc `getPermission(collection, 'update')` cùng
   `isFieldAllowed`). Field cha có `meta.readonly` cũng tắt kéo thả.
@@ -144,8 +148,11 @@ hỏi Q-61.
 - Chặn thả vào con cháu (FR-019): một hàm `isDescendant(target, node)` trên các nút đã nạp, kiểm trước khi gửi (có test
   unit). [Inference] SortableJS 1.14.0 cũng chặn ở DOM (`Sortable.js:1983`, `dragEl.contains(evt.target)`) vì danh sách
   con nằm trong `<li>` đang kéo; chưa có test nào khẳng định, lượt 1 thêm một ca test trình duyệt.
-- Thả vào một nút đang đóng mà chưa nạp con: item vào cuối cấp đó (chỉ PATCH), rồi nút mở ra.
+- Thả vào một nút đang đóng mà chưa nạp con: item vào cuối cấp đó (chỉ ghi field cha), rồi nút mở ra.
 - Chế độ chọn (drawer) và chế độ phẳng: `disabled` trên `BoSortableList`, không có menu di chuyển.
+- "Chuyển vào…": `DrawerCollection` chọn một item; kiểm chuỗi cha của đích trước khi ghi (contracts/web.md §2.2). Cần vì
+  Indent chỉ vào nút đứng ngay trước: collection không có `sort_field` thì không có Move up, Move down, nên nút đầu của
+  một cấp không vào được nút đứng sau nó bằng bàn phím.
 
 ### R4.4 Field cha, sắp xếp, trạng thái mở
 
@@ -258,7 +265,8 @@ trỏ tới lỗi của ô. Chiều cao: `boolean` cao `h-11` (44px), dòng củ
 
 ### R6.4 Giữ tạm và Lưu (FR-038..FR-040, FR-044)
 
-- `edits: Record<khóa chính, Record<field, giá trị>>`; giá trị bằng giá trị gốc thì bỏ khỏi `edits`.
+- `edits: Record<khóa chính, Record<field, giá trị>>`; giá trị bằng giá trị gốc (sau khi đưa
+  về kiểu của field, FR-040) thì bỏ khỏi `edits`.
   `created: Item[]` với khóa tạm. Cả hai chỉ ở state của layout, không vào preset.
 - Lưu: (1) kiểm ở client, (2) `POST /items/:c` thân là mảng các dòng mới, (3) `PATCH /items/:c` thân là mảng
   `{ <pk>: id, ...field đã đổi }`. Bước 2 lỗi thì không gửi bước 3. Sau cùng `refresh()`.
@@ -299,8 +307,8 @@ route, nhưng route đọc được state của layout qua `layoutRef.value?.sta
 | Đổi trang, sắp xếp, số dòng mỗi trang | layout tự hỏi trước khi đổi `layoutQuery` |
 | Đổi tìm kiếm, bộ lọc, layout, xóa bộ lọc, đặt lại preset | route gọi `await layoutRef.state.confirmDiscard?.()` trước khi áp; layout khác không có hàm này nên không đổi gì |
 | Hộp hỏi | một `BoDialog` trong `Spreadsheet.vue`, chuỗi có sẵn `unsaved_changes`, `keep_editing`, `discard_changes` |
-| Nút xóa, lưu trữ, sửa hàng loạt (FR-042a) | route tắt khi `layoutRef.state.hasEdits`, kèm lời giải thích |
-| Tự làm mới (FR-045) | `refresh()` thay `items`; `edits` theo khóa chính và `created` không bị đụng tới |
+| Nút xóa, lưu trữ, sửa hàng loạt, import, chạy flow bằng tay (FR-042a) | route tắt khi `layoutRef.state.hasEdits`; chữ giải thích trên thanh Lưu. Sắp xếp tay bằng kéo dòng: layout tự tắt |
+| Tự làm mới (FR-045) | `refresh()` thay `items`; `edits` theo khóa chính và `created` không bị đụng tới; dòng có thay đổi mà không còn trong kết quả mới thì giữ bản đang có và hiện kèm dấu |
 | Drawer chọn item | không có ô sửa, không có dòng trống, không có hộp hỏi (FR-008a) |
 
 [Inference] `use-navigation-guard.ts` gắn `beforeunload` vào `document`, trong khi trình duyệt phát sự kiện đó ở
@@ -336,7 +344,7 @@ Chạy trước khi viết layout đầu tiên. Kết quả ghi vào file này (
 | M1 | Directus app mở preset có `layout = bo-tree` (preset của user, của role, global): trang hiện gì, ô Layout hiện gì, đổi về layout khác được không, lỗi console, app có ghi gì vào preset không | ca E2E ở proxy-directus bằng `helpers/directus-app.ts` (FR-054); kết quả ghi vào D-239.1 | trang collection của Directus app không dùng được và không đổi layout lại được |
 | M2 | Ba request của Tree (cấp gốc, con của một nút, nút nào có con) trên Postgres, bảng tự tham chiếu 10 triệu dòng (Nguyên tắc X; chủ dự án 2026-12-23, bản đầu ghi 1 triệu), có và không có index trên field cha; dạng trả về của `aggregate` + `groupBy` ở Backoffice và Directus; với một role chỉ đọc được một phần item: item có cha không đọc được hiện ở đâu | seed bằng SQL `generate_series` trên Postgres của môi trường parity; thời gian qua API và `EXPLAIN ANALYZE` | có index mà một request trên 2 giây (SC-002), hoặc hai API trả dạng khác nhau |
 | M3 | apexcharts `rangeBar` với 100, 500, 2000 thanh: thời gian vẽ, sự kiện bấm (có `MouseEvent`), formatter nhãn trục dọc, cách vẽ mốc, chiều cao biểu đồ | test trình duyệt (chromium) dựng biểu đồ trực tiếp | 500 thanh vẽ trên 2 giây, hoặc không có sự kiện bấm theo thanh |
-| M4 | `PATCH /items/:c` và `POST /items/:c` thân mảng có một dòng sai (bắt buộc, unique, không có quyền) ở Backoffice và Directus: cả lô có bị hoàn lại không, lỗi có nêu dòng không | request trực tiếp vào hai app của môi trường parity | một dòng của lô được ghi khi lô lỗi, hoặc hai API khác nhau |
+| M4 | `PATCH /items/:c` và `POST /items/:c` thân mảng có một dòng sai (bắt buộc, unique, không có quyền) ở Backoffice và Directus: cả lô có bị hoàn lại không, lỗi có nêu dòng không; flow kiểu action của các dòng đứng trước dòng lỗi có chạy không (chỉ ghi lại, không phải điều kiện dừng) | request trực tiếp vào hai app của môi trường parity | một dòng của lô được ghi khi lô lỗi, hoặc hai API khác nhau |
 
 Ngưỡng 2 giây của M3 là đề xuất của plan (spec chỉ nói "không đạt thì dừng"); chủ dự án duyệt.
 
@@ -359,7 +367,7 @@ tạo riêng mỗi lần chạy, một ca Directus app ở proxy-directus.
 ## R11. Docs (033)
 
 `apps/web/src/docs/content/guides/content.md` và bản `en/`: ba mục mới (Tree, Timeline, Spreadsheet) sau "Xem, tìm và
-lọc", mỗi mục nêu điều kiện dữ liệu, cách dùng, giới hạn G-1..G-6. Ảnh bằng `docs:shots`
+lọc", mỗi mục nêu điều kiện dữ liệu, cách dùng, giới hạn G-1..G-7. Ảnh bằng `docs:shots`
 (`apps/web-e2e/src/docs-shots/content.shots.ts`), hai ngôn ngữ. Mỗi layout một ảnh (SC-011). Không có chữ Directus.
 
 ## R12. Không có parity, deploy, benchmark

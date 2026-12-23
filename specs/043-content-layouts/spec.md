@@ -90,7 +90,8 @@ thái trước.
 4. **Given** collection không có field sắp xếp tay, **When** người dùng kéo một nút, **Then** chỉ đổi cha được; không có
    chỗ thả để đổi thứ tự giữa các anh em.
 5. **Given** người dùng chỉ dùng bàn phím, **When** họ mở menu của một nút, **Then** có các mục tương đương mọi thao tác
-   kéo thả: lên, xuống (khi có field sắp xếp tay), chuyển vào nút đứng trước, chuyển ra ngoài một cấp, chuyển ra gốc.
+   kéo thả: lên, xuống (khi có field sắp xếp tay), chuyển vào nút đứng trước, chuyển vào một nút bất kỳ ("Chuyển vào…"),
+   chuyển ra ngoài một cấp, chuyển ra gốc.
 6. **Given** người dùng không có quyền sửa field cha, **When** cây hiện, **Then** không có tay kéo và menu không có mục
    đổi cha; không có quyền sửa field sắp xếp thì không có mục đổi thứ tự.
 7. **Given** API từ chối một lần lưu, **When** câu trả lời về, **Then** nút trở về vị trí cũ và lời báo lỗi hiện ra.
@@ -255,6 +256,7 @@ app, rồi mở lại ở Backoffice.
 - Tree: người khác đổi cây trong lúc mình đang xem: cây chỉ đúng sau khi nạp lại; một lần thả dựa trên dữ liệu cũ vẫn
   gửi và API quyết định.
 - Tree: thả một nút vào nút đang đóng: nút được chuyển; nút đích hiện là có con.
+- Tree: item trong một cấp chưa có số thứ tự hoặc có số trùng: lần đổi thứ tự đầu tiên ở cấp đó đánh số lại cả cấp.
 - Timeline: ngày kết thúc trước ngày bắt đầu: hiện thành một mốc ở ngày bắt đầu.
 - Timeline: field bắt đầu và field kết thúc khác kiểu (`date` và `dateTime`): cả hai dùng được; múi giờ như calendar.
 - Timeline: item rất dài, bắt đầu trước và kết thúc sau khoảng đang xem: thanh phủ hết khoảng, có dấu cho biết còn tiếp
@@ -272,6 +274,9 @@ app, rồi mở lại ở Backoffice.
 - Spreadsheet: người dùng có quyền tạo nhưng không có quyền sửa: dòng trống vẫn có; ô của item đã có chỉ hiện giá trị.
 - Spreadsheet: quyền theo từng item (luật của policy) chỉ biết khi lưu: ô vẫn sửa được. [Inference] API từ chối thì chỉ
   có lời báo chung, vì lỗi quyền của API không nêu item và field (research R6.5, FR-041); lượt 1 đo ở M4.
+- Spreadsheet: flow và hook chạy theo từng item của lô. [Inference] Ở phần sửa, khi một item bị từ chối thì flow kiểu
+  action của các item đứng trước có thể đã chạy dù dữ liệu được hoàn lại (đọc `updateBatch` ở cả hai API); lượt 1 đo ở
+  M4. Điều này cũng áp cho lần chuyển nút của Tree.
 - Spreadsheet: giá trị rỗng của field bắt buộc: báo ở ô trước khi lưu khi app biết được; nếu không, API báo.
 - Chung: preset có layout mới mà layout thiếu field phù hợp (field đã bị xóa): lời báo của FR-006, không lỗi.
 - Chung: màn hình hẹp (768px): ba layout không làm trang cuộn ngang; phần rộng tự cuộn bên trong.
@@ -317,20 +322,29 @@ app, rồi mở lại ở Backoffice.
 - **FR-013**: Mỗi nút PHẢI hiện tiêu đề theo một template hiển thị (mặc định là template hiển thị của collection) và một
   dòng phụ tùy chọn theo template thứ hai. Tree không có nhiều cột (chủ dự án, clarify 2026-12-23).
 - **FR-014**: Cây PHẢI nạp theo cấp: ban đầu chỉ các item có field cha rỗng; con của một nút nạp khi mở nút đó. Mỗi cấp
-  nạp 100 item mỗi lần và có nút nạp thêm (chủ dự án, clarify 2026-12-23). Mỗi nút PHẢI biết mình có con hay không trước khi mở.
+  nạp 100 item mỗi lần và có nút nạp thêm (chủ dự án, clarify 2026-12-23). Mỗi nút PHẢI biết mình có con hay không trước
+  khi mở. Focus ở lại nút nạp thêm; lần nạp cuối làm nút biến mất thì focus sang item đầu tiên vừa nạp.
 - **FR-015**: Thứ tự anh em: theo field sắp xếp tay của collection nếu có; nếu không, theo field và chiều chọn ở tùy
   chọn (mặc định khóa chính, tăng dần).
 - **FR-016**: Trạng thái mở, đóng của nút KHÔNG lưu vào preset; mở lại trang thì mọi nút đóng.
 - **FR-017**: Người có quyền sửa field cha PHẢI kéo thả được một nút sang cha khác hoặc ra gốc; thay đổi lưu ngay.
 - **FR-018**: Khi collection có field sắp xếp tay và người dùng có quyền sửa nó, người dùng PHẢI kéo thả được để đổi thứ
   tự giữa các anh em. Không có field sắp xếp tay thì không đổi thứ tự được.
+  Thứ tự lưu bằng cách đánh số lại field sắp xếp của các anh em trong cấp đó, và chỉ của cấp đó. Cấp chưa nạp hết item
+  thì chưa đổi được thứ tự trong cấp; chuyển một nút vào cấp như vậy chỉ ghi field cha.
 - **FR-019**: App PHẢI chặn việc thả một nút vào chính nó hoặc vào con cháu của nó, trước khi gửi request, dựa trên các
-  nút đang hiện.
+  nút đang hiện. Với mục "Chuyển vào…" (FR-020), đích có thể chưa hiện trên cây, nên app PHẢI đọc chuỗi cha của đích và
+  từ chối khi gặp chính nút đang chuyển, hoặc khi chuỗi đó không đọc được tới
+  gốc (thiếu quyền, hoặc vòng lặp có sẵn).
 - **FR-020**: Mọi thao tác kéo thả của Tree PHẢI có cách làm tương đương bằng bàn phím qua menu của nút (lên, xuống,
-  chuyển vào nút đứng trước, chuyển ra ngoài một cấp, chuyển ra gốc).
-- **FR-021**: Khi API từ chối một lần lưu của Tree, cây PHẢI trở về trạng thái trước và hiện lời báo lỗi. Ca riêng: ghi
-  field cha xong mà lần sắp xếp bị từ chối thì item ở cha mới, vị trí theo server, cấp đích nạp lại và có lời báo; ở ca
-  này chỉ phần vị trí không được ghi (chủ dự án, 2026-12-23).
+  chuyển vào nút đứng trước, chuyển vào một nút bất kỳ, chuyển ra ngoài một cấp, chuyển ra gốc). Mục "Chuyển vào…" mở
+  drawer chọn item có sẵn, chọn một item làm cha mới (chủ dự án, 2026-12-23: không có mục này thì collection không có
+  field sắp xếp tay có những lần kéo thả mà bàn phím không làm được).
+- **FR-021**: Khi API từ chối một lần lưu của Tree, cây PHẢI trở về trạng thái trước và hiện lời báo lỗi. Trạng thái trước
+  gồm: field cha, vị trí, số con và trạng thái mở của hai cấp bị ảnh hưởng. Đổi cha và đổi thứ tự của một thao tác PHẢI
+  gửi trong một request, nên không có ca ghi field cha xong mà thứ tự bị từ chối (chủ dự án, 2026-12-23; bản trước gửi
+  hai request). [Inference] Điều này dựa trên việc API ghi một lô trong một transaction; lượt 1 đo ở M4.
+- **FR-021a**: Khi một lần lưu của Tree chưa xong, kéo thả và các mục di chuyển PHẢI bị khóa tới khi có kết quả.
 - **FR-022**: Khi đang tìm kiếm hoặc có bộ lọc, Tree PHẢI hiện các item khớp thành danh sách phẳng (không thụt cấp, có
   phân trang như layout bảng) kèm lời báo rằng cây đang tắt vì đang lọc; không kéo thả, không menu di chuyển (chủ dự án,
   clarify 2026-12-23). Bỏ tìm kiếm và bộ lọc thì cây hiện lại.
@@ -350,10 +364,12 @@ app, rồi mở lại ở Backoffice.
 - **FR-028**: Timeline chỉ nạp item giao với khoảng đang xem. Khi số item vượt giới hạn một lần nạp, layout PHẢI hiện
   lời báo; không bỏ item mà không báo. Giới hạn là 500 item cho khoảng đang xem
   (chủ dự án, clarify 2026-12-23); con số chỉ đổi sau khi báo chủ dự án, nếu lượt 1 đo thấy biểu đồ chậm ở 500 thanh.
+  Lời báo PHẢI chỉ cách thấy các item còn lại: chọn mức thời gian ngắn hơn, hoặc lọc.
 - **FR-029**: Bấm một thanh hoặc một mốc PHẢI mở item như ở layout bảng. Bản đầu chỉ xem: không kéo thanh để đổi ngày.
 - **FR-030**: Timeline PHẢI có một bảng thay thế cho người dùng bàn phím và trình đọc màn hình: một chế độ Bảng nhìn
   thấy được, chuyển bằng nút, mỗi item đang hiện một dòng với tiêu đề, ngày bắt đầu, ngày kết thúc; dòng nhận focus, bấm
-  hoặc nhấn Enter, Space là mở item như layout bảng (chủ dự án, 2026-12-23; bản đầu ghi "link mở item").
+  hoặc nhấn Enter, Space là mở item như layout bảng (chủ dự án, 2026-12-23; bản đầu ghi "link mở item"). Khi đã chọn
+  field màu, bảng có thêm cột của field đó, hiện giá trị như layout bảng.
 - **FR-031**: Khi có field màu, thanh mang màu của item; không có màu thì dùng màu của theme. Tiêu đề của item nằm ở
   nhãn dòng, không nằm trên thanh (chủ dự án, 2026-12-23; bản đầu yêu cầu chữ trên thanh đạt AA). Màu không là kênh duy
   nhất mang thông tin.
@@ -382,19 +398,30 @@ app, rồi mở lại ở Backoffice.
   phần sửa bị từ chối, các item mới đã có, thay đổi của item đã có còn nguyên để sửa tiếp, và lời báo PHẢI nói rõ điều
   đó (thứ tự hai phần: chủ dự án duyệt 2026-12-23). [Inference] API ghi một lô trong một transaction; lượt 1 đo cả lô
   sửa và lô tạo ở cả hai API, kết quả khác thì dừng và báo chủ dự án.
-- **FR-040**: Lưu chỉ gửi các field người dùng đã đổi của các item đã đổi.
+- **FR-039a**: Trong lúc đang lưu, nút Lưu, nút Hủy và việc sửa ô PHẢI bị khóa, để một lần bấm không gửi hai lô.
+- **FR-039b**: Khi request Lưu không có trả lời (mất mạng, hết giờ), mọi thay đổi và dòng mới còn nguyên, và lời báo PHẢI
+  nói app không biết dữ liệu đã ghi hay chưa. Lưới PHẢI nạp lại được trước khi cho Lưu lần nữa, để người dùng đối chiếu
+  và bỏ các dòng mới đã được tạo.
+- **FR-040**: Lưu chỉ gửi các field người dùng đã đổi của các item đã đổi. Một ô chỉ tính là đã đổi khi giá trị, sau khi
+  đưa về kiểu của field, khác giá trị gốc; chuỗi rỗng và null là hai giá trị khác nhau.
 - **FR-041**: Lỗi kiểm tra dữ liệu và lỗi quyền của API khi lưu PHẢI hiện ở đúng ô khi API cho biết item và field, kèm
   một lời báo chung; khi API không cho biết ô thì chỉ có lời báo chung. Thay đổi vẫn còn để sửa tiếp. Khi API chỉ nêu
   field mà không nêu item, app đánh dấu ô của field đó ở các dòng có thay đổi ở field đó, và lời báo nói rằng API không
-  nêu dòng (chủ dự án, 2026-12-23; research R6.5).
+  nêu dòng (chủ dự án, 2026-12-23; research R6.5). Lời báo chung có nút đưa focus tới ô lỗi đầu tiên khi có ô được đánh
+  dấu.
 - **FR-042**: Khi còn thay đổi chưa lưu (ô đã đổi hoặc dòng mới), app PHẢI hỏi lại trước khi: rời trang, đổi trang của
-  lưới, đổi sắp xếp, đổi tìm kiếm hoặc bộ lọc, đổi layout, mở bookmark khác.
+  lưới, đổi số dòng mỗi trang, đổi sắp xếp, đổi tìm kiếm hoặc bộ lọc, đổi layout, mở bookmark khác, mở item, đóng tab,
+  bỏ một cột đang có thay đổi chưa lưu. Refresh không hỏi, vì thay đổi được giữ (FR-045). Đổi độ rộng cột, thêm cột hay
+  đổi chỗ cột vẫn ghi vào preset như layout bảng và KHÔNG ĐƯỢC làm mất thay đổi.
 - **FR-042a**: Khi còn thay đổi chưa lưu, các nút xóa, lưu trữ và sửa hàng loạt PHẢI bị tắt, kèm lời giải thích rằng cần
   Lưu hoặc Hủy trước; chúng dùng lại được ngay sau khi Lưu thành công hoặc Hủy (chủ dự án, clarify 2026-12-23; đề xuất
-  ban đầu là hỏi lại).
+  ban đầu là hỏi lại). Import, chạy flow bằng tay và sắp xếp tay bằng kéo dòng cũng bị tắt như vậy. Lời giải thích PHẢI là
+  chữ nhìn thấy được cạnh nút Lưu, không chỉ là tên hay `title` của nút, vì nút bị tắt không nhận focus.
 - **FR-043**: Lưới PHẢI dùng được bằng bàn phím theo mẫu lưới: phím mũi tên chuyển ô, Enter hoặc F2 vào sửa, Enter nhận,
   Esc bỏ; lưới là một điểm dừng Tab của trang: khi không sửa, Tab rời lưới; khi đang sửa một ô, Tab nhận giá trị rồi
-  sang ô sửa được kế tiếp (chủ dự án, 2026-12-23).
+  sang ô sửa được kế tiếp (chủ dự án, 2026-12-23). Trường hợp biên: ở ô không sửa được, Enter và F2 không làm gì; ở ô
+  boolean, Enter vào sửa và Space đổi giá trị; khi bộ chọn ngày hoặc danh sách đang mở, Esc đầu tiên chỉ đóng bộ chọn,
+  Esc tiếp theo bỏ sửa; Ctrl/Cmd + A khi đang sửa chọn hết chữ của ô.
 - **FR-044**: Người có quyền tạo item PHẢI thêm được item mới ngay trên lưới: cuối lưới có một dòng trống, nhập vào các ô
   sửa được tại chỗ của dòng đó là thêm một item chờ lưu; item mới được tạo khi bấm Lưu (chủ dự án, clarify 2026-12-23;
   đề xuất ban đầu là không thêm dòng). Nút tạo item vẫn mở trang item như hiện nay. Người không có quyền tạo, và drawer
@@ -408,18 +435,28 @@ app, rồi mở lại ở Backoffice.
   dùng nút tạo item (chủ dự án duyệt 2026-12-23).
 - **FR-044c**: Sau khi lưu, lưới nạp lại theo sắp xếp và trang hiện tại; một lời báo PHẢI nêu số item đã tạo, vì item
   mới có thể không nằm ở trang đang xem (chủ dự án duyệt 2026-12-23).
-- **FR-045**: Tự làm mới trang KHÔNG ĐƯỢC làm mất thay đổi chưa lưu.
+- **FR-045**: Tự làm mới trang KHÔNG ĐƯỢC làm mất thay đổi chưa lưu. Giá trị gốc của ô đã đổi ở server thì ô vẫn giữ giá
+  trị người dùng nhập. Dòng có thay đổi mà không còn trên trang sau khi làm mới thì vẫn hiện, có dấu riêng, tới khi Lưu
+  hoặc Hủy.
 
 **Chuỗi, tài liệu, thiết kế, a11y**
 
 - **FR-046**: Mọi chuỗi mới PHẢI có en-US và vi-VN.
 - **FR-047**: Trang hướng dẫn Content trong docs (033) PHẢI có mục cho ba layout ở hai ngôn ngữ, có ảnh, và nêu các giới
-  hạn G-1 tới G-6.
+  hạn G-1 tới G-7. Trang PHẢI nói rõ Tree lưu ngay từng thao tác, còn Spreadsheet chỉ lưu khi bấm Lưu.
 - **FR-048**: Giao diện của ba layout chưa có mẫu trong design-system. Plan PHẢI ghi phần chưa có mẫu thành câu hỏi mở
   cho design owner (Q-61 Tree, Q-62 Timeline, Q-63 Spreadsheet: ba recipe riêng, mỗi recipe duyệt trước lượt của
   layout đó; chủ dự án, clarify 2026-12-23) và không tự chọn (Nguyên tắc XII).
 - **FR-049**: Ba layout PHẢI dùng được bằng bàn phím, có nhãn cho mọi điều khiển, giữ thứ tự focus hợp lý, trả focus sau
   khi đóng menu hay hộp thoại, và đạt AA ở sáng và tối. Ngoại lệ, nếu có, PHẢI được chủ dự án duyệt và ghi vào spec.
+- **FR-049a**: Thứ tự focus: thanh công cụ của layout (Timeline) hoặc thanh Lưu (Spreadsheet), rồi vùng chính, rồi phân
+  trang. Trong một dòng của Tree: ô chọn, tiêu đề, nút mở đóng, menu. Sau khi Lưu thành công, focus về ô đang chọn của
+  lưới; Lưu lỗi thì về lời báo; đóng hộp hỏi lại thì về nơi đã mở nó.
+- **FR-049b**: Trình đọc màn hình PHẢI được báo khi: một nút được chuyển, một cấp nạp xong, khoảng đang xem của Timeline
+  đổi, số thay đổi chưa lưu đổi, Lưu lỗi. Vùng đang nạp có `aria-busy`; layout rỗng có lời báo. Mỗi ô của lưới có tên
+  gồm tên cột; dòng mới có tên riêng; ô không sửa được có `aria-readonly`.
+- **FR-049c**: Ngoại lệ a11y (chủ dự án duyệt 2026-12-23): tay đổi độ rộng cột của Spreadsheet chỉ dùng chuột, như layout
+  bảng. Tay kéo của Tree chỉ dùng chuột và không phải ngoại lệ, vì menu của nút làm được mọi việc của nó (FR-020).
 - **FR-050**: Ba layout KHÔNG ĐƯỢC làm trang cuộn ngang ở màn hình từ 768px.
 
 **Chạy song song với Directus**
@@ -443,12 +480,15 @@ app, rồi mở lại ở Backoffice.
 **Giới hạn** (ghi trong spec và trong trang hướng dẫn)
 
 - **G-1**: Tree không tìm và không sửa vòng lặp cha con đã có sẵn trong dữ liệu; item trong vòng lặp không hiện trong cây.
+  Khi người khác vừa đổi cây mà màn hình chưa nạp lại, một lần thả vẫn có thể tạo ra vòng lặp.
 - **G-2**: Collection lớn cần index trên field cha (030) để cây nạp nhanh; app không tự tạo index.
 - **G-3**: Timeline bản đầu chỉ xem.
 - **G-4**: Spreadsheet không dán nhiều ô, không kéo điền, không sửa field quan hệ tại chỗ. Dòng mới chỉ
   nhận các field sửa được tại chỗ (FR-044b).
 - **G-5**: Preset có layout mới mở ở Directus app theo D-239.1.
 - **G-6**: Trạng thái mở, đóng của cây không được nhớ.
+- **G-7**: Tree đánh số thứ tự riêng trong từng cấp, nên hai cấp có thể có số trùng nhau. Sau đó sắp xếp tay ở layout bảng
+  làm API đánh số lại cả collection (hành vi có sẵn của API khi có số trùng).
 
 **Ngoài phạm vi**: extension layout của Directus cho cùng việc; Timeline kéo thả đổi ngày và phụ thuộc giữa các thanh
 (Gantt); Timeline nhóm dòng theo field; Spreadsheet dán vùng, kéo điền, công thức, sửa field quan hệ tại chỗ; Tree nhiều cột như
@@ -565,7 +605,11 @@ Duyệt sau `/speckit.plan` (chủ dự án kiêm chủ thiết kế, 2026-12-23
 - Q-62 Timeline: thanh công cụ nằm trong layout như calendar (đề xuất ban đầu của plan là header trang); vạch "hôm nay"
   màu error-500; chế độ Bảng mở item bằng dòng bấm được; các câu 2, 4, 6, 7, 8, 9 theo đề xuất; câu 3 chờ M3.
 - Q-63 Spreadsheet: cả chín câu theo đề xuất; thanh Lưu, Hủy dính phía trên lưới.
-- Theo các câu trả lời đó, đã sửa FR-021, FR-030, FR-031, FR-039, FR-041, FR-043, FR-044a đến FR-044c, US3 kịch bản 7, 8
+- Đánh giá hai checklist a11y và data-safety (chủ dự án: "Sửa và đánh dấu", 2026-12-23): 28 mục thiếu được bổ sung ở
+  FR-014, FR-018 đến FR-021a, FR-028, FR-030, FR-039a đến FR-043, FR-045, FR-047, FR-049a đến FR-049c, G-1, G-7, SC-003,
+  SC-006, SC-007, SC-014 và Edge Cases. Hai thay đổi thiết kế: Tree thêm mục "Chuyển vào…", và Tree lưu cha cùng thứ tự
+  bằng một request thay cho hai (thay câu trả lời của điểm 5 ở plan).
+- Theo các câu trả lời của Q-61 đến Q-63, đã sửa FR-021, FR-030, FR-031, FR-039, FR-041, FR-043, FR-044a đến FR-044c, US3 kịch bản 7, 8
   và US4 kịch bản 5, 6, 9.
 
 ## Success Criteria *(mandatory)*
@@ -577,14 +621,18 @@ Duyệt sau `/speckit.plan` (chủ dự án kiêm chủ thiết kế, 2026-12-23
 - **SC-002**: Ở collection 10 triệu item có index trên field cha, cấp gốc của cây và con của một nút hiện trong dưới 2
   giây mỗi lần (đề xuất; lượt 1 đo, số khác thì báo chủ dự án). Cỡ 10 triệu theo Nguyên tắc X (chủ dự án, sau
   `/speckit.analyze` 2026-12-23; bản đầu ghi 1 triệu).
-- **SC-003**: 100% thao tác kéo thả của Tree có cách làm tương đương bằng bàn phím; 0 lần thả vào con cháu gửi request.
+- **SC-003**: 100% thao tác kéo thả của Tree (đổi thứ tự, vào một nút, ra ngoài một cấp, ra gốc) có cách làm tương đương
+  bằng một trong sáu mục menu của FR-020; 0 lần thả vào con cháu gửi request.
 - **SC-004**: Ở Timeline, 100% item giao với khoảng đang xem hoặc hiện trên trục hoặc được nêu trong một lời báo; 0 item
   bị bỏ mà không báo trong bộ ca kiểm.
 - **SC-005**: Người dùng sửa 20 ô ở 10 item và lưu bằng một lần bấm, trong dưới 2 phút, không mở trang item nào.
 - **SC-006**: Trong bộ ca kiểm của Spreadsheet, 0 lần phần sửa hoặc phần tạo ghi dở dang (mỗi phần là
   tất cả hoặc không gì cả); 100% lỗi mà API cho biết item và field hiện ở
-  đúng ô; 0 lần mất thay đổi chưa lưu mà không hỏi lại.
+  đúng ô; 0 lần mất thay đổi chưa lưu mà không hỏi lại. Bộ ca kiểm nằm ở `contracts/tests.md`, có ca phần tạo xong mà
+  phần sửa bị từ chối, và chạy với cả hai API.
 - **SC-007**: 0 vi phạm AA ở kiểm tự động của ba layout, ở sáng và tối; 0 chỗ trang cuộn ngang ở 768px.
+  Phần kiểm tự động không thấy được (thứ tự focus, tên có nghĩa, màu không là kênh duy nhất) được kiểm tay theo
+  `design-system/qa/handoff-checklist.md` khi đóng mỗi lượt.
 - **SC-008**: Test của năm layout có sẵn xanh mà không sửa kỳ vọng nào về request hay preset.
 - **SC-009**: Hành vi của Directus app với preset có layout mới được đo và ghi ở D-239.1 trước khi layout đầu tiên được
   viết; người dùng Directus app trở về một layout của Directus trong không quá 3 thao tác (đề xuất; theo số đo).
@@ -592,6 +640,8 @@ Duyệt sau `/speckit.plan` (chủ dự án kiêm chủ thiết kế, 2026-12-23
 - **SC-011**: Trang hướng dẫn Content có mục cho cả ba layout ở hai ngôn ngữ, mỗi layout ít nhất một ảnh.
 - **SC-012**: E2E của ba layout xanh ở cả ba cấu hình.
 - **SC-013**: Người dùng thêm 5 item mới trên lưới Spreadsheet và lưu bằng một lần bấm, không mở trang item nào.
+- **SC-014**: Trong bộ ca kiểm, 0 request ghi ngoài phạm vi: Timeline không gửi request ghi; Tree chỉ ghi field cha và
+  field sắp xếp của các anh em trong cấp đích; Spreadsheet chỉ ghi field người dùng đã đổi và item mới.
 
 ## Assumptions
 

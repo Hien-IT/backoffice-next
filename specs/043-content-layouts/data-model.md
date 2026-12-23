@@ -69,9 +69,11 @@ Cùng khóa và cùng nghĩa với layout bảng (`tabular/types.ts`), dưới k
 |---|---|---|---|
 | Tree | nút đang mở | `Record<khóa chính, boolean>` | mất khi rời trang |
 | Tree | các cấp đã nạp | theo id cha: danh sách item, số con, trang đã nạp | nạp lại khi `refresh()` |
+| Tree | `saving` | boolean | khóa di chuyển tới khi request ghi xong (FR-021a) |
 | Timeline | item của khoảng đang xem | danh sách của `useItems` | nạp lại khi đổi khoảng, bộ lọc |
 | Spreadsheet | `edits` | `Record<khóa chính, Record<field, giá trị>>` | tới khi Lưu thành công hoặc Hủy |
 | Spreadsheet | `created` | danh sách dòng mới, mỗi dòng có khóa tạm | tới khi Lưu thành công hoặc Hủy; bỏ được từng dòng |
+| Spreadsheet | `saving` | boolean | khóa Lưu, Hủy, sửa ô (FR-039a) |
 | Spreadsheet | `errors` | theo khóa (thật hoặc tạm) và field: loại lỗi | xóa khi ô đó được sửa lại, khi Lưu lại, khi Hủy |
 
 Chuyển trạng thái của Spreadsheet:
@@ -82,6 +84,7 @@ có thay đổi --Hủy--> sạch
 có thay đổi --Lưu, kiểm ở client lỗi--> có thay đổi (lỗi ở ô, không gửi request)
 có thay đổi --Lưu, phần tạo lỗi--> có thay đổi (không gửi phần sửa)
 có thay đổi --Lưu, phần tạo xong, phần sửa lỗi--> có thay đổi (created rỗng, edits còn)
+có thay đổi --Lưu, không có trả lời--> có thay đổi (chưa biết đã ghi hay chưa; phải nạp lại lưới rồi mới Lưu được)
 có thay đổi --Lưu xong--> sạch (nạp lại, báo số item đã tạo)
 ```
 

@@ -110,7 +110,7 @@ Dùng một collection có: `title`, `parent` (nhiều-một về chính nó), f
 |---|---|---|
 | 1 | Content > collection > panel Layout | ô Layout có tám layout; Users, Files chỉ có năm |
 | 2 | Chọn Cây | các item gốc; nút có con có nút mở; mở một nút thấy con |
-| 3 | Kéo một nút vào nút khác; rồi dùng menu "Chuyển ra gốc" bằng bàn phím | nút đổi chỗ, focus về menu của nút, không mở trang item |
+| 3 | Kéo một nút vào nút khác; rồi dùng menu "Chuyển vào…" và "Chuyển ra gốc" bằng bàn phím | nút đổi chỗ, focus về menu của nút, không mở trang item; mỗi lần một `PATCH` (tab Network) |
 | 4 | Kéo một nút vào con của chính nó | không thả được, không có request (tab Network) |
 | 5 | Nhập tìm kiếm | danh sách phẳng, lời báo cây đang tắt; xóa tìm kiếm thì cây trở lại |
 | 6 | Chọn Dòng thời gian, chọn field bắt đầu, kết thúc | mỗi item một thanh; item không có ngày kết thúc là một mốc |

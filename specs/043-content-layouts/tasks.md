@@ -66,11 +66,11 @@ recipe của layout đó được duyệt và CI của lượt trước xanh.
 
 **Purpose**: tài liệu của 043 ở `main` và điều kiện duyệt của lượt 1.
 
-- [ ] T001 Kiểm `git status --short`; `git add specs/043-content-layouts docs/speckit/043-content-layouts.md` (chỉ hai
+- [x] T001 Kiểm `git status --short`; `git add specs/043-content-layouts docs/speckit/043-content-layouts.md` (chỉ hai
       đường dẫn đó) và commit `docs(043): spec, plan and tasks for three Backoffice content layouts [skip ci]` với
       trailer Co-Authored-By; push khi CI của commit trước trên `main` xanh và không có run đang chạy.
-- [ ] T002 Cổng lượt 1: các điểm 1, 3–6 và 19–23 của `cl/plan.md` và recipe Q-61 (`cl/contracts/web.md` §6) đã được
-      duyệt ngày 2026-12-23 theo đề xuất; FR-021 của `cl/spec.md` đã có ca "ghi field cha xong mà sắp xếp lỗi". Việc còn
+- [x] T002 Cổng lượt 1: các điểm 1, 3–6 và 19–23 của `cl/plan.md` và recipe Q-61 (`cl/contracts/web.md` §6) đã được
+      duyệt ngày 2026-12-23 theo đề xuất; điểm 5 đã đổi cùng ngày sau khi đánh giá checklist (một request cho cha và thứ tự, FR-021). Việc còn
       lại của cổng: đọc lại mục "Kết quả duyệt" ở `cl/contracts/web.md` §6 và bảng của `cl/plan.md`, xác nhận không có
       câu trả lời nào đổi sau ngày đó; có thì sửa `cl/research.md`, `cl/contracts/web.md` và các task của Phase 2–6
       trước khi làm tiếp. D-239.1 (điểm 2) duyệt ở T007 sau M1.
@@ -98,7 +98,8 @@ recipe của layout đó được duyệt và CI của lượt trước xanh.
       trục dọc, hai cách vẽ mốc (thanh rộng tối thiểu, `annotations.points`), chiều cao biểu đồ.
 - [ ] T006 [P] M4: gửi `PATCH /items/:c` và `POST /items/:c` thân mảng có một dòng sai (thiếu field bắt buộc, trùng
       unique, không có quyền) tới Backoffice và Directus của môi trường parity; ghi mã, thân lỗi, và đọc lại database để
-      biết cả lô có bị hoàn lại không.
+      biết cả lô có bị hoàn lại không. Thêm: một flow kiểu action trên `items.update` có chạy cho dòng đứng trước dòng lỗi
+      không (chỉ ghi lại). Tree dùng cùng dạng `PATCH` mảng ở lượt 1, nên kết quả này chặn cả Tree.
 - [ ] T007 Ghi kết quả T003–T006 vào `cl/research.md` (mục "Kết quả đo lượt 1") và so với Bảng dừng. Chạm điều kiện
       dừng: dừng, báo chủ dự án, không làm Phase 3 trở đi. Không chạm: ghi D-239.1 theo M1 vào bảng "Khác biệt so với
       Directus" của `cl/spec.md`; sửa `[Inference]`, `[Unverified]` ở `cl/research.md` R4.1, R5, R6.4, R9 thành kết quả
@@ -160,11 +161,13 @@ khi mở nút, nút biết có con trước khi mở; không có field cha thì 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
 - [ ] T022 [P] [US1] `lay/bo-tree/index.test.ts` (phần đọc): request T1..T5 của `cl/contracts/web.md` §2.1 đúng
-      `filter`, `fields`, `sort`, `limit`; field cha chọn sẵn khi có một; thứ tự theo FR-015; chế độ phẳng khi có
+      `filter`, `fields` (có `sort_field`), `sort`, `limit`; field cha chọn sẵn khi có một; thứ tự theo FR-015; chế độ phẳng khi có
       `search` hoặc `filterUser` (FR-022); dòng đếm (FR-023); `layout_options` ghi ra; khóa lạ bị bỏ qua; collection có
       hai field cha thì không chọn sẵn và hiện lời báo; field cha đã lưu không còn trong collection thì lời báo của
       FR-006; item có cha không đọc được theo kết quả M2 (FR-012..FR-016, FR-022, FR-023, FR-053).
-- [ ] T023 [P] [US1] `lay/bo-tree/Tree.browser.test.ts` (phần xem): dựng cây, mở và đóng nút, nút "nạp thêm", `BoInfo`
+- [ ] T023 [P] [US1] `lay/bo-tree/Tree.browser.test.ts` (phần xem): dựng cây, mở và đóng nút, nút "nạp thêm"
+      (focus ở lại nút; lần cuối thì sang item đầu tiên vừa nạp), vùng live và `aria-busy` khi một cấp nạp, lời báo khi
+      rỗng, thứ tự focus trong dòng (FR-049a, FR-049b), `BoInfo`
       khi không có field cha (FR-006), lời báo chế độ phẳng, axe sáng và tối, không cuộn ngang ở 768px (FR-049, FR-050,
       SC-007).
 
@@ -180,7 +183,7 @@ khi mở nút, nút biết có con trước khi mở; không có field cha thì 
       `useLayoutClickHandler`, chế độ phẳng với `BoPagination`, `data-layout="bo-tree"`; theo recipe Q-61.
 - [ ] T026 [P] [US1] `lay/bo-tree/TreeOptions.vue`: field cha, hai template, sắp theo, chiều (thứ tự theo Q-61, Q-9).
 - [ ] T027 [P] [US1] Chuỗi của Tree (phần xem) ở `web/lang/overlay/en-US.ts` và `vi-VN.ts` theo `cl/contracts/web.md`
-      §7 (`layout_bo_tree`, `tree_parent_field` ... `tree_collapse`).
+      §7 (`tree_level_loaded`, `layout_bo_tree`, `tree_parent_field` ... `tree_collapse`).
 - [ ] T028 [US1] Chạy `pnpm nx run web:test:unit -- layouts/index bo-tree` và `pnpm nx run web:test -- --project
       browser bo-tree`; T010, T022, T023 xanh.
 
@@ -197,14 +200,16 @@ menu; thả vào con cháu không gửi request.
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T029 [P] [US2] `lay/bo-tree/index.test.ts` (phần ghi): bảng của `cl/contracts/web.md` §2.2 và §2.3: chuyển cha gửi
-      `PATCH` rồi `/utils/sort`; đổi thứ tự chỉ gửi `/utils/sort`; lỗi thì hai cấp trở về và có lời báo (FR-021); ghi
-      field cha xong mà `/utils/sort` lỗi: theo điểm 5 của `cl/plan.md` như được duyệt ở T002; thả vào nút đang đóng thì
+- [ ] T029 [P] [US2] `lay/bo-tree/index.test.ts` (phần ghi): bảng của `cl/contracts/web.md` §2.2 và §2.3: chuyển cha và
+      đổi thứ tự gửi đúng một `PATCH` mảng, chỉ có `P` và `sort_field` (SC-014), không gọi `/utils/sort`; cấp đích chưa
+      nạp hết thì chỉ có `P`; lỗi thì cha, vị trí, số con, trạng thái mở của hai cấp trở về và có lời báo (FR-021); thao
+      tác thứ hai bị khóa khi request trước chưa xong (FR-021a); "Chuyển vào…" đọc chuỗi cha (T6), từ chối con cháu chưa
+      nạp, chuỗi có vòng lặp và chuỗi không đọc được (FR-019); thả vào nút đang đóng thì
       nút đích hiện là có con; xóa một nút có con rồi `refresh` thì cây nạp lại; `isDescendant` chặn trước khi gửi
       (FR-019); không quyền, `readonly`, chế độ phẳng thì không có thao tác (FR-017, FR-018, SC-003).
 - [ ] T030 [P] [US2] `lay/bo-tree/Tree.browser.test.ts` (phần ghi): kéo thật theo mẫu `drag()` của
       `web/interfaces/list-o2m-tree-view/ListO2MTreeView.browser.test.ts`; thả vào con cháu không gửi request; menu:
-      lên, xuống, vào nút đứng trước, ra ngoài một cấp, ra gốc, mỗi mục trả focus và có thông báo `aria-live` (FR-020).
+      lên, xuống, vào nút đứng trước, "Chuyển vào…" (mở drawer, chọn đích), ra ngoài một cấp, ra gốc, mỗi mục trả focus và có thông báo `aria-live` (FR-020).
 - [ ] T031 [P] [US2] `web/components/BoSortableList.test.ts`: mục menu thêm; Indent, Outdent có thông báo và trả focus
       khi bật; các ca hiện có không sửa kỳ vọng.
 
@@ -212,12 +217,14 @@ menu; thả vào con cháu không gửi request.
 
 - [ ] T032 [US2] `web/components/BoSortableList.vue`: chỗ cho mục menu thêm và thông báo, trả focus cho Indent,
       Outdent, mặc định tắt (research R4.2).
-- [ ] T033 [US2] `lay/bo-tree/index.ts`: chuyển cha, đổi thứ tự, chụp và hoàn lại hai cấp, `isDescendant`, quyền sửa
+- [ ] T033 [US2] `lay/bo-tree/index.ts`: chuyển cha và đổi thứ tự bằng một `PATCH` mảng, chụp và hoàn lại hai cấp, khóa khi
+      đang ghi, `isDescendant`, kiểm chuỗi cha của đích, quyền sửa
       field cha theo mẫu `web/composables/use-permissions/collection/lib/is-sort-allowed.ts`, `sortAllowed`
       (research R4.3).
 - [ ] T034 [US2] `lay/bo-tree/Tree.vue` và `lay/bo-tree/TreeNode.vue`: bật kéo thả (`group`, `tree`, `nested`), vùng
-      thả của nút chưa có con, menu của nút có "Chuyển ra gốc".
-- [ ] T035 [P] [US2] Chuỗi `tree_move_to_root`, `tree_moved_under`, `tree_moved_to_root` ở hai file overlay; thêm menu
+      thả của nút chưa có con, menu của nút có "Chuyển vào…" (`DrawerCollection`, chọn một) và "Chuyển ra gốc".
+- [ ] T035 [P] [US2] Chuỗi `tree_move_to_root`, `tree_moved_under`, `tree_moved_to_root`, `tree_move_into`,
+      `tree_move_into_refused` ở hai file overlay; thêm menu
       của nút Tree vào `web/components/form/ui-invariants.browser.test.ts`.
 - [ ] T036 [US2] Chạy lại unit và test trình duyệt của `bo-tree`, `BoSortableList`, `list-o2m-tree-view`,
       `data-model`; T029–T031 xanh, test cũ không sửa kỳ vọng.
@@ -307,9 +314,11 @@ component khẳng định request có lọc khoảng, mốc cho item thiếu ng�
       start và khi có end, `sort`, `limit`); `layout_options` sau lùi, tới, hôm nay, đổi mức; mốc cho item không end
       hoặc end trước start (FR-025); field màu không phải `select-color` bị bỏ qua; lời báo vượt giới hạn (FR-028); bảng
       tình huống của §3; field bắt đầu `date` với field kết thúc `dateTime` (FR-033); item dài hơn khoảng đang xem có
-      dấu còn tiếp ở hai đầu (FR-006, FR-024..FR-033, FR-053, SC-004).
+      dấu còn tiếp ở hai đầu; không request ghi nào (SC-014) (FR-006, FR-024..FR-033, FR-053, SC-004).
 - [ ] T046 [P] [US3] `lay/bo-timeline/Timeline.browser.test.ts`: biểu đồ dựng và có `aria-hidden`; bấm thanh mở item
-      (theo kết quả M3); chuyển sang Bảng bằng bàn phím, Enter trên dòng mở item (FR-030); chế độ chọn; axe sáng và
+      (theo kết quả M3); chuyển sang Bảng bằng bàn phím, Enter trên dòng mở item (FR-030); cột của field màu khi đã chọn; vùng
+      live khi đổi khoảng, `aria-busy`, lời báo khi rỗng (FR-049b); `timeline_narrow_hint` khi vượt 500 (FR-028); thứ tự
+      focus (FR-049a); chế độ chọn; axe sáng và
       tối; 768px (FR-029, FR-049, FR-050, SC-007).
 - [ ] T047 [P] [US3] `lay/bo-timeline/perf.browser.test.ts` (`PERF=1`): 500 thanh vẽ trong ngưỡng của M3 nhân
       `machineFactor()` của `web/test-utils/perf.ts` (FR-028, FR-034).
@@ -326,7 +335,7 @@ component khẳng định request có lọc khoảng, mốc cho item thiếu ng�
       `BoNotice` của §3, `data-layout="bo-timeline"`; thanh công cụ (lùi, tới, hôm nay, mức thời gian, nhóm segment Biểu
       đồ / Bảng) là một hàng trong layout ngay trên biểu đồ, như calendar (Q-62 câu 1), không ở header trang; vạch "hôm
       nay" error-500 (câu 5); theo recipe Q-62 và layout-patterns §14.
-- [ ] T050 [US3] `lay/bo-timeline/Timeline.vue` (chế độ Bảng): `BoTable` có cột tiêu đề, bắt đầu, kết thúc, mở item bằng
+- [ ] T050 [US3] `lay/bo-timeline/Timeline.vue` (chế độ Bảng): `BoTable` có cột tiêu đề, bắt đầu, kết thúc, field màu khi đã chọn, mở item bằng
       dòng bấm được của `BoTable` (Q-62 câu 10, đã duyệt), cột chọn ở chế độ chọn (FR-030, `cl/contracts/web.md` §5.1).
 - [ ] T051 [P] [US3] `lay/bo-timeline/TimelineOptions.vue` và `lay/bo-timeline/TimelineActions.vue`: field bắt đầu,
       kết thúc, template, màu, mức thời gian; lùi, tới, hôm nay, Biểu đồ / Bảng (FR-027).
@@ -377,16 +386,21 @@ hai ô ở hai dòng rồi Lưu gửi một `PATCH` mảng chỉ có field đã 
       mảng rồi `PATCH` mảng, chỉ field đã đổi; `POST` lỗi thì không `PATCH`); lỗi về ô theo `cl/research.md` R6.5;
       chuyển trạng thái của `data-model.md` §2; Hủy không gửi gì; `refresh()` giữ `edits`; giá trị về gốc thì hết thay
       đổi; dòng mới chỉ có ô trống không tính là thay đổi; người có quyền tạo mà không có quyền sửa: có dòng trống, ô
-      của item đã có không sửa được (FR-035, FR-038..FR-041, FR-044..FR-045, FR-053, SC-006).
+      của item đã có không sửa được; đang lưu thì khóa (FR-039a); không có trả lời thì giữ thay đổi và chỉ Lưu lại được sau
+      khi nạp lại (FR-039b); so sánh theo kiểu của field, chuỗi rỗng khác null (FR-040); tạo xong mà sửa bị từ chối:
+      `created` rỗng, `edits` còn, lần Lưu sau không tạo lại; dòng có thay đổi không còn trên trang vẫn hiện (FR-045);
+      đổi độ rộng cột ghi preset mà không mất thay đổi; bỏ cột đang có thay đổi thì hỏi (FR-042) (FR-035, FR-038..FR-041, FR-044..FR-045, FR-053, SC-006).
 - [ ] T060 [P] [US4] `lay/bo-spreadsheet/Spreadsheet.browser.test.ts`: phím theo `cl/research.md` R6.7 (mũi tên, Home,
-      End, Enter, F2, Esc, Tab; lưới là một điểm dừng Tab; Ctrl/Cmd + A theo Q-63 câu 9); từng interface của R6.3 sửa
+      End, Enter, F2, Esc, Tab; lưới là một điểm dừng Tab; Ctrl/Cmd + A theo Q-63 câu 9; ô không sửa được, ô boolean, Esc khi bộ chọn đang mở, FR-043);
+      focus sau Lưu, sau lỗi, sau hộp hỏi (FR-049a); nút tới ô lỗi đầu tiên (FR-041); tên ô, tên dòng mới,
+      `aria-readonly` (FR-049b); chữ giải thích trên thanh Lưu (FR-042a); từng interface của R6.3 sửa
       được trong ô; dấu ô đã đổi; dòng trống thêm dòng mới, bỏ được từng dòng (FR-044a); lỗi field bắt buộc ở dòng
       (FR-044b); hộp hỏi khi đổi trang, sắp xếp; axe sáng và tối; 768px (FR-036, FR-038, FR-042..FR-044b, FR-049,
       FR-050, SC-007).
 - [ ] T061 [P] [US4] `lay/bo-spreadsheet/perf.browser.test.ts` (`PERF=1`): 1000 dòng × 10 cột trong ngưỡng của
       `lay/tabular/perf.browser.test.ts`; 10 lần cuộn không đổi DOM của `tbody` (FR-035).
-- [ ] T062 [P] [US4] `web/modules/content/routes/CollectionRoute.test.ts`: `hasEdits` tắt ba nút hàng loạt kèm lời
-      giải thích (FR-042a); `confirmDiscard` được gọi trước khi đổi tìm kiếm, bộ lọc, layout, xóa bộ lọc, đặt lại
+- [ ] T062 [P] [US4] `web/modules/content/routes/CollectionRoute.test.ts`: `hasEdits` tắt ba nút hàng loạt, import và
+      chạy flow bằng tay kèm lời giải thích (FR-042a); `confirmDiscard` được gọi trước khi đổi tìm kiếm, bộ lọc, layout, xóa bộ lọc, đặt lại
       preset (FR-042); layout không có hai khóa đó thì như cũ.
 - [ ] T063 [P] [US4] `web/composables/use-edits-guard.test.ts`: tùy chọn mới chặn đường dẫn con; không có tùy chọn thì
       như cũ (FR-042).
@@ -401,11 +415,12 @@ hai ô ở hai dòng rồi Lưu gửi một `PATCH` mảng chỉ có field đã 
 - [ ] T067 [US4] `lay/bo-spreadsheet/index.ts`: `defineLayout`; gọi `setup` của `lay/tabular/index.ts` dưới khóa preset
       của mình (`bo-spreadsheet.widths`, `bo-spreadsheet.align`, `bo-spreadsheet.spacing`, `bo-spreadsheet.fields`,
       `bo-spreadsheet.sort`, `bo-spreadsheet.page`, `bo-spreadsheet.limit` theo `data-model.md` §1.3); `edits`,
-      `created`, `errors`, `hasEdits`, `save`, `discardEdits`, `confirmDiscard` theo `data-model.md` §2 và
+      `created`, `errors`, `saving`, `hasEdits`, `save`, `discardEdits`, `confirmDiscard` theo `data-model.md` §2 và
       `cl/contracts/web.md` §4, §5.2; kiểm ở client bằng `validateItem`; ánh xạ lỗi R6.5; xóa bộ nhớ đếm sau Lưu.
 - [ ] T068 [P] [US4] `lay/bo-spreadsheet/use-grid-keys.ts`: phím của lưới (research R6.7).
 - [ ] T069 [US4] `lay/bo-spreadsheet/Spreadsheet.vue`: lưới, ô sửa bằng `FormFieldInterface` có `FORM_FIELD_A11Y`,
-      dấu ô đã đổi và ô lỗi, thanh Lưu và Hủy với số thay đổi, dòng trống và dòng mới, nút mở item ở cột cuối, hộp hỏi
+      dấu ô đã đổi và ô lỗi, thanh Lưu và Hủy với số thay đổi và chữ giải thích (FR-042a), nút tới ô lỗi đầu tiên, tắt
+      sắp xếp tay bằng kéo dòng khi còn thay đổi, dòng trống và dòng mới, nút mở item ở cột cuối, hộp hỏi
       (`BoDialog`), toast số item đã tạo (FR-044c), chế độ chọn không có ô sửa (FR-008a),
       `data-layout="bo-spreadsheet"`; theo recipe Q-63.
 - [ ] T070 [P] [US4] `web/composables/use-edits-guard.ts`: tùy chọn chặn đường dẫn con, mặc định tắt; kiểm
@@ -413,7 +428,7 @@ hai ô ở hai dòng rồi Lưu gửi một `PATCH` mảng chỉ có field đã 
       không sửa file đó trong 043 (điểm 23 của `cl/plan.md`).
 - [ ] T071 [US4] `web/modules/content/routes/CollectionRoute.vue`: `useEditsGuard` với `hasEdits` của layout và
       `compareQuery` của bookmark, archive; gọi `confirmDiscard` trước khi áp tìm kiếm, bộ lọc, layout, xóa bộ lọc, đặt
-      lại preset; tắt ba nút hàng loạt khi `hasEdits` (FR-042, FR-042a).
+      lại preset; tắt ba nút hàng loạt, import và chạy flow bằng tay khi `hasEdits` (FR-042, FR-042a).
 - [ ] T072 [P] [US4] Chuỗi `layout_bo_spreadsheet`, `spreadsheet_*` ở hai file overlay theo `cl/contracts/web.md` §7;
       thêm ô sửa `select-dropdown`, `datetime` trong lưới và hộp hỏi vào
       `web/components/form/ui-invariants.browser.test.ts`.
@@ -431,7 +446,8 @@ hai ô ở hai dòng rồi Lưu gửi một `PATCH` mảng chỉ có field đã 
 ## Phase 9: Polish + đóng lượt 3
 
 - [ ] T075 [P] Thêm ba mục Tree, Timeline, Spreadsheet vào `web/docs/content/guides/content.md` và
-      `web/docs/content/en/guides/content.md` (FR-047): điều kiện dữ liệu, cách dùng, giới hạn G-1..G-6; không chữ
+      `web/docs/content/en/guides/content.md` (FR-047): điều kiện dữ liệu, cách dùng, giới hạn G-1..G-7,
+      Tree lưu ngay còn Spreadsheet chờ nút Lưu; không chữ
       Directus; `web/docs/content.test.ts` xanh.
 - [ ] T076 Thêm ba ảnh vào `e2e/docs-shots/content.shots.ts` và chạy `pnpm --filter @backoffice/web-e2e docs:shots`
       cho tiếng Việt, rồi với `DOCS_LANG=en`; ảnh ở `web/docs/content/images` và `web/docs/content/images/en`; đặt lại
@@ -450,7 +466,7 @@ hai ô ở hai dòng rồi Lưu gửi một `PATCH` mảng chỉ có field đã 
 - [ ] T080 Đóng lượt 3: lint, typecheck (`web`, `apps/web-e2e`); toàn bộ unit và test trình duyệt của web, kể cả
       `PERF=1` của `bo-spreadsheet/perf`; coverage web từ 60%; build và kiểm bundle (ba marker chỉ ở chunk nạp chậm,
       SC-010); E2E `content-layouts-bo` và `content-layouts` ở ba cấu hình (SC-012); rà
-      `design-system/qa/handoff-checklist.md` cho Spreadsheet; bảng SC-001..SC-013 với bằng chứng ở `cl/research.md`.
+      `design-system/qa/handoff-checklist.md` cho Spreadsheet; bảng SC-001..SC-014 với bằng chứng ở `cl/research.md`.
       `git add` theo đường dẫn (không hai file `project.json`); `git diff --cached --name-only -- apps/api directus`
       rỗng; commit `feat(web): Spreadsheet layout for Content and the 043 docs (spec 043, lượt 3)` với trailer
       Co-Authored-By; push khi CI của commit trước xanh; theo dõi CI (`quality`, `e2e-web`) xanh, sửa đỏ.
@@ -526,15 +542,17 @@ Task: "Chuỗi của Tree ở web/lang/overlay/en-US.ts và vi-VN.ts"
 | FR-006, FR-007 | T023, T045, T040, T054, T074 |
 | FR-009 | T042 |
 | FR-012..FR-016, FR-022, FR-023 | T022–T026 |
-| FR-017..FR-021 | T029–T034 |
+| FR-017..FR-021a | T029–T034 |
 | FR-024..FR-034 | T005, T045–T051 |
-| FR-035..FR-041 | T057–T059, T064–T067, T069 |
+| FR-035..FR-041 (kể cả FR-039a, FR-039b) | T057–T060, T064–T067, T069 |
 | FR-042, FR-042a | T060, T062, T063, T070, T071 |
 | FR-043..FR-045 | T059, T060, T067–T069 |
 | FR-046 | T027, T035, T052, T072 |
 | FR-047 | T075, T076 |
 | FR-048 | T002, T009, T044, T056 |
-| FR-049, FR-050 | T023, T030, T046, T060, T035, T072 |
+| FR-049, FR-049a, FR-049b, FR-050 | T023, T030, T046, T060, T035, T072 |
+| FR-049c | ngoại lệ đã duyệt, không có task |
+| SC-014 | T029, T045, T059 |
 | FR-051, FR-052, FR-054 | T003, T007, T041 |
 | FR-053 | T022, T029, T045, T059 |
 | FR-055 | T008 |

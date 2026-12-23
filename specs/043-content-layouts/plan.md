@@ -25,8 +25,8 @@ Cách làm (chi tiết ở [research.md](./research.md)):
   cho collection người dùng; ba nơi truyền collection, năm trang hệ thống không sửa (R2). Layout nội bộ thắng extension
   trùng id (R3).
 - Tree: nạp theo cấp bằng ba request đọc (cấp gốc, con của một nút, một request `aggregate` + `groupBy` cho biết nút
-  nào có con); cây dựng bằng `BoSortableList` lồng nhau như trang Data Model; chuyển cha là `PATCH` item rồi
-  `/utils/sort`; lỗi thì trả hai cấp về trạng thái trước; khi lọc thì danh sách phẳng (R4).
+  nào có con); cây dựng bằng `BoSortableList` lồng nhau như trang Data Model; chuyển cha và đổi thứ tự là một
+  `PATCH` mảng; lỗi thì trả hai cấp về trạng thái trước; khi lọc thì danh sách phẳng (R4).
 - Timeline: apexcharts `rangeBar` qua `loadApexCharts()` của 018; lọc khoảng, kiểu ngày, field màu và lời báo vượt
   giới hạn theo calendar; bảng thay thế là một chế độ Bảng nhìn thấy được, dùng `BoTable` (R5).
 - Spreadsheet: dùng lại `setup` của layout bảng dưới khóa preset `bo-spreadsheet`; `BoTable` thêm chế độ lưới mặc định
@@ -215,7 +215,7 @@ Cột "Đề xuất của plan" là điều plan sẽ làm nếu được duyệ
 | 2 | D-239.1: Directus app với preset có layout mới | ghi đúng điều M1 đo. [Inference] Dự đoán: vùng nội dung trống, ô Layout vẫn đổi được. Nếu M1 đúng như dự đoán thì vẫn lưu id thật (đã chốt ở clarify) | giữ `tabular` trong preset và lưu layout của Backoffice ở khóa riêng (đã bị loại ở clarify; chỉ xét lại nếu M1 chạm điều kiện dừng) |
 | 3 | D-239.2: nơi ba layout xuất hiện | lọc ở `layouts/index.ts` theo collection (R2): có ở trang Content, form preset của collection người dùng, drawer chọn item của collection người dùng; không có ở Files, Users, Activity, Presets, Translations | chỉ lọc ô chọn Layout |
 | 4 | Component toàn cục `layout-bo-*` | vẫn đăng ký (không sửa `extensions.ts`) | bỏ đăng ký |
-| 5 | Tree: sort lỗi sau khi PATCH thành công | hiện lỗi, nạp lại cấp đích; item ở cha mới, vị trí theo server (FR-021 nói "trở về trạng thái trước": ở ca này chỉ phần vị trí không được ghi) | sort trước rồi PATCH; hoặc PATCH lại field cha cũ khi sort lỗi |
+| 5 | Tree: ghi cha và thứ tự (đổi 2026-12-23, sau khi đánh giá checklist) | một `PATCH` mảng cho cả hai, không gọi `/utils/sort`; bị từ chối thì cây trở về trạng thái trước (FR-021, research R4.3) | bản trước: `PATCH` rồi `/utils/sort`, sort lỗi thì item ở cha mới, vị trí theo server |
 | 6 | Tree: cây là danh sách lồng nhau, không phải `role="tree"` | như trang Data Model (Q-61 câu 2) | `TreeRoot` của Reka, tự viết kéo thả |
 | 7 | Timeline: bảng thay thế (FR-030) | một chế độ Bảng nhìn thấy được, chuyển bằng nút | bảng `sr-only` (link không thấy focus) |
 | 8 | Timeline: độ dài khoảng theo mức và mức mặc định | ngày 14 ngày, tuần 12 tuần, tháng 12 tháng, quý 8 quý; mặc định tháng | số khác |
@@ -244,6 +244,10 @@ vào của `/speckit.tasks`. Điểm 2 (D-239.1) chờ phép đo M1. Câu trả 
 [contracts/web.md](./contracts/web.md) §6; một câu khác đề xuất ban đầu của plan: thanh công cụ của Timeline nằm trong
 layout như calendar, không ở header trang (Q-62 câu 1).
 
+**Đổi sau khi đánh giá checklist a11y và data-safety** (chủ dự án: "Sửa và đánh dấu", 2026-12-23): điểm 5 như bảng trên;
+menu của Tree có thêm "Chuyển vào…"; chế độ Bảng của Timeline có cột của field màu; ngoại lệ a11y của tay đổi độ rộng cột
+được duyệt (FR-049c).
+
 ## Câu chữ của spec cần sửa
 
 Năm mục đầu đã sửa trong spec ngày 2026-12-23, sau khi các điểm 5, 10, 13, 15 và Q-62 câu 10 được duyệt. Mục cuối chờ
@@ -254,6 +258,7 @@ số đo của lượt 1 (T007).
   thanh, hai câu này chỉ còn áp cho phương án khác.
 - FR-021 nói cây "trở về trạng thái trước"; nếu điểm 5 được duyệt thì thêm ca: ghi field cha xong mà sắp xếp lỗi thì
   item ở cha mới, vị trí theo server, và có lời báo.
+  Câu này đã bị thay ngày 2026-12-23: một request cho cả hai nên ca đó không còn (điểm 5).
 - FR-030 và US3 kịch bản 7 nói "link mở item"; research R5 làm dòng bấm được như layout bảng. Q-62 câu 10 chốt, rồi
   sửa bên còn lại.
 - FR-043 và US4 kịch bản 9 vừa nói "Tab sang ô kế" vừa nói lưới là một điểm dừng Tab; viết lại theo cách đọc của điểm
