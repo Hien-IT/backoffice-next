@@ -28,7 +28,7 @@ cũng có thể được gắn chính sách trực tiếp.
 Hai cột **Import** và **Export** của bảng quyền chỉ có ở Backoffice: xem
 [Quyền import, export theo chính sách](/docs/guides/import-export-permissions).
 
-Chính sách **Public** áp dụng cho người dùng chưa đăng nhập. Trang của nó có cảnh báo ở đầu form. Khi lưu một quyền mới
+Chính sách **Công khai** áp dụng cho người dùng chưa đăng nhập. Trang của nó có cảnh báo ở đầu form. Khi lưu một quyền mới
 hoặc đã sửa trên collection hệ thống, Backoffice hỏi lại trước: hộp xác nhận liệt kê các collection và thao tác, và cảnh
 báo khi có quyền đọc không bộ lọc.
 

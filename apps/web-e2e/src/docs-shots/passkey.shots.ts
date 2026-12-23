@@ -1,8 +1,10 @@
 // Spec 033 (T084): the screenshots of the guide page `guides/passkey`.
 import { expect, ready, shot, test } from './shot.js';
-import { L } from './lang.js';
+import { L, LOCALE } from './lang.js';
 
 test('passkey: the sign-in page', async ({ page }) => {
+	// Nobody is signed in: the language kept by the language button of the public pages (D-242).
+	await page.addInitScript((locale) => localStorage.setItem('backoffice-language', locale), LOCALE);
 	await page.goto('/admin/login');
 	await expect(page.getByRole('button', { name: /passkey/i })).toBeVisible();
 	await shot(page, 'passkey-1');

@@ -138,14 +138,14 @@ Lưu ý:
 
 ## API token
 
-Thẻ **API Tokens** ở trang người dùng, ngay sau thẻ Phiên đăng nhập, giữ các token có tên cho script, CI và tích hợp.
+Thẻ **API token** ở trang người dùng, ngay sau thẻ Phiên đăng nhập, giữ các token có tên cho script, CI và tích hợp.
 Mỗi token chạy với đúng quyền của người dùng đó. Mỗi dòng có tên, vài ký tự cuối của token để nhận ra, lúc tạo, lần dùng
-cuối và lúc hết hạn; token đã hết hạn có nhãn **Expired**.
+cuối và lúc hết hạn; token đã hết hạn có nhãn **Đã hết hạn**.
 
 1. Mở trang của chính mình (menu ảnh đại diện, **Hồ sơ**).
-2. Bấm **Create Token**, nhập tên và chọn hạn: 7, 30, 90 (mặc định) hay 365 ngày, một ngày tự chọn (token chạy tới hết
+2. Bấm **Tạo token**, nhập tên và chọn hạn: 7, 30, 90 (mặc định) hay 365 ngày, một ngày tự chọn (token chạy tới hết
    ngày đó) hoặc không hết hạn.
-3. Bấm **Create Token**. Hộp thoại hiện giá trị token đúng một lần: bấm **Copy** rồi lưu vào nơi an toàn. Đóng hộp
+3. Bấm **Tạo token**. Hộp thoại hiện giá trị token đúng một lần: bấm **Sao chép** rồi lưu vào nơi an toàn. Đóng hộp
    thoại là không xem lại được.
 4. Gửi token trong header `Authorization: Bearer <token>` hoặc tham số `access_token`, ở REST và GraphQL. Nên dùng
    header: tham số trên URL có thể nằm lại trong log của máy chủ và proxy.

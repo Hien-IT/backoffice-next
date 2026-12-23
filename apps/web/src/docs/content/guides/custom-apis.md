@@ -170,7 +170,7 @@ loại; khác loại thì các dòng của nhóm không chọn được và nêu
 
 ## Mô tả cho công cụ AI
 
-Muốn một công cụ AI giúp viết SQL và cấu hình endpoint: bấm **Copy** ở khối dưới đây, điền phần "CẦN TÔI ĐIỀN", rồi dán
+Muốn một công cụ AI giúp viết SQL và cấu hình endpoint: bấm **Sao chép** ở khối dưới đây, điền phần "CẦN TÔI ĐIỀN", rồi dán
 vào công cụ đó. Với admin, dòng loại database đã điền sẵn theo database của API này. Khối này nêu các luật của tính năng để câu trả lời lưu được ngay. Kết quả của công cụ AI
 chỉ là bản nháp: chạy thử (GET), đọc lại câu SQL và gọi thử với một tài khoản không phải admin trước khi bật endpoint.
 
