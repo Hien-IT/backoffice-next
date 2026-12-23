@@ -64,7 +64,7 @@ function number(field: string, name: string, max: number, meta: Record<string, u
 		field,
 		name: `$t:${name}`,
 		type: 'integer',
-		meta: { interface: 'input', options: { min: 0, max }, width: 'half', ...meta },
+		meta: { interface: 'input', options: { min: 0, max }, width: 'half', note: `$t:${name}_note`, ...meta },
 	};
 }
 
@@ -73,7 +73,7 @@ function toggle(field: string, name: string): DeepPartial<Field> {
 		field,
 		name: `$t:${name}`,
 		type: 'boolean',
-		meta: { interface: 'boolean', special: ['cast-boolean'], width: 'half' },
+		meta: { interface: 'boolean', special: ['cast-boolean'], width: 'half', note: `$t:${name}_note` },
 		schema: { default_value: false },
 	};
 }
@@ -81,7 +81,12 @@ function toggle(field: string, name: string): DeepPartial<Field> {
 // The order of the owner's mockup (Min Age Days after Expiry Days, checklist 2026-12-02).
 const fields = (
 	[
-		{ field: 'name', name: '$t:name', type: 'string', meta: { interface: 'input', required: true, width: 'half' } },
+		{
+			field: 'name',
+			name: '$t:name',
+			type: 'string',
+			meta: { interface: 'input', required: true, width: 'half', note: '$t:password_policy_name_note' },
+		},
 		number('min_length', 'password_min_length', 128),
 		toggle('require_uppercase', 'password_require_uppercase'),
 		toggle('require_lowercase', 'password_require_lowercase'),
@@ -94,7 +99,7 @@ const fields = (
 			field: 'regex',
 			name: '$t:password_regex',
 			type: 'string',
-			meta: { interface: 'input', options: { font: 'monospace' }, width: 'half' },
+			meta: { interface: 'input', options: { font: 'monospace' }, width: 'half', note: '$t:password_regex_note' },
 		},
 		// Backoffice (spec 038, D-222.3): the lockout rule, both or none (the API checks it), the two on the last row
 		// (owner 2026-12-05: Regex stays next to Password History Count, above them).

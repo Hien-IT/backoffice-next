@@ -433,7 +433,10 @@ Số FR theo thứ tự thêm vào: FR-055 đến FR-060 thêm khi clarify và c
 
 - **FR-039**: Trang Password Policies PHẢI có danh sách và form theo mockup của chủ dự án (các ô theo thứ tự: Name, Min
   Length, Require Uppercase, Require Lowercase, Require Number, Require Special, Expiry Days, Min Age Days, Password
-  History Count, Regex), có mục trong menu Settings (icon `password`, xác nhận 2026-12-02).
+  History Count, Regex), có mục trong menu Settings (icon `password`, xác nhận 2026-12-02). Dưới mỗi ô của form, kể cả
+  hai ô khóa tạm của 038, PHẢI có một ghi chú gắn với ô, nói ô đó dùng để làm gì; với các ô luật số của 035, ghi chú nêu
+  cả khoảng giá trị nhận được và việc để trống hoặc 0 là tắt luật (chủ dự án 2026-12-24; trước đó chỉ ô số phút khóa tạm
+  có ghi chú).
 - **FR-040**: Dưới ô mật khẩu ở trang user (của mình và của user khác mà người xem sửa được) và ở trang đổi mật khẩu
   PHẢI có checklist các luật hiệu lực của user đó; mỗi luật độ mạnh được đánh dấu đạt/chưa đạt ngay khi gõ; luật lịch
   sử hiện ở trạng thái "kiểm khi lưu"; luật hết hạn và tuổi tối thiểu hiện dạng thông tin. Ở trang user, checklist nằm

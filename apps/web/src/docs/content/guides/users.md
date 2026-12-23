@@ -45,9 +45,10 @@ Lưu ý:
 
 ## Password policy
 
-Password policy là bộ luật có tên cho mật khẩu: độ dài tối thiểu, bắt buộc chữ hoa, chữ thường, chữ số, ký tự đặc biệt,
-số ngày hết hạn, số ngày tối thiểu giữa hai lần đổi, số mật khẩu cũ không được dùng lại (tối đa 10) và một regex. Ô số để
-trống hoặc 0 là tắt luật đó.
+Password policy là bộ luật có tên cho mật khẩu: độ dài tối thiểu (1 đến 128), bắt buộc chữ hoa, chữ thường, chữ số, ký tự
+đặc biệt, số ngày hết hạn (1 đến 3650), số ngày tối thiểu giữa hai lần đổi (1 đến 365, nhỏ hơn số ngày hết hạn), số mật
+khẩu cũ không được dùng lại (tối đa 10) và một regex. Ô số để trống hoặc 0 là tắt luật đó. Dưới mỗi ô của form có một ghi
+chú giải thích ô đó.
 
 1. Mở **Cài đặt**, chọn **Password policy** ở thanh bên (chỉ admin thấy), bấm nút **+**, đặt tên và bật các luật cần
    có, rồi bấm lưu.

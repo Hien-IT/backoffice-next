@@ -108,13 +108,12 @@ test('the twelve fields in the order of the mockup, the rules as integer inputs 
 		'lockout_minutes',
 	]);
 	expect(fields.find((f) => f.field === 'name')!.meta).toMatchObject({ interface: 'input', required: true });
-	// Spec 038 (D-222.3): the lockout pair on one row, the note under the second field.
+	// Spec 038 (D-222.3): the lockout pair on one row, the note on leaving both empty under the second field.
 	expect(fields.find((f) => f.field === 'lockout_attempts')).toMatchObject({
 		name: '$t:password_lockout_attempts',
 		type: 'integer',
 		meta: { interface: 'input', options: { min: 0, max: 100 }, width: 'half-left' },
 	});
-	expect(fields.find((f) => f.field === 'lockout_attempts')!.meta!.note).toBeUndefined();
 	expect(fields.find((f) => f.field === 'lockout_minutes')).toMatchObject({
 		name: '$t:password_lockout_minutes',
 		type: 'integer',
@@ -139,6 +138,20 @@ test('the twelve fields in the order of the mockup, the rules as integer inputs 
 	);
 	expect(document.querySelector('main h1')!.textContent).toContain(t('create_password_policy'));
 	expect(button(t('delete_label'))).toBeUndefined();
+});
+
+test('every field has a note, translated and linked to its control', async () => {
+	const { wrapper } = await open('/settings/password-policies/+');
+
+	for (const { field, meta } of form(wrapper).props('fields') as Field[]) {
+		const key = meta?.note?.replace('$t:', '') ?? '';
+		expect(i18n.global.te(key), `${field}: ${key}`).toBe(true);
+
+		const row = document.querySelector(`[data-field="${field}"]`)!;
+		const note = row.querySelector('[id$="-note"]')!;
+		expect(note.textContent!.trim()).toBe(t(key));
+		expect(row.querySelector('[aria-describedby]')!.getAttribute('aria-describedby')!.split(' ')).toContain(note.id);
+	}
 });
 
 test('create: POST with the edits, a toast, refresh() and back to the list', async () => {

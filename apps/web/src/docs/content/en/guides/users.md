@@ -47,9 +47,10 @@ Notes:
 
 ## Password policies
 
-A password policy is a named set of password rules: minimum length, required uppercase, lowercase, number and special
-character, expiry days, minimum days between two changes, how many old passwords cannot be reused (at most 10) and a
-regex. An empty or 0 number turns that rule off.
+A password policy is a named set of password rules: minimum length (1 to 128), required uppercase, lowercase, number and
+special character, expiry days (1 to 3650), minimum days between two changes (1 to 365, less than the expiry days), how
+many old passwords cannot be reused (at most 10) and a regex. An empty or 0 number turns that rule off. A note under each
+field of the form explains that field.
 
 1. Open **Settings**, choose **Password Policies** in the sidebar (admins only), click the **+** button, give it a name,
    turn on the rules you need and click save.

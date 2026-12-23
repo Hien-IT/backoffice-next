@@ -16,7 +16,8 @@ này; lượt web đọc trước khi code.] Không component mới, không cặ
   `number('lockout_attempts', 'password_lockout_attempts', 100)`, `number('lockout_minutes', 'password_lockout_minutes', 1440)`.
 - Vị trí (chủ dự án đổi 2026-12-05 sau khi xem màn hình; trước đó duyệt "trước Regex"): hàng cuối của form, sau Regex;
   Regex giữ chỗ cạnh Password History Count như ở 035. Hai ô nửa chiều rộng trên một hàng (`half-left`, `half-right`);
-  lời giải thích `password_lockout_note` là `note` của ô thứ hai.
+  lời giải thích `password_lockout_note` là `note` của ô thứ hai. Từ 2026-12-24 (chủ dự án: mọi ô của form có ghi chú,
+  035 FR-039) ô thứ nhất cũng có `note`, `password_lockout_attempts_note`.
 - Lỗi của API (`FAILED_VALIDATION`) hiện dưới ô và ở notice đầu form theo đường có sẵn của trang (`:145`). Không kiểm
   thêm ở client.
 - Bảng danh sách password policy: không thêm cột (duyệt 2026-12-05).
@@ -53,6 +54,7 @@ này; lượt web đọc trước khi code.] Không component mới, không cặ
 | `password_lockout_attempts` | Temporary Lockout After Failed Logins | Số lần đăng nhập sai trước khi khóa tạm |
 | `password_lockout_minutes` | Temporary Lockout Duration (Minutes) | Số phút khóa tạm |
 | `password_lockout_note` | Leave both empty to set no temporary lockout in this policy. The temporary lockout of the default policy still applies. When the time is up the account opens again by itself, unlike Suspended. | Để trống cả hai nếu policy này không đặt khóa tạm. Khóa tạm của policy mặc định vẫn áp dụng. Hết thời gian, tài khoản tự mở lại, khác trạng thái Tạm ngưng. |
+| `password_lockout_attempts_note` (2026-12-24) | Xem bảng chuỗi của `specs/035-password-policies/contracts/web.md` | như bên |
 | `user_locked_until` | This account is temporarily locked after failed logins until {date}. Unlike Suspended, this lock ends by itself. | Tài khoản này bị khóa tạm do đăng nhập sai nhiều lần, tới {date}. Khác trạng thái Tạm ngưng, khóa này tự hết. |
 | `unlock`                    | Unlock                                                                                  | Mở khóa                                                                                 |
 | `user_unlocked` | Temporary lock removed | Đã gỡ khóa tạm |

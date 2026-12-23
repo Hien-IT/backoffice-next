@@ -1,7 +1,7 @@
 // Backoffice (spec 035, T060, recipe Q-53): the password policy page in chromium: no serious axe violation in light and
 // dark mode (form, server errors, delete dialog); Tab follows the visual order of the fields; a server error is linked
-// to its input (aria-describedby, aria-invalid); the delete dialog keeps the focus, Esc closes it and the focus goes
-// back to the delete button.
+// to its input next to the note of the field (aria-describedby, aria-invalid); the delete dialog keeps the focus, Esc
+// closes it and the focus goes back to the delete button.
 import { page, userEvent } from '@vitest/browser/context';
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import axe from 'axe-core';
@@ -163,6 +163,10 @@ test('server errors: linked to their input, listed at the top; no serious axe vi
 		const describedBy = input.getAttribute('aria-describedby')!.split(' ');
 		const error = document.querySelector(`[data-field="${field}"] [id$="-error"]`)!;
 		expect(describedBy).toContain(error.id);
+		// The note stays with the error (owner 2026-12-24: every field has one).
+		const note = document.querySelector(`[data-field="${field}"] [id$="-note"]`)!;
+		expect(note.checkVisibility()).toBe(true);
+		expect(describedBy).toContain(note.id);
 	}
 	expect(document.querySelectorAll('main .validation-error')).toHaveLength(2);
 	await bothSchemes();

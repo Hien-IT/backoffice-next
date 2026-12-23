@@ -397,6 +397,24 @@ export default {
 	password_history_count: 'Số mật khẩu cũ không dùng lại',
 	password_lockout_attempts: 'Số lần đăng nhập sai trước khi khóa tạm',
 	password_lockout_minutes: 'Số phút khóa tạm',
+	// Notes under the fields of the password policy form.
+	password_policy_name_note:
+		'Tên để chọn ở ô Password policy mặc định và trong chính sách truy cập; không được trùng. Khi nhiều policy cùng áp cho một người dùng, luật chặt nhất của từng mục được dùng.',
+	password_min_length_note: 'Số ký tự ít nhất của mật khẩu, từ 1 đến 128. Để trống hoặc 0 là tắt luật này.',
+	password_require_uppercase_note: 'Có ít nhất một chữ hoa, tính cả chữ có dấu.',
+	password_require_lowercase_note: 'Có ít nhất một chữ thường, tính cả chữ có dấu.',
+	password_require_number_note: 'Có ít nhất một chữ số, ví dụ 7.',
+	password_require_special_note: 'Có ít nhất một ký tự không phải chữ, số hay khoảng trắng, ví dụ ! hoặc #.',
+	password_expiry_days_note:
+		'Số ngày kể từ lần đổi gần nhất, từ 1 đến 3650, sau đó ứng dụng yêu cầu người dùng đặt mật khẩu mới; lời gọi API không bị chặn. Để trống hoặc 0 là tắt luật này.',
+	password_min_age_days_note:
+		'Số ngày người dùng phải chờ trước khi tự đổi mật khẩu lần nữa, từ 1 đến 365 và nhỏ hơn Số ngày hết hạn; đặt lại qua liên kết hoặc bị bắt đổi thì không phải chờ. Để trống hoặc 0 là tắt luật này.',
+	password_history_count_note:
+		'Số mật khẩu gần nhất không được dùng lại, từ 1 đến 10, tính cả mật khẩu hiện tại. Để trống hoặc 0 là tắt luật này.',
+	password_regex_note:
+		'Biểu thức chính quy JavaScript, không có cờ, mà mật khẩu phải khớp; có hay không có dấu / ở hai đầu đều được. Khớp ở bất kỳ đoạn nào là đạt, trừ khi dùng ^ và $; để trống là tắt luật này.',
+	password_lockout_attempts_note:
+		'Số lần đăng nhập sai liên tiếp, từ 1 đến 100, đếm trong khoảng Số phút khóa tạm. Sai mật khẩu, sai mã OTP và passkey không hợp lệ đều tính.',
 	password_lockout_note:
 		'Để trống cả hai nếu policy này không đặt khóa tạm. Khóa tạm của policy mặc định vẫn áp dụng. Hết thời gian, tài khoản tự mở lại, khác trạng thái Tạm ngưng.',
 	user_locked_until:

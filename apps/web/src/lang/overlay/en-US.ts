@@ -407,6 +407,24 @@ export default {
 	// Owner 2026-12-06: the texts say "temporary" so the lock is not read as the Suspended status.
 	password_lockout_attempts: 'Temporary Lockout After Failed Logins',
 	password_lockout_minutes: 'Temporary Lockout Duration (Minutes)',
+	// Notes under the fields of the password policy form.
+	password_policy_name_note:
+		'The name you pick in Default Password Policy and in access policies; it must be unique. When several policies apply to a user, the strictest value of each rule counts.',
+	password_min_length_note: 'The fewest characters a password may have, 1 to 128. Empty or 0 turns this rule off.',
+	password_require_uppercase_note: 'At least one uppercase letter; accented letters count too.',
+	password_require_lowercase_note: 'At least one lowercase letter; accented letters count too.',
+	password_require_number_note: 'At least one digit, such as 7.',
+	password_require_special_note: 'At least one character that is not a letter, a number or a space, such as ! or #.',
+	password_expiry_days_note:
+		'Days after the last change, 1 to 3650, when the app asks the user for a new password; API calls are not blocked. Empty or 0 turns this rule off.',
+	password_min_age_days_note:
+		'Days users wait before they change their own password again, 1 to 365 and less than Expiry Days; a reset link or a required change does not wait. Empty or 0 turns this rule off.',
+	password_history_count_note:
+		'How many of the latest passwords cannot be used again, 1 to 10, the current one included. Empty or 0 turns this rule off.',
+	password_regex_note:
+		'A JavaScript regular expression without flags that the password must match; the slashes around it are optional. A match anywhere is enough unless you use ^ and $; empty turns this rule off.',
+	password_lockout_attempts_note:
+		'Failed logins in a row, 1 to 100, counted within the lockout duration. A wrong password, a wrong one-time code and a failed passkey all count.',
 	password_lockout_note:
 		'Leave both empty to set no temporary lockout in this policy. The temporary lockout of the default policy still applies. When the time is up the account opens again by itself, unlike Suspended.',
 	user_locked_until:

@@ -106,3 +106,11 @@ Tên file theo tasks.md: `auth/password-policy/status.test.ts` (trạng thái: c
 | `sync/diff.test.ts`, parity `sync/diff.test.ts` | lý do `sync_duplicate_name` |
 | web | chuỗi `sync_duplicate_name`; trang danh sách: blank state, dòng mở bằng Enter và Space; trang item: nút lưu và xóa ở page header; toast sau khi lưu, xóa |
 | kiểm tay (quickstart mục 7) | hai field uuid ở Directus app: vị trí cuối form, nhãn theo ngôn ngữ, Data Model không ghi "Database Only" (FR-049); kết quả ghi vào research |
+
+## Bổ sung 2026-12-24 (chủ dự án: mọi ô của form có ghi chú, FR-039)
+
+| Nơi | Ca thêm |
+|-----|---------|
+| `modules/settings/routes/password-policies/PasswordPolicyItemRoute.test.ts` | cả mười hai ô có `note`: key có trong overlay, chữ hiện dưới ô, `aria-describedby` của ô chứa id của ghi chú; bỏ câu kiểm cũ "`lockout_attempts` không có note" |
+| `modules/settings/routes/password-policies/PasswordPolicyItemRoute.browser.test.ts` (ca lỗi của máy chủ) | ô đang có lỗi vẫn hiện ghi chú, `aria-describedby` chứa cả ghi chú và lỗi; axe sáng và tối của ca này và của ca trang sửa chạy trên form có ghi chú |
+| E2E `settings-password-policies.spec.ts` (ca tạo theo mockup) | ghi chú của Min Length và của Temporary Lockout After Failed Logins hiện dưới ô |

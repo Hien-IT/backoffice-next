@@ -118,6 +118,12 @@ test('create a policy with the fields of the mockup; server errors land under th
 		'lockout_minutes',
 	]);
 
+	// Every field has a note under it (owner 2026-12-24).
+	await expect(
+		field(page, 'min_length').getByText('The fewest characters a password may have, 1 to 128.'),
+	).toBeVisible();
+	await expect(field(page, 'lockout_attempts').getByText('Failed logins in a row, 1 to 100')).toBeVisible();
+
 	// History over 10 and a min age not below the expiry: refused, each error under its field.
 	await field(page, 'name').getByRole('textbox').fill(NAME);
 	await field(page, 'history_count').getByRole('spinbutton').fill('11');

@@ -44,6 +44,9 @@ Theo mẫu `use-environment-sync.ts`: một lần mỗi API URL.
 | `history_count` | `input` số nguyên, `min: 0`, `max: 10` | |
 | `regex` | `input`, font monospace | |
 
+- Ghi chú (chủ dự án 2026-12-24): mỗi ô có `meta.note` là một chuỗi overlay, hiện dưới ô và nằm trong `aria-describedby`
+  của ô. Key là key của nhãn thêm `_note` (hai hàm `number`, `toggle` tự thêm); riêng `name` dùng
+  `password_policy_name_note`, `lockout_minutes` (038) dùng `password_lockout_note`. Bảng chuỗi ở mục Chuỗi.
 - Save ở page header như các trang item của Settings; `POST` khi tạo, `PATCH` khi sửa; xong về danh sách và
   `refresh()`.
 - Lỗi `FAILED_VALIDATION`/`RECORD_NOT_UNIQUE` của máy chủ vào `validationErrors` của BoForm: hiện dưới đúng ô và trong
@@ -144,7 +147,8 @@ Lỗi regex của Settings (`type: regex`) hiện như hiện nay; từ D-219.1 
 ## Chuỗi (overlay en-US / vi-VN)
 
 Duyệt 2026-12-02 cùng Q-52. Ba chuỗi thêm sau lượt duyệt đó, theo cùng mẫu câu: `password_min_age_days`,
-`password_rule_min_age`, `sync_duplicate_name`.
+`password_rule_min_age`, `sync_duplicate_name`. Mười một chuỗi `*_note` ở cuối bảng là ghi chú dưới các ô của form (chủ dự
+án 2026-12-24); chuỗi thứ mười hai, `password_lockout_note`, ở bảng của 038.
 
 | Key | en-US | vi-VN |
 |-----|-------|-------|
@@ -173,6 +177,17 @@ Duyệt 2026-12-02 cùng Q-52. Ba chuỗi thêm sau lượt duyệt đó, theo c
 | `change_password_expired_description` | Your password has expired. Set a new one to continue. | Mật khẩu của bạn đã hết hạn. Hãy đặt mật khẩu mới để tiếp tục. |
 | `sync_kind_password_policy` | Password policy | Password policy |
 | `sync_duplicate_name` | A password policy with this name already exists here | Ở đây đã có password policy trùng tên |
+| `password_policy_name_note` | The name you pick in Default Password Policy and in access policies; it must be unique. When several policies apply to a user, the strictest value of each rule counts. | Tên để chọn ở ô Password policy mặc định và trong chính sách truy cập; không được trùng. Khi nhiều policy cùng áp cho một người dùng, luật chặt nhất của từng mục được dùng. |
+| `password_min_length_note` | The fewest characters a password may have, 1 to 128. Empty or 0 turns this rule off. | Số ký tự ít nhất của mật khẩu, từ 1 đến 128. Để trống hoặc 0 là tắt luật này. |
+| `password_require_uppercase_note` | At least one uppercase letter; accented letters count too. | Có ít nhất một chữ hoa, tính cả chữ có dấu. |
+| `password_require_lowercase_note` | At least one lowercase letter; accented letters count too. | Có ít nhất một chữ thường, tính cả chữ có dấu. |
+| `password_require_number_note` | At least one digit, such as 7. | Có ít nhất một chữ số, ví dụ 7. |
+| `password_require_special_note` | At least one character that is not a letter, a number or a space, such as ! or #. | Có ít nhất một ký tự không phải chữ, số hay khoảng trắng, ví dụ ! hoặc #. |
+| `password_expiry_days_note` | Days after the last change, 1 to 3650, when the app asks the user for a new password; API calls are not blocked. Empty or 0 turns this rule off. | Số ngày kể từ lần đổi gần nhất, từ 1 đến 3650, sau đó ứng dụng yêu cầu người dùng đặt mật khẩu mới; lời gọi API không bị chặn. Để trống hoặc 0 là tắt luật này. |
+| `password_min_age_days_note` | Days users wait before they change their own password again, 1 to 365 and less than Expiry Days; a reset link or a required change does not wait. Empty or 0 turns this rule off. | Số ngày người dùng phải chờ trước khi tự đổi mật khẩu lần nữa, từ 1 đến 365 và nhỏ hơn Số ngày hết hạn; đặt lại qua liên kết hoặc bị bắt đổi thì không phải chờ. Để trống hoặc 0 là tắt luật này. |
+| `password_history_count_note` | How many of the latest passwords cannot be used again, 1 to 10, the current one included. Empty or 0 turns this rule off. | Số mật khẩu gần nhất không được dùng lại, từ 1 đến 10, tính cả mật khẩu hiện tại. Để trống hoặc 0 là tắt luật này. |
+| `password_regex_note` | A JavaScript regular expression without flags that the password must match; the slashes around it are optional. A match anywhere is enough unless you use ^ and $; empty turns this rule off. | Biểu thức chính quy JavaScript, không có cờ, mà mật khẩu phải khớp; có hay không có dấu / ở hai đầu đều được. Khớp ở bất kỳ đoạn nào là đạt, trừ khi dùng ^ và $; để trống là tắt luật này. |
+| `password_lockout_attempts_note` | Failed logins in a row, 1 to 100, counted within the lockout duration. A wrong password, a wrong one-time code and a failed passkey all count. | Số lần đăng nhập sai liên tiếp, từ 1 đến 100, đếm trong khoảng Số phút khóa tạm. Sai mật khẩu, sai mã OTP và passkey không hợp lệ đều tính. |
 
 ## Theo design-system
 
