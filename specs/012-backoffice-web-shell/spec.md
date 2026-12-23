@@ -536,7 +536,7 @@ Người vận hành triển khai một image, đổi `apiUrl` để trỏ sang 
   (collection, field, item, flow, role, policy...) giữ tiếng Anh. Khóa không có trong file bổ sung vẫn rơi về `en-US`:
   chuỗi giống nhau ở hai ngôn ngữ và chuỗi của tính năng app không có. Test chặn khóa đã có trong file sinh ra, khóa
   không có trong `en-US`, chuỗi rỗng, sai placeholder và sai số dạng số nhiều. Chuỗi tiếng Việt sai trong file sinh ra
-  (sai nghĩa, hỏng placeholder, thiếu câu) được sửa ở `lang/corrections/vi-VN.ts` (60 chuỗi), nạp sau cùng nên ghi đè;
+  (sai nghĩa, hỏng placeholder, thiếu câu) được sửa ở `lang/corrections/vi-VN.ts` (62 chuỗi), nạp sau cùng nên ghi đè;
   file sinh ra giữ nguyên, và test báo khi chuỗi gốc đã đúng để bỏ dòng sửa.
 - **FR-063**: Theme PHẢI tính như `use-theme-configuration.ts`: `appearance` user → `default_appearance` → `auto`
   theo `prefers-color-scheme` (theo dõi thay đổi); class `dark`/`light` trên `html` (Directus đặt trên `body`; đặt
@@ -812,7 +812,7 @@ Mỗi dòng đóng một mục `checklists/release-gate.md`. "Như Directus" là
   (`set_to_now`, `previous`) được bổ sung ở `lang/supplement/vi-VN.ts`.
 - Q: Các khóa thiếu khác thì sao? → A: Bổ sung cho mọi màn hình app có (thay câu trả lời "rơi về en-US" của phiên
   trước); từ dạng chuyên ngành không cần dịch.
-- Q: Chuỗi tiếng Việt có sẵn mà sai (ví dụ `make_collection_visible` hiện "Ẩn bộ sưu tập") thì sửa ở đâu? → A: Sửa 60
+- Q: Chuỗi tiếng Việt có sẵn mà sai (ví dụ `make_collection_visible` hiện "Ẩn bộ sưu tập") thì sửa ở đâu? → A: Sửa 62
   chuỗi theo bảng cũ/mới owner duyệt, ở `lang/corrections/vi-VN.ts`; không sửa file sinh ra. Việc gọi collection bằng
   nhiều từ ("danh mục", "bảng", "bộ sưu tập") chưa thống nhất.
 
