@@ -519,12 +519,12 @@ export const configTables: Record<string, ConfigTable[]> = {
 			title: 'Flows',
 			rows: [
 				v('FLOWS_ENV_ALLOW_LIST', 'Các biến môi trường mà flow đọc được qua `$env`. Danh sách tên cách nhau bằng dấu phẩy, hoặc `false` để không cho biến nào.'),
-				v('FLOWS_RUN_SCRIPT_MAX_MEMORY', 'Bộ nhớ tối đa của operation Run Script. Số megabyte.'),
-				v('FLOWS_RUN_SCRIPT_TIMEOUT', 'Thời gian chạy tối đa của operation Run Script. Số mili giây.'),
+				v('FLOWS_RUN_SCRIPT_MAX_MEMORY', 'Bộ nhớ tối đa của operation Chạy script. Số megabyte.'),
+				v('FLOWS_RUN_SCRIPT_TIMEOUT', 'Thời gian chạy tối đa của operation Chạy script. Số mili giây.'),
 				p(
 					'RATE_LIMITER_EMAIL_FLOWS_*',
 					'RATE_LIMITER_EMAIL_FLOWS_.+',
-					'Giới hạn tần suất của operation Send Email.',
+					'Giới hạn tần suất của operation Gửi email.',
 					'Backoffice không gửi email: operation chạy đủ các bước và ghi log thay cho việc gửi.',
 					[
 						m('RATE_LIMITER_EMAIL_FLOWS_ENABLED', 'Bật giới hạn. Đúng hoặc sai.'),

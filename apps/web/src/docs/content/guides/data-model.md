@@ -55,12 +55,12 @@ Postgres và MySQL:
 
 | Kiểu hiện tại | An toàn | Có thể bị từ chối | Đổi dữ liệu |
 | --- | --- | --- | --- |
-| Chuỗi | Đoạn văn bản | Số nguyên, Big Integer, Boolean, JSON | Số thực, Dạng thập phân, Ngày tháng, Thời gian, Ngày Giờ, Mốc thời gian |
-| Đoạn văn bản | | Số nguyên, Big Integer, Boolean, JSON | Số thực, Dạng thập phân, Ngày tháng, Thời gian, Ngày Giờ, Mốc thời gian, Chuỗi |
-| Số nguyên | Big Integer, Chuỗi, Đoạn văn bản | Dạng thập phân | Số thực |
-| Big Integer | Chuỗi, Đoạn văn bản | Số nguyên, Dạng thập phân | Số thực |
-| Số thực | Chuỗi, Đoạn văn bản | | Số nguyên, Big Integer, Dạng thập phân |
-| Dạng thập phân | Chuỗi, Đoạn văn bản | | Số nguyên, Big Integer, Số thực |
+| Chuỗi | Đoạn văn bản | Số nguyên, Số nguyên lớn, Boolean, JSON | Số thực, Dạng thập phân, Ngày tháng, Thời gian, Ngày Giờ, Mốc thời gian |
+| Đoạn văn bản | | Số nguyên, Số nguyên lớn, Boolean, JSON | Số thực, Dạng thập phân, Ngày tháng, Thời gian, Ngày Giờ, Mốc thời gian, Chuỗi |
+| Số nguyên | Số nguyên lớn, Chuỗi, Đoạn văn bản | Dạng thập phân | Số thực |
+| Số nguyên lớn | Chuỗi, Đoạn văn bản | Số nguyên, Dạng thập phân | Số thực |
+| Số thực | Chuỗi, Đoạn văn bản | | Số nguyên, Số nguyên lớn, Dạng thập phân |
+| Dạng thập phân | Chuỗi, Đoạn văn bản | | Số nguyên, Số nguyên lớn, Số thực |
 | Boolean | Chuỗi, Đoạn văn bản, Số nguyên | | |
 | Ngày tháng | Chuỗi, Đoạn văn bản, Ngày Giờ | | Mốc thời gian |
 | Thời gian | Chuỗi, Đoạn văn bản | | |
@@ -69,8 +69,8 @@ Postgres và MySQL:
 | UUID | Chuỗi, Đoạn văn bản | | |
 | JSON | Đoạn văn bản | | Chuỗi |
 
-SQLite chỉ có các cặp an toàn: Chuỗi sang Đoạn văn bản; Số nguyên sang Big Integer, Chuỗi, Đoạn văn bản; Boolean sang
-Chuỗi, Đoạn văn bản, Số nguyên; Ngày tháng sang Ngày Giờ, Mốc thời gian; Big Integer, Số thực, Dạng thập phân, UUID và
+SQLite chỉ có các cặp an toàn: Chuỗi sang Đoạn văn bản; Số nguyên sang Số nguyên lớn, Chuỗi, Đoạn văn bản; Boolean sang
+Chuỗi, Đoạn văn bản, Số nguyên; Ngày tháng sang Ngày Giờ, Mốc thời gian; Số nguyên lớn, Số thực, Dạng thập phân, UUID và
 JSON sang Chuỗi, Đoạn văn bản.
 
 Giảm độ dài của trường Chuỗi có thể cắt chuỗi dài hơn (Postgres) hoặc bị database từ chối (MySQL); SQLite giữ nguyên
@@ -93,7 +93,7 @@ hiệu lực, dòng trùng thêm vào lúc ấy làm việc tạo lại thất b
 ### Giới hạn
 
 - Việc chuyển dữ liệu do database quyết định; Backoffice không kiểm trước từng dòng.
-- Bảng lớn có thể bị khóa trong lúc đổi kiểu. Đo trên Postgres với 10,2 triệu dòng: Số nguyên sang Big Integer mất 19
+- Bảng lớn có thể bị khóa trong lúc đổi kiểu. Đo trên Postgres với 10,2 triệu dòng: Số nguyên sang Số nguyên lớn mất 19
   giây và mọi lệnh đọc, ghi bảng đó chờ tới khi xong; Chuỗi sang Đoạn văn bản dưới 1 giây.
 - Bảng cặp kiểu là danh sách đã đo; bản khác của Postgres và MySQL được coi là cùng hành vi.
 - MySQL không ở chế độ kiểm dữ liệu chặt có thể chuyển giá trị không hợp thay vì từ chối; app không nhận biết chế độ đó.

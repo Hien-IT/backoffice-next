@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import BoTooltip from '../../components/BoTooltip.vue';
 import { i18n } from '../../lang/index.ts';
+import viVNCorrections from '../../lang/corrections/vi-VN.ts';
 import viVN from '../../lang/translations/vi-VN.json';
 import { fieldsOf, itemOf } from '../../test-utils/fixtures.ts';
 import { loadDateFNSLocale } from '../../utils/get-date-fns-locale.ts';
@@ -14,6 +15,7 @@ const NOW = new Date('2024-03-15T09:30:00.000Z');
 
 beforeAll(async () => {
 	i18n.global.mergeLocaleMessage('vi-VN', viVN);
+	i18n.global.mergeLocaleMessage('vi-VN', viVNCorrections);
 	await loadDateFNSLocale('en-US');
 	await loadDateFNSLocale('vi-VN');
 	vi.useFakeTimers({ now: NOW });
@@ -107,7 +109,7 @@ describe('vi-VN', () => {
 		i18n.global.locale.value = 'vi-VN';
 
 		expect(text({ type: 'date', value: '2024-03-15' })).toBe('ngày 15 tháng 03 năm 2024');
-		expect(render('date').text()).toBe('thg 3 15, bạn');
+		expect(render('date').text()).toBe('15 thg 3, 2024');
 		expect(render('time').text()).toBe('2:30:45 PM');
 		expect(render('timestamp').text()).toBe('2 giờ trước');
 		expect(render('timestamp_relative').text()).toBe('khoảng 2 giờ');

@@ -532,8 +532,12 @@ Người vận hành triển khai một image, đổi `apiUrl` để trỏ sang 
   file (không sửa file trong `directus/`); chuỗi riêng của Backoffice nằm ở file overlay gộp lên sau; test kiểm
   tra file sinh khớp nguồn (chạy lại script không tạo khác biệt). Thiếu khóa thì rơi về `en-US`; app chỉ đóng gói
   hai ngôn ngữ này ở feature này, ngôn ngữ khác chọn trong hồ sơ thì rơi về `en-US` (D-46). Từ 2026-12-24 (D-242)
-  chuỗi tiếng Việt mà file sinh ra không có được bổ sung ở `lang/supplement/vi-VN.ts`; test chặn khóa đã có trong file
-  sinh ra.
+  chuỗi tiếng Việt mà file sinh ra không có được bổ sung ở `lang/supplement/vi-VN.ts` (1.084 chuỗi). Từ chuyên ngành
+  (collection, field, item, flow, role, policy...) giữ tiếng Anh. Khóa không có trong file bổ sung vẫn rơi về `en-US`:
+  chuỗi giống nhau ở hai ngôn ngữ và chuỗi của tính năng app không có. Test chặn khóa đã có trong file sinh ra, khóa
+  không có trong `en-US`, chuỗi rỗng, sai placeholder và sai số dạng số nhiều. Chuỗi tiếng Việt sai trong file sinh ra
+  (sai nghĩa, hỏng placeholder, thiếu câu) được sửa ở `lang/corrections/vi-VN.ts` (60 chuỗi), nạp sau cùng nên ghi đè;
+  file sinh ra giữ nguyên, và test báo khi chuỗi gốc đã đúng để bỏ dòng sửa.
 - **FR-063**: Theme PHẢI tính như `use-theme-configuration.ts`: `appearance` user → `default_appearance` → `auto`
   theo `prefers-color-scheme` (theo dõi thay đổi); class `dark`/`light` trên `html` (Directus đặt trên `body`; đặt
   trên `html` để utility `dark:` của Tailwind 4 bám được, không ảnh hưởng người dùng, D-43); theme design-system là
@@ -662,7 +666,7 @@ D-37...) áp dụng qua API mới, không lặp ở đây.
 | D-199 | Dấu hiệu tự làm mới trên nút mở/đóng panel chi tiết (page header) | Không có; chu kỳ chỉ thấy ở mục Refresh của sidebar (icon `sync` và chấm) | Khi trang có chu kỳ Auto Refresh > 0 (`useAutoRefresh`: Content, Insights, Presets, Translations), nút `info` (D-161) có chấm `brand-500` (dark `brand-400`) ở góc trên cuối, viền trắng (dark gray-900); tên nút giữ `open_sidebar` / `close_sidebar`, "Auto Refresh" (`auto_refresh`) là mô tả (`aria-describedby`); trạng thái chung là `autoRefreshActive` (đếm số trang đang có chu kỳ, vì trang sau có thể mount trước khi trang trước unmount) (`composables/use-auto-refresh.ts`, `layout/DetailPanel.vue`, `DetailPanel.test.ts`, `use-auto-refresh.test.ts`, E2E `content-batch.spec.ts`; layout-patterns "Right detail panel") | Owner yêu cầu (2026-10-29): thấy trang đang tự làm mới khi popover đóng | khác | — |
 | D-211 | Tải trang khi `GET /server/info` lỗi (API không tới được) | Màn hình lỗi, URL bị đổi sang `/admin/setup` (`setupCompleted` mặc định `false`) | Màn hình lỗi như Directus nhưng giữ URL đang mở (guard dừng sau lỗi, không chuyển `/setup`, không hydrate); tải lại khi API có lại thì vào đúng trang; `router/guard.ts` | Chủ dự án 2026-11-04: URL `/admin/setup` khi API chết làm người dùng tưởng project chưa cài | khác | — |
 | D-200 | Thu gọn khối project color của sidebar | Không có (module bar là cột icon hẹp, logo nhỏ) | Nút bật/tắt (`aria-pressed`, nhãn `compact_modules`, icon `unfold_less`/`unfold_more`) ở góc trên cuối thẻ project color (D-157): khi bật, thẻ `p-3 gap-3`, logo `size-8` với tên dự án `text-base`, không có descriptor, các ô module chỉ có icon trên lưới `grid-flow-col auto-cols-fr gap-1` (luôn một hàng, các ô chia đều bề rộng thẻ), tên module giữ là tên truy cập (`sr-only`) và `title`; lưu `backoffice-module-bar-compact`, áp dụng cả drawer dưới `xl` (`AppSidebar.vue`, `ModuleTabs.vue`, `SidebarLogo.vue`, `stores/nav-bar.ts` `modulesCompact`, `AppSidebar.test.ts`; layout-patterns §2) | Owner yêu cầu (2026-10-31): màn hình thấp còn chỗ cho điều hướng của module | khác | — |
-| D-242 | Nút đổi ngôn ngữ nhanh | Không có; user đổi ở trường Language của trang user, trang đăng nhập theo `default_language` | Nút tròn cạnh chuông ở hàng cuối sidebar và ở góc trên cuối thẻ của các trang công khai (`layout/LanguageSwitch.vue`): mặt nút là mã của ngôn ngữ sẽ đổi sang (`VI` / `EN`), `title` là tên đầy đủ, bấm là đổi, không tải lại trang và giữ thay đổi chưa lưu. Đã đăng nhập: `PATCH /users/me` `{ language }`; user không có quyền sửa `language` của mình thì không có nút. Chưa đăng nhập: lưu ở trình duyệt (`backoffice-language`), đứng trước `default_language`; lần đăng nhập kế tiếp trong tab đó ghi vào hồ sơ một lần, bị từ chối thì giữ ngôn ngữ của hồ sơ (`stores/user.ts`). Trường Language của trang user giữ danh sách đầy đủ. Kèm theo: chuỗi tiếng Việt thiếu bổ sung ở `lang/supplement/vi-VN.ts` (FR-062), tiêu đề tab của trang công khai đổi theo ngôn ngữ (`LanguageSwitch.test.ts`, `LanguageSwitch.browser.test.ts`, `user.test.ts`, `set-language.test.ts`, E2E `language-switch.spec.ts`; layout-patterns §2) | Owner yêu cầu (2026-12-24) | khác | — |
+| D-242 | Nút đổi ngôn ngữ nhanh | Không có; user đổi ở trường Language của trang user, trang đăng nhập theo `default_language` | Nút tròn cạnh chuông ở hàng cuối sidebar và ở góc trên cuối thẻ của các trang công khai (`layout/LanguageSwitch.vue`): mặt nút là mã của ngôn ngữ sẽ đổi sang (`VI` / `EN`), `title` là tên đầy đủ, bấm là đổi, không tải lại trang và giữ thay đổi chưa lưu. Đã đăng nhập: `PATCH /users/me` `{ language }`; user không có quyền sửa `language` của mình thì không có nút. Chưa đăng nhập: lưu ở trình duyệt (`backoffice-language`), đứng trước `default_language`; lần đăng nhập kế tiếp trong tab đó ghi vào hồ sơ một lần, bị từ chối thì giữ ngôn ngữ của hồ sơ (`stores/user.ts`). Trường Language của trang user giữ danh sách đầy đủ. Kèm theo: chuỗi tiếng Việt thiếu bổ sung ở `lang/supplement/vi-VN.ts` và chuỗi sai sửa ở `lang/corrections/vi-VN.ts` (FR-062, `overlay.test.ts`), tiêu đề tab của trang công khai đổi theo ngôn ngữ (`LanguageSwitch.test.ts`, `LanguageSwitch.browser.test.ts`, `user.test.ts`, `set-language.test.ts`, E2E `language-switch.spec.ts`; layout-patterns §2) | Owner yêu cầu (2026-12-24) | khác | — |
 
 **Cần xác nhận** (tên chưa chắc có ảnh hưởng luồng hay không, đang giữ nguyên):
 
@@ -796,6 +800,7 @@ Mỗi dòng đóng một mục `checklists/release-gate.md`. "Như Directus" là
 - Q: Khóa thiếu trong vi-VN của Directus (trang hồ sơ: `appearance_*`, `fields.directus_users.appearance`,
   `theme_*_overrides`, `default_sync_with_project`, `fields.directus_settings.default_language`, `invalid_input`)?
   → A: Giữ như Directus, rơi về en-US (FR-062); không thêm vào overlay. Các feature sau làm theo cùng quy tắc.
+  (Thay ngày 2026-12-24: bổ sung ở `lang/supplement/vi-VN.ts`, xem Session 2026-12-24.)
 
 ### Session 2026-12-24 (D-242)
 
@@ -804,7 +809,12 @@ Mỗi dòng đóng một mục `checklists/release-gate.md`. "Như Directus" là
 - Q: Trang công khai? → A: Có, kể cả trang đăng nhập, ở góc trên cuối của thẻ.
 - Q: Chọn ở trang đăng nhập rồi đăng nhập thì sao? → A: Ghi luôn vào hồ sơ của user.
 - Owner báo nút "Set to Now" của bộ chọn ngày còn tiếng Anh khi app ở tiếng Việt: hai chuỗi của bộ chọn ngày
-  (`set_to_now`, `previous`) được bổ sung ở `lang/supplement/vi-VN.ts`. Các khóa thiếu khác vẫn rơi về en-US.
+  (`set_to_now`, `previous`) được bổ sung ở `lang/supplement/vi-VN.ts`.
+- Q: Các khóa thiếu khác thì sao? → A: Bổ sung cho mọi màn hình app có (thay câu trả lời "rơi về en-US" của phiên
+  trước); từ dạng chuyên ngành không cần dịch.
+- Q: Chuỗi tiếng Việt có sẵn mà sai (ví dụ `make_collection_visible` hiện "Ẩn bộ sưu tập") thì sửa ở đâu? → A: Sửa 60
+  chuỗi theo bảng cũ/mới owner duyệt, ở `lang/corrections/vi-VN.ts`; không sửa file sinh ra. Việc gọi collection bằng
+  nhiều từ ("danh mục", "bảng", "bộ sưu tập") chưa thống nhất.
 
 ## Assumptions
 

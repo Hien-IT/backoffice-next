@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import enUS from './overlay/en-US.ts';
 import viVN from './overlay/vi-VN.ts';
+import viVNCorrections from './corrections/vi-VN.ts';
 import viVNSupplement from './supplement/vi-VN.ts';
 import enUSBase from './translations/en-US.json';
 import viVNBase from './translations/vi-VN.json';
@@ -11,11 +12,40 @@ test('both overlays have the same keys and no empty value', () => {
 	for (const value of [...Object.values(enUS), ...Object.values(viVN)]) expect(value.trim()).not.toBe('');
 });
 
+/** Every string of a message tree with its path (a key may hold a dot, so the path is an array). */
+function leaves(node: object, path: string[] = []): [string[], string][] {
+	return Object.entries(node).flatMap(([key, value]): [string[], string][] =>
+		typeof value === 'string' ? [[[...path, key], value]] : leaves(value, [...path, key]),
+	);
+}
+
+// What a translation must keep: placeholders and escapes (`{count}`, `{'{'}`), linked messages, tags and URLs.
+const KEPT = /\{[^}]*\}(?:'\})?|@:[\w.]+|<[^>]+>|https?:\/\/[^\s)]+|\]\([^)]*\)/g;
+const kept = (value: string) => [...(value.match(KEPT) ?? [])].sort();
+
+const at = (messages: object, path: string[]) =>
+	path.reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], messages);
+
+function expectTranslationOf(value: string, english: unknown, key: string) {
+	expect(english, key).toBeTypeOf('string');
+	expect(value.trim(), key).not.toBe('');
+	expect(kept(value), key).toEqual(kept(english as string));
+	expect(value.split('|').length, key).toBe((english as string).split('|').length);
+}
+
 test('D-242: the vi-VN supplement only fills keys the generated file lacks', () => {
-	for (const [key, value] of Object.entries(viVNSupplement)) {
-		expect(enUSBase).toHaveProperty(key);
-		expect(viVNBase).not.toHaveProperty(key);
-		expect(value.trim()).not.toBe('');
+	for (const [path, value] of leaves(viVNSupplement)) {
+		expect(at(viVNBase, path), path.join('.')).toBeUndefined();
+		expectTranslationOf(value, at(enUSBase, path), path.join('.'));
+	}
+});
+
+test('the vi-VN corrections only replace strings the generated file has', () => {
+	for (const [path, value] of leaves(viVNCorrections)) {
+		// Equal: the generated file got the right string, so the correction can go.
+		expect(at(viVNBase, path), path.join('.')).toBeTypeOf('string');
+		expect(at(viVNBase, path), path.join('.')).not.toBe(value);
+		expectTranslationOf(value, at(enUSBase, path), path.join('.'));
 	}
 });
 

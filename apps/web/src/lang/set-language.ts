@@ -10,12 +10,13 @@ import { FALLBACK_LANGUAGE, i18n, type Language, loadedLanguages } from './index
 
 type Messages = Record<string, unknown>;
 
-const bundled: Record<string, () => Promise<[Messages, Messages, Messages]>> = {
+const bundled: Record<string, () => Promise<[Messages, Messages, Messages, Messages]>> = {
 	'vi-VN': () =>
 		Promise.all([
 			import('./translations/vi-VN.json').then((m) => m.default),
 			import('./overlay/vi-VN.ts').then((m) => m.default),
 			import('./supplement/vi-VN.ts').then((m) => m.default),
+			import('./corrections/vi-VN.ts').then((m) => m.default),
 		]),
 };
 
@@ -44,9 +45,10 @@ export async function setLanguage(lang: string): Promise<boolean> {
 
 		if (loadedLanguages.includes(effective) === false) {
 			try {
-				const [translations, overlay, supplement] = await bundled[effective]!();
+				const [translations, overlay, supplement, corrections] = await bundled[effective]!();
 				i18n.global.mergeLocaleMessage(effective, supplement);
 				i18n.global.mergeLocaleMessage(effective, { ...translations, ...overlay });
+				i18n.global.mergeLocaleMessage(effective, corrections);
 				loadedLanguages.push(effective);
 			} catch (err: any) {
 				// eslint-disable-next-line no-console

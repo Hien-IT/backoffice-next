@@ -33,6 +33,9 @@ test('loads vi-VN on demand with the overlay, then sets the locale and html[lang
 	expect(html()).toBe('vi-VN');
 	expect(t('skip_to_content')).toBe('Chuyển đến nội dung');
 	expect(t('sign_in')).not.toBe(i18n.global.t('sign_in', {}, { locale: 'en-US' }));
+	// corrections/vi-VN.ts replaces a wrong generated string and keeps its neighbours.
+	expect(t('fields.directus_users.title')).toBe('Chức danh');
+	expect(t('fields.directus_users.email')).toBe('Địa chỉ email');
 	expect(getDateFNSLocale()?.code).toBe('vi');
 
 	expect(request).toHaveBeenCalledWith({

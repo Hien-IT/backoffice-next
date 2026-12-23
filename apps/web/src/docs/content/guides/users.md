@@ -106,7 +106,7 @@ Khóa tạm sau nhiều lần đăng nhập sai:
 - Trang của một tài khoản đang **Tạm ngưng** có lời báo đỏ ở trên form và nút **Kích hoạt** (cho người được sửa ô
   Trạng thái); bấm nút và xác nhận thì trạng thái về **Kích hoạt** và người đó đăng nhập được, khóa tạm nếu có vẫn
   giữ. Nút **Mở khóa** cũng hỏi lại trước khi mở.
-- Ô **Auth Login Attempts** ở trang Cài đặt vẫn chạy song song: đủ số lần đó thì tài khoản chuyển sang trạng thái
+- Ô **Số lần đăng nhập sai tối đa** ở trang Cài đặt vẫn chạy song song: đủ số lần đó thì tài khoản chuyển sang trạng thái
   **Tạm ngưng** cho tới khi admin kích hoạt lại. Nên đặt số lần khóa tạm nhỏ hơn số đó, để khóa tạm xảy ra trước.
 
 Xóa một password policy đang được gán sẽ gỡ nó khỏi Cài đặt và khỏi mọi chính sách truy cập; hộp thoại xóa liệt kê nơi
