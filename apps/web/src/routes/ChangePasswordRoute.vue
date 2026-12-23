@@ -97,7 +97,7 @@ async function save() {
 	}
 }
 
-useHead({ title: t('change_password') });
+useHead({ title: () => t('change_password') });
 </script>
 
 <template>

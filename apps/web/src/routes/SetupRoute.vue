@@ -37,7 +37,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const { t } = useI18n();
 
 useHead({
-	title: t('setup_project'),
+	title: () => t('setup_project'),
 });
 
 const form = ref<Form>({

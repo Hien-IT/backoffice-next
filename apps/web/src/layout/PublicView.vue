@@ -3,14 +3,18 @@
 // background (owner's choice 2026-10-15, design-system/docs/layout-patterns.md "Public pages"): the background is
 // public_background (image or video) or the project color with the TailAdmin grid shapes.
 // Backoffice: the default logo is the Backoffice SVG (light/dark by the `dark` class, FR-030); the logo box uses
-// --project-color set by the app head (FR-031); a background video does not autoplay under reduced motion (D-50).
+// --project-color set by the app head (FR-031); a background video does not autoplay under reduced motion (D-50). The
+// language button (D-242) is in the title row; a signed-in user (/change-password, /tfa-setup) sees its errors here.
 import { useMediaQuery } from '@vueuse/core';
 import { computed, ref, useTemplateRef } from 'vue';
 import logo from '../assets/logo.png';
 import BoButton from '../components/BoButton.vue';
+import NoticeStack from '../components/NoticeStack.vue';
 import { useServerStore } from '../stores/server.ts';
+import { useUserStore } from '../stores/user.ts';
 import { getAssetUrl } from '../utils/get-asset-url.ts';
 import { md } from '../utils/markdown.ts';
+import LanguageSwitch from './LanguageSwitch.vue';
 
 defineProps<{
 	/** Spec 020 (Q-45): the wider form column of the DR `wide` public view (40 rem). */
@@ -20,6 +24,7 @@ defineProps<{
 }>();
 
 const serverStore = useServerStore();
+const userStore = useUserStore();
 
 // /server/info may have no project (FR-037): every value falls back to a default.
 const project = computed(() => serverStore.info.project);
@@ -126,6 +131,7 @@ function playVideo() {
 							{{ project?.project_descriptor ?? $t('application') }}
 						</p>
 					</div>
+					<LanguageSwitch class="ms-auto" />
 				</div>
 			</div>
 
@@ -150,5 +156,7 @@ function playVideo() {
 			/>
 			<!-- eslint-enable vue/no-v-html -->
 		</div>
+
+		<NoticeStack v-if="userStore.currentUser" />
 	</div>
 </template>

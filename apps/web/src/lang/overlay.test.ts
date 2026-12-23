@@ -1,12 +1,22 @@
 import { expect, test } from 'vitest';
 import enUS from './overlay/en-US.ts';
 import viVN from './overlay/vi-VN.ts';
+import viVNSupplement from './supplement/vi-VN.ts';
 import enUSBase from './translations/en-US.json';
+import viVNBase from './translations/vi-VN.json';
 
 test('both overlays have the same keys and no empty value', () => {
 	expect(Object.keys(viVN).sort()).toEqual(Object.keys(enUS).sort());
 
 	for (const value of [...Object.values(enUS), ...Object.values(viVN)]) expect(value.trim()).not.toBe('');
+});
+
+test('D-242: the vi-VN supplement only fills keys the generated file lacks', () => {
+	for (const [key, value] of Object.entries(viVNSupplement)) {
+		expect(enUSBase).toHaveProperty(key);
+		expect(viVNBase).not.toHaveProperty(key);
+		expect(value.trim()).not.toBe('');
+	}
 });
 
 // Feature 015 D-88 (owner): the three DR theme names are shown as Backoffice names on purpose.

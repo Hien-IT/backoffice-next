@@ -77,6 +77,22 @@ test('an unknown language warns and keeps the current locale', async () => {
 	expect(i18n.global.locale.value).toBe('en-US');
 });
 
+test('two changes in a row: the last one wins when the first finishes later (D-242)', async () => {
+	await setLanguage('en-US');
+	let answer = (_: unknown[]) => {};
+	request.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+
+	const first = setLanguage('vi-VN');
+	await vi.waitFor(() => expect(i18n.global.locale.value).toBe('vi-VN'));
+	await setLanguage('en-US');
+	answer([]);
+	await first;
+
+	expect(i18n.global.locale.value).toBe('en-US');
+	expect(html()).toBe('en-US');
+	expect(getDateFNSLocale()?.code).toBe('en-US');
+});
+
 test('GET /translations failing with 403 is ignored', async () => {
 	request.mockRejectedValue({ errors: [{ message: 'Forbidden', extensions: { code: 'FORBIDDEN' } }] });
 	const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -95,9 +111,9 @@ test('translates the collections and the fields into the new language (FR-006)',
 	collectionsStore.collections = [
 		{ collection: 'posts', meta: { translations: [{ language: 'vi-VN', translation: 'Bài viết' }] }, schema: {} },
 	].map((collection) => collectionsStore.prepareCollectionForApp(collection as never));
-	fieldsStore.fields = [
-		{ collection: 'directus_users', field: 'email', meta: { system: true, note: '$t:save' } },
-	].map((field) => fieldsStore.parseField(field as never));
+	fieldsStore.fields = [{ collection: 'directus_users', field: 'email', meta: { system: true, note: '$t:save' } }].map(
+		(field) => fieldsStore.parseField(field as never),
+	);
 
 	expect(collectionsStore.collections[0]!.name).toBe('Posts');
 	expect(fieldsStore.fields[0]!.name).toBe('Email');

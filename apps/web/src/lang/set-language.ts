@@ -10,11 +10,12 @@ import { FALLBACK_LANGUAGE, i18n, type Language, loadedLanguages } from './index
 
 type Messages = Record<string, unknown>;
 
-const bundled: Record<string, () => Promise<[Messages, Messages]>> = {
+const bundled: Record<string, () => Promise<[Messages, Messages, Messages]>> = {
 	'vi-VN': () =>
 		Promise.all([
 			import('./translations/vi-VN.json').then((m) => m.default),
 			import('./overlay/vi-VN.ts').then((m) => m.default),
+			import('./supplement/vi-VN.ts').then((m) => m.default),
 		]),
 };
 
@@ -23,12 +24,17 @@ export function getEffectiveLanguage(lang: string): Language {
 	return lang === FALLBACK_LANGUAGE || lang in bundled ? (lang as Language) : FALLBACK_LANGUAGE;
 }
 
+// Backoffice (D-242): the last language asked for; an earlier call that finishes later must not overwrite it.
+let requested: string | undefined;
+
 // Backoffice: `string` (callers pass user.language or settings.default_language); DR' YAML import types make
 // its Language just as wide. Unknown values are checked below.
 export async function setLanguage(lang: string): Promise<boolean> {
 	const collectionsStore = useCollectionsStore();
 	const fieldsStore = useFieldsStore();
 	const translationsStore = useTranslationsStore();
+
+	requested = lang;
 
 	if (Object.keys(availableLanguages).includes(lang) === false) {
 		// eslint-disable-next-line no-console
@@ -38,7 +44,8 @@ export async function setLanguage(lang: string): Promise<boolean> {
 
 		if (loadedLanguages.includes(effective) === false) {
 			try {
-				const [translations, overlay] = await bundled[effective]!();
+				const [translations, overlay, supplement] = await bundled[effective]!();
+				i18n.global.mergeLocaleMessage(effective, supplement);
 				i18n.global.mergeLocaleMessage(effective, { ...translations, ...overlay });
 				loadedLanguages.push(effective);
 			} catch (err: any) {
@@ -47,6 +54,8 @@ export async function setLanguage(lang: string): Promise<boolean> {
 				effective = FALLBACK_LANGUAGE;
 			}
 		}
+
+		if (requested !== lang) return true;
 
 		i18n.global.locale.value = effective;
 
@@ -57,6 +66,7 @@ export async function setLanguage(lang: string): Promise<boolean> {
 		// ponytail: custom translations of a non-bundled language merge into a locale that is not shown (locale stays
 		// en-US); revisit if more languages get bundled or D-46 changes.
 		await translationsStore.loadTranslations(lang);
+		if (requested !== lang) return true;
 
 		collectionsStore.translateCollections();
 		fieldsStore.translateFields();

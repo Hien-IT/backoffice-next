@@ -45,7 +45,7 @@ const providerSelect = computed({
 const authenticated = computed(() => appStore.authenticated);
 
 useHead({
-	title: t('sign_in'),
+	title: () => t('sign_in'),
 });
 </script>
 

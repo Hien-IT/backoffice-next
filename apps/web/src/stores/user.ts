@@ -1,14 +1,18 @@
 // Ported from directus/app/src/stores/user.ts
+import { useLocalStorage, useSessionStorage } from '@vueuse/core';
 import { merge } from 'lodash-es';
 import { defineStore } from 'pinia';
 import { computed, ref, unref, watch } from 'vue';
 import type { RouteLocationNormalized } from 'vue-router';
 import { apiFetch, requestEndpoint, sdk } from '../api/sdk.ts';
 import { RTL_LANGUAGES } from '../constants.ts';
-import { i18n } from '../lang/index.ts';
+import { FALLBACK_LANGUAGE, i18n } from '../lang/index.ts';
 import { setLanguage } from '../lang/set-language.ts';
 import type { AppUser, ShareUser } from '../types/user.ts';
 import { userName } from '../utils/user-name.ts';
+import { useAppStore } from './app.ts';
+import { useCollectionsStore } from './collections.ts';
+import { useFieldsStore } from './fields.ts';
 import { useServerStore } from './server.ts';
 
 /**
@@ -37,6 +41,12 @@ export const useUserStore = defineStore('userStore', () => {
 	const passwordChangeRequired = ref(false);
 	const passwordExpired = ref(false);
 
+	// Backoffice (D-242): the last choice of the language button in this browser, the language of the pages without a
+	// profile (public pages, share session). A choice made before signing in is also written to the profile of the user
+	// who then signs in in this tab, once.
+	const browserLanguage = useLocalStorage<string | null>('backoffice-language', null);
+	const languagePicked = useSessionStorage('backoffice-language-picked', false);
+
 	const fullName = computed(() => {
 		const user = unref(currentUser);
 		if (user === null || 'share' in user) return null;
@@ -52,6 +62,8 @@ export const useUserStore = defineStore('userStore', () => {
 			return user.language;
 		}
 
+		if ((!user || 'share' in user) && browserLanguage.value) return browserLanguage.value;
+
 		if (serverStore.info?.project?.default_language) {
 			return serverStore.info.project.default_language;
 		}
@@ -59,11 +71,35 @@ export const useUserStore = defineStore('userStore', () => {
 		return 'en-US';
 	});
 
-	watch(language, (newLang, oldLang) => {
-		if (newLang && newLang !== oldLang) {
-			setLanguage(newLang);
+	// Backoffice (D-242): immediate, as `browserLanguage` is there from the start (the app starts in en-US).
+	watch(
+		language,
+		async (newLang, oldLang = FALLBACK_LANGUAGE) => {
+			if (!newLang || newLang === oldLang) return;
+			await setLanguage(newLang);
+
+			// Notes, options and names were translated in place: read them again for the new language. DR does it on the user
+			// page only, before the change, so its field notes keep the old language.
+			if (!useAppStore().hydrated || !currentUser.value) return;
+			// A failed read keeps the texts on screen.
+			await Promise.all([useFieldsStore().hydrate(), useCollectionsStore().hydrate()]).catch(() => undefined);
+		},
+		{ immediate: true },
+	);
+
+	/** Backoffice (D-242): the language button. Throws when the profile cannot be written; the language then stays. */
+	const switchLanguage = async (newLang: string) => {
+		const user = unref(currentUser);
+
+		if (user && !('share' in user)) {
+			await sdk.request(requestEndpoint('/users/me', { method: 'PATCH', body: { language: newLang } }));
+			user.language = newLang;
+		} else {
+			languagePicked.value = true;
 		}
-	});
+
+		browserLanguage.value = newLang;
+	};
 
 	const textDirection = computed(() => {
 		const user = unref(currentUser);
@@ -110,6 +146,16 @@ export const useUserStore = defineStore('userStore', () => {
 
 			passwordChangeRequired.value = mustChange.required;
 			passwordExpired.value = mustChange.expired;
+
+			if (languagePicked.value && 'language' in currentUser.value) {
+				languagePicked.value = false;
+
+				// A refused write must not stop the sign-in: the language of the profile stays, without an error dialog (a user
+				// who may not update their own language cannot act on it).
+				if (browserLanguage.value && browserLanguage.value !== currentUser.value.language) {
+					await switchLanguage(browserLanguage.value).catch(() => undefined);
+				}
+			}
 		} catch (err: unknown) {
 			error.value = err;
 		} finally {
@@ -165,6 +211,7 @@ export const useUserStore = defineStore('userStore', () => {
 		isAdmin,
 		language,
 		textDirection,
+		switchLanguage,
 		hydrate,
 		dehydrate,
 		hydrateAdditionalFields,

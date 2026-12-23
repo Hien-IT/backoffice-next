@@ -27,7 +27,13 @@ function stubReducedMotion(matches: boolean) {
 	);
 }
 
+const PLAY = 'button[aria-label="Play background video"]';
+
 describe('PublicView', () => {
+	test('the language button is in the title row of the card (D-242)', () => {
+		expect(mountView().get('[data-testid="public-title"] button').attributes('aria-label')).toBe('VI – Tiếng Việt');
+	});
+
 	test('no project (FR-037): the Backoffice app icon without a tile (D-159), default name and descriptor, grid pattern', () => {
 		const wrapper = mountView();
 		const images = wrapper.get('[data-testid="public-title"]').findAll('img');
@@ -100,7 +106,7 @@ describe('PublicView', () => {
 		expect(element.muted).toBe(true);
 		expect(element.loop).toBe(true);
 		expect(video.attributes()).toHaveProperty('playsinline');
-		expect(wrapper.find('button').exists()).toBe(false);
+		expect(wrapper.find(PLAY).exists()).toBe(false);
 	});
 
 	test('reduced motion (D-50): no autoplay, a labelled play button starts the video', async () => {
@@ -112,12 +118,11 @@ describe('PublicView', () => {
 
 		expect(element.autoplay).toBe(false);
 
-		const button = wrapper.get('button');
-		expect(button.attributes('aria-label')).toBe('Play background video');
+		const button = wrapper.get(PLAY);
 
 		await button.trigger('click');
 
 		expect(play).toHaveBeenCalled();
-		expect(wrapper.find('button').exists()).toBe(false);
+		expect(wrapper.find(PLAY).exists()).toBe(false);
 	});
 });

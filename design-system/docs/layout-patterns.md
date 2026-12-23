@@ -77,8 +77,14 @@ Pages without the shell (sign in, 404) use `FullScreenLayout`: `div.min-h-screen
 - Below the block, on white: the open module's title row (`px-5 pt-5 pb-3`, module icon gray-500 / gray-400, `h2`
   `text-base font-semibold`, then the `module-actions-<id>` target, e.g. the Content hidden-collections toggle), then its
   `navigation` slot (`px-5`, scrolls); pages without navigation keep the column with the tiles only.
-- Bottom row (`border-t border-gray-200 px-5 py-3`): the user menu (avatar and name, menu opens upwards) and the
-  notifications bell (TailAdmin round button, panel opens upwards).
+- Bottom row (`border-t border-gray-200 px-5 py-3`): the user menu (avatar and name, menu opens upwards), then
+  `gap-2` the language button and the notifications bell (TailAdmin round button, panel opens upwards).
+- Language button (`layout/LanguageSwitch.vue`, D-242, owner 2026-12-24): the round button of the bell
+  (`size-11 rounded-full border`) with the code of the language it goes to (`VI` while the app is English, `EN` while
+  it is Vietnamese; `text-theme-sm font-medium`), `lang` of that language, `title` its own name ("Tiếng Việt"),
+  accessible name code and own name ("VI – Tiếng Việt"). One press switches at once, no menu (two languages); it is
+  not disabled while saving, so it keeps the focus; an error opens the error dialog. No button for a user who may not
+  update their own `language`.
 - Why white under the block: the module navigations (trees, search, menus) use the light theme colors; on the project
   color their gray text would not be readable.
 - The TailAdmin sidebar below (logo, groups, rail, hover expand) and the sidebar rows of §7 describe the layout before
@@ -168,8 +174,8 @@ without Backdrop (section 7, owner 2026-10-20).
 - Closes on outside click and on item click. TailAdmin has no Esc handling and no focus management: Reka `DropdownMenu`
   provides both.
 - **Backoffice:** Reka `DropdownMenu` with the Dropdown menu recipe of component-specs; trigger has `FOCUS` and an
-  accessible name (user name); no Language item (Directus language comes from the user profile); avatar without image
-  uses the Avatar fallback (B-2).
+  accessible name (user name); no Language item (the language button of the sidebar bottom row switches, §2; the
+  Language field of the user page keeps the full list); avatar without image uses the Avatar fallback (B-2).
 - **Backoffice (owner 2026-10-20): header and user block.** The header holds only the sidebar toggle and the page header
   of §5 (`min-w-0 flex-1` slot); it sits at the top of `main` (sticky `top-0`, negative margins over the content
   padding), so it is not a `banner` landmark. The user menu and the bell are under the sidebar logo:
@@ -232,7 +238,7 @@ without Backdrop (section 7, owner 2026-10-20).
   - Card:
     `w-full max-w-md rounded-2xl border border-gray-200 bg-white shadow-theme-xl dark:border-gray-800 dark:bg-gray-900`,
     sections with `px-6 sm:px-10`: logo block (`size-12 rounded-xl` on `--project-color`) with the project name and
-    descriptor; the form (`py-8`); a footer band
+    descriptor, and the language button of §2 at its end (D-242); the form (`py-8`); a footer band
     `border-t border-gray-200 bg-gray-50 py-4 text-gray-500 dark:border-gray-800 dark:bg-white/[0.03] dark:text-gray-400`
     for the notice.
   - `public_note` below the card on a `bg-gray-900/80 text-white` chip (readable on any background).

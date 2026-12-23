@@ -19,7 +19,7 @@ const resetToken = computed(() => {
 });
 
 useHead({
-	title: t('reset_password'),
+	title: () => t('reset_password'),
 });
 </script>
 

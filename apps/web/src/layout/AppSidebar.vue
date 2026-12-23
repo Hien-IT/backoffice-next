@@ -6,8 +6,8 @@
 // project name and descriptor and the
 // modules as a grid of icon-and-name tiles (ModuleTabs; the links and the D-144 extension modules in one menu tile,
 // D-162), then the open module's name with the actions it teleports to
-// `module-actions-<id>` (the Content hidden-collections toggle) and its `navigation` slot on white, then the notifications bell and the user menu at the
-// bottom (DR module-bar-avatar.vue). From `xl` it is fixed inline, 290 px by default, and the header toggle hides it
+// `module-actions-<id>` (the Content hidden-collections toggle) and its `navigation` slot on white, then the user menu, the language button (D-242) and
+// the notifications bell at the bottom (DR module-bar-avatar.vue). From `xl` it is fixed inline, 290 px by default, and the header toggle hides it
 // (saved); below `xl` it is a drawer (Reka Dialog: backdrop, focus trap, Esc, focus back to the opener). Owner
 // 2026-10-28: the inline column is resizable (DR private-view-resize-handle.vue) by its end edge, with the pointer or
 // the arrow keys (window splitter pattern); the drawer keeps 290 px. D-200 (owner 2026-10-31): a pressed toggle at the
@@ -16,6 +16,7 @@ import { createReusableTemplate } from '@vueuse/core';
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui';
 import BoIcon from '../components/BoIcon.vue';
 import { useModuleBar } from './composables/use-module-bar.ts';
+import LanguageSwitch from './LanguageSwitch.vue';
 import ModuleTabs from './ModuleTabs.vue';
 import NotificationsBell from './NotificationsBell.vue';
 import SidebarLogo from './SidebarLogo.vue';
@@ -120,7 +121,10 @@ function resizeByKey(event: KeyboardEvent) {
 				class="flex shrink-0 items-center justify-between gap-3 border-t border-gray-200 px-5 py-3 dark:border-gray-800"
 			>
 				<UserMenu />
-				<NotificationsBell />
+				<div class="flex shrink-0 items-center gap-2">
+					<LanguageSwitch />
+					<NotificationsBell />
+				</div>
 			</div>
 		</aside>
 	</DefineSidebar>

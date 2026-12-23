@@ -9,7 +9,7 @@ import PublicView from '../layout/PublicView.vue';
 const { t } = useI18n();
 
 useHead({
-	title: t('register'),
+	title: () => t('register'),
 });
 </script>
 

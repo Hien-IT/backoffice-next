@@ -24,6 +24,15 @@ Module **Danh mục tài khoản** liệt kê người dùng theo trạng thái 
 
 ![Trang người dùng Lan Nguyễn: thẻ tên với email và vai trò Biên tập viên, form với Tên, Họ, Địa chỉ email và Mật khẩu](./images/users-2.png)
 
+## Đổi ngôn ngữ
+
+1. Bấm nút tròn cạnh chuông ở cuối thanh bên. Nút hiện ngôn ngữ sẽ chuyển sang: **VI** là tiếng Việt, **EN** là tiếng
+   Anh.
+2. App đổi ngay và giữ những thay đổi bạn chưa lưu. Ngôn ngữ được lưu vào trang người dùng của bạn.
+
+Nút không hiện khi chính sách truy cập không cho bạn sửa ngôn ngữ của chính mình. Trang đăng nhập có cùng nút này ở góc
+trên của thẻ; ngôn ngữ chọn ở đó được lưu vào trang người dùng khi bạn đăng nhập.
+
 ## Đặt mật khẩu tạm
 
 Khi một người quên mật khẩu hoặc vừa có tài khoản, người quản trị đặt cho họ một mật khẩu tạm và bắt họ đổi ở lần đăng

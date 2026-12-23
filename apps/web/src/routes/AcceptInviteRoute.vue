@@ -75,7 +75,7 @@ async function onSubmit() {
 }
 
 useHead({
-	title: t('create_account'),
+	title: () => t('create_account'),
 });
 </script>
 

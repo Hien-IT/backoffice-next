@@ -28,9 +28,6 @@ import { useShortcut } from '../../../composables/use-shortcut.ts';
 import { useTokensSupport } from '../../../composables/use-tokens.ts';
 import { translateAPIError } from '../../../lang/index.ts';
 import PrivateView from '../../../layout/PrivateView.vue';
-import { useCollectionsStore } from '../../../stores/collections.ts';
-import { useFieldsStore } from '../../../stores/fields.ts';
-import { useServerStore } from '../../../stores/server.ts';
 import { useUserStore } from '../../../stores/user.ts';
 import { formColumnClass } from '../../../utils/form-column.ts';
 import { formatDate } from '../../../utils/format-date.ts';
@@ -55,15 +52,12 @@ const props = defineProps<{
 	role?: string | undefined;
 }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 
 const router = useRouter();
 
 const form = useTemplateRef<InstanceType<typeof BoForm>>('form');
-const fieldsStore = useFieldsStore();
-const collectionsStore = useCollectionsStore();
 const userStore = useUserStore();
-const serverStore = useServerStore();
 
 const { primaryKey } = toRefs(props);
 const { breadcrumb } = useBreadcrumb();
@@ -264,8 +258,7 @@ function useBreadcrumb() {
 
 async function saveAndQuit() {
 	try {
-		const savedItem = ((await save()) ?? {}) as Record<string, any>;
-		await setLang(savedItem);
+		await save();
 		await refreshCurrentUser();
 		router.push({ name: 'users-active' });
 	} catch {
@@ -276,7 +269,6 @@ async function saveAndQuit() {
 async function saveAndStay() {
 	try {
 		const savedItem = ((await save()) ?? {}) as Record<string, any>;
-		await setLang(savedItem);
 		await refreshCurrentUser();
 
 		if (props.primaryKey === '+') {
@@ -293,8 +285,7 @@ async function saveAndStay() {
 
 async function saveAndAddNew() {
 	try {
-		const savedItem = ((await save()) ?? {}) as Record<string, any>;
-		await setLang(savedItem);
+		await save();
 		await refreshCurrentUser();
 		router.push({ name: 'users-item', params: { primaryKey: '+' } });
 	} catch {
@@ -338,18 +329,9 @@ async function deleteAndQuit() {
 	}
 }
 
-async function setLang(saved: Record<string, any>) {
-	if (currentUserId.value !== item.value?.id) return;
-
-	const newLang = saved?.['language'] ?? serverStore.info?.project?.default_language;
-
-	if (newLang && newLang !== locale.value) {
-		await Promise.all([fieldsStore.hydrate(), collectionsStore.hydrate()]);
-	}
-}
-
 async function refreshCurrentUser() {
-	// Backoffice: the 012 language watcher of the user store applies a changed language after this hydrate (CHK039).
+	// Backoffice: the language watcher of the user store applies a changed language after this hydrate (CHK039) and reads
+	// the fields and collections again (setLang() in DR, D-242).
 	if (currentUserId.value === item.value?.id) {
 		await userStore.hydrate();
 	}

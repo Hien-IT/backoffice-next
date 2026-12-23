@@ -26,6 +26,15 @@ changes their role or suspends accounts; everyone can edit their own page.
 
 ![User page of Lan Nguyen: name card with the email and the Editor role, and the form with First Name, Last Name, Email and Password](./images/users-2.png)
 
+## Switching the language
+
+1. Click the round button next to the bell at the bottom of the sidebar. It shows the language it switches to: **VI**
+   for Vietnamese, **EN** for English.
+2. The app changes at once and keeps the changes you have not saved. The language is saved to your user page.
+
+The button does not show if your access policies do not let you edit your own language. The sign-in page has the same
+button at the top of its card; the language you choose there is saved to your user page when you sign in.
+
 ## Setting a temporary password
 
 When someone forgets their password or has just been given an account, an administrator sets a temporary password and

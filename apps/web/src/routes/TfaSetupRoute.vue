@@ -134,7 +134,7 @@ function navigateAfterTFA() {
 }
 
 useHead({
-	title: t('tfa_setup'),
+	title: () => t('tfa_setup'),
 });
 </script>
 

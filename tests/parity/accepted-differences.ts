@@ -1017,4 +1017,12 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The three layouts are listed on the Content collection page, in the preset form and in the item select drawer, for user collections only; Directus lists every registered layout wherever it has a Layout select.',
 	},
+	// Owner 2026-12-24: the quick language button of the Backoffice app.
+	{
+		id: 'D-242',
+		feature: '012',
+		kind: 'doc',
+		reason:
+			'The Backoffice app has a language button (sidebar and public pages); Directus only has the Language field of the user page. It writes directus_users.language through PATCH /users/me, which both APIs have; no API, database or value shape change.',
+	},
 ];
