@@ -734,6 +734,13 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'POST /backoffice/sync/diff and /apply take an export file (`file`: the answer of GET /backoffice/sync/state of the source) instead of `url` + `token`, for a target that cannot call the source; the page exports that file. Backoffice only (Directus 404 on the routes of D-214); tests/parity/src/sync/diff.test.ts compares the file with the URL source.',
 	},
+	{
+		id: 'D-214.3',
+		feature: '032',
+		kind: 'doc',
+		reason:
+			'GET /backoffice/sync/state takes `collections`: the export then holds the data model of those collections only, under `schema_partial` with its scope, and diff/apply with that file compare within the scope (nothing outside it at the target is a row or is ever deleted). Backoffice only (Directus 404 on the routes of D-214); unit tests apps/api/src/sync/{scope,source,diff,state}.test.ts, the parity case comes with the apply wave.',
+	},
 	// Spec 033 (D-215): the documentation area of the app.
 	{
 		id: 'D-215',

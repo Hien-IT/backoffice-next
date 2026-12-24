@@ -6,6 +6,7 @@ import type { AxiosResponse } from 'axios';
 import Joi from 'joi';
 import { getAxios } from '../request/index.js';
 import { TABLE_KINDS } from './groups.js';
+import { fitsScope } from './scope.js';
 import { columnsOf } from './state.js';
 import { GROUP_KEYS, type GroupKey, type Row, type SyncInfo, type SyncState } from './types.js';
 
@@ -112,11 +113,14 @@ export async function fetchInfo(base: string, token: string): Promise<SyncInfo> 
 
 const rows = Joi.array().items(Joi.object().unknown(true));
 
+const snapshotParts = { collections: rows.required(), fields: rows.required(), relations: rows.required() };
+
 const stateSchema = Joi.object({
-	schema: Joi.object({
-		collections: rows.required(),
-		fields: rows.required(),
-		relations: rows.required(),
+	schema: Joi.object(snapshotParts).unknown(true),
+	// D-214.3 (FR-048): some collections of the data model; a build without it finds no `schema` group and refuses.
+	schema_partial: Joi.object({
+		scope: Joi.array().items(Joi.string()).min(1).unique().required(),
+		...snapshotParts,
 	}).unknown(true),
 	flows: rows,
 	access: Joi.object({
@@ -144,7 +148,9 @@ const stateSchema = Joi.object({
 	),
 	// Spec 042 (D-237.4).
 	endpoints: rows,
-}).unknown(true);
+})
+	.oxor('schema', 'schema_partial')
+	.unknown(true);
 
 export const notAnExport = () => new InvalidPayloadError({ reason: 'The file is not an environment export' });
 
@@ -161,6 +167,10 @@ export function parseFile(file: unknown): { info: SyncInfo; state: SyncState } {
 		file,
 		notAnExport,
 	);
+
+	// FR-054: a row outside the scope, or a name of the scope without a row, would be compared as the whole collection.
+	const partial = data.state.schema_partial;
+	if (partial && !fitsScope(partial, partial.scope)) throw notAnExport();
 
 	return { info: onlyInfo(data.info), state: data.state };
 }
@@ -194,6 +204,7 @@ export function filterState(state: SyncState, groups: readonly GroupKey[], schem
 		if (!GROUP_KEYS.includes(group)) continue;
 
 		if (group === 'schema' && state.schema) out.schema = state.schema;
+		if (group === 'schema' && state.schema_partial) out.schema_partial = state.schema_partial;
 		if (group === 'flows') out.flows = table('flow', state.flows);
 		if (group === 'translations') out.translations = table('translation', state.translations);
 		if (group === 'presets') out.presets = table('preset', state.presets);

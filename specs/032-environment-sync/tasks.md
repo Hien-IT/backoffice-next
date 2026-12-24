@@ -458,6 +458,100 @@ chi tiết dòng.
 - [x] T084 Chụp lại `environment-sync-1.png` và thêm `environment-sync-2.png` (trang xuất) cho vi và en bằng `docs:shots`
       (2026-12-02, Chromium 1248, API SQLite tạm); `environment-sync.shots.ts` có thêm test `environment export`.
 
+## Phase 14: Bổ sung 2026-12-25, chọn collection khi xuất Data model (D-214.3)
+
+Spec: FR-046..FR-055 (mục Clarifications "Bổ sung 2026-12-25"), `contracts/api.md`, `contracts/web.md`,
+`contracts/tests.md` mục 7. Chủ dự án duyệt 2026-12-25; lượt 1 code xong 2026-12-25 (T095 còn commit, push và CI). Ba lượt, mỗi lượt đóng bằng CI xanh
+trước khi sang lượt sau. Test viết trước và đỏ.
+
+### Lượt 1: API đọc (xuất một phần, so sánh trong phạm vi)
+
+- [x] T085 [P] `sync/scope.test.ts` (đỏ): thu hẹp snapshot theo danh sách collection (FR-047): dòng collection, field,
+      relation có `collection` trong phạm vi; collection hệ thống chỉ có field; thư mục; các khóa `version`, `directus`,
+      `vendor` giữ nguyên; snapshot gốc không bị sửa.
+- [x] T086 [P] `sync/source.test.ts` (đỏ): file có `schema_partial` qua `parseFile()`; ba file sai của FR-054 (cả hai
+      khóa, dòng ngoài `scope`, tên trong `scope` không có dòng) trả 400 `The file is not an environment export`; file
+      chỉ có `schema` cho kết quả như trước.
+- [x] T087 [P] `sync/diff.test.ts`: relation (cả M2A) tới collection ngoài phạm vi, collection có `meta.group` ngoài
+      phạm vi và permission trỏ ra ngoài phạm vi: chặn với `?schema/collection:<tên>` khi đích thiếu, tick được khi đích
+      có (FR-050). Hai ca của FR-049 và FR-053 (collection ngoài phạm vi của đích không thành dòng; hash không đổi khi
+      nó đổi) nằm ở test của service (T088), vì việc thu hẹp snapshot đích xảy ra trong `compare()`.
+- [x] T088 [P] `api/services/backoffice-sync.service.test.ts`, `api/controllers/backoffice-sync.controller.test.ts`
+      (đỏ): `state()` với `collections` trả `schema_partial` và không có `schema` (FR-048; kịch bản 1 và 6 của bổ sung);
+      `collections` rỗng, tên lạ, hoặc thiếu nhóm `schema`: 400; `compare()` với file một phần coi nhóm `schema` là có
+      trong file và trả `schema_scope`; nguồn qua URL vẫn gọi `state` không kèm `collections` (FR-055).
+      `sync/state.test.ts`: `readState()` với danh sách collection. Ghi chú: test viết trước code nhưng không chạy riêng
+      để thấy đỏ.
+- [x] T089 `sync/scope.ts` (mới): `narrowSnapshot(snapshot, scope)`, một hàm cho phía xuất và phía đích; `sync/types.ts`:
+      `SyncState.schema_partial` (`scope` + snapshot); thêm `namesWithoutRows`, `fitsScope` (FR-054). Xanh T085.
+- [x] T090 `sync/state.ts` `readState()` nhận danh sách collection và đặt `schema_partial` thay cho `schema`;
+      `backoffice-sync.service.ts` `state(groups, collections)`; `backoffice-sync.controller.ts` đọc `?collections=` và
+      trả các lỗi 400 của `contracts/api.md` (`parseCollections`, mã `INVALID_QUERY` như `parseGroups`).
+- [x] T091 `sync/source.ts`: `stateSchema` thêm `schema_partial`; ba kiểm tra của FR-054 trong `parseFile()`;
+      `filterState()` chuyển `schema_partial` qua. Xanh T086.
+- [x] T092 `backoffice-sync.service.ts` `compare()`: nhóm `schema` có trong file khi có `schema` hoặc `schema_partial`;
+      snapshot nguồn lấy từ `schema_partial`; snapshot đích thu hẹp bằng `narrowSnapshot` trước `diffStates` và
+      `hashStates`; `validateSnapshot` chạy trên snapshot một phần; `SyncDiff.schema_scope`. Xanh T088. Tạm thời:
+      `applyLocked()` từ chối file một phần (400 `A partial data model export cannot be applied yet`) tới T098.
+- [x] T093 `sync/diff.ts`: `DiffContext.scope`; `link()` thêm `?schema/collection:<tên>` cho collection ngoài phạm vi
+      mà đích chưa có; `diffSchema()` thêm cùng kiểm tra cho `related_collection`, `meta.one_allowed_collections` và
+      `meta.group`; collection hệ thống luôn coi là có ở đích. Xanh T087.
+- [x] T094 Khác biệt: dòng D-214.3 vào bảng "Khác biệt so với Directus" của `spec.md` và entry `doc` trong
+      `tests/parity/accepted-differences.ts`, cùng commit; chạy `parity/accepted-differences.test.ts`.
+- [ ] T095 Đóng lượt 1: unit API của `sync/*`, service, controller; `typecheck` và `lint` của `api`; commit, CI xanh.
+      Đã làm 2026-12-25: cả bộ unit của `api` xanh (435 file, 5077 test, ngưỡng coverage); `typecheck`, `lint` của
+      `api` và `parity-tests` xanh; `accepted-differences.test.ts` xanh; chạy thật trên API SQLite tạm
+      (xuất một collection, ba lỗi 400 của `state`, so sánh bằng file, relation tới bảng không có bị chặn, hai file sai
+      của FR-054, `apply` bị từ chối, data model của đích không đổi). Còn: push và CI.
+
+### Lượt 2: API áp dụng, parity, tài liệu API
+
+- [ ] T096 [P] `sync/apply.test.ts` (đỏ): `selectSchemaDiff` với snapshot đích đã thu hẹp không bao giờ đưa collection,
+      field, relation ngoài phạm vi vào delta; collection mới nằm trong thư mục ngoài phạm vi mà đích đã có vẫn được tạo
+      (`applyDiff` nhận snapshot đích đầy đủ).
+- [ ] T097 [P] Parity `parity/sync/diff.test.ts`, `parity/sync/apply.test.ts` (profile `sync`, đỏ): xuất hai collection
+      ở nguồn, so và áp dụng ở đích có thêm một collection riêng (kịch bản 1 đến 5); snapshot của đích cho collection
+      ngoài phạm vi giống hệt trước và sau (FR-049); so sánh lại cho "giống nhau"; đích đổi sau khi so sánh thì
+      `apply` bị từ chối (FR-022). `parity/sync/route.test.ts` (ba vendor): `?collections=` ở Backoffice, 404 ở Directus.
+- [ ] T098 `backoffice-sync.service.ts` `applyLocked()`: bỏ lệnh từ chối tạm của lượt 1 và test của nó; delta tính trên
+      snapshot đã thu hẹp, `applyDiff` nhận snapshot đích đầy đủ; `hash` so như cũ; entry D-214.3 trong
+      `accepted-differences.ts` nêu tên ca parity. Xanh T096, T097.
+- [ ] T099 Tài liệu API trong app: `apps/web/src/docs/api/supplement/backoffice.yaml` (tham số `collections` của
+      `GET /backoffice/sync/state`, `schema_partial` trong câu trả lời và trong `file` của `diff`, `apply`,
+      `schema_scope`), `supplement/en.json`, chạy `sync-docs-api.mjs`; `sync-docs-api.test.ts` xanh.
+- [ ] T100 Đóng lượt 2: unit API, parity profile `sync` trên Postgres và `route.test.ts` trên ba vendor ở local;
+      `typecheck` và `lint` của `api`, `parity-tests`; commit, CI xanh (job `parity`, `guard-differences`, `quality`).
+
+### Lượt 3: web và tài liệu
+
+- [ ] T101 [P] `ss/components/SyncCollectionPicker.test.ts` và `.browser.test.ts` (đỏ): tìm theo tên, dòng "Đã chọn n /
+      m", thông báo collection liên quan chưa chọn và nút thêm (FR-051), collection hệ thống có field tự thêm ở cuối;
+      bàn phím (Tab, Space), axe sáng và tối.
+- [ ] T102 [P] `ss/SyncExportRoute.test.ts`, `ss/use-sync.test.ts`, `ss/SyncRoute.test.ts` (đỏ): radio chỉ hiện khi nhóm
+      Data model được tick (FR-046); URL xuất có `&collections=`; nút Xuất disabled khi chưa tick collection nào; `pickFile()`
+      tick nhóm Data model với `schema_partial`; dòng phạm vi trong thẻ Data model khi có `schema_scope` (FR-052).
+- [ ] T103 Recipe Q-65 vào `design-system/docs/component-specs.md` (bố cục đã duyệt 2026-12-25, `contracts/web.md`),
+      trước thành phần.
+- [ ] T104 (hỏi chủ dự án trước: đo 2026-12-25 trên API thật, snapshot có field `bo_*` của migration Backoffice trên
+      `directus_collections`, `directus_policies`, `directus_sessions`, `directus_settings`, `directus_users`, nên theo
+      quyết định 6 năm collection hệ thống đó hiện trong danh sách ở mọi môi trường với nhãn "field tự thêm")
+      `ss/components/SyncCollectionPicker.vue`: `BoRadio`, khối cuộn có `role="group"`, `BoInput type="search"`,
+      `BoCheckbox` theo thứ tự cây của Data Model, `BoNotice` collection liên quan (tính từ relations store). Xanh T101.
+- [ ] T105 `ss/SyncExportRoute.vue` (gắn picker, `collections` trong URL), `ss/use-sync.ts` (`pickFile`),
+      `ss/types.ts` (`schema_scope`), `ss/SyncRoute.vue` và `ss/components/SyncGroup.vue` (dòng phạm vi). Xanh T102.
+- [ ] T106 Chuỗi en-US/vi-VN (mười khóa `sync_export_collections*`, `sync_export_related*`, `sync_schema_scope*`;
+      "collection" giữ tiếng Anh); `web/lang/overlay.test.ts` xanh.
+- [ ] T107 E2E `e2e/settings-sync.spec.ts`: xuất một collection, so sánh bằng file đó, collection khác của đích không
+      hiện và trang nêu phạm vi; `e2e/responsive.spec.ts`: thêm `/settings/sync/export` (360 px). Kiểm
+      `web/test-utils/fetch.ts` và `e2e/helpers/allowed-paths.ts` (dòng 245 khớp theo path, không theo query).
+- [ ] T108 Hướng dẫn trong app `guides/environment-sync.md` vi/en (mục "Khi đích không gọi được tới nguồn": chọn
+      collection, collection liên quan, đích chỉ so trong phạm vi); chụp lại `environment-sync-2.png` vi và en bằng
+      `docs:shots`.
+- [ ] T109 Tài liệu: Status và dòng bổ sung của `spec.md`, `contracts/*`, `CLAUDE.md` (Recent Changes, dòng 032 của
+      Active Technologies), `SPECKIT-GUIDE.md` (ghi chú của 032).
+- [ ] T110 Đóng lượt 3: unit và browser test của web, `typecheck`, `lint` (gồm `check-raw-colors`, `check-brand`),
+      xem trang thật sáng, tối và 360 px; commit, CI xanh (E2E ba cấu hình).
+
 ## Dependencies & Execution Order
 
 - **Phase 1 → 2**: T001 chốt R2, R6, R7 cho T012, T032, T038; T002 cho mọi parity của profile `sync`; T003 cho T020;
@@ -469,6 +563,8 @@ chi tiết dòng.
   transaction và `afterCommit`), **US4 (7)** sau 5 (xóa dùng cùng service), **US5 phía ghi (8)** cuối lượt 2.
 - **Lượt 3** chỉ bắt đầu sau T043. **Phase 9** trước 10; **Phase 11** sau 9–10; **Phase 12** cuối.
 - Trong mỗi story: test ([P]) viết trước và đỏ → implementation → parity hoặc E2E.
+- **Phase 14** (bổ sung 2026-12-25): lượt 1 (T085–T095) → lượt 2 (T096–T100) → lượt 3 (T101–T110). T089 trước T090–T093;
+  T094 cùng commit với code đầu tiên của lượt 1; T098 sau T092; T103 trước T104; T108 sau T105 (ảnh chụp trang thật).
 
 ## Parallel Example: Phase 2
 

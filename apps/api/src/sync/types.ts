@@ -39,6 +39,8 @@ export interface SyncExtension {
 /** Config of the groups asked for, read by readState() on the source and on the target alike (research R1). */
 export interface SyncState {
 	schema?: Omit<Snapshot, 'systemFields'>;
+	/** D-214.3 (FR-048): some collections of the data model, in an export file only; never next to `schema`. */
+	schema_partial?: Omit<Snapshot, 'systemFields'> & { scope: string[] };
 	flows?: Row[];
 	access?: {
 		roles: Row[];

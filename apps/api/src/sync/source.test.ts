@@ -174,3 +174,50 @@ test('parseFile (D-214.2): the saved answer of GET state; anything else is a 400
 		);
 	}
 });
+
+test('parseFile (D-214.3): a partial data model under schema_partial; FR-054 files are a 400', () => {
+	const partial = {
+		scope: ['directus_users', 'orders'],
+		version: 1,
+		collections: [{ collection: 'orders' }],
+		fields: [
+			{ collection: 'orders', field: 'id' },
+			{ collection: 'directus_users', field: 'nickname' },
+		],
+		relations: [],
+	};
+	const file = (state: unknown) => ({ data: { info, state } });
+
+	expect(parseFile(file({ schema_partial: partial })).state).toEqual({ schema_partial: partial });
+
+	const whole = { collections: [], fields: [], relations: [] };
+	// The file as before: one key, read as before.
+	expect(parseFile(file({ schema: whole })).state).toEqual({ schema: whole });
+
+	const bad = [
+		// Both keys.
+		{ schema: whole, schema_partial: partial },
+		// A row of a collection outside the scope.
+		{ schema_partial: { ...partial, fields: [...partial.fields, { collection: 'invoices', field: 'id' }] } },
+		{ schema_partial: { ...partial, relations: [{ collection: 'invoices', field: 'order' }] } },
+		// A name with no row: everything of it at the target would read as "only here".
+		{ schema_partial: { ...partial, scope: [...partial.scope, 'invoices'] } },
+		{ schema_partial: { ...partial, scope: [] } },
+		{ schema_partial: { ...partial, scope: 'orders' } },
+		{ schema_partial: { scope: ['orders'], collections: [{ collection: 'orders' }] } },
+	];
+
+	for (const state of bad) {
+		expect(() => parseFile(file(state))).toThrow(
+			expect.objectContaining({ status: 400, message: expect.stringContaining('not an environment export') }),
+		);
+	}
+});
+
+test('filterState (D-214.3): the partial data model passes with the data model group only', () => {
+	const schema_partial = { scope: ['orders'], collections: [{ collection: 'orders' }], fields: [], relations: [] };
+	const schema = { collections: {}, relations: [] } as never;
+
+	expect(filterState({ schema_partial } as never, ['schema'], schema)).toEqual({ schema_partial });
+	expect(filterState({ schema_partial } as never, ['folders'], schema)).toEqual({ folders: [] });
+});

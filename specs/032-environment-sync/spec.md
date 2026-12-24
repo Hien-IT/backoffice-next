@@ -4,6 +4,10 @@
 `SPECIFY_FEATURE=032-environment-sync`)
 **Created**: 2026-11-14
 **Status**: Done 2026-11-14. Implemented in three waves on `main`. Tài liệu 99e69f06 (CI 43494134317 xanh); lượt 1 (API chỉ đọc) 268381f9, lượt 2 (API áp dụng) 6371148b, lượt 3 (web) 4866bc05, đẩy cùng lúc (CI 43503745533 đỏ: browser test xóa `body` khi component còn mount, E2E proxy-directus tìm link Flows dưới `xl`, `settings-parity-ui` so menu ở proxy-api); sửa fe0fd556 (CI 43513301806 đỏ: ca proxy-directus mở Settings trước khi đăng nhập xong; `users-item` US4-6 flaky ở proxy-directus); sửa 237dd5d9 (CI 43521582809: E2E ba cấu hình xanh; parity Postgres full 2 đỏ hai lần vì hết giờ trên runner chậm: `schema/indexes.test.ts` của 030 quá 240 s, lần chạy lại `bootstrap/partial.test.ts` của 021 quá 30 s mặc định); sửa c005b150 (300 s cho ca đó) với CI 43534892284 xanh (parity MySQL reduced: `schema/indexes.test.ts` của 030 lệch thứ tự `/fields` ở Directus một lần, xanh khi chạy lại). Local: unit API 399 file xanh với ngưỡng coverage, unit web xanh, parity `sync/*` 6 file / 26 test trên Postgres (hoàn tác DDL cùng dòng khi lỗi SC-004, Directus cùng DB, chặn tự khóa admin, so sánh cũ, hai lượt áp dụng cùng lúc, token bị thu hồi, không để lại dấu vết nguồn); SC-006 đo 440 ms cho 2.184 dòng. E2E và browser test chỉ chạy ở CI (máy local không có trình duyệt Playwright). Spec, clarify 5 câu, plan, checklist api-compat/security/data-safety, tasks 70, analyze 2026-11-14; D-214, D-214.1 và Q-49 duyệt 2026-11-14 bởi chủ dự án kiêm tech lead.
+**Bổ sung 2026-12-25** (chủ dự án duyệt 2026-12-25: D-214.3, recipe Q-65 và sáu câu hỏi theo đề xuất; lượt 1, API đọc,
+code xong 2026-12-25, `apply` với file một phần còn bị từ chối tới lượt 2; lượt 2 và 3 CHƯA CODE): chọn
+collection khi xuất nhóm Data model; FR-046..FR-055 ở mục Clarifications "Bổ sung 2026-12-25"; `contracts/api.md`,
+`contracts/web.md`, `contracts/tests.md` có mục cùng tên; task T085–T110 (Phase 14, ba lượt).
 **Bổ sung 2026-12-24** (chủ dự án, không đổi API, không mã D mới: trang thuộc D-214.1): làm lại phần so sánh của
 trang (dòng nguồn thay form sau khi so sánh, thẻ theo nhóm, cây data model, chi tiết mở dưới dòng); FR-010, FR-011 sửa,
 `contracts/web.md` mục "Bổ sung 2026-12-24", recipe Q-49; ảnh guide `environment-sync-1` vi/en chụp lại 2026-12-25.
@@ -485,6 +489,7 @@ Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đ
 | D-214 | Các thao tác đồng bộ dưới `/backoffice/sync` (báo phiên bản, đọc trạng thái cấu hình, so sánh, áp dụng), admin only | 404 | Có; so sánh và kéo cấu hình từ một Backoffice khác qua URL và static token; không lưu gì; entry `doc`, test từng app (Directus 404) | Yêu cầu chủ dự án 2026-11-14: đồng bộ cấu hình giữa stg, uat, prod | khác (duyệt 2026-11-14) | — |
 | D-214.1 | Trang đồng bộ trong Settings và mục menu của nó | Không có | Có ở app Backoffice khi API là Backoffice; ẩn khi API là Directus; entry `doc` | Giao diện của D-214 | khác (duyệt 2026-11-14) | — |
 | D-214.2 | Nguồn của `POST /backoffice/sync/diff` và `apply` là file xuất (`file` trong thân request, câu trả lời của `GET /backoffice/sync/state` lưu lại) thay cho `url` + `token`; nút "Xuất môi trường này" và lựa chọn nguồn "File xuất" trên trang | 404 (route của D-214) | Có; cho môi trường đích không gọi được tới nguồn; thân request kiểu `application/vnd.backoffice.sync+json` được đọc sau bước kiểm admin, tới 100 MB (ngoài `MAX_PAYLOAD_SIZE`); file không được lưu; entry `doc` | Yêu cầu chủ dự án 2026-12-02: stg không ra được internet để môi trường mới gọi vào | khác (chủ dự án yêu cầu 2026-12-02) | — |
+| D-214.3 | `GET /backoffice/sync/state` nhận `collections` (danh sách collection của nhóm Data model); file xuất khi đó chứa một phần data model dưới khóa `schema_partial` kèm danh sách phạm vi; `diff` và `apply` với file đó chỉ so trong phạm vi | 404 (route của D-214) | Có; collection, field, relation ngoài phạm vi của đích không thành dòng và không bao giờ bị xóa; thứ ngoài phạm vi mà một dòng dựa vào phải có sẵn ở đích; bản build cũ từ chối file (`The file has no "schema" group`); nguồn qua URL không đổi; entry `doc` | Yêu cầu chủ dự án 2026-12-25: chỉ xuất một số collection của data model | khác (chủ dự án duyệt 2026-12-25) | — |
 
 **Đã xác nhận 2026-11-14** (chủ dự án kiêm tech lead và design owner, cùng lượt duyệt D-214; cả ba mục theo đề xuất
 của plan):
@@ -616,6 +621,109 @@ không ra được internet để môi trường mới gọi vào". Không bản
   quả với URL, áp dụng một dòng), E2E `settings-sync.spec.ts` (xuất, so sánh bằng file, file sai).
 - Giao diện (bổ sung recipe Q-49, chỉ dùng thành phần có sẵn: `BoRadio`, `BoButton`, ô chọn file ẩn như hộp tải
   extension của 031): chủ dự án kiêm design owner xem lại khi nghiệm thu.
+
+### Bổ sung 2026-12-25 (chủ dự án duyệt 2026-12-25; lượt 1 xong, lượt 2 và 3 chưa code): chọn collection khi xuất nhóm Data model
+
+Yêu cầu của chủ dự án (2026-12-25): "phần Export this environment ở datamodel có thể chọn chỉ export 1 số datamodel
+thôi được không", rồi chọn "Thêm chọn collection: viết phần bổ sung spec 032, chưa code". Chủ dự án kiêm tech lead và
+design owner duyệt cùng ngày: "Duyệt cả sáu đề xuất: ghi duyệt vào spec rồi viết task cho ba lượt; chưa code". Lượt 1
+(API đọc) code xong cùng ngày; task ở `tasks.md` Phase 14 (T085–T110). Không bảng, cột, migration, dependency hay biến môi trường mới.
+
+Hiện trạng (đọc trong code 2026-12-25, chưa đo lại):
+
+- `GET /backoffice/sync/state?groups=` chỉ nhận tên nhóm; với nhóm `schema`, `readState()` (`apps/api/src/sync/state.ts`)
+  lấy nguyên snapshot: mọi collection, field, relation của người dùng.
+- Ở đích, `diffSchema()` (`apps/api/src/sync/diff.ts`) so cả hai snapshot. Một collection có ở đích mà vắng trong
+  snapshot nguồn là dòng "chỉ ở đây", tick xóa được. Vì vậy không thể chỉ cắt bớt collection khỏi file: mọi collection
+  bị cắt sẽ hiện như thứ cần xóa ở đích (cùng lý do với FR-044).
+- `parseFile()` (`apps/api/src/sync/source.ts`) nhận khóa lạ trong `data` và trong `state` (`unknown(true)`), nên một
+  dấu "file này chỉ có một phần" đặt cạnh snapshot sẽ bị bản build chưa có bổ sung này bỏ qua. Phiên bản Backoffice
+  (FR-005) chưa đổi giữa các feature, nên bước kiểm phiên bản không chặn được trường hợp đó.
+- Cách làm được hôm nay, không cần bổ sung này: xuất cả nhóm Data model rồi chỉ tick các collection cần lấy ở đích. Kết
+  quả ghi vào đích giống nhau; file vẫn chứa cấu trúc của các collection khác.
+
+Yêu cầu:
+
+- **FR-046**: Trang xuất, khi nhóm Data model được tick, PHẢI cho chọn giữa "Mọi collection" (mặc định; file như hôm
+  nay) và "Chỉ các collection đã chọn". Với lựa chọn sau, admin tick trong danh sách mọi collection có mặt trong data
+  model được xuất: collection của người dùng, thư mục collection, và collection hệ thống có field do người dùng thêm
+  (quyết định 6). Chưa tick collection nào thì không xuất được. Các nhóm khác của trang xuất giữ nguyên.
+- **FR-047**: Phạm vi của một collection được chọn gồm: dòng collection, mọi field của nó, và mọi relation mà
+  `collection` (phía "nhiều") là nó. Không gì của collection ngoài phạm vi nằm trong file: không tên, không field, không
+  relation. Thư mục (`meta.group`) và collection liên quan KHÔNG tự vào phạm vi (FR-050, quyết định 1).
+- **FR-048**: Trong file, data model một phần PHẢI nằm dưới một khóa riêng (`schema_partial`), kèm danh sách
+  tên collection trong phạm vi, và KHÔNG BAO GIỜ nằm dưới khóa `schema`. Một file có đúng một trong hai khóa. Lý do: bản
+  build chưa có bổ sung này sẽ không thấy nhóm `schema` trong file và từ chối (`The file has no "schema" group`), thay
+  vì đọc file như toàn bộ data model và mời xóa các collection còn lại của đích.
+- **FR-049**: Với file có data model một phần, đích PHẢI chỉ so trong phạm vi: snapshot của đích được thu hẹp theo
+  cùng luật FR-047 trước khi so. Collection, field, relation ngoài phạm vi không hiện ở trạng thái nào, không tick
+  được, không bao giờ bị xóa; số đếm của nhóm, ô tick của nhóm và bộ lọc chỉ tính các dòng trong phạm vi. Trong phạm
+  vi, mọi luật cũ giữ nguyên (tạo, sửa, xóa field, FR-016, FR-018, FR-020).
+- **FR-050**: Thứ nằm ngoài phạm vi mà một dòng dựa vào thì theo luật phụ thuộc của FR-020 như khi nhóm Data model
+  không được so: dòng chỉ tick được khi đích đã có collection đó, nếu không thì bị chặn kèm lý do nêu tên collection
+  thiếu. Áp dụng cho: relation tới một collection ngoài phạm vi; collection có `meta.group` là một thư mục ngoài phạm
+  vi; dòng của nhóm khác (permission, preset, index, flow, dashboard) trỏ tới một collection ngoài phạm vi.
+- **FR-051**: Trang xuất PHẢI nêu tên các collection chưa tick mà các collection đã tick dựa vào (collection liên
+  quan của relation, collection nối của quan hệ nhiều-nhiều, thư mục) và cho thêm tất cả bằng một thao tác. Không tự
+  tick (quyết định 2).
+- **FR-052**: Trang đồng bộ, sau khi so sánh với một file có data model một phần, PHẢI nói rõ nhóm Data model chỉ so
+  các collection có trong file và nêu tên chúng, để dòng vắng mặt không bị đọc là "giống nhau".
+- **FR-053**: Mọi bước còn lại giữ nguyên: kiểm phiên bản, migration, vendor (FR-005), lọc bảng và cột lạ (FR-006),
+  giá trị che (FR-013), hash trên phần đã so (FR-022), khóa, một transaction, việc sau commit. File không được lưu
+  (FR-045).
+- **FR-054**: File sai PHẢI bị từ chối 400 và không gì đổi: có cả `schema` và `schema_partial`; một dòng trong data
+  model một phần thuộc collection không có trong danh sách phạm vi; một tên trong danh sách phạm vi không có dòng nào
+  trong file (nếu nhận, mọi thứ của collection đó ở đích sẽ hiện là "chỉ ở đây"). Tên collection không tồn tại hoặc danh
+  sách rỗng khi xuất là 400.
+- **FR-055**: So sánh với nguồn gọi qua URL không đổi ở bổ sung này: luôn so cả data model (quyết định 4). File xuất
+  "Mọi collection" giữ nguyên định dạng, nên file đã xuất trước đây vẫn dùng được.
+- Kịch bản nghiệm thu:
+  1. **Given** admin ở nguồn mở trang xuất, **When** chọn "Chỉ các collection đã chọn", tick `orders` và `invoices` rồi
+     xuất, **Then** file có data model của đúng hai collection đó (dòng collection, field, relation của chúng) và danh
+     sách phạm vi; không có tên collection nào khác của nguồn.
+  2. **Given** đích có thêm `legacy_notes` mà file không có, **When** so sánh bằng file đó, **Then** `legacy_notes`
+     không hiện ở tab nào và không tick xóa được; trang nêu nhóm Data model chỉ so `orders`, `invoices`.
+  3. **Given** `orders` có ở cả hai bên và nguồn đã bỏ field `orders.note`, **When** so sánh, **Then** `orders.note`
+     hiện "chỉ ở đây" và tick xóa được như cũ (trong phạm vi).
+  4. **Given** `invoices` có relation tới `customers`, `customers` ngoài phạm vi và đích chưa có, **When** so sánh,
+     **Then** dòng relation không tick được, lý do nêu `customers`; collection `invoices` và các field của nó vẫn tick
+     được.
+  5. **Given** cùng file, **When** áp dụng rồi so sánh lại, **Then** các dòng đã lấy là "giống nhau"; collection ngoài
+     phạm vi của đích không đổi (so snapshot của đích trước và sau).
+  6. **Given** một bản build chưa có bổ sung này làm đích, **When** so sánh bằng file một phần, **Then** 400 `The file
+     has no "schema" group` và không gì đổi.
+  7. **Given** file bị sửa tay (hai khóa cùng có, dòng ngoài danh sách, tên trong danh sách không có dòng), **Then** 400.
+  8. **Given** trang xuất, **When** tick `invoices` mà chưa tick `customers`, **Then** trang nêu `customers` là
+     collection liên quan chưa chọn, kèm một thao tác để thêm.
+- Trường hợp biên:
+  - Field alias một-nhiều hoặc nhiều-nhiều của collection A nằm ở A, còn relation nằm ở collection kia hoặc collection
+    nối. Chỉ chọn A thì field alias được tạo ở đích mà relation thì không: FR-051 nêu tên collection kia để admin thêm.
+  - Collection hệ thống có field do người dùng thêm (ví dụ `directus_users`): trong snapshot chỉ có các field đó, không
+    có dòng collection. Chọn nó nghĩa là lấy các field do người dùng thêm của nó.
+  - Thư mục collection (không có bảng) được chọn như một collection.
+  - Index của collection thuộc nhóm Indexes, quyền thuộc nhóm Roles and permissions: không theo danh sách collection
+    (quyết định 3); luật FR-050 chặn dòng trỏ tới collection mà đích chưa có.
+- Ngoài phạm vi của bổ sung: chọn từng field; chọn collection khi so sánh qua URL; lọc các nhóm khác theo collection;
+  chọn collection để so ở phía đích (đã làm được bằng cách tick dòng).
+- Khác biệt so với Directus, **D-214.3** (loại "khác", entry `doc` như D-214.2; chủ dự án kiêm tech lead duyệt
+  2026-12-25): `GET /backoffice/sync/state` nhận danh sách collection; file xuất có thể chỉ chứa một phần data model;
+  `diff` và `apply` so trong phạm vi đó. Directus trả 404 cho các route này (D-214). Dòng D-214.3 có trong bảng "Khác
+  biệt so với Directus" và entry trong `tests/parity/accepted-differences.ts` từ lượt 1 (T094).
+- Giao diện: danh sách chọn collection trên trang xuất là recipe mới **Q-65** (bố cục ở `contracts/web.md` mục "Bổ
+  sung 2026-12-25"); design owner duyệt bố cục đó 2026-12-25 (nguyên tắc XII). Recipe được ghi vào
+  `design-system/docs/component-specs.md` ở lượt web, trước thành phần (T103).
+- Kiểm thử: `contracts/tests.md` mục 7.
+
+Đã duyệt 2026-12-25 (chủ dự án kiêm tech lead và design owner: "Duyệt cả sáu đề xuất"):
+
+1. Relation tới collection ngoài phạm vi: chặn dòng relation khi đích chưa có collection đó; admin tự thêm collection
+   vào file (FR-050). Không tự đưa collection liên quan vào file.
+2. Gợi ý trên trang xuất: nêu tên collection liên quan chưa chọn, kèm nút thêm (FR-051). Không tự tick.
+3. Các nhóm khác (quyền, preset, index, flow, dashboard) không lọc theo các collection đã chọn; chúng vẫn xuất theo
+   nhóm như hôm nay.
+4. So sánh qua URL không có chọn collection ở bổ sung này (FR-055).
+5. Bố cục danh sách chọn (recipe Q-65): như `contracts/web.md` mục "Bổ sung 2026-12-25".
+6. Collection hệ thống có field do người dùng thêm nằm trong danh sách, ghi rõ là "field tự thêm".
 
 ## Assumptions
 

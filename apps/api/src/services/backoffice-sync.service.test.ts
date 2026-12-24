@@ -266,3 +266,69 @@ describe('apply', () => {
 		await expect(service().apply(request)).rejects.toThrow('Another sync is being applied');
 	});
 });
+
+// D-214.3 (FR-048, FR-049, FR-052, FR-053): a partial export is compared within its collections only.
+describe('partial data model (D-214.3)', () => {
+	const snapshot = (collections: string[], note: Record<string, string> = {}) => ({
+		version: 1,
+		directus: '11.17.4',
+		vendor: 'postgres',
+		collections: collections.map((c) => ({
+			collection: c,
+			meta: { collection: c, group: null, note: note[c] ?? null },
+		})),
+		fields: collections.map((c) => ({ collection: c, field: 'id', type: 'integer', meta: null, schema: null })),
+		relations: [],
+	});
+	const file = (state: unknown) => ({ data: { info: target, state } });
+	const partial = file({ schema_partial: { scope: ['orders'], ...snapshot(['orders'], { orders: 'new' }) } });
+
+	afterEach(() => vi.mocked(readState).mockResolvedValue({ folders: [] }));
+
+	test('state() passes the collections on; the URL source is never asked for a part', async () => {
+		await service().state(['schema'], ['orders']);
+		expect(readState).toHaveBeenLastCalledWith(['schema'], expect.anything(), ['orders']);
+
+		vi.mocked(fetchInfo).mockResolvedValueOnce(target);
+		vi.mocked(fetchState).mockResolvedValueOnce({ folders: [] });
+		await service().diff({ url: 'https://source.example', token: 't', groups: ['folders'] });
+		expect(vi.mocked(fetchState).mock.calls[0]).toHaveLength(4);
+	});
+
+	test('the data model group is in the file; only its collections are compared, and the answer names them', async () => {
+		vi.mocked(readState).mockResolvedValue({ schema: snapshot(['orders', 'local_only']) as never });
+		const diff = await service().diff({ file: partial, groups: ['schema'] });
+
+		expect(diff.schema_scope).toEqual(['orders']);
+		expect(diff.rows.map((r) => [r.id, r.state])).toEqual([['schema/collection:orders', 'changed']]);
+
+		// A file with the whole data model: no scope in the answer, the target's own collection is offered for deletion.
+		const whole = await service().diff({ file: file({ schema: snapshot(['orders']) }), groups: ['schema'] });
+		expect(whole).not.toHaveProperty('schema_scope');
+		expect(whole.rows.map((r) => r.id)).toContain('schema/collection:local_only');
+	});
+
+	test('FR-053: the hash covers what was compared; a change outside the scope at the target does not move it', async () => {
+		const hash = async (target: unknown) => {
+			vi.mocked(readState).mockResolvedValue({ schema: target as never });
+			return (await service().diff({ file: partial, groups: ['schema'] })).hash;
+		};
+
+		const before = await hash(snapshot(['orders', 'local_only']));
+		expect(await hash(snapshot(['orders', 'local_only'], { local_only: 'edited' }))).toBe(before);
+		expect(await hash(snapshot(['orders', 'local_only', 'another']))).toBe(before);
+		expect(await hash(snapshot(['orders', 'local_only'], { orders: 'edited' }))).not.toBe(before);
+	});
+
+	// Lifted in wave 2 (T098), when applyDiff gets the whole target data model.
+	test('apply refuses a partial export for now, before any write', async () => {
+		vi.mocked(readState).mockResolvedValue({ schema: snapshot(['orders']) as never });
+		const { hash } = await service().diff({ file: partial, groups: ['schema'] });
+
+		await expect(
+			service().apply({ file: partial, groups: ['schema'], hash, selected: ['schema/collection:orders'] }),
+		).rejects.toMatchObject({ status: 400, message: expect.stringContaining('partial data model') });
+		expect(applySchema).not.toHaveBeenCalled();
+		expect(writeRows).not.toHaveBeenCalled();
+	});
+});

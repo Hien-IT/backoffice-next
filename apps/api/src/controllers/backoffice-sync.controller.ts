@@ -8,7 +8,7 @@ import type { Request, Response } from 'express';
 import Joi from 'joi';
 import { respond } from '../middleware/respond.js';
 import type { ServiceFactory } from '../providers.js';
-import { BackofficeSyncService, parseGroups } from '../services/backoffice-sync.service.js';
+import { BackofficeSyncService, parseCollections, parseGroups } from '../services/backoffice-sync.service.js';
 import { SOURCE_MAX_BYTES } from '../sync/source.js';
 import { GROUP_KEYS } from '../sync/types.js';
 
@@ -82,7 +82,10 @@ export class BackofficeSyncController {
 	@Get('state')
 	async state(@Req() req: Request, @Res() res: Response): Promise<void> {
 		const service = this.service(req, res);
-		res.locals['payload'] = { data: await service.state(parseGroups(req.query['groups'])) };
+		const groups = parseGroups(req.query['groups']);
+		// D-214.3: the data model of some collections only (`schema_partial` in the answer).
+		const collections = parseCollections(req.query['collections'], groups);
+		res.locals['payload'] = { data: await service.state(groups, collections) };
 		return respond(req, res);
 	}
 

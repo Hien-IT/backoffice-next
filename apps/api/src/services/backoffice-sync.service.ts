@@ -12,6 +12,7 @@ import { useLogger } from '../logger/index.js';
 import { getSchema } from '../schema/get-database-schema.js';
 import { afterCommit, applySchema, assertCallerAdmin, writeRows } from '../sync/apply.js';
 import { diffStates, hashStates, optionFolder } from '../sync/diff.js';
+import { narrowSnapshot } from '../sync/scope.js';
 import { fetchInfo, fetchState, filterState, normalizeUrl, notAnExport, parseFile } from '../sync/source.js';
 import { readState } from '../sync/state.js';
 import {
@@ -44,6 +45,8 @@ export interface SyncDiff {
 	source: SyncInfo;
 	groups: GroupKey[];
 	rows: SyncRow[];
+	/** D-214.3 (FR-052): the collections the data model group was compared for, when the file holds a part of it. */
+	schema_scope?: string[];
 }
 
 /** `?groups=a,b` or a body list; empty means every group, an unknown name is a 400. */
@@ -58,6 +61,15 @@ export function parseGroups(raw: unknown): GroupKey[] {
 	const unknown = list.filter((g) => !(GROUP_KEYS as readonly string[]).includes(g));
 	if (unknown.length > 0) throw new InvalidQueryError({ reason: `Unknown sync group "${unknown[0]}"` });
 	return GROUP_KEYS.filter((g) => list.includes(g));
+}
+
+/** D-214.3: `?collections=a,b` narrows the data model group of an export; absent means all of it. */
+export function parseCollections(raw: unknown, groups: readonly GroupKey[]): string[] | undefined {
+	if (raw === undefined) return undefined;
+	const names = (Array.isArray(raw) ? raw.map(String) : String(raw).split(',')).map((c) => c.trim()).filter(Boolean);
+	if (names.length === 0) throw new InvalidQueryError({ reason: '"collections" must name at least one collection' });
+	if (!groups.includes('schema')) throw new InvalidQueryError({ reason: '"collections" needs the "schema" group' });
+	return [...new Set(names)].sort();
 }
 
 /** Refuses before any config is read when the two instances do not run the same version and migrations (FR-005). */
@@ -161,9 +173,9 @@ export class BackofficeSyncService {
 		};
 	}
 
-	async state(groups: GroupKey[]): Promise<{ info: SyncInfo; state: SyncState }> {
+	async state(groups: GroupKey[], collections?: string[]): Promise<{ info: SyncInfo; state: SyncState }> {
 		this.assertAdmin();
-		return { info: await this.info(), state: await readState(groups, this.context()) };
+		return { info: await this.info(), state: await readState(groups, this.context(), collections) };
 	}
 
 	/** Reads both sides and compares them; shared by diff and apply (apply calls it again under the lock, FR-022). */
@@ -180,7 +192,10 @@ export class BackofficeSyncService {
 			compareInfo(source, await this.info(), groups);
 
 			// A group the file lacks would read as empty and offer every target row for deletion.
-			const missing = groups.find((group) => file.state[group] === undefined);
+			// D-214.3: the data model group is there under either key.
+			const missing = groups.find(
+				(group) => file.state[group] === undefined && !(group === 'schema' && file.state.schema_partial),
+			);
 			if (missing) throw new InvalidPayloadError({ reason: `The file has no "${missing}" group` });
 
 			sourceState = filterState(file.state, groups, this.schema);
@@ -189,6 +204,16 @@ export class BackofficeSyncService {
 			source = await fetchInfo(base, request.token!);
 			compareInfo(source, await this.info(), groups);
 			sourceState = await fetchState(base, request.token!, groups, this.schema);
+		}
+
+		// D-214.3 (FR-049): a partial export is compared as a data model of its collections only.
+		let scope: string[] | undefined;
+
+		if (sourceState.schema_partial) {
+			const { schema_partial, ...rest } = sourceState;
+			const { scope: names, ...snapshot } = schema_partial;
+			scope = names;
+			sourceState = { ...rest, schema: snapshot };
 		}
 
 		if (sourceState.schema) {
@@ -200,21 +225,36 @@ export class BackofficeSyncService {
 			}
 		}
 
-		const targetState = await readState(groups, this.context());
+		let targetState = await readState(groups, this.context());
+		const atTarget = new Set(targetState.schema?.collections.map((c) => c.collection));
+		// The target narrowed like the export, so nothing outside the scope is a row or part of the hash (FR-053).
+		if (scope && targetState.schema) {
+			targetState = { ...targetState, schema: narrowSnapshot(targetState.schema, scope) };
+		}
+
 		const targetRefs = await this.targetRefs(sourceState);
 		const rows = diffStates(sourceState, targetState, groups, {
 			schema: this.schema,
 			targetRefs,
 			sameVendor: source.vendor === getDatabaseClient(this.knex),
+			...(scope ? { scope: { names: new Set(scope), atTarget } } : {}),
 		});
 		await this.addImpact(rows);
 
-		return { hash: hashStates(sourceState, targetState, groups), source, groups, rows, sourceState, targetState };
+		return {
+			hash: hashStates(sourceState, targetState, groups),
+			source,
+			groups,
+			rows,
+			...(scope ? { schema_scope: scope } : {}),
+			sourceState,
+			targetState,
+		};
 	}
 
 	async diff(request: SyncRequest): Promise<SyncDiff> {
-		const { hash, source, groups, rows } = await this.compare(request);
-		return { hash, source, groups, rows: rows.map(slim) };
+		const { hash, source, groups, rows, schema_scope } = await this.compare(request);
+		return { hash, source, groups, rows: rows.map(slim), ...(schema_scope ? { schema_scope } : {}) };
 	}
 
 	/**
@@ -240,6 +280,12 @@ export class BackofficeSyncService {
 
 	private async applyLocked(request: SyncApplyRequest): Promise<SyncResult> {
 		const compared = await this.compare(request);
+
+		// shortcut: applyDiff reads the parent folder of a new collection in the snapshot it is given, and the narrowed
+		// one lacks folders outside the scope; lifted in wave 2 (T098), which gives it the whole target data model.
+		if (compared.schema_scope) {
+			throw new InvalidPayloadError({ reason: 'A partial data model export cannot be applied yet' });
+		}
 
 		if (compared.hash !== request.hash) {
 			throw new InvalidPayloadError({ reason: 'The comparison is out of date, compare again' });

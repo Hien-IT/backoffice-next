@@ -117,7 +117,27 @@ test('GET info and state answer { data } with no-cache; an unknown group is a 40
 
 	const read = await agent.get('/backoffice/sync/state?groups=folders').set('Authorization', admin());
 	expect(read.status).toBe(200);
-	expect(calls.state).toHaveBeenCalledWith(['folders']);
+	expect(calls.state).toHaveBeenCalledWith(['folders'], undefined);
+
+	// D-214.3: the collections of a partial data model export, sorted and without repeats.
+	await agent
+		.get('/backoffice/sync/state?groups=schema,flows&collections=orders,invoices,orders')
+		.set('Authorization', admin());
+	expect(calls.state).toHaveBeenLastCalledWith(['schema', 'flows'], ['invoices', 'orders']);
+	await agent.get('/backoffice/sync/state?collections=orders').set('Authorization', admin());
+	expect(calls.state.mock.lastCall![1]).toEqual(['orders']);
+
+	for (const query of [
+		'groups=schema&collections=',
+		'groups=schema&collections=,',
+		'groups=flows&collections=orders',
+	]) {
+		const refused = await agent.get(`/backoffice/sync/state?${query}`).set('Authorization', admin());
+		expect(refused.status).toBe(400);
+		expect(refused.body.errors[0].extensions.code).toBe('INVALID_QUERY');
+	}
+
+	expect(calls.state).toHaveBeenCalledTimes(3);
 
 	const bad = await agent.get('/backoffice/sync/state?groups=users').set('Authorization', admin());
 	expect(bad.status).toBe(400);

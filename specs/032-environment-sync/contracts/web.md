@@ -179,3 +179,36 @@ ngày.
   `components/SyncRowDetail.vue`.
 - **Test**: `changes.test.ts`, `SyncRoute.test.ts` (dòng nguồn, thay đổi ngắn trên dòng), `SyncRoute.browser.test.ts`
   (axe với một dòng mở), E2E `settings-sync.spec.ts` (dòng nguồn, mở một dòng, "Change source" trước khi chọn file khác).
+
+## Bổ sung 2026-12-25 (duyệt 2026-12-25, chưa code): chọn collection khi xuất nhóm Data model
+
+Spec: FR-046, FR-051, FR-052; task T101–T110 (`tasks.md` Phase 14, lượt 3). Bố cục dưới đây là câu trả lời cho recipe
+**Q-65**, design owner duyệt 2026-12-25; recipe được ghi vào `component-specs.md` ở T103. Chỉ dùng thành phần có sẵn.
+
+- **Trang xuất** (`SyncExportRoute.vue`), ngay dưới `SyncGroupPicker`, chỉ hiện khi nhóm Data model được tick: `BoRadio`
+  nhãn "Collection của Data model" với hai lựa chọn "Mọi collection" (mặc định) và "Chỉ các collection đã chọn".
+- Với lựa chọn thứ hai, một khối có viền (`rounded-xl border border-gray-200`, cao tối đa khoảng 20rem, cuộn dọc bằng
+  `custom-scrollbar`): hàng đầu dính gồm `BoInput type="search"` lọc theo tên và dòng "Đã chọn n / m"; dưới đó mỗi
+  collection một `BoCheckbox` (icon của collection, key ở `font-mono text-xs`), theo thứ tự cây của Data Model, thư mục
+  thụt lề như ở đó. Collection hệ thống có field tự thêm đứng cuối, kèm chữ "field tự thêm".
+- Dưới khối: khi có collection liên quan chưa chọn (FR-051), một `BoNotice type="info"` nêu tên chúng và nút secondary
+  `sm` "Thêm n collection". Danh sách liên quan tính ở trình duyệt từ relations store: `related_collection` của relation
+  thuộc collection đã chọn, `collection` của relation trỏ tới collection đã chọn (phía một-nhiều, collection nối), và
+  `meta.group`.
+- Nút Xuất disabled khi chọn "Chỉ các collection đã chọn" mà chưa tick collection nào. Bấm: thêm
+  `&collections=<tên,...>` vào `GET /backoffice/sync/state`.
+- **Form kết nối** (`use-sync.ts` `pickFile`): nhóm Data model được tick khi file có `schema` hoặc `schema_partial`.
+- **Trang đồng bộ**: khi câu trả lời của `diff` có `schema_scope`, thẻ Data model hiện một dòng dưới header của thẻ
+  (`text-theme-xs text-gray-500`): "Chỉ so n collection có trong file: a, b, c" (quá 10 tên thì "và n collection
+  khác", đủ tên ở `title`). Khi bộ lọc không còn dòng nào của Data model, dòng "không có dòng" cuối trang vẫn nêu nhóm
+  như các nhóm khác.
+- Bàn phím và a11y: radio, ô tìm, từng ô tick và nút thêm nằm trong thứ tự tab; khối cuộn có `role="group"` và nhãn;
+  số đã chọn là `aria-live="polite"`.
+- Chuỗi mới (overlay vi/en; "collection" giữ tiếng Anh): `sync_export_collections`, `sync_export_collections_all`,
+  `sync_export_collections_some`, `sync_export_collections_search`, `sync_export_collections_count`,
+  `sync_export_collections_custom_fields`, `sync_export_related`, `sync_export_related_add`, `sync_schema_scope`,
+  `sync_schema_scope_more`.
+- File: `SyncExportRoute.vue`, thành phần mới `components/SyncCollectionPicker.vue` (+ test), `use-sync.ts`,
+  `SyncGroup.vue` (dòng phạm vi), `types.ts` (`schema_scope`).
+- Tài liệu: guide `environment-sync.md` vi/en (mục "Khi đích không gọi được tới nguồn") và ảnh `environment-sync-2`.
+

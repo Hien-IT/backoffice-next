@@ -101,3 +101,46 @@ Không dòng log mới chứa URL, token hay nội dung cấu hình. Một dòng
 | 400 `INVALID_PAYLOAD` | thân lớn hơn 100 MB hoặc không phải JSON | thông điệp của body-parser |
 
 Lệch phiên bản, migration, vendor: cùng `reason` như nguồn gọi qua URL.
+
+## Bổ sung 2026-12-25 (duyệt 2026-12-25; lượt 1 xong, `apply` ở lượt 2): chọn collection của nhóm Data model (D-214.3)
+
+Spec: FR-046..FR-055; task T085–T100 (`tasks.md` Phase 14, lượt 1 và 2).
+
+`GET /backoffice/sync/state?groups=schema,flows&collections=orders,invoices`
+
+| | |
+|---|---|
+| `collections` | tùy chọn; chỉ có nghĩa khi `groups` gồm `schema` (hoặc `groups` trống = mọi nhóm); danh sách tên cách nhau bằng dấu phẩy |
+| Không có `collections` | câu trả lời như hôm nay: `state.schema` là cả snapshot |
+| Có `collections` | `state.schema` vắng; `state.schema_partial = { "scope": ["invoices", "orders"], "collections": [...], "fields": [...], "relations": [...] }` cùng các khóa còn lại của snapshot (`version`, `directus`, `vendor`) |
+| Phạm vi (FR-047) | `collections[]` có `collection` thuộc `scope`; `fields[]` có `collection` thuộc `scope`; `relations[]` có `collection` thuộc `scope` |
+| 400 `INVALID_QUERY` (như tên nhóm lạ của `groups`) | `collections` rỗng; có `collections` mà `groups` không gồm `schema`; một tên không có collection, field hay relation nào trong snapshot (`Unknown collection "<name>"`) |
+
+`diff` và `apply` với `file`:
+
+- `stateSchema` nhận thêm `schema_partial` (`scope`: mảng chuỗi, tối thiểu 1; `collections`, `fields`, `relations` bắt
+  buộc). File có cả `schema` và `schema_partial`, có dòng mà `collection` không thuộc `scope`, hoặc có tên trong `scope`
+  không có dòng nào: 400 `The file is not an environment export` (FR-054).
+- Nhóm `schema` được coi là có trong file khi file có `schema` hoặc `schema_partial` (bước "kiểm mọi nhóm được hỏi có
+  trong file" của D-214.2).
+- Với `schema_partial`: snapshot của đích đọc bằng `readState()` rồi thu hẹp theo `scope` bằng cùng hàm lọc với phía
+  xuất (một hàm dùng cho cả hai bên), sau đó mới vào `diffSchema()`. `hash` tính trên hai snapshot đã thu hẹp (FR-053).
+- `link()` trong `diff.ts`: marker `?schema/collection:<name>` hiện chỉ được thêm khi nhóm `schema` không được so; với
+  `schema_partial` nó cũng được thêm cho collection ngoài `scope` mà đích chưa có. Dòng relation thêm cùng kiểm tra cho
+  `related_collection` và từng tên trong `meta.one_allowed_collections` (M2A) ngoài `scope`, dòng collection cho
+  `meta.group` ngoài `scope` (FR-050). "Đích đã có" = có trong schema overview của đích, hoặc trong danh sách collection
+  của data model đầy đủ của đích (thư mục không có bảng), hoặc là collection hệ thống (`directus_*`, `backoffice_*`).
+- Câu trả lời của `diff` thêm `schema_scope: string[]` khi file có `schema_partial` (FR-052); không có thì vắng.
+- Lượt 1 (tới khi T098 xong): `apply` với file có `schema_partial` trả 400 `A partial data model export cannot be
+  applied yet`, trước mọi thao tác ghi; `diff` chạy đủ.
+- `apply` (lượt 2): delta của các dòng được tick tính trên hai snapshot đã thu hẹp (`selectSchemaDiff`); `applyDiff` vẫn nhận
+  snapshot đích ĐẦY ĐỦ như hôm nay, vì nó dò thư mục cha của một collection mới trong snapshot hiện tại
+  (`currentSnapshot.collections`, đọc trong `apps/api/src/utils/apply-diff.ts`): với snapshot thu hẹp, một collection
+  mới nằm trong thư mục ngoài phạm vi mà đích đã có sẽ bị coi là thiếu cha. Không đường ghi mới.
+- Nguồn gọi qua URL: đích vẫn gọi `GET <url>/backoffice/sync/state?groups=` không kèm `collections` (FR-055).
+
+Bản build chưa có bổ sung này, đọc trong code 2026-12-25 (chưa đo): `stateSchema` có `unknown(true)` nên file qua bước
+kiểm hình dạng, rồi bước kiểm nhóm trả 400 `The file has no "schema" group` khi nhóm Data model được hỏi. Trang web cũ
+dò khóa `schema` để tick nhóm theo file: file còn nhóm khác thì Data model không được tick và không được so; file chỉ có
+`schema_partial` thì mọi nhóm vẫn tick và API trả 400 như trên.
+

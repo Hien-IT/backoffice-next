@@ -1,5 +1,6 @@
 // Backoffice (spec 032, D-214, research R1/R9/R10): the config of the sync groups of one instance. The source serves it
 // at GET /backoffice/sync/state and the target reads its own with the same function, so both sides serialize alike.
+import { InvalidQueryError } from '@backoffice/errors';
 import type { Accountability, Filter, SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { fromJson } from '../custom-api/definitions.js';
@@ -7,6 +8,7 @@ import { ExtensionsService } from '../services/extensions.service.js';
 import { ItemsService } from '../services/items.service.js';
 import { getSnapshot } from '../utils/get-snapshot.js';
 import { TABLE_KINDS, type TableKind } from './groups.js';
+import { namesWithoutRows, narrowSnapshot } from './scope.js';
 import type { GroupKey, Row, SyncExtension, SyncState } from './types.js';
 
 export interface StateContext {
@@ -109,12 +111,24 @@ async function readEndpoints(ctx: StateContext): Promise<Row[]> {
 	}));
 }
 
-export async function readState(groups: readonly GroupKey[], ctx: StateContext): Promise<SyncState> {
+/** `collections` (D-214.3): the data model of those collections only, under `schema_partial` instead of `schema`. */
+export async function readState(
+	groups: readonly GroupKey[],
+	ctx: StateContext,
+	collections?: readonly string[],
+): Promise<SyncState> {
 	const state: SyncState = {};
 
 	if (groups.includes('schema')) {
 		const { systemFields: _systemFields, ...snapshot } = await getSnapshot({ database: ctx.knex, schema: ctx.schema });
-		state.schema = plain(snapshot);
+
+		if (collections) {
+			const unknown = namesWithoutRows(snapshot, collections)[0];
+			if (unknown !== undefined) throw new InvalidQueryError({ reason: `Unknown collection "${unknown}"` });
+			state.schema_partial = plain({ scope: [...collections].sort(), ...narrowSnapshot(snapshot, collections) });
+		} else {
+			state.schema = plain(snapshot);
+		}
 	}
 
 	const kinds = (group: GroupKey) => TABLE_KINDS.filter((kind) => kind.group === group);

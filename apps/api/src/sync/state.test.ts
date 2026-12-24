@@ -4,6 +4,7 @@ import type { SchemaOverview } from '@backoffice/types';
 import { afterEach, expect, test, vi } from 'vitest';
 import { ExtensionsService } from '../services/extensions.service.js';
 import { ItemsService } from '../services/items.service.js';
+import { getSnapshot } from '../utils/get-snapshot.js';
 import { columnsOf, hiddenSettingsFields, readState } from './state.js';
 
 vi.mock('../services/items.service.js', async () => {
@@ -200,4 +201,41 @@ test('endpoints: JSON columns as arrays (text on SQLite, MySQL), no path_shape, 
 			timeout: 5,
 		},
 	]);
+});
+
+// D-214.3 (FR-047, FR-048): a partial export never sits under `schema`.
+test('readState with collections: schema_partial with its sorted scope instead of schema; an unknown name is a 400', async () => {
+	const snapshot = {
+		version: 1,
+		directus: '11.17.4',
+		vendor: 'sqlite',
+		collections: [{ collection: 'orders' }, { collection: 'invoices' }, { collection: 'tags' }],
+		fields: [
+			{ collection: 'orders', field: 'id' },
+			{ collection: 'tags', field: 'id' },
+		],
+		systemFields: [],
+		relations: [{ collection: 'invoices', field: 'order', related_collection: 'orders' }],
+	};
+	vi.mocked(getSnapshot)
+		.mockResolvedValueOnce(snapshot as never)
+		.mockResolvedValueOnce(snapshot as never);
+
+	const state = await readState(['schema'], ctx, ['orders', 'invoices']);
+	expect(state).toEqual({
+		schema_partial: {
+			scope: ['invoices', 'orders'],
+			version: 1,
+			directus: '11.17.4',
+			vendor: 'sqlite',
+			collections: [{ collection: 'orders' }, { collection: 'invoices' }],
+			fields: [{ collection: 'orders', field: 'id' }],
+			relations: [{ collection: 'invoices', field: 'order', related_collection: 'orders' }],
+		},
+	});
+
+	await expect(readState(['schema'], ctx, ['orders', 'nope'])).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining('Unknown collection "nope"'),
+	});
 });

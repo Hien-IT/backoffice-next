@@ -543,3 +543,125 @@ test('hash: ignored values and extension ids do not change it; a compared value 
 	expect(hashStates(a, a, ['flows'])).not.toBe(hashStates(c, a, ['flows']));
 	expect(stable({ b: 1, a: [2, { d: 1, c: 0 }] })).toBe('{"a":[2,{"c":0,"d":1}],"b":1}');
 });
+
+// D-214.3 (FR-050): the file holds some collections only; what a row needs outside them must exist at the target.
+describe('partial data model (D-214.3)', () => {
+	const snapshot = (
+		collections: [string, string | null][],
+		relations: { collection: string; field: string; related_collection: string | null; meta?: unknown }[] = [],
+	): Snapshot =>
+		({
+			version: 1,
+			directus: '11.17.4',
+			vendor: 'postgres',
+			collections: collections.map(([c, group]) => ({ collection: c, meta: { collection: c, group }, schema: null })),
+			fields: relations.map((r) => ({
+				collection: r.collection,
+				field: r.field,
+				type: 'integer',
+				meta: {},
+				schema: {},
+			})),
+			relations: relations.map((r) => ({ meta: null, schema: null, ...r })),
+		}) as unknown as Snapshot;
+
+	const scoped = (scope: string[], atTarget: string[]) => ({
+		...ctx,
+		scope: { names: new Set(scope), atTarget: new Set(atTarget) },
+	});
+
+	const relations = [
+		{ collection: 'orders', field: 'customer', related_collection: 'customers' },
+		{ collection: 'orders', field: 'author', related_collection: 'articles' },
+		{ collection: 'orders', field: 'owner', related_collection: 'directus_users' },
+		{
+			collection: 'orders',
+			field: 'item',
+			related_collection: null,
+			meta: { one_allowed_collections: ['articles', 'customers'] },
+		},
+	];
+	const source = { schema: snapshot([['orders', null]], relations) };
+	const target = { schema: snapshot([['orders', null]]) };
+
+	test('a relation to a collection outside the file is blocked only while the target lacks that collection', () => {
+		// `articles` is a table at the target (ctx.schema); `customers` exists nowhere there.
+		const rows = diffStates(source, target, ['schema'], scoped(['orders'], ['orders', 'articles']));
+
+		expect(find(rows, 'schema/relation:orders.customer')).toMatchObject({
+			selectable: false,
+			reason: 'sync_needs_row',
+		});
+		expect(find(rows, 'schema/relation:orders.item')).toMatchObject({ selectable: false, reason: 'sync_needs_row' });
+		expect(find(rows, 'schema/relation:orders.author')).toMatchObject({ selectable: true });
+		expect(find(rows, 'schema/relation:orders.owner')).toMatchObject({ selectable: true });
+
+		// The target's own relation already lists the missing name: another change of that relation is not blocked.
+		const held = {
+			schema: snapshot([['orders', null]], [{ ...relations[3]!, meta: { ...relations[3]!.meta, sort_field: 's' } }]),
+		};
+		const changed = diffStates(
+			{ schema: snapshot([['orders', null]], [relations[3]!]) },
+			held,
+			['schema'],
+			scoped(['orders'], ['orders']),
+		);
+		expect(find(changed, 'schema/relation:orders.item')).toMatchObject({ state: 'changed', selectable: true });
+
+		// The same file compared as a whole data model: nothing is blocked (as before the amendment).
+		expect(diffStates(source, target, ['schema'], ctx).every((r) => r.selectable)).toBe(true);
+	});
+
+	test('the missing collection in the file too: the relation depends on its row instead of being blocked', () => {
+		const both = {
+			schema: snapshot(
+				[
+					['orders', null],
+					['customers', null],
+				],
+				relations.slice(0, 1),
+			),
+		};
+		const rows = diffStates(both, target, ['schema'], scoped(['orders', 'customers'], ['orders']));
+
+		expect(find(rows, 'schema/relation:orders.customer')).toMatchObject({
+			selectable: true,
+			depends: expect.arrayContaining(['schema/collection:customers']),
+		});
+	});
+
+	test('a collection under a folder outside the file needs that folder at the target', () => {
+		const filed = { schema: snapshot([['orders', 'shop']]) };
+		const empty = { schema: snapshot([]) };
+
+		expect(
+			find(diffStates(filed, empty, ['schema'], scoped(['orders'], [])), 'schema/collection:orders'),
+		).toMatchObject({ state: 'source_only', selectable: false, reason: 'sync_needs_row' });
+		// A folder has no table: it is known from the target's own data model.
+		expect(
+			find(diffStates(filed, empty, ['schema'], scoped(['orders'], ['shop'])), 'schema/collection:orders'),
+		).toMatchObject({ selectable: true });
+		// Moved under the folder at the source: a changed row, same rule.
+		expect(
+			find(diffStates(filed, target, ['schema'], scoped(['orders'], ['orders'])), 'schema/collection:orders'),
+		).toMatchObject({ state: 'changed', selectable: false, reason: 'sync_needs_row' });
+	});
+
+	test('rows of other groups pointing outside the file follow the rule of a data model that is not compared', () => {
+		const policies = [{ id: 'p1', name: 'Editor' }];
+		const permission = (collection: string) => ({ id: collection, policy: 'p1', collection, action: 'read' });
+		const rows = diffStates(
+			{ ...source, access: access({ policies, permissions: ['missing', 'articles', 'orders'].map(permission) }) },
+			{ ...target, access: access({ policies }) },
+			['schema', 'access'],
+			scoped(['orders'], ['orders', 'articles']),
+		);
+
+		expect(find(rows, 'access/permission:p1:missing:read')).toMatchObject({
+			selectable: false,
+			reason: 'sync_needs_row',
+		});
+		expect(find(rows, 'access/permission:p1:articles:read')).toMatchObject({ selectable: true });
+		expect(find(rows, 'access/permission:p1:orders:read')).toMatchObject({ selectable: true });
+	});
+});

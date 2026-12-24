@@ -89,3 +89,21 @@ và thời gian hiện bảng; ghi vào research "Kết quả lượt 1" và ch�
 
 Không có trong CI: ảnh `environment-sync-1.png` (form có thêm lựa chọn nguồn và link xuất) và `environment-sync-2.png`
 (trang xuất) của hướng dẫn, vi và en, chụp bằng `docs:shots` (đã chụp 2026-12-02).
+
+## 7. Bổ sung 2026-12-25 (duyệt 2026-12-25; unit API của lượt 1 đã có): chọn collection của nhóm Data model
+
+- Unit `apps/api`: hàm thu hẹp snapshot theo `scope` (`scope.test.ts`: collection, field, relation; collection hệ thống chỉ có field;
+  thư mục); `source.test.ts` (ba file sai của FR-054; file `schema` cũ vẫn qua); `diff.test.ts` (collection ngoài phạm
+  vi của đích không thành dòng; field bị bỏ trong phạm vi vẫn là "chỉ ở đây"; relation, `meta.group` và permission trỏ
+  ra ngoài phạm vi bị chặn khi đích thiếu, tick được khi đích có); controller (`collections` rỗng, tên lạ, thiếu nhóm
+  `schema`).
+- `apply.test.ts`: collection mới trong thư mục ngoài phạm vi mà đích đã có vẫn được tạo (`applyDiff` nhận snapshot đích
+  đầy đủ).
+- Parity `sync/diff.test.ts` (profile `sync`): xuất hai collection ở nguồn, so và áp dụng ở đích có thêm một collection
+  riêng; snapshot của đích cho collection ngoài phạm vi giống hệt trước và sau; so sánh lại cho "giống nhau". Directus:
+  `GET /backoffice/sync/state?collections=` vẫn 404 (D-214).
+- Unit và browser `apps/web`: `SyncCollectionPicker` (tìm, đếm, gợi ý liên quan, axe), `SyncExportRoute.test.ts` (URL có
+  `collections`), `use-sync.test.ts` (`pickFile` với `schema_partial`), `SyncRoute.test.ts` (dòng phạm vi).
+- E2E `settings-sync.spec.ts`: xuất một collection, so sánh bằng file đó, collection khác của đích không hiện.
+- Không đo hiệu năng: không đường đọc hay ghi mới.
+

@@ -23,7 +23,21 @@ export interface DiffContext {
 	};
 	/** Spec 042 (FR-060): false when the two sides run different databases; the endpoints cannot be ticked. */
 	sameVendor?: boolean;
+	/**
+	 * D-214.3: the collections of a partial export, and every collection of the target's own data model (a folder has no
+	 * table, so the schema overview does not list it).
+	 */
+	scope?: { names: ReadonlySet<string>; atTarget: ReadonlySet<string> };
 }
+
+/** D-214.3 (FR-050): a collection the partial export leaves out, so no row of the comparison can bring it. */
+const outside = (ctx: DiffContext, collection: string) => ctx.scope !== undefined && !ctx.scope.names.has(collection);
+
+/** System collections are the same on both sides (FR-005: same version and migrations). */
+const atTarget = (ctx: DiffContext, collection: string) =>
+	/^(directus|backoffice)_/.test(collection) ||
+	ctx.schema.collections[collection] !== undefined ||
+	ctx.scope?.atTarget.has(collection) === true;
 
 /** Deterministic JSON for deep comparisons (object keys sorted). */
 export function stable(value: unknown): string {
@@ -182,9 +196,27 @@ function diffSchema(source: Snapshot, target: Snapshot, ctx: DiffContext): SyncR
 		if (ctx.targetRefs && !ctx.targetRefs.folders.has(folder)) row.depends.push(`?folders/folder:${folder}`);
 	};
 
+	// D-214.3 (FR-050): a row that needs a collection outside the file can only be ticked when the target has it. A name
+	// the target's own row already holds is left alone (a dangling name there must not block another change).
+	const needOutside = (row: SyncRow, wanted: unknown[], held: unknown[]) => {
+		for (const name of wanted) {
+			if (typeof name !== 'string' || held.includes(name)) continue;
+			if (outside(ctx, name) && !atTarget(ctx, name)) row.depends.push(`?schema/collection:${name}`);
+		}
+	};
+
+	const groupOf = (snapshot: Snapshot, collection: string) =>
+		snapshot.collections.find((c) => c.collection === collection)?.meta?.group;
+
+	const relatedOf = (snapshot: Snapshot, collection: string, field: string) => {
+		const relation = snapshot.relations.find((r) => r.collection === collection && r.field === field);
+		return relation ? [relation.related_collection, ...(relation.meta?.one_allowed_collections ?? [])] : [];
+	};
+
 	for (const { collection, diff } of delta.collections) {
 		const state = deltaState(diff);
 		const row = base('schema', 'collection', collection, collection, state);
+		needOutside(row, [groupOf(source, collection)], [groupOf(target, collection)]);
 
 		if (state === 'source_only') {
 			created.add(collection);
@@ -226,6 +258,8 @@ function diffSchema(source: Snapshot, target: Snapshot, ctx: DiffContext): SyncR
 		else row.changes = deltaChanges(relation.diff);
 		row.depends.push(rowId('schema', 'collection', relation.collection), rowId('schema', 'field', key));
 		if (relation.related_collection) row.depends.push(rowId('schema', 'collection', relation.related_collection));
+		const { collection, field } = relation;
+		needOutside(row, relatedOf(source, collection, field), relatedOf(target, collection, field));
 		rows.push(row);
 	}
 
@@ -467,7 +501,7 @@ function link(rows: SyncRow[], target: SyncState, groups: readonly GroupKey[], c
 			if (typeof collection !== 'string' || collection.startsWith('directus_') || collection.startsWith('backoffice_'))
 				return;
 			r.depends.push(rowId('schema', 'collection', collection));
-			if (!groups.includes('schema') && collectionMissing(collection))
+			if ((!groups.includes('schema') || outside(ctx, collection)) && collectionMissing(collection))
 				r.depends.push(`?schema/collection:${collection}`);
 		};
 
