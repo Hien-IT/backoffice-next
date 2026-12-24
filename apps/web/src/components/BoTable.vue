@@ -410,8 +410,10 @@ function onPointerUp() {
 		class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]"
 		:class="{ 'select-none': resizing, 'flex max-h-full min-h-0 flex-col': fixedHeader, isolate: pinned }"
 	>
+		<!-- `relative` (D-243): the sr-only texts of the cells scroll with the table; without it they made the page wider than a
+		     phone. -->
 		<div
-			class="custom-scrollbar max-w-full"
+			class="custom-scrollbar relative max-w-full"
 			:class="[fixedHeader ? 'min-h-0 flex-1 overflow-auto' : 'overflow-x-auto', pinned && SCROLL_MARGIN]"
 			:style="pinned && { '--bo-pinned-width': `${pinned.width}px` }"
 			:data-fixed-header="fixedHeader ? 'true' : undefined"
@@ -500,7 +502,11 @@ function onPointerUp() {
 							>
 								<DropdownMenuRoot v-if="hasHeaderMenu && !disabled">
 									<DropdownMenuTrigger as-child>
-										<button type="button" class="inline-flex max-w-full items-center gap-1 rounded" :class="FOCUS">
+										<button
+											type="button"
+											class="touch-y inline-flex max-w-full items-center gap-1 rounded"
+											:class="FOCUS"
+										>
 											<span class="truncate">
 												<slot :name="`header.${column.key}`" :column="column">{{ column.label }}</slot>
 											</span>
@@ -533,7 +539,7 @@ function onPointerUp() {
 								<button
 									v-else-if="column.sortable !== false && !disabled"
 									type="button"
-									class="inline-flex max-w-full items-center gap-1 rounded"
+									class="touch-y inline-flex max-w-full items-center gap-1 rounded"
 									:class="FOCUS"
 									@click="changeSort(column)"
 								>

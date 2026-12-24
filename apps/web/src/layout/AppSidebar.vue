@@ -54,6 +54,14 @@ function resizeByKey(event: KeyboardEvent) {
 	const rtl = getComputedStyle(event.currentTarget as Element).direction === 'rtl';
 	navBarStore.size += rtl ? -step : step;
 }
+
+// D-243: a phone in landscape (under 600 px high) left the navigation 24 px between the module card and the user row, so
+// there the whole drawer scrolls and the user row stays at its bottom.
+const SHORT_SCROLL = '[@media(max-height:37.5rem)]:overflow-y-auto';
+const SHORT_NAVIGATION =
+	'[@media(max-height:37.5rem)]:min-h-fit [@media(max-height:37.5rem)]:flex-none [@media(max-height:37.5rem)]:overflow-visible';
+const SHORT_FOOTER =
+	'[@media(max-height:37.5rem)]:sticky [@media(max-height:37.5rem)]:bottom-0 [@media(max-height:37.5rem)]:z-3 [@media(max-height:37.5rem)]:bg-white dark:[@media(max-height:37.5rem)]:bg-gray-900';
 </script>
 
 <template>
@@ -63,7 +71,7 @@ function resizeByKey(event: KeyboardEvent) {
 			tabindex="-1"
 			:aria-label="$t('navigation')"
 			class="flex h-full flex-col border-e border-gray-200 bg-white text-gray-900 dark:border-gray-800 dark:bg-gray-900"
-			:class="drawer ? 'w-full' : 'fixed inset-y-0 start-0 z-999'"
+			:class="drawer ? ['w-full', SHORT_SCROLL] : 'fixed inset-y-0 start-0 z-999'"
 			:style="drawer ? undefined : { width: `${navBarStore.size}px` }"
 		>
 			<div
@@ -113,12 +121,17 @@ function resizeByKey(event: KeyboardEvent) {
 				<div :id="`module-actions-${currentModule.id}`" class="flex items-center empty:hidden" />
 			</div>
 
-			<div class="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-6" data-module-navigation>
+			<div
+				class="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-6"
+				:class="{ [SHORT_NAVIGATION]: drawer }"
+				data-module-navigation
+			>
 				<slot name="navigation" />
 			</div>
 
 			<div
 				class="flex shrink-0 items-center justify-between gap-3 border-t border-gray-200 px-5 py-3 dark:border-gray-800"
+				:class="{ [SHORT_FOOTER]: drawer }"
 			>
 				<UserMenu />
 				<div class="flex shrink-0 items-center gap-2">

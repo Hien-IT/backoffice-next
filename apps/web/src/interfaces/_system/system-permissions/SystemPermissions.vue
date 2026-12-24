@@ -694,7 +694,8 @@ const LINK_BTN =
 		</BoNotice>
 
 		<div v-else-if="!loading || allPermissions.length > 0" class="permissions-list">
-			<div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
+			<!-- `relative` (D-243): the sr-only texts of the cells scroll with the matrix instead of widening the page. -->
+			<div class="relative overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
 				<table
 					ref="permissionsTable"
 					data-permissions-matrix

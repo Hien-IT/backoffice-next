@@ -192,7 +192,10 @@ const FOCUS =
 				@close-auto-focus="onCloseAutoFocus"
 				@keydown="onKeydown"
 			>
-				<header class="flex items-center gap-3 border-b border-gray-200 px-6 py-4 dark:border-gray-800">
+				<!-- D-243: on a phone actions that leave the title under 10rem go to a second line, at the end side. -->
+				<header
+					class="flex items-center gap-3 border-b border-gray-200 px-6 py-4 max-md:flex-wrap max-md:gap-y-2 max-md:px-4 max-md:py-3 dark:border-gray-800"
+				>
 					<button
 						v-if="cancelable"
 						type="button"
@@ -215,7 +218,7 @@ const FOCUS =
 
 					<slot name="title-outer:prepend" />
 
-					<div class="min-w-0 flex-1">
+					<div class="min-w-0 flex-1 max-md:basis-40">
 						<slot name="subtitle">
 							<DialogDescription v-if="subtitle" class="truncate text-theme-xs text-gray-500 dark:text-gray-400">
 								{{ subtitle }}
@@ -234,7 +237,7 @@ const FOCUS =
 
 					<div
 						v-if="$slots['actions'] || $slots['actions:prepend'] || $slots['actions:append']"
-						class="flex shrink-0 items-center gap-2"
+						class="flex shrink-0 items-center gap-2 max-md:ms-auto max-md:max-w-full max-md:has-[.search-input:is(.active,.has-content)]:w-full"
 					>
 						<slot name="actions:prepend" />
 						<slot name="actions" />
@@ -247,7 +250,7 @@ const FOCUS =
 				<div v-if="$slots['sidebar']" class="flex min-h-0 flex-1 flex-col xl:flex-row">
 					<main
 						ref="scroll-container"
-						class="custom-scrollbar order-2 min-h-0 flex-1 overflow-y-auto px-6 py-6 [--bo-sticky-top:-1.5rem] xl:order-1"
+						class="custom-scrollbar order-2 min-h-0 flex-1 overflow-y-auto px-6 py-6 [--bo-sticky-top:-1.5rem] max-md:px-4 xl:order-1"
 					>
 						<slot />
 					</main>
@@ -277,7 +280,7 @@ const FOCUS =
 					:class="
 						flush
 							? 'flex flex-col overflow-hidden'
-							: 'custom-scrollbar overflow-y-auto px-6 py-6 [--bo-sticky-top:-1.5rem]'
+							: 'custom-scrollbar overflow-y-auto px-6 py-6 [--bo-sticky-top:-1.5rem] max-md:px-4'
 					"
 				>
 					<slot />

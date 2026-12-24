@@ -4,7 +4,10 @@
 // PanelTile per panel; header buttons are BoButton (zoom is a pressed toggle); VDialog is BoDialog with Keep Editing
 // first (D-76); InsightsNotFound is ContentNotFound of module `insights`. No breadcrumb (D-101). Panel components come
 // from the static registry (loaded by the store, FR-109). Save leaves edit mode even when it fails, as DR (R-56).
+// D-243, recipe Q-64: below 768px the view mode shows the tiles in one column; saved positions stay, and edit mode and
+// Fit to Screen show the saved grid.
 import { applyOptionsData } from '@directus/utils';
+import { useElementSize, useMediaQuery } from '@vueuse/core';
 import { assign } from 'lodash-es';
 import { computed, nextTick, ref, shallowRef, toRefs, unref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -23,6 +26,7 @@ import PrivateView from '../../../layout/PrivateView.vue';
 import type { PanelConfig } from '../../../panels/types.ts';
 import { loadPanelRegistry, useInsightsStore } from '../../../stores/insights.ts';
 import { pointOnLine } from '../../../utils/point-on-line.ts';
+import { stackTiles } from '../../../utils/stack-tiles.ts';
 import ContentNotFound from '../../content/routes/ContentNotFound.vue';
 import CopyPanelDialog from '../components/CopyPanelDialog.vue';
 import InsightsNavigation from '../components/InsightsNavigation.vue';
@@ -140,6 +144,15 @@ const tiles = computed<AppTile[]>(() => {
 
 	return tiles;
 });
+
+const GRID_SIZE = 18;
+const phone = useMediaQuery('(max-width: 767.9px)');
+const { width: regionWidth } = useElementSize(useTemplateRef<HTMLElement>('region'));
+const stacked = computed(() => phone.value && !editMode.value && !zoomToFit.value);
+
+const shownTiles = computed(() =>
+	stacked.value ? stackTiles(tiles.value, Math.max(1, Math.floor(regionWidth.value / GRID_SIZE))) : tiles.value,
+);
 
 watch(
 	() => props.primaryKey,
@@ -309,14 +322,21 @@ const PRESSED = 'bg-brand-50! text-brand-600! dark:bg-brand-500/15! dark:text-br
 
 		<!-- Focusable so the keyboard can scroll the grid (axe scrollable-region-focusable), as the flow canvas. -->
 		<div
-			class="relative p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400"
-			:class="zoomToFit ? 'h-full w-full overflow-hidden' : 'min-h-full min-w-max'"
+			ref="region"
+			class="relative focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400"
+			:class="
+				zoomToFit
+					? 'h-full w-full overflow-hidden p-4'
+					: stacked
+						? 'min-h-full [&_[data-workspace]]:justify-center'
+						: 'min-h-full min-w-max p-4'
+			"
 			role="region"
 			tabindex="0"
 			:aria-label="currentDashboard.name"
 			data-insights-route
 		>
-			<BoWorkspace :edit-mode="editMode" :tiles="tiles" :zoom-to-fit="zoomToFit">
+			<BoWorkspace :edit-mode="editMode" :tiles="shownTiles" :grid-size="GRID_SIZE" :zoom-to-fit="zoomToFit">
 				<template #tile="{ tile, gridSize }">
 					<PanelTile
 						:tile="tile"

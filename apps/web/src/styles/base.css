@@ -101,12 +101,61 @@
 		text-overflow: ellipsis;
 	}
 
+	/* D-243: Safari on iOS zooms the page in when a field with a font under 16px gets the focus. Important in the base
+	   layer: it wins over the `text-sm` of the fields. */
+	@media (width < 48rem) {
+		input,
+		select,
+		textarea {
+			font-size: 1rem !important;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		*,
 		*::before,
 		*::after {
 			transition-duration: 0s !important;
 			animation-duration: 0s !important;
+		}
+	}
+}
+
+/* D-243: on a touch screen small controls answer to a finger beside them; how they look does not change. The size
+   classes are those of the ICON_BTN recipes: 32px and 24px answer on 40, 28 and 20 on 36, 16 on 32, a checkbox on
+   32 and in a table cell on 40. `touch-y` does it above and below a text button in a taller row. A control right after another one
+   does not reach over it. `:where`: the last rule wins, and `absolute` on a button (a utility) wins over all. */
+@layer components {
+	@media (pointer: coarse) {
+		:where(button, a):where(.size-8, .h-8.w-8, .size-7, .h-7.w-7, .size-6, .h-6.w-6, .size-5, .size-4),
+		:where([role='checkbox'], [role='radio'], .touch-y) {
+			position: relative;
+
+			&::after {
+				position: absolute;
+				inset: -0.25rem;
+				content: '';
+			}
+		}
+
+		:where(.size-6, .h-6.w-6, .size-5, .size-4)::after {
+			inset: -0.5rem;
+		}
+
+		:where([role='checkbox'], [role='radio'])::after {
+			inset: -0.375rem;
+		}
+
+		:where(td, th) :where([role='checkbox'])::after {
+			inset: -0.625rem;
+		}
+
+		:where(.touch-y)::after {
+			inset: -0.75rem 0;
+		}
+
+		:where(button, a, input) + :where(button, a)::after {
+			inset-inline-start: 0;
 		}
 	}
 }

@@ -5,6 +5,8 @@
 // the title (its breadcrumb is not shown, D-101 of 016; the version menu moved to the title row, owner 2026-10-22), the icon color of the collection and the `title-outer:append` slot as
 // `title-append`, and the back button of the item page (`back`, DR `show-back`); labelled buttons instead of clickable icons with tooltips (FR-027); the panel toggle shows when
 // the page has details (the `sidebar` slot). The sidebar toggle is in AppHeader.
+// D-243: when the actions do not fit after the title (phones, a long title on a tablet) they go to a second line, at the
+// end side; an open search field (SearchInput) then takes what is left of that line.
 import { type RouteLocationRaw, useRouter } from 'vue-router';
 import BoButton from '../components/BoButton.vue';
 import BoIcon from '../components/BoIcon.vue';
@@ -28,14 +30,14 @@ const router = useRouter();
 </script>
 
 <template>
-	<div data-page-header class="flex flex-wrap items-center justify-between gap-3">
-		<div class="flex min-w-0 flex-col gap-1">
+	<div data-page-header class="flex flex-wrap items-center justify-between gap-3 max-md:gap-y-1">
+		<div class="flex min-w-0 flex-col justify-center gap-1 max-xl:min-h-11 max-md:max-w-full">
 			<!-- D-101: no breadcrumb above the title (owner, 2026-10-17); the headline row is left for the extension `headline` slot. -->
 			<div v-if="$slots['headline-append']" class="flex flex-wrap items-center gap-2">
 				<!-- The DR headline (extension views); the item page version menu is in `title-append` since 2026-10-22. -->
 				<slot name="headline-append" />
 			</div>
-			<div class="flex min-w-0 items-center gap-3">
+			<div class="flex min-w-0 items-center gap-3 max-md:gap-2">
 				<BoButton
 					v-if="back"
 					variant="ghost"
@@ -68,7 +70,9 @@ const router = useRouter();
 			</div>
 		</div>
 
-		<div class="flex shrink-0 items-center gap-3">
+		<div
+			class="flex shrink-0 items-center gap-3 max-xl:ms-auto max-md:max-w-full max-md:shrink max-md:flex-wrap max-md:justify-end max-md:gap-2 max-md:has-[.search-input:is(.active,.has-content)]:w-full"
+		>
 			<slot name="actions:prepend" />
 			<slot name="actions" />
 			<slot name="actions:append" />

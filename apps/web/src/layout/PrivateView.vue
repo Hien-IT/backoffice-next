@@ -91,7 +91,8 @@ defineExpose({ scrollElement });
 			:style="inlineSidebar ? { marginInlineStart: `${navBarStore.size}px` } : undefined"
 		>
 			<div class="flex min-w-0 flex-1" :class="{ 'min-h-0': fill }">
-				<MainContent class="w-full p-4 pb-20 md:p-6 md:pb-6" :class="{ 'flex min-h-0 flex-col': fill }">
+				<!-- D-243: a `fill` page ends at the window edge, so it needs no room under it on a phone. -->
+				<MainContent class="w-full p-4 pb-20 md:p-6 md:pb-6" :class="{ 'flex min-h-0 flex-col max-md:pb-4': fill }">
 					<!-- In main, as the DR header bar (the page title is `main h1`); sticky, so it stays on top while the
 					     page scrolls. The negative margins span the content padding. -->
 					<AppHeader class="-mx-4 -mt-4 mb-4 shrink-0 md:-mx-6 md:-mt-6 md:mb-6">

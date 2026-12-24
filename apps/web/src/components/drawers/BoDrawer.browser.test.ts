@@ -1,10 +1,11 @@
-import { userEvent } from '@vitest/browser/context';
+import { page, userEvent } from '@vitest/browser/context';
 import { enableAutoUnmount, mount } from '@vue/test-utils';
 import { afterEach, expect, test, vi } from 'vitest';
 import { defineComponent, h, onMounted, ref } from 'vue';
 import { i18n } from '../../lang/index.ts';
 import '../../styles/index.css';
 import CardsHeader from '../../layouts/cards/components/CardsHeader.vue';
+import { animationsDone } from '../../test-utils/ui-invariants.ts';
 import BoDrawer from './BoDrawer.vue';
 
 // Focus trap, Esc and focus return need real focus handling (chromium).
@@ -230,3 +231,30 @@ test.each([false, true])(
 		expect(Math.round(header.getBoundingClientRect().top)).toBe(Math.round(body.getBoundingClientRect().top));
 	},
 );
+
+// D-243: on a phone the actions took the whole header row and cut the title to "Selec…".
+test.each([
+	[360, true],
+	[768, false],
+])('%i px: actions on a second line: %s', async (width, wraps) => {
+	await page.viewport(width, 740);
+	mount(BoDrawer, {
+		props: { title: 'Select Item', modelValue: true },
+		slots: {
+			default: () => h('p', 'Body'),
+			actions: () =>
+				['Search', 'Filter', 'Done'].map((label) => h('button', { style: 'width: 44px; height: 44px' }, label)),
+		},
+		global: { plugins: [i18n] },
+		attachTo: document.body,
+	});
+
+	const header = await vi.waitUntil(() => document.querySelector<HTMLElement>('[role="dialog"] header'));
+	await animationsDone();
+	const title = header.querySelector('h2')!;
+	const done = [...header.querySelectorAll('button')].at(-1)!.getBoundingClientRect();
+	expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+	expect(done.top >= title.getBoundingClientRect().bottom).toBe(wraps);
+	expect(done.right).toBeLessThanOrEqual(width);
+	await page.viewport(1280, 800);
+});

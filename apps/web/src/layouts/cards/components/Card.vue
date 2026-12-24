@@ -184,7 +184,7 @@ const FOCUS =
 		</a>
 		<div
 			v-if="!loading && item"
-			class="absolute start-3 top-3 flex rounded-md bg-white transition-opacity group-hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none dark:bg-gray-900"
+			class="absolute start-3 top-3 flex rounded-md bg-white transition-opacity group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none dark:bg-gray-900"
 			:class="selected || selectMode || modelValue.length > 0 ? 'opacity-100' : 'opacity-0'"
 		>
 			<!-- Feature 015 (owner, Q-14): named "Select <card title>"; the key only for a card without a title. -->

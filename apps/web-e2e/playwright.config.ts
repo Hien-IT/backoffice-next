@@ -39,6 +39,18 @@ let projects: Project[] = Object.entries(BROWSERS).flatMap(([browser, device]) =
 	})),
 );
 
+// D-243: the smallest supported width with touch. One spec in one browser and one configuration (the app is the same in
+// all three), so CI grows by minutes, not by a third width of every spec.
+const RESPONSIVE = /\/responsive\.spec\.ts$/;
+projects = projects.map((project) => ({ ...project, testIgnore: RESPONSIVE }));
+if (e2eConfig === 'proxy-api' || e2eConfig === 'dev') {
+	projects.push({
+		name: 'chromium-360',
+		testMatch: RESPONSIVE,
+		use: { ...BROWSERS.chromium, viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true },
+	});
+}
+
 // Cross-site and dev: chromium only (FR-090); msedge only on runners that have it.
 if (isCors) projects = projects.filter((p) => p.name === 'chromium-1280');
 else if (e2eConfig === 'dev') projects = projects.filter((p) => p.name?.startsWith('chromium-'));

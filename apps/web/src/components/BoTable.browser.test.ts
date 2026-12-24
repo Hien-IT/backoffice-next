@@ -332,3 +332,20 @@ test('a header is dropped among the pinned columns or among the others, not acro
 	drag('dragstart', age!.querySelector('[data-reorder-handle]')!);
 	expect([drag('dragover', city!), drag('dragover', link!)]).toEqual([false, true]);
 });
+
+// D-243: an sr-only text in a cell is an absolute box; past the edge of the screen it widened the page.
+test('a table wider than a phone scrolls in its box, the page does not', async () => {
+	await page.viewport(360, 740);
+	const columns = [...'abcdef'].map((key) => ({ key, label: key, width: 160 }));
+	mount(BoTable, {
+		props: { columns, rows: [{ id: 1 }] },
+		slots: { 'item.f': () => h('span', { class: 'sr-only' }, 'Yes') },
+		global: { plugins: [i18n] },
+		attachTo: document.body,
+	});
+
+	const scroller = document.querySelector('table')!.parentElement!;
+	expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+	expect(document.documentElement.scrollWidth).toBe(360);
+	await page.viewport(1280, 800);
+});

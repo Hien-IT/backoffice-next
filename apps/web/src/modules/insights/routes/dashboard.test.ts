@@ -206,6 +206,49 @@ describe('DashboardRoute view mode', () => {
 		SLOW,
 	);
 
+	// D-243, recipe Q-64: `max-width: 767.9px` is the media query of the column.
+	test(
+		'on a phone the tiles are one column in reading order; Fit to Screen and edit mode show the saved grid',
+		async () => {
+			vi.stubGlobal('matchMedia', (query: string) => ({
+				matches: query.includes('767.9px'),
+				media: query,
+				addEventListener: () => undefined,
+				removeEventListener: () => undefined,
+			}));
+			await setup();
+			const cells = () =>
+				[...document.querySelectorAll<HTMLElement>('[data-panel-id]')].map(({ dataset }) => [
+					dataset['panelId'],
+					dataset['posX'],
+					dataset['posY'],
+				]);
+			const saved = [
+				['p1', '1', '1'],
+				['p2', '7', '1'],
+				['p3', '1', '5'],
+				['p4', '13', '1'],
+			];
+
+			expect(cells()).toEqual([
+				['p1', '1', '1'],
+				['p2', '1', '6'],
+				['p4', '1', '11'],
+				['p3', '1', '16'],
+			]);
+
+			button(t('fit_to_screen'))!.click();
+			await flushPromises();
+			expect(cells()).toEqual(saved);
+
+			button(t('fit_to_screen'))!.click();
+			button(t('edit_panels'))!.click();
+			await flushPromises();
+			expect(cells()).toEqual(saved);
+		},
+		SLOW,
+	);
+
 	test(
 		'zoom to fit is a pressed toggle',
 		async () => {

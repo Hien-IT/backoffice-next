@@ -53,7 +53,7 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 						? { to: `/settings/data-model/${collection.collection}` }
 						: { type: 'button', onClick: () => tree.editFolder(collection) }
 				"
-				class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-start no-underline"
+				class="touch-y flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-start no-underline"
 				:class="FOCUS"
 			>
 				<BoIcon

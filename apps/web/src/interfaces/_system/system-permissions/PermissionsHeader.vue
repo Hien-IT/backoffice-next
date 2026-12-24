@@ -12,7 +12,9 @@ const TH =
 <template>
 	<thead class="permissions-overview-header">
 		<tr>
-			<th scope="col" :class="TH">{{ $t('collection') }}</th>
+			<th scope="col" class="max-md:sticky max-md:start-0 max-md:z-1 dark:max-md:bg-gray-dark" :class="TH">
+				{{ $t('collection') }}
+			</th>
 			<th scope="colgroup" :colspan="count" :class="TH">{{ $t('actions') }}</th>
 		</tr>
 	</thead>

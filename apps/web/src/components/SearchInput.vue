@@ -132,6 +132,10 @@ function emitValue() {
 	emit('update:modelValue', value);
 }
 
+// D-243: on a phone the open field takes the rest of its line (page header, drawer header), so the buttons after it stay
+// on the screen.
+const OPEN = 'w-72 max-w-[calc(100vw-2rem)] max-md:w-auto max-md:min-w-40 max-md:flex-1';
+
 const ICON_BTN =
 	'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300 dark:focus-visible:outline-brand-400';
 
@@ -148,7 +152,7 @@ const collisionBoundary = computed(() => drawerBody?.value ?? null);
 				class="search-input relative flex h-11 items-center rounded-full border border-gray-200 bg-white px-1 transition-[width] duration-200 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-900"
 				:class="[
 					{ active, disabled, 'filter-active': filterActive, 'has-content': !!modelValue, 'show-filter': showFilter },
-					!showSearch ? 'w-11' : active || modelValue ? 'w-72 max-w-[calc(100vw-2rem)]' : showFilter ? 'w-20' : 'w-11',
+					!showSearch ? 'w-11' : active || modelValue ? OPEN : showFilter ? 'w-20' : 'w-11',
 				]"
 				role="search"
 				@click="activate"

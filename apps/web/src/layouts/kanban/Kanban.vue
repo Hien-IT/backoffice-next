@@ -6,7 +6,9 @@
 // table row) and has a menu "Move to group…" / "Move up" / "Move down" (keyboard path of the card drag, D-69) that
 // calls the same `change` / `changeGroupSort` as a drag; deleting a group asks first (D-74: DR deletes at once);
 // an "Add group" column (recipe Q-5) opens the add dialog that DR has without a button; the click handler and the
-// selection get the item row (`element.item`) so a primary key other than `id` works.
+// selection get the item row (`element.item`) so a primary key other than `id` works. D-243: on a touch screen a card or a
+// column moves after a 300 ms hold (TOUCH_DRAG); without it a swipe dragged the card, so a column could not scroll and a
+// drop in another column saved a change nobody meant.
 import type { Field, PrimaryKey } from '@directus/types';
 import {
 	DropdownMenuContent,
@@ -228,6 +230,9 @@ function canMoveGroup(index: number, offset: -1 | 1) {
 	return target !== undefined && target.id !== null;
 }
 
+/** Sortable options: hold before a touch drag; a finger that moves more than 5 px first scrolls. */
+const TOUCH_DRAG = { delay: 300, 'delay-on-touch-only': true, 'touch-start-threshold': 5 };
+
 const ICON_BTN =
 	'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400';
 const MENU =
@@ -257,6 +262,7 @@ const SEPARATOR = 'my-1 border-t border-gray-200 dark:border-gray-700';
 					draggable=".draggable"
 					:disabled="reorderGroupsDisabled"
 					:animation="150"
+					v-bind="TOUCH_DRAG"
 					ghost-class="opacity-50"
 					class="flex gap-4"
 					@change="changeGroupSort"
@@ -338,6 +344,7 @@ const SEPARATOR = 'my-1 border-t border-gray-200 dark:border-gray-700';
 								:disabled="reorderItemsDisabled"
 								:animation="150"
 								:sort="sortField !== null"
+								v-bind="TOUCH_DRAG"
 								ghost-class="opacity-50"
 								class="flex min-h-16 flex-1 flex-col gap-2 overflow-y-auto px-3 pb-3 custom-scrollbar"
 								item-key="id"
@@ -356,7 +363,7 @@ const SEPARATOR = 'my-1 border-t border-gray-200 dark:border-gray-700';
 											<DropdownMenuTrigger as-child>
 												<button
 													type="button"
-													class="card-menu absolute end-2 top-2 bg-white opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 dark:bg-gray-900"
+													class="card-menu absolute end-2 top-2 bg-white opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100 dark:bg-gray-900"
 													:class="ICON_BTN"
 													:aria-label="$t('item_options', { item: cardLabel(element) })"
 													@click.stop

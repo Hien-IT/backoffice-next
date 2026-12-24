@@ -123,7 +123,7 @@ const LEVEL_ICON = { all: 'check', custom: 'rule', none: 'block' };
 				<button
 					type="button"
 					:class="[CHIP, LEVEL[permissionLevel], permissionLevel, mutedHint && MUTED]"
-					class="cursor-pointer"
+					class="touch-y cursor-pointer"
 					:title="tooltip"
 					:aria-label="appMinimal ? `${levelName} (${tooltip})` : levelName"
 				>

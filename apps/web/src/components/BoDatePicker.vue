@@ -313,7 +313,7 @@ const CELL = `flex h-9 w-9 items-center justify-center rounded-lg text-theme-sm 
 						:items="monthOptions"
 						:label="t('month')"
 						:disabled="disabled"
-						class="w-36 [&>label]:sr-only"
+						class="w-36 max-2xsm:w-32 [&>label]:sr-only"
 						@update:model-value="handleMonthChange"
 					/>
 					<div class="w-24">

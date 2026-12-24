@@ -189,7 +189,7 @@ const MENU_ITEM =
 									<button
 										type="button"
 										data-tree-ignore
-										class="relative z-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 data-[state=open]:opacity-100"
+										class="relative z-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
 										:class="FOCUS"
 										:tabindex="tabStop === row.key ? 0 : -1"
 										:aria-label="$t('item_options', { item: row.name })"

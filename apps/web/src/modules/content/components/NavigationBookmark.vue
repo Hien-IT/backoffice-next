@@ -183,7 +183,7 @@ const FOCUS =
 				<template #trigger>
 					<button
 						type="button"
-						class="ctx-toggle relative z-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 data-[state=open]:opacity-100"
+						class="ctx-toggle relative z-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
 						:class="FOCUS"
 						:tabindex="nav.tabStop.value === node.key ? 0 : -1"
 						:aria-label="$t('item_options', { item: name })"

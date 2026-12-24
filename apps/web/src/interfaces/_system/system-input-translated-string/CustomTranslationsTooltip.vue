@@ -47,7 +47,7 @@ const clicked = () => {
 <template>
 	<button
 		type="button"
-		class="inline-flex size-7 shrink-0 items-center justify-center rounded group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400"
+		class="inline-flex size-7 shrink-0 items-center justify-center rounded group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400"
 		:class="active ? 'opacity-100' : 'opacity-0'"
 		:aria-label="`${$t('translations')}: ${translationKey}`"
 		:aria-expanded="active"

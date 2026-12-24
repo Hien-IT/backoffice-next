@@ -390,7 +390,7 @@ function hasVersionEdits(version: ContentVersionMaybeNew | null) {
 </script>
 
 <template>
-	<div class="version-menu-wrapper flex min-w-0 items-center">
+	<div class="version-menu-wrapper flex min-w-0 items-center max-md:max-w-32 max-md:shrink-0">
 		<!-- Backoffice (owner 2026-10-22): after the title, without the breadcrumb `•` (no breadcrumb since D-101). -->
 		<DropdownMenuRoot :modal="false">
 			<DropdownMenuTrigger as-child>

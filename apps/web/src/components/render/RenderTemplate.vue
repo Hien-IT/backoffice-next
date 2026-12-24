@@ -188,7 +188,9 @@ function isNullPart(subPart: unknown) {
 		<!-- a nested render-template (e.g. through related-values) stays inline: render-template.vue:194-196 -->
 		<span v-if="!collectionName" class="inline-block h-full w-0 align-middle" />
 		<!-- The no-break space keeps the name with the value. -->
-		<span v-else class="collection-name text-gray-500 dark:text-gray-400">{{ collectionName }}:&nbsp;</span>
+		<!-- D-243: on a phone the title has room for the item only; screen readers keep the collection name. -->
+		<!-- prettier-ignore -->
+		<span v-else class="collection-name text-gray-500 max-md:sr-only dark:text-gray-400">{{ collectionName }}:&nbsp;</span>
 		<template v-for="(part, index) in parts" :key="index">
 			<template v-for="(subPart, subIndex) in part" :key="subIndex">
 				<ErrorBoundary>

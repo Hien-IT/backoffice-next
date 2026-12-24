@@ -100,7 +100,7 @@ onMounted(() => Promise.all([load(), notificationsStore.refreshUnreadCount().cat
 </script>
 
 <template>
-	<div class="flex max-h-120 w-87.5 max-w-[calc(100vw-2rem)] flex-col">
+	<div class="flex max-h-120 w-87.5 max-w-[calc(100vw-3.75rem)] flex-col">
 		<div class="flex items-center justify-between gap-3 border-b border-gray-100 px-2 pb-3 dark:border-gray-800">
 			<h2 class="m-0 text-lg font-semibold text-gray-800 dark:text-white/90">{{ t('notifications') }}</h2>
 			<BoButton

@@ -123,7 +123,7 @@ const ICON = 'shrink-0 text-gray-500 dark:text-gray-400';
 	<div v-else class="flex min-h-7 items-center gap-2 select-none" :class="{ 'hidden-field': hidden }">
 		<button
 			type="button"
-			class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded text-start"
+			class="touch-y flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded text-start"
 			:class="FOCUS"
 			:title="tooltip"
 			@click="grid.open(field)"
