@@ -461,7 +461,7 @@ chi tiết dòng.
 ## Phase 14: Bổ sung 2026-12-25, chọn collection khi xuất Data model (D-214.3)
 
 Spec: FR-046..FR-055 (mục Clarifications "Bổ sung 2026-12-25"), `contracts/api.md`, `contracts/web.md`,
-`contracts/tests.md` mục 7. Chủ dự án duyệt 2026-12-25; lượt 1 code xong 2026-12-25 (T095 còn commit, push và CI). Ba lượt, mỗi lượt đóng bằng CI xanh
+`contracts/tests.md` mục 7. Chủ dự án duyệt 2026-12-25; lượt 1 xong 2026-12-25 (d750d2e4, 9b2d3a15, CI 51658607808). Ba lượt, mỗi lượt đóng bằng CI xanh
 trước khi sang lượt sau. Test viết trước và đỏ.
 
 ### Lượt 1: API đọc (xuất một phần, so sánh trong phạm vi)
@@ -498,14 +498,16 @@ trước khi sang lượt sau. Test viết trước và đỏ.
       `meta.group`; collection hệ thống luôn coi là có ở đích. Xanh T087.
 - [x] T094 Khác biệt: dòng D-214.3 vào bảng "Khác biệt so với Directus" của `spec.md` và entry `doc` trong
       `tests/parity/accepted-differences.ts`, cùng commit; chạy `parity/accepted-differences.test.ts`.
-- [ ] T095 Đóng lượt 1: unit API của `sync/*`, service, controller; `typecheck` và `lint` của `api`; commit, CI xanh.
+- [x] T095 Đóng lượt 1: unit API của `sync/*`, service, controller; `typecheck` và `lint` của `api`; commit, CI xanh.
       Đã làm 2026-12-25: cả bộ unit của `api` xanh (435 file, 5077 test, ngưỡng coverage); `typecheck`, `lint` của
       `api` và `parity-tests` xanh; `accepted-differences.test.ts` xanh; chạy thật trên API SQLite tạm
       (xuất một collection, ba lỗi 400 của `state`, so sánh bằng file, relation tới bảng không có bị chặn, hai file sai
       của FR-054, `apply` bị từ chối, data model của đích không đổi). Push d750d2e4 (cùng 56b1e641, 9bac52e9): CI
       51650228990 có 23 job xanh, `publish` bị bỏ qua, `deploy` đỏ ở lượt standalone (`tus.test.ts` hết 120 s khi dừng
       một replica, kéo theo `extension-upload.test.ts`; flake đã ghi ở mục 036 của `CLAUDE.md`, lượt shared của cùng job
-      xanh). Còn: CI xanh trên commit kế tiếp (ca test FR-049 và phần làm rõ của spec).
+      xanh). Commit kế tiếp 9b2d3a15 (ca test FR-049 và phần làm rõ của spec): CI 51658607808 xanh ở lượt 2
+      (2026-12-25); lượt 1 của nó chỉ đỏ `quality` vì hai unit test web (`DocsRoute.test.ts` hết 5 s,
+      `ExtensionRoute.test.ts`) trên commit không đổi `apps/web`, xanh trên máy và xanh khi chạy lại; `deploy` xanh.
 
 ### Lượt 2: API áp dụng, parity, tài liệu API
 
