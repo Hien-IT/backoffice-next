@@ -67,7 +67,7 @@ function onSelection(data: (number | string)[] | null) {
 <template>
 	<div
 		class="relational-variable h-full"
-		:class="{ 'show-header': showHeader, 'grid w-full content-center': !multiple }"
+		:class="{ 'show-header': showHeader, 'grid w-full grid-cols-1 content-center': !multiple }"
 	>
 		<BoNotice v-if="!collection" type="warning">
 			{{ $t('collection_field_not_setup') }}

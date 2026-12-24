@@ -1,4 +1,4 @@
-// Store of the Insights module (spec 018 FR-006, FR-028, FR-041, FR-053..FR-056, R-55, R-56): hydrate, the merged
+// Store of the Insights module (spec 018 FR-006, FR-028, FR-041, FR-053..FR-056, D-245, R-56): hydrate, the merged
 // GraphQL document, partial errors and the 400 retry, variables, staging and Save.
 import type { Panel } from '@directus/types';
 import { flushPromises } from '@vue/test-utils';
@@ -91,6 +91,9 @@ describe('hydrate', () => {
 			'GET /panels?fields=*&sort=dashboard&limit=-1',
 		]);
 		expect(store.dashboards).toHaveLength(1);
+		expect(store.getVariable('status')).toBeUndefined();
+
+		await store.refresh(DASHBOARD);
 		expect(store.getVariable('status')).toBe('published');
 	});
 
@@ -113,19 +116,53 @@ describe('hydrate', () => {
 		expect(store.panels).toEqual([]);
 	});
 
-	test('two dashboards with the same variable field share one value; the later panel default wins (R-55)', async () => {
-		mockApi({
+	test('two dashboards with the same variable field keep their own default and value (D-245)', async () => {
+		const fetch = mockApi({
 			'GET /dashboards': [],
 			'GET /panels': [
 				panel('v1', 'variable', { field: 'status', defaultValue: 'a' }),
+				metric('m1', { status: { _eq: '{{ status }}' } }),
 				panel('v2', 'variable', { field: 'status', defaultValue: 'b' }, { dashboard: 'd2' }),
+				panel('v3', 'variable', { field: 'other', defaultValue: 1 }, { dashboard: 'd2' }),
 			],
+			'POST /graphql': graphqlAnswer(),
 		});
 		const store = useInsightsStore();
-
 		await store.hydrate();
 
-		expect(store.variables).toEqual({ status: 'b' });
+		await store.refresh(DASHBOARD);
+		expect(store.variables).toEqual({ status: 'a' });
+		store.setVariable('status', 'c');
+		await vi.waitFor(() => expect(store.loading).toEqual([]));
+
+		await store.refresh('d2');
+		expect(store.variables).toEqual({ status: 'b', other: 1 });
+
+		// A change in d2 leaves the loaded panels of the other dashboard alone.
+		fetch.mockClear();
+		store.setVariable('status', 'd');
+		await Promise.resolve();
+		expect(fetch).not.toHaveBeenCalled();
+
+		await store.refresh(DASHBOARD);
+		expect(store.variables).toEqual({ status: 'c' });
+	});
+
+	test('a value set before a dashboard is open goes to the first one; a new hydrate keeps the values', async () => {
+		mockApi({
+			'GET /dashboards': [],
+			'GET /panels': [panel('v1', 'variable', { field: 'status', defaultValue: 'a' })],
+		});
+		const store = useInsightsStore();
+		store.setVariable('author', ['x']);
+		await store.hydrate();
+
+		await store.refresh(DASHBOARD);
+		expect(store.variables).toEqual({ status: 'a', author: ['x'] });
+
+		store.setVariable('status', 'c');
+		await store.hydrate();
+		expect(store.variables).toEqual({ status: 'c', author: ['x'] });
 	});
 });
 

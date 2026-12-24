@@ -23,7 +23,8 @@ shows the whole grid, scaled down, as on a computer. The saved positions do not 
 ## Dashboard variables
 
 A variable panel creates an input (for example a date range picker) that other panels use in their filters with the
-syntax `{{ variable_name }}`. Changing the value of that input recalculates every panel that uses the variable.
+syntax `{{ variable_name }}`. Changing the value of that input recalculates every panel that uses the variable. Each
+dashboard keeps its own variable values: two dashboards with a variable of the same name do not affect each other.
 
 > [!NOTE] Panels can only be dragged and resized with a mouse. Adding, editing and deleting panels also works on a
 > phone.

@@ -363,8 +363,9 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
   Q-61, Q-62, Q-63 (D-238 và Q-60 là số cuối đã dùng trong repo ngày 2026-12-23); đã kiểm với Spec Kit 1.5.0. Ba lượt viết xong 2026-12-24; số đo ở `research.md`;
   D-240 (hỏi trước khi đóng tab, spec 014, chủ dự án 2026-12-24) dùng ngay sau đó, D-241 (ghim cột ở bảng, spec 014,
   chủ dự án 2026-12-24) và D-242 (nút đổi ngôn ngữ, spec 012, chủ dự án 2026-12-24) cũng vậy; D-243 và recipe Q-64 (điện thoại và máy tính
-  bảng, spec 012, chủ dự án 2026-12-24) dùng tiếp theo, rồi D-244 (layout map vừa dữ liệu, spec 014, 2026-12-24);
-  mã D kế tiếp là D-245, recipe kế tiếp Q-65.
+  bảng, spec 012, chủ dự án 2026-12-24) dùng tiếp theo, rồi D-244 (layout map vừa dữ liệu, spec 014, 2026-12-24)
+  và D-245 (biến Insights tách theo dashboard, spec 018, chủ dự án 2026-12-24);
+  mã D kế tiếp là D-246, recipe kế tiếp Q-65.
 
 Mỗi feature có một file riêng trong `docs/speckit/` (tách khỏi file này ngày 2026-12-05, nội dung giữ nguyên). Feature mới
 thêm file `docs/speckit/<số>-<tên thư mục spec>.md` và một dòng ở danh sách dưới.

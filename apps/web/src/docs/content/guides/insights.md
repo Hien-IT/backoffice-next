@@ -23,7 +23,8 @@ nhỏ như trên máy tính. Vị trí đã lưu không đổi.
 ## Biến của dashboard
 
 Panel loại biến tạo một ô nhập (ví dụ chọn khoảng ngày) mà các panel khác dùng trong bộ lọc với cú pháp
-`{{ ten_bien }}`. Đổi giá trị ô đó thì mọi panel dùng biến được tính lại.
+`{{ ten_bien }}`. Đổi giá trị ô đó thì mọi panel dùng biến được tính lại. Mỗi dashboard giữ giá trị biến riêng: hai
+dashboard có biến cùng tên không ảnh hưởng nhau.
 
 > [!NOTE]
 > Kéo và đổi kích thước panel chỉ làm được bằng chuột. Trên điện thoại vẫn thêm, sửa và xóa panel được.

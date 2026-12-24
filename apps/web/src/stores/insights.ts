@@ -91,7 +91,12 @@ export const useInsightsStore = defineStore('insightsStore', () => {
 	const data = ref<{ [panel: string]: Item | Item[] }>({});
 
 	/** Runtime filter values */
+	// Backoffice (D-245): the values of one dashboard, the one `refresh` was last called for; those of the others wait in
+	// `parkedVariables`. DR keeps one map for every dashboard, so a key used in two dashboards has one value and the
+	// default of the panel that comes last.
 	const variables = ref<{ [field: string]: any }>({});
+	let variablesDashboard: string | null = null;
+	const parkedVariables: { [dashboard: string]: { [field: string]: any } } = {};
 
 	/** Staged edits  */
 	const edits = reactive<{ create: CreatePanel[]; update: Partial<Panel>[]; delete: string[] }>({
@@ -175,17 +180,32 @@ export const useInsightsStore = defineStore('insightsStore', () => {
 			}
 		}
 
-		const variableDefaults: Record<string, any> = {};
+		if (variablesDashboard !== null) variables.value = assign(variableDefaults(variablesDashboard), variables.value);
+	}
+
+	function variableDefaults(dashboard: string) {
+		const defaults: Record<string, any> = {};
 
 		panels.value.forEach((panel) => {
 			const panelType = getPanel(panel.type);
 
-			if (panelType?.variable === true && panel.options?.['field']) {
-				variableDefaults[panel.options['field']] = panel.options?.['defaultValue'];
+			if (panel.dashboard === dashboard && panelType?.variable === true && panel.options?.['field']) {
+				defaults[panel.options['field']] = panel.options?.['defaultValue'];
 			}
 		});
 
-		variables.value = assign({}, variableDefaults, variables.value);
+		return defaults;
+	}
+
+	function showVariablesOf(dashboard: string) {
+		if (dashboard === variablesDashboard) return;
+
+		// Values set before a dashboard was open go to the first one.
+		const kept = parkedVariables[dashboard] ?? (variablesDashboard === null ? variables.value : {});
+		if (variablesDashboard !== null) parkedVariables[variablesDashboard] = variables.value;
+
+		variablesDashboard = dashboard;
+		variables.value = assign(variableDefaults(dashboard), kept);
 	}
 
 	function dehydrate() {
@@ -217,6 +237,8 @@ export const useInsightsStore = defineStore('insightsStore', () => {
 	}
 
 	async function refresh(dashboard: string) {
+		showVariablesOf(dashboard);
+
 		const panelsForDashboard = unref(panels).filter((panel) => panel.dashboard === dashboard);
 
 		await loadPanelData(panelsForDashboard);
@@ -584,6 +606,8 @@ export const useInsightsStore = defineStore('insightsStore', () => {
 		const regex = new RegExp(`{{\\s*?${escapeRegExp(field)}\\s*?}}`);
 
 		const needReload = unref(panelsWithEdits).filter((panel) => {
+			// Backoffice (D-245): the cached panels of another dashboard have their own values.
+			if (panel.dashboard !== variablesDashboard) return false;
 			if (panel.id in unref(data) === false) return false;
 
 			const optionsString = JSON.stringify(panel.options ?? {});

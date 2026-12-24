@@ -47,7 +47,8 @@ provide(
 </script>
 
 <template>
-	<div class="variable grid h-full w-full content-center" :class="{ 'show-header': showHeader }">
+	<!-- grid-cols-1 (minmax(0, 1fr)): an auto column grows with a long value and pushes the field out of the tile. -->
+	<div class="variable grid h-full w-full grid-cols-1 content-center" :class="{ 'show-header': showHeader }">
 		<label :id="labelId" :for="inputId" class="sr-only">{{ panelLabel || field }}</label>
 		<component
 			:is="component"

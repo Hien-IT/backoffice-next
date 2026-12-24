@@ -29,7 +29,7 @@ mới; mọi thứ là trạng thái trình duyệt dựng từ API và ghi qua 
 | `edits` | `{create: CreatePanel[], update: UpdatePanel[], delete: string[]}` | staging |
 | `hasEdits` | computed | ba mảng khác rỗng |
 | `saving` | boolean | |
-| `variables` | `Record<string, unknown>` | khóa `field` của panel biến, dùng chung mọi dashboard (R-55); mặc định từ `defaultValue` khi hydrate |
+| `variables` | `Record<string, unknown>` | khóa `field` của panel biến của dashboard đang mở (D-245; đến 2026-12-24 dùng chung mọi dashboard, R-55); mặc định từ `defaultValue` khi mở dashboard |
 | `refreshIntervals` | `Record<string, number \| null>` | object thường, theo dashboard |
 | `lastLoaded` | `string[]` | tối đa 3; vượt thì bỏ dữ liệu panel của dashboard cũ nhất |
 
@@ -122,9 +122,10 @@ query {
 
 ## 6. Biến dashboard (FR-053..FR-056)
 
-`variables[field]` là một object dùng chung cho mọi dashboard (không tách theo dashboard, R-55); khởi tạo khi nạp store
-từ `options.defaultValue` của panel `variable: true` (trùng `field` thì panel sau theo `sort dashboard` thắng; giá trị đã
-có giữ nguyên: `assign({}, defaults, variables)`); `setVariable` chỉ
+`variables[field]` là giá trị của dashboard đang mở (D-245, 2026-12-24; trước đó một object dùng chung cho mọi dashboard,
+R-55): `refresh(dashboard)` cất giá trị của dashboard trước vào `parkedVariables` và khởi tạo từ `options.defaultValue`
+của panel `variable: true` thuộc dashboard đó (giá trị đã có giữ nguyên: `assign(defaults, giá trị đã cất)`; `hydrate`
+bổ sung mặc định mới cho dashboard đang mở); `setVariable` chỉ xét panel của dashboard đang mở và chỉ
 nạp lại panel có `{{ field }}` trong `JSON.stringify(options)`, đã có `data`, và `JSON.stringify(query(applyOptionsData(
 cũ)))` ≠ mới; biến quan hệ rỗng (`[]`/`null`) → panel dùng nó `data = {}`, không truy vấn. Không lưu qua tải lại.
 
@@ -214,7 +215,7 @@ liệu của dashboard mẫu không đổi khi E2E khác tạo/xóa item `bo_con
 | `bo_dash_empty` | không panel | Edge Cases |
 | `bo_dash_unknown` | 1 panel `type: 'bo-unknown'` | Edge Cases |
 
-Tên biến của mỗi dashboard mẫu là riêng (`all_*`, `vars_*`) vì biến dùng chung toàn store (R-55): E2E của dashboard này
+Tên biến của mỗi dashboard mẫu là riêng (`all_*`, `vars_*`; đặt khi biến còn dùng chung toàn store, R-55, nay D-245): E2E của dashboard này
 không đổi giá trị panel của dashboard kia. Mốc dữ liệu biểu đồ tính từ response GraphQL của Directus app (T002) với cùng
 biến đổi của panel (FR-105).
 

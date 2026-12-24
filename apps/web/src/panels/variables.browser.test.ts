@@ -78,6 +78,25 @@ test('variable is half width under 20 columns', () => {
 	expect(wrapper.findComponent(InterfaceInput).vm.$attrs['width']).toBe('half');
 });
 
+// DR sizes the grid column by its content too, but its input clips; here a long value pushed the field out of the tile.
+test('a long value stays inside a narrow tile', async () => {
+	useInsightsStore().setVariable('to', '2026-02-02T00:00:00');
+	const host = document.createElement('div');
+	host.style.width = '182px';
+	document.body.append(host);
+
+	const wrapper = mount(PanelVariable, {
+		props: { type: 'dateTime', field: 'to', inter: 'datetime', dashboard: 'd1', width: 12 },
+		global: { plugins: [i18n] },
+		attachTo: host,
+	});
+
+	const trigger = wrapper.get('.datetime-trigger');
+	expect(trigger.text()).toContain('2026');
+	expect(trigger.element.getBoundingClientRect().width).toBeLessThanOrEqual(182);
+	host.remove();
+});
+
 function mountRelational(props: { multiple: boolean; limit?: number }) {
 	return mount(PanelRelationalVariable, {
 		props: { field: 'ids', collection: 'bo_rel', displayTemplate: '{{ name }}', dashboard: 'd1', ...props },

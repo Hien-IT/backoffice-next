@@ -1039,4 +1039,11 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The map layout fits its data on the first open also when the items arrive before the map has loaded; Directus then stays on the world view. Web app only: the camera it saves in layout_options.map.cameraOptions has the shape Directus saves after its own fit.',
 	},
+	{
+		id: 'D-245',
+		feature: '018',
+		kind: 'doc',
+		reason:
+			'Insights variables are kept per dashboard: each dashboard has the default and the value of its own variable panels. Directus keeps one map for every dashboard, so a key used in two dashboards has one value and the default of the panel that comes last. Web app only, values live in the page; no API, database or saved value change.',
+	},
 ];

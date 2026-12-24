@@ -243,7 +243,7 @@ là của cả app trong phiên (khóa `field`), không riêng một dashboard.
 
 **Independent Test**: E2E trên `bo_dash_vars` (biến `vars_status` dạng `select-dropdown` mặc định `published`, biến
 quan hệ `vars_author` trên `directus_users`; metric count và list trên `bo_insights_data` lọc bằng hai biến; tên biến không
-dùng ở dashboard mẫu khác, R-55): đổi biến ở hai app, so giá
+dùng ở dashboard mẫu khác; từ D-245 biến tách theo dashboard): đổi biến ở hai app, so giá
 trị metric, số dòng list và body `POST /graphql` sau mỗi lần đổi.
 
 **Acceptance Scenarios**:
@@ -428,9 +428,9 @@ của SC-002.
 - Dashboard mở ở hai tab hoặc hai app, Save lệch nhau: ghi sau thắng theo từng panel (ba request `/panels` độc lập);
   `hydrate` sau Save hiện trạng thái DB (như Directus).
 - Copy To rồi Clear Changes: bản sao sang dashboard khác cũng bị bỏ (staging chung của store, như Directus).
-- Hai dashboard có panel biến cùng `field`: dùng chung một giá trị; khi nạp store, `defaultValue` của panel đứng sau theo
-  thứ tự `sort dashboard` thắng (`insights.ts:125-135`); đổi biến ở dashboard này đổi luôn ở dashboard kia (như
-  Directus, R-55).
+- Hai dashboard có panel biến cùng `field`: mỗi dashboard giữ `defaultValue` và giá trị riêng; đổi biến ở dashboard này
+  không đổi ở dashboard kia (D-245, chủ dự án 2026-12-24; trước đó dùng chung một giá trị và `defaultValue` của panel
+  đứng sau thắng như Directus, R-55).
 
 ### Truy vết user story và requirement
 
@@ -784,6 +784,7 @@ giữ và áp cho màn mới của 018 (FR-080).
 | D-118 | Khóa collection hệ thống ở Settings → Data Model và ma trận quyền của policy | `directus_access`…; ghi chú chưa dịch hiện nguyên khóa (`directus_collection.directus_deployment_projects`) | Hiện `backoffice_access`… (chỉ hiển thị, khóa thật và route giữ `directus_`); ghi chú chỉ là khóa chưa dịch thì ẩn | Không hiện chữ "Directus" (D-51); chủ dự án 2026-10-18 | đổi thương hiệu | — |
 | D-119 | Chọn chữ và kéo-thả gốc trên tile dashboard ở chế độ sửa | `user-select: none` chỉ khi đang kéo; không chặn `dragstart` | Tile Insights ở chế độ sửa (`unselectable`) không chọn được chữ và chặn `dragstart`; canvas flows giữ như Directus | Trên webkit, vùng chữ bị chọn từ lần kéo trước biến lần kéo sau thành kéo-thả gốc, tile dừng sau ô đầu (CI 39076577997); chủ dự án 2026-10-18 chọn chỉ Insights | khác | — |
 | D-172 | Vị trí thông báo thành công/lỗi ngắn của `notify` (Item Deleted, lưu, nhập file...) | Snackbar `notifications-group.vue` ở góc dưới phải, rộng 14.375rem, trượt vào | Toast ở góc dưới phải (`NoticeStack`, `fixed bottom-4 sm:bottom-6 sm:end-6 sm:w-80`, cùng mức z với menu, popover, dialog, drawer nên các lớp này (teleport sau app) luôn nằm trên toast và toast `persist` không che menu (sửa 2026-10-24), rộng hết màn trừ lề dưới sm): card đặc trắng / gray-900, viền trái 4px và icon theo loại, nút đóng; tự ẩn sau 3000 ms trừ `persist`; vùng `role="status"` luôn trong trang. Thay notice tại chỗ dưới page header của D-66 (FR-080), notice không còn đẩy bảng/form xuống; hộp lỗi không đổi | Owner 2026-10-23: notice tại chỗ đẩy nội dung xuống; về gần Directus. Rộng 20rem (Directus 14.375rem) cho câu tiếng Việt | khác | — |
+| D-245 | Biến dashboard khi hai dashboard có panel biến cùng `field` | Một map `variables` chung cho mọi dashboard: cùng `field` thì một giá trị, `defaultValue` của panel đứng sau theo `sort dashboard` thắng, đổi ở dashboard này đổi luôn ở dashboard kia (R-55; đọc code 11.17.4 `stores/insights.ts:41,125-135`, chưa đo trên app Directus) | Mỗi dashboard có mặc định và giá trị riêng: `variables` là của dashboard đang mở (lần `refresh` gần nhất), giá trị của dashboard khác được giữ trong store và trả lại khi mở lại; `setVariable` chỉ nạp lại panel của dashboard đang mở; giá trị đặt trước khi mở dashboard nào thuộc về dashboard mở đầu tiên; vẫn không lưu qua tải lại | UAT 2026-12-24: dashboard có biến `from` kiểu `dateTime` nhận mặc định kiểu `timestamp` của dashboard khác, ô ngày trống và panel lọc theo giá trị của dashboard kia; chủ dự án duyệt 2026-12-24; code: `stores/insights.ts` `showVariablesOf` (gọi đầu `refresh`), `variableDefaults(dashboard)`, `parkedVariables`, `setVariable` lọc `panel.dashboard` (`insights.test.ts`) | khác | — |
 
 **Đã xác nhận** (chủ dự án 2026-10-18, SC-010; trước đó ghi "Cần xác nhận"):
 
@@ -813,7 +814,7 @@ giữ và áp cho màn mới của 018 (FR-080).
 | R-52 | Số chưa đọc không tự cập nhật khi người khác gửi thông báo | `stores/notifications.ts:20-55` Directus (không thăm dò, không WebSocket) | Người dùng thấy số cũ tới khi có thao tác làm mới hoặc tải lại; tái tạo (D-41) | Thay bởi D-116 (owner, 2026-10-18) |
 | R-53 | Toán tử định dạng có điều kiện: `<=` xử lý như `<` ở metric, metric-list, meter, bar-chart; `contains`/`starts_with`… của bar-chart so ngược chiều (`giá trị so sánh.includes(giá trị)`); metric lấy luật khớp cuối, meter lấy luật đầu | `panel-metric.vue:197`, `panel-meter.vue:127`, `panel-bar-chart.vue:329-332` Directus (plan R5, 2026-10-17) | Màu có điều kiện sai ở biên; chép nguyên để hai app hiện giống nhau với cùng dữ liệu; tái tạo | Thay bởi D-113 (owner, 2026-10-18) |
 | R-54 | Đổi cỡ tile từ cạnh trên/trái vẫn dời `x`/`y` khi cỡ đã chạm tối thiểu (tile trôi) | `v-workspace-tile.vue:215-221` Directus | Vị trí ghi ra khác ý người dùng ở biên; chép nguyên để `position_x/y` ghi ra bằng Directus với cùng thao tác (SC-002); tái tạo | Duyệt (tech lead, 2026-10-18) |
-| R-55 | Biến dashboard dùng chung theo `field` cho mọi dashboard; `defaultValue` trùng `field` thì panel sau thắng | `stores/insights.ts:41,125-135,467-499` Directus (kiểm 2026-10-17, /speckit.analyze F1) | Hai dashboard cùng tên biến ảnh hưởng lẫn nhau; tái tạo; bộ mẫu dùng tên biến riêng cho mỗi dashboard (data-model §12) | Duyệt (tech lead, 2026-10-18) |
+| R-55 | Biến dashboard dùng chung theo `field` cho mọi dashboard; `defaultValue` trùng `field` thì panel sau thắng | `stores/insights.ts:41,125-135,467-499` Directus (kiểm 2026-10-17, /speckit.analyze F1) | Hai dashboard cùng tên biến ảnh hưởng lẫn nhau; tái tạo; bộ mẫu dùng tên biến riêng cho mỗi dashboard (data-model §12) | Thay bởi D-245 (chủ dự án, 2026-12-24) |
 | R-56 | Save lỗi một phần: ba request `/panels` song song, một lỗi thì không `hydrate`, staging giữ nhưng trang về chế độ xem; Save lại gửi lại toàn bộ staging → panel đã tạo lần trước bị tạo trùng | `stores/insights.ts:421-461`, `dashboard.vue:168-171` Directus (release-gate CHK001) | Panel trùng sau khi Save lại; người dùng xóa tay; tái tạo như Directus | Thay bởi D-112 (owner, 2026-10-18) |
 | R-57 | Drawer thông báo không bắt lỗi Archive/Unarchive và lỗi nạp danh sách; Delete chỉ `try/finally` | `notifications-drawer.vue:180-210` Directus (release-gate CHK003) | App thêm hộp lỗi (như R-49), hành vi thành công và trạng thái lựa chọn giữ như nguồn | Duyệt (tech lead, 2026-10-18) |
 
@@ -841,7 +842,7 @@ giữ và áp cho màn mới của 018 (FR-080).
 | R-52 | `stores/notifications.ts` không thăm dò; số chưa đọc làm mới sau ghi của drawer và chạy flow thủ công | Thay bởi D-116 (owner, 2026-10-18) |
 | R-53 | `panels/metric`, `metric-list`, `meter`, `bar-chart` chép nguyên phép so (`<=` như `<`, `contains` ngược của bar-chart); `panels/values.browser.test.ts` | Thay bởi D-113 (owner, 2026-10-18) |
 | R-54 | `components/workspace/BoWorkspaceTile.vue` `onPointerMove` như `v-workspace-tile.vue:215-221` (`BoWorkspaceTile.browser.test.ts` ca R-54) | Duyệt (tech lead, 2026-10-18) |
-| R-55 | `stores/insights.ts` `variables` theo `field`, `defaultValue` của panel sau thắng (`insights.test.ts`) | Duyệt (tech lead, 2026-10-18) |
+| R-55 | `stores/insights.ts` `variables` theo `field`, `defaultValue` của panel sau thắng (đến 2026-12-24) | Thay bởi D-245 (owner, 2026-12-24) |
 | R-56 | `stores/insights.ts` `saveChanges`: ba request song song, lỗi thì không `hydrate`, staging giữ, `DashboardRoute` vẫn thoát chế độ sửa (`insights.test.ts`, `dashboard.test.ts`) | Thay bởi D-112 (owner, 2026-10-18) |
 | R-57 | `components/NotificationsDrawer.vue` bắt lỗi nạp, Archive/Unarchive, Delete → `showUnexpectedError`; Archive lỗi giữ lựa chọn, Delete lỗi bỏ lựa chọn và đóng hộp (`NotificationsDrawer.test.ts`) | Duyệt (tech lead, 2026-10-18) |
 | Ngoại lệ a11y lưới dashboard | Kéo tile và 8 tay cầm chỉ bằng chuột như Directus (`design-system/qa/handoff-checklist.md`); lưới là `role="region"` nhận focus; axe sáng/tối sạch ở các màn 018 (`a11y.spec.ts` khối 018) | Duyệt (tech lead, 2026-10-18) |
