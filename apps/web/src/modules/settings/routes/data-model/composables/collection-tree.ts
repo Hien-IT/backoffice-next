@@ -30,8 +30,12 @@ export interface CollectionTreeContext {
 
 export const COLLECTION_TREE: InjectionKey<CollectionTreeContext> = Symbol('collection-tree');
 
-/** A folder row (a collection without a table) stands out: dashed brand border on a brand tint (owner 2026-10-21). */
-export function folderRowClass(collection: Collection): string | undefined {
-	if (collection.schema) return undefined;
-	return 'border-dashed! border-brand-300! bg-brand-25! dark:border-brand-500/40! dark:bg-brand-500/[0.06]!';
+/**
+ * A folder row (a collection without a table) stands out: dashed brand border on a brand tint (owner 2026-10-21).
+ * D-243: on phones the drag handle and the menu stay on the first line of the row, its children go under them.
+ */
+export function treeRowClass(collection: Collection): string {
+	const row = 'max-md:items-start max-md:[&>.drag-handle]:mt-2';
+	if (collection.schema) return row;
+	return `${row} border-dashed! border-brand-300! bg-brand-25! dark:border-brand-500/40! dark:bg-brand-500/[0.06]!`;
 }

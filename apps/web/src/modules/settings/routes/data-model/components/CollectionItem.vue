@@ -11,7 +11,7 @@ import BoIcon from '../../../../../components/BoIcon.vue';
 import BoSortableList from '../../../../../components/BoSortableList.vue';
 import type { Collection } from '../../../../../stores/collections.ts';
 import { displayCollectionKey, isUntranslatedKey } from '../../../../../utils/display-collection-key.ts';
-import { COLLECTION_TREE, folderRowClass } from '../composables/collection-tree.ts';
+import { COLLECTION_TREE, treeRowClass } from '../composables/collection-tree.ts';
 
 const props = defineProps<{ collection: Collection }>();
 
@@ -43,7 +43,7 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 <template>
 	<div>
 		<div
-			class="flex min-h-9 items-center gap-3"
+			class="flex min-h-9 items-center gap-3 max-md:items-start"
 			:class="{ 'text-gray-500 dark:text-gray-400': collection.meta?.hidden }"
 		>
 			<component
@@ -53,7 +53,7 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 						? { to: `/settings/data-model/${collection.collection}` }
 						: { type: 'button', onClick: () => tree.editFolder(collection) }
 				"
-				class="touch-y flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-start no-underline"
+				class="touch-y flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-start no-underline max-md:mt-2 max-md:items-start"
 				:class="FOCUS"
 			>
 				<BoIcon
@@ -71,7 +71,7 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 				/>
 				<!-- A hidden collection is dimmed with the FR-106 muted colors (gray-500 / gray-400), not opacity. -->
 				<span
-					class="font-mono text-theme-sm"
+					class="min-w-0 font-mono text-theme-sm wrap-anywhere"
 					:class="collection.meta?.hidden ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-white/90'"
 				>
 					<template v-for="(part, index) in parts" :key="index">
@@ -86,7 +86,7 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 				</span>
 				<span
 					v-if="collection.meta?.note && !isUntranslatedKey(collection.meta.note)"
-					class="min-w-0 truncate text-theme-xs text-gray-500 dark:text-gray-400"
+					class="min-w-0 flex-1 truncate text-theme-xs text-gray-500 dark:text-gray-400"
 				>
 					{{ collection.meta.note }}
 				</span>
@@ -107,13 +107,14 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 
 		<!-- An empty list stays as a small drop target (BoSortableList `min-h-3`) so a row can be dragged into any collection.
 		     It takes no layout height (`h-0`, overflowing into the row padding), so the row stays centred on its handle; an
-		     empty folder shows a dashed drop area with a hint instead (owner 2026-10-21). -->
+		     empty folder shows a dashed drop area with a hint instead (owner 2026-10-21). On phones the children take the width
+		     under the drag handle (none while searching) and the menu, so three levels fit in 360px (D-243). -->
 		<div
 			v-if="!collapsed && (children.length > 0 || !searching)"
 			class="ms-2 ps-4"
 			:class="
 				children.length > 0
-					? 'mt-2 border-s border-gray-100 dark:border-gray-800'
+					? `mt-2 border-s border-gray-100 max-md:-me-10 max-md:ps-3 dark:border-gray-800 ${searching ? '' : 'max-md:-ms-5'}`
 					: emptyFolder
 						? 'relative mt-2 mb-1'
 						: 'h-0'
@@ -134,7 +135,7 @@ const ICON_BTN = `inline-flex h-8 w-8 shrink-0 items-center justify-center round
 				:disabled="searching"
 				:item-label="(item: Collection) => item.collection"
 				:row-actions="(item: Collection) => tree.optionsFor(item, tree.childrenOf(item.collection).length > 0)"
-				:row-class="folderRowClass"
+				:row-class="treeRowClass"
 				:list-class="
 					emptyFolder
 						? 'space-y-2 min-h-10 rounded-lg border border-dashed border-gray-300 dark:border-gray-700'

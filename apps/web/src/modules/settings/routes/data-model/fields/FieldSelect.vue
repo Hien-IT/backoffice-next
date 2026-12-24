@@ -14,7 +14,7 @@ import { getInterface } from '../../../../../interfaces/index.ts';
 import { getLocalTypeForField } from '../../../../../utils/get-local-type.ts';
 import { getRelatedCollection } from '../../../../../utils/get-related-collection.ts';
 import { translateString } from '../../../../../utils/translate-object-values.ts';
-import { FIELD_GRID, GRID, widthClass } from './field-grid.ts';
+import { FIELD_GRID, fieldRowClass, GRID } from './field-grid.ts';
 
 const props = defineProps<{
 	field: Field;
@@ -95,7 +95,8 @@ const ICON = 'shrink-0 text-gray-500 dark:text-gray-400';
 				:title="$t('hidden_field')"
 			/>
 		</div>
-		<div class="rounded-xl border border-dashed border-gray-300 p-2 dark:border-gray-700">
+		<!-- D-243: on phones as wide as the row, under its drag handle and menu. -->
+		<div class="rounded-xl border border-dashed border-gray-300 p-2 max-md:-ms-6.5 max-md:-me-10 dark:border-gray-700">
 			<BoSortableList
 				:model-value="nestedFields"
 				item-key="field"
@@ -103,7 +104,7 @@ const ICON = 'shrink-0 text-gray-500 dark:text-gray-400';
 				tree
 				nested
 				:list-class="`${GRID} min-h-11`"
-				:row-class="widthClass"
+				:row-class="fieldRowClass"
 				:item-label="(item: Field) => item.field"
 				:row-actions="(item: Field) => grid.menuFor(item)"
 				:can-indent="(_: Field, index: number) => grid.canIndent(nestedFields, index)"

@@ -150,7 +150,7 @@ function onSelectAll() {
 				<template #end>
 					<BoSelect
 						v-if="loading === false && (items.length >= 25 || limit < 25)"
-						class="flex items-center gap-2 text-theme-sm text-gray-500 dark:text-gray-400 [&>button]:w-24 [&>label]:mb-0"
+						class="flex items-center gap-2 text-theme-sm text-gray-500 dark:text-gray-400 [&>button]:w-24 max-sm:[&>button]:w-20 [&>label]:mb-0"
 						:label="$t('per_page')"
 						:model-value="`${limit}`"
 						:items="pageSizes"
@@ -159,7 +159,12 @@ function onSelectAll() {
 				</template>
 			</CardsHeader>
 
-			<div class="grid gap-6" :style="{ gridTemplateColumns: gridColumns }" :aria-busy="loading || undefined">
+			<!-- D-243: on phones the cards share the width, two in a row or more (small sizes); every folder has the same width. -->
+			<div
+				class="grid gap-6 max-sm:grid-cols-[repeat(auto-fill,minmax(min(calc(50%-0.5rem),var(--card-size)),1fr))]! max-sm:gap-4"
+				:style="{ gridTemplateColumns: gridColumns, '--card-size': columnSize }"
+				:aria-busy="loading || undefined"
+			>
 				<slot name="prepend" />
 				<template v-if="loading">
 					<Card v-for="n in 12" :key="n" item-key="" loading />

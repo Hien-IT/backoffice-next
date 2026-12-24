@@ -5,7 +5,8 @@
 // label and lists only the sortable fields (DR shows the others disabled); size and direction are icon buttons
 // (Material Symbols has no `grid_<n>` icon: `grid_view`); the `end` slot holds the per page select (recipe); not sticky.
 // `extraSelection` holds the selected folder cards of the Files module (feature 015, FR-012): counted with the selection
-// and cleared with it.
+// and cleared with it. D-243: on phones a rounded box with two lines: select all and per page, then the sort field over
+// the free width, its direction and the card size.
 import type { Field, ShowSelect } from '@directus/types';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -92,21 +93,23 @@ const ICON_BTN =
 
 <template>
 	<div
-		class="sticky top-(--bo-sticky-top,0px) z-4 mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-gray-200 bg-white px-2 py-2 dark:border-gray-800 dark:bg-gray-900"
+		class="sticky top-(--bo-sticky-top,0px) z-4 mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-gray-200 bg-white px-2 py-2 max-sm:mb-4 max-sm:gap-2 max-sm:rounded-2xl max-sm:border-x max-sm:p-3 dark:border-gray-800 dark:bg-gray-900"
 	>
 		<!-- sticky at the top of the page scroller (PrivateView `fill`): cards/components/header.vue:136-139. A sticky
 		     box stops at the padding of its scroller, so a padded one (BoDrawer) gives its padding as --bo-sticky-top. -->
-		<BoCheckbox
-			:model-value="totalSelectionCount ? null : false"
-			:label="selectLabel"
-			:aria-label="selectLabel"
-			@update:model-value="onClickSelect"
-		/>
+		<div class="flex items-center max-sm:min-h-11 max-sm:min-w-0 max-sm:flex-1 max-sm:basis-24">
+			<BoCheckbox
+				:model-value="totalSelectionCount ? null : false"
+				:label="selectLabel"
+				:aria-label="selectLabel"
+				@update:model-value="onClickSelect"
+			/>
+		</div>
 
-		<div class="flex flex-wrap items-center gap-2">
+		<div class="flex flex-wrap items-center gap-2 max-sm:contents">
 			<button
 				type="button"
-				:class="ICON_BTN"
+				:class="[ICON_BTN, 'max-sm:order-3']"
 				:aria-label="$t('card_size')"
 				:title="$t('card_size')"
 				@click="toggleSize"
@@ -115,7 +118,7 @@ const ICON_BTN =
 			</button>
 
 			<BoSelect
-				class="w-44 [&>label]:sr-only"
+				class="w-44 max-sm:order-1 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1 max-sm:basis-[calc(100%-5.5rem)] [&>label]:sr-only"
 				:label="$t('sort_field')"
 				:model-value="sortKey ?? null"
 				:items="fieldsWithoutFake"
@@ -124,7 +127,7 @@ const ICON_BTN =
 
 			<button
 				type="button"
-				:class="ICON_BTN"
+				:class="[ICON_BTN, 'max-sm:order-2']"
 				:aria-label="$t('sort_direction')"
 				:aria-pressed="descending ? 'true' : 'false'"
 				:title="$t(descending ? 'sort_desc' : 'sort_asc')"

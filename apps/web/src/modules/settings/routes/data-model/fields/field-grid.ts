@@ -29,4 +29,10 @@ export const FIELD_GRID: InjectionKey<FieldGridContext> = Symbol('field-grid');
 /** Two columns from 600px (the form grid of 013); `half` takes one, `full` and `fill` both. */
 export const widthClass = (field: Field) => (field.meta?.width === 'half' ? undefined : 'min-[600px]:col-span-2');
 
+/** D-243: on phones the drag handle and the menu of a group stay on its first line, its fields go under them. */
+export const fieldRowClass = (field: Field) =>
+	field.meta?.special?.includes('group')
+		? `${widthClass(field) ?? ''} max-md:items-start max-md:[&>.drag-handle]:mt-1.5`
+		: widthClass(field);
+
 export const GRID = 'm-0 grid list-none grid-cols-1 gap-2 p-0 min-[600px]:grid-cols-2';

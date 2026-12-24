@@ -50,7 +50,8 @@ const MENU_CONTENT = '[data-reka-popper-content-wrapper], [role="menu"], [role="
 
 const input = ref<HTMLInputElement | null>(null);
 
-const active = ref(props.autofocus);
+// D-243: not on touch, where the focus opens the on-screen keyboard over the page.
+const active = ref(props.autofocus && !window.matchMedia('(pointer: coarse)').matches);
 const filterActive = ref(false);
 
 onMounted(() => {
@@ -134,7 +135,7 @@ function emitValue() {
 
 // D-243: on a phone the open field takes the rest of its line (page header, drawer header), so the buttons after it stay
 // on the screen.
-const OPEN = 'w-72 max-w-[calc(100vw-2rem)] max-md:w-auto max-md:min-w-40 max-md:flex-1';
+const OPEN = 'w-72 max-w-[calc(100vw-2rem)] max-md:w-auto max-md:min-w-32 max-md:flex-1';
 
 const ICON_BTN =
 	'inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300 dark:focus-visible:outline-brand-400';

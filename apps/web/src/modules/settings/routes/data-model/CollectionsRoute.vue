@@ -32,7 +32,7 @@ import CollectionDialog from './components/CollectionDialog.vue';
 import CollectionItem from './components/CollectionItem.vue';
 import DeleteCollectionDialog from './components/DeleteCollectionDialog.vue';
 import SnapshotSidebarDetail from './components/SnapshotSidebarDetail.vue';
-import { COLLECTION_TREE, folderRowClass } from './composables/collection-tree.ts';
+import { COLLECTION_TREE, treeRowClass } from './composables/collection-tree.ts';
 import { useExpandCollapse } from './composables/use-expand-collapse.ts';
 
 const { t } = useI18n();
@@ -292,7 +292,7 @@ const TEXT_BTN = `rounded px-1 text-brand-500 hover:text-brand-600 dark:text-bra
 					:disabled="searching"
 					:item-label="(item: Collection) => item.collection"
 					:row-actions="(item: Collection) => optionsFor(item, childrenOf(item.collection).length > 0)"
-					:row-class="folderRowClass"
+					:row-class="treeRowClass"
 					@update:model-value="sortList($event, null)"
 					@change="'added' in $event && dropInto(null, $event.added)"
 					@indent="indent(rootCollections, $event)"
@@ -321,7 +321,7 @@ const TEXT_BTN = `rounded px-1 text-brand-500 hover:text-brand-600 dark:text-bra
 								:class="FOCUS"
 							>
 								<BoIcon name="dns" size="sm" />
-								<span class="font-mono text-theme-sm">{{ collection.name }}</span>
+								<span class="min-w-0 font-mono text-theme-sm wrap-anywhere">{{ collection.name }}</span>
 							</RouterLink>
 							<BoMenu :items="optionsFor(collection, false)" align="end">
 								<template #trigger>
@@ -353,12 +353,12 @@ const TEXT_BTN = `rounded px-1 text-brand-500 hover:text-brand-600 dark:text-bra
 								:class="FOCUS"
 							>
 								<BoIcon name="settings" size="sm" class="text-brand-500" />
-								<span class="font-mono text-theme-sm text-gray-800 dark:text-white/90">
+								<span class="min-w-0 font-mono text-theme-sm wrap-anywhere text-gray-800 dark:text-white/90">
 									{{ displayCollectionKey(collection.collection) }}
 								</span>
 								<span
 									v-if="collection.meta?.note && !isUntranslatedKey(collection.meta.note)"
-									class="truncate text-theme-xs text-gray-500 dark:text-gray-400"
+									class="flex-1 truncate text-theme-xs text-gray-500 dark:text-gray-400"
 								>
 									{{ collection.meta.note }}
 								</span>

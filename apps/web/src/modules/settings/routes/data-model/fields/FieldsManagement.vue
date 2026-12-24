@@ -29,7 +29,7 @@ import InterfaceSystemCollection from '../../../../../interfaces/_system/system-
 import { useFieldsStore } from '../../../../../stores/fields.ts';
 import { getLocalTypeForField } from '../../../../../utils/get-local-type.ts';
 import { getSpecialForType } from '../../../../../utils/get-special-for-type.ts';
-import { FIELD_GRID, GRID, widthClass } from './field-grid.ts';
+import { FIELD_GRID, fieldRowClass, GRID, widthClass } from './field-grid.ts';
 import FieldSelect from './FieldSelect.vue';
 
 const props = defineProps<{
@@ -355,7 +355,7 @@ const LABEL = 'mb-1.5 block text-sm font-semibold text-gray-800 dark:text-white/
 			group="fields"
 			tree
 			:list-class="GRID"
-			:row-class="widthClass"
+			:row-class="fieldRowClass"
 			:item-label="(item: Field) => item.field"
 			:row-actions="menuFor"
 			:can-indent="(_: Field, index: number) => isGroup(rootFields[index - 1])"
@@ -408,7 +408,8 @@ const LABEL = 'mb-1.5 block text-sm font-semibold text-gray-800 dark:text-white/
 
 		<BoDialog v-model:open="deleteOpen" :title="$t('delete_field_are_you_sure', { field: deleteTarget?.field ?? '' })">
 			<p v-if="droppedIndexes.length > 0" class="text-sm text-gray-700 dark:text-gray-400">
-				{{ $t('indexes_dropped_with_field') }} <code class="text-theme-xs">{{ droppedIndexes.join(', ') }}</code>
+				{{ $t('indexes_dropped_with_field') }}
+				<code class="text-theme-xs">{{ droppedIndexes.join(', ') }}</code>
 			</p>
 			<template #actions>
 				<BoButton variant="secondary" autofocus @click="deleteOpen = false">{{ $t('cancel') }}</BoButton>

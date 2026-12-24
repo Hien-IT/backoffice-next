@@ -1,7 +1,7 @@
 // T057 in a real browser: the cards layout over the fixture API, rendered as the collection screen does
 // (`<component :is="layout.component" v-bind="layoutState">`, the actions and options slots likewise).
 import type { Filter } from '@directus/types';
-import { userEvent } from '@vitest/browser/context';
+import { page, userEvent } from '@vitest/browser/context';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -43,7 +43,11 @@ async function setup(answers = {}) {
 	useServerStore().info.queryLimit = { default: 100, max: 100 };
 }
 
-beforeEach(() => setup());
+beforeEach(async () => {
+	// The iframe of the runner is 414px wide: a phone.
+	await page.viewport(1280, 800);
+	await setup();
+});
 
 async function mountCards(
 	initial: {
@@ -323,4 +327,23 @@ test('state slots: no-results with a user filter, no-items on an empty collectio
 	});
 	await mountCards({}, false);
 	await vi.waitFor(() => expect(document.querySelector('[data-test="error"]')?.textContent).toBe('No access'));
+});
+
+test('360 px: two cards of the same width in a row, the filter bar has two lines (D-243)', async () => {
+	await page.viewport(360, 800);
+	await mountCards();
+
+	const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+	const [first, second, third] = cardLinks().map((link) => link.closest('.grid > *')!.getBoundingClientRect());
+	const grid = cardLinks()[0]!.closest('.grid')!.getBoundingClientRect();
+
+	expect(second!.top).toBe(first!.top);
+	expect(third?.top ?? Infinity).toBeGreaterThan(first!.top);
+	expect(second!.width).toBe(first!.width);
+	expect(second!.right).toBeCloseTo(grid.right, 0);
+
+	const size = box(`button[aria-label="${i18n.global.t('card_size')}"]`);
+	const direction = box(`button[aria-label="${i18n.global.t('sort_direction')}"]`);
+	expect(size.top).toBe(direction.top);
+	expect(size.top).toBeGreaterThan(box('[role="checkbox"]').bottom);
 });

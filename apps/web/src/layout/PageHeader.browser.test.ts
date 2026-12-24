@@ -1,6 +1,6 @@
-// D-243: the page header on phones. Actions that do not fit after the title are on a second line at the end side, a
-// title with few actions stays on one line, an open search field leaves the buttons on the screen, and from 768px up
-// the header is one line. Also what base.css does by width: text fields are 16px on phones only.
+// D-243: the page header on phones. With a search field or more than two controls it has two lines: the title with the
+// detail toggle, then the actions over the width of the content; a title with few actions stays on one line. From 768px
+// up the header is one line. Also what base.css does by width: text fields are 16px on phones only.
 import { page, userEvent } from '@vitest/browser/context';
 import { enableAutoUnmount } from '@vue/test-utils';
 import axe from 'axe-core';
@@ -14,7 +14,10 @@ import AppHeader from './AppHeader.vue';
 import PageHeader from './PageHeader.vue';
 
 enableAutoUnmount(afterEach);
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+	localStorage.clear();
+	localStorage.setItem('backoffice-sidebar-collapsed', 'true');
+});
 afterEach(async () => {
 	document.documentElement.classList.remove('dark');
 	await page.viewport(1280, 800);
@@ -50,36 +53,52 @@ const pageWidth = () => document.documentElement.scrollWidth;
 
 const LONG = 'Khảo sát nhu cầu khách hàng khu vực miền Trung quý bốn';
 
-test.each([360, 390])('%i px: many actions go to a second line at the end side', async (width) => {
-	await page.viewport(width, 800);
-	await mountHeader({ title: LONG, back: '/' }, ['Delete', 'Archive', 'Save']);
+const middle = (rect: DOMRect) => rect.top + rect.height / 2;
+const sameLine = (a: DOMRect, b: DOMRect) => Math.abs(middle(a) - middle(b)) < 3;
+const DETAILS = 'Open sidebar';
 
-	expect(button('Delete').top).toBeGreaterThanOrEqual(box('h1').bottom);
-	expect(button('Save').right).toBeGreaterThan(width - 80);
-	expect(box('h1').width).toBeGreaterThan(width / 2);
-	expect(pageWidth()).toBe(width);
-});
+test.each([360, 390])(
+	'%i px: more than two controls: title and details, then the actions over the width',
+	async (width) => {
+		await page.viewport(width, 800);
+		await mountHeader({ title: LONG, back: '/' }, ['Delete', 'Archive', 'Save']);
 
-test('360 px: a short title with one action stays on one line', async () => {
+		expect(sameLine(button(DETAILS), box('h1'))).toBe(true);
+		expect(button(DETAILS).right).toBeGreaterThan(width - 16);
+		expect(button('Delete').top).toBeGreaterThanOrEqual(box('h1').bottom);
+		// The content starts and ends 16px from the edges; the last button takes the free width and shows its name.
+		expect(button('Delete')).toMatchObject({ left: 16, width: 40 });
+		expect(button('Save').right).toBe(width - 16);
+		expect(button('Save').width).toBeGreaterThan(200);
+		expect(getComputedStyle(document.querySelector('button[aria-label="Save"]')!, '::after').content).toBe('"Save"');
+		expect(pageWidth()).toBe(width);
+	},
+);
+
+test('360 px: up to two controls stay on the line of the title, which truncates', async () => {
 	await page.viewport(360, 800);
-	await mountHeader({ title: 'Flows', icon: 'bolt' }, ['Create']);
+	await mountHeader({ title: LONG, icon: 'bolt' }, ['Create']);
 
-	const middle = (rect: DOMRect) => rect.top + rect.height / 2;
-	expect(Math.abs(middle(button('Create')) - middle(box('h1')))).toBeLessThan(2);
+	expect(sameLine(button('Create'), box('h1'))).toBe(true);
+	expect(button('Create').width).toBe(40);
+	expect(sameLine(button(DETAILS), box('h1'))).toBe(true);
 	expect(box('header').height).toBeLessThan(70);
+	expect(pageWidth()).toBe(360);
 });
 
-test('360 px: the open search field takes what is left of its line, the buttons stay on the screen', async () => {
+test('360 px: the search field is open and takes what is left of its line, the buttons stay on the screen', async () => {
 	await page.viewport(360, 800);
 	await mountHeader({ title: 'Articles', icon: 'box' }, ['Delete', 'Create'], true);
 
-	await userEvent.click(document.querySelector<HTMLElement>('.search-input button')!);
+	await vi.waitFor(() => expect(box('.search-input').width).toBeGreaterThan(200));
+	expect(box('.search-input').left).toBe(16);
+
+	await userEvent.click(document.querySelector<HTMLElement>('.search-input input')!);
 	await userEvent.keyboard('khách hàng');
 
-	await vi.waitFor(() => expect(box('.search-input').width).toBeGreaterThanOrEqual(160));
 	expect(box('.search-input input').width).toBeGreaterThan(80);
-	expect(button('Create').right).toBeLessThanOrEqual(360);
-	expect(button('Create').top).toBeLessThan(box('.search-input').bottom);
+	expect(button('Create')).toMatchObject({ right: 344, width: 40 });
+	expect(sameLine(button('Create'), box('.search-input'))).toBe(true);
 	expect(pageWidth()).toBe(360);
 });
 
