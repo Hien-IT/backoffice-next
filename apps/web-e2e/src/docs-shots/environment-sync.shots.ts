@@ -6,13 +6,12 @@ import { L } from './lang.js';
 test('environment sync', async ({ signedIn: page }) => {
 	test.skip(!SOURCE_TOKEN, 'DOCS_SYNC_SOURCE_TOKEN names an admin token of the source API (an API token, spec 037)');
 	await ready(page, '/settings/sync');
-	const url = page.getByLabel(L('URL nguồn'));
-	await url.fill(SOURCE_URL);
+	await page.getByLabel(L('URL nguồn')).fill(SOURCE_URL);
 	await page.getByLabel(L('Token admin của nguồn')).fill(SOURCE_TOKEN);
 	await page.getByRole('button', { name: L('So sánh'), exact: true }).click();
 	await expect(page.getByText(L('Gửi hóa đơn')).first()).toBeVisible({ timeout: 30_000 });
-	// The URL of the source and its version line name a machine: masked (FR-037); the token field shows dots only.
-	await shot(page, 'environment-sync-1', { mask: [url] });
+	// The URL of the source names a machine: masked (FR-037); the form with the token is gone after the comparison.
+	await shot(page, 'environment-sync-1', { mask: [page.getByTestId('sync-source-name')] });
 });
 
 // Spec 032 (D-214.2): the export page, for a target that cannot call the source.

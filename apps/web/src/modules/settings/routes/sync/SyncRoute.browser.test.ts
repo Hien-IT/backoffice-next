@@ -12,7 +12,6 @@ import '../../../../styles/index.css';
 import SyncConfirmDialog from './components/SyncConfirmDialog.vue';
 import SyncConnectForm from './components/SyncConnectForm.vue';
 import SyncGroup from './components/SyncGroup.vue';
-import SyncRowDetail from './components/SyncRowDetail.vue';
 import { GROUP_KEYS, type GroupKey, type SyncRow } from './types.ts';
 
 enableAutoUnmount(afterEach);
@@ -53,6 +52,7 @@ const ROWS: SyncRow[] = [
 		depends: [],
 		cascade: [],
 		selectable: true,
+		target: { id: 'c', name: 'Local', options: { scope: ['items.create'] } },
 	},
 	{
 		id: 'flows/flow:d',
@@ -73,7 +73,7 @@ async function violations(root: Element) {
 	return result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id);
 }
 
-test('connect form and a group table: no serious axe violation; Space ticks a row', async () => {
+test('connect form and a group: no serious axe violation; Space ticks a row; a row opens its details', async () => {
 	const selected = ref(new Set<string>());
 
 	const wrapper = mount(
@@ -110,21 +110,21 @@ test('connect form and a group table: no serious axe violation; Space ticks a ro
 	await flushPromises();
 	expect(selected.value.has('flows/flow:a')).toBe(true);
 	expect(wrapper.get('[aria-label="Select Blocked"]').attributes('disabled')).toBeDefined();
+
+	// What deleting the row takes away opens under the row (no dialog) and is tied to its button.
+	const local = wrapper
+		.findAll('[data-testid="sync-row"] button[aria-expanded]')
+		.find((b) => b.text().includes('Local'))!;
+	(local.element as HTMLElement).focus();
+	await userEvent.keyboard('{Enter}');
+	await flushPromises();
+	expect(local.attributes('aria-expanded')).toBe('true');
+	const details = document.getElementById(local.attributes('aria-controls')!)!;
+	expect(details.textContent).toContain('Only here. Ticking it deletes it here.');
+	expect(await violations(wrapper.element)).toEqual([]);
 });
 
-test('row detail and confirm dialog: no serious axe violation', async () => {
-	const detailWrapper = mount(SyncRowDetail, {
-		props: { open: true, row: ROWS[1]! },
-		global: { plugins: [i18n] },
-		attachTo: document.body,
-	});
-	await flushPromises();
-	const detail = document.body.querySelector('[role="dialog"]')!;
-	expect(detail.textContent).toContain('Old');
-	expect(await violations(detail)).toEqual([]);
-	detailWrapper.unmount();
-	await flushPromises();
-
+test('confirm dialog: no serious axe violation', async () => {
 	mount(SyncConfirmDialog, {
 		props: { open: true, rows: ROWS.slice(0, 3) },
 		global: { plugins: [i18n] },

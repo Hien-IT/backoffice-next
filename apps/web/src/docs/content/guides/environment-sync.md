@@ -21,12 +21,24 @@ nữa.
 1. Mở **Cài đặt** → **Đồng bộ môi trường**.
 2. Ở **Nguồn**, giữ **Backoffice khác qua URL**, nhập **URL nguồn** và **Token admin của nguồn**; chọn các nhóm
    cần so sánh.
-3. Bấm **So sánh**. Bảng hiện từng dòng cấu hình với trạng thái: khác nhau, chỉ ở nguồn, chỉ ở đây, giống nhau.
-4. Mở một dòng để xem giá trị hai bên theo từng trường.
+3. Bấm **So sánh**. Form thu lại thành một dòng ghi nguồn (bấm **Đổi nguồn** để mở lại). Mỗi nhóm có khác biệt là một
+   thẻ; từng dòng cấu hình ghi trạng thái: khác nhau, chỉ ở nguồn, chỉ ở đây, giống nhau. Các nhóm không có dòng nào
+   được nêu tên ở cuối trang.
+4. Bấm vào tên một dòng để mở phần thay đổi ngay dưới dòng: mỗi thuộc tính có giá trị **Ở đây (hiện tại)** và giá trị
+   **Sau khi áp dụng (nguồn)**. Một thay đổi ngắn hiện luôn trên dòng.
 5. Tick các dòng cần lấy. Dòng chỉ ở đây được tick để xóa; các dòng bị xóa kèm được tick và khóa tự động.
 6. Bấm **Áp dụng**, đọc hộp xác nhận (các dòng bị xóa, các flow sẽ chạy ngay) rồi xác nhận.
 
-![Trang Đồng bộ môi trường sau khi so sánh: lựa chọn Nguồn, các nhóm cần so sánh, tab Khác biệt và bảng Data model với orders chỉ ở nguồn, products chỉ ở đây](./images/environment-sync-1.png)
+![Trang Đồng bộ môi trường sau khi so sánh: dòng ghi nguồn với nút Đổi nguồn, tab Khác biệt, ô tìm theo tên và thẻ Data model với orders chỉ ở nguồn, products chỉ ở đây](./images/environment-sync-1.png)
+
+### Đọc nhóm Data model
+
+Field và relation nằm dưới collection của chúng. Mỗi dòng được tick riêng:
+
+- **Cài đặt collection** là các thuộc tính của chính collection (ghi chú, mẫu hiển thị, icon). Tick dòng này không lấy
+  các field của collection.
+- Một collection chỉ có ở nguồn được tạo cùng các field của nó trong một dòng.
+- Một collection chỉ có ở đây: tick là xóa collection và dữ liệu của nó ở môi trường này.
 
 ## Khi đích không gọi được tới nguồn
 

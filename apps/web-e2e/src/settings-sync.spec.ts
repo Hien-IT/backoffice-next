@@ -2,7 +2,9 @@
 // API is Directus) there is no entry and the page is the not-found page. At proxy-api and cors the target is the API of
 // the configuration and the source is backoffice-api-sync of profile sync (its own database), seeded through its REST
 // API: compare, tick a flow and a collection, confirm, see them in the target; reload empties the form; tick a delete,
-// the confirm dialog names it with a danger button, and it is gone after the apply.
+// the confirm dialog names it with a danger button, and it is gone after the apply. Owner change 2026-12-24: after a
+// comparison the form is one line with the source ("Change source" brings it back) and a row opens what applying it
+// changes under itself.
 import type { APIRequestContext, Page } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
@@ -86,7 +88,13 @@ async function compare(page: Page) {
 	await page.getByLabel('Source URL').fill(SOURCE_IN_DOCKER);
 	await page.getByLabel('Admin token of the source').fill(SOURCE_TOKEN);
 	await page.getByRole('button', { name: 'Compare', exact: true }).click();
-	await expect(page.getByText(/^Source: Backoffice/)).toBeVisible({ timeout: 30_000 });
+	await compared(page);
+}
+
+/** The comparison is on screen: the form gave way to the line that names the source. */
+async function compared(page: Page) {
+	await expect(page.getByTestId('sync-source-summary')).toContainText('Source: Backoffice', { timeout: 30_000 });
+	await expect(page.getByRole('button', { name: 'Change source' })).toBeFocused();
 }
 
 async function scan(page: Page) {
@@ -129,6 +137,12 @@ test('compare, tick a flow and a collection, confirm, and find them in the targe
 	await open(page);
 	await expect(page.getByRole('heading', { level: 1, name: 'Environment Sync' })).toBeVisible();
 	await compare(page);
+	await expect(page.getByLabel('Admin token of the source')).toHaveCount(0);
+
+	// The row opens under itself (no dialog); the scan below reads the page with it open.
+	const flowRow = page.getByTestId('sync-row').filter({ hasText: FLOW.name });
+	await flowRow.getByRole('button', { expanded: false }).click();
+	await expect(flowRow.getByText('Only at the source. Ticking it creates it here.')).toBeVisible();
 
 	await page.getByRole('checkbox', { name: `Select ${FLOW.name}` }).click();
 	await page.getByRole('checkbox', { name: `Select ${COLLECTION}` }).click();
@@ -216,8 +230,11 @@ test('D-214.2: this environment exports to a JSON file; an export file of the so
 	// The groups to compare follow the file (all ten here).
 	await expect(page.getByRole('checkbox', { name: 'Folders', exact: true })).toBeChecked();
 	await page.getByRole('button', { name: 'Compare', exact: true }).click();
-	await expect(page.getByText(/^Source: Backoffice/)).toBeVisible({ timeout: 30_000 });
+	await compared(page);
+	await expect(page.getByTestId('sync-source-summary')).toContainText('source.json');
 
+	// The form comes back with the file choice kept.
+	await page.getByRole('button', { name: 'Change source' }).click();
 	await page.getByTestId('sync-file-input').setInputFiles({
 		name: 'other.json',
 		mimeType: 'application/json',

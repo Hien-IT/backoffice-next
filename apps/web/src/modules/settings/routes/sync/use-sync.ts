@@ -55,6 +55,8 @@ export function useSync() {
 	const selected = ref<Set<string>>(new Set());
 	const result = ref<SyncResult | null>(null);
 	const filter = ref<StateFilter>('changes');
+	/** Part of a row name, any case; empty shows every row of the filter. */
+	const search = ref('');
 
 	const rows = computed(() => compared.value?.rows ?? []);
 	const byId = computed(() => new Map(rows.value.map((r) => [r.id, r])));
@@ -137,6 +139,7 @@ export function useSync() {
 	}
 
 	const visible = (row: SyncRow) => {
+		if (!row.label.toLowerCase().includes(search.value.trim().toLowerCase())) return false;
 		if (filter.value === 'all') return true;
 		if (filter.value === 'changes') return row.state !== 'same';
 		return row.state === filter.value;
@@ -227,6 +230,7 @@ export function useSync() {
 		selectedRows,
 		result,
 		filter,
+		search,
 		visible,
 		isLocked,
 		toggle,

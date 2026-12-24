@@ -1,11 +1,15 @@
 <script setup lang="ts">
 // Backoffice (spec 032, D-214.1, contracts/web.md, recipe Q-49): Settings > Environment Sync. One screen compares and
-// selects: connect form, the rows per group with a state filter, a confirm dialog, the result. D-214.2: the header links
+// selects: connect form, the rows per group with a state filter, a confirm dialog, the result. Compare redesign trial:
+// after a comparison the form gives way to one line with the source, groups without a row for the filter share one
+// line, and a row opens what applying it changes under itself (no dialog). D-214.2: the header links
 // to the export page (SyncExportRoute), whose file a target that cannot call this environment takes as its source. Hidden
 // when the API is DR (the probe of useEnvironmentSync answers 404 there): the page shows the Settings not-found page.
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BoButton from '../../../../components/BoButton.vue';
+import BoIcon from '../../../../components/BoIcon.vue';
+import BoInput from '../../../../components/BoInput.vue';
 import BoNotice from '../../../../components/BoNotice.vue';
 import BoTabs from '../../../../components/BoTabs.vue';
 import { useEnvironmentSync } from '../../../../composables/use-environment-sync.ts';
@@ -24,8 +28,7 @@ import SyncConfirmDialog from './components/SyncConfirmDialog.vue';
 import SyncConnectForm from './components/SyncConnectForm.vue';
 import SyncGroup from './components/SyncGroup.vue';
 import SyncResult from './components/SyncResult.vue';
-import SyncRowDetail from './components/SyncRowDetail.vue';
-import { GROUP_KEYS, type StateFilter, type SyncRow } from './types.ts';
+import { GROUP_KEYS, type StateFilter } from './types.ts';
 import { reasonMessage, useSync } from './use-sync.ts';
 
 const { t } = useI18n();
@@ -34,11 +37,13 @@ const probed = ref(false);
 ready.then(() => (probed.value = true));
 
 const sync = useSync();
-const { url, token, mode, file, groups, phase, error, compared, rows, selected, selectedRows, result, filter } = sync;
+const { url, token, mode, file, groups, phase, error, compared, rows, selected, selectedRows, result, filter, search } =
+	sync;
 
-const detail = ref<SyncRow | null>(null);
-const detailOpen = ref(false);
 const confirmOpen = ref(false);
+const formOpen = ref(true);
+const changeSource = useTemplateRef<{ $el: HTMLElement }>('changeSource');
+const connectForm = useTemplateRef<{ $el: HTMLElement }>('connectForm');
 
 const busy = computed(() => phase.value === 'comparing' || phase.value === 'applying');
 
@@ -64,11 +69,26 @@ const tabs = computed(() =>
 	})),
 );
 
-const shownGroups = computed(() => GROUP_KEYS.filter((g) => compared.value?.groups.includes(g)));
+const comparedGroups = computed(() => GROUP_KEYS.filter((g) => compared.value?.groups.includes(g)));
+const visibleRows = (group: string) => rows.value.filter((r) => r.group === group && sync.visible(r));
+const shownGroups = computed(() => comparedGroups.value.filter((g) => visibleRows(g).length > 0));
+const emptyGroups = computed(() => comparedGroups.value.filter((g) => visibleRows(g).length === 0));
 
-function openRow(row: SyncRow) {
-	detail.value = row;
-	detailOpen.value = true;
+async function compare() {
+	await sync.compare();
+	if (phase.value !== 'compared' || error.value) return;
+
+	// The form goes away with the button that had the focus: the focus moves to what brings the form back.
+	formOpen.value = false;
+	await nextTick();
+	changeSource.value?.$el.focus();
+}
+
+// The button goes away with the line it is on: the focus moves into the form it opened.
+async function openForm() {
+	formOpen.value = true;
+	await nextTick();
+	connectForm.value?.$el.querySelector<HTMLElement>('input, button')?.focus();
 }
 
 async function confirm() {
@@ -121,19 +141,43 @@ async function confirm() {
 			<p class="m-0 text-sm text-gray-500 dark:text-gray-400">{{ t('sync_copy') }}</p>
 
 			<SyncConnectForm
+				v-if="formOpen || !compared"
+				ref="connectForm"
 				v-model:url="url"
 				v-model:token="token"
 				v-model:groups="groups"
 				v-model:mode="mode"
 				:file-name="file?.name"
 				:busy="busy"
-				@compare="sync.compare()"
+				@compare="compare()"
 				@pick="sync.pickFile"
 			/>
 
+			<div
+				v-else
+				class="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 px-4 py-2.5 dark:border-gray-800"
+				data-testid="sync-source-summary"
+			>
+				<BoIcon
+					:name="mode === 'file' ? 'description' : 'link'"
+					size="sm"
+					class="shrink-0 text-gray-500 dark:text-gray-400"
+				/>
+				<p class="m-0 min-w-0 flex-1 text-sm wrap-anywhere text-gray-500 dark:text-gray-400">
+					<span class="font-medium text-gray-800 dark:text-white/90" data-testid="sync-source-name">
+						{{ mode === 'file' ? file?.name : url }}
+					</span>
+					·
+					{{ t('sync_source_info', { version: compared.source.backoffice, vendor: compared.source.vendor }) }}
+				</p>
+				<BoButton ref="changeSource" variant="secondary" size="sm" :disabled="busy" @click="openForm()">
+					{{ t('sync_change_source') }}
+				</BoButton>
+			</div>
+
 			<BoNotice v-if="error" type="danger">
 				<span>{{ errorText }}</span>
-				<BoButton v-if="stale" class="ms-3" variant="secondary" size="sm" @click="sync.compare()">
+				<BoButton v-if="stale" class="ms-3" variant="secondary" size="sm" @click="compare()">
 					{{ t('sync_compare_again') }}
 				</BoButton>
 			</BoNotice>
@@ -141,22 +185,30 @@ async function confirm() {
 			<SyncResult v-if="phase === 'done' && result" :result="result" />
 
 			<div v-if="phase === 'done'">
-				<BoButton variant="secondary" icon="refresh" @click="sync.compare()">{{ t('sync_compare_again') }}</BoButton>
+				<BoButton variant="secondary" icon="refresh" @click="compare()">{{ t('sync_compare_again') }}</BoButton>
 			</div>
 
 			<section v-if="compared && phase !== 'done'" :aria-busy="busy || undefined" class="flex flex-col gap-4">
-				<p class="m-0 text-sm text-gray-500 dark:text-gray-400">
+				<p v-if="formOpen" class="m-0 text-sm text-gray-500 dark:text-gray-400">
 					{{ t('sync_source_info', { version: compared.source.backoffice, vendor: compared.source.vendor }) }}
 				</p>
 
 				<BoTabs v-model="filter" :items="tabs" :label="t('sync_filter')">
 					<template #content>
 						<div class="flex flex-col gap-4 pt-4">
+							<div class="max-w-xs">
+								<BoInput
+									v-model="search"
+									type="search"
+									:placeholder="t('sync_search')"
+									:aria-label="t('sync_search')"
+								/>
+							</div>
 							<SyncGroup
 								v-for="group in shownGroups"
 								:key="group"
 								:group="group"
-								:rows="rows.filter((r) => r.group === group && sync.visible(r))"
+								:rows="visibleRows(group)"
 								:all="rows.filter((r) => r.group === group)"
 								:selected="selected"
 								:state="sync.groupState(group)"
@@ -164,15 +216,20 @@ async function confirm() {
 								:disabled="busy"
 								@toggle="sync.toggle"
 								@toggle-group="sync.toggleGroup(group, $event)"
-								@open="openRow"
 							/>
+							<p
+								v-if="emptyGroups.length > 0"
+								class="m-0 text-sm text-gray-500 dark:text-gray-400"
+								data-testid="sync-empty-groups"
+							>
+								{{ t('sync_groups_no_rows', { groups: emptyGroups.map((g) => t(`sync_group_${g}`)).join(', ') }) }}
+							</p>
 						</div>
 					</template>
 				</BoTabs>
 			</section>
 		</div>
 
-		<SyncRowDetail v-model:open="detailOpen" :row="detail" />
 		<SyncConfirmDialog
 			v-model:open="confirmOpen"
 			:rows="selectedRows"

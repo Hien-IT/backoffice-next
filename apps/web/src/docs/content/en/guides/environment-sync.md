@@ -21,14 +21,26 @@ and delete it when it is no longer needed.
 1. Open **Settings** → **Environment Sync**.
 2. Under **Source**, keep **Another Backoffice by URL**, enter the **Source URL** and the **Admin token of the
    source**; choose the groups to compare.
-3. Click **Compare**. The table shows each configuration row with its state: different, only at source, only here, same.
-4. Open a row to see the values on both sides field by field.
+3. Click **Compare**. The form folds into one line that names the source (click **Change source** to open it again).
+   Each group with a difference is a card; each configuration row shows its state: different, only at source, only
+   here, same. The groups without a row are named at the end of the page.
+4. Click the name of a row to open its changes under the row: each property has the value **Here (now)** and the value
+   **After apply (source)**. One short change shows on the row itself.
 5. Tick the rows to take over. A row that is only here is ticked to be deleted; rows deleted along with it are ticked
    and locked automatically.
 6. Click **Apply**, read the confirmation dialog (the rows that will be deleted, the flows that will run right away) and
    confirm.
 
-![Environment Sync page after a comparison: the Source choice, the groups to compare, the Differences tab and the Data model table with orders only at source and products only here](./images/environment-sync-1.png)
+![Environment Sync page after a comparison: the line that names the source with the Change source button, the Differences tab, the search by name and the Data model card with orders only at source and products only here](./images/environment-sync-1.png)
+
+### Reading the Data model group
+
+Fields and relations sit under their collection. Each row is ticked on its own:
+
+- **Collection settings** are the properties of the collection itself (note, display template, icon). Ticking this row
+  does not take the fields of the collection.
+- A collection that is only at the source is created together with its fields in one row.
+- A collection that is only here: ticking it deletes the collection and its data in this environment.
 
 ## When the target cannot reach the source
 

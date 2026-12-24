@@ -91,7 +91,7 @@ test('the token field is a password field the browser is asked not to keep (FR-0
 	expect(token.attributes('autocomplete')).toBe('off');
 });
 
-test('compare: rows per group with their state in words; a row detail shows source and target', async () => {
+test('compare: rows per group with their state in words; one short change reads on the row itself', async () => {
 	vi.mocked(apiFetch).mockResolvedValueOnce(answer(200, { data: DIFF }));
 	const wrapper = await mountPage();
 	await connect(wrapper);
@@ -103,10 +103,14 @@ test('compare: rows per group with their state in words; a row detail shows sour
 	expect(text).toContain('Only at source');
 	expect(text).toContain('Admin access, cannot be deleted');
 
-	const detail = wrapper.findAll('button').find((b) => b.text() === 'Editors')!;
-	await detail.trigger('click');
-	await flushPromises();
-	expect(document.body.textContent).toContain('Editor');
+	// After a comparison the form gives way to one line with the source; the button brings the form back.
+	expect(wrapper.find('input[type="password"]').exists()).toBe(false);
+	expect(wrapper.get('[data-testid="sync-source-summary"]').text()).toContain('Change source');
+
+	// What is here now is struck out, what the source has follows it.
+	const editors = wrapper.findAll('[data-testid="sync-row"]').find((r) => r.text().includes('Editors'))!;
+	expect(editors.get('del').text()).toBe('Editor');
+	expect(editors.find('button[aria-expanded]').exists()).toBe(false);
 });
 
 test('errors read in words: a wrong token, another version with both versions', async () => {
