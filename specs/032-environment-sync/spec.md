@@ -663,6 +663,9 @@ Yêu cầu:
   không được so: dòng chỉ tick được khi đích đã có collection đó, nếu không thì bị chặn kèm lý do nêu tên collection
   thiếu. Áp dụng cho: relation tới một collection ngoài phạm vi; collection có `meta.group` là một thư mục ngoài phạm
   vi; dòng của nhóm khác (permission, preset, index, flow, dashboard) trỏ tới một collection ngoài phạm vi.
+  Làm rõ ở lượt 1 (2026-12-25, theo code): relation nhiều-tới-bất-kỳ (M2A) được kiểm từng collection nó cho phép;
+  collection hệ thống luôn coi là đích đã có (hai bên cùng phiên bản và migration, FR-005); một tên mà chính dòng đó ở
+  đích đang giữ sẵn (ví dụ thư mục cha không đổi) không làm dòng bị chặn.
 - **FR-051**: Trang xuất PHẢI nêu tên các collection chưa tick mà các collection đã tick dựa vào (collection liên
   quan của relation, collection nối của quan hệ nhiều-nhiều, thư mục) và cho thêm tất cả bằng một thao tác. Không tự
   tick (quyết định 2).
@@ -724,6 +727,18 @@ Yêu cầu:
 4. So sánh qua URL không có chọn collection ở bổ sung này (FR-055).
 5. Bố cục danh sách chọn (recipe Q-65): như `contracts/web.md` mục "Bổ sung 2026-12-25".
 6. Collection hệ thống có field do người dùng thêm nằm trong danh sách, ghi rõ là "field tự thêm".
+
+Ghi nhận ở lượt 1 (2026-12-25):
+
+- Mã lỗi của tham số `collections` khi xuất là 400 `INVALID_QUERY`, cùng mã với tên nhóm lạ của `groups` (bản đề xuất
+  ghi `INVALID_PAYLOAD`).
+- Tới khi lượt 2 xong, `apply` với file một phần trả 400 `A partial data model export cannot be applied yet`, trước mọi
+  thao tác ghi; `diff` chạy đủ. Lý do ở `contracts/api.md`.
+- Câu hỏi mở cho chủ dự án, trả lời trước lượt 3 (T104): đo trên một API thật, data model xuất ra có field `bo_*` do
+  migration của Backoffice thêm trên `directus_collections`, `directus_policies`, `directus_sessions`,
+  `directus_settings`, `directus_users`. Theo quyết định 6, năm collection hệ thống đó sẽ có trong danh sách chọn ở
+  mọi môi trường với nhãn "field tự thêm", dù admin không thêm field nào. Lượt 1 không chọn gì: API nhận mọi tên có
+  dòng trong data model.
 
 ## Assumptions
 

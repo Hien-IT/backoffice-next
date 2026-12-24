@@ -93,10 +93,15 @@ Không có trong CI: ảnh `environment-sync-1.png` (form có thêm lựa chọn
 ## 7. Bổ sung 2026-12-25 (duyệt 2026-12-25; unit API của lượt 1 đã có): chọn collection của nhóm Data model
 
 - Unit `apps/api`: hàm thu hẹp snapshot theo `scope` (`scope.test.ts`: collection, field, relation; collection hệ thống chỉ có field;
-  thư mục); `source.test.ts` (ba file sai của FR-054; file `schema` cũ vẫn qua); `diff.test.ts` (collection ngoài phạm
-  vi của đích không thành dòng; field bị bỏ trong phạm vi vẫn là "chỉ ở đây"; relation, `meta.group` và permission trỏ
-  ra ngoài phạm vi bị chặn khi đích thiếu, tick được khi đích có); controller (`collections` rỗng, tên lạ, thiếu nhóm
-  `schema`).
+  thư mục; `namesWithoutRows`); `source.test.ts` (ba file sai của FR-054; file `schema` cũ vẫn qua; `filterState`
+  chuyển `schema_partial` qua khi nhóm `schema` được hỏi); `state.test.ts` (`readState` với danh sách collection:
+  `schema_partial` có `scope` đã sắp xếp, không có `schema`; tên lạ 400); `diff.test.ts` (relation, cả M2A,
+  `meta.group` và permission trỏ ra ngoài phạm vi bị chặn khi đích thiếu, tick được khi đích có; collection thiếu có
+  trong file thì thành phụ thuộc; tên mà dòng của đích đang giữ sẵn không chặn; file cả data model không bị chặn gì);
+  `backoffice-sync.service.test.ts` (`state()` chuyển danh sách; nguồn qua URL không bao giờ hỏi một phần; collection
+  ngoài phạm vi của đích không thành dòng; field bị bỏ ở nguồn trong phạm vi vẫn là "chỉ ở đây"; `schema_scope`; hash không đổi khi thứ ngoài phạm vi của đích đổi, có đổi
+  khi thứ trong phạm vi đổi; `apply` từ chối file một phần ở lượt 1); controller (`collections` rỗng, thiếu nhóm
+  `schema`: 400 `INVALID_QUERY`; danh sách được sắp xếp và bỏ trùng).
 - `apply.test.ts`: collection mới trong thư mục ngoài phạm vi mà đích đã có vẫn được tạo (`applyDiff` nhận snapshot đích
   đầy đủ).
 - Parity `sync/diff.test.ts` (profile `sync`): xuất hai collection ở nguồn, so và áp dụng ở đích có thêm một collection

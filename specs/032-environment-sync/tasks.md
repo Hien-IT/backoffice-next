@@ -502,7 +502,10 @@ trước khi sang lượt sau. Test viết trước và đỏ.
       Đã làm 2026-12-25: cả bộ unit của `api` xanh (435 file, 5077 test, ngưỡng coverage); `typecheck`, `lint` của
       `api` và `parity-tests` xanh; `accepted-differences.test.ts` xanh; chạy thật trên API SQLite tạm
       (xuất một collection, ba lỗi 400 của `state`, so sánh bằng file, relation tới bảng không có bị chặn, hai file sai
-      của FR-054, `apply` bị từ chối, data model của đích không đổi). Còn: push và CI.
+      của FR-054, `apply` bị từ chối, data model của đích không đổi). Push d750d2e4 (cùng 56b1e641, 9bac52e9): CI
+      51650228990 có 23 job xanh, `publish` bị bỏ qua, `deploy` đỏ ở lượt standalone (`tus.test.ts` hết 120 s khi dừng
+      một replica, kéo theo `extension-upload.test.ts`; flake đã ghi ở mục 036 của `CLAUDE.md`, lượt shared của cùng job
+      xanh). Còn: CI xanh trên commit kế tiếp (ca test FR-049 và phần làm rõ của spec).
 
 ### Lượt 2: API áp dụng, parity, tài liệu API
 

@@ -308,6 +308,19 @@ describe('partial data model (D-214.3)', () => {
 		expect(whole.rows.map((r) => r.id)).toContain('schema/collection:local_only');
 	});
 
+	test('FR-049: inside the scope the old rules stay: a field the source dropped is offered for deletion', async () => {
+		const target = snapshot(['orders', 'local_only']);
+		const extra = (collection: string) => ({ collection, field: 'old', type: 'string', meta: null, schema: null });
+		target.fields.push(extra('orders'), extra('local_only'));
+		vi.mocked(readState).mockResolvedValue({ schema: target as never });
+
+		const { rows } = await service().diff({ file: partial, groups: ['schema'] });
+		expect(rows.map((r) => [r.id, r.state])).toEqual([
+			['schema/collection:orders', 'changed'],
+			['schema/field:orders.old', 'target_only'],
+		]);
+	});
+
 	test('FR-053: the hash covers what was compared; a change outside the scope at the target does not move it', async () => {
 		const hash = async (target: unknown) => {
 			vi.mocked(readState).mockResolvedValue({ schema: target as never });

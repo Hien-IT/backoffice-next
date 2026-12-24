@@ -130,6 +130,7 @@ Spec: FR-046..FR-055; task T085–T100 (`tasks.md` Phase 14, lượt 1 và 2).
   `related_collection` và từng tên trong `meta.one_allowed_collections` (M2A) ngoài `scope`, dòng collection cho
   `meta.group` ngoài `scope` (FR-050). "Đích đã có" = có trong schema overview của đích, hoặc trong danh sách collection
   của data model đầy đủ của đích (thư mục không có bảng), hoặc là collection hệ thống (`directus_*`, `backoffice_*`).
+  Tên mà chính dòng đó ở đích đang giữ sẵn thì bỏ qua (một tên treo ở đích không chặn thay đổi khác của dòng).
 - Câu trả lời của `diff` thêm `schema_scope: string[]` khi file có `schema_partial` (FR-052); không có thì vắng.
 - Lượt 1 (tới khi T098 xong): `apply` với file có `schema_partial` trả 400 `A partial data model export cannot be
   applied yet`, trước mọi thao tác ghi; `diff` chạy đủ.
