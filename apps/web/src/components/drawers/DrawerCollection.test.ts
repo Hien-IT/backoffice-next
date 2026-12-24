@@ -56,7 +56,8 @@ async function mountDrawer(props: Record<string, unknown> = {}) {
 		attachTo: document.body,
 	});
 
-	await vi.waitFor(() => expect(document.querySelector('[role="dialog"] tbody')).not.toBeNull());
+	// The first drawer in a lazy layout also waits for its chunk: about 1 s for bo-spreadsheet, the default limit.
+	await vi.waitFor(() => expect(document.querySelector('[role="dialog"] tbody')).not.toBeNull(), { timeout: 4000 });
 	await flushPromises();
 	return wrapper;
 }
