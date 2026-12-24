@@ -43,6 +43,9 @@ lệch phiên bản hiện thêm hai phiên bản.
 
 ## Bảng so sánh và chọn
 
+> Thay bởi mục "Bổ sung 2026-12-24: làm lại phần so sánh" ở cuối file: bảng theo nhóm và hộp thoại chi tiết không còn.
+> Luật tick (nhóm, phụ thuộc, xóa kèm) giữ nguyên.
+
 - Thanh lọc trạng thái: `BoTabs` với "Tất cả", "Khác nhau", "Chỉ ở nguồn", "Chỉ ở đích", mỗi tab kèm số dòng. Mặc định
   "Khác nhau + chỉ ở một bên" (ẩn dòng `same`).
 - Mỗi nhóm là một `BoDetail` (thu gọn được), tiêu đề: tên nhóm và số dòng theo trạng thái. Trong đó là `BoTable` với
@@ -59,6 +62,8 @@ lệch phiên bản hiện thêm hai phiên bản.
 - Bấm vào nhãn của dòng (nút) mở chi tiết.
 
 ## Chi tiết dòng (`SyncRowDetail.vue`)
+
+> Thay bởi mục "Bổ sung 2026-12-24" ở cuối file: `SyncRowDetail.vue` đã xóa, chi tiết mở ngay dưới dòng.
 
 `BoDialog` tiêu đề là nhãn dòng. Dòng `changed`: bảng ba cột "Field", "Nguồn", "Đích", mỗi `changes[]` một hàng; giá trị
 object hiện JSON thụt lề trong `<pre>`. Dòng `source_only` hoặc `target_only`: một cột giá trị và ghi rõ bên kia không
@@ -130,3 +135,47 @@ apps/web/src/
 - Chuỗi mới: `sync_source_by_url`, `sync_source_by_file`, `sync_file_browse`, `sync_file_hint`, `sync_export`,
   `sync_export_copy`, `sync_export_groups`, `sync_export_download`, `sync_export_warning`, `sync_error_file`, `sync_error_file_group`; `sync_copy` nêu thêm file.
 
+## Bổ sung 2026-12-24: làm lại phần so sánh (chủ dự án, không đổi API)
+
+Lý do, đo trên trang thật với dữ liệu mẫu (13 dòng khác nhau): form chiếm khoảng 470 px trên 800 px sau khi so sánh; 5
+trên 11 nhóm là bảng rỗng; cột tên rộng 130 px cạnh một cột trống 439 px; mỗi dòng phải mở một hộp thoại; field của data model nằm
+ngang hàng với collection; chip trạng thái mất màu (lớp xám của `BoChip` thắng lớp màu truyền vào). Recipe Q-49 sửa cùng
+ngày.
+
+- **Dòng nguồn**: sau một lượt so sánh thành công, `SyncConnectForm` nhường chỗ cho một dòng
+  (`data-testid="sync-source-summary"`): tên file hoặc URL (`sync-source-name`), `sync_source_info`, nút
+  `sync_change_source` mở lại form với giá trị cũ. Focus chuyển sang nút đó sau khi so sánh, và vào ô đầu của form
+  khi bấm nút. `phase` không đổi.
+- **Danh sách**: `BoTabs` như trước; trong nội dung tab là ô tìm `sync_search` (`use-sync.ts` `search`, lọc theo
+  `label`, cùng với bộ lọc trạng thái trong `visible()`), rồi mỗi nhóm có dòng là một thẻ (`SyncGroup.vue`), cuối cùng
+  một dòng `sync_groups_no_rows` nêu tên các nhóm không có dòng nào với bộ lọc.
+- **Thẻ nhóm**: ô tick của nhóm (luật FR-016, FR-018 như trước), nút thu gọn có `aria-expanded` chứa tên nhóm (`h2`) và
+  `sync_group_summary` (số khác biệt, số đã tick).
+- **Dòng** (`SyncRowItem.vue`): ô tick, tên là nút `aria-expanded` / `aria-controls` mở chi tiết ngay dưới dòng, loại,
+  tên các thuộc tính đổi (ba cái đầu, rồi `+n`), trạng thái bằng chữ trên nền màu (span theo recipe Badge "light", không
+  dùng `BoChip`). Lý do không tick được và `sync_deleted_with` là dòng thứ hai dưới tên. Dòng có đúng một thay đổi mà hai
+  giá trị đều ngắn (dưới 41 ký tự, không phải object) hiện luôn "giá trị ở đây (gạch) → giá trị nguồn" và không có nút.
+- **Data model là cây theo collection**: collection được tạo hoặc bị xóa là một dòng đậm kèm
+  `sync_creates_with_fields` hoặc `sync_deletes_here` và số item mất (`impact.items`); collection khác là một dòng đầu
+  (ô tick cho các dòng tạo và sửa bên dưới, icon, key) với các dòng con: `sync_collection_settings` cho chính collection,
+  rồi field và relation theo key của field. Mỗi dòng con vẫn là một `SyncRow` riêng: tick cài đặt collection không lấy
+  field theo.
+- **Chi tiết dưới dòng** (`SyncChanges.vue`, thay `SyncRowDetail.vue`): bảng "Thuộc tính", `sync_here_now`,
+  `sync_after_apply`. Tên thuộc tính lấy từ fields store theo collection của loại dòng (`changes.ts` `propertyLabel`:
+  `meta.<x>` của collection, field, relation; field của `directus_settings`; operation và panel theo tên thay cho id; vài
+  thuộc tính cột của field theo chuỗi của Data Model), không có thì giữ đường dẫn; đường dẫn luôn nằm ở `title`. Hai giá
+  trị đều là object thì hiện một diff theo dòng (`diffJson` của `diff`, đã có trong app) với dấu `-` / `+`. Dòng chỉ ở
+  một bên: câu `sync_only_source_note` hoặc `sync_only_target_note` và bảng "Thuộc tính", "Giá trị" bỏ giá trị rỗng.
+- **Giới hạn đã biết**: thay đổi trong mảng của data model vẫn theo chỉ số (`Options · choices[2]`), vì câu trả lời của
+  `diff` chỉ có phần tử đổi; muốn hiện cả mảng hai bên phải đổi API.
+- **A11y**: bảng chi tiết có `caption`; dấu `-` / `+`, thẻ `del` và chữ trạng thái mang nghĩa, không chỉ màu; không
+  còn hộp thoại nào ngoài hộp xác nhận.
+- **Chuỗi mới**: `sync_property`, `sync_here_now`, `sync_after_apply`, `sync_only_source_note`,
+  `sync_only_target_note`, `sync_collection_settings`, `sync_fields`, `sync_creates_with_fields`, `sync_deletes_here`,
+  `sync_group_summary`, `sync_change_source`, `sync_search`, `sync_groups_no_rows`. Không còn dùng: `sync_counts`,
+  `sync_select`, `sync_note`, `sync_no_rows`, `sync_field`, `sync_target`, `sync_missing_other_side` (xóa khỏi hai
+  overlay).
+- **File**: thêm `changes.ts` (+ `.test.ts`), `components/SyncRowItem.vue`, `components/SyncChanges.vue`; xóa
+  `components/SyncRowDetail.vue`.
+- **Test**: `changes.test.ts`, `SyncRoute.test.ts` (dòng nguồn, thay đổi ngắn trên dòng), `SyncRoute.browser.test.ts`
+  (axe với một dòng mở), E2E `settings-sync.spec.ts` (dòng nguồn, mở một dòng, "Change source" trước khi chọn file khác).

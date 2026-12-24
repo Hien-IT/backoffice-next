@@ -4,6 +4,9 @@
 `SPECIFY_FEATURE=032-environment-sync`)
 **Created**: 2026-11-14
 **Status**: Done 2026-11-14. Implemented in three waves on `main`. Tài liệu 99e69f06 (CI 43494134317 xanh); lượt 1 (API chỉ đọc) 268381f9, lượt 2 (API áp dụng) 6371148b, lượt 3 (web) 4866bc05, đẩy cùng lúc (CI 43503745533 đỏ: browser test xóa `body` khi component còn mount, E2E proxy-directus tìm link Flows dưới `xl`, `settings-parity-ui` so menu ở proxy-api); sửa fe0fd556 (CI 43513301806 đỏ: ca proxy-directus mở Settings trước khi đăng nhập xong; `users-item` US4-6 flaky ở proxy-directus); sửa 237dd5d9 (CI 43521582809: E2E ba cấu hình xanh; parity Postgres full 2 đỏ hai lần vì hết giờ trên runner chậm: `schema/indexes.test.ts` của 030 quá 240 s, lần chạy lại `bootstrap/partial.test.ts` của 021 quá 30 s mặc định); sửa c005b150 (300 s cho ca đó) với CI 43534892284 xanh (parity MySQL reduced: `schema/indexes.test.ts` của 030 lệch thứ tự `/fields` ở Directus một lần, xanh khi chạy lại). Local: unit API 399 file xanh với ngưỡng coverage, unit web xanh, parity `sync/*` 6 file / 26 test trên Postgres (hoàn tác DDL cùng dòng khi lỗi SC-004, Directus cùng DB, chặn tự khóa admin, so sánh cũ, hai lượt áp dụng cùng lúc, token bị thu hồi, không để lại dấu vết nguồn); SC-006 đo 440 ms cho 2.184 dòng. E2E và browser test chỉ chạy ở CI (máy local không có trình duyệt Playwright). Spec, clarify 5 câu, plan, checklist api-compat/security/data-safety, tasks 70, analyze 2026-11-14; D-214, D-214.1 và Q-49 duyệt 2026-11-14 bởi chủ dự án kiêm tech lead.
+**Bổ sung 2026-12-24** (chủ dự án, không đổi API, không mã D mới: trang thuộc D-214.1): làm lại phần so sánh của
+trang (dòng nguồn thay form sau khi so sánh, thẻ theo nhóm, cây data model, chi tiết mở dưới dòng); FR-010, FR-011 sửa,
+`contracts/web.md` mục "Bổ sung 2026-12-24", recipe Q-49; ảnh guide `environment-sync-1` vi/en chụp lại 2026-12-25.
 **Bổ sung 2026-12-02** (chủ dự án, D-214.2): nguồn là file xuất cho đích không gọi được tới nguồn, và màn hình xuất
 riêng `/settings/sync/export`; FR-041..FR-045 ở mục Clarifications "Bổ sung 2026-12-02", task T070–T084. Xong
 2026-12-02 trên `main`: API f3ba07e3, web e23fdcbd, hướng dẫn và ảnh 62050901, tài liệu spec ca46d9e2; CI 46868929964 xanh
@@ -320,9 +323,13 @@ Directus trên cùng DB: thấy flow và collection đó, sửa được như b�
   key); extension theo tên gói và tên entry trong bundle; index theo tên; settings theo tên field; data model theo tên
   collection, field, relation; flow, operation, role, policy, liên kết role với policy, dashboard, panel, folder theo
   định danh.
-- **FR-010**: Admin lọc được bảng theo trạng thái; nhóm thu gọn và mở được.
+- **FR-010**: Admin lọc được bảng theo trạng thái; nhóm thu gọn và mở được. (Sửa 2026-12-24, chủ dự án: lọc thêm
+  theo tên dòng; nhóm không có dòng nào với bộ lọc chỉ được nêu tên trong một dòng chung; field và relation của data
+  model nằm dưới collection của chúng.)
 - **FR-011**: Mở một dòng hiện từng field khác nhau với giá trị nguồn cạnh giá trị đích; dòng chỉ có ở một bên hiện giá
-  trị của bên đó.
+  trị của bên đó. (Sửa 2026-12-24, chủ dự án: chi tiết mở ngay dưới dòng, không qua hộp thoại, theo chiều "ở đây hiện
+  tại" sang "sau khi áp dụng"; thuộc tính gọi bằng tên của form tương ứng; một thay đổi ngắn hiện ngay trên dòng. Xem
+  `contracts/web.md` mục "Bổ sung 2026-12-24".)
 - **FR-012**: So sánh bỏ qua các giá trị vốn khác nhau giữa hai môi trường mà không phải cấu hình: định danh tự tăng,
   thời điểm tạo và sửa, người tạo và người sửa.
 - **FR-013**: Giá trị được mã hóa hoặc che khi đọc KHÔNG được so và KHÔNG được ghi vào đích; dòng hoặc field đó vẫn hiện

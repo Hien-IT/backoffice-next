@@ -2178,20 +2178,49 @@ approved by the owner and design owner on 2026-10-21 (SC-008, T201). Tokens and 
 - Route `/settings/sync` with the Settings sub-menu; the sub-menu row `settings_sync` (icon `sync_alt`) ends the first
   group (after Flows), only when the probe `GET /backoffice/sync` answers (hidden at Directus, 404; the route then shows
   the Settings not-found page). Design owner 2026-11-14: one screen compares and selects (no separate compare page).
+  Owner change 2026-12-24 (after a view of the real page on sample data: the form filled the first screen, five of
+  eleven groups were empty tables, the name column was 130 px next to an empty 439 px one, each row needed a dialog,
+  the fields of the data model sat flat next to their collections, and the state chips lost their color under the
+  gray of BoChip): the comparison is a list of group cards whose rows open under themselves.
 - Body `max-w-6xl`, top to bottom: the copy `sync_copy` (`text-sm text-gray-500`); the connect form (BoInput `type="url"`
   `sync_source_url`, BoInput `type="password"` `autocomplete="off"` `sync_source_token`, a fieldset `sync_groups` of
   ten BoCheckbox, primary BoButton `compare_arrows` `sync_compare` with `loading`); a danger BoNotice with the API reason
-  in words (`sync_error_*`; a stale comparison adds a secondary `sync_compare_again` button); the result or the table.
-- Table: `sync_source_info`, then BoTabs (`sync_filter`) Differences / Different / Only at source / Only here / All with
-  counts in the labels; in the tab content one BoDetail per group (title: group name and the three counts) holding a
-  BoTable with `showSelect="none"` and a tick column drawn in the `item.select` / `header.select` slots (BoCheckbox,
-  header `indeterminate` when only some creates and updates are ticked; never ticks a delete), the name as a text button
-  that opens the row detail, the kind, the state as a BoChip with words (success tint only at source, warning
-  different, error only here, gray same: color is never the only cue), and a note column (the reason a row cannot be
-  ticked, or "deleted with another ticked row"). A row ticks the rows it needs; a delete ticks and locks its cascade.
+  in words (`sync_error_*`; a stale comparison adds a secondary `sync_compare_again` button); the result or the list.
+- Source line: after a comparison the form gives way to one bordered line (`rounded-xl border border-gray-200 px-4
+  py-2.5`): icon `description` (file) or `link` (URL), the file name or URL in `font-medium`, `sync_source_info`, and
+  a secondary `sm` BoButton `sync_change_source` that brings the form back with its values. The focus moves to that
+  button when the form goes away. With the form open again the comparison stays under it.
+- List: BoTabs (`sync_filter`) Differences / Different / Only at source / Only here / All with counts in the labels;
+  in the tab content a BoInput `type="search"` `sync_search` (`max-w-xs`, filters on the row name), then one Card per
+  group that has a row for the filter (`rounded-2xl border border-gray-200 bg-white dark:border-gray-800
+  dark:bg-white/[0.03]`), then one line `sync_groups_no_rows` naming the groups without one. Card header: the group
+  BoCheckbox (`indeterminate` when only some creates and updates are ticked; never ticks a delete) and a button with
+  `aria-expanded` holding the group name (`h2`, `text-sm font-medium`), `sync_group_summary` (differences and ticked
+  rows) and the `expand_more` chevron.
+- Row (`li`, split by `border-t`): BoCheckbox, then the name as a button with `aria-expanded` / `aria-controls` (a
+  `div` when there is nothing to open), the kind in `text-theme-xs text-gray-500`, the changed properties by name
+  (three, then `+n`) and the chevron; at the row end the state in words on the Badge "light" recipe (success tint only
+  at source, warning different, error only here, gray same: color is never the only cue; drawn as a `span`, not
+  BoChip). The reason a row cannot be ticked, or "deleted with another ticked row", is a second line under the name.
+  A row with one change whose two values are short (40 characters, no object) shows it on the row itself: the value
+  here in `del`, the `arrow_forward` icon with an `sr-only` `sync_after_apply`, the value of the source; it has no
+  button. A row ticks the rows it needs; a delete ticks and locks its cascade.
+- Data model: a tree by collection. A collection that is created or deleted is one strong row (`created with n
+  fields: …`, or `sync_deletes_here` with the items lost in `text-error-700 dark:text-error-400`; error-500 is
+  4.39:1 on the dark card, measured with axe). Any other collection is a head row on
+  `bg-gray-50 dark:bg-white/[0.03]` (BoCheckbox for the creates and updates under it, the collection icon, the key)
+  over its rows, indented `ps-11`: `sync_collection_settings` for the collection itself, then its fields and
+  relations by field key in `font-mono text-xs`. Each stays a row of its own: ticking the settings of a collection
+  does not take its fields along.
+- Details under a row (`bg-gray-50 dark:bg-white/[0.03]`, `sm:ps-12`): a table Property / `sync_here_now` /
+  `sync_after_apply`. A property reads as the form of its collection names it (the fields store; `Length`, `Default
+  Value` and the like for the column of a field; an operation or panel by its name), with the path of the answer as
+  the fallback and as `title`. The value here is in `del` (gray-500), the value of the source in gray-800. Two
+  objects show as one line diff over both columns: lines that go are `- ` on the error tint, lines that come `+ ` on
+  the success tint (the sign is the cue, not the color). A row on one side only starts with `sync_only_source_note`
+  or `sync_only_target_note` (`text-error-*`) and lists Property / Value without empty values. Not the comparison
+  modal of 014 (bound to items and versions).
 - Header action: primary BoButton `check` `sync_apply_count` (disabled with nothing ticked).
-- Row detail (BoDialog): a three-column table Field / Source / Here with JSON in `pre`; a row on one side only shows that
-  side and says so. Not the comparison modal of 014 (bound to items and versions).
 - Confirm dialog (BoDialog, `persistent` while applying): counts per group, then `sync_confirm_delete` in `text-error-*`
   with each deleted row, its impact (items lost, users suspended, permissions, files moved) and the rows deleted along,
   the active flows that start at once, a danger BoNotice `sync_confirm_irreversible`; Cancel then a danger Apply when
@@ -2210,10 +2239,10 @@ approved by the owner and design owner on 2026-10-21 (SC-008, T201). Tokens and 
   way to a secondary BoButton `folder_open` `sync_file_browse` that opens a hidden file input (as the 031 upload
   dialog), followed by the picked file name (`text-theme-sm font-medium`) or the hint `sync_file_hint`
   (`text-sm text-gray-500`). Compare stays disabled until a file is picked.
-- Built: `modules/settings/routes/sync/SyncRoute.vue`, `SyncExportRoute.vue`, `use-sync.ts`,
-  `components/SyncGroupPicker.vue`, `components/{SyncConnectForm,SyncGroup,
-  SyncRowDetail,SyncConfirmDialog,SyncResult}.vue`, `composables/use-environment-sync.ts`. No new component, no new
-  color pair.
+- Built: `modules/settings/routes/sync/SyncRoute.vue`, `SyncExportRoute.vue`, `use-sync.ts`, `changes.ts` (property
+  names, short changes, line diff on `diff`), `components/SyncGroupPicker.vue`, `components/{SyncConnectForm,SyncGroup,
+  SyncRowItem,SyncChanges,SyncConfirmDialog,SyncResult}.vue`, `composables/use-environment-sync.ts`. No new
+  component, no new color pair, no new dependency.
 
 ### Documentation area (Q-50; spec 033, D-215, no Directus counterpart)
 
