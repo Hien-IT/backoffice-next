@@ -342,7 +342,7 @@ Người vận hành triển khai một image, đổi `apiUrl` để trỏ sang 
 - `public_background` là video: `autoplay muted loop` như Directus; trình duyệt chặn thì chỉ hiện khung.
 - Người dùng share (`share` trong `/users/me`): không có `app_access` đầy đủ, không ghi `last_page`, không ép TFA
   (như guard của Directus).
-- Bề rộng dưới 768 px: không hỗ trợ (mô tả); app vẫn không vỡ bố cục nghiêm trọng nhưng không kiểm.
+- Bề rộng dưới 360 px: không hỗ trợ, không kiểm (D-243 từ 2026-12-24; trước đó là 768 px).
 - `websocket: false` từ `/server/info`: không có tính năng realtime, giống Directus khi `WEBSOCKETS_ENABLED=false`
   (Nguyên tắc XI).
 - App extension (`/extensions/sources/index.js`): app không nạp (D-17, D-37), giống Directus không cài extension.
@@ -452,12 +452,13 @@ Người vận hành triển khai một image, đổi `apiUrl` để trỏ sang 
   (logo không thành link). Menu con của module trống ở feature này.
 - **FR-027**: Mọi phần tử điều hướng PHẢI dùng được bằng bàn phím (Tab, Enter, Esc đóng menu) và có nhãn truy cập
   (`aria-label` cho nút chỉ có icon) theo `design-system/docs/component-specs.md`.
-- **FR-028**: Bố cục PHẢI hiển thị đủ từ bề rộng 768 px, không cuộn ngang, với breakpoint của design-system
+- **FR-028**: Bố cục PHẢI hiển thị đủ từ bề rộng 360 px (768 px trước 2026-12-24, D-243), không cuộn ngang, với breakpoint của design-system
   (TailAdmin, `layout-patterns.md`, owner chọn 2026-10-15): từ `xl` (1280 px) sidebar nằm trong bố cục (mở 290 px, thu
   gọn thành rail 90 px); dưới `xl` sidebar là drawer có lớp phủ; panel chi tiết là popover ở mọi bề rộng (D-128).
   Từ 2026-10-28 cột sidebar từ `xl` kéo đổi độ rộng 240–480 px, mặc định 290 px (D-190); từ 2026-10-31 thẻ project
   color thu gọn được (D-200).
-  Biên 768 và 1280 px được kiểm như các bề rộng khác; zoom 200% (tương đương dưới 768 px) ngoài phạm vi.
+  Biên 768 và 1280 px được kiểm như các bề rộng khác; bề rộng 360 px kiểm bằng `responsive.spec.ts` (project
+  `chromium-360`, có cảm ứng); zoom 200% chưa kiểm riêng.
 - **FR-029**: Tiêu đề tab PHẢI theo mẫu `<tiêu đề trang> · <project_name || Backoffice>`; `html[lang]` và `dir`
   theo ngôn ngữ user.
 
@@ -483,8 +484,8 @@ Người vận hành triển khai một image, đổi `apiUrl` để trỏ sang 
   của Directus.
 - **FR-037**: `/server/info` thiếu `project` (API lỗi quyền) thì app PHẢI hiện giá trị mặc định Backoffice, không ném
   lỗi.
-- **FR-038**: Trình duyệt hỗ trợ: Chrome, Edge, Firefox, Safari hai bản ổn định mới nhất; không hỗ trợ IE và trình
-  duyệt di động dưới 768 px.
+- **FR-038**: Trình duyệt hỗ trợ: Chrome, Edge, Firefox, Safari hai bản ổn định mới nhất; không hỗ trợ IE.
+  Điện thoại từ 360 px được hỗ trợ từ 2026-12-24 (D-243); CI chỉ giả lập cảm ứng trên chromium, chưa kiểm trên máy thật.
 
 **LDAP và SSO**
 
@@ -598,7 +599,7 @@ Người vận hành triển khai một image, đổi `apiUrl` để trỏ sang 
 **Kiểm thử**
 
 - **FR-090**: E2E Playwright (`apps/web-e2e`, đã có từ 001, mở rộng) PHẢI phủ US1 đến US6 và chạy ở ba cấu hình của FR-071 (API
-  Directus cùng origin, API mới cùng origin, API mới khác origin; cấu hình khác origin chỉ cần chromium) trên chromium, firefox, webkit ở hai bề rộng 768 px và 1280 px; kênh `msedge` khi runner có; ghi lại
+  Directus cùng origin, API mới cùng origin, API mới khác origin; cấu hình khác origin chỉ cần chromium) trên chromium, firefox, webkit ở hai bề rộng 768 px và 1280 px; từ D-243 thêm `responsive.spec.ts` ở 360 px (chỉ chromium, API mới cùng origin); kênh `msedge` khi runner có; ghi lại
   mọi request để khẳng định FR-002.
 - **FR-091**: Unit test (Vitest, happy-dom) PHẢI phủ: guard router (các nhánh của `onBeforeEach`), auth
   (`login`, `refresh`, `logout`, idle), store user (ngôn ngữ, `trackPage`), store server (`providerOptions`), theme
@@ -667,6 +668,7 @@ D-37...) áp dụng qua API mới, không lặp ở đây.
 | D-211 | Tải trang khi `GET /server/info` lỗi (API không tới được) | Màn hình lỗi, URL bị đổi sang `/admin/setup` (`setupCompleted` mặc định `false`) | Màn hình lỗi như Directus nhưng giữ URL đang mở (guard dừng sau lỗi, không chuyển `/setup`, không hydrate); tải lại khi API có lại thì vào đúng trang; `router/guard.ts` | Chủ dự án 2026-11-04: URL `/admin/setup` khi API chết làm người dùng tưởng project chưa cài | khác | — |
 | D-200 | Thu gọn khối project color của sidebar | Không có (module bar là cột icon hẹp, logo nhỏ) | Nút bật/tắt (`aria-pressed`, nhãn `compact_modules`, icon `unfold_less`/`unfold_more`) ở góc trên cuối thẻ project color (D-157): khi bật, thẻ `p-3 gap-3`, logo `size-8` với tên dự án `text-base`, không có descriptor, các ô module chỉ có icon trên lưới `grid-flow-col auto-cols-fr gap-1` (luôn một hàng, các ô chia đều bề rộng thẻ), tên module giữ là tên truy cập (`sr-only`) và `title`; lưu `backoffice-module-bar-compact`, áp dụng cả drawer dưới `xl` (`AppSidebar.vue`, `ModuleTabs.vue`, `SidebarLogo.vue`, `stores/nav-bar.ts` `modulesCompact`, `AppSidebar.test.ts`; layout-patterns §2) | Owner yêu cầu (2026-10-31): màn hình thấp còn chỗ cho điều hướng của module | khác | — |
 | D-242 | Nút đổi ngôn ngữ nhanh | Không có; user đổi ở trường Language của trang user, trang đăng nhập theo `default_language` | Nút tròn cạnh chuông ở hàng cuối sidebar và ở góc trên cuối thẻ của các trang công khai (`layout/LanguageSwitch.vue`): mặt nút là mã của ngôn ngữ sẽ đổi sang (`VI` / `EN`), `title` là tên đầy đủ, bấm là đổi, không tải lại trang và giữ thay đổi chưa lưu. Đã đăng nhập: `PATCH /users/me` `{ language }`; user không có quyền sửa `language` của mình thì không có nút. Chưa đăng nhập: lưu ở trình duyệt (`backoffice-language`), đứng trước `default_language`; lần đăng nhập kế tiếp trong tab đó ghi vào hồ sơ một lần, bị từ chối thì giữ ngôn ngữ của hồ sơ (`stores/user.ts`). Trường Language của trang user giữ danh sách đầy đủ. Kèm theo: chuỗi tiếng Việt thiếu bổ sung ở `lang/supplement/vi-VN.ts` và chuỗi sai sửa ở `lang/corrections/vi-VN.ts` (FR-062, `overlay.test.ts`), tiêu đề tab của trang công khai đổi theo ngôn ngữ (`LanguageSwitch.test.ts`, `LanguageSwitch.browser.test.ts`, `user.test.ts`, `set-language.test.ts`, E2E `language-switch.spec.ts`; layout-patterns §2) | Owner yêu cầu (2026-12-24) | khác | — |
+| D-243 | Bề rộng nhỏ nhất và điện thoại, máy tính bảng (cả app) | Không nêu bề rộng nhỏ nhất; điện thoại có thanh header riêng (chưa đo app Directus ở bề rộng này) | Hỗ trợ từ 360 px (trước là 768 px): không trang nào cuộn ngang, mọi hộp thoại, menu, drawer nằm trong màn hình. Page header xuống hai dòng khi các nút không đủ chỗ (☰ và tiêu đề; các nút ở cuối dòng dưới); ô tìm kiếm đang mở chiếm phần còn lại của dòng nút. Dưới 768 px: tiêu đề item chỉ hiện tên item, chữ trong ô nhập 16 px, cột tên collection của bảng quyền đứng yên khi cuộn ngang, dashboard ở chế độ xem xếp tile thành một cột (Q-64). Trên màn cảm ứng: nút nhỏ và ô chọn nhận chạm trên vùng 32 đến 40 px, hình dáng không đổi; nút chỉ hiện khi rê chuột thì luôn hiện; thẻ và cột kanban chỉ kéo sau khi giữ 0,3 giây. Màn thấp dưới 600 px: cả drawer sidebar cuộn. Từ 1280 px không đổi. Chỉ dùng được bằng chuột hoặc màn lớn: kéo tile ở canvas Flows và lưới Insights, kéo khung cắt ảnh | Chủ dự án yêu cầu 2026-12-24 (constitution 3.6.0) | khác | — |
 
 **Cần xác nhận** (tên chưa chắc có ảnh hưởng luồng hay không, đang giữ nguyên):
 
@@ -816,6 +818,20 @@ Mỗi dòng đóng một mục `checklists/release-gate.md`. "Như Directus" là
   chuỗi theo bảng cũ/mới owner duyệt, ở `lang/corrections/vi-VN.ts`; không sửa file sinh ra. Việc gọi collection bằng
   nhiều từ ("danh mục", "bảng", "bộ sưu tập") chưa thống nhất.
 
+### Session 2026-12-24 (D-243)
+
+- Q: Hỗ trợ từ bề rộng nào? → A: 360 px; sửa constitution (3.6.0).
+- Q: Page header trên điện thoại khi các nút không đủ chỗ cạnh tiêu đề? → A: Hai dòng; trang ít nút giữ một dòng.
+- Q: Dashboard trên điện thoại? → A: Chế độ xem xếp một cột, từ trên xuống rồi từ trái sang; vị trí đã lưu không đổi.
+- Q: Việc nào chỉ cần chạy trên máy tính bảng và máy tính? → A: Chỉ thao tác kéo (canvas Flows, tile Insights, khung cắt
+  ảnh); mọi trang vẫn xem và sửa được trên điện thoại.
+- Đo trên chromium ngày 2026-12-24, 48 trang: ở 390 px trước đó 4 trang rộng hơn màn hình (item 516 đến 545 px, bảng
+  quyền 552 px, Data Model 516 px, Roles 425 px), sau đó 0 trang ở 360, 390, 768 và 1024 px. Ảnh ở 1280 px so với
+  bản trước: lần đo đầu 46 trang giống hệt, Activity và System Status khác dữ liệu đang chạy; lần cuối 43 trang giống
+  hệt, thêm ba trang khác không do thay đổi này (Flows và trang hướng dẫn có thay đổi khác cùng ngày, bản đồ lúc canh
+  lúc không canh khung nhìn theo dữ liệu, tùy bản đồ hay dữ liệu tải xong trước).
+- Chưa kiểm: máy thật, Safari iOS (kể cả việc tự phóng to khi chạm ô nhập), bàn phím ảo.
+
 ## Assumptions
 
 - Feature này là khung ứng dụng; nội dung của sáu module là feature 013 đến 018 theo `SPECKIT-GUIDE.md` (D-40, Clarifications). Tiêu chí chấp nhận "điều hướng
@@ -859,7 +875,7 @@ Mỗi dòng đóng một mục `checklists/release-gate.md`. "Như Directus" là
 - **SC-007**: Coverage `apps/web` ≥ 60%; lint, typecheck, unit, E2E (ba cấu hình), build image đều xanh; 0 mã hex
   thô hoặc màu palette Tailwind trong component.
 - **SC-008**: Màn đăng nhập hiển thị trong dưới 3 giây trên kết nối 10 Mbps cache lạnh; bố cục không cuộn ngang ở
-  768 px và 1280 px trên chromium, firefox, webkit (và `msedge` khi có).
+  768 px và 1280 px trên chromium, firefox, webkit (và `msedge` khi có), và ở 360 px trên chromium (D-243).
 - **SC-009**: Không có file nào trong `directus/` bị sửa; không có request ghi ngoài `PATCH /users/me`, `PATCH /users/me/track/page`, `POST
   /auth/*`, `POST /users/invite/accept`, `POST /server/setup`, `POST /shares/auth`, `POST /files` trong E2E
   (`POST /utils/resolve-redirect` chỉ đọc, được phép).

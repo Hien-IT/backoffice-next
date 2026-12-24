@@ -404,7 +404,7 @@ Directus app qua proxy (`tests/directus-app-e2e`) và app mới, so body ghi.
 - Share: `max_uses` đạt hoặc hết hạn → `share_access_*` như `shared.vue`; user đã đăng nhập thường mở `/shared/:id` thì
   chuyển thẳng tới item.
 - Phím tắt Ctrl/Cmd + S khi focus ở trình soạn (TinyMCE, CodeMirror) bắt phím: theo Directus (`useShortcut` trên form).
-- Màn hẹp 768 px: panel chi tiết là drawer (L-4), bảng cuộn ngang trong khung; kanban nhiều cột cuộn ngang trong khung
+- Màn hẹp (từ 360 px, D-243 của spec 012): panel chi tiết là drawer (L-4), bảng cuộn ngang trong khung; kanban nhiều cột cuộn ngang trong khung
   layout (`overflow-x-auto`), map và calendar co theo khung; trang không cuộn ngang (FR-116).
 - Kéo thả (thẻ kanban, sự kiện calendar, sắp xếp tay trong bảng) có đường bàn phím: menu "Lên/Xuống", "Chuyển sang
   nhóm...", đổi ngày bằng form (D-69, như D-60 của 013).
@@ -867,7 +867,8 @@ editing, D-67)
   hộp so sánh hoặc drawer → nút đã mở; xóa bookmark đang mở → tiêu đề trang collection.
 - **FR-115d**: Hộp xác nhận (xóa, archive, hàng loạt, rời trang, xóa version/bookmark/nhóm) focus ban đầu vào nút Hủy
   (hoặc nút đầu không phá hủy), nội dung gắn `aria-describedby`, Esc hủy (Reka Dialog).
-- **FR-116**: Hỗ trợ từ 768 px; không cuộn ngang trang (bảng cuộn trong khung).
+- **FR-116**: Hỗ trợ từ 360 px (768 px trước 2026-12-24, D-243 của spec 012); không cuộn ngang trang (bảng cuộn trong
+  khung). Trên màn cảm ứng, thẻ và cột kanban chỉ kéo sau khi giữ 0,3 giây; vuốt thì cuộn.
 
 **Kiểm thử**
 

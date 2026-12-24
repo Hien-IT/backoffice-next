@@ -54,7 +54,7 @@ không thêm ở đây: mỗi spec một file trong `docs/speckit/`, liệt kê 
 | Flow Run Script    | **Có**, chạy trong sandbox isolated-vm giống Directus.                                                                                                                                                                                                                                                                                                         |
 | Layouts            | Table, Cards, Calendar, Kanban, Map: đủ cả 5.                                                                                                                                                                                                                                                                                                                  |
 | Quy mô             | **Lớn**: 200–2.000 user đồng thời, collection lớn nhất khoảng 10 triệu bản ghi.                                                                                                                                                                                                                                                                                |
-| Thiết bị           | **Desktop và tablet** (từ 768px), Chrome, Edge, Firefox, Safari bản mới.                                                                                                                                                                                                                                                                                       |
+| Thiết bị           | **Desktop, tablet, điện thoại** (từ 360px), Chrome, Edge, Firefox, Safari bản mới.                                                                                                                                                                                                                                                                                     |
 | Thương hiệu        | Chữ "Directus" trong app mới đổi thành **"Backoffice"**, trừ những chỗ ảnh hưởng luồng hoặc tương thích (bảng `directus_*`, JWT issuer, cookie, namespace Redis, tên biến môi trường...).                                                                                                                                                                      |
 | Phạm vi            | Lõi dữ liệu, Files & assets, Flows & tự động hóa, Insights/dashboards, GraphQL, Translations, Versions, Shares. **Không làm Realtime WebSocket.**                                                                                                                                                                                                              |
 
@@ -202,7 +202,8 @@ VI. Kiến trúc
 - Node 22 và pnpm 10 (giống Directus). Nx monorepo: apps/api (NestJS), apps/web (Vue 3 + Reka UI + Pinia + Vue Router), libs dùng chung (types, filter, validation, utils).
 - BE: mỗi service của Directus tương ứng một provider NestJS. Controller mỏng, logic nằm trong service. Truy cập DB bằng Knex, không dùng ORM.
 - FE: viết mới bằng Composition API, giữ nguyên luồng màn hình, route và hành vi của Directus app. Được copy logic hoặc composable từ directus/app khi cần.
-- FE hỗ trợ desktop và tablet (màn hình từ 768px) trên Chrome, Edge, Firefox, Safari bản mới.
+- FE hỗ trợ desktop, tablet và điện thoại (màn hình từ 360px) trên Chrome, Edge, Firefox, Safari bản mới.
+  Kéo tile ở canvas Flows, ở lưới Insights và kéo khung cắt ảnh được chỉ chạy bằng chuột (từ 3.6.0).
 - FE hỗ trợ hai ngôn ngữ giao diện vi-VN và en-US, copy từ directus/app/src/lang. Kiến trúc i18n vẫn cho phép thêm ngôn ngữ sau.
 - TypeScript strict, ESLint, Prettier. Mỗi thay đổi có test.
 
@@ -265,7 +266,8 @@ Quy trình sửa constitution: mọi thay đổi phải ghi lý do, tăng phiên
 
 Feature 021 (2.2.0 → 3.0.0), 022 (3.1.0 → 3.2.0), 026 (3.2.0 → 3.3.0) và 027 (3.3.0 → 3.4.0) đã sửa constitution. Prompt sửa nằm ở bước 0 của feature đó trong
 mục 6. Bản 3.5.0 (2026-12-21) do chủ dự án sửa ngoài feature: mặc định của `METRICS_NAME_PREFIX` và
-`METRICS_HEALTH_CHECK_PREFIX` được đổi (Nguyên tắc IX, D-238 của 001).
+`METRICS_HEALTH_CHECK_PREFIX` được đổi (Nguyên tắc IX, D-238 của 001). Bản 3.6.0 (2026-12-24) cũng vậy: màn hình nhỏ nhất
+là 360px thay cho 768px (Nguyên tắc VI, D-243 của 012).
 
 ---
 
@@ -360,8 +362,8 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
   cả ba layout trong một feature), các điểm khác là đề xuất ở bảng cuối file của feature; chưa có số đo. Mã D-239, recipe
   Q-61, Q-62, Q-63 (D-238 và Q-60 là số cuối đã dùng trong repo ngày 2026-12-23); đã kiểm với Spec Kit 1.5.0. Ba lượt viết xong 2026-12-24; số đo ở `research.md`;
   D-240 (hỏi trước khi đóng tab, spec 014, chủ dự án 2026-12-24) dùng ngay sau đó, D-241 (ghim cột ở bảng, spec 014,
-  chủ dự án 2026-12-24) và D-242 (nút đổi ngôn ngữ, spec 012, chủ dự án 2026-12-24) cũng vậy; mã D kế tiếp là D-243,
-  recipe kế tiếp Q-64.
+  chủ dự án 2026-12-24) và D-242 (nút đổi ngôn ngữ, spec 012, chủ dự án 2026-12-24) cũng vậy; D-243 và recipe Q-64 (điện thoại và máy tính
+  bảng, spec 012, chủ dự án 2026-12-24) dùng tiếp theo; mã D kế tiếp là D-244, recipe kế tiếp Q-65.
 
 Mỗi feature có một file riêng trong `docs/speckit/` (tách khỏi file này ngày 2026-12-05, nội dung giữ nguyên). Feature mới
 thêm file `docs/speckit/<số>-<tên thư mục spec>.md` và một dòng ở danh sách dưới.

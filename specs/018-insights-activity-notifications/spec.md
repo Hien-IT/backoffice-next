@@ -405,6 +405,9 @@ của SC-002.
   không tìm thấy.
 - Activity `action` lạ (`run`, `comment`, `version_save`…): nhãn từ `field_options.directus_activity.<action>` hoặc khóa
   thô; không có mục sub-menu (như Directus).
+- Dưới 768 px (từ 360 px, D-243 của spec 012, recipe Q-64): chế độ xem xếp tile thành một cột theo thứ tự từ trên xuống
+  rồi từ trái sang, rộng bằng vùng nội dung, giữ chiều cao đã lưu; không ghi vị trí. Chế độ sửa và zoom-to-fit hiện lưới
+  đã lưu.
 - Màn 768 px: lưới dashboard cuộn hai chiều trong vùng nội dung; panel chi tiết là drawer (L-4); drawer panel và drawer
   thông báo chiếm toàn màn.
 - `prefers-reduced-motion`: không hiệu ứng biểu đồ, kéo, resize.

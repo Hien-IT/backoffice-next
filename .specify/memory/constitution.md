@@ -1,4 +1,17 @@
 <!--
+Sync Impact Report (3.6.0, 2026-12-24)
+- Version change: 3.5.0 → 3.6.0
+- Modified principles: VI. Kiến trúc: "FE hỗ trợ desktop và tablet (màn hình từ 768px)" thành "FE hỗ trợ desktop, tablet
+  và điện thoại (màn hình từ 360px)", kèm ba thao tác kéo chỉ cần chạy bằng chuột.
+- Added sections: không. Removed sections: không.
+- MINOR theo yêu cầu của chủ dự án: mở rộng phạm vi hỗ trợ, không bỏ quy định nào.
+- Lý do: chủ dự án (kiêm tech lead và design owner) chốt ngày 2026-12-24 khi tối ưu giao diện cho điện thoại và máy tính
+  bảng.
+- Templates: ✅ SPECKIT-GUIDE.md (bảng quyết định, prompt constitution, mục "Sửa constitution theo feature"); ✅ số phiên
+  bản ở `.specify/templates/overrides/plan-template.md`; spec, tasks, checklist template không nhắc mục này.
+- Follow-up: spec 012 D-243, recipe Q-64 (`design-system/docs/layout-patterns.md`). Plan các feature 001–043 giữ
+  Constitution Check theo phiên bản lúc viết.
+
 Sync Impact Report (3.5.0, 2026-12-21)
 - Version change: 3.4.0 → 3.5.0
 - Modified principles: IX. Đổi thương hiệu Directus thành Backoffice: giá trị mặc định `METRICS_NAME_PREFIX` ra khỏi
@@ -363,7 +376,8 @@ Lý do: "giống Directus" chỉ kiểm chứng được bằng cách chạy cù
   service. Truy cập DB bằng Knex, KHÔNG dùng ORM.
 - FE: viết mới bằng Composition API, giữ nguyên luồng màn hình, route và hành vi của Directus app.
   ĐƯỢC copy logic hoặc composable từ `directus/app` khi cần.
-- FE hỗ trợ desktop và tablet (màn hình từ 768px) trên Chrome, Edge, Firefox, Safari bản mới.
+- FE hỗ trợ desktop, tablet và điện thoại (màn hình từ 360px) trên Chrome, Edge, Firefox, Safari bản mới.
+  Kéo tile ở canvas Flows, ở lưới Insights và kéo khung cắt ảnh ĐƯỢC chỉ chạy bằng chuột (từ 3.6.0).
 - FE hỗ trợ hai ngôn ngữ giao diện vi-VN và en-US, copy từ `directus/app/src/lang`. Kiến trúc i18n
   PHẢI cho phép thêm ngôn ngữ sau.
 - TypeScript strict, ESLint, Prettier. Mỗi thay đổi PHẢI có test.
@@ -549,4 +563,4 @@ này PHẢI giống Directus khi tính năng đó tắt.
 - Mỗi PR và mỗi lần review PHẢI kiểm tra tuân thủ. Vi phạm chỉ được chấp nhận khi ghi trong bảng
   "Complexity Tracking" của plan, có lý do và được tech lead duyệt.
 
-**Version**: 3.5.0 | **Ratified**: 2026-10-08 | **Last Amended**: 2026-12-21
+**Version**: 3.6.0 | **Ratified**: 2026-10-08 | **Last Amended**: 2026-12-24

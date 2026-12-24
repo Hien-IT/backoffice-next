@@ -6,6 +6,9 @@ một lưới các panel; mỗi panel đọc một collection theo quyền của
 1. Bấm ô **Insights** trong khối module.
 2. Chọn một dashboard trong danh sách hoặc trong thanh bên.
 
+Trên điện thoại, các panel xếp thành một cột, từ trên xuống rồi từ trái sang phải. Nút **Vừa màn hình** hiện lưới thu
+nhỏ như trên máy tính. Vị trí đã lưu không đổi.
+
 ![Dashboard Bán hàng: hai panel số liệu Sản phẩm đang bán và Tổng tồn kho, một panel danh sách Sắp hết hàng](./images/insights-1.png)
 
 ## Tạo dashboard
@@ -23,7 +26,7 @@ Panel loại biến tạo một ô nhập (ví dụ chọn khoảng ngày) mà c
 `{{ ten_bien }}`. Đổi giá trị ô đó thì mọi panel dùng biến được tính lại.
 
 > [!NOTE]
-> Kéo và đổi kích thước panel chỉ làm được bằng chuột.
+> Kéo và đổi kích thước panel chỉ làm được bằng chuột. Trên điện thoại vẫn thêm, sửa và xóa panel được.
 
 ## Liên quan
 

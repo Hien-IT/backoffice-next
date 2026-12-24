@@ -132,7 +132,23 @@ What TailAdmin does (not consistent):
   open, Esc and Backdrop click close it, closing on navigation.
 - The "mobile" state of the sidebar store is `width < 1280px` (one `useMediaQuery('(min-width: 1280px)')`), not 768px;
   crossing to `xl` closes the drawer.
-- Minimum supported width: 768px (`md`). No horizontal page scroll from 768px; narrower widths are not tested.
+- Minimum supported width: 360px (owner 2026-12-24, D-243; it was 768px). No horizontal page scroll from 360px. The
+  shell has the same single breakpoint `xl`; `max-md` (below 768px) only changes spacing and wrapping: see "Phones"
+  below.
+
+### Phones and touch screens (D-243, owner 2026-12-24)
+
+- Changes for phones use `max-md:`, those for touch use `pointer-coarse:` (or `@media (pointer: coarse)`), so nothing
+  changes from `xl`. No second set of components, no bottom bar.
+- A box that scrolls sideways and holds `sr-only` texts is `relative`: an `sr-only` text is an absolute box, and
+  without a positioned scroller it makes the page as wide as the content (`BoTable`, the permissions matrix).
+- Touch area: small controls answer to a finger beside them, how they look does not change (component-specs, Touch
+  area). Nothing is reachable by hover only: what shows on hover is always visible with `pointer-coarse:opacity-100`.
+- Fields have 16px text below 768px (component-specs, Input).
+- A window lower than 600px (a phone in landscape): the whole drawer sidebar scrolls and the user row stays at its
+  bottom; the navigation had 24px left between the module card and the user row.
+- Only dragging stays for mouse and larger screens (Flow canvas, Insights tiles, the crop box, see
+  `qa/handoff-checklist.md`); every page can be read and edited on a phone.
 
 ## 3. Backdrop (`Backdrop.vue`)
 
@@ -216,6 +232,11 @@ without Backdrop (section 7, owner 2026-10-20).
   bar (owner 2026-10-20; the page title stays `main h1`). The app header is `sticky top-0` with negative margins over
   the content padding, so the page header stays in view while the page scrolls (owner request 2026-10-17). `fill` list
   pages keep their header fixed already (D-99).
+- Page header on narrow screens (D-243, owner 2026-12-24, mock-up A "two lines"): the row wraps. Line 1: ☰, the back
+  button, the title (it truncates); line 2: the actions, at the end side. Actions that fit after the title stay on line 1
+  (61px high, 105 to 109px with two lines). Below `xl` ☰ keeps to line 1 (`items-start`). An open search field takes what
+  is left of line 2, the buttons after it stay on the screen. Below `md` the title of an item leaves the collection name
+  to screen readers ("Project: " is `sr-only`).
 - Page body blocks: card `rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]` (see
   Card in component-specs); grids with `gap-4 md:gap-6`.
 
@@ -307,8 +328,8 @@ settings, permissions), not by this pack.
   Esc and an outside click close it, focus returns to its toggle (section 7).
 - Dropdowns (user menu, notifications) use Reka `DropdownMenu`/`Popover`: arrow keys, Esc, focus return.
 - Visible focus on every control (see component-specs: focus-visible recipe).
-- Minimum supported width 768px; no horizontal page scroll from 768px (tables scroll inside their own `overflow-x-auto`
-  container).
+- Minimum supported width 360px (D-243); no horizontal page scroll from 360px (tables scroll inside their own
+  `overflow-x-auto` container).
 - List pages (Content, Files, Users collections; 016 D-99): `PrivateView fill` keeps the page at the viewport height
   (`relative h-dvh overflow-hidden`); only the table body scrolls, the page header and pagination stay put.
 - Respect `prefers-reduced-motion` for the width and sub-menu transitions (`motion-reduce:transition-none`).
@@ -324,7 +345,7 @@ drafts). "Deviation" lines say where the code differs from the first draft.
 
 - Built: `apps/web/src/components/form/BoForm.vue`, `FormField.vue`, `FormFieldInterface.vue`, `types.ts`
   (`WIDTH_CLASSES`).
-- Grid: `grid grid-cols-2 gap-x-6 gap-y-5`, two columns from 768px (the minimum supported width, L-1) and in the drawer.
+- Grid: `grid grid-cols-2 gap-x-6 gap-y-5`, two columns from a form width of 500px (below, one column: phones).
 - Item page (014, D-82): the form is capped at `max-w-5xl` (64rem) so `fill` fields stop there on wide screens; the
   drawers keep their own width. Below a 500px (31.25rem) form width every field spans
   the row, as the Directus `form-grid` container query: the grid is an `@container` and the width classes apply from
@@ -443,6 +464,8 @@ surface changes.
     the file drawer), then the save Button. Deviation: save is an icon-only primary Button `check` with `aria-label`
     "Save" (Directus v-drawer), not "check + text"; disabled while nothing changed (DrawerItem: not savable;
     DrawerCollection: selection unchanged); DrawerBatch keeps it enabled; no loading state on it.
+  - Below `md` (D-243) the header wraps: actions that leave the title under 10rem go to a second line at the end side;
+    `px-4 py-3`, and the body has `px-4`.
 - Body: `<main>` `custom-scrollbar min-h-0 flex-1 overflow-y-auto px-6 py-6 [--bo-sticky-top:-1.5rem]`. The
   variable is the body padding for sticky boxes inside (the cards layout header sticks at
   `top-(--bo-sticky-top,0px)`): a sticky box stops at the padding of its scroller, so without it the scrolled
@@ -728,6 +751,11 @@ of T115); approved by the design owner on 2026-10-18. Behaviour is the Directus 
   `aria-hidden`. Animations off with `prefers-reduced-motion`.
 - **768 px**: the grid keeps its size and scrolls; the detail panel stays the L-4 popover; the panel drawer is full
   screen.
+- **Below 768 px** (Q-64, D-243, owner 2026-12-24, mock-up A "one column"): in view mode the tiles are under each other,
+  from top to bottom, then left to right, one 18 px cell between them, as wide as the content, each with its saved height
+  and round corners; the page scrolls down only. The saved positions are not changed. A panel that sizes itself by its
+  width (meter) keeps the saved width when that is the smaller one, so it still fits its height. Edit mode and
+  zoom-to-fit show the saved grid (it scrolls in both directions). `utils/stack-tiles.ts`.
 
 ## 15. Documentation area (033, duyệt 2026-11-17)
 

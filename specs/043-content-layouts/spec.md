@@ -464,7 +464,7 @@ app, rồi mở lại ở Backoffice.
   gồm tên cột; dòng mới có tên riêng; ô không sửa được có `aria-readonly`.
 - **FR-049c**: Ngoại lệ a11y (chủ dự án duyệt 2026-12-23): tay đổi độ rộng cột của Spreadsheet chỉ dùng chuột, như layout
   bảng. Tay kéo của Tree chỉ dùng chuột và không phải ngoại lệ, vì menu của nút làm được mọi việc của nó (FR-020).
-- **FR-050**: Ba layout KHÔNG ĐƯỢC làm trang cuộn ngang ở màn hình từ 768px.
+- **FR-050**: Ba layout KHÔNG ĐƯỢC làm trang cuộn ngang ở màn hình từ 360px (768px trước D-243 của spec 012).
 
 **Chạy song song với Directus**
 

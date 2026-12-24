@@ -35,6 +35,25 @@ element has the focus-visible recipe. "Changed" lines say what differs from Tail
 - Surfaces that content scrolls under (the CodeMirror gutter) use an opaque background in dark mode, not a
   `white/[0.03]` tint.
 
+### Touch area (D-243, owner 2026-12-24)
+
+On a touch screen (`@media (pointer: coarse)`, `styles/base.css`) a small control answers to a finger beside it through
+an invisible `::after`; its size and look stay. The rule reads the size classes of the recipes, so a new button needs
+nothing:
+
+| Control                                                         | Answers on                       |
+| --------------------------------------------------------------- | -------------------------------- |
+| Button or link `size-8` / `h-8 w-8`, `size-6` / `h-6 w-6`       | 40px                             |
+| `size-7` / `h-7 w-7`, `size-5`                                  | 36px                             |
+| `size-4`                                                        | 32px                             |
+| Checkbox, radio                                                 | 32px, in a table cell 40px       |
+| Text button in a taller row (table header, chip): add `touch-y` | 12px above and below, same width |
+
+- A control right after another control does not reach over it (its start side is 0).
+- `absolute` on the button keeps working; a button with its own `::after` needs another way.
+- What shows on hover only (card menu, card checkbox, bookmark menu, folder menu) also has `pointer-coarse:opacity-100`.
+- Not covered: the 18 x 16px steps of a number field (type the number instead).
+
 ### Focus-visible recipe (all interactive elements)
 
 `FOCUS` below means:
@@ -124,6 +143,8 @@ w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text
 ### Input (`forms/FormElements/DefaultInputs.vue`, `InputState.vue`)
 
 - Input: `h-11 FIELD` (+ `FIELD_DISABLED`); invalid: `h-11` + `FIELD` with `FIELD_INVALID`; valid: with `FIELD_VALID`
+- Below `md` the text of every `input`, `select` and `textarea` is 16px (`base.css`, D-243): iOS Safari is known to zoom
+  the page in when a field with smaller text gets the focus (not checked on an iPhone here).
 - State icon (error/success): `absolute end-3.5 top-1/2 -translate-y-1/2`, `text-error-600 dark:text-error-400` /
   `text-success-600 dark:text-success-400`, `aria-hidden` (the message carries the meaning); input gets `pe-10`
 - Trailing button (password eye): input `pe-11`; `<button type="button" aria-label="Show password" aria-pressed>` with
@@ -1220,7 +1241,7 @@ Built: `layouts/cards/{Cards,CardsActions,CardsOptions}.vue`, `layouts/cards/com
   `truncate text-theme-xs text-gray-500 dark:text-gray-400`.
 - Selection: a BoCheckbox outside the link (no interactive element inside a link),
   `absolute start-3 top-3 rounded-md bg-white dark:bg-gray-900`,
-  `opacity-0 group-hover:opacity-100 focus-within:opacity-100` (always visible in select mode or when any card is
+  `opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100` (always visible in select mode or when any card is
   selected), `aria-label` `select_item_key`; selected card `border-brand-500 ring-1 ring-inset ring-brand-500` (dark
   `brand-400`): a 2px brand border drawn inside the card, as an outer ring is clipped by the scrolling grid of `fill`
   pages (owner 2026-10-21).
@@ -1280,13 +1301,16 @@ Built: `layouts/kanban/{Kanban,KanbanActions,KanbanOptions}.vue`.
   (`text-theme-xs text-gray-500`) and up to 3 avatars `-space-x-2`
   (`h-7 w-7 rounded-full border-2 border-white dark:border-gray-900`, `person` fallback) plus `+N`. Deviation: the title
   is above the image (Directus order), and the avatars are inline `h-7` circles, not the Avatar component.
-- Card menu (`ICON_BTN` `h-7 w-7` `more_vert`, `absolute end-2 top-2`, `opacity-0`, visible on card hover, focus within
-  or while open): `move_to_group` sub menu (the other columns), `move_up` / `move_down` when the group has a sort field
+- Card menu (`ICON_BTN` `h-7 w-7` `more_vert`, `absolute end-2 top-2`, `opacity-0`, visible on card hover, focus within,
+  while open, or always on touch): `move_to_group` sub menu (the other columns), `move_up` / `move_down` when the group has a sort field
   (D-69); moves are announced in a polite live region.
 - Add group (relational groups, create permission): a column
   `flex w-72 shrink-0 items-start justify-center rounded-2xl border-2 border-dashed border-gray-200 p-3 dark:border-gray-800`
   with a secondary Button `add` (`layouts.kanban.add_group`) opening the add dialog (BoDialog with one Input).
   Deviation: Directus has the dialog but no button for it.
+- Drag on a touch screen (D-243): a card or a column moves after a 300 ms hold; a finger that moves more than 5px first
+  scrolls the column or the board. Before, a swipe picked up the card, and a drop in another column saved the change. The
+  mouse drags at once, as before. The card menu is always visible on touch.
 - Drag: `ghost-class` `opacity-50`. Deviation: no drop zone highlight (`bg-brand-50`): vuedraggable gives none and the
   ghost already shows the target place.
 - Dataset cut: BoNotice warning above the board, as calendar.
@@ -1330,7 +1354,8 @@ Built: `components/SearchInput.vue`, `components/FieldList.vue`,
 
 - `SearchInput` (page header actions; also the item select drawer): `role="search"` pill
   `relative flex h-11 items-center rounded-full border border-gray-200 bg-white px-1 transition-[width] duration-200 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-900`,
-  `w-11` idle (`w-20` when the filter button shows), `w-72 max-w-[calc(100vw-2rem)]` when active or filled; `ICON_BTN`
+  `w-11` idle (`w-20` when the filter button shows), `w-72 max-w-[calc(100vw-2rem)]` when active or filled (below `md`
+  the rest of its line, at least 10rem, so the buttons after it stay on the screen; D-243); `ICON_BTN`
   buttons `search`, clear (`close`, `clear_value`) and filter (`filter_list`, `aria-label` `filter`) with a count badge
   `absolute -end-0.5 -bottom-0.5 min-w-4 rounded-full bg-brand-500 px-1 text-theme-xs font-medium text-white` when
   filters are active; input without border (`aria-label` = placeholder or `search_items`). Esc collapses the pill and
@@ -1754,7 +1779,8 @@ Tokens and the `FOCUS`, `ICON_BTN` helpers as in the 014 recipes.
   icon Button (`close`, `aria-label` `remove`). A divider row `system_collections`
   (`bg-gray-50 text-theme-xs uppercase`) separates system collections. The row header is a `th scope="row"`; cells keep
   `px-1` around the chips (`ps-3 pe-2` for the collection cell) so the six columns fit the 706px form at 1109px without
-  horizontal scroll.
+  horizontal scroll. Below `md` (D-243) the matrix scrolls sideways in its box and the collection column stays in place
+  (`max-md:sticky max-md:start-0 max-md:z-1`, opaque `bg-white` / dark `bg-gray-dark`).
 - Action chip: a `button` with `aria-haspopup="menu"`, `rounded-full px-2.5 py-0.5 text-theme-xs font-medium`, the
   action name always shown and the level in an sr-only text: all =
   `bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-500` + `check` icon; none =

@@ -6,6 +6,9 @@ grid of panels; each panel reads a collection with the permissions of the person
 1. Click the **Insights** tile in the module block.
 2. Choose a dashboard in the list or in the sidebar.
 
+On a phone the panels are shown in one column, from top to bottom, then from left to right. The **Fit to Screen** button
+shows the whole grid, scaled down, as on a computer. The saved positions do not change.
+
 ![Sales dashboard: two metric panels, Products on Sale and Total Stock, and a list panel, Running Low](./images/insights-1.png)
 
 ## Creating a dashboard
@@ -22,7 +25,8 @@ grid of panels; each panel reads a collection with the permissions of the person
 A variable panel creates an input (for example a date range picker) that other panels use in their filters with the
 syntax `{{ variable_name }}`. Changing the value of that input recalculates every panel that uses the variable.
 
-> [!NOTE] Panels can only be dragged and resized with a mouse.
+> [!NOTE] Panels can only be dragged and resized with a mouse. Adding, editing and deleting panels also works on a
+> phone.
 
 ## Related
 

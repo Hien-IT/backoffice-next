@@ -619,7 +619,7 @@ sub-menu, tiêu đề, cột, `disabled` của nút, mục panel; kịch bản d
 - Preset có `layout` không đăng ký (extension): select hiện giá trị thô; Directus không vẽ layout không có nên app hiện
   notice `no_layout_collection_selected_yet` (CHK).
 - Translation key có `$t:` lồng hoặc ký tự đặc biệt: lưu nguyên như Directus; `refreshCurrentLanguage` gộp vào vue-i18n.
-- Màn hẹp 768 px: panel là drawer (L-4); drawer field và drawer quyền chiếm toàn màn; lưới field 1 cột (`half` thành
+- Màn hẹp (từ 360 px, D-243 của spec 012; dưới 768 px bảng quyền cuộn ngang và cột collection đứng yên): panel là drawer (L-4); drawer field và drawer quyền chiếm toàn màn; lưới field 1 cột (`half` thành
   full) như Directus dưới 600 px của form grid. Tab dọc của drawer field, drawer quyền và drawer tạo collection thành
   `BoTabs` ngang cuộn được ở đầu drawer.
 - Phiên hết hạn giữa chuỗi request của `save()` field: request còn lại 401 → về đăng nhập như 012; phần đã ghi giữ (như

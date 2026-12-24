@@ -396,7 +396,7 @@ bộ so UI (như `content-parity-ui.spec.ts`) cho sub-menu, tiêu đề, số đ
 - `/users/me` gõ tay: khớp `/users/:primaryKey` với khóa `me` như Directus (không có route riêng, D-86 bỏ).
 - Lưới cards với thư mục con nhưng `select-mode` (có lựa chọn file): thẻ thư mục cũng vào chế độ chọn
   (`selectMode = selection.length > 0 || anySelection`), bấm thẻ chọn thay vì mở.
-- Màn hẹp 768 px: panel là drawer (L-4); drawer chỉnh ảnh chiếm toàn màn; sub-menu cây thư mục cuộn trong sidebar.
+- Màn hẹp (từ 360 px, D-243 của spec 012): panel là drawer (L-4); drawer chỉnh ảnh chiếm toàn màn; sub-menu cây thư mục cuộn trong sidebar.
 - Phiên hết hạn giữa chừng (401 khi tải lên nhiều file): các file còn lại lỗi, về đăng nhập như 012.
 
 - Quyền đọc file một phần (bộ lọc theo `uploaded_by`): thư mục con vẫn hiện (cây từ `/folders` riêng), `mine` và

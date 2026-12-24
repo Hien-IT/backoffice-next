@@ -17,14 +17,19 @@
 
 - [ ] Shell follows `docs/layout-patterns.md`: sidebar widths 290px / 90px, inline from `xl` (1280px) with
       hover-to-expand when collapsed, off-canvas drawer **with** Backdrop below `xl`, sticky header, content
-      `max-w-(--breakpoint-2xl) p-4 md:p-6`; checked at 768px, 1024px, 1279px and 1280px.
+      `max-w-(--breakpoint-2xl) p-4 md:p-6`; checked at 360px, 768px, 1024px, 1279px and 1280px.
 - [ ] One "Menu" group: modules and `module_bar` links in `module_bar` order, Settings last for admins; module
       navigation as one sub-menu level; external links open a new tab with a hint.
 - [ ] Page header (title, breadcrumb, actions) in the header row after the sidebar toggle, at the top of `main`; right
       detail panel 333px as a popover of its page header toggle, closed on load, on every width (owner 2026-10-20).
 - [ ] User menu and notifications bell under the sidebar logo; on the 90px rail the avatar only, with the unread badge;
       the rail stays expanded while the user menu is open.
-- [ ] No horizontal page scroll from 768px; tables scroll in their own container.
+- [ ] No horizontal page scroll from 360px (D-243); tables scroll in their own container, and that container is
+      `relative` when its cells hold `sr-only` texts.
+- [ ] Touch: nothing shows on hover only (`pointer-coarse:opacity-100`), small controls follow the Touch area table of
+      component-specs, a new text button in a tall row has `touch-y`.
+- [ ] A change for phones or touch leaves the screen at 1280px as it was (`max-md:`, `max-xl:`, `pointer-coarse:`).
+- [ ] A new page is in the list of `apps/web-e2e/src/responsive.spec.ts` (project `chromium-360`).
 
 ## Components
 
@@ -71,12 +76,13 @@
 - Image editor (feature 015, FR-111, owner 2026-10-15): dragging the crop box and the focal point is mouse only, as in
   Directus; every toolbar control is reachable by keyboard. axe does not check dragging.
 - Flow canvas (feature 017, FR-106, owner 2026-10-17; tech lead approved 2026-10-17): dragging panels, dragging arrows
-  between handles and the hint "+" buttons are mouse/pointer only, as in Directus; touch drag on tablets is not
-  guaranteed (no `touch-action` handling, as Directus). Reachable by keyboard: pencil, tile menu (Copy To, Duplicate,
+  between handles and the hint "+" buttons are mouse/pointer only, as in Directus; touch drag on tablets and phones is not
+  guaranteed (no `touch-action` handling, as Directus; kept by the owner 2026-12-24, D-243). Reachable by keyboard: pencil, tile menu (Copy To, Duplicate,
   Delete), trigger status select, header buttons, drawers; the canvas box itself is a focusable region, so the
   keyboard scrolls it. axe does not check dragging; the Flows screens pass axe light and dark (a11y.spec, T094).
 - Insights dashboard grid (feature 018, FR-027, owner 2026-10-17; tech lead approved 2026-10-18): dragging tiles and
-  the 8 resize handles are mouse/pointer only, as in Directus; touch on tablets is not guaranteed. Reachable by
+  the 8 resize handles are mouse/pointer only, as in Directus; touch on tablets and phones is not guaranteed (kept by
+  the owner 2026-12-24, D-243; in view mode a phone shows one column). Reachable by
   keyboard: edit, "+", Save, Clear Changes, zoom-to-fit, pencil, tile menu (Copy To, Duplicate, Delete), note button,
   panel drawer; the grid box is a focusable region so the keyboard scrolls it. axe does not check dragging.
 - Extension shim `v-workspace` / `v-workspace-tile` (feature 020, SC-007, owner and design owner 2026-10-21): an app

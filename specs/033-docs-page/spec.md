@@ -359,7 +359,7 @@ API của Directus.
 - **FR-040**: Giao diện theo design-system: màu, chữ, bóng từ token; giao diện sáng và tối; branding của settings áp
   lên như các trang khác.
 - **FR-041**: Dưới mốc `xl`, menu trái mở bằng một nút và mục lục bên phải ẩn; bảng và khối code cuộn ngang trong khung
-  của chúng; trang không cuộn ngang. Bề rộng nhỏ nhất được hỗ trợ là 768 px như phần còn lại của app (layout-patterns
+  của chúng; trang không cuộn ngang. Bề rộng nhỏ nhất được hỗ trợ là 360 px (768 px trước 2026-12-24, D-243 của spec 012) như phần còn lại của app (layout-patterns
   §2); hẹp hơn không thuộc phạm vi (sửa khi checklist 2026-11-17).
 - **FR-042**: Bố cục khu tài liệu (ba cột, khối endpoint, bảng biến, ô ghi chú, khối code, ảnh) chưa có mẫu trong
   design-system: là câu hỏi mở Q-50 cho design owner; spec và plan không tự chọn.

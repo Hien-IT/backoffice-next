@@ -17,6 +17,8 @@ collection và các trường mà vai trò của bạn được đọc.
   bằng nhóm "và", "hoặc".
 - **Bố cục**: mở thanh bên phải (nút **i**) để đổi bố cục giữa bảng, thẻ, lịch, kanban và bản đồ, chọn cột và cách sắp
   xếp. Bố cục lịch có thêm **Trường màu**: chọn một trường kiểu chọn màu để tô mỗi sự kiện bằng màu của bản ghi.
+- **Kéo thẻ kanban trên màn hình cảm ứng**: giữ thẻ khoảng nửa giây rồi kéo; vuốt nhanh thì cuộn bảng. Menu của thẻ cũng
+  chuyển được thẻ sang nhóm khác.
 - **Ghim cột**: ở bố cục bảng, bấm tiêu đề một cột rồi chọn **Ghim cột**. Cột ghim chuyển lên đầu bảng và đứng yên khi
   bạn cuộn ngang; **Bỏ ghim cột** đưa cột về chỗ cũ. Lựa chọn được nhớ như độ rộng cột. Trên màn hình hẹp chỉ nên ghim ít
   cột: phần cột ghim rộng hơn màn hình thì không xem được các cột còn lại.

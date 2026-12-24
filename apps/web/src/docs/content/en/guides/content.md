@@ -18,6 +18,8 @@ delete. You only see the collections and fields your role is allowed to read.
 - **Layout**: open the right sidebar (the **i** button) to switch the layout between table, cards, calendar, kanban and
   map, and to choose columns and sorting. The calendar layout also has **Color Field**: pick a color picker field to
   paint each event in the color of its item.
+- **Moving a kanban card on a touch screen**: hold the card for about half a second, then drag it; a quick swipe scrolls
+  the board. The menu of the card also moves it to another group.
 - **Pin column**: in the table layout, click the header of a column and choose **Pin column**. A pinned column moves to
   the start of the table and stays there while you scroll sideways; **Unpin column** puts it back in its place. The choice
   is remembered like the column widths. Pin only a few columns on a narrow screen: when they are wider than the screen,

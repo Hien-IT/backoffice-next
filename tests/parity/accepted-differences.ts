@@ -1025,4 +1025,11 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The Backoffice app has a language button (sidebar and public pages); Directus only has the Language field of the user page. It writes directus_users.language through PATCH /users/me, which both APIs have; no API, database or value shape change.',
 	},
+	{
+		id: 'D-243',
+		feature: '012',
+		kind: 'doc',
+		reason:
+			'The Backoffice app supports screens from 360 px wide and touch: the page header wraps, a dashboard shows its tiles in one column below 768 px, small controls have a larger touch area, a Kanban card moves after a hold. Web app only; no API, database or saved value change.',
+	},
 ];
