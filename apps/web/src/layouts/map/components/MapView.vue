@@ -132,7 +132,6 @@ function setupMap() {
 
 	map.on('load', () => {
 		watch(() => style.value, updateStyle);
-		watch(() => props.bounds, fitBounds);
 
 		for (const layer of ACTIVE_LAYERS) {
 			map.on('click', layer, onFeatureClick);
@@ -176,6 +175,10 @@ function setupMap() {
 		});
 
 		startWatchers();
+
+		// Backoffice (D-244): immediate, for items that arrived before the map loaded (DR never fits those); after the
+		// moveend listener, so the fit is saved like any move.
+		watch(() => props.bounds, fitBounds, { immediate: true });
 	});
 }
 
@@ -209,7 +212,8 @@ async function loadGeocoder() {
 function fitBounds() {
 	const bbox = props.data.bbox;
 
-	if (map && bbox) {
+	// Backoffice (D-244): no bounds = no fit asked for, the camera stays.
+	if (map && props.bounds && bbox) {
 		map.fitBounds(bbox as LngLatBoundsLike, {
 			padding: 100,
 			speed: 1.3,

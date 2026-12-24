@@ -158,6 +158,8 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 
 		watch(cameraOptions, () => {
 			shouldUpdateCamera.value = false;
+			// Backoffice (D-244): the fit is done or the user moved the map; a map mounted later keeps the camera.
+			geojsonBounds.value = undefined;
 		});
 
 		const { items, loading, error, totalPages, itemCount, totalCount, getItems, getTotalCount, getItemCount } =

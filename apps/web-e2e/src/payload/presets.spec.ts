@@ -87,9 +87,9 @@ async function compare(
 }
 
 /**
- * The map layout saves `cameraOptions` on moveend, also after it fits the data when the items arrive after the map
- * loaded: in both apps the same code, but whether that write happens depends on the API and tile timing (an extra PATCH
- * at Backoffice in CI 39603142732, 39629189282, 39652197946, none in other runs). The camera is left out and a write that
+ * The map layout saves `cameraOptions` on moveend, also after it fits the data. Directus fits only when the items arrive
+ * after the map loaded, Backoffice in either order (D-244), so whether and when that write happens depends on the app and
+ * on the API and tile timing (an extra PATCH at Backoffice in CI 39603142732, 39629189282, 39652197946). The camera is left out and a write that
  * only changed it is dropped; MapLayout.browser.test.ts checks the camera writes.
  */
 function withoutCamera<T>(writes: readonly T[]): T[] {

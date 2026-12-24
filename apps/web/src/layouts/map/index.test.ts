@@ -187,6 +187,16 @@ test('cameraOptions and clusterData write the layout options; the source follows
 	expect(state()['directusSource'].cluster).toBe(true);
 });
 
+// A map mounted again (a drawer opened a second time) fits the bounds it finds, so they must not outlive the fit.
+test('a camera change drops the bounds to fit, so a map mounted later keeps the camera (D-244)', async () => {
+	const { state } = await mountMap();
+	await vi.waitFor(() => expect(state()['geojsonBounds']).toBeDefined(), { timeout: 2000 });
+
+	state()['cameraOptions'] = { zoom: 3, bbox: [0, 0, 1, 1] };
+	await flushPromises();
+	expect(state()['geojsonBounds']).toBeUndefined();
+});
+
 test('handleClick opens the item; in select mode it selects, replacing or adding (handleSelect)', async () => {
 	const { router, state } = await mountMap();
 	state()['handleClick']({ id: 3, replace: true });

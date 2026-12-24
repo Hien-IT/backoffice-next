@@ -174,6 +174,30 @@ describe.skipIf(!webgl)(SUITE, () => {
 		wrapper.unmount();
 	});
 
+	test('items that arrive before the map has loaded are fitted once it has (D-244)', async () => {
+		const { wrapper, map } = await mountLoaded({ geojsonBounds: [...geojson.bbox] });
+
+		await vi.waitFor(() => expect(wrapper.emitted('update:cameraOptions')).toBeDefined(), { timeout: 10000 });
+		expect(map.getBounds().contains([105.85, 20.86])).toBe(true);
+		expect(map.getBounds().contains([106.68, 21.03])).toBe(true);
+		expect(map.getZoom()).toBeGreaterThan(5);
+		wrapper.unmount();
+	});
+
+	test('a saved camera stays: no fit on load, nor when the layout drops the bounds it asked for (D-244)', async () => {
+		const cameraOptions = { center: [2.35, 48.85], zoom: 6, bearing: 0, pitch: 0, bbox: [-1, 46, 5, 51] };
+		const { wrapper, map } = await mountLoaded({ cameraOptions });
+		const fitBounds = vi.spyOn(map, 'fitBounds');
+		expect(map.getZoom()).toBe(6);
+		expect(map.getCenter().lng).toBeCloseTo(2.35);
+
+		await wrapper.setProps({ geojsonBounds: [...geojson.bbox] } as any);
+		expect(fitBounds).toHaveBeenCalledTimes(1);
+		await wrapper.setProps({ geojsonBounds: undefined } as any);
+		expect(fitBounds).toHaveBeenCalledTimes(1);
+		wrapper.unmount();
+	});
+
 	test('a container resize (MapLibre 6 ResizeObserver) does not write cameraOptions; the next move does', async () => {
 		const { wrapper, map } = await mountLoaded();
 		const before = wrapper.emitted('update:cameraOptions')?.length ?? 0;

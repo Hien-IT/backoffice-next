@@ -1032,4 +1032,11 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The Backoffice app supports screens from 360 px wide and touch: the page header wraps, a dashboard shows its tiles in one column below 768 px, small controls have a larger touch area, a Kanban card moves after a hold. Web app only; no API, database or saved value change.',
 	},
+	{
+		id: 'D-244',
+		feature: '014',
+		kind: 'doc',
+		reason:
+			'The map layout fits its data on the first open also when the items arrive before the map has loaded; Directus then stays on the world view. Web app only: the camera it saves in layout_options.map.cameraOptions has the shape Directus saves after its own fit.',
+	},
 ];
