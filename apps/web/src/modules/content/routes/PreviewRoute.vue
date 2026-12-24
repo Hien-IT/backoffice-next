@@ -39,5 +39,6 @@ function closePopup() {
 </script>
 
 <template>
-	<LivePreview v-if="previewUrl" :url="previewUrl" in-popup @new-window="closePopup" />
+	<!-- Backoffice: DR gives html, body and #app a height of 100%; here the page sets its own, like LogoutRoute. -->
+	<LivePreview v-if="previewUrl" class="h-dvh" :url="previewUrl" in-popup @new-window="closePopup" />
 </template>
