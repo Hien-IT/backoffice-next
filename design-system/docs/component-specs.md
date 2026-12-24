@@ -1228,7 +1228,8 @@ Built: `layouts/cards/{Cards,CardsActions,CardsOptions}.vue`, `layouts/cards/com
   `size` option). Deviation: `size × 40` px instead of the Directus `size × 2.25rem` (40 px is the width its
   `isSingleRow` already uses). D-228 (owner 2026-12-12): every card keeps that width whatever the page width and item
   count, the space left goes after the last column; a card only shrinks when the layout is narrower than one card
-  (Directus stretches the columns with `minmax(size, 1fr)` unless the items fit one row).
+  (Directus stretches the columns with `minmax(size, 1fr)` unless the items fit one row). Below `sm` (D-243) the cards
+  share the width, two in a row or more for the small sizes, `gap-4`; the width is the same in every folder there too.
 - Card:
   `group relative flex flex-col rounded-2xl border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-white/[0.03]`;
   the body is a link (`href` from the router, `flex flex-col gap-2 rounded-xl FOCUS`; Enter opens, Space and click
@@ -1251,7 +1252,8 @@ Built: `layouts/cards/{Cards,CardsActions,CardsOptions}.vue`, `layouts/cards/com
   (`h-9 w-9`, `grid_view`, `aria-label` `card_size`), sort field BoSelect (`w-44`, sr-only label, sortable fields only),
   direction `ICON_BTN` `sort` (`aria-pressed`, flipped when descending) and the `per_page` BoSelect (tabular rule).
   Deviation: `grid_view` for every size (Material Symbols has no `grid_<n>`); unsortable fields are left out of the
-  Select (Directus shows them disabled); the bar is not sticky.
+  Select (Directus shows them disabled); the bar is not sticky. Below `sm` (D-243) it is a box (`rounded-2xl p-3`) of
+  two lines: select-all and `per_page`, then the sort field over the free width, the direction and the card size.
 - Footer: BoPagination (`pt-9`), no skeleton while the count loads (as tabular).
 - Loading: 12 skeleton cards (image
   `aspect-square animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800 motion-reduce:animate-none` and a `h-4 w-2/3`
@@ -1355,7 +1357,8 @@ Built: `components/SearchInput.vue`, `components/FieldList.vue`,
 - `SearchInput` (page header actions; also the item select drawer): `role="search"` pill
   `relative flex h-11 items-center rounded-full border border-gray-200 bg-white px-1 transition-[width] duration-200 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-900`,
   `w-11` idle (`w-20` when the filter button shows), `w-72 max-w-[calc(100vw-2rem)]` when active or filled (below `md`
-  the rest of its line, at least 10rem, so the buttons after it stay on the screen; D-243); `ICON_BTN`
+  the rest of its line, at least 8rem, so the buttons after it stay on the screen; always open in a page header with two
+  lines; `autofocus` does nothing on touch, where it would open the on-screen keyboard; D-243); `ICON_BTN`
   buttons `search`, clear (`close`, `clear_value`) and filter (`filter_list`, `aria-label` `filter`) with a count badge
   `absolute -end-0.5 -bottom-0.5 min-w-4 rounded-full bg-brand-500 px-1 text-theme-xs font-medium text-white` when
   filters are active; input without border (`aria-label` = placeholder or `search_items`). Esc collapses the pill and

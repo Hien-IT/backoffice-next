@@ -232,11 +232,16 @@ without Backdrop (section 7, owner 2026-10-20).
   bar (owner 2026-10-20; the page title stays `main h1`). The app header is `sticky top-0` with negative margins over
   the content padding, so the page header stays in view while the page scrolls (owner request 2026-10-17). `fill` list
   pages keep their header fixed already (D-99).
-- Page header on narrow screens (D-243, owner 2026-12-24, mock-up A "two lines"): the row wraps. Line 1: ☰, the back
-  button, the title (it truncates); line 2: the actions, at the end side. Actions that fit after the title stay on line 1
-  (61px high, 105 to 109px with two lines). Below `xl` ☰ keeps to line 1 (`items-start`). An open search field takes what
-  is left of line 2, the buttons after it stay on the screen. Below `md` the title of an item leaves the collection name
-  to screen readers ("Project: " is `sr-only`).
+- Page header on phones (below `sm`, D-243, owner 2026-12-24, revised the same day after a look at UAT): up to two
+  controls (the detail toggle counts) stay on the line of the title, which truncates. With a search field, a labelled
+  button or more controls there are two lines. Line 1: ☰, the back button, the title, then the detail toggle at the end.
+  Line 2 spans the content (16px from both edges): the search field is open and takes the free width, the buttons after
+  it are squares; without a search field the last button (Save, Edit) takes the free width and shows its name (its
+  `aria-label`, by CSS), the others are squares. The rules are in the style block of `PageHeader.vue` and need nothing
+  from a page. In the Tab order the detail toggle stays after the actions.
+- From `sm` to `xl` actions that do not fit after the title go to a second line at the end side. Below `xl` ☰ keeps to
+  line 1 (`items-start`). Below `md` the title of an item leaves the collection name to screen readers ("Project: " is
+  `sr-only`).
 - Page body blocks: card `rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]` (see
   Card in component-specs); grids with `gap-4 md:gap-6`.
 
@@ -660,11 +665,15 @@ Recipe for spec 016 Q-20 and Q-24 (T005, FR-107), written before the code and ap
   Children nest in `ps-6` with a start border `border-s border-gray-100 dark:border-gray-800`. Clicking the row links
   to the collection page; a folder row opens the folder dialog.
 - Folders and drops (owner 2026-10-21): a folder row (no `schema`) has a dashed brand border on a brand tint
-  (`border-dashed border-brand-300 bg-brand-25`, dark `border-brand-500/40 bg-brand-500/[0.06]`, `folderRowClass`). An
+  (`border-dashed border-brand-300 bg-brand-25`, dark `border-brand-500/40 bg-brand-500/[0.06]`, `treeRowClass`). An
   empty folder shows a drop area under its name (`min-h-10 rounded-lg border border-dashed border-gray-300
   dark:border-gray-700`, centred hint `drop_collections_here` in `text-theme-xs text-gray-500`, `pointer-events-none`);
   an empty table keeps a drop target of no layout height (`h-0`, the list's `min-h-3` overflows into the row padding)
   so its row stays centred on the handle. The lists use the nested-drag settings of the SortableList recipe.
+- Long keys and phones (D-243, owner 2026-12-24): a key that does not fit goes on in the next line (`wrap-anywhere`), it
+  is never cut; the note takes what is left and truncates. Below `md` the handle, the icon and the menu stay on the first
+  line of a row, and its children start under the handle and end under the menu (`max-md:-ms-5 max-md:-me-10`), so three
+  levels fit in 360px. The groups of the field grid do the same (`fieldRowClass`).
 - Row menu (BoMenu): `goto_collection_content`, hide/show, the three collapse defaults (current one checked), then the
   move items of D-96 (Move up, Move down, Into the group above, Out of the group; disabled at the ends), divider, delete
   (`text-error-600 dark:text-error-500`). Moving by menu announces the new place in a polite live region (the

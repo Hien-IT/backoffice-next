@@ -30,6 +30,8 @@
       component-specs, a new text button in a tall row has `touch-y`.
 - [ ] A change for phones or touch leaves the screen at 1280px as it was (`max-md:`, `max-xl:`, `pointer-coarse:`).
 - [ ] A new page is in the list of `apps/web-e2e/src/responsive.spec.ts` (project `chromium-360`).
+- [ ] At 360px also checked with names of 60 characters without a space (collection keys): the sample data has only short
+      ones and does not show an overflow (D-243).
 
 ## Components
 
