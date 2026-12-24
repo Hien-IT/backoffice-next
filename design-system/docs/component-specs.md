@@ -1828,12 +1828,13 @@ is in `layout-patterns.md` §13. Tokens and the `FOCUS`, `ICON_BTN` helpers as i
   `text-theme-xs font-medium uppercase text-gray-500`. In edit mode at the end: pencil `ICON_BTN` (`edit`, `aria-label`
   edit) and, for operations, a `more_vert` `ICON_BTN` opening BoMenu `copy_to` (disabled for unsaved `_` ids),
   `duplicate`, `delete` (`text-error-600`).
-- Body (`p-3`): title = operation name `text-theme-sm font-semibold text-gray-800 dark:text-white/90 truncate`, tooltip
-  the key; then a `<dl>` of overview rows: `dt` `text-theme-xs text-gray-500`, `dd`
+- Body (`px-3 pt-2 pb-0.5`, not a flex column: that squeezed the title): title = operation name
+  `text-theme-sm font-semibold text-gray-800 dark:text-white/90 truncate`, tooltip the key; then a `<dl>` (`mt-2`,
+  `gap-1`) of overview rows, so that the event trigger fits above its footer: `dt` `text-theme-xs text-gray-500`, `dd`
   `text-theme-sm text-gray-700 dark:text-gray-300 font-mono break-all line-clamp-2`; copy `ICON_BTN` `content_copy`
   after a copyable value. All text is plain interpolation.
 - Trigger footer (`border-t px-3 py-2`): status dot (`size-2 rounded-full bg-brand-500` active, `bg-gray-400`
-  inactive) + in edit mode a compact BoSelect (`active` / `inactive`), in view mode the text.
+  inactive) + in edit mode a compact BoSelect (`h-8`; `active` / `inactive`), in view mode the text.
 - Handles: round buttons on the right edge, 32 × 32 hit area with a 20 px icon: resolve `check_circle` `text-brand-500`
   at 10 cells from the top, reject `cancel` `text-orange-500` at 12 cells; input `adjust` `text-gray-400` on the left
   edge at 3 cells (operations only). Hint "+" (`add_circle_outline`) next to a free handle on hover in edit mode.

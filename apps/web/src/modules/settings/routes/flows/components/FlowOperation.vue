@@ -294,8 +294,9 @@ const ICON_COLOR = computed(() => ({
 			</span>
 		</template>
 
-		<!-- long overviews scroll inside the tile: operation.vue:331-336 -->
-		<div class="flex min-h-0 flex-1 flex-col overflow-y-auto p-3">
+		<!-- long overviews scroll inside the tile: operation.vue:331-336. Not a flex column (it squeezed the title); the
+		     event trigger with one-line values fits above its footer in view and edit mode. -->
+		<div class="min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-0.5">
 			<p v-if="overviewError" class="m-0 flex items-center gap-2 text-theme-sm text-warning-600 dark:text-warning-400">
 				<BoIcon name="warning" size="sm" />
 				{{ t('unexpected_error') }}
@@ -324,7 +325,7 @@ const ICON_COLOR = computed(() => ({
 					v-if="editMode"
 					:id="`flow-status-${flow.id}`"
 					v-model="flowStatus"
-					class="min-w-0 flex-1"
+					class="min-w-0 flex-1 [&_button]:h-8 [&_button]:py-1"
 					:items="[
 						{ text: t('active'), value: 'active' },
 						{ text: t('inactive'), value: 'inactive' },

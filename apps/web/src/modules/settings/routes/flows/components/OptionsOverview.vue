@@ -24,7 +24,7 @@ const { isCopySupported, copyToClipboard } = useClipboard();
 	>
 		{{ panel['id'] === '$trigger' ? $t(`triggers.${panel['type']}.name`) : panel['name'] }}
 	</div>
-	<dl class="m-0 mt-2 flex flex-col gap-2">
+	<dl class="m-0 mt-2 flex flex-col gap-1">
 		<div
 			v-for="{ label, text, copyable } of translate(currentOperation?.overview(panel['options'] ?? {}, { flow }))"
 			:key="label"
