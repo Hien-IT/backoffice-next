@@ -197,7 +197,8 @@ describe('DocsRoute', () => {
 		expect(wrapper.find('[data-docs-breadcrumb]').text()).toBe('API / Chỉ có ở Backoffice');
 		expect(wrapper.find('[data-docs-backoffice-only]').exists()).toBe(true);
 		expect(wrapper.find('[data-operation="createIndex"]').exists()).toBe(true);
-	});
+		// The largest API page: 2.5 to 5.8 s on a CI runner under coverage, and it grows with every /backoffice route.
+	}, 20_000);
 
 	test('an unknown documentation path: not found inside the frame, with a link home', async () => {
 		const { wrapper } = await open('/docs/no/such/page');
