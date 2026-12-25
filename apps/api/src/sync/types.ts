@@ -96,6 +96,8 @@ export interface SyncRow {
 	selectable: boolean;
 	/** i18n key when not selectable. */
 	reason?: string;
+	/** FR-050: `${group}/${kind}:${key}` of what the row needs and the target lacks, when that blocks it. */
+	missing?: string[];
 	impact?: SyncImpact;
 }
 

@@ -828,7 +828,7 @@ paths:
                     properties:
                       hash: { type: string, example: 3f9a1c... }
                       groups: { type: array, items: { type: string }, example: [flows, access] }
-                      rows: { type: array, items: { type: object }, example: [{ id: 'flows/flow:Nightly', state: source_only, selectable: true }] }
+                      rows: { type: array, items: { type: object }, description: 'Mỗi dòng có `id`, `state` và `selectable`. Dòng không tick được có `reason`; khi lý do là thứ nó cần mà môi trường này chưa có thì có thêm `missing`, danh sách id của những thứ đó.', example: [{ id: 'flows/flow:Nightly', state: source_only, selectable: true }, { id: 'schema/relation:invoices.customer', state: source_only, selectable: false, reason: sync_needs_row, missing: ['schema/collection:customers'] }] }
                       schema_scope: { type: array, items: { type: string }, description: 'Chỉ có khi `file` chứa data model của một số collection. Tên các collection mà nhóm data model đã được so.', example: [invoices, orders] }
         '400': { description: 'URL bị chặn, nguồn không trả lời, phiên bản hoặc migration khác nhau' }
         '401': { $ref: '#/components/responses/UnauthorizedError' }

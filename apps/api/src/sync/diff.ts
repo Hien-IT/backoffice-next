@@ -627,6 +627,7 @@ function link(rows: SyncRow[], target: SyncState, groups: readonly GroupKey[], c
 		if (r.selectable && blocked.length > 0) {
 			r.selectable = false;
 			r.reason = 'sync_needs_row';
+			r.missing = [...new Set(blocked.map((d) => d.slice(1)))];
 		}
 	}
 

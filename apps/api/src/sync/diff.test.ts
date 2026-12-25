@@ -168,6 +168,7 @@ describe('table groups', () => {
 		expect(find(rows, 'access/permission:p1:missing:read')).toMatchObject({
 			selectable: false,
 			reason: 'sync_needs_row',
+			missing: ['schema/collection:missing'],
 		});
 	});
 
@@ -588,12 +589,15 @@ describe('partial data model (D-214.3)', () => {
 		// `articles` is a table at the target (ctx.schema); `customers` exists nowhere there.
 		const rows = diffStates(source, target, ['schema'], scoped(['orders'], ['orders', 'articles']));
 
+		// FR-050: the row names what the target lacks.
 		expect(find(rows, 'schema/relation:orders.customer')).toMatchObject({
 			selectable: false,
 			reason: 'sync_needs_row',
+			missing: ['schema/collection:customers'],
 		});
 		expect(find(rows, 'schema/relation:orders.item')).toMatchObject({ selectable: false, reason: 'sync_needs_row' });
 		expect(find(rows, 'schema/relation:orders.author')).toMatchObject({ selectable: true });
+		expect(find(rows, 'schema/relation:orders.author')).not.toHaveProperty('missing');
 		expect(find(rows, 'schema/relation:orders.owner')).toMatchObject({ selectable: true });
 
 		// The target's own relation already lists the missing name: another change of that relation is not blocked.

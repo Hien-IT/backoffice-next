@@ -89,7 +89,12 @@ describe.skipIf(!TARGET)('profile sync: partial data model export', () => {
 		// Scenario 4: the relation to a collection outside the file that the target lacks is blocked; its collection,
 		// in a folder outside the file that the target has, is not.
 		const relation = rowOf(rows, `schema/relation:${invoices}.customer`);
-		expect(relation).toMatchObject({ state: 'source_only', selectable: false, reason: 'sync_needs_row' });
+		expect(relation).toMatchObject({
+			state: 'source_only',
+			selectable: false,
+			reason: 'sync_needs_row',
+			missing: [`schema/collection:${customers}`],
+		});
 		const collection = rowOf(rows, `schema/collection:${invoices}`);
 		expect(collection).toMatchObject({ state: 'source_only', selectable: true });
 

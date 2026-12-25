@@ -3625,11 +3625,21 @@
 										"items": {
 											"type": "object"
 										},
+										"description": "Mỗi dòng có `id`, `state` và `selectable`. Dòng không tick được có `reason`; khi lý do là thứ nó cần mà môi trường này chưa có thì có thêm `missing`, danh sách id của những thứ đó.",
 										"example": [
 											{
 												"id": "flows/flow:Nightly",
 												"state": "source_only",
 												"selectable": true
+											},
+											{
+												"id": "schema/relation:invoices.customer",
+												"state": "source_only",
+												"selectable": false,
+												"reason": "sync_needs_row",
+												"missing": [
+													"schema/collection:customers"
+												]
 											}
 										]
 									},
@@ -3689,6 +3699,15 @@
 							"id": "flows/flow:Nightly",
 							"state": "source_only",
 							"selectable": true
+						},
+						{
+							"id": "schema/relation:invoices.customer",
+							"state": "source_only",
+							"selectable": false,
+							"reason": "sync_needs_row",
+							"missing": [
+								"schema/collection:customers"
+							]
 						}
 					],
 					"schema_scope": [

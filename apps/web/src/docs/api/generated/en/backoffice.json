@@ -3625,11 +3625,21 @@
 										"items": {
 											"type": "object"
 										},
+										"description": "Each row has `id`, `state` and `selectable`. A row that cannot be ticked has `reason`; when the reason is something it needs that this environment lacks, it also has `missing`, the list of the ids of those things.",
 										"example": [
 											{
 												"id": "flows/flow:Nightly",
 												"state": "source_only",
 												"selectable": true
+											},
+											{
+												"id": "schema/relation:invoices.customer",
+												"state": "source_only",
+												"selectable": false,
+												"reason": "sync_needs_row",
+												"missing": [
+													"schema/collection:customers"
+												]
 											}
 										]
 									},
@@ -3689,6 +3699,15 @@
 							"id": "flows/flow:Nightly",
 							"state": "source_only",
 							"selectable": true
+						},
+						{
+							"id": "schema/relation:invoices.customer",
+							"state": "source_only",
+							"selectable": false,
+							"reason": "sync_needs_row",
+							"missing": [
+								"schema/collection:customers"
+							]
 						}
 					],
 					"schema_scope": [
