@@ -531,12 +531,13 @@ trước khi sang lượt sau. Test viết trước và đỏ.
       `GET /backoffice/sync/state`, `schema_partial` trong câu trả lời và trong `file` của `diff`, `apply`,
       `schema_scope`), `supplement/en.json`, chạy `sync-docs-api.mjs`; `sync-docs-api.test.ts` xanh. Xong 2026-12-25
       (thêm mã 400 của `state`); `check-brand` 0 dòng; `parity/README.md` có dòng cho `partial.test.ts`.
-- [ ] T100 Đóng lượt 2: unit API, parity profile `sync` trên Postgres và `route.test.ts` trên ba vendor ở local;
+- [x] T100 Đóng lượt 2: unit API, parity profile `sync` trên Postgres và `route.test.ts` trên ba vendor ở local;
       `typecheck` và `lint` của `api`, `parity-tests`; commit, CI xanh (job `parity`, `guard-differences`, `quality`).
       Phần local xong 2026-12-25: unit `apps/api` 435 file, 5080 test xanh với ngưỡng coverage; parity `src/sync` trên
       Postgres với profile `sync` 9 file, 39 test xanh; `route.test.ts` xanh trên Postgres, MySQL, SQLite; `typecheck`
-      và `lint` của `api`, `parity-tests` xanh; test tài liệu của web (8 file, 160 test) xanh. Commit trên máy. CÒN LẠI:
-      push và CI.
+      và `lint` của `api`, `parity-tests` xanh; test tài liệu của web (8 file, 160 test) xanh. Push 7f3ed005 (cùng 6a3f3b8d) 2026-12-25:
+      CI 51707818579 xanh ngay lượt đầu, 25 job gồm `publish`; `partial.test.ts` và `route.test.ts` xanh ở `parity`
+      Postgres phần 1, `route.test.ts` xanh ở `parity` MySQL và SQLite.
 
 ### Lượt 3: web và tài liệu
 
