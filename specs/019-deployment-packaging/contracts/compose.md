@@ -57,5 +57,10 @@ Domain riêng (`lb/separate-domain.conf`):
 | 8091 (8081) | còn lại | `upstream bo_pool { backoffice-api:8055 resolve; }` |
 
 Chung cho mọi `location` proxy: `proxy_http_version 1.1`, không `keepalive` tới upstream, `proxy_next_upstream error
-timeout http_503` (503 chỉ thử lại request idempotent, mặc định nginx; thêm 2026-10-20), `client_max_body_size 0`, `proxy_request_buffering off`, `proxy_read_timeout 300s`, header `Host`,
+timeout http_503` (503 chỉ thử lại request idempotent, mặc định nginx; thêm 2026-10-20), `client_max_body_size 0`, `proxy_read_timeout 300s`, header `Host`,
 `X-Forwarded-For`, `X-Forwarded-Proto` (FR-035, FR-051).
+
+Sửa 2026-12-25 (chủ dự án): bỏ `proxy_request_buffering off`, `lb` đệm body như mặc định của nginx. Lý do đo được
+(CI 51759052343, dựng lại trên máy với hai file cấu hình thật): `error_page 502 504 = @retry` gửi lại request, và khi
+không đệm thì lần gửi lại chỉ mang phần body nginx đã đọc (9048 trên 8388608 byte), replica chờ phần còn lại tới hết
+`proxy_read_timeout`. Giá phải trả: body được ghi tạm ra đĩa của `lb` trước khi chuyển tới replica.

@@ -13,7 +13,8 @@ thứ tự khởi động của 019 giữ nguyên; chỉ `lb`, env của hai ser
 | ngẫu nhiên | — | — | mỗi replica `backoffice-api` (`docker compose port --index <i> backoffice-api 8055`) |
 
 - Upstream của domain B không có `directus`. Các chỉ thị proxy của 019 (`proxy_next_upstream error timeout http_503`,
-  `proxy_connect_timeout 1s`, `client_max_body_size 0`, `proxy_request_buffering off`, `proxy_read_timeout 300s`,
+  `proxy_connect_timeout 1s`, `client_max_body_size 0`, `proxy_read_timeout 300s` (từ 2026-12-25 không còn
+  `proxy_request_buffering off`: xem ghi chú ở `contracts/compose.md` của 019),
   header `Host`, `X-Forwarded-For`, `X-Forwarded-Proto`, `Connection ""`, `error_page 502 504 = @retry`) giữ nguyên ở
   domain B (FR-002: FR-051, FR-035 của 019).
 - Không còn `location` riêng cho `/extensions/sources/`, `/permissions/me`, `/backoffice/` (FR-009): ba path đó đi

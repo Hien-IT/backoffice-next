@@ -275,7 +275,10 @@ Khoảng trễ để load balancer gỡ replica ra trước khi nó ngừng nh�
   (`proxy_next_upstream error timeout http_503`; với 503 chỉ request idempotent như mặc định nginx, cho replica vừa bật
   lại còn đang "nguội" bị pressure limiter từ chối), cắt nhanh kết nối tới IP của replica đã dừng
   (`proxy_connect_timeout 1s`), không loại server sau lỗi (`max_fails=0`) và chọn lại một lần khi chính nginx sinh
-  502/504 (`error_page ... @retry`, lúc DNS chưa kịp bỏ IP của replica đã dừng); `stop_grace_period: 30s`.
+  502/504 (`error_page ... @retry`, lúc DNS chưa kịp bỏ IP của replica đã dừng); `stop_grace_period: 30s`. Vì có
+  `@retry`, `lb` đệm body của request (mặc định của nginx, từ 2026-12-25): body được ghi tạm ra đĩa của `lb` rồi mới
+  chuyển tới replica. Khi không đệm, lần gửi lại chỉ mang phần body nginx đã đọc và replica chờ phần còn lại tới hết
+  `proxy_read_timeout` (một chunk TUS sau khi replica dừng, CI 51759052343).
 
 Thời hạn tắt máy phải lớn hơn khoảng trễ + `SERVER_SHUTDOWN_TIMEOUT` + thời gian đóng kết nối. Request dài hơn
 `SERVER_SHUTDOWN_TIMEOUT` (export lớn, chunk TUS chậm) bị cắt khi tắt replica, giống Directus: tăng biến này trong cấu
