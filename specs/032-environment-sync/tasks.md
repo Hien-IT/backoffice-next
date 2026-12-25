@@ -566,9 +566,12 @@ trước khi sang lượt sau. Test viết trước và đỏ.
       `docs:shots`.
 - [x] T109 Tài liệu: Status và dòng bổ sung của `spec.md`, `contracts/*`, `CLAUDE.md` (Recent Changes, dòng 032 của
       Active Technologies), `SPECKIT-GUIDE.md` (ghi chú của 032).
-- [ ] T110 Đóng lượt 3: unit và browser test của web, `typecheck`, `lint` (gồm `check-raw-colors`, `check-brand`),
+- [x] T110 Đóng lượt 3: unit và browser test của web, `typecheck`, `lint` (gồm `check-raw-colors`, `check-brand`),
       xem trang thật sáng, tối và 360 px; commit, CI xanh (E2E ba cấu hình).
-      Trạng thái 2026-12-25: đã chạy trên máy và commit; chưa đẩy, CI chưa chạy (chờ chủ dự án).
+      Đóng 2026-12-25: đẩy `262a7600`, CI 51734381634 xanh ở lần chạy thứ hai, 25 job gồm `publish`. Lần đầu
+      `quality` đỏ vì một test unit hết 5 giây (`DocsRoute.test.ts`, trang API lớn nhất: 5,8 giây dưới coverage; sửa
+      ở `604388e9`, test được 20 giây) và `e2e-web (proxy-api, 4/4)` bị hủy do bước `playwright install` mất 80 phút;
+      hai job chạy lại đều xanh. `responsive.spec.ts` với trang xuất chạy trong `e2e-web` của run này.
 - [x] T111 (thêm ở lượt 3 theo câu trả lời "API trả thêm tên" của chủ dự án 2026-12-25) `missing` trên dòng bị chặn:
       `api/sync/diff.ts`, `types.ts`, `diff.test.ts` (đỏ trước), parity `sync/partial.test.ts`, `contracts/api.md`,
       tài liệu API (`supplement/backoffice.yaml`, `en.json`, file sinh ra); web `SyncRowItem.vue` + chuỗi
