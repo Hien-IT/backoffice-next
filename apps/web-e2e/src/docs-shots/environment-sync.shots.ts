@@ -1,6 +1,6 @@
 // Spec 033 (T087): the screenshots of the guide page `guides/environment-sync`.
 import { expect, ready, shot, test } from './shot.js';
-import { SOURCE_TOKEN, SOURCE_URL } from './seed.js';
+import { COLLECTION, SOURCE_TOKEN, SOURCE_URL } from './seed.js';
 import { L } from './lang.js';
 
 test('environment sync', async ({ signedIn: page }) => {
@@ -18,5 +18,8 @@ test('environment sync', async ({ signedIn: page }) => {
 test('environment export', async ({ signedIn: page }) => {
 	await ready(page, '/settings/sync/export');
 	await expect(page.getByRole('button', { name: L('Xuất'), exact: true })).toBeVisible();
+	// Spec 032 (D-214.3): the data model of some collections only.
+	await page.getByRole('radio', { name: L('Chỉ các collection đã chọn') }).click();
+	await page.getByTestId('sync-collection-picker').getByRole('checkbox', { name: COLLECTION }).click();
 	await shot(page, 'environment-sync-2');
 });

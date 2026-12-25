@@ -162,7 +162,11 @@ export function useSync() {
 			file.value = { name: picked.name, content };
 
 			// An export of some groups only: compare those, a group the file lacks is refused by the API.
-			const inFile = GROUP_KEYS.filter((group) => content?.data?.state?.[group] !== undefined);
+			// D-214.3: the data model of some collections sits under `schema_partial`.
+			const state = content?.data?.state;
+			const inFile = GROUP_KEYS.filter(
+				(group) => state?.[group] !== undefined || (group === 'schema' && state?.['schema_partial'] !== undefined),
+			);
 			if (inFile.length > 0) groups.value = inFile;
 		} catch {
 			error.value = { errors: [{ extensions: { reason: 'The file is not an environment export' } }] };

@@ -74,6 +74,16 @@ const visibleRows = (group: string) => rows.value.filter((r) => r.group === grou
 const shownGroups = computed(() => comparedGroups.value.filter((g) => visibleRows(g).length > 0));
 const emptyGroups = computed(() => comparedGroups.value.filter((g) => visibleRows(g).length === 0));
 
+// D-214.3 (FR-052): with a file that holds a part of the data model, the collections that were compared.
+const scopeNote = computed(() => {
+	const scope = compared.value?.schema_scope;
+	if (!scope) return undefined;
+	const all = t('sync_schema_scope', { count: scope.length, names: scope.join(', ') });
+	if (scope.length <= 10) return { text: all, title: all };
+	const names = t('sync_schema_scope_more', { names: scope.slice(0, 10).join(', '), count: scope.length - 10 });
+	return { text: t('sync_schema_scope', { count: scope.length, names }), title: all };
+});
+
 async function compare() {
 	await sync.compare();
 	if (phase.value !== 'compared' || error.value) return;
@@ -214,6 +224,7 @@ async function confirm() {
 								:state="sync.groupState(group)"
 								:is-locked="sync.isLocked"
 								:disabled="busy"
+								:note="group === 'schema' ? scopeNote : undefined"
 								@toggle="sync.toggle"
 								@toggle-group="sync.toggleGroup(group, $event)"
 							/>
@@ -223,6 +234,14 @@ async function confirm() {
 								data-testid="sync-empty-groups"
 							>
 								{{ t('sync_groups_no_rows', { groups: emptyGroups.map((g) => t(`sync_group_${g}`)).join(', ') }) }}
+							</p>
+							<p
+								v-if="scopeNote && emptyGroups.includes('schema')"
+								class="m-0 text-theme-xs wrap-anywhere text-gray-500 dark:text-gray-400"
+								:title="scopeNote.title"
+								data-testid="sync-scope"
+							>
+								{{ scopeNote.text }}
 							</p>
 						</div>
 					</template>

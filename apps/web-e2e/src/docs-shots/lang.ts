@@ -86,6 +86,7 @@ const EN: Record<string, string> = {
 	'Token admin của nguồn': 'Admin token of the source',
 	'So sánh': 'Compare',
 	Xuất: 'Export',
+	'Chỉ các collection đã chọn': 'Only the chosen collections',
 	'Content: tìm kiếm, Import, Export': 'Content: Search, Import, Export',
 	Index: 'Indexes',
 	'Tải extension lên': 'Upload extension',

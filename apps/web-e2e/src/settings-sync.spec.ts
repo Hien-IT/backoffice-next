@@ -4,7 +4,8 @@
 // API: compare, tick a flow and a collection, confirm, see them in the target; reload empties the form; tick a delete,
 // the confirm dialog names it with a danger button, and it is gone after the apply. Owner change 2026-12-24: after a
 // comparison the form is one line with the source ("Change source" brings it back) and a row opens what applying it
-// changes under itself.
+// changes under itself. D-214.3 (2026-12-25): the export page takes some collections of the data model; a comparison by
+// such a file is about those collections only and the page names them.
 import type { APIRequestContext, Page } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
@@ -242,4 +243,54 @@ test('D-214.2: this environment exports to a JSON file; an export file of the so
 	});
 	await page.getByRole('button', { name: 'Compare', exact: true }).click();
 	await expect(page.getByText('The file is not an environment export.')).toBeVisible();
+});
+
+test('D-214.3: an export of chosen collections; its file compares those collections only and the page names them', async ({
+	page,
+}, testInfo) => {
+	test.skip(!backoffice, 'the page exists at Backoffice only');
+	test.setTimeout(120_000);
+
+	// The collection is here since the apply of the first test.
+	await open(page);
+	await page.getByRole('link', { name: 'Export this environment' }).click();
+	await page.getByRole('radio', { name: 'Only the chosen collections' }).click();
+	const exportButton = page.getByRole('button', { name: 'Export', exact: true });
+	await expect(exportButton).toBeDisabled();
+
+	const picker = page.getByTestId('sync-collection-picker');
+	await picker.getByRole('searchbox', { name: 'Search collections' }).fill(COLLECTION);
+	await picker.getByRole('checkbox', { name: COLLECTION }).click();
+	await expect(picker.getByTestId('sync-picked')).toContainText('1 of ');
+	expect(await scan(page)).toEqual([]);
+
+	const download = page.waitForEvent('download');
+	await exportButton.click();
+	const file = testInfo.outputPath('partial.json');
+	await (await download).saveAs(file);
+	const { state } = JSON.parse(readFileSync(file, 'utf8')).data;
+	expect(state.schema).toBeUndefined();
+	expect(state.schema_partial.scope).toEqual([COLLECTION]);
+	expect(state.schema_partial.collections.map((row: { collection: string }) => row.collection)).toEqual([COLLECTION]);
+
+	// The collection changes here after the export, so the comparison has a row to show.
+	await api.call('PATCH', `/collections/${COLLECTION}`, { data: { meta: { note: 'changed after the export' } } });
+
+	// Compared by that file: the data model is about that collection only, so the other collections of this environment
+	// are not rows that a tick would delete.
+	await page.goto('/admin/settings/sync');
+	await page.getByRole('radio', { name: 'Export file' }).click();
+	await page.getByTestId('sync-file-input').setInputFiles(file);
+	await expect(page.getByRole('checkbox', { name: 'Data model', exact: true })).toBeChecked();
+	await page.getByRole('button', { name: 'Compare', exact: true }).click();
+	await compared(page);
+
+	const card = page.getByTestId('sync-group').filter({ hasText: 'Data model' });
+	await expect(card.getByTestId('sync-scope')).toHaveText(
+		`Compared only the collections in the file (1): ${COLLECTION}`,
+	);
+	await expect(card.getByText(COLLECTION).first()).toBeVisible();
+	await expect(page.getByRole('tab', { name: 'Different (1)' })).toBeVisible();
+	await expect(page.getByRole('tab', { name: 'Only here (0)' })).toBeVisible();
+	expect(await scan(page)).toEqual([]);
 });

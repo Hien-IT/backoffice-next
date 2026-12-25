@@ -108,6 +108,7 @@ test('no page is wider than the screen', async ({ page }) => {
 		'/settings/extensions',
 		'/settings/custom-apis/+',
 		'/settings/sync',
+		'/settings/sync/export',
 		'/settings/status',
 		'/docs/guides/content',
 	]) {

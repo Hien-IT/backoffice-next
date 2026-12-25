@@ -264,3 +264,47 @@ test('042: Custom APIs rows read the vendor reason; ticking one ticks the policy
 	expect(wrapper.get('[aria-label="Select Sales"]').attributes('aria-checked')).toBe('true');
 	expect(wrapper.get('[aria-label="Select GET /report"]').attributes('disabled')).toBeDefined();
 });
+
+// Spec 032 "Bổ sung 2026-12-25" (D-214.3, FR-050, FR-052): a file that holds the data model of some collections.
+test('D-214.3: the Data model card names the collections compared; a blocked row names what is missing here', async () => {
+	const relation = row('schema/relation:invoices.customer', {
+		selectable: false,
+		reason: 'sync_needs_row',
+		missing: ['schema/collection:customers'],
+	});
+	const partial: SyncDiff = { ...DIFF, groups: ['schema'], rows: [relation], schema_scope: ['invoices', 'orders'] };
+	vi.mocked(apiFetch).mockResolvedValueOnce(answer(200, { data: partial }));
+	const wrapper = await mountPage();
+	await connect(wrapper);
+
+	const scope = 'Compared only the collections in the file (2): invoices, orders';
+	expect(wrapper.get('[data-testid="sync-group"] [data-testid="sync-scope"]').text()).toBe(scope);
+	expect(wrapper.get('[data-testid="sync-row"]').text()).toContain(
+		'Needs collection customers, which this environment does not have',
+	);
+	expect(wrapper.text()).not.toContain('Needs a row that cannot be applied');
+
+	// The filter leaves the card out: the line stays next to "no rows", so it is not read as "all the same".
+	await wrapper.get('input[type="search"]').setValue('nothing');
+	expect(wrapper.find('[data-testid="sync-group"]').exists()).toBe(false);
+	expect(wrapper.get('[data-testid="sync-scope"]').text()).toBe(scope);
+});
+
+test('D-214.3: above ten collections the line names ten and counts the rest; a whole export has no such line', async () => {
+	const names = Array.from({ length: 12 }, (_, i) => `c${String(i).padStart(2, '0')}`);
+	const partial: SyncDiff = { ...DIFF, groups: ['schema'], rows: [row('schema/collection:c00')], schema_scope: names };
+	vi.mocked(apiFetch).mockResolvedValueOnce(answer(200, { data: partial }));
+	const wrapper = await mountPage();
+	await connect(wrapper);
+
+	const line = wrapper.get('[data-testid="sync-scope"]');
+	expect(line.text()).toBe(
+		`Compared only the collections in the file (12): ${names.slice(0, 10).join(', ')} and 2 more`,
+	);
+	expect(line.attributes('title')).toContain('c11');
+
+	vi.mocked(apiFetch).mockResolvedValueOnce(answer(200, { data: DIFF }));
+	const whole = await mountPage();
+	await connect(whole);
+	expect(whole.find('[data-testid="sync-scope"]').exists()).toBe(false);
+});

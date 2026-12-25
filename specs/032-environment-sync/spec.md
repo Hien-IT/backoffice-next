@@ -5,9 +5,10 @@
 **Created**: 2026-11-14
 **Status**: Done 2026-11-14. Implemented in three waves on `main`. Tài liệu 99e69f06 (CI 43494134317 xanh); lượt 1 (API chỉ đọc) 268381f9, lượt 2 (API áp dụng) 6371148b, lượt 3 (web) 4866bc05, đẩy cùng lúc (CI 43503745533 đỏ: browser test xóa `body` khi component còn mount, E2E proxy-directus tìm link Flows dưới `xl`, `settings-parity-ui` so menu ở proxy-api); sửa fe0fd556 (CI 43513301806 đỏ: ca proxy-directus mở Settings trước khi đăng nhập xong; `users-item` US4-6 flaky ở proxy-directus); sửa 237dd5d9 (CI 43521582809: E2E ba cấu hình xanh; parity Postgres full 2 đỏ hai lần vì hết giờ trên runner chậm: `schema/indexes.test.ts` của 030 quá 240 s, lần chạy lại `bootstrap/partial.test.ts` của 021 quá 30 s mặc định); sửa c005b150 (300 s cho ca đó) với CI 43534892284 xanh (parity MySQL reduced: `schema/indexes.test.ts` của 030 lệch thứ tự `/fields` ở Directus một lần, xanh khi chạy lại). Local: unit API 399 file xanh với ngưỡng coverage, unit web xanh, parity `sync/*` 6 file / 26 test trên Postgres (hoàn tác DDL cùng dòng khi lỗi SC-004, Directus cùng DB, chặn tự khóa admin, so sánh cũ, hai lượt áp dụng cùng lúc, token bị thu hồi, không để lại dấu vết nguồn); SC-006 đo 440 ms cho 2.184 dòng. E2E và browser test chỉ chạy ở CI (máy local không có trình duyệt Playwright). Spec, clarify 5 câu, plan, checklist api-compat/security/data-safety, tasks 70, analyze 2026-11-14; D-214, D-214.1 và Q-49 duyệt 2026-11-14 bởi chủ dự án kiêm tech lead.
 **Bổ sung 2026-12-25** (chủ dự án duyệt 2026-12-25: D-214.3, recipe Q-65 và sáu câu hỏi theo đề xuất; lượt 1, API đọc,
-và lượt 2, API áp dụng, parity, tài liệu API, code xong 2026-12-25; lượt 3, web, CHƯA CODE): chọn
+và lượt 2, API áp dụng, parity, tài liệu API, code xong 2026-12-25; lượt 3, web và tài liệu, code xong 2026-12-25 sau
+hai câu trả lời của chủ dự án cùng ngày, xem "Ghi nhận ở lượt 3"): chọn
 collection khi xuất nhóm Data model; FR-046..FR-055 ở mục Clarifications "Bổ sung 2026-12-25"; `contracts/api.md`,
-`contracts/web.md`, `contracts/tests.md` có mục cùng tên; task T085–T110 (Phase 14, ba lượt).
+`contracts/web.md`, `contracts/tests.md` có mục cùng tên; task T085–T111 (Phase 14, ba lượt).
 **Bổ sung 2026-12-24** (chủ dự án, không đổi API, không mã D mới: trang thuộc D-214.1): làm lại phần so sánh của
 trang (dòng nguồn thay form sau khi so sánh, thẻ theo nhóm, cây data model, chi tiết mở dưới dòng); FR-010, FR-011 sửa,
 `contracts/web.md` mục "Bổ sung 2026-12-24", recipe Q-49; ảnh guide `environment-sync-1` vi/en chụp lại 2026-12-25.
@@ -622,12 +623,12 @@ không ra được internet để môi trường mới gọi vào". Không bản
 - Giao diện (bổ sung recipe Q-49, chỉ dùng thành phần có sẵn: `BoRadio`, `BoButton`, ô chọn file ẩn như hộp tải
   extension của 031): chủ dự án kiêm design owner xem lại khi nghiệm thu.
 
-### Bổ sung 2026-12-25 (chủ dự án duyệt 2026-12-25; lượt 1 và 2 xong, lượt 3 chưa code): chọn collection khi xuất nhóm Data model
+### Bổ sung 2026-12-25 (chủ dự án duyệt 2026-12-25; ba lượt code xong 2026-12-25): chọn collection khi xuất nhóm Data model
 
 Yêu cầu của chủ dự án (2026-12-25): "phần Export this environment ở datamodel có thể chọn chỉ export 1 số datamodel
 thôi được không", rồi chọn "Thêm chọn collection: viết phần bổ sung spec 032, chưa code". Chủ dự án kiêm tech lead và
 design owner duyệt cùng ngày: "Duyệt cả sáu đề xuất: ghi duyệt vào spec rồi viết task cho ba lượt; chưa code". Lượt 1
-(API đọc) code xong cùng ngày; task ở `tasks.md` Phase 14 (T085–T110). Không bảng, cột, migration, dependency hay biến môi trường mới.
+(API đọc) code xong cùng ngày; task ở `tasks.md` Phase 14 (T085–T111). Không bảng, cột, migration, dependency hay biến môi trường mới.
 
 Hiện trạng (đọc trong code 2026-12-25, chưa đo lại):
 
@@ -648,6 +649,9 @@ Yêu cầu:
   nay) và "Chỉ các collection đã chọn". Với lựa chọn sau, admin tick trong danh sách mọi collection có mặt trong data
   model được xuất: collection của người dùng, thư mục collection, và collection hệ thống có field do người dùng thêm
   (quyết định 6). Chưa tick collection nào thì không xuất được. Các nhóm khác của trang xuất giữ nguyên.
+  Chủ dự án 2026-12-25 (lượt 3): collection hệ thống chỉ có trong danh sách khi nó có ít nhất một field do admin thêm,
+  tức field có dòng `directus_fields` riêng, không phải field hệ thống và tên không bắt đầu bằng `bo_`. Khi được chọn,
+  file vẫn chứa cả các field `bo_*` của nó. Muốn đồng bộ riêng field `bo_*` thì dùng "Mọi collection".
 - **FR-047**: Phạm vi của một collection được chọn gồm: dòng collection, mọi field của nó, và mọi relation mà
   `collection` (phía "nhiều") là nó. Không gì của collection ngoài phạm vi nằm trong file: không tên, không field, không
   relation. Thư mục (`meta.group`) và collection liên quan KHÔNG tự vào phạm vi (FR-050, quyết định 1).
@@ -666,11 +670,17 @@ Yêu cầu:
   Làm rõ ở lượt 1 (2026-12-25, theo code): relation nhiều-tới-bất-kỳ (M2A) được kiểm từng collection nó cho phép;
   collection hệ thống luôn coi là đích đã có (hai bên cùng phiên bản và migration, FR-005); một tên mà chính dòng đó ở
   đích đang giữ sẵn (ví dụ thư mục cha không đổi) không làm dòng bị chặn.
+  Chủ dự án 2026-12-25 (lượt 3): dòng bị chặn vì đích thiếu thứ nó cần mang thêm `missing`, danh sách id
+  (`<nhóm>/<loại>:<khóa>`) của những thứ đó, cho mọi nhóm; trang ghi tên chúng ("Cần collection customers mà môi
+  trường này chưa có"). Dòng bị chặn vì một dòng khác trong lần so sánh không tick được thì không có `missing` và giữ
+  câu cũ.
 - **FR-051**: Trang xuất PHẢI nêu tên các collection chưa tick mà các collection đã tick dựa vào (collection liên
   quan của relation, collection nối của quan hệ nhiều-nhiều, thư mục) và cho thêm tất cả bằng một thao tác. Không tự
   tick (quyết định 2).
 - **FR-052**: Trang đồng bộ, sau khi so sánh với một file có data model một phần, PHẢI nói rõ nhóm Data model chỉ so
   các collection có trong file và nêu tên chúng, để dòng vắng mặt không bị đọc là "giống nhau".
+  Lượt 3: dòng đó nằm dưới header của thẻ Data model; khi bộ lọc không còn dòng nào của Data model (thẻ không hiện) thì
+  nó đứng ngay sau dòng "không có dòng" cuối trang.
 - **FR-053**: Mọi bước còn lại giữ nguyên: kiểm phiên bản, migration, vendor (FR-005), lọc bảng và cột lạ (FR-006),
   giá trị che (FR-013), hash trên phần đã so (FR-022), khóa, một transaction, việc sau commit. File không được lưu
   (FR-045).
@@ -726,14 +736,16 @@ Yêu cầu:
    nhóm như hôm nay.
 4. So sánh qua URL không có chọn collection ở bổ sung này (FR-055).
 5. Bố cục danh sách chọn (recipe Q-65): như `contracts/web.md` mục "Bổ sung 2026-12-25".
-6. Collection hệ thống có field do người dùng thêm nằm trong danh sách, ghi rõ là "field tự thêm".
+6. Collection hệ thống có field do người dùng thêm nằm trong danh sách, ghi rõ là "field tự thêm". Làm rõ
+   2026-12-25 (lượt 3, chủ dự án chọn "Ẩn khi chỉ có bo_*"): field `bo_*` của migration Backoffice không tính là field
+   do người dùng thêm.
 
 Ghi nhận ở lượt 1 (2026-12-25):
 
 - Mã lỗi của tham số `collections` khi xuất là 400 `INVALID_QUERY`, cùng mã với tên nhóm lạ của `groups` (bản đề xuất
   ghi `INVALID_PAYLOAD`).
 - Trong lượt 1, `apply` với file một phần trả 400 `A partial data model export cannot be applied yet`; lượt 2 đã gỡ.
-- Câu hỏi mở cho chủ dự án, trả lời trước lượt 3 (T104): đo trên một API thật, data model xuất ra có field `bo_*` do
+- Câu hỏi cho chủ dự án (đã trả lời 2026-12-25, xem "Ghi nhận ở lượt 3"): đo trên một API thật, data model xuất ra có field `bo_*` do
   migration của Backoffice thêm trên `directus_collections`, `directus_policies`, `directus_sessions`,
   `directus_settings`, `directus_users`. Theo quyết định 6, năm collection hệ thống đó sẽ có trong danh sách chọn ở
   mọi môi trường với nhãn "field tự thêm", dù admin không thêm field nào. Lượt 1 không chọn gì: API nhận mọi tên có
@@ -748,12 +760,29 @@ Ghi nhận ở lượt 2 (2026-12-25):
 - Đo trong ca parity đó: sau khi lấy một collection mà relation của nó bị chặn (kịch bản 4), field của relation đó hiện
   "khác nhau" ở lần so sánh lại, chỉ khác `schema.foreign_key_table` và `schema.foreign_key_column` (khóa ngoại do
   relation tạo). Cùng hành vi với file cả data model khi áp dụng field mà không áp dụng relation.
-- Chưa khớp FR-050, để chủ dự án quyết trước lượt 3: câu trả lời của `diff` cho một dòng bị chặn chỉ có
+- Chưa khớp FR-050 ở lượt 2 (chủ dự án đã quyết 2026-12-25, xem "Ghi nhận ở lượt 3"): câu trả lời của `diff` cho một dòng bị chặn chỉ có
   `selectable: false` và `reason: "sync_needs_row"`, không có tên collection thiếu (hành vi sẵn có của FR-020 cho mọi
   nhóm; chuỗi hiện tại: "Cần một dòng không áp dụng được"). Muốn trang nêu tên như FR-050 viết thì API phải trả thêm
   tên đó; lượt 2 không thêm.
 - `route.test.ts` (ba vendor): `?collections=` thu hẹp file xuất ở Backoffice, tên lạ và thiếu nhóm `schema` là 400
   `INVALID_QUERY`; Directus 404.
+
+Ghi nhận ở lượt 3 (2026-12-25):
+
+- Hai câu trả lời của chủ dự án trước khi code: (1) "Ẩn khi chỉ có bo_*": collection hệ thống chỉ hiện trong danh sách
+  chọn khi có field do admin thêm (FR-046); (2) "API trả thêm tên": dòng bị chặn có `missing`, trang nêu tên thứ còn
+  thiếu, cho mọi nhóm (FR-050). API, tài liệu API, unit và parity được sửa trong lượt này.
+- Đo trên API thật (Postgres, 2026-12-25): các cột của bảng `backoffice_*` có trong `GET /fields` với `meta: null` và
+  KHÔNG có trong data model xuất ra; lần dựng đầu của danh sách liệt kê cả tám bảng đó với nhãn "field tự thêm". Luật
+  của danh sách vì vậy đòi field có `meta` (dòng `directus_fields`).
+- Đo trên trang thật: nhóm Data model không có dòng "giống nhau" (chỉ có dòng khác biệt), nên với một file một phần
+  không khác gì đích, thẻ Data model không hiện ở mọi tab. Dòng phạm vi vì vậy cũng đứng sau dòng "không có dòng"
+  (FR-052); phần này ngoài bố cục đã duyệt ở `contracts/web.md`, chờ design owner xem.
+- Tên collection đi trong query string: quá 6 000 ký tự thì trang chặn nút Xuất và báo chọn ít hơn hoặc xuất mọi
+  collection (giới hạn dòng request của proxy chưa đo; ghi `shortcut:` trong `SyncExportRoute.vue`).
+- Đã xem trang thật sáng, tối và 360 px (trang xuất và trang đồng bộ, không tràn ngang). E2E `settings-sync.spec.ts`
+  chạy xanh ở 1280 và 768 px trên hai API dựng tạm (cấu hình `dev`); `responsive.spec.ts` cần bộ fixture của parity nên
+  chưa chạy trên máy; ba cấu hình chạy ở CI.
 
 ## Assumptions
 

@@ -308,7 +308,7 @@ Làm theo thứ tự. Mỗi dòng là một lần `/speckit.specify`.
 | 029 | Đăng nhập bằng Passkey (WebAuthn) cho user local; bảng backoffice_passkeys; chỉ Backoffice                      | 003, 012, 015, 022 | BE, FE |
 | 030 | Index ghép, index trigram và tạo index không khóa bảng (bảng backoffice_indexes); chỉ Backoffice               | 006, 016, 022 | BE, FE |
 | 031 | Cài extension bằng gói .tgz tải lên (source upload, thư mục .upload); chỉ Backoffice                           | 020, 025  | BE, FE |
-| 032 | Đồng bộ cấu hình từ môi trường khác (kéo qua URL và token, so sánh và chọn dòng); chỉ Backoffice               | 006, 009, 010, 016, 025, 030, 031 | BE, FE |
+| 032 | Đồng bộ cấu hình từ môi trường khác (kéo qua URL và token, so sánh và chọn dòng); chỉ Backoffice (bổ sung 2026-12-25, D-214.3, recipe Q-65: chọn collection khi xuất nhóm Data model, ba lượt T085–T111 trong `specs/032-environment-sync/tasks.md` Phase 14) | 006, 009, 010, 016, 025, 030, 031 | BE, FE |
 | 033 | Trang tài liệu trong app (`/admin/docs`: hướng dẫn có ảnh, API reference, Configuration); chỉ Backoffice       | 001, 012, 014–032 | FE |
 | 034 | Mật khẩu tạm do admin đặt, bắt đổi mật khẩu khi đăng nhập (cột bo_password_change_required); chỉ Backoffice (xong 2026-12-01, CI 46636904766) | 003, 012, 015, 022, 029, 033 | BE, FE |
 | 035 | Password policy chi tiết (độ mạnh, hết hạn, lịch sử) theo hệ thống và theo access policy; chỉ Backoffice (xong 2026-12-02, CI 46771386223) | 003, 004, 012, 015, 016, 022, 025, 032, 033, 034 | BE, FE |

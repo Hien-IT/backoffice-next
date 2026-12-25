@@ -21,6 +21,8 @@ const props = defineProps<{
 	state: 'all' | 'some' | 'none';
 	isLocked: (row: SyncRow) => boolean;
 	disabled?: boolean;
+	/** D-214.3 (FR-052): a line under the header, with the full text as its `title` (the collections compared). */
+	note?: { text: string; title: string } | undefined;
 }>();
 
 const emit = defineEmits<{
@@ -133,6 +135,15 @@ function toggleNode(node: Node, checked: boolean) {
 				/>
 			</button>
 		</div>
+
+		<p
+			v-if="note"
+			class="m-0 px-4 pb-3 text-theme-xs wrap-anywhere text-gray-500 dark:text-gray-400"
+			:title="note.title"
+			data-testid="sync-scope"
+		>
+			{{ note.text }}
+		</p>
 
 		<ul v-if="open" :id="`${id}-rows`" class="m-0 list-none p-0">
 			<template v-if="tree">

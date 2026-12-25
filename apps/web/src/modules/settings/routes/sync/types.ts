@@ -34,6 +34,8 @@ export interface SyncRow {
 	cascade: string[];
 	selectable: boolean;
 	reason?: string;
+	/** FR-050: `${group}/${kind}:${key}` of what the row needs and this environment lacks. */
+	missing?: string[];
 	impact?: { items?: number; users?: number; files?: number; permissions?: number; active?: boolean };
 }
 
@@ -48,6 +50,8 @@ export interface SyncDiff {
 	source: SyncInfo;
 	groups: GroupKey[];
 	rows: SyncRow[];
+	/** D-214.3 (FR-052): the collections the data model was compared for, with a file that holds a part of it. */
+	schema_scope?: string[];
 }
 
 export interface SyncResult {

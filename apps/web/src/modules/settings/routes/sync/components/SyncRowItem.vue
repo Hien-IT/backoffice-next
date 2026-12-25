@@ -51,7 +51,20 @@ const summary = computed(() => {
 	return labels.length > 3 ? `${labels.slice(0, 3).join(', ')} +${labels.length - 3}` : labels.join(', ');
 });
 
-const note = computed(() => (props.row.reason ? t(props.row.reason) : props.locked ? t('sync_deleted_with') : ''));
+// FR-050: a row blocked by something this environment lacks names it ("collection customers").
+const missing = computed(() =>
+	(props.row.missing ?? [])
+		.map((id) => {
+			const kind = id.slice(id.indexOf('/') + 1, id.indexOf(':'));
+			return `${t(`sync_kind_${kind}`).toLocaleLowerCase()} ${id.slice(id.indexOf(':') + 1)}`;
+		})
+		.join(', '),
+);
+
+const note = computed(() => {
+	if (missing.value) return t('sync_needs_missing', { names: missing.value });
+	return props.row.reason ? t(props.row.reason) : props.locked ? t('sync_deleted_with') : '';
+});
 
 // Badge "light" recipe; BoChip keeps its own gray under a color class, so the state colors were lost (measured).
 const CHIP: Record<SyncRow['state'], string> = {
@@ -120,7 +133,7 @@ const CHIP: Record<SyncRow['state'], string> = {
 					>
 						{{ summary }}
 					</span>
-					<span v-if="note" class="block text-theme-xs text-gray-500 dark:text-gray-400">{{ note }}</span>
+					<span v-if="note" class="block text-theme-xs wrap-anywhere text-gray-500 dark:text-gray-400">{{ note }}</span>
 				</span>
 				<BoIcon
 					v-if="expandable"

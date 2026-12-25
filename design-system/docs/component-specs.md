@@ -2244,6 +2244,38 @@ approved by the owner and design owner on 2026-10-21 (SC-008, T201). Tokens and 
   SyncRowItem,SyncChanges,SyncConfirmDialog,SyncResult}.vue`, `composables/use-environment-sync.ts`. No new
   component, no new color pair, no new dependency.
 
+### Collections of an environment export (Q-65; spec 032, D-214.3, no Directus counterpart)
+
+Design owner 2026-12-25 (layout of `specs/032-environment-sync/contracts/web.md` "Bổ sung 2026-12-25"). Existing
+components only, no new color pair.
+
+- Export page, right under the group fieldset, only while the Data model group is ticked: a BoRadio
+  `sync_export_collections` with `sync_export_collections_all` (the default: the file as before) and
+  `sync_export_collections_some`, two columns.
+- With the second choice, a bordered block (`rounded-xl border border-gray-200 dark:border-gray-800`, `role="group"`
+  labelled by the radio label). Its head row (`border-b`, outside the scroll area, so it stays in place): a BoInput
+  `type="search"` `sync_export_collections_search` (`max-w-xs`) and the count `sync_export_collections_count`
+  (`text-theme-xs text-gray-500`, `aria-live="polite"`). Under it the list scrolls (`max-h-80 overflow-y-auto
+  custom-scrollbar`): one BoCheckbox per collection in the order of the Data Model tree, a collection inside a folder
+  indented 1.25rem per level, with the collection icon (`sm`, gray-500) and its key in `font-mono text-xs
+  wrap-anywhere`. System collections with a field an admin added come last with `sync_export_collections_custom_fields`
+  in `text-theme-xs text-gray-500` after the key; a system collection whose only extra fields are the `bo_*` ones of
+  Backoffice is not listed (owner 2026-12-25). A search without a match shows `no_results`.
+- Under the block, while a chosen collection uses one that is not chosen (the other side of a relation, a junction
+  collection, its folder): an info BoNotice `sync_export_related` naming them, with a secondary `sm` BoButton
+  `sync_export_related_add`. Nothing is ticked on its own.
+- Export is disabled while the second choice has no collection ticked, and while the chosen names are too many for
+  one request (a danger BoNotice `sync_export_collections_too_many`).
+- Sync page, after a comparison with such a file: one line under the header of the Data model card
+  (`px-4 pb-3 text-theme-xs text-gray-500 dark:text-gray-400`), `sync_schema_scope` with the names; above ten names
+  `sync_schema_scope_more` and every name in `title`. The same line follows `sync_groups_no_rows` when the filter
+  leaves the Data model card out, so "no rows" is not read as "the whole data model is the same".
+- A row that cannot be ticked because this environment lacks what it needs names it in its second line
+  (`sync_needs_missing`: the kind in lower case and the key); other blocked rows keep `sync_needs_row`.
+- Keyboard: radio, search, each checkbox and the add button are tab stops; the list scrolls with the focus.
+- Built: `modules/settings/routes/sync/components/SyncCollectionPicker.vue`, `SyncExportRoute.vue`, `SyncRoute.vue`,
+  `components/{SyncGroup,SyncRowItem}.vue`.
+
 ### Documentation area (Q-50; spec 033, D-215, no Directus counterpart)
 
 Approved by the owner on 2026-11-17 (option A: inside the app shell; body text `text-base`; one dark code block palette

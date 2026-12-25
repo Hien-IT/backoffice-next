@@ -340,6 +340,20 @@ export default {
 	sync_export_warning:
 		'File chứa vai trò, quyền, flow và cài đặt của môi trường này. Giữ file như một bí mật và xóa sau khi dùng.',
 	sync_error_file: 'File không phải là file xuất môi trường.',
+	// Spec 032 "Bổ sung 2026-12-25" (D-214.3, recipe Q-65): the collections of an export.
+	sync_export_collections: 'Collection của Data model',
+	sync_export_collections_all: 'Mọi collection',
+	sync_export_collections_some: 'Chỉ các collection đã chọn',
+	sync_export_collections_search: 'Tìm collection',
+	sync_export_collections_count: 'Đã chọn {selected} / {total}',
+	sync_export_collections_custom_fields: 'field tự thêm',
+	sync_export_collections_too_many: 'Quá nhiều collection cho một lần xuất. Hãy chọn ít hơn, hoặc xuất mọi collection.',
+	sync_export_related:
+		'Các collection đã chọn còn dùng: {names}. Relation tới collection mà đích chưa có sẽ không áp dụng được ở đó.',
+	sync_export_related_add: 'Thêm {count} collection',
+	sync_schema_scope: 'Chỉ so các collection có trong file ({count}): {names}',
+	sync_schema_scope_more: '{names} và {count} collection khác',
+	sync_needs_missing: 'Cần {names} mà môi trường này chưa có',
 	sync_error_file_group: 'File không có nhóm "{group}". Bỏ tick nhóm đó, hoặc xuất lại ở nguồn.',
 	// Spec 033 (D-215, Q-50): khu tài liệu.
 	docs_guides: 'Hướng dẫn',

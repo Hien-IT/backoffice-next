@@ -541,33 +541,38 @@ trước khi sang lượt sau. Test viết trước và đỏ.
 
 ### Lượt 3: web và tài liệu
 
-- [ ] T101 [P] `ss/components/SyncCollectionPicker.test.ts` và `.browser.test.ts` (đỏ): tìm theo tên, dòng "Đã chọn n /
+- [x] T101 [P] `ss/components/SyncCollectionPicker.test.ts` và `.browser.test.ts` (đỏ): tìm theo tên, dòng "Đã chọn n /
       m", thông báo collection liên quan chưa chọn và nút thêm (FR-051), collection hệ thống có field tự thêm ở cuối;
       bàn phím (Tab, Space), axe sáng và tối.
-- [ ] T102 [P] `ss/SyncExportRoute.test.ts`, `ss/use-sync.test.ts`, `ss/SyncRoute.test.ts` (đỏ): radio chỉ hiện khi nhóm
+- [x] T102 [P] `ss/SyncExportRoute.test.ts`, `ss/use-sync.test.ts`, `ss/SyncRoute.test.ts` (đỏ): radio chỉ hiện khi nhóm
       Data model được tick (FR-046); URL xuất có `&collections=`; nút Xuất disabled khi chưa tick collection nào; `pickFile()`
       tick nhóm Data model với `schema_partial`; dòng phạm vi trong thẻ Data model khi có `schema_scope` (FR-052).
-- [ ] T103 Recipe Q-65 vào `design-system/docs/component-specs.md` (bố cục đã duyệt 2026-12-25, `contracts/web.md`),
+- [x] T103 Recipe Q-65 vào `design-system/docs/component-specs.md` (bố cục đã duyệt 2026-12-25, `contracts/web.md`),
       trước thành phần.
-- [ ] T104 (hỏi chủ dự án trước: đo 2026-12-25 trên API thật, snapshot có field `bo_*` của migration Backoffice trên
+- [x] T104 (chủ dự án trả lời 2026-12-25: "Ẩn khi chỉ có bo_*"; câu hỏi là: đo 2026-12-25 trên API thật, snapshot có field `bo_*` của migration Backoffice trên
       `directus_collections`, `directus_policies`, `directus_sessions`, `directus_settings`, `directus_users`, nên theo
       quyết định 6 năm collection hệ thống đó hiện trong danh sách ở mọi môi trường với nhãn "field tự thêm")
       `ss/components/SyncCollectionPicker.vue`: `BoRadio`, khối cuộn có `role="group"`, `BoInput type="search"`,
       `BoCheckbox` theo thứ tự cây của Data Model, `BoNotice` collection liên quan (tính từ relations store). Xanh T101.
-- [ ] T105 `ss/SyncExportRoute.vue` (gắn picker, `collections` trong URL), `ss/use-sync.ts` (`pickFile`),
+- [x] T105 `ss/SyncExportRoute.vue` (gắn picker, `collections` trong URL), `ss/use-sync.ts` (`pickFile`),
       `ss/types.ts` (`schema_scope`), `ss/SyncRoute.vue` và `ss/components/SyncGroup.vue` (dòng phạm vi). Xanh T102.
-- [ ] T106 Chuỗi en-US/vi-VN (mười khóa `sync_export_collections*`, `sync_export_related*`, `sync_schema_scope*`;
+- [x] T106 Chuỗi en-US/vi-VN (mười khóa `sync_export_collections*`, `sync_export_related*`, `sync_schema_scope*`;
       "collection" giữ tiếng Anh); `web/lang/overlay.test.ts` xanh.
-- [ ] T107 E2E `e2e/settings-sync.spec.ts`: xuất một collection, so sánh bằng file đó, collection khác của đích không
+- [x] T107 E2E `e2e/settings-sync.spec.ts`: xuất một collection, so sánh bằng file đó, collection khác của đích không
       hiện và trang nêu phạm vi; `e2e/responsive.spec.ts`: thêm `/settings/sync/export` (360 px). Kiểm
       `web/test-utils/fetch.ts` và `e2e/helpers/allowed-paths.ts` (dòng 245 khớp theo path, không theo query).
-- [ ] T108 Hướng dẫn trong app `guides/environment-sync.md` vi/en (mục "Khi đích không gọi được tới nguồn": chọn
+- [x] T108 Hướng dẫn trong app `guides/environment-sync.md` vi/en (mục "Khi đích không gọi được tới nguồn": chọn
       collection, collection liên quan, đích chỉ so trong phạm vi); chụp lại `environment-sync-2.png` vi và en bằng
       `docs:shots`.
-- [ ] T109 Tài liệu: Status và dòng bổ sung của `spec.md`, `contracts/*`, `CLAUDE.md` (Recent Changes, dòng 032 của
+- [x] T109 Tài liệu: Status và dòng bổ sung của `spec.md`, `contracts/*`, `CLAUDE.md` (Recent Changes, dòng 032 của
       Active Technologies), `SPECKIT-GUIDE.md` (ghi chú của 032).
 - [ ] T110 Đóng lượt 3: unit và browser test của web, `typecheck`, `lint` (gồm `check-raw-colors`, `check-brand`),
       xem trang thật sáng, tối và 360 px; commit, CI xanh (E2E ba cấu hình).
+      Trạng thái 2026-12-25: đã chạy trên máy và commit; chưa đẩy, CI chưa chạy (chờ chủ dự án).
+- [x] T111 (thêm ở lượt 3 theo câu trả lời "API trả thêm tên" của chủ dự án 2026-12-25) `missing` trên dòng bị chặn:
+      `api/sync/diff.ts`, `types.ts`, `diff.test.ts` (đỏ trước), parity `sync/partial.test.ts`, `contracts/api.md`,
+      tài liệu API (`supplement/backoffice.yaml`, `en.json`, file sinh ra); web `SyncRowItem.vue` + chuỗi
+      `sync_needs_missing`.
 
 ## Dependencies & Execution Order
 
@@ -580,7 +585,7 @@ trước khi sang lượt sau. Test viết trước và đỏ.
   transaction và `afterCommit`), **US4 (7)** sau 5 (xóa dùng cùng service), **US5 phía ghi (8)** cuối lượt 2.
 - **Lượt 3** chỉ bắt đầu sau T043. **Phase 9** trước 10; **Phase 11** sau 9–10; **Phase 12** cuối.
 - Trong mỗi story: test ([P]) viết trước và đỏ → implementation → parity hoặc E2E.
-- **Phase 14** (bổ sung 2026-12-25): lượt 1 (T085–T095) → lượt 2 (T096–T100) → lượt 3 (T101–T110). T089 trước T090–T093;
+- **Phase 14** (bổ sung 2026-12-25): lượt 1 (T085–T095) → lượt 2 (T096–T100) → lượt 3 (T101–T111). T089 trước T090–T093;
   T094 cùng commit với code đầu tiên của lượt 1; T098 sau T092; T103 trước T104; T108 sau T105 (ảnh chụp trang thật).
 
 ## Parallel Example: Phase 2

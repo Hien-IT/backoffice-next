@@ -134,6 +134,12 @@ test('D-214.2: an export file is the source of compare and apply, in its own med
 	// The groups to compare follow what the file holds (an export of some groups only).
 	expect(api.groups.value).toEqual(['flows']);
 
+	// D-214.3: the data model of some collections sits under `schema_partial`; the group is ticked all the same.
+	const partial = { data: { info: {}, state: { schema_partial: { scope: ['orders'] }, folders: [] } } };
+	await api.pickFile(picked(JSON.stringify(partial)));
+	expect(api.groups.value).toEqual(['schema', 'folders']);
+	await api.pickFile(picked(JSON.stringify(content)));
+
 	vi.mocked(apiFetch).mockResolvedValueOnce(answer(200, { data: DIFF }));
 	await api.compare();
 	api.toggle(DIFF.rows[0]!, true);

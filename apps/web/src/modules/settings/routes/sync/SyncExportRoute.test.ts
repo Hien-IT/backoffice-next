@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { apiFetch } from '../../../../api/sdk.ts';
 import { translateAPIError } from '../../../../lang/index.ts';
 import { mountLayout } from '../../../../test-utils/layout.ts';
+import { useCollectionsStore } from '../../../../stores/collections.ts';
 import { saveResponse } from '../../../../utils/save-response.ts';
 import SyncExportRoute from './SyncExportRoute.vue';
 
@@ -69,4 +70,47 @@ test('exports the ticked groups as a JSON file; no group disables the button; an
 
 	for (const box of wrapper.findAll('[role="checkbox"][aria-checked="true"]')) await box.trigger('click');
 	expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined();
+});
+
+// Spec 032 "Bổ sung 2026-12-25" (D-214.3, FR-046): the collections of the data model to export.
+test('D-214.3: only the chosen collections go into the URL; none ticked disables Export; no Data model, no choice', async () => {
+	const { wrapper } = await mountLayout(SyncExportRoute, {
+		path: '/settings/sync/export',
+		beforeMount: (pinia) => {
+			const store = useCollectionsStore(pinia);
+			store.collections = ['orders', 'order items'].map((collection) =>
+				store.prepareCollectionForApp({ collection, meta: { collection, group: null }, schema: {} } as never),
+			);
+		},
+	});
+	await flushPromises();
+
+	const submit = () => wrapper.get('button[type="submit"]');
+	const radios = () => wrapper.findAll('[role="radio"]');
+	const url = async () => {
+		vi.mocked(apiFetch).mockResolvedValueOnce({} as Response);
+		await wrapper.get('form').trigger('submit');
+		await flushPromises();
+		return vi.mocked(apiFetch).mock.calls.at(-1)![0] as string;
+	};
+
+	// Every collection is the default: the URL is the one of before.
+	expect(radios()).toHaveLength(2);
+	expect(await url()).not.toContain('collections');
+
+	await radios()[1]!.trigger('click');
+	expect(submit().attributes('disabled')).toBeDefined();
+	await wrapper.get('form').trigger('submit');
+	expect(apiFetch).toHaveBeenCalledTimes(1);
+
+	for (const box of wrapper.findAll('[data-testid="sync-collection-picker"] [role="checkbox"]')) {
+		await box.trigger('click');
+	}
+	expect(submit().attributes('disabled')).toBeUndefined();
+	expect(await url()).toMatch(/groups=schema,flows,.*&collections=order%20items,orders$/);
+
+	// Without the Data model group the choice goes away and so does the parameter.
+	await wrapper.get('[role="checkbox"]').trigger('click');
+	expect(radios()).toHaveLength(0);
+	expect(await url()).not.toContain('collections');
 });

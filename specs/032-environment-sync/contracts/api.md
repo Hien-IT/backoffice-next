@@ -102,7 +102,7 @@ Không dòng log mới chứa URL, token hay nội dung cấu hình. Một dòng
 
 Lệch phiên bản, migration, vendor: cùng `reason` như nguồn gọi qua URL.
 
-## Bổ sung 2026-12-25 (duyệt 2026-12-25; lượt 1 và 2 xong): chọn collection của nhóm Data model (D-214.3)
+## Bổ sung 2026-12-25 (duyệt 2026-12-25; ba lượt xong): chọn collection của nhóm Data model (D-214.3)
 
 Spec: FR-046..FR-055; task T085–T100 (`tasks.md` Phase 14, lượt 1 và 2).
 
@@ -132,6 +132,11 @@ Spec: FR-046..FR-055; task T085–T100 (`tasks.md` Phase 14, lượt 1 và 2).
   của data model đầy đủ của đích (thư mục không có bảng), hoặc là collection hệ thống (`directus_*`, `backoffice_*`).
   Tên mà chính dòng đó ở đích đang giữ sẵn thì bỏ qua (một tên treo ở đích không chặn thay đổi khác của dòng).
 - Câu trả lời của `diff` thêm `schema_scope: string[]` khi file có `schema_partial` (FR-052); không có thì vắng.
+- Dòng của `diff` (lượt 3, chủ dự án 2026-12-25, FR-050): dòng bị chặn vì phụ thuộc mà đích chưa có và không nằm trong
+  lần so sánh (marker `?<id>`) có thêm `missing: string[]`, các id `<nhóm>/<loại>:<khóa>` đó, không trùng, cho mọi
+  nhóm (`schema/collection:customers`, `folders/folder:<id>`, `access/policy:<id>`...). `selectable: false` và
+  `reason: "sync_needs_row"` giữ nguyên. Dòng bị chặn vì một dòng phụ thuộc hoặc cascade không tick được thì không có
+  `missing`. Dòng tick được không có khóa này.
 - `apply` (lượt 2, xong; lượt 1 từ chối file một phần): delta của các dòng được tick tính trên hai snapshot đã thu hẹp
   (`selectSchemaDiff`); `compare()` trả thêm `targetSchema` (data model đầy đủ của đích) và `applySchema()` chuyển nó cho `applyDiff`, nên `applyDiff` vẫn nhận
   snapshot đích ĐẦY ĐỦ như hôm nay, vì nó dò thư mục cha của một collection mới trong snapshot hiện tại

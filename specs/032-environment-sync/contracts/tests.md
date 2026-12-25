@@ -90,7 +90,7 @@ và thời gian hiện bảng; ghi vào research "Kết quả lượt 1" và ch�
 Không có trong CI: ảnh `environment-sync-1.png` (form có thêm lựa chọn nguồn và link xuất) và `environment-sync-2.png`
 (trang xuất) của hướng dẫn, vi và en, chụp bằng `docs:shots` (đã chụp 2026-12-02).
 
-## 7. Bổ sung 2026-12-25 (duyệt 2026-12-25; unit API và parity của lượt 1, 2 đã có): chọn collection của nhóm Data model
+## 7. Bổ sung 2026-12-25 (duyệt 2026-12-25; test của ba lượt đã có): chọn collection của nhóm Data model
 
 - Unit `apps/api`: hàm thu hẹp snapshot theo `scope` (`scope.test.ts`: collection, field, relation; collection hệ thống chỉ có field;
   thư mục; `namesWithoutRows`); `source.test.ts` (ba file sai của FR-054; file `schema` cũ vẫn qua; `filterState`
@@ -111,8 +111,16 @@ Không có trong CI: ảnh `environment-sync-1.png` (form có thêm lựa chọn
   relation bị chặn và khóa ngoại của field đó; thay đổi ngoài phạm vi không đổi hash, thay đổi trong phạm vi làm
   `apply` bị từ chối; ba file sửa tay của FR-054. `sync/route.test.ts` (mọi vendor): `?collections=` ở Backoffice,
   `GET /backoffice/sync/state?collections=` vẫn 404 ở Directus (D-214).
-- Unit và browser `apps/web`: `SyncCollectionPicker` (tìm, đếm, gợi ý liên quan, axe), `SyncExportRoute.test.ts` (URL có
-  `collections`), `use-sync.test.ts` (`pickFile` với `schema_partial`), `SyncRoute.test.ts` (dòng phạm vi).
-- E2E `settings-sync.spec.ts`: xuất một collection, so sánh bằng file đó, collection khác của đích không hiện.
+- Unit và browser `apps/web`: `SyncCollectionPicker` (thứ tự của Data Model, collection hệ thống chỉ khi có field do
+  admin thêm: field `bo_*` và cột không có dòng field không tính; tìm, đếm, gợi ý liên quan không gồm collection hệ
+  thống, nút thêm; browser: axe sáng và tối, Tab và Space, key 60 ký tự không làm tràn ở 20rem),
+  `SyncExportRoute.test.ts` (URL có `collections`, nút Xuất disabled khi chưa tick, bỏ nhóm Data model thì bỏ tham
+  số), `use-sync.test.ts` (`pickFile` với `schema_partial`), `SyncRoute.test.ts` (dòng phạm vi trong thẻ và sau dòng
+  "không có dòng", trên mười tên, tên thứ còn thiếu của dòng bị chặn).
+- `missing` (FR-050): `diff.test.ts` (dòng relation và dòng permission bị chặn nêu `schema/collection:<tên>`; dòng tick
+  được không có khóa này), parity `sync/partial.test.ts` (dòng relation của kịch bản 4).
+- E2E `settings-sync.spec.ts`: xuất một collection trên trang, đổi ghi chú của nó ở đích, so sánh bằng file đó: thẻ
+  Data model nêu phạm vi, một dòng "khác nhau", không dòng "chỉ ở đây" nào (collection khác của đích không hiện); axe.
+  `responsive.spec.ts`: `/settings/sync/export` trong danh sách 360 px.
 - Không đo hiệu năng: không đường đọc hay ghi mới.
 

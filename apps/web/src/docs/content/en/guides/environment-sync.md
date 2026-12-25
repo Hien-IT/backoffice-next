@@ -49,12 +49,14 @@ an internal network.
 
 1. In the source environment, open **Settings** → **Environment Sync** and click **Export this environment**.
 2. On the export page, tick the groups to put in the file (all ten by default), click **Export** and save the JSON file.
+   For a file with the data model of some collections only, see
+   [Exporting some collections only](#exporting-some-collections-only).
 3. Move the file to the computer you use to open the target environment.
 4. In the target environment, open **Settings** → **Environment Sync**, choose the source **Export file**, click
    **Choose file** and pick the file you saved. The groups to compare are ticked after the groups in the file.
 5. Click **Compare**, then continue from step 4 above.
 
-![Export this environment page: the ten groups to export all ticked, the warning to keep the file like a secret and the Export button](./images/environment-sync-2.png)
+![Export this environment page: the ten groups to export all ticked, Collections of the data model set to Only the chosen collections with products ticked, the warning to keep the file like a secret and the Export button](./images/environment-sync-2.png)
 
 The file holds the configuration of the ticked groups of the source at the time of the export; encrypted or concealed
 fields are not in the file. A group that is not in the file cannot be compared. Export again when the source changes.
@@ -62,6 +64,24 @@ Both environments must still run the same Backoffice version and have the same l
 
 > [!WARNING] The export file holds the permissions, flows and settings of the source. Only admins can export it; keep
 > the file like a secret and delete it after use.
+
+### Exporting some collections only
+
+While the **Data model** group is ticked, the export page has **Collections of the data model**:
+
+- **Every collection** (the default): the file holds the whole data model.
+- **Only the chosen collections**: tick the collections to put in the file; the search filters by name. The file holds
+  only the collections, fields and relations of those collections. A system collection is in the list only when an
+  admin added a field to it (marked **custom fields**).
+
+When a chosen collection uses one that is not chosen (the other side of a relation, a junction collection, the folder
+it is in), the page names those collections next to an **Add n collections** button. The page ticks nothing on its own.
+
+In the target environment such a file compares only the collections in the file; the **Data model** card names them.
+The other collections of the target are not shown as "only here" rows, so they cannot be ticked for deletion by
+mistake. A row that needs a collection or folder the target does not have cannot be ticked and names what is missing:
+export again with that collection. The other groups (permissions, indexes, presets, flows) are still exported whole,
+not filtered by the chosen collections.
 
 ## When something goes wrong
 

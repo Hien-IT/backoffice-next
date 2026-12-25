@@ -348,6 +348,20 @@ export default {
 	sync_export_warning:
 		'The file holds the roles, permissions, flows and settings of this environment. Keep it like a secret and delete it after use.',
 	sync_error_file: 'The file is not an environment export.',
+	// Spec 032 "Bổ sung 2026-12-25" (D-214.3, recipe Q-65): the collections of an export.
+	sync_export_collections: 'Collections of the data model',
+	sync_export_collections_all: 'Every collection',
+	sync_export_collections_some: 'Only the chosen collections',
+	sync_export_collections_search: 'Search collections',
+	sync_export_collections_count: '{selected} of {total} chosen',
+	sync_export_collections_custom_fields: 'custom fields',
+	sync_export_collections_too_many: 'Too many collections for one export. Choose fewer, or export every collection.',
+	sync_export_related:
+		'The chosen collections also use: {names}. A relation to a collection the target does not have cannot be applied there.',
+	sync_export_related_add: 'Add 1 collection | Add {count} collections',
+	sync_schema_scope: 'Compared only the collections in the file ({count}): {names}',
+	sync_schema_scope_more: '{names} and {count} more',
+	sync_needs_missing: 'Needs {names}, which this environment does not have',
 	sync_error_file_group: 'The file has no group "{group}". Untick it, or export again at the source.',
 	// Spec 033 (D-215, Q-50): the documentation area. The content itself is Vietnamese (FR-038); these are the frame.
 	docs_guides: 'Guides',
