@@ -32,7 +32,7 @@ catalog:
   globals: 16.5.0
   prettier: 3.6.2
   supertest: 7.1.4
-  axios: 1.15.0
+  axios: 1.22.0
   get-port: 7.1.0
   knex-mock-client: 3.0.2
   '@types/supertest': 6.0.3
@@ -307,7 +307,7 @@ overrides:
   multer@>=2.0.0 <2.5.0: 2.5.0 # @nestjs/platform-express 12.1.2 pins 2.4.0: GHSA-q7qp-rjg7-q26m
   cross-spawn@<7.1.0: 7.1.2 # archiver (apps/api), argon2, eslint, execa pin 7.0.6: GHSA-ghv9-86vm-4v8m (Windows only); 7.1.x changes only Windows code paths (owner 2026-12-01)
   body-parser@<1.20.9: 1.20.9 # express4 (express@4.21.2 as Directus, spec 020 D-139) pins 1.20.3: GHSA-27r3-jxmh-p828
-  follow-redirects@>=1.16.0 <1.16.2: 1.16.2 # via axios 1.15.0 (the Directus version, kept): GHSA-mrwp-f3q8-3g9p
+  axios@<1.22.0: 1.22.0 # @directus/composables 11.4.1 (apps/web, spec 020) pins 1.15.0 and imports it at run time: same security patch as the catalog, one axios in the tree
   zod@>=4.0.0 <4.6.6: 4.6.6 # via @directus/utils 13.4.1 (apps/web, feature 013): GHSA-mrhx-c7xc-m3w5, same patch as the catalog
 
 # tar 6 comes with sqlite3 5.1.7 (same as Directus 11.17.4); only sqlite3/deps/extract.js loads it, to unpack the
@@ -342,28 +342,13 @@ auditConfig:
     # 2026-12-08: two more tar GHSAs (symlink linkpath, getDirs) fixed only in tar 8, same path and reason.
     - GHSA-5qxq-cgm8-6j7r
     - GHSA-343g-5v7x-x325
-    # sharp 0.34.5 and axios 1.15.0 are the Directus 11.17.4 versions. sharp decides the bytes of shared derived
-    # assets (spec 007 SC-004: 0.35.5 changes avif and tiff output), axios decides URL import behaviour (R-14).
-    # The owner chose to keep both on 2026-10-13; accepted in specs/007-files-assets/plan.md Complexity Tracking.
-    # Raise together with the Directus baseline.
+    # sharp 0.34.5 is the Directus 11.17.4 version: it decides the bytes of shared derived assets (spec 007 SC-004:
+    # 0.35.5 changes avif and tiff output). The owner chose to keep it on 2026-10-13; accepted in
+    # specs/007-files-assets/plan.md Complexity Tracking. Raise together with the Directus baseline.
+    # (axios was kept at the Directus 1.15.0 the same way until 2026-12-26, then raised to 1.22.0.)
     - GHSA-f88m-g3jw-g9cj # sharp: libvips
     - GHSA-rgj7-g3m4-5g8c # sharp: libheif
     - GHSA-wq5f-xc86-pv6w # sharp: librsvg
-    - GHSA-35jp-ww65-95wh # axios
-    - GHSA-3g43-6gmg-66jw # axios
-    - GHSA-3pq3-5fj3-cg6v # axios
-    - GHSA-542g-h47m-68v8 # axios
-    - GHSA-6746-99mh-37fc # axios: fetch adapter with an AbortSignal, the API uses neither (owner 2026-12-23)
-    - GHSA-6chq-wfr3-2hj9 # axios
-    - GHSA-777c-7fjr-54vf # axios
-    - GHSA-hfxv-24rg-xrqf # axios
-    - GHSA-j5f8-grm9-p9fc # axios
-    - GHSA-mghh-pgcx-3jjj # axios
-    - GHSA-p92q-9vqr-4j8v # axios
-    - GHSA-pf86-5x62-jrwf # axios
-    - GHSA-pjwm-pj3p-43mv # axios
-    - GHSA-pmwg-cvhr-8vh7 # axios
-    - GHSA-q8qp-cvcw-x6jj # axios
     # tinymce 6.8.6 (apps/web, input-rich-text-html) is the Directus 11.17.4 version; the fixes are only in TinyMCE
     # >= 7.1.0 / 7.9.3, which is GPL (spec 013 FR-064). The owner chose to keep 6.8.6 like Directus on 2026-10-15
     # (spec 013 D-61, research R1); stored HTML goes through TinyMCE's own sanitizer as in Directus. Raise together with

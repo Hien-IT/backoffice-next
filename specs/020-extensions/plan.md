@@ -29,7 +29,7 @@ Chi tiết: [research.md](./research.md) R1–R14, [data-model.md](./data-model.
 | `apps/web` Vue 3 script setup, Vite, Pinia, Router, Reka UI + Tailwind 4 theme TailAdmin, không hex | Shim theo token (D-136); `pinia` 2.3.1 (R1); plugin Vite import map (R4); recipe Q-41..Q-46 trước khi code |
 | Bố cục `layout-patterns.md`, component `component-specs.md` | `PrivateView` shim trên khung D-127/D-128 (Q-45); hai màn Settings theo mẫu bảng/lưới (Q-41..Q-43); component mới theo Q-44 |
 | vue-i18n từ `directus/app/src/lang` | Khóa đã có; overlay vi-VN 23 khóa (R10) |
-| `@directus/sdk` là client | Giữ cho mã app; **axios 1.15.0 chỉ cho `useApi()` của extension** (owner duyệt 2026-10-21, lệch 012) |
+| `@directus/sdk` là client | Giữ cho mã app; **axios 1.15.0 chỉ cho `useApi()` của extension** (owner duyệt 2026-10-21, lệch 012; 1.22.0 từ 2026-12-26, bản vá bảo mật) |
 | Copy composable/utils, viết lại component bằng Reka UI | `@directus/composables` 11.4.1 dùng thẳng (gói công khai extension đã compile với); shim viết trên `Bo*`/Reka |
 | Playwright ba cấu hình, GitHub Actions, coverage BE 80 % FE 60 % | `e2e-web` + `payload/extensions`; CI job hiện có, không job mới; `check-bundle` `BUDGET_020` |
 | Phần riêng 020 | Port đúng danh sách file của spec; D-139 Express 5 (R12); import map (R4); shim toàn bộ (R8, data-model §7); fake registry `/download`; `EXTENSIONS_LOCATION` bắt buộc khi nhiều replica (R13) |

@@ -364,8 +364,8 @@ catalogs:
       specifier: 4.11.0
       version: 4.11.0
     axios:
-      specifier: 1.15.0
-      version: 1.15.0
+      specifier: 1.22.0
+      version: 1.22.0
     body-parser:
       specifier: 1.20.9
       version: 1.20.9
@@ -767,7 +767,7 @@ overrides:
   multer@>=2.0.0 <2.5.0: 2.5.0
   cross-spawn@<7.1.0: 7.1.2
   body-parser@<1.20.9: 1.20.9
-  follow-redirects@>=1.16.0 <1.16.2: 1.16.2
+  axios@<1.22.0: 1.22.0
   zod@>=4.0.0 <4.6.6: 4.6.6
 
 importers:
@@ -932,7 +932,7 @@ importers:
         version: 0.5.0
       axios:
         specifier: 'catalog:'
-        version: 1.15.0
+        version: 1.22.0
       body-parser:
         specifier: 'catalog:'
         version: 1.20.9
@@ -1404,7 +1404,7 @@ importers:
         version: 4.7.0
       axios:
         specifier: 'catalog:'
-        version: 1.15.0
+        version: 1.22.0
       codemirror:
         specifier: 'catalog:'
         version: 5.65.18
@@ -6574,8 +6574,8 @@ packages:
     resolution: {integrity: sha512-UzGt8zg7Ny8djbYMhxl2zuEevVa7r2gJjYY5Lwr1xM7+XU2nd6CkIWFTVcCIbAP63vSz71NaVyyuSk9lHKcy0A==}
     engines: {node: '>=4'}
 
-  axios@1.15.0:
-    resolution: {integrity: sha512-wWyJDlAatxk30ZJer+GeCWS209sA42X+N5jU2jy6oHTp7ufw8uzUTVFBX9+wTfAlhiJXGS0Bq7X6efruWjuK9Q==}
+  axios@1.22.0:
+    resolution: {integrity: sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==}
 
   b4a@1.9.0:
     resolution: {integrity: sha512-dpfcF9fDNR6++cthXR67iyhgqWy9CBouAvIWhIntzBG6cvK/cnIPiZQjBwi/ZqjjBEDGfoNDtmB0kTjroOJ3pQ==}
@@ -9796,10 +9796,6 @@ packages:
     resolution: {integrity: sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ==}
     engines: {node: '>= 0.10'}
 
-  proxy-from-env@2.1.0:
-    resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
-    engines: {node: '>=10'}
-
   pump@3.0.4:
     resolution: {integrity: sha512-VS7sjc6KR7e1ukRFhQSY5LM2uBWAUPiOPa/A3mkKmiMwSmRFUITt0xuj+/lesgnCv+dPIEYlkzrcyXgquIHMcA==}
 
@@ -12941,24 +12937,26 @@ snapshots:
       '@directus/constants': 14.3.0
       '@directus/utils': 13.4.1(vue@3.5.43(typescript@5.9.3))
       '@vueuse/core': 14.0.0(vue@3.5.43(typescript@5.9.3))
-      axios: 1.15.0
+      axios: 1.22.0
       lodash-es: 4.18.1
       nanoid: 5.1.16
       vue: 3.5.43(typescript@5.9.3)
     transitivePeerDependencies:
       - debug
+      - supports-color
 
   '@directus/composables@11.4.1(vue@3.5.43(typescript@6.0.3))':
     dependencies:
       '@directus/constants': 14.3.0
       '@directus/utils': 13.4.1(vue@3.5.43(typescript@6.0.3))
       '@vueuse/core': 14.0.0(vue@3.5.43(typescript@6.0.3))
-      axios: 1.15.0
+      axios: 1.22.0
       lodash-es: 4.18.1
       nanoid: 5.1.16
       vue: 3.5.43(typescript@6.0.3)
     transitivePeerDependencies:
       - debug
+      - supports-color
 
   '@directus/constants@14.3.0': {}
 
@@ -16487,7 +16485,6 @@ snapshots:
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
-    optional: true
 
   agent-base@7.1.4: {}
 
@@ -16678,13 +16675,14 @@ snapshots:
 
   axe-core@4.13.0: {}
 
-  axios@1.15.0:
+  axios@1.22.0:
     dependencies:
       follow-redirects: 1.16.2
       form-data: 4.0.6
-      proxy-from-env: 2.1.0
+      https-proxy-agent: 5.0.1
     transitivePeerDependencies:
       - debug
+      - supports-color
 
   b4a@1.9.0: {}
 
@@ -18395,7 +18393,6 @@ snapshots:
       debug: 4.4.3
     transitivePeerDependencies:
       - supports-color
-    optional: true
 
   https-proxy-agent@7.0.6:
     dependencies:
@@ -20107,8 +20104,6 @@ snapshots:
     dependencies:
       forwarded: 0.2.0
       ipaddr.js: 1.9.1
-
-  proxy-from-env@2.1.0: {}
 
   pump@3.0.4:
     dependencies:

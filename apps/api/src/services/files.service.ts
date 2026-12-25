@@ -304,7 +304,10 @@ export class FilesService extends ItemsService<File> {
 			const parsedURL = url.parse(fileResponse.request.res.responseUrl);
 			filename = decodeURI(path.basename(parsedURL.pathname as string));
 
-			mimeType = fileResponse.headers['content-type']?.split(';')[0]?.trim() || 'application/octet-stream';
+			mimeType =
+				String(fileResponse.headers['content-type'] ?? '')
+					.split(';')[0]
+					?.trim() || 'application/octet-stream';
 
 			// Check against global MIME type allow list from env
 			const globalAllowedPatterns = toArray(env['FILES_MIME_TYPE_ALLOW_LIST'] as string | string[]);
@@ -523,7 +526,7 @@ export class FilesService extends ItemsService<File> {
 }
 
 function decompressResponse(stream: Readable, headers: AxiosResponse['headers']) {
-	const contentEncoding = (headers['content-encoding'] || '').toLowerCase();
+	const contentEncoding = String(headers['content-encoding'] || '').toLowerCase();
 
 	if (!['gzip', 'deflate', 'br'].includes(contentEncoding)) {
 		return stream;
