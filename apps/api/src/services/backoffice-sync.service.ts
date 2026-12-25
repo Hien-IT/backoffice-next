@@ -179,7 +179,9 @@ export class BackofficeSyncService {
 	}
 
 	/** Reads both sides and compares them; shared by diff and apply (apply calls it again under the lock, FR-022). */
-	async compare(request: SyncRequest): Promise<SyncDiff & { sourceState: SyncState; targetState: SyncState }> {
+	async compare(
+		request: SyncRequest,
+	): Promise<SyncDiff & { sourceState: SyncState; targetState: SyncState; targetSchema?: SyncState['schema'] }> {
 		this.assertAdmin();
 		const groups = parseGroups(request.groups);
 		const fromFile = request.file !== undefined;
@@ -226,7 +228,9 @@ export class BackofficeSyncService {
 		}
 
 		let targetState = await readState(groups, this.context());
-		const atTarget = new Set(targetState.schema?.collections.map((c) => c.collection));
+		// The whole data model of the target: what applyDiff works on (FR-049).
+		const targetSchema = targetState.schema;
+		const atTarget = new Set(targetSchema?.collections.map((c) => c.collection));
 		// The target narrowed like the export, so nothing outside the scope is a row or part of the hash (FR-053).
 		if (scope && targetState.schema) {
 			targetState = { ...targetState, schema: narrowSnapshot(targetState.schema, scope) };
@@ -249,6 +253,7 @@ export class BackofficeSyncService {
 			...(scope ? { schema_scope: scope } : {}),
 			sourceState,
 			targetState,
+			...(targetSchema ? { targetSchema } : {}),
 		};
 	}
 
@@ -281,12 +286,6 @@ export class BackofficeSyncService {
 	private async applyLocked(request: SyncApplyRequest): Promise<SyncResult> {
 		const compared = await this.compare(request);
 
-		// shortcut: applyDiff reads the parent folder of a new collection in the snapshot it is given, and the narrowed
-		// one lacks folders outside the scope; lifted in wave 2 (T098), which gives it the whole target data model.
-		if (compared.schema_scope) {
-			throw new InvalidPayloadError({ reason: 'A partial data model export cannot be applied yet' });
-		}
-
 		if (compared.hash !== request.hash) {
 			throw new InvalidPayloadError({ reason: 'The comparison is out of date, compare again' });
 		}
@@ -312,6 +311,7 @@ export class BackofficeSyncService {
 					{ ...compared.sourceState.schema, systemFields: [] } as Snapshot,
 					{ ...compared.targetState.schema, systemFields: [] } as Snapshot,
 					schema,
+					{ ...compared.targetSchema, systemFields: [] } as Snapshot,
 				);
 
 				if (wrote) {

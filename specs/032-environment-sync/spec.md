@@ -5,7 +5,7 @@
 **Created**: 2026-11-14
 **Status**: Done 2026-11-14. Implemented in three waves on `main`. Tài liệu 99e69f06 (CI 43494134317 xanh); lượt 1 (API chỉ đọc) 268381f9, lượt 2 (API áp dụng) 6371148b, lượt 3 (web) 4866bc05, đẩy cùng lúc (CI 43503745533 đỏ: browser test xóa `body` khi component còn mount, E2E proxy-directus tìm link Flows dưới `xl`, `settings-parity-ui` so menu ở proxy-api); sửa fe0fd556 (CI 43513301806 đỏ: ca proxy-directus mở Settings trước khi đăng nhập xong; `users-item` US4-6 flaky ở proxy-directus); sửa 237dd5d9 (CI 43521582809: E2E ba cấu hình xanh; parity Postgres full 2 đỏ hai lần vì hết giờ trên runner chậm: `schema/indexes.test.ts` của 030 quá 240 s, lần chạy lại `bootstrap/partial.test.ts` của 021 quá 30 s mặc định); sửa c005b150 (300 s cho ca đó) với CI 43534892284 xanh (parity MySQL reduced: `schema/indexes.test.ts` của 030 lệch thứ tự `/fields` ở Directus một lần, xanh khi chạy lại). Local: unit API 399 file xanh với ngưỡng coverage, unit web xanh, parity `sync/*` 6 file / 26 test trên Postgres (hoàn tác DDL cùng dòng khi lỗi SC-004, Directus cùng DB, chặn tự khóa admin, so sánh cũ, hai lượt áp dụng cùng lúc, token bị thu hồi, không để lại dấu vết nguồn); SC-006 đo 440 ms cho 2.184 dòng. E2E và browser test chỉ chạy ở CI (máy local không có trình duyệt Playwright). Spec, clarify 5 câu, plan, checklist api-compat/security/data-safety, tasks 70, analyze 2026-11-14; D-214, D-214.1 và Q-49 duyệt 2026-11-14 bởi chủ dự án kiêm tech lead.
 **Bổ sung 2026-12-25** (chủ dự án duyệt 2026-12-25: D-214.3, recipe Q-65 và sáu câu hỏi theo đề xuất; lượt 1, API đọc,
-code xong 2026-12-25, `apply` với file một phần còn bị từ chối tới lượt 2; lượt 2 và 3 CHƯA CODE): chọn
+và lượt 2, API áp dụng, parity, tài liệu API, code xong 2026-12-25; lượt 3, web, CHƯA CODE): chọn
 collection khi xuất nhóm Data model; FR-046..FR-055 ở mục Clarifications "Bổ sung 2026-12-25"; `contracts/api.md`,
 `contracts/web.md`, `contracts/tests.md` có mục cùng tên; task T085–T110 (Phase 14, ba lượt).
 **Bổ sung 2026-12-24** (chủ dự án, không đổi API, không mã D mới: trang thuộc D-214.1): làm lại phần so sánh của
@@ -622,7 +622,7 @@ không ra được internet để môi trường mới gọi vào". Không bản
 - Giao diện (bổ sung recipe Q-49, chỉ dùng thành phần có sẵn: `BoRadio`, `BoButton`, ô chọn file ẩn như hộp tải
   extension của 031): chủ dự án kiêm design owner xem lại khi nghiệm thu.
 
-### Bổ sung 2026-12-25 (chủ dự án duyệt 2026-12-25; lượt 1 xong, lượt 2 và 3 chưa code): chọn collection khi xuất nhóm Data model
+### Bổ sung 2026-12-25 (chủ dự án duyệt 2026-12-25; lượt 1 và 2 xong, lượt 3 chưa code): chọn collection khi xuất nhóm Data model
 
 Yêu cầu của chủ dự án (2026-12-25): "phần Export this environment ở datamodel có thể chọn chỉ export 1 số datamodel
 thôi được không", rồi chọn "Thêm chọn collection: viết phần bổ sung spec 032, chưa code". Chủ dự án kiêm tech lead và
@@ -732,13 +732,28 @@ Ghi nhận ở lượt 1 (2026-12-25):
 
 - Mã lỗi của tham số `collections` khi xuất là 400 `INVALID_QUERY`, cùng mã với tên nhóm lạ của `groups` (bản đề xuất
   ghi `INVALID_PAYLOAD`).
-- Tới khi lượt 2 xong, `apply` với file một phần trả 400 `A partial data model export cannot be applied yet`, trước mọi
-  thao tác ghi; `diff` chạy đủ. Lý do ở `contracts/api.md`.
+- Trong lượt 1, `apply` với file một phần trả 400 `A partial data model export cannot be applied yet`; lượt 2 đã gỡ.
 - Câu hỏi mở cho chủ dự án, trả lời trước lượt 3 (T104): đo trên một API thật, data model xuất ra có field `bo_*` do
   migration của Backoffice thêm trên `directus_collections`, `directus_policies`, `directus_sessions`,
   `directus_settings`, `directus_users`. Theo quyết định 6, năm collection hệ thống đó sẽ có trong danh sách chọn ở
   mọi môi trường với nhãn "field tự thêm", dù admin không thêm field nào. Lượt 1 không chọn gì: API nhận mọi tên có
   dòng trong data model.
+
+Ghi nhận ở lượt 2 (2026-12-25):
+
+- `apply` với file một phần chạy: delta của các dòng được tick tính trên hai snapshot đã thu hẹp, còn `applyDiff` nhận
+  data model đầy đủ của đích (`applySchema(..., current)`), nên collection mới nằm trong thư mục ngoài file mà đích đã
+  có vẫn được tạo trong thư mục đó. Đo bằng parity `sync/partial.test.ts` trên Postgres (profile `sync`): kịch bản 1 đến
+  5, FR-053, FR-054; data model của đích ngoài phạm vi giống hệt trước và sau khi áp dụng.
+- Đo trong ca parity đó: sau khi lấy một collection mà relation của nó bị chặn (kịch bản 4), field của relation đó hiện
+  "khác nhau" ở lần so sánh lại, chỉ khác `schema.foreign_key_table` và `schema.foreign_key_column` (khóa ngoại do
+  relation tạo). Cùng hành vi với file cả data model khi áp dụng field mà không áp dụng relation.
+- Chưa khớp FR-050, để chủ dự án quyết trước lượt 3: câu trả lời của `diff` cho một dòng bị chặn chỉ có
+  `selectable: false` và `reason: "sync_needs_row"`, không có tên collection thiếu (hành vi sẵn có của FR-020 cho mọi
+  nhóm; chuỗi hiện tại: "Cần một dòng không áp dụng được"). Muốn trang nêu tên như FR-050 viết thì API phải trả thêm
+  tên đó; lượt 2 không thêm.
+- `route.test.ts` (ba vendor): `?collections=` thu hẹp file xuất ở Backoffice, tên lạ và thiếu nhóm `schema` là 400
+  `INVALID_QUERY`; Directus 404.
 
 ## Assumptions
 

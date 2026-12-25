@@ -3467,7 +3467,7 @@
 			"method": "GET",
 			"path": "/backoffice/sync/state",
 			"summary": "Đọc trạng thái cấu hình",
-			"description": "Cấu hình của các nhóm được chọn (data model, flow, quyền, settings...). Môi trường đích gọi thao tác này ở môi trường nguồn khi so sánh. Lưu câu trả lời thành file để làm nguồn khi môi trường đích không gọi được tới nguồn.",
+			"description": "Cấu hình của các nhóm được chọn (data model, flow, quyền, settings...). Môi trường đích gọi thao tác này ở môi trường nguồn khi so sánh. Lưu câu trả lời thành file để làm nguồn khi môi trường đích không gọi được tới nguồn. Với `collections`, câu trả lời chỉ chứa data model của các collection đó, dưới khóa `schema_partial` (kèm danh sách `scope`) thay cho `schema`.",
 			"lang": "vi",
 			"query": [
 				{
@@ -3475,6 +3475,13 @@
 					"type": "string",
 					"required": false,
 					"description": "Các nhóm cần đọc, cách nhau bằng dấu phẩy; trống là mọi nhóm.",
+					"lang": "vi"
+				},
+				{
+					"name": "collections",
+					"type": "string",
+					"required": false,
+					"description": "Chỉ đọc data model của các collection này (tên cách nhau bằng dấu phẩy); cần nhóm `schema`. Mỗi collection gồm dòng collection, các field và các relation của nó. Danh sách rỗng hoặc một tên không có trong data model là lỗi 400.",
 					"lang": "vi"
 				}
 			],
@@ -3497,6 +3504,10 @@
 							}
 						}
 					}
+				},
+				{
+					"status": "400",
+					"description": "Tên nhóm lạ, `collections` rỗng, thiếu nhóm `schema`, hoặc một tên collection không có trong data model"
 				},
 				{
 					"status": "401",
@@ -3539,7 +3550,7 @@
 			"method": "POST",
 			"path": "/backoffice/sync/diff",
 			"summary": "So sánh cấu hình với một môi trường nguồn",
-			"description": "Máy chủ gọi môi trường nguồn bằng URL và static token admin trong thân request (không lưu lại), so từng dòng cấu hình và trả trạng thái của mỗi dòng cùng một mã hash của lần so sánh.",
+			"description": "Máy chủ gọi môi trường nguồn bằng URL và static token admin trong thân request (không lưu lại), so từng dòng cấu hình và trả trạng thái của mỗi dòng cùng một mã hash của lần so sánh. Khi `file` chỉ chứa data model của một số collection (`schema_partial`), nhóm data model chỉ được so trong các collection đó; những gì nằm ngoài chúng ở môi trường này không thành dòng và không bao giờ bị xóa.",
 			"lang": "vi",
 			"query": [],
 			"pathParams": [],
@@ -3621,6 +3632,17 @@
 												"selectable": true
 											}
 										]
+									},
+									"schema_scope": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										},
+										"description": "Chỉ có khi `file` chứa data model của một số collection. Tên các collection mà nhóm data model đã được so.",
+										"example": [
+											"invoices",
+											"orders"
+										]
 									}
 								}
 							}
@@ -3668,6 +3690,10 @@
 							"state": "source_only",
 							"selectable": true
 						}
+					],
+					"schema_scope": [
+						"invoices",
+						"orders"
 					]
 				}
 			},
@@ -3680,7 +3706,7 @@
 			"method": "POST",
 			"path": "/backoffice/sync/apply",
 			"summary": "Áp dụng các dòng đã chọn",
-			"description": "So sánh lại dưới khóa, từ chối khi một bên đã đổi (hash khác), rồi ghi các dòng đã chọn trong một transaction. Lỗi giữa chừng thì không dòng nào được ghi.",
+			"description": "So sánh lại dưới khóa, từ chối khi một bên đã đổi (hash khác), rồi ghi các dòng đã chọn trong một transaction. Lỗi giữa chừng thì không dòng nào được ghi. Khi `file` chỉ chứa data model của một số collection, không gì của data model ngoài các collection đó bị đổi.",
 			"lang": "vi",
 			"query": [],
 			"pathParams": [],

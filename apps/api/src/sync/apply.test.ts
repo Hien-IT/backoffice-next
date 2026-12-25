@@ -4,12 +4,15 @@ import { InvalidPayloadError } from '@backoffice/errors';
 import type { Snapshot } from '@backoffice/types';
 import { fetchGlobalAccessForRoles, fetchGlobalAccessForUser } from '@backoffice/utils/node';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { afterCommit, assertCallerAdmin, selectSchemaDiff, writeRows } from './apply.js';
+import { applyDiff } from '../utils/apply-diff.js';
+import { afterCommit, applySchema, assertCallerAdmin, selectSchemaDiff, writeRows } from './apply.js';
+import { narrowSnapshot } from './scope.js';
 import type { SyncRow } from './types.js';
 
 const log = vi.hoisted(() => ({ calls: [] as string[], fail: undefined as string | undefined }));
 
 vi.mock('../services/index.js', () => ({}));
+vi.mock('../utils/apply-diff.js', () => ({ applyDiff: vi.fn() }));
 
 const fake = vi.hoisted(
 	() => (name: string) =>
@@ -526,23 +529,27 @@ describe('afterCommit', () => {
 	});
 });
 
-test('selectSchemaDiff: a new collection brings its new fields; other fields and relations only when ticked', () => {
-	const snap = (collections: string[], fields: [string, string][]) =>
-		({
-			version: 1,
-			directus: '11.17.4',
-			vendor: 'postgres',
-			collections: collections.map((c) => ({ collection: c, meta: { collection: c }, schema: { name: c } })),
-			fields: fields.map(([c, f]) => ({
-				collection: c,
-				field: f,
-				type: 'string',
-				meta: { collection: c, field: f },
-				schema: { name: f, table: c },
-			})),
-			relations: [],
-		}) as unknown as Snapshot;
+const snap = (collections: string[], fields: [string, string][], group: Record<string, string> = {}) =>
+	({
+		version: 1,
+		directus: '11.17.4',
+		vendor: 'postgres',
+		collections: collections.map((c) => ({
+			collection: c,
+			meta: { collection: c, group: group[c] ?? null },
+			schema: { name: c },
+		})),
+		fields: fields.map(([c, f]) => ({
+			collection: c,
+			field: f,
+			type: 'string',
+			meta: { collection: c, field: f },
+			schema: { name: f, table: c },
+		})),
+		relations: [],
+	}) as unknown as Snapshot;
 
+test('selectSchemaDiff: a new collection brings its new fields; other fields and relations only when ticked', () => {
 	const source = snap(
 		['a', 'b'],
 		[
@@ -568,4 +575,50 @@ test('selectSchemaDiff: a new collection brings its new fields; other fields and
 	expect(diff.collections.map((c) => c.collection)).toEqual(['b']);
 	expect(diff.fields.map((f) => `${f.collection}.${f.field}`).sort()).toEqual(['a.x', 'b.id']);
 	expect(diff.systemFields).toEqual([]);
+});
+
+// D-214.3 (FR-049, T096): a partial export. The source holds collection "b" (in a folder it does not carry) and "a".
+describe('partial data model (D-214.3)', () => {
+	const scope = ['a', 'b'];
+	const source = snap(
+		scope,
+		[
+			['a', 'id'],
+			['b', 'id'],
+		],
+		{ b: 'folder' },
+	);
+	const whole = snap(
+		['a', 'folder', 'own'],
+		[
+			['a', 'id'],
+			['a', 'old'],
+			['own', 'id'],
+		],
+	);
+	const ticked = (kind: string, key: string, state: SyncRow['state']) =>
+		row({ id: `schema/${kind}:${key}`, group: 'schema', kind, key, state });
+	// Every row a comparison could hold, and one of a collection outside the file ticked by hand.
+	const rows = [
+		ticked('collection', 'b', 'source_only'),
+		ticked('field', 'a.old', 'target_only'),
+		ticked('collection', 'own', 'target_only'),
+		ticked('field', 'own.id', 'target_only'),
+	];
+
+	test('the delta on the narrowed target never holds a collection or field outside the scope', () => {
+		const diff = selectSchemaDiff(rows, source, narrowSnapshot(whole, scope))!;
+
+		expect(diff.collections.map((c) => c.collection)).toEqual(['b']);
+		expect(diff.fields.map((f) => `${f.collection}.${f.field}`).sort()).toEqual(['a.old', 'b.id']);
+	});
+
+	test('applyDiff gets the whole target, so a new collection in a folder outside the file is created', async () => {
+		await applySchema({} as never, rows, source, narrowSnapshot(whole, scope), {} as never, whole);
+
+		const [current, diff] = vi.mocked(applyDiff).mock.calls[0]!;
+		// DR applyDiff creates a grouped collection only when its folder is in this snapshot (or in the delta).
+		expect(current.collections.map((c) => c.collection)).toContain('folder');
+		expect(diff.collections.map((c) => c.collection)).toEqual(['b']);
+	});
 });

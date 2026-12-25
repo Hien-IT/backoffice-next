@@ -6,6 +6,8 @@ import { appRequest, appUrl } from '../directus-api.js';
 const ROUTES = [
 	['GET', '/backoffice/sync'],
 	['GET', '/backoffice/sync/state'],
+	// D-214.3: with a list of collections it is still the same route.
+	['GET', '/backoffice/sync/state?groups=schema&collections=directus_users'],
 	['POST', '/backoffice/sync/diff'],
 	['POST', '/backoffice/sync/apply'],
 ] as const;
@@ -63,4 +65,35 @@ test('Backoffice: GET /backoffice/sync answers the instance info to the admin, 4
 test('FR-037: the sync routes are REST only, not in the OpenAPI document', async () => {
 	const oas = await appRequest('backoffice', 'GET', '/server/specs/oas');
 	expect(JSON.stringify(oas)).not.toContain('/backoffice/sync');
+});
+
+// D-214.3 (FR-047, FR-054): on every vendor the export of some collections holds their rows only.
+test('D-214.3: ?collections= narrows the data model of the export; an unknown name or a missing group is a 400', async () => {
+	const collection = `parity_sync_route_${Date.now()}`;
+	await appRequest('backoffice', 'POST', '/collections', {
+		collection,
+		meta: {},
+		schema: {},
+		fields: [{ field: 'id', type: 'integer', meta: {}, schema: { is_primary_key: true, has_auto_increment: true } }],
+	});
+
+	try {
+		const path = `/backoffice/sync/state?groups=schema&collections=${collection}`;
+		const { state } = (await appRequest('backoffice', 'GET', path)).data;
+		expect(state).not.toHaveProperty('schema');
+		expect(state.schema_partial.scope).toEqual([collection]);
+		expect(state.schema_partial.collections.map((c: any) => c.collection)).toEqual([collection]);
+		expect(state.schema_partial.fields.map((f: any) => `${f.collection}.${f.field}`)).toEqual([`${collection}.id`]);
+		expect(state.schema_partial.relations).toEqual([]);
+	} finally {
+		await appRequest('backoffice', 'DELETE', `/collections/${collection}`);
+	}
+
+	const token = await (await import('../directus-api.js')).adminToken('backoffice');
+
+	for (const query of ['groups=schema&collections=parity_sync_no_such', 'groups=flows&collections=directus_users']) {
+		const res = await call('backoffice', 'GET', `/backoffice/sync/state?${query}`, token);
+		expect(res.status, query).toBe(400);
+		expect(((await res.json()) as any).errors[0].extensions.code).toBe('INVALID_QUERY');
+	}
 });

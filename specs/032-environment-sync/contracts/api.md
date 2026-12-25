@@ -102,7 +102,7 @@ Không dòng log mới chứa URL, token hay nội dung cấu hình. Một dòng
 
 Lệch phiên bản, migration, vendor: cùng `reason` như nguồn gọi qua URL.
 
-## Bổ sung 2026-12-25 (duyệt 2026-12-25; lượt 1 xong, `apply` ở lượt 2): chọn collection của nhóm Data model (D-214.3)
+## Bổ sung 2026-12-25 (duyệt 2026-12-25; lượt 1 và 2 xong): chọn collection của nhóm Data model (D-214.3)
 
 Spec: FR-046..FR-055; task T085–T100 (`tasks.md` Phase 14, lượt 1 và 2).
 
@@ -132,9 +132,8 @@ Spec: FR-046..FR-055; task T085–T100 (`tasks.md` Phase 14, lượt 1 và 2).
   của data model đầy đủ của đích (thư mục không có bảng), hoặc là collection hệ thống (`directus_*`, `backoffice_*`).
   Tên mà chính dòng đó ở đích đang giữ sẵn thì bỏ qua (một tên treo ở đích không chặn thay đổi khác của dòng).
 - Câu trả lời của `diff` thêm `schema_scope: string[]` khi file có `schema_partial` (FR-052); không có thì vắng.
-- Lượt 1 (tới khi T098 xong): `apply` với file có `schema_partial` trả 400 `A partial data model export cannot be
-  applied yet`, trước mọi thao tác ghi; `diff` chạy đủ.
-- `apply` (lượt 2): delta của các dòng được tick tính trên hai snapshot đã thu hẹp (`selectSchemaDiff`); `applyDiff` vẫn nhận
+- `apply` (lượt 2, xong; lượt 1 từ chối file một phần): delta của các dòng được tick tính trên hai snapshot đã thu hẹp
+  (`selectSchemaDiff`); `compare()` trả thêm `targetSchema` (data model đầy đủ của đích) và `applySchema()` chuyển nó cho `applyDiff`, nên `applyDiff` vẫn nhận
   snapshot đích ĐẦY ĐỦ như hôm nay, vì nó dò thư mục cha của một collection mới trong snapshot hiện tại
   (`currentSnapshot.collections`, đọc trong `apps/api/src/utils/apply-diff.ts`): với snapshot thu hẹp, một collection
   mới nằm trong thư mục ngoài phạm vi mà đích đã có sẽ bị coi là thiếu cha. Không đường ghi mới.

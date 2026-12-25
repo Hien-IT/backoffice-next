@@ -739,7 +739,7 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		feature: '032',
 		kind: 'doc',
 		reason:
-			'GET /backoffice/sync/state takes `collections`: the export then holds the data model of those collections only, under `schema_partial` with its scope, and diff/apply with that file compare within the scope (nothing outside it at the target is a row or is ever deleted). Backoffice only (Directus 404 on the routes of D-214); unit tests apps/api/src/sync/{scope,source,diff,state}.test.ts, the parity case comes with the apply wave.',
+			'GET /backoffice/sync/state takes `collections`: the export then holds the data model of those collections only, under `schema_partial` with its scope, and diff/apply with that file compare within the scope (nothing outside it at the target is a row or is ever deleted). Backoffice only (Directus 404 on the routes of D-214); unit tests apps/api/src/sync/{scope,source,diff,state,apply}.test.ts, parity tests/parity/src/sync/partial.test.ts (profile sync) and the `collections` case of sync/route.test.ts on every vendor.',
 	},
 	// Spec 033 (D-215): the documentation area of the app.
 	{

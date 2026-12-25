@@ -3467,7 +3467,7 @@
 			"method": "GET",
 			"path": "/backoffice/sync/state",
 			"summary": "Read the Configuration State",
-			"description": "The configuration of the chosen groups (data model, flows, access, settings...). The target environment calls this operation on the source environment when comparing. Save the answer as a file to use it as the source when the target environment cannot reach the source.",
+			"description": "The configuration of the chosen groups (data model, flows, access, settings...). The target environment calls this operation on the source environment when comparing. Save the answer as a file to use it as the source when the target environment cannot reach the source. With `collections` the answer holds the data model of those collections only, under the key `schema_partial` (with its `scope` list) instead of `schema`.",
 			"lang": "en",
 			"query": [
 				{
@@ -3475,6 +3475,13 @@
 					"type": "string",
 					"required": false,
 					"description": "The groups to read, comma separated; empty means every group.",
+					"lang": "en"
+				},
+				{
+					"name": "collections",
+					"type": "string",
+					"required": false,
+					"description": "Reads the data model of these collections only (names separated by commas); needs the `schema` group. Each collection comes with its collection row, its fields and its relations. An empty list or a name the data model does not have is a 400 error.",
 					"lang": "en"
 				}
 			],
@@ -3497,6 +3504,10 @@
 							}
 						}
 					}
+				},
+				{
+					"status": "400",
+					"description": "An unknown group name, an empty `collections`, the `schema` group missing, or a collection name the data model does not have"
 				},
 				{
 					"status": "401",
@@ -3539,7 +3550,7 @@
 			"method": "POST",
 			"path": "/backoffice/sync/diff",
 			"summary": "Compare the Configuration with a Source Environment",
-			"description": "The server calls the source environment with the URL and static admin token in the request body (never stored), compares every configuration row and returns the status of each row with a hash of the comparison.",
+			"description": "The server calls the source environment with the URL and static admin token in the request body (never stored), compares every configuration row and returns the status of each row with a hash of the comparison. When `file` holds the data model of some collections only (`schema_partial`), the data model group is compared within those collections; what this environment holds outside them is never a row and is never deleted.",
 			"lang": "en",
 			"query": [],
 			"pathParams": [],
@@ -3621,6 +3632,17 @@
 												"selectable": true
 											}
 										]
+									},
+									"schema_scope": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										},
+										"description": "Only present when `file` holds the data model of some collections. The names of the collections the data model group was compared for.",
+										"example": [
+											"invoices",
+											"orders"
+										]
 									}
 								}
 							}
@@ -3668,6 +3690,10 @@
 							"state": "source_only",
 							"selectable": true
 						}
+					],
+					"schema_scope": [
+						"invoices",
+						"orders"
 					]
 				}
 			},
@@ -3680,7 +3706,7 @@
 			"method": "POST",
 			"path": "/backoffice/sync/apply",
 			"summary": "Apply the Selected Rows",
-			"description": "Compares again under the lock, refuses when either side changed (another hash), then writes the chosen rows in one transaction. An error part way writes no row.",
+			"description": "Compares again under the lock, refuses when either side changed (another hash), then writes the chosen rows in one transaction. An error part way writes no row. When `file` holds the data model of some collections only, nothing of the data model outside those collections changes.",
 			"lang": "en",
 			"query": [],
 			"pathParams": [],

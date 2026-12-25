@@ -90,7 +90,7 @@ và thời gian hiện bảng; ghi vào research "Kết quả lượt 1" và ch�
 Không có trong CI: ảnh `environment-sync-1.png` (form có thêm lựa chọn nguồn và link xuất) và `environment-sync-2.png`
 (trang xuất) của hướng dẫn, vi và en, chụp bằng `docs:shots` (đã chụp 2026-12-02).
 
-## 7. Bổ sung 2026-12-25 (duyệt 2026-12-25; unit API của lượt 1 đã có): chọn collection của nhóm Data model
+## 7. Bổ sung 2026-12-25 (duyệt 2026-12-25; unit API và parity của lượt 1, 2 đã có): chọn collection của nhóm Data model
 
 - Unit `apps/api`: hàm thu hẹp snapshot theo `scope` (`scope.test.ts`: collection, field, relation; collection hệ thống chỉ có field;
   thư mục; `namesWithoutRows`); `source.test.ts` (ba file sai của FR-054; file `schema` cũ vẫn qua; `filterState`
@@ -100,13 +100,17 @@ Không có trong CI: ảnh `environment-sync-1.png` (form có thêm lựa chọn
   trong file thì thành phụ thuộc; tên mà dòng của đích đang giữ sẵn không chặn; file cả data model không bị chặn gì);
   `backoffice-sync.service.test.ts` (`state()` chuyển danh sách; nguồn qua URL không bao giờ hỏi một phần; collection
   ngoài phạm vi của đích không thành dòng; field bị bỏ ở nguồn trong phạm vi vẫn là "chỉ ở đây"; `schema_scope`; hash không đổi khi thứ ngoài phạm vi của đích đổi, có đổi
-  khi thứ trong phạm vi đổi; `apply` từ chối file một phần ở lượt 1); controller (`collections` rỗng, thiếu nhóm
+  khi thứ trong phạm vi đổi; `apply` chuyển snapshot đã thu hẹp để tính delta và data model đầy đủ của đích cho `applyDiff`); controller (`collections` rỗng, thiếu nhóm
   `schema`: 400 `INVALID_QUERY`; danh sách được sắp xếp và bỏ trùng).
-- `apply.test.ts`: collection mới trong thư mục ngoài phạm vi mà đích đã có vẫn được tạo (`applyDiff` nhận snapshot đích
-  đầy đủ).
-- Parity `sync/diff.test.ts` (profile `sync`): xuất hai collection ở nguồn, so và áp dụng ở đích có thêm một collection
-  riêng; snapshot của đích cho collection ngoài phạm vi giống hệt trước và sau; so sánh lại cho "giống nhau". Directus:
-  `GET /backoffice/sync/state?collections=` vẫn 404 (D-214).
+- `apply.test.ts`: delta trên snapshot đích đã thu hẹp không có collection hay field ngoài phạm vi, kể cả khi dòng của
+  chúng bị tick tay; collection mới trong thư mục ngoài phạm vi mà đích đã có vẫn được tạo (`applyDiff` nhận snapshot
+  đích đầy đủ).
+- Parity `sync/partial.test.ts` (profile `sync`, file riêng để không đụng seed của `diff.test.ts` và `apply.test.ts`):
+  xuất hai collection ở nguồn (một cái trong thư mục và có relation tới collection không xuất), so và áp dụng ở đích có
+  thêm một collection riêng; data model của đích ngoài phạm vi giống hệt trước và sau; so sánh lại cho "giống nhau" trừ
+  relation bị chặn và khóa ngoại của field đó; thay đổi ngoài phạm vi không đổi hash, thay đổi trong phạm vi làm
+  `apply` bị từ chối; ba file sửa tay của FR-054. `sync/route.test.ts` (mọi vendor): `?collections=` ở Backoffice,
+  `GET /backoffice/sync/state?collections=` vẫn 404 ở Directus (D-214).
 - Unit và browser `apps/web`: `SyncCollectionPicker` (tìm, đếm, gợi ý liên quan, axe), `SyncExportRoute.test.ts` (URL có
   `collections`), `use-sync.test.ts` (`pickFile` với `schema_partial`), `SyncRoute.test.ts` (dòng phạm vi).
 - E2E `settings-sync.spec.ts`: xuất một collection, so sánh bằng file đó, collection khác của đích không hiện.

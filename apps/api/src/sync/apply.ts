@@ -83,10 +83,13 @@ export async function applySchema(
 	source: Snapshot,
 	target: Snapshot,
 	schema: SchemaOverview,
+	// D-214.3: with a partial export `target` holds the collections of the file only, while DR applyDiff looks the
+	// folder of a new collection up in the snapshot it is given: without the folder the collection is never created.
+	current: Snapshot = target,
 ): Promise<boolean> {
 	const diff = selectSchemaDiff(rows, source, target);
 	if (!diff) return false;
-	await applyDiff({ ...target, systemFields: [] }, diff, { database: trx, schema });
+	await applyDiff({ ...current, systemFields: [] }, diff, { database: trx, schema });
 	return true;
 }
 

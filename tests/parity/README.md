@@ -97,7 +97,10 @@ pnpm nx run parity-tests:env-down --vendor=postgres
 - Nguồn là `backoffice-api` của cặp chính, gọi từ đích bằng `http://backoffice-api:8055`; đích dùng `ADMIN_TOKEN` của
   `env/profile-sync.env`. Một node gọi chính tên của nó bị `IMPORT_IP_DENY_LIST` chặn (mục `0.0.0.0` chặn mọi
   interface của máy), nên ca "nguồn là chính đích" dùng node 2 làm nguồn.
-- `src/sync/route.test.ts` chạy trên cặp chính với mọi vendor (Directus 404); các file khác bỏ qua khi profile không chạy.
+- `src/sync/route.test.ts` chạy trên cặp chính với mọi vendor (Directus 404; `?collections=` của D-214.3); các file khác
+  bỏ qua khi profile không chạy.
+- `src/sync/partial.test.ts` (profile `sync`, D-214.3): file xuất một phần data model, so và áp dụng trong phạm vi của
+  file; data model của đích ngoài phạm vi giống hệt trước và sau.
   Route giả ở `registry/server.mjs` (`/sync-fake/<ca>/backoffice/sync`) cho các ca lệch phiên bản, chuyển hướng, sai
   hình dạng, chậm.
 

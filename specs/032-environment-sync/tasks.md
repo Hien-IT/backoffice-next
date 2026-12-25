@@ -511,21 +511,32 @@ trước khi sang lượt sau. Test viết trước và đỏ.
 
 ### Lượt 2: API áp dụng, parity, tài liệu API
 
-- [ ] T096 [P] `sync/apply.test.ts` (đỏ): `selectSchemaDiff` với snapshot đích đã thu hẹp không bao giờ đưa collection,
+- [x] T096 [P] `sync/apply.test.ts` (đỏ): `selectSchemaDiff` với snapshot đích đã thu hẹp không bao giờ đưa collection,
       field, relation ngoài phạm vi vào delta; collection mới nằm trong thư mục ngoài phạm vi mà đích đã có vẫn được tạo
-      (`applyDiff` nhận snapshot đích đầy đủ).
-- [ ] T097 [P] Parity `parity/sync/diff.test.ts`, `parity/sync/apply.test.ts` (profile `sync`, đỏ): xuất hai collection
+      (`applyDiff` nhận snapshot đích đầy đủ). Xong 2026-12-25: ca `applySchema` đỏ trước khi sửa (`applyDiff` nhận
+      snapshot thu hẹp, không có thư mục), xanh sau; ca của `backoffice-sync.service.test.ts` thay ca "từ chối tạm".
+- [x] T097 [P] Parity `parity/sync/diff.test.ts`, `parity/sync/apply.test.ts` (profile `sync`, đỏ): xuất hai collection
       ở nguồn, so và áp dụng ở đích có thêm một collection riêng (kịch bản 1 đến 5); snapshot của đích cho collection
       ngoài phạm vi giống hệt trước và sau (FR-049); so sánh lại cho "giống nhau"; đích đổi sau khi so sánh thì
       `apply` bị từ chối (FR-022). `parity/sync/route.test.ts` (ba vendor): `?collections=` ở Backoffice, 404 ở Directus.
-- [ ] T098 `backoffice-sync.service.ts` `applyLocked()`: bỏ lệnh từ chối tạm của lượt 1 và test của nó; delta tính trên
+      Xong 2026-12-25, khác với dòng task: các ca nằm trong file mới `parity/sync/partial.test.ts` (seed riêng, không
+      đụng seed dùng chung của hai file kia), thêm ba file sửa tay của FR-054 và ca hash của FR-053. Ca parity viết sau
+      code của T098 nên CHƯA chạy đỏ trên một image không có bản sửa; phần đỏ chỉ có ở unit (T096). Đo được: field của
+      relation bị chặn hiện "khác nhau" (khóa ngoại) ở lần so sánh lại; `selected` rỗng bị từ chối 400.
+- [x] T098 `backoffice-sync.service.ts` `applyLocked()`: bỏ lệnh từ chối tạm của lượt 1 và test của nó; delta tính trên
       snapshot đã thu hẹp, `applyDiff` nhận snapshot đích đầy đủ; `hash` so như cũ; entry D-214.3 trong
-      `accepted-differences.ts` nêu tên ca parity. Xanh T096, T097.
-- [ ] T099 Tài liệu API trong app: `apps/web/src/docs/api/supplement/backoffice.yaml` (tham số `collections` của
+      `accepted-differences.ts` nêu tên ca parity. Xanh T096, T097. Xong 2026-12-25: `compare()` trả `targetSchema`,
+      `applySchema(..., current = target)`.
+- [x] T099 Tài liệu API trong app: `apps/web/src/docs/api/supplement/backoffice.yaml` (tham số `collections` của
       `GET /backoffice/sync/state`, `schema_partial` trong câu trả lời và trong `file` của `diff`, `apply`,
-      `schema_scope`), `supplement/en.json`, chạy `sync-docs-api.mjs`; `sync-docs-api.test.ts` xanh.
+      `schema_scope`), `supplement/en.json`, chạy `sync-docs-api.mjs`; `sync-docs-api.test.ts` xanh. Xong 2026-12-25
+      (thêm mã 400 của `state`); `check-brand` 0 dòng; `parity/README.md` có dòng cho `partial.test.ts`.
 - [ ] T100 Đóng lượt 2: unit API, parity profile `sync` trên Postgres và `route.test.ts` trên ba vendor ở local;
       `typecheck` và `lint` của `api`, `parity-tests`; commit, CI xanh (job `parity`, `guard-differences`, `quality`).
+      Phần local xong 2026-12-25: unit `apps/api` 435 file, 5080 test xanh với ngưỡng coverage; parity `src/sync` trên
+      Postgres với profile `sync` 9 file, 39 test xanh; `route.test.ts` xanh trên Postgres, MySQL, SQLite; `typecheck`
+      và `lint` của `api`, `parity-tests` xanh; test tài liệu của web (8 file, 160 test) xanh. Commit trên máy. CÒN LẠI:
+      push và CI.
 
 ### Lượt 3: web và tài liệu
 

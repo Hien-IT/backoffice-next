@@ -333,15 +333,17 @@ describe('partial data model (D-214.3)', () => {
 		expect(await hash(snapshot(['orders', 'local_only'], { orders: 'edited' }))).not.toBe(before);
 	});
 
-	// Lifted in wave 2 (T098), when applyDiff gets the whole target data model.
-	test('apply refuses a partial export for now, before any write', async () => {
-		vi.mocked(readState).mockResolvedValue({ schema: snapshot(['orders']) as never });
+	test('apply: the delta is taken from the narrowed target, applyDiff gets the whole target data model', async () => {
+		const whole = snapshot(['orders', 'local_only']);
+		vi.mocked(readState).mockResolvedValue({ schema: whole as never });
 		const { hash } = await service().diff({ file: partial, groups: ['schema'] });
 
-		await expect(
-			service().apply({ file: partial, groups: ['schema'], hash, selected: ['schema/collection:orders'] }),
-		).rejects.toMatchObject({ status: 400, message: expect.stringContaining('partial data model') });
-		expect(applySchema).not.toHaveBeenCalled();
-		expect(writeRows).not.toHaveBeenCalled();
+		await service().apply({ file: partial, groups: ['schema'], hash, selected: ['schema/collection:orders'] });
+
+		const [, rows, source, narrowed, , current] = vi.mocked(applySchema).mock.calls[0]!;
+		expect(rows.map((r) => r.id)).toEqual(['schema/collection:orders']);
+		expect(source.collections.map((c) => c.collection)).toEqual(['orders']);
+		expect(narrowed.collections.map((c) => c.collection)).toEqual(['orders']);
+		expect(current!.collections.map((c) => c.collection)).toEqual(['orders', 'local_only']);
 	});
 });
