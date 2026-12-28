@@ -602,7 +602,7 @@ export const configTablesEn: Record<string, ConfigTable[]> = {
 				v('ASSETS_TRANSFORM_MAX_CONCURRENT', 'Number of images transformed at the same time. Integer.'),
 				v(
 					'ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION',
-					'Maximum width or height of a source image that may be transformed. Pixels.',
+					'Maximum width or height of a source image that may be transformed. The result has at most the square of this value in pixels. Pixels.',
 				),
 				v('ASSETS_TRANSFORM_MAX_OPERATIONS', 'Maximum number of transformations in one request. Integer.'),
 				v('ASSETS_TRANSFORM_TIMEOUT', 'Maximum duration of one transformation. Duration string such as `7500ms`.'),
@@ -751,7 +751,10 @@ export const configTablesEn: Record<string, ConfigTable[]> = {
 			rows: [
 				v('GRAPHQL_INTROSPECTION', 'Allows introspection queries. Boolean.'),
 				v('GRAPHQL_SCHEMA_GENERATION_MAX_CONCURRENT', 'Number of GraphQL schemas built at the same time. Integer.'),
-				v('GRAPHQL_QUERY_TOKEN_LIMIT', 'Maximum number of tokens in one GraphQL query. Integer.'),
+				v(
+					'GRAPHQL_QUERY_TOKEN_LIMIT',
+					'Maximum number of tokens in one GraphQL query, and of fields with its fragments expanded. Integer.',
+				),
 				v('GRAPHQL_SCHEMA_CACHE_CAPACITY', 'Number of per-user schemas kept in memory. Integer; 100 when empty.'),
 			],
 		},

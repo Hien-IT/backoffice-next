@@ -7,7 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, type MockedFunc
 import { getDatabaseClient } from '../database/index.js';
 import { validateUserCountIntegrity } from '../utils/validate-user-count-integrity.js';
 import { handleVersion } from '../utils/versioning/handle-version.js';
-import { ItemsService } from './index.js';
+import { ActivityService, ItemsService, RevisionsService } from './index.js';
 
 vi.mock('../database/index', () => ({
 	default: vi.fn(),
@@ -206,6 +206,66 @@ describe('Integration Tests', () => {
 				await service.updateMany([1], {}, { userIntegrityCheckFlags: UserIntegrityCheckFlag.All });
 
 				expect(validateUserCountIntegrity).toHaveBeenCalled();
+			});
+		});
+
+		describe('updateMany revisions (Backoffice, D-268)', () => {
+			const bulkSchema = new SchemaBuilder()
+				.collection('numbers', (c) => {
+					c.field('id').id();
+					c.field('title').string();
+				})
+				.collection('uuids', (c) => {
+					c.field('id').uuid().primary();
+					c.field('title').string();
+				})
+				.build();
+
+			for (const collection of Object.values(bulkSchema.collections)) collection.accountability = 'all';
+
+			async function revisionsOf(collection: string, keys: (string | number)[], rows: any[]) {
+				vi.spyOn(ActivityService.prototype, 'createMany').mockResolvedValueOnce(keys.map((_, index) => index));
+				vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValueOnce(rows);
+				const created = vi.spyOn(RevisionsService.prototype, 'createMany').mockResolvedValueOnce([]);
+				tracker.on.update(collection).response(keys.length);
+
+				await new ItemsService(collection, {
+					knex: db,
+					schema: bulkSchema,
+					accountability: { user: null, role: null, roles: [], admin: true, app: true, ip: null } as any,
+				}).updateMany(keys, { title: 'new' });
+
+				return created.mock.calls[0]![0].map(({ item, data }: any) => [item, data]);
+			}
+
+			it('stores the data of each item in its own revision, whatever order the database answers in', async () => {
+				const rows = [1, 2, 10].map((id) => ({ id, title: `t${id}` }));
+
+				expect(await revisionsOf('numbers', [1, 2, 10], rows)).toEqual([
+					[1, { id: 1, title: 't1' }],
+					[10, { id: 10, title: 't10' }],
+					[2, { id: 2, title: 't2' }],
+				]);
+
+				// The key as a client sends it in the address, and an item that is gone
+				expect(await revisionsOf('numbers', ['2', '3'], [rows[1]])).toEqual([
+					['2', { id: 2, title: 't2' }],
+					['3', null],
+				]);
+			});
+
+			it('compares a uuid without case, and takes the only row for the only key', async () => {
+				const [a, b] = ['aaaaaaaa-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000002'];
+				const rows = [b, a].map((id) => ({ id: id!.toUpperCase(), title: id }));
+
+				expect(await revisionsOf('uuids', [a!, b!], rows)).toEqual([
+					[a, rows[1]],
+					[b, rows[0]],
+				]);
+
+				expect(await revisionsOf('numbers', ['01'], [{ id: 1, title: 't1' }])).toEqual([
+					['01', { id: 1, title: 't1' }],
+				]);
 			});
 		});
 

@@ -895,6 +895,13 @@ export class ItemsService<Item extends AnyItem = AnyItem, Collection extends str
 						fields: snapshotFields.length > 0 ? snapshotFields : ['*'],
 					});
 
+					// Backoffice (D-268, DR 12 PR 27407): paired by key. `keys` is sorted as text (1, 10, 2) and the rows come in
+					// the order of the database, so by index a bulk update stored the data of one item in the revision of another.
+					// A uuid is compared without case: MSSQL answers it in upper case.
+					const isUuid = this.schema.collections[this.collection]!.fields[primaryKeyField]!.type === 'uuid';
+					const pairingKey = (key: unknown) => (isUuid ? String(key).toLowerCase() : String(key));
+					const snapshotsByKey = new Map(snapshots.map((row: AnyItem) => [pairingKey(row[primaryKeyField]), row]));
+
 					const revisionsService = new RevisionsService({
 						knex: trx,
 						schema: this.schema,
@@ -902,16 +909,17 @@ export class ItemsService<Item extends AnyItem = AnyItem, Collection extends str
 
 					const revisions = (
 						await Promise.all(
-							activity.map(async (activity, index) => ({
-								activity: activity,
-								collection: this.collection,
-								item: keys[index],
-								data:
-									Array.isArray(snapshots) && snapshots[index]
-										? await payloadService.prepareDelta(snapshots[index])
-										: null,
-								delta: await payloadService.prepareDelta(payloadWithTypeCasting),
-							})),
+							activity.map(async (activity, index) => {
+								const snapshot = keys.length === 1 ? snapshots[0] : snapshotsByKey.get(pairingKey(keys[index]));
+
+								return {
+									activity: activity,
+									collection: this.collection,
+									item: keys[index],
+									data: snapshot ? await payloadService.prepareDelta(snapshot) : null,
+									delta: await payloadService.prepareDelta(payloadWithTypeCasting),
+								};
+							}),
 						)
 					).filter((revision) => revision.delta);
 

@@ -1,7 +1,13 @@
 // Ported from DR: api/src/services/revisions.ts
 import { ForbiddenError, InvalidPayloadError } from '@backoffice/errors';
 import type { AbstractServiceOptions, Item, MutationOptions, PrimaryKey } from '@backoffice/types';
+import { isEqual, pickBy } from 'lodash-es';
+import { LOCK_FIELD } from '../auth/password-policy/lockout.js';
 import { ItemsService } from './items.service.js';
+
+// A snapshot is read like any item, so it holds the mask or the hash of the first three, not a value to write back; the
+// last three are set by the update itself.
+const NOT_REVERTED = ['conceal', 'hash', 'encrypt', 'date-updated', 'user-updated', 'role-updated'];
 
 export class RevisionsService extends ItemsService {
 	constructor(options: AbstractServiceOptions) {
@@ -15,13 +21,29 @@ export class RevisionsService extends ItemsService {
 
 		if (!revision['data']) throw new InvalidPayloadError({ reason: `Revision doesn't contain data to revert to` });
 
-		const service = new ItemsService(revision['collection'], {
-			accountability: this.accountability,
-			knex: this.knex,
-			schema: this.schema,
-		});
+		// Backoffice (D-266, DR 12 PR 28526): through the service of the collection and only the fields that differ. DR 11
+		// wrote the whole snapshot with a plain ItemsService: the mask of a concealed field became its value, and a caller
+		// whose update permission names some fields was refused for the others.
+		const { getService } = await import('../utils/get-service.js');
 
-		await service.updateOne(revision['item'], revision['data']);
+		const service = getService(
+			revision['collection'],
+			{ accountability: this.accountability, knex: this.knex, schema: this.schema },
+			{ allowGenericSystemCollections: true },
+		);
+
+		const fields = this.schema.collections[revision['collection']]?.fields;
+		const current = await service.readOne(revision['item']);
+
+		const changes = pickBy(
+			revision['data'],
+			(value, field) =>
+				field !== LOCK_FIELD &&
+				!fields?.[field]?.special.some((special) => NOT_REVERTED.includes(special)) &&
+				!isEqual(value, current[field]),
+		);
+
+		if (Object.keys(changes).length > 0) await service.updateOne(revision['item'], changes);
 	}
 
 	private setDefaultOptions(opts?: MutationOptions): MutationOptions {

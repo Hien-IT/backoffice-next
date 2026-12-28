@@ -1,0 +1,41 @@
+# Backoffice (D-262, spec 004): the fields of directus_settings a user may read by app access alone. DR 11 gives every
+# field, so also the owner, the login rules and the configuration of the AI providers. Not in app-access-permissions.yaml:
+# those rows go into the permissions cache shared with DR, whose app reads more fields.
+# A new setting that the web app reads for users who are not admins goes in here.
+
+# What the app reads
+- id
+- project_url
+- module_bar
+- storage_asset_transform
+- storage_asset_presets
+- custom_aspect_ratios
+- basemaps
+- mapbox_key
+- visual_editor_urls
+- collaborative_editing_enabled
+- report_error_url
+- ai_openai_compatible_models
+- ai_openai_allowed_models
+- ai_anthropic_allowed_models
+- ai_google_allowed_models
+- mcp_prompts_collection
+
+# What GET /server/info tells anyone, also without a login
+- project_name
+- project_descriptor
+- project_logo
+- project_color
+- default_appearance
+- default_theme_light
+- default_theme_dark
+- theme_light_overrides
+- theme_dark_overrides
+- default_language
+- public_foreground
+- public_background
+- public_favicon
+- public_note
+- custom_css
+- public_registration
+- public_registration_verify_email

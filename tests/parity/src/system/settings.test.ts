@@ -73,6 +73,36 @@ describe('GET /settings at both apps', () => {
 		await same({ path: '/settings' });
 	});
 
+	it('D-262: app access reads the settings fields the app needs, Directus gives every field', async () => {
+		const read = async (path: string) => {
+			const answers = await scenario(urls(), (ctx) => call(ctx, { path, headers: bearer(appUser) }));
+			return { directus: answers.directus, backoffice: answers.backoffice };
+		};
+
+		const all = await read('/settings');
+		const [directus, backoffice] = [all.directus, all.backoffice].map((res) => (res.json as any).data);
+		const left = Object.keys(directus).filter((field) => !(field in backoffice));
+
+		// The same values for the fields both have, nothing that only Backoffice has.
+		expect(backoffice).toEqual(Object.fromEntries(Object.keys(backoffice).map((field) => [field, directus[field]])));
+		expect(Object.keys(backoffice)).toEqual(expect.arrayContaining(['project_name', 'module_bar', 'default_language']));
+		expect(left).toEqual(
+			expect.arrayContaining([
+				'ai_openai_api_key',
+				'auth_login_attempts',
+				'auth_password_policy',
+				'project_owner',
+				'public_registration_role',
+			]),
+		);
+
+		const one = await read('/settings?fields=auth_login_attempts');
+		expect([one.directus.status, one.backoffice.status]).toEqual([200, 403]);
+
+		const own = await read('/permissions/me/directus_settings');
+		expect([own.directus.status, own.backoffice.status]).toEqual([200, 200]);
+	});
+
 	it('OPTIONS and HEAD like the Directus router', async () => {
 		const headers = await admin();
 

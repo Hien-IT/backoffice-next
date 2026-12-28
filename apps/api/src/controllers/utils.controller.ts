@@ -22,7 +22,7 @@ import type { ServiceFactory } from '../providers.js';
 import { ExportService, ImportService } from '../services/import-export.service.js';
 import { RevisionsService } from '../services/revisions.service.js';
 import { UtilsService } from '../services/utils.service.js';
-import { generateHash } from '../utils/generate-hash.js';
+import { assertHashCaller, generateHash } from '../utils/generate-hash.js';
 import { generateTranslations } from '../utils/generate-translations.js';
 import { assertCollectionToggles, assertToggle } from '../utils/collection-toggles.js';
 import { runMiddleware } from '../utils/run-middleware.js';
@@ -60,6 +60,8 @@ export class UtilsController {
 	@Post('hash/generate')
 	@HttpCode(200)
 	async hashGenerate(@Req() req: Request, @Res() res: Response): Promise<void> {
+		assertHashCaller(req.accountability);
+
 		if (!req.body?.string) {
 			throw new InvalidPayloadError({ reason: `"string" is required` });
 		}
@@ -72,6 +74,8 @@ export class UtilsController {
 	@Post('hash/verify')
 	@HttpCode(200)
 	async hashVerify(@Req() req: Request, @Res() res: Response): Promise<void> {
+		assertHashCaller(req.accountability);
+
 		if (!req.body?.string) {
 			throw new InvalidPayloadError({ reason: `"string" is required` });
 		}

@@ -487,7 +487,10 @@ export const configTables: Record<string, ConfigTable[]> = {
 				v('ASSETS_CACHE_TTL', 'Thời gian trình duyệt được giữ một asset. Chuỗi thời lượng như `30d`.'),
 				v('ASSETS_CACHE_REVALIDATE', 'Yêu cầu trình duyệt hỏi lại máy chủ trước khi dùng bản đã giữ. Đúng hoặc sai.'),
 				v('ASSETS_TRANSFORM_MAX_CONCURRENT', 'Số ảnh được biến đổi cùng lúc. Số nguyên.'),
-				v('ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION', 'Chiều rộng hoặc cao tối đa của ảnh gốc được phép biến đổi. Số điểm ảnh.'),
+				v(
+					'ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION',
+					'Chiều rộng hoặc cao tối đa của ảnh gốc được phép biến đổi. Ảnh kết quả có tối đa bình phương giá trị này điểm ảnh. Số điểm ảnh.',
+				),
 				v('ASSETS_TRANSFORM_MAX_OPERATIONS', 'Số phép biến đổi tối đa trong một request. Số nguyên.'),
 				v('ASSETS_TRANSFORM_TIMEOUT', 'Thời gian tối đa của một lần biến đổi. Chuỗi thời lượng như `7500ms`.'),
 				v('ASSETS_CONTENT_SECURITY_POLICY', 'Header `Content-Security-Policy` riêng cho trả lời của `/assets`. Chuỗi.'),
@@ -611,7 +614,10 @@ export const configTables: Record<string, ConfigTable[]> = {
 			rows: [
 				v('GRAPHQL_INTROSPECTION', 'Cho phép truy vấn introspection. Đúng hoặc sai.'),
 				v('GRAPHQL_SCHEMA_GENERATION_MAX_CONCURRENT', 'Số schema GraphQL được dựng cùng lúc. Số nguyên.'),
-				v('GRAPHQL_QUERY_TOKEN_LIMIT', 'Số token tối đa của một truy vấn GraphQL. Số nguyên.'),
+				v(
+					'GRAPHQL_QUERY_TOKEN_LIMIT',
+					'Số token tối đa của một truy vấn GraphQL, cũng là số field tối đa sau khi mở hết các fragment. Số nguyên.',
+				),
 				v('GRAPHQL_SCHEMA_CACHE_CAPACITY', 'Số schema theo user được giữ trong bộ nhớ. Số nguyên; để trống là 100.'),
 			],
 		},

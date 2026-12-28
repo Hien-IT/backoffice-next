@@ -1,4 +1,5 @@
 // Ported from DR: api/src/permissions/lib/fetch-permissions.test.ts
+import { appAccessSettingsFields } from '@backoffice/system-data';
 import type { Accountability, Permission } from '@backoffice/types';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { PermissionsService } from '../../services/permissions.service.js';
@@ -128,4 +129,17 @@ test('Injects dynamic variables by calling process permissions', async () => {
 		accountability,
 		permissionsContext: {},
 	});
+});
+
+// Backoffice (D-262)
+test('app access reads the listed settings fields only; a row of a policy keeps its own', async () => {
+	const stored = { policy: 'policy-1', collection: 'directus_settings', action: 'read', fields: ['*'] } as Permission;
+	const minimal = { ...stored, policy: null, system: true } as Permission;
+	vi.mocked(PermissionsService.prototype.readByQuery).mockResolvedValue([stored]);
+	vi.mocked(withAppMinimalPermissions).mockImplementation((_, permissions) => [...permissions, minimal]);
+
+	const res = await fetchPermissions({ accountability: {} as Accountability, policies: ['policy-1'] }, {} as Context);
+
+	expect(res.map(({ fields }) => fields)).toEqual([['*'], appAccessSettingsFields]);
+	expect(minimal.fields).toEqual(['*']); // what the cache shared with DR holds
 });

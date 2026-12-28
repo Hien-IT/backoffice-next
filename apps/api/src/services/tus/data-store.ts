@@ -9,6 +9,7 @@ import { omit } from 'lodash-es';
 import { extension } from 'mime-types';
 import getDatabase from '../../database/index.js';
 import { useLogger } from '../../logger/index.js';
+import { assertStoragePath, assertUniqueFilename, toStoragePath } from '../files/lib/assert-storage-target.js';
 import { ItemsService } from '../items.service.js';
 
 export type TusDataStoreConfig = {
@@ -70,6 +71,10 @@ export class TusDataStore extends DataStore {
 			upload.metadata['title'] = formatTitle(upload.metadata['filename_download']);
 		}
 
+		// Backoffice (D-258): `replace_id` is set below for a checked `id` only. One sent by the client named the file
+		// to overwrite without an access check.
+		delete upload.metadata['replace_id'];
+
 		let existingFile: Record<string, any> | null = null;
 
 		// If the payload contains a primary key, we'll check if the file already exists
@@ -77,7 +82,16 @@ export class TusDataStore extends DataStore {
 			// If the file you're uploading already exists, we'll consider this upload a replace so we'll fetch the existing file's folder and filename_download
 			existingFile =
 				(await knex
-					.select('folder', 'filename_download', 'filename_disk', 'title', 'description', 'metadata', 'tus_id')
+					.select(
+						'folder',
+						'filename_download',
+						'filename_disk',
+						'title',
+						'description',
+						'metadata',
+						'tus_id',
+						'storage',
+					)
 					.from('directus_files')
 					.andWhere({ id: upload.metadata['id'] })
 					.first()) ?? null;
@@ -92,6 +106,25 @@ export class TusDataStore extends DataStore {
 
 		if (isReplacement === true && upload.metadata['id']) {
 			upload.metadata['replace_id'] = upload.metadata['id'];
+
+			// The finished upload is moved to the path of the replaced file, in the location of this store
+			if (existingFile!['storage'] !== this.location) throw ERRORS.INVALID_METADATA;
+
+			// The name of the temporary file only: with the one of the replaced file the chunks would overwrite it
+			delete upload.metadata['filename_disk'];
+		}
+
+		try {
+			if (isReplacement) assertStoragePath(existingFile!['filename_disk'], this.location);
+
+			if (upload.metadata['filename_disk']) {
+				upload.metadata['filename_disk'] = toStoragePath(upload.metadata['filename_disk']);
+				assertStoragePath(upload.metadata['filename_disk'], this.location);
+				await assertUniqueFilename(knex, upload.metadata['filename_disk']);
+			}
+		} catch (err: any) {
+			// @tus/server answers these two keys, any other error is a 500
+			throw { status_code: err.status ?? 500, body: `${err.message}\n` };
 		}
 
 		const fileData: Partial<File> = {
@@ -140,11 +173,11 @@ export class TusDataStore extends DataStore {
 			logger.warn(`Couldn't create chunked upload for ${fileData.filename_disk}`);
 			logger.warn(err);
 
-			if (isReplacement) {
-				await filesItemsService.updateOne(primaryKey!, { tus_id: null, tus_data: null }, { emitEvents: false });
-			} else {
-				await filesItemsService.deleteOne(primaryKey!, { emitEvents: false });
-			}
+			// Backoffice (D-258): also for a replacement, where DR keeps a file row without a file; without the
+			// accountability, whose user may have no delete permission.
+			await new ItemsService<File>('directus_files', { schema: this.schema, knex }).deleteOne(primaryKey!, {
+				emitEvents: false,
+			});
 
 			throw ERRORS.UNKNOWN_ERROR;
 		}

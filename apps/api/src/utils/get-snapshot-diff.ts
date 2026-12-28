@@ -2,6 +2,7 @@
 import type { Snapshot, SnapshotDiff, SnapshotSystemField } from '@backoffice/types';
 import { DiffKind } from '@backoffice/types';
 import deepDiff from 'deep-diff';
+import { diffKind } from './diff-kind.js';
 import { sanitizeCollection, sanitizeField, sanitizeRelation, sanitizeSystemField } from './sanitize-schema.js';
 
 export function getSnapshotDiff(current: Snapshot, after: Snapshot): SnapshotDiff {
@@ -173,7 +174,7 @@ export function getSnapshotDiff(current: Snapshot, after: Snapshot): SnapshotDif
 	 */
 
 	const deletedCollections = diffedSnapshot.collections
-		.filter((collection) => collection.diff?.[0]?.kind === DiffKind.DELETE)
+		.filter((collection) => diffKind(collection.diff) === DiffKind.DELETE)
 		.map(({ collection }) => collection);
 
 	diffedSnapshot.fields = diffedSnapshot.fields.filter(

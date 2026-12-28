@@ -136,7 +136,7 @@ describe('Integration Tests', () => {
 						filter: { parent: { _in: keys } },
 					},
 					{ parent: null },
-					{ bypassKeysReadCheck: true },
+					opts,
 				);
 
 				expect(itemsDeleteManySpy).toHaveBeenCalledWith(keys, { userIntegrityCheckFlags: UserIntegrityCheckFlag.All });

@@ -148,6 +148,41 @@ describe('FlowManager', () => {
 		expect(manager.getFlow('test-flow-id')).toEqual(mockFlow);
 	});
 
+	// Backoffice (D-256): DR 11 runs the flow for a caller without a login.
+	describe('a manual flow needs a login', () => {
+		const nobody = { user: null, role: null, roles: [], admin: true, app: false, ip: null };
+
+		const trigger = async (accountability: any) => {
+			const { FlowsService } = await import('./services/flows.service.js');
+			const flow = { id: 'm', status: 'active', trigger: 'manual', operation: null, accountability: null };
+			const options = { collections: ['articles'], requireSelection: false };
+
+			vi.mocked(FlowsService).mockImplementation(
+				() => ({ readByQuery: vi.fn().mockResolvedValue([{ ...flow, options }]) }) as any,
+			);
+
+			const manager = getFlowManager();
+			await manager.initialize();
+
+			return manager.runWebhookFlow(
+				'POST-m',
+				{ body: { collection: 'articles' } },
+				{ accountability, schema: {} as any },
+			);
+		};
+
+		test.each([undefined, nobody, { ...nobody, share: 's' }])('%o: 403', async (accountability) => {
+			await expect(trigger(accountability)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+		});
+
+		test.each([
+			{ ...nobody, user: 'u' },
+			{ ...nobody, role: 'r' },
+		])('%o: runs', async (accountability) => {
+			await expect(trigger(accountability)).resolves.toBeDefined();
+		});
+	});
+
 	test('loadedCount: 0 before initialize, the active flows after load, waits for a pending reload, 0 after unload (spec 040, R10)', async () => {
 		const flow = (id: string) =>
 			({ id, status: 'active', trigger: 'manual', operations: [], options: {} }) as unknown as Flow;

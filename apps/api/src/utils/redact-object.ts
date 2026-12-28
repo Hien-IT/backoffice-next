@@ -1,10 +1,14 @@
 // Ported from DR: api/src/utils/redact-object.ts
 import type { UnknownObject } from '@backoffice/types';
 import { isObject } from '@backoffice/utils';
+import { uniqBy } from 'lodash-es';
 
 type Keys = string[][];
 type Values = Record<string, any>;
 type Replacement = (key?: string) => string;
+
+/** The key paths open at one depth; `below` keeps what each key met there leads to (null: its value is redacted). */
+type Level = { paths: Keys; below: Map<string, Level | null> };
 
 /**
  * Redact values in an object.
@@ -24,81 +28,51 @@ export function redactObject(
 	},
 	replacement: Replacement,
 ): UnknownObject {
-	const wildcardChars = ['*', '**'];
-
 	const clone = JSON.parse(JSON.stringify(input, getReplacer(replacement, redact.values)));
 
-	if (redact.keys) {
-		traverse(clone, redact.keys);
-	}
+	if (redact.keys) redactKeys(clone, { paths: redact.keys, below: new Map() }, replacement());
 
 	return clone;
+}
 
-	function traverse(object: UnknownObject, checkKeyPaths: Keys): void {
-		if (checkKeyPaths.length === 0) {
-			return;
-		}
-
-		const REDACTED_TEXT = replacement();
-		const globalCheckPaths = [];
-
-		for (const key of Object.keys(object)) {
-			const localCheckPaths = [];
-
-			for (const [index, path] of [...checkKeyPaths].entries()) {
-				const [current, ...remaining] = path;
-
-				const escapedKey = wildcardChars.includes(key) ? `\\${key}` : key;
-
-				switch (current) {
-					case escapedKey:
-						if (remaining.length > 0) {
-							localCheckPaths.push(remaining);
-						} else {
-							object[key] = REDACTED_TEXT;
-							checkKeyPaths.splice(index, 1);
-						}
-
-						break;
-					case '*':
-						if (remaining.length > 0) {
-							globalCheckPaths.push(remaining);
-							checkKeyPaths.splice(index, 1);
-						} else {
-							object[key] = REDACTED_TEXT;
-						}
-
-						break;
-					case '**':
-						if (remaining.length > 0) {
-							const [next, ...nextRemaining] = remaining;
-
-							if (next === escapedKey) {
-								if (nextRemaining.length === 0) {
-									object[key] = REDACTED_TEXT;
-								} else {
-									localCheckPaths.push(nextRemaining);
-								}
-							} else if (next !== undefined && wildcardChars.includes(next)) {
-								localCheckPaths.push(remaining);
-							} else {
-								localCheckPaths.push(path);
-							}
-						} else {
-							object[key] = REDACTED_TEXT;
-						}
-
-						break;
-				}
-			}
-
-			const value = object[key];
-
-			if (isObject(value)) {
-				traverse(value, [...globalCheckPaths, ...localCheckPaths]);
-			}
-		}
+/**
+ * Backoffice (D-265, DR 12 PR 28486): DR 11 skips arrays and takes matched paths out of the caller's list. An array is
+ * no step of a path, its items are checked like the value itself. What a key leads to is kept per depth, because the
+ * rows a flow reads share their keys (10,000 rows: 280 ms with the paths checked for each row, 8 ms this way).
+ */
+function redactKeys(value: unknown, level: Level, text: string): void {
+	if (Array.isArray(value)) {
+		for (const item of value) redactKeys(item, level, text);
+		return;
 	}
+
+	if (!isObject(value)) return;
+
+	for (const key of Object.keys(value)) {
+		let below = level.below.get(key);
+
+		if (below === undefined) {
+			const paths = uniqBy(
+				level.paths.flatMap((path) => follow(path, key)),
+				String,
+			);
+
+			below = paths.some((path) => path.length === 0) ? null : { paths, below: new Map() };
+			level.below.set(key, below);
+		}
+
+		if (below === null) value[key] = text;
+		else redactKeys(value[key], below, text);
+	}
+}
+
+/** What is left of a key path after `key`: no path when it does not match, an empty one when it ends here. */
+function follow([current, ...rest]: string[], key: string): Keys {
+	if (current === '**') return rest.length === 0 ? [[]] : [[current, ...rest], ...follow(rest, key)];
+
+	const escapedKey = key === '*' || key === '**' ? `\\${key}` : key;
+
+	return current === '*' || current === escapedKey ? [rest] : [];
 }
 
 /**

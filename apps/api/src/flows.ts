@@ -58,6 +58,29 @@ const ACCOUNTABILITY_KEY = '$accountability';
 const LAST_KEY = '$last';
 const ENV_KEY = '$env';
 
+// Backoffice (D-265, DR 12 PR 28486): the key paths redacted in the run log (its step options too) and for the Log
+// operation. A webhook puts the request body under `body`, and a client decides how deep in it a secret stands; DR 11
+// only looks right below `payload`.
+const SECRET_KEYS = [
+	['**', 'headers', 'authorization'],
+	['**', 'headers', 'cookie'],
+	['**', 'query', 'access_token'],
+	...['payload', 'body'].flatMap((root) =>
+		[
+			'password',
+			'token',
+			'tfa_secret',
+			'external_identifier',
+			'auth_data',
+			'credentials',
+			'ai_openai_api_key',
+			'ai_anthropic_api_key',
+			'ai_google_api_key',
+			'ai_openai_compatible_api_key',
+		].map((key) => ['**', root, '**', key]),
+	),
+];
+
 interface FlowMessage {
 	type: 'reload';
 }
@@ -315,7 +338,9 @@ class FlowManager {
 
 					const accountability = context?.['accountability'] as Accountability | undefined;
 
-					if (!accountability) {
+					// Backoffice (D-256, spec 009): a request without a login carries the default accountability, never
+					// undefined, so DR's `!accountability` alone let it through.
+					if (!accountability || (!accountability.user && !accountability.role)) {
 						logger.warn(`Manual flows are only triggerable when authenticated`);
 						throw new ForbiddenError();
 					}
@@ -478,29 +503,8 @@ class FlowManager {
 					collection: 'directus_flows',
 					item: flow.id,
 					data: {
-						steps: steps.map((step) => redactObject(step, { values: this.envs }, getRedactedString)),
-						data: redactObject(
-							keyedData,
-							{
-								keys: [
-									['**', 'headers', 'authorization'],
-									['**', 'headers', 'cookie'],
-									['**', 'query', 'access_token'],
-									['**', 'payload', 'password'],
-									['**', 'payload', 'token'],
-									['**', 'payload', 'tfa_secret'],
-									['**', 'payload', 'external_identifier'],
-									['**', 'payload', 'auth_data'],
-									['**', 'payload', 'credentials'],
-									['**', 'payload', 'ai_openai_api_key'],
-									['**', 'payload', 'ai_anthropic_api_key'],
-									['**', 'payload', 'ai_google_api_key'],
-									['**', 'payload', 'ai_openai_compatible_api_key'],
-								],
-								values: this.envs,
-							},
-							getRedactedString,
-						),
+						steps: steps.map((step) => redactObject(step, { keys: SECRET_KEYS, values: this.envs }, getRedactedString)),
+						data: redactObject(keyedData, { keys: SECRET_KEYS, values: this.envs }, getRedactedString),
 					},
 				});
 			}
@@ -551,27 +555,7 @@ class FlowManager {
 		let optionData = keyedData;
 
 		if (operation.type === 'log') {
-			optionData = redactObject(
-				keyedData,
-				{
-					keys: [
-						['**', 'headers', 'authorization'],
-						['**', 'headers', 'cookie'],
-						['**', 'query', 'access_token'],
-						['**', 'payload', 'password'],
-						['**', 'payload', 'token'],
-						['**', 'payload', 'tfa_secret'],
-						['**', 'payload', 'external_identifier'],
-						['**', 'payload', 'auth_data'],
-						['**', 'payload', 'credentials'],
-						['**', 'payload', 'ai_openai_api_key'],
-						['**', 'payload', 'ai_anthropic_api_key'],
-						['**', 'payload', 'ai_google_api_key'],
-						['**', 'payload', 'ai_openai_compatible_api_key'],
-					],
-				},
-				getRedactedString,
-			);
+			optionData = redactObject(keyedData, { keys: SECRET_KEYS }, getRedactedString);
 		}
 
 		let options = operation.options;

@@ -643,6 +643,15 @@ describe('Integration Tests', () => {
 			});
 		});
 
+		// Backoffice (D-257): MySQL would match a number or an object with the token column by a cast.
+		describe('a refresh token that is no string', () => {
+			it.each([0, { token: 1 }, ['a']])('%o: 401 without a query', async (token: any) => {
+				await expect(service.refresh(token)).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+				await expect(service.logout(token)).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+				expect(tracker.history.all).toHaveLength(0);
+			});
+		});
+
 		describe('refresh keeps the passkey mark (spec 029, D-207.5)', () => {
 			const record = (bo_passkey: boolean | null) => ({
 				session_expires: new Date(Date.now() + 60_000),
@@ -664,7 +673,7 @@ describe('Integration Tests', () => {
 				[null, undefined],
 			])('a session row with bo_passkey %s gives the rotated row %s', async (stored, written) => {
 				tracker.on.select('directus_sessions').responseOnce([record(stored)]);
-				tracker.on.update('directus_sessions').responseOnce([{ next_token: 'test-refresh-token' }]);
+				tracker.on.update('directus_sessions').responseOnce(1);
 				tracker.on.insert('directus_sessions').responseOnce([1]);
 				tracker.on.update('directus_users').response([1]);
 				tracker.on.delete('directus_sessions').response(1);
@@ -711,7 +720,7 @@ describe('Integration Tests', () => {
 
 			const refreshTracker = (row: Record<string, unknown>) => {
 				tracker.on.select('directus_sessions').responseOnce([row]);
-				tracker.on.update('directus_sessions').responseOnce([{ next_token: 'test-refresh-token' }]);
+				tracker.on.update('directus_sessions').responseOnce(1);
 				tracker.on.insert('directus_sessions').responseOnce([1]);
 				tracker.on.update('directus_users').response([1]);
 				tracker.on.delete('directus_sessions').response(1);
@@ -754,6 +763,25 @@ describe('Integration Tests', () => {
 				const row = written(tracker.history.insert[0]!);
 				expect(row['bo_date_created']).toEqual(stored);
 				expect(row['bo_last_used']).toBeInstanceOf(Date);
+			});
+
+			// Backoffice: MySQL answers an update with a count; DR read `.length` of it and inserted a second row.
+			it.each([
+				['another refresh was first: its token, no new row', { next_token: 'winner' }],
+				['signed out meanwhile: 401', undefined],
+			])('cookie, the update matches no row, %s', async (_, session) => {
+				tracker.on.select('directus_sessions').responseOnce([record()]);
+				tracker.on.select('next_token').response(session ? [session] : []);
+				tracker.on.update('directus_sessions').response(0);
+				tracker.on.update('directus_users').response([1]);
+				tracker.on.delete('directus_sessions').response(1);
+
+				const refresh = service.refresh('old-token', { session: true });
+
+				if (session) await expect(refresh).resolves.toHaveProperty('refreshToken', 'winner');
+				else await expect(refresh).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+
+				expect(tracker.history.insert).toHaveLength(0);
 			});
 
 			it('cookie already refreshed (next_token set): only the expiry of the next row', async () => {

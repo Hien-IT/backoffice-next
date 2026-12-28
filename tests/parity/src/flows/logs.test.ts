@@ -61,9 +61,16 @@ describe('accountability all', () => {
 	test('one run activity and one revision per app, the same; secrets and the $env value redacted', async () => {
 		const body = { password: 'p', token: 't', note: `the env value ${SECRET} inside a string`, keep: 'visible' };
 
+		const stepSecrets: Record<string, unknown> = {};
+
 		const transcripts = await scenario(urls(), async (ctx) => {
 			const result = await run(ctx, all, { ...(await admin()), cookie: 'directus_session_token=x' }, { payload: body });
 			const data = revisionData(result.rows);
+
+			// D-265: Backoffice redacts the options of a step too, so they are compared apart.
+			const { payload } = (result.log as any).revisions[0].data.steps[0].options.json;
+			stepSecrets[ctx.app] = [payload.password, payload.token];
+			Object.assign(payload, { password: null, token: null });
 
 			return {
 				status: result.status,
@@ -77,6 +84,7 @@ describe('accountability all', () => {
 		});
 
 		assertSameTranscripts(transcripts, 'run log');
+		expect(stepSecrets).toEqual({ directus: ['p', 't'], backoffice: ['--redacted--', '--redacted--'] });
 		const d = transcripts.directus;
 
 		expect(d.status).toBe(200);
@@ -101,6 +109,22 @@ describe('accountability all', () => {
 			{ key: 'echo', status: 'resolve' },
 			{ key: 'boom', status: 'reject' },
 		]);
+	});
+
+	test('D-265: secrets right in the body and in arrays: redacted at Backoffice, stored by Directus', async () => {
+		const body = { password: 'p', users: [{ token: 't', keep: 'k' }], payload: [{ password: 'p' }] };
+
+		const transcripts = await scenario(
+			urls(),
+			async (ctx) => revisionData((await run(ctx, all, {}, body)).rows).data.$trigger.body,
+		);
+
+		expect(transcripts.directus).toEqual(body);
+		expect(transcripts.backoffice).toEqual({
+			password: '--redacted--',
+			users: [{ token: '--redacted--', keep: 'k' }],
+			payload: [{ password: '--redacted--' }],
+		});
 	});
 
 	test('a public trigger logs no user', async () => {

@@ -436,6 +436,48 @@ describe('delete and rename (FR-014, FR-016, R-13)', () => {
 	});
 });
 
+describe('D-258: where a file may be stored at Backoffice', () => {
+	// EXTENSIONS_LOCATION is s3 in the parity environment, EXTENSIONS_PATH its default ./extensions.
+	it.runIf(getStorages().includes('s3'))('an unknown storage location, a path in the extensions folder', async () => {
+		const answers = await scenario(urls(), async (ctx) => {
+			const headers = await admin();
+			const folder = `extensions/parity-${run}-${ctx.app}`;
+			const image = { name: 'file', data: photo, filename: 'photo.jpg', contentType: 'image/jpeg' };
+			const own = idsOf(await upload(ctx, [{ name: 'storage', value: 's3' }, image]))[0]!;
+			created.push(own);
+
+			const post = async (body: Record<string, unknown>) => {
+				const row = { type: 'image/jpeg', filename_download: 'photo.jpg', ...body };
+				const res = await call(ctx, { method: 'POST', path: '/files', headers, body: row });
+				const [id] = idsOf(res);
+				// Back to a real location, or the clean-up stops at this row.
+				if (id) await appRequest('directus', 'PATCH', `/files/${id}`, { storage: 'local', filename_disk: null });
+				if (id) created.push(id);
+				return res.status;
+			};
+
+			const patch = async (body: Record<string, unknown>) =>
+				(await call(ctx, { method: 'PATCH', path: `/files/${own}`, headers, body })).status;
+
+			const out = {
+				uploadUnknown: (await upload(ctx, [{ name: 'storage', value: 'nope' }, image])).status,
+				createUnknown: await post({ storage: 'nope' }),
+				createExtension: await post({ storage: 's3', filename_disk: `${folder}/created.txt` }),
+				moveExtension: await patch({ filename_disk: `${folder}/moved.txt` }),
+				objects: (await listObjects('s3', folder)).length,
+			};
+
+			await deleteObjects('s3', await listObjects('s3', folder));
+			return out;
+		});
+
+		expect(answers).toEqual({
+			directus: { uploadUnknown: 500, createUnknown: 200, createExtension: 200, moveExtension: 200, objects: 1 },
+			backoffice: { uploadUnknown: 400, createUnknown: 400, createExtension: 403, moveExtension: 403, objects: 0 },
+		});
+	});
+});
+
 describe('read and permissions (US1 scenario 7, US3 scenario 1)', () => {
 	let fileId: string;
 	let reader: string;

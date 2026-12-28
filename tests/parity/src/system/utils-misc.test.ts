@@ -9,7 +9,14 @@ import { assertSameTranscripts, scenario } from '../auth/scenario.js';
 import { type AppName, appRequest } from '../directus-api.js';
 import { cleanupFlows, runRows, seedFlow, settled, until } from '../flows/helpers.js';
 import { capture } from '../parity.js';
-import { attachPolicy, cleanup, createPolicy, createUser, type TestUser } from '../permissions/fixtures.js';
+import {
+	attachPolicy,
+	cleanup,
+	createPolicy,
+	createUser,
+	createUserCollection,
+	type TestUser,
+} from '../permissions/fixtures.js';
 import { admin, call, comparable, same, snap, verifyHashAt } from './helpers.js';
 
 const run = Math.random().toString(16).slice(2, 10);
@@ -110,10 +117,25 @@ describe('random string, hash', () => {
 			expect(await verifyHashAt(checker, hash, 'other')).toBe(false);
 		}
 
-		await same({ method: 'POST', path: '/utils/hash/generate', body: {} });
-		await same({ method: 'POST', path: '/utils/hash/verify', body: { string: 'x' } });
-		await same({ method: 'POST', path: '/utils/hash/verify', body: { hash: 'x' } });
-		await same({ method: 'POST', path: '/utils/hash/verify', body: { string: 'x', hash: 'broken' } });
+		const headers = await admin();
+		await same({ method: 'POST', path: '/utils/hash/generate', headers, body: {} });
+		await same({ method: 'POST', path: '/utils/hash/verify', headers, body: { string: 'x' } });
+		await same({ method: 'POST', path: '/utils/hash/verify', headers, body: { hash: 'x' } });
+		await same({ method: 'POST', path: '/utils/hash/verify', headers, body: { string: 'x', hash: 'broken' } });
+	});
+
+	it('D-254: without a login Directus hashes and verifies, Backoffice refuses', async () => {
+		const hash = (await appRequest('directus', 'POST', '/utils/hash/generate', { string: 'x' })).data;
+
+		for (const [path, body] of [
+			['/utils/hash/generate', { string: 'x' }],
+			['/utils/hash/verify', { string: 'x', hash }],
+		] as const) {
+			const answers = await scenario(urls(), (ctx) => call(ctx, { method: 'POST', path, body }));
+			expect(answers.directus.status, path).toBe(200);
+			expect(answers.backoffice.status, path).toBe(403);
+			expect((answers.backoffice.json as any).errors[0].extensions.code).toBe('FORBIDDEN');
+		}
 	});
 });
 
@@ -262,6 +284,47 @@ describe('POST /utils/revert/:revision', () => {
 
 		assertSameTranscripts(transcripts, 'revert');
 		expect((transcripts.backoffice as any).item.title).toBe('first');
+	});
+
+	it('D-266: a hash keeps its value (Directus hashes the mask of the snapshot); a deleted item is refused', async () => {
+		const SECRETS = await createUserCollection(
+			`parity_revert_${run}`,
+			[
+				{ field: 'title', type: 'string' },
+				{ field: 'secret', type: 'hash', meta: { special: ['hash', 'conceal'] } },
+			],
+			{ meta: { accountability: 'all' } },
+		);
+
+		const transcripts = await scenario(urls(), async (ctx) => {
+			const headers = await admin();
+			const { id } = (await appRequest('directus', 'POST', `/items/${SECRETS}`, { title: 'one', secret: 'kept' })).data;
+			await appRequest('directus', 'PATCH', `/items/${SECRETS}/${id}`, { title: 'two' });
+
+			const { id: revision } = await hostDb()('directus_revisions')
+				.where({ collection: SECRETS, item: String(id) })
+				.orderBy('id')
+				.first();
+
+			const revert = () => call(ctx, { method: 'POST', path: `/utils/revert/${revision}`, headers });
+			const { status } = await revert();
+			const row = await hostDb()(SECRETS).where({ id }).first();
+
+			await appRequest('directus', 'DELETE', `/items/${SECRETS}/${id}`);
+
+			return {
+				status,
+				title: row.title,
+				kept: await verifyHashAt('directus', row.secret, 'kept'),
+				mask: await verifyHashAt('directus', row.secret, '**********'),
+				deleted: (await revert()).status,
+			};
+		});
+
+		expect(transcripts).toEqual({
+			directus: { status: 204, title: 'one', kept: false, mask: true, deleted: 204 },
+			backoffice: { status: 204, title: 'one', kept: true, mask: false, deleted: 403 },
+		});
 	});
 });
 

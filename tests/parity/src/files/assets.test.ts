@@ -181,6 +181,20 @@ describe('transformation query (US2 scenarios 3 to 7, FR-030)', () => {
 		}
 	});
 
+	it('D-259: a result of more pixels than ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION squared: 400 at Backoffice', async () => {
+		const request = { path: `/assets/${id}?width=6001&height=6000&fit=fill`, headers: await admin() };
+		// Backoffice first: it serves the image Directus made and stored.
+		const backoffice = await capture(urls().backoffice, request);
+		const directus = await capture(urls().directus, request);
+
+		expect(directus.status).toBe(200);
+		expect(backoffice.status).toBe(400);
+		expect((backoffice.json as any).errors[0].extensions).toEqual({
+			code: 'ILLEGAL_ASSET_TRANSFORMATION',
+			invalidTransformations: ['width', 'height'],
+		});
+	});
+
 	it('format=auto follows Accept and adds it to Vary; a PDF or SVG is served untouched', async () => {
 		const auth = await admin();
 

@@ -79,6 +79,13 @@ describe('getService', () => {
 		expect(() => getService(collection, opts)).toThrow("You don't have permission to access this.");
 	});
 
+	test('with allowGenericSystemCollections they get a plain ItemsService, the others keep their own service', () => {
+		const generic = (collection: string) => getService(collection, opts, { allowGenericSystemCollections: true });
+
+		expect(generic('directus_fields').constructor).toBe(ItemsService);
+		expect(generic('directus_users')).toBeInstanceOf(UsersService);
+	});
+
 	test('a user collection gets a plain ItemsService', () => {
 		expect(getService('articles', opts).constructor).toBe(ItemsService);
 	});

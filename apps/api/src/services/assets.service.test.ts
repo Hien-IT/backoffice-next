@@ -23,8 +23,11 @@ vi.mock('@backoffice/storage');
 vi.mock('../permissions/modules/validate-access/lib/validate-item-access.js');
 vi.mock('archiver');
 
+// The service reads the env once, when it is loaded
+const loadedEnv = vi.hoisted(() => ({}) as Record<string, unknown>);
+
 vi.mock('@backoffice/env', () => ({
-	useEnv: vi.fn().mockReturnValue({}),
+	useEnv: vi.fn().mockReturnValue(loadedEnv),
 }));
 
 vi.mock('./items.service.js', async () => {
@@ -147,6 +150,27 @@ describe('AssetsService', () => {
 
 			expect(source.destroyed).toBe(true);
 			vi.mocked(useEnv).mockReturnValue({});
+		});
+
+		it('refuses a transform whose result has more pixels than the largest source, before it reads (D-259)', async () => {
+			loadedEnv['ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION'] = 6000;
+			service = new AssetsService({ knex: db, schema: { collections: {}, relations: [] } });
+			vi.mocked(FilesService.prototype.readOne).mockResolvedValue({ ...mockFile, type: 'image/jpeg' } as any);
+
+			for (const transformationParams of [
+				{ width: 60000 },
+				{ transforms: [['extend', { left: 40000 }]] },
+				{ width: 100, height: 9000, transforms: [['extend', { top: 40000 }]] },
+			]) {
+				vi.mocked(mockDriver.exists!).mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+
+				await expect(
+					service.getAsset(mockFileId, { transformationParams: transformationParams as any }),
+				).rejects.toMatchObject({ code: 'ILLEGAL_ASSET_TRANSFORMATION' });
+			}
+
+			expect(mockDriver.read).not.toHaveBeenCalled();
+			delete loadedEnv['ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION'];
 		});
 
 		describe('field filtering for non-admin users', () => {

@@ -103,6 +103,22 @@ describe('Service / Files', () => {
 			);
 		});
 
+		// Backoffice (D-258): DR 11 checks neither
+		test.each([
+			['an unknown storage location', { storage: 'nowhere' }, InvalidPayloadError],
+			['a path in the extensions folder', { filename_disk: 'x/../extensions/evil/index.js' }, ForbiddenError],
+		])('defers the error of %s', async (_, data, error) => {
+			mockEnvOverrides['STORAGE_LOCAL_ROOT'] = '.';
+
+			await service.createOne({ type: 'text/plain', ...data });
+			delete mockEnvOverrides['STORAGE_LOCAL_ROOT'];
+
+			expect(ItemsService.prototype.createOne).toHaveBeenCalledWith(
+				expect.anything(),
+				expect.objectContaining({ preMutationError: expect.any(error) }),
+			);
+		});
+
 		test('creates a file entry when "type" is provided', async () => {
 			await service.createOne({
 				title: 'Test File',
@@ -159,6 +175,27 @@ describe('Service / Files', () => {
 
 			vi.spyOn(ItemsService.prototype, 'createOne').mockResolvedValue(sample.id);
 			superUpdateOne = vi.spyOn(ItemsService.prototype, 'updateOne').mockResolvedValue(sample.id);
+		});
+
+		// Backoffice (D-258): DR 11 writes the file
+		test.each([
+			['an unknown storage location', { storage: 'nowhere' }, InvalidPayloadError],
+			['a path in the extensions folder', { filename_disk: 'extensions/evil/index.js' }, ForbiddenError],
+		])('refuses %s before anything is written', async (_, data, error) => {
+			mockEnvOverrides['STORAGE_LOCAL_ROOT'] = '.';
+
+			const upload = service.uploadOne(Readable.from('x'), {
+				storage: 'local',
+				filename_download: 'index.js',
+				type: 'text/javascript',
+				...data,
+			} as any);
+
+			await expect(upload).rejects.toBeInstanceOf(error);
+			delete mockEnvOverrides['STORAGE_LOCAL_ROOT'];
+
+			expect(mockDriver.write).not.toHaveBeenCalled();
+			expect(ItemsService.prototype.createOne).not.toHaveBeenCalled();
 		});
 
 		test.each(['EROFS', 'EACCES', 'EPERM'])('returns 500 for %s filesystem error', async (code: any) => {
@@ -429,6 +466,26 @@ describe('Service / Files', () => {
 				[1],
 				{ filename_disk: 'existing-file.jpg' },
 				expect.objectContaining({ preMutationError: expect.any(ForbiddenError) }),
+			);
+		});
+
+		// Backoffice (D-258): DR 11 checks neither
+		test.each([
+			['an unknown storage location', 'a.jpg', { storage: 'nowhere' }, InvalidPayloadError],
+			['a new path in the extensions folder', 'a.jpg', { filename_disk: 'extensions/a.js' }, ForbiddenError],
+			['a location where the present path is in it', 'extensions/a.js', { storage: 'local' }, ForbiddenError],
+		])('defers the error of %s', async (_, filename_disk, data, error) => {
+			mockEnvOverrides['STORAGE_LOCAL_ROOT'] = '.';
+			vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValue([{ id: 1, storage: 'local', filename_disk }]);
+			tracker.on.select('directus_files').response([]);
+
+			await service.updateMany([1], data);
+			delete mockEnvOverrides['STORAGE_LOCAL_ROOT'];
+
+			expect(ItemsService.prototype.updateMany).toHaveBeenCalledWith(
+				[1],
+				data,
+				expect.objectContaining({ preMutationError: expect.any(error) }),
 			);
 		});
 
@@ -719,9 +776,9 @@ describe('Service / Files', () => {
 				yield 'test-file-thumbnail-large.jpg';
 			});
 
-			await service.deleteMany([1]);
+			await service.deleteMany([1], { emitEvents: false });
 
-			expect(ItemsService.prototype.deleteMany).toHaveBeenCalledWith([1]);
+			expect(ItemsService.prototype.deleteMany).toHaveBeenCalledWith([1], { emitEvents: false });
 			expect(mockDriver.delete).toHaveBeenCalledWith('test-file.jpg');
 			expect(mockDriver.delete).toHaveBeenCalledWith('test-file-thumbnail-small.jpg');
 			expect(mockDriver.delete).toHaveBeenCalledWith('test-file-thumbnail-large.jpg');
@@ -746,7 +803,7 @@ describe('Service / Files', () => {
 
 			await service.deleteMany([1, 2]);
 
-			expect(ItemsService.prototype.deleteMany).toHaveBeenCalledWith([1, 2]);
+			expect(ItemsService.prototype.deleteMany).toHaveBeenCalledWith([1, 2], undefined);
 			expect(mockDriver.delete).toHaveBeenCalledWith('file1.jpg');
 			expect(mockDriver.delete).toHaveBeenCalledWith('file2.png');
 		});

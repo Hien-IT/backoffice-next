@@ -71,6 +71,21 @@ describe('POST /auth/refresh', () => {
 			expect(result.directus.status).toBe(Number(name.match(/(\d+)$/)![1]));
 		});
 
+		// Directus compares it in the database. MySQL does so by a cast (1 = '1abc...'): there it found the session of
+		// someone else and only its strict mode refused the update (500, measured). Backoffice never asks the database.
+		it.each([[1], [true], [['x']], [{ a: 1 }]])(
+			'D-257: refresh_token %j is no string: 401 at Backoffice',
+			async (token) => {
+				for (const path of ['/auth/refresh', '/auth/logout']) {
+					const { directus, backoffice } = await parity(post(path, { refresh_token: token }));
+					const measured = path === '/auth/refresh' ? 401 : 204;
+					if (vendor === 'postgres' || vendor === 'sqlite3') expect(directus.status, path).toBe(measured);
+					expect(backoffice.status, path).toBe(401);
+					expect((backoffice.json as any).errors[0].extensions.code, path).toBe('INVALID_CREDENTIALS');
+				}
+			},
+		);
+
 		it('a token used once, or logged out: 401', async () => {
 			const transcripts = await scenario(urls(), async (ctx) => {
 				const user = users['app']![ctx.app];
@@ -161,25 +176,22 @@ describe('POST /auth/refresh', () => {
 		});
 	});
 
-	// MySQL has no UPDATE ... RETURNING: the losing request of Directus itself then creates its own session.
-	describe.skipIf(vendor === 'mysql' || vendor === 'mysql5' || vendor === 'maria')(
-		'concurrent session refreshes (US2.3)',
-		() => {
-			it('one request to each app at once: both get the same new session, 10 times', async () => {
-				const { directus, backoffice } = urls();
-				const host = new URL(directus).host;
+	// MySQL has no UPDATE ... RETURNING: the losing request of Directus itself then creates its own session. Backoffice
+	// reads the count of updated rows (D-269), so there two requests to Backoffice are compared.
+	it('concurrent session refreshes (US2.3): two requests at once get the same new session, 10 times', async () => {
+		const { directus, backoffice } = urls();
+		const host = new URL(directus).host;
+		const mysql = vendor === 'mysql' || vendor === 'mysql5' || vendor === 'maria';
 
-				for (let i = 0; i < 10; i++) {
-					const first = await login({ app: 'directus', url: directus, host }, users['api']!.directus, 'session');
-					const req = withToken('/auth/refresh', first, 'session');
+		for (let i = 0; i < 10; i++) {
+			const first = await login({ app: 'directus', url: directus, host }, users['api']!.directus, 'session');
+			const req = withToken('/auth/refresh', first, 'session');
 
-					const [a, b] = await Promise.all([send(directus, req, host), send(backoffice, req, host)]);
-					expect([a.status, b.status], `attempt ${i}`).toEqual([200, 200]);
+			const [a, b] = await Promise.all([send(mysql ? backoffice : directus, req, host), send(backoffice, req, host)]);
+			expect([a.status, b.status], `attempt ${i}`).toEqual([200, 200]);
 
-					const session = (res: typeof a) => decodeJwt(cookiePair(res).split('=')[1]!)?.['session'];
-					expect(session(b), `attempt ${i}`).toBe(session(a));
-				}
-			});
-		},
-	);
+			const session = (res: typeof a) => decodeJwt(cookiePair(res).split('=')[1]!)?.['session'];
+			expect(session(b), `attempt ${i}`).toBe(session(a));
+		}
+	});
 });

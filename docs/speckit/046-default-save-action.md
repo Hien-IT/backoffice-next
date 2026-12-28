@@ -139,9 +139,10 @@ Quyết định của chủ dự án (2026-12-29):
 - Tiền lệ cho ba nơi lưu: `directus_collections.bo_show_*` (022, migration 20261026A, ô ở form collection, D-182);
   `directus_settings.bo_password_policy` (035, migration 20261202A, ô ở Settings > Project); `directus_users.bo_*` (034,
   migration 20261201A, ô ở trang user qua `user-form-fields.ts`).
-- `libs/system-data/src/app-access-permissions/app-access-permissions.yaml:82`: quyền đọc `directus_settings` của người
-  dùng app không giới hạn field. [Inference] Với phương án A mọi người dùng app đọc được giá trị; với B giá trị đi cùng
-  `GET /collections`; với C là field của chính user. Lượt 1 đo với một user không phải admin.
+- Quyền đọc `directus_settings` của người dùng app: từ 2026-12-29 (D-262, spec 004) API Backoffice chỉ cho đọc các field
+  trong `libs/system-data/src/app-access-permissions/settings-fields.yaml`. Với phương án A (đã chốt), field
+  `bo_default_save_action` PHẢI thêm vào file đó, nếu không người dùng không phải admin nhận `403` hoặc không thấy giá
+  trị; Directus vẫn cho đọc mọi field. Lượt 1 đo với một user không phải admin.
 - `tests/parity/src/bootstrap/cli.test.ts:84`: danh sách field `bo_*` trên bảng `directus_*`; cột mới phải thêm vào (bài
   học 034).
 - Directus 11.17.4 không có cài đặt này (grep `default_save_action` trong `directus/app/src` và `directus/api/src`

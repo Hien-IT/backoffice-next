@@ -2,9 +2,10 @@
 import { defineOperationApi } from '../define-operation-api.js';
 import type { Accountability, PrimaryKey } from '@backoffice/types';
 import { optionToObject, toArray } from '@backoffice/utils';
-import { ItemsService } from '../../services/items.service.js';
+import { isEmpty } from 'lodash-es';
 import { getAccountabilityForRole } from '../../utils/get-accountability-for-role.js';
 import { sanitizeQuery } from '../../utils/sanitize-query.js';
+import { getItemsService } from '../get-items-service.js';
 
 type Options = {
 	collection: string;
@@ -31,21 +32,25 @@ export default defineOperationApi<Options>({
 			customAccountability = await getAccountabilityForRole(permissions, { database, schema, accountability });
 		}
 
-		const itemsService: ItemsService = new ItemsService(collection, {
+		const itemsService = getItemsService(collection, {
 			schema: await getSchema({ database }),
 			accountability: customAccountability,
 			knex: database,
 		});
 
 		const queryObject = query ? optionToObject(query) : {};
-		const sanitizedQueryObject = await sanitizeQuery(queryObject, schema, customAccountability);
+		const hasKey = Array.isArray(key) ? key.length > 0 : key === 0 || !!key;
 
 		let result: PrimaryKey | PrimaryKey[] | null;
 
-		if (!key || (Array.isArray(key) && key.length === 0)) {
+		if (!hasKey) {
+			// Backoffice (D-263, DR 12 PR 27759): DR 11 deletes every item when neither a key nor a query names one
+			if (isEmpty(queryObject)) return null;
+
+			const sanitizedQueryObject = await sanitizeQuery(queryObject, schema, customAccountability);
 			result = await itemsService.deleteByQuery(sanitizedQueryObject, { emitEvents: !!emitEvents });
 		} else {
-			const keys = toArray(key);
+			const keys = toArray(key!);
 
 			if (keys.length === 1) {
 				result = await itemsService.deleteOne(keys[0]!, { emitEvents: !!emitEvents });

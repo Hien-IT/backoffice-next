@@ -1,13 +1,14 @@
 // Feature 008, US1 (spec FR-010, FR-012, FR-013, FR-060): /revisions read at both apps with the queries of the
 // revisions sidebar of the Directus app (directus/app/src/composables/use-revisions.ts), and the revisions of nested
 // writes (parent) each app writes for the same request.
-import { afterAll, beforeAll, describe, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeHostDb } from '../auth/db-effects.js';
 import { urls } from '../auth/fixtures.js';
 import { assertSameTranscripts, scenario } from '../auth/scenario.js';
 import { appRequest } from '../directus-api.js';
 import { cleanup, createField, createUser, createUserCollection, type TestUser } from '../permissions/fixtures.js';
 import { admin, BROWSER, historyCollection, same, step } from './helpers.js';
+import { historyEffects } from './history-effects.js';
 
 const run = Math.random().toString(16).slice(2, 10);
 const POSTS = `parity_rev_posts_${run}`;
@@ -115,6 +116,34 @@ describe('the queries of the revisions sidebar (US1.3, US1.4)', () => {
 
 		for (const path of ['/revisions', `/revisions/${data[0].id}`]) await same({ method: 'OPTIONS', path });
 		await same({ method: 'HEAD', path: `/revisions?filter=${json(itemFilter())}`, headers });
+	});
+});
+
+describe('revisions of a bulk update (D-268)', () => {
+	it('each revision holds the data of its own item; Directus pairs the rows by index', async () => {
+		const ROWS = await createUserCollection(`parity_rev_rows_${run}`, [{ field: 'title', type: 'string' }], {
+			meta: { accountability: 'all' },
+		});
+
+		const transcripts = await scenario(urls(), async (ctx) => {
+			const items = Array.from({ length: 11 }, (_, i) => ({ title: `t${i}` }));
+			const ids: number[] = (await appRequest('directus', 'POST', `/items/${ROWS}`, items)).data.map((r: any) => r.id);
+
+			const { rows } = await historyEffects(() =>
+				appRequest(ctx.app, 'PATCH', `/items/${ROWS}`, { keys: ids, data: { title: 'new' } }),
+			);
+
+			const own = rows.revisions.filter((revision) => {
+				const data = typeof revision['data'] === 'string' ? JSON.parse(revision['data']) : revision['data'];
+				return String(data.id) === String(revision['item']);
+			});
+
+			return { revisions: rows.revisions.length, own: own.length };
+		});
+
+		expect(transcripts.backoffice).toEqual({ revisions: 11, own: 11 });
+		expect(transcripts.directus.revisions).toBe(11);
+		expect(transcripts.directus.own).toBeLessThan(11);
 	});
 });
 

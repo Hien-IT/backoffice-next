@@ -34,6 +34,9 @@ The right sidebar of a flow has a logs section: each run records the input and o
 > [!NOTE] The send email operation runs all its steps but sends no mail: Backoffice writes the content to the server
 > log.
 
+> [!NOTE] An update or delete data step without any ID and without a query does nothing. To act on every item, set the
+> query `{ "limit": -1 }`.
+
 > [!WARNING] A flow triggered by an event runs for every change that matches its conditions, including changes made by
 > an import or by another flow.
 

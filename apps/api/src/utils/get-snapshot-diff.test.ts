@@ -809,6 +809,16 @@ describe('getSnapshotDiff', () => {
 			expect(result.fields).toHaveLength(1); // Field deletion should be tracked
 		});
 
+		// Backoffice (D-267): DR 11 takes the collection for a deleted one and leaves its field changes out.
+		test('should not filter fields when the parent collection only lost a property', () => {
+			const fields = [{ collection: 'posts', field: 'title', type: 'string', meta: null, schema: null }];
+			const posts = { collection: 'posts', schema: { name: 'posts' } };
+			const current = createMockSnapshot({ collections: [{ ...posts, meta: { bo_show_search: null } }], fields });
+			const after = createMockSnapshot({ collections: [{ ...posts, meta: {} }] });
+
+			expect(getSnapshotDiff(current, after).fields).toHaveLength(1);
+		});
+
 		test('should handle deletion of multiple collections with their fields and relations', () => {
 			const current = createMockSnapshot({
 				collections: [

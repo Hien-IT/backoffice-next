@@ -12,6 +12,8 @@ Chuẩn là Directus 11.17.4 `controllers/utils.ts`, `services/utils.ts`, `servi
 
 ## 2. `POST /hash/generate`, `POST /hash/verify`
 
+Từ 2026-12-29 cần user đăng nhập, `403` nếu không (D-254).
+
 | Route | Kiểm | Kết quả |
 |-------|------|---------|
 | `generate` | `!body?.string` → `400 INVALID_PAYLOAD` `"string" is required` | `{ data: await generateHash(string) }` (argon2, tham số của `utils/generate-hash.ts`) |
@@ -29,7 +31,7 @@ Chuẩn là Directus 11.17.4 `controllers/utils.ts`, `services/utils.ts`, `servi
 ## 4. `POST /revert/:revision`
 
 `RevisionsService.revert(revision)` (008) rồi `respond` (`204`). Lỗi của `revert` giữ nguyên (`403` revision không
-có, `422` revision không có `data`).
+có, `422` revision không có `data`). Từ 2026-12-29 chỉ ghi các field khác giá trị hiện tại (D-266).
 
 ## 5. `POST /import/:collection`
 

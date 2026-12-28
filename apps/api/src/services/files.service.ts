@@ -7,7 +7,6 @@ import url from 'url';
 import { useEnv } from '@backoffice/env';
 import {
 	ContentTooLargeError,
-	ForbiddenError,
 	InternalServerError,
 	InvalidPayloadError,
 	ServiceUnavailableError,
@@ -35,6 +34,12 @@ import { validateAccess } from '../permissions/modules/validate-access/validate-
 import { getAxios } from '../request/index.js';
 import { getStorage } from '../storage/index.js';
 import { transaction } from '../utils/transaction.js';
+import {
+	assertStorageLocation,
+	assertStoragePath,
+	assertUniqueFilename,
+	toStoragePath,
+} from './files/lib/assert-storage-target.js';
 import { extractMetadata } from './files/lib/extract-metadata.js';
 import { ItemsService } from './items.service.js';
 
@@ -44,36 +49,6 @@ const logger = useLogger();
 export class FilesService extends ItemsService<File> {
 	constructor(options: AbstractServiceOptions) {
 		super('directus_files', options);
-	}
-
-	/**
-	 * Generates the relative path for the filename_disk
-	 *
-	 * @param filenameDisk - The filepath
-	 */
-	private generateFilenamePath(filepath: string) {
-		return normalizePath(path.relative(path.sep, path.resolve(path.sep, filepath)));
-	}
-
-	/**
-	 * Check whether a filename is unique.
-	 *
-	 * @param filename - The filename
-	 * @param excludeId - The id of the existing file to exclude from the check
-	 * @throws ForbiddenError if a match is found
-	 */
-	private async checkUniqueFilename(filename: string, excludeId?: PrimaryKey) {
-		const query = this.knex.select('filename_disk').from('directus_files').where({ filename_disk: filename });
-
-		if (excludeId) {
-			query.whereNot('id', excludeId);
-		}
-
-		const existingFile = await query.first();
-
-		if (existingFile) {
-			throw new ForbiddenError();
-		}
 	}
 
 	/**
@@ -106,6 +81,10 @@ export class FilesService extends ItemsService<File> {
 			...(existingFile ?? {}),
 			...clone(data),
 		};
+
+		// Backoffice (D-258): also the path of an existing row, which a nested write can set without this service.
+		assertStorageLocation(payload.storage);
+		if (payload.filename_disk) assertStoragePath(payload.filename_disk, payload.storage);
 
 		const disk = storage.location(payload.storage);
 
@@ -352,15 +331,18 @@ export class FilesService extends ItemsService<File> {
 			throw new InvalidPayloadError({ reason: `"type" is required` });
 		}
 
-		if (data.filename_disk) {
-			data.filename_disk = this.generateFilenamePath(data.filename_disk);
+		if (data.filename_disk) data.filename_disk = toStoragePath(data.filename_disk);
 
-			try {
-				await this.checkUniqueFilename(data.filename_disk);
-			} catch (err: any) {
-				// Defer the error to be thrown until after permission checks
-				opts.preMutationError = err;
+		try {
+			if (data.storage !== undefined) assertStorageLocation(data.storage);
+
+			if (data.filename_disk) {
+				assertStoragePath(data.filename_disk, data.storage);
+				await assertUniqueFilename(this.knex, data.filename_disk);
 			}
+		} catch (err: any) {
+			// Defer the error to be thrown until after permission checks
+			opts.preMutationError = err;
 		}
 
 		const key = await super.createOne(data, opts);
@@ -375,21 +357,14 @@ export class FilesService extends ItemsService<File> {
 		data: Partial<File>,
 		opts: MutationOptions = {},
 	): Promise<PrimaryKey[]> {
+		// Fetch existing records to have data prior to change, dont require read permissions.
+		const sudoFilesItemsService = new FilesService({
+			knex: this.knex,
+			schema: this.schema,
+		});
+
 		if (keys.length === 1 && data.filename_disk) {
-			data.filename_disk = this.generateFilenamePath(data.filename_disk);
-
-			try {
-				await this.checkUniqueFilename(data.filename_disk, keys[0]);
-			} catch (err: any) {
-				// Defer the error to be thrown until after permission checks
-				opts.preMutationError = err;
-			}
-
-			// Fetch existing records to have data prior to change, dont require read permissions.
-			const sudoFilesItemsService = new FilesService({
-				knex: this.knex,
-				schema: this.schema,
-			});
+			data.filename_disk = toStoragePath(data.filename_disk);
 
 			const updatedFiles: Map<PrimaryKey, File> = new Map();
 
@@ -399,6 +374,20 @@ export class FilesService extends ItemsService<File> {
 
 			for (const file of changedFiles) {
 				updatedFiles.set(file.id, file);
+			}
+
+			try {
+				if (data.storage !== undefined) {
+					assertStorageLocation(data.storage);
+					assertStoragePath(data.filename_disk, data.storage);
+				}
+
+				// The file is moved inside the location it is in now, also when the row gets another one
+				assertStoragePath(data.filename_disk, changedFiles[0]?.storage);
+				await assertUniqueFilename(this.knex, data.filename_disk, keys[0]);
+			} catch (err: any) {
+				// Defer the error to be thrown until after permission checks
+				opts.preMutationError = err;
 			}
 
 			for (const key of keys) {
@@ -420,14 +409,14 @@ export class FilesService extends ItemsService<File> {
 						if (!file || !file.filename_disk) return;
 
 						// For backwards compatibility it must be resolved first to ensure consistent path
-						const existingFilePath = this.generateFilenamePath(file.filename_disk);
+						const existingFilePath = toStoragePath(file.filename_disk);
 
 						if (existingFilePath === data.filename_disk) return;
 
 						const disk = storage.location(file['storage']);
 
 						const { name: filePrefix, dir: fileDir } = path.parse(existingFilePath);
-						const updatedFilePath = this.generateFilenamePath(data.filename_disk);
+						const updatedFilePath = toStoragePath(data.filename_disk);
 
 						const remoteFileExists = await disk.exists(data.filename_disk);
 
@@ -466,6 +455,17 @@ export class FilesService extends ItemsService<File> {
 			opts.preMutationError = new InvalidPayloadError({
 				reason: '"filename_disk" cannot be modified in bulk operations',
 			});
+		} else if (data.storage !== undefined) {
+			// Backoffice (D-258): the rows point at their old paths in the new location, no file is moved
+			try {
+				assertStorageLocation(data.storage);
+
+				const files = await sudoFilesItemsService.readMany(keys, { fields: ['filename_disk'], limit: -1 });
+				for (const file of files) if (file.filename_disk) assertStoragePath(file.filename_disk, data.storage);
+			} catch (err: any) {
+				// Defer the error to be thrown until after permission checks
+				opts.preMutationError = err;
+			}
 		}
 
 		await super.updateMany(keys, data, opts);
@@ -476,7 +476,7 @@ export class FilesService extends ItemsService<File> {
 	/**
 	 * Delete multiple files
 	 */
-	override async deleteMany(keys: PrimaryKey[]): Promise<PrimaryKey[]> {
+	override async deleteMany(keys: PrimaryKey[], opts?: MutationOptions): Promise<PrimaryKey[]> {
 		const storage = await getStorage();
 
 		const sudoFilesItemsService = new FilesService({
@@ -486,7 +486,7 @@ export class FilesService extends ItemsService<File> {
 
 		const files = await sudoFilesItemsService.readMany(keys, { fields: ['id', 'storage', 'filename_disk'], limit: -1 });
 
-		await super.deleteMany(keys);
+		await super.deleteMany(keys, opts);
 
 		for (const file of files) {
 			const disk = storage.location(file['storage']);

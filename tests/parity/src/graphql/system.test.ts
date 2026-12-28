@@ -150,6 +150,18 @@ describe('server, me, extensions, utils (US3.5, US3.6)', () => {
 		await sameGql('system', `mutation { utils_cache_clear }`, { token: admin });
 	});
 
+	it('D-254: utils_hash_generate and utils_hash_verify without a login: Directus answers, Backoffice refuses', async () => {
+		for (const document of [
+			'mutation { utils_hash_generate(string: "x") }',
+			'mutation { utils_hash_verify(string: "x", hash: "$argon2id$v=19$m=65536,t=3,p=4$YWFhYWFhYWE$YWFhYWFhYWE") }',
+		]) {
+			const directus = (await gql('directus', 'system', document)).json as any;
+			const backoffice = (await gql('backoffice', 'system', document)).json as any;
+			expect(directus.errors, document).toBeUndefined();
+			expect(backoffice.errors?.[0]?.extensions.code, document).toBe('FORBIDDEN');
+		}
+	});
+
 	it('update_extensions_item on an unknown id: the same error at both apps (spec 020, D-37 narrowed)', async () => {
 		await sameGql(
 			'system',

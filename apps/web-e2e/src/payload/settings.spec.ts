@@ -890,6 +890,15 @@ test('Public: add a policy, then remove it (#172)', async ({ browser, page }) =>
 
 const COPY = `${POLICY} (copy)`;
 
+/** D-262: the app-access row of `directus_settings` names the fields the app reads; the Directus app writes `*`. */
+function withoutSettingsFields(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(withoutSettingsFields);
+	if (!value || typeof value !== 'object') return value;
+	const row = value as Record<string, unknown>;
+	if (row['collection'] === 'directus_settings' && 'fields' in row) return { ...row, fields: '<D-262>' };
+	return Object.fromEntries(Object.entries(row).map(([key, inner]) => [key, withoutSettingsFields(inner)]));
+}
+
 test('policy: create with app access, matrix edit, duplicate, delete (#170, #171)', async ({ browser, page }) => {
 	const result = await compare(browser, page, {
 		start: '/settings/policies/+',
@@ -948,7 +957,7 @@ test('policy: create with app access, matrix edit, duplicate, delete (#170, #171
 		},
 	});
 
-	same(result, [
+	same(withoutSettingsFields(result) as Result, [
 		'POST /policies',
 		'POST /permissions',
 		'PATCH /policies/<id1>',

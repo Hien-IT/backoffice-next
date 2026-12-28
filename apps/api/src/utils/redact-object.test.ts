@@ -148,6 +148,42 @@ test('should support multiple paths', () => {
 	);
 });
 
+// Backoffice (D-265): DR 11 skips arrays
+test('should look inside arrays, which are no step of a path', () => {
+	const redacted = (value: any, keys: string[][]) => redactObject(value, { keys }, getRedactedString);
+
+	expect(redacted({ a: [null, 'x', { b: 1, c: 1 }, [{ b: 1 }]] }, [['a', 'b']])).toEqual({
+		a: [null, 'x', { b: REDACTED_TEXT, c: 1 }, [{ b: REDACTED_TEXT }]],
+	});
+
+	expect(
+		redacted({ list: [{ body: { users: [{ password: 1 }, { password: 2 }] } }, { password: 3 }] }, [
+			['**', 'body', '**', 'password'],
+		]),
+	).toEqual({
+		list: [{ body: { users: [{ password: REDACTED_TEXT }, { password: REDACTED_TEXT }] } }, { password: 3 }],
+	});
+});
+
+test('should not take one key for another when objects at different depths share their keys', () => {
+	expect(redactObject({ a: { b: 1, a: { b: 1 } }, b: 1 }, { keys: [['a', 'b']] }, getRedactedString)).toEqual({
+		a: { b: REDACTED_TEXT, a: { b: 1 } },
+		b: 1,
+	});
+});
+
+test('should leave the list of keys as it is (Backoffice)', () => {
+	const keys = [['a'], ['*', 'b'], ['c']];
+
+	expect(redactObject({ a: 1, x: { b: 1 }, c: 1 }, { keys }, getRedactedString)).toEqual({
+		a: REDACTED_TEXT,
+		x: { b: REDACTED_TEXT },
+		c: REDACTED_TEXT,
+	});
+
+	expect(keys).toEqual([['a'], ['*', 'b'], ['c']]);
+});
+
 describe('getReplacer tests', () => {
 	test('Returns parsed error object', () => {
 		const errorMessage = 'Error Message';

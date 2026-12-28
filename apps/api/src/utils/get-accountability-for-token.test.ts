@@ -35,6 +35,12 @@ beforeEach(() => {
 });
 
 describe('getAccountabilityForToken', async () => {
+	// Backoffice (D-257)
+	test.each([[['a', 'b']], [{ a: 'b' }], [7]])('a token that is no string (%o): 401, no query', async (token: any) => {
+		await expect(getAccountabilityForToken(token)).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+		expect(getDatabase().select).not.toHaveBeenCalled();
+	});
+
 	test('minimal token payload', async () => {
 		const db = getDatabase();
 

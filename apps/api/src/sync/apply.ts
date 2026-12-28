@@ -27,6 +27,7 @@ import { PresetsService } from '../services/presets.service.js';
 import { RolesService } from '../services/roles.service.js';
 import { TranslationsService } from '../services/translations.service.js';
 import { applyDiff } from '../utils/apply-diff.js';
+import { diffKind } from '../utils/diff-kind.js';
 import { getSnapshotDiff } from '../utils/get-snapshot-diff.js';
 import { strip, tableKind, WRITE_ORDER } from './groups.js';
 import type { GroupKey, Row, SyncIndexResult, SyncResult, SyncRow } from './types.js';
@@ -66,7 +67,7 @@ export function selectSchemaDiff(rows: SyncRow[], source: Snapshot, target: Snap
 
 	const delta = getSnapshotDiff(target, source);
 	const created = new Set(
-		delta.collections.filter((c) => collections.has(c.collection) && c.diff[0]?.kind === 'N').map((c) => c.collection),
+		delta.collections.filter((c) => collections.has(c.collection) && diffKind(c.diff) === 'N').map((c) => c.collection),
 	);
 
 	return {

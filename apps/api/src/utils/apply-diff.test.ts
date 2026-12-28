@@ -8,7 +8,6 @@ import type {
 	SnapshotSystemField,
 } from '@backoffice/types';
 import { DiffKind } from '@backoffice/types';
-import type { Diff } from 'deep-diff';
 import type { Knex } from 'knex';
 import knex from 'knex';
 import { createTracker, MockClient, Tracker } from 'knex-mock-client';
@@ -18,7 +17,7 @@ import { CollectionsService } from '../services/collections.service.js';
 import { FieldsService } from '../services/fields.service.js';
 import { RelationsService } from '../services/relations.service.js';
 import type { Collection } from '../types/collection.js';
-import { applyDiff, isNestedMetaUpdate } from './apply-diff.js';
+import { applyDiff } from './apply-diff.js';
 import * as getSchema from '../schema/get-database-schema.js';
 
 vi.mock('../cache.js', () => ({
@@ -53,29 +52,6 @@ vi.mock('../emitter.js', () => ({
 }));
 
 class Client_PG extends MockClient {}
-
-describe('isNestedMetaUpdate', () => {
-	it.each([
-		{ kind: 'E', path: ['meta', 'options', 'option_a'], rhs: {} },
-		{ kind: 'A', path: ['meta', 'options', 'option_a'], rhs: [] },
-	] as Diff<SnapshotField>[])('Returns false when diff is kind $kind', (diff) => {
-		expect(isNestedMetaUpdate(diff)).toBe(false);
-	});
-
-	it.each([
-		{ kind: 'N', path: ['schema', 'default_value'], rhs: {} },
-		{ kind: 'D', path: ['schema'], lhs: {} },
-	] as Diff<SnapshotField>[])('Returns false when diff path is not nested in meta', (diff) => {
-		expect(isNestedMetaUpdate(diff)).toBe(false);
-	});
-
-	it.each([
-		{ kind: 'N', path: ['meta', 'options', 'option_a'], rhs: { test: 'value' } },
-		{ kind: 'D', path: ['meta', 'options', 'option_b'], lhs: {} },
-	] as Diff<SnapshotField>[])('Returns true when diff path is nested in meta', (diff) => {
-		expect(isNestedMetaUpdate(diff)).toBe(true);
-	});
-});
 
 describe('applyDiff', () => {
 	let db: MockedFunction<Knex>;
@@ -328,6 +304,37 @@ describe('applyDiff', () => {
 
 			expect(deleteOneCollectionSpy).toHaveBeenCalledTimes(1);
 			expect(deleteOneCollectionSpy).toHaveBeenCalledWith('test_collection', mutationOptions);
+		});
+
+		// Backoffice (D-267, DR 12 PR 27880): DR 11 drops "parent" in the first case and never creates "child" in the second.
+		it.each([
+			{ kind: DiffKind.DELETE, path: ['meta', 'bo_show_search'], lhs: null },
+			{ kind: DiffKind.NEW, path: ['meta', 'bo_show_search'], rhs: null },
+		])('A property only one side has ($kind) updates the collection', async (change) => {
+			const parent = { collection: 'parent', meta: { icon: 'box' }, schema: { name: 'parent' } };
+			const child = { collection: 'child', meta: { group: 'parent' }, schema: { name: 'child' } };
+
+			const createOneSpy = vi.spyOn(CollectionsService.prototype, 'createOne').mockResolvedValue('child');
+			const updateOneSpy = vi.spyOn(CollectionsService.prototype, 'updateOne').mockResolvedValue('parent');
+			const deleteOneSpy = vi.spyOn(CollectionsService.prototype, 'deleteOne').mockResolvedValue('parent');
+
+			await applyDiff(
+				{ version: 1, directus: '0.0.0', collections: [parent], fields: [], relations: [] } as unknown as Snapshot,
+				{
+					collections: [
+						{ collection: 'parent', diff: [change] },
+						{ collection: 'child', diff: [{ kind: DiffKind.NEW, rhs: child }] },
+					],
+					fields: [],
+					systemFields: [],
+					relations: [],
+				} as unknown as SnapshotDiff,
+				{ database: db, schema: snapshotApplyTestSchema },
+			);
+
+			expect(deleteOneSpy).not.toHaveBeenCalled();
+			expect(updateOneSpy.mock.calls.map(([collection]) => collection)).toEqual(['parent']);
+			expect(createOneSpy.mock.calls.map(([payload]) => payload.collection)).toEqual(['child']);
 		});
 	});
 

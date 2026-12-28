@@ -4,7 +4,7 @@
 // that does not exist, and D-33 (no mail, a warning line).
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { closeHostDb } from '../auth/db-effects.js';
+import { closeHostDb, hostDb } from '../auth/db-effects.js';
 import { urls } from '../auth/fixtures.js';
 import { assertSameTranscripts, scenario } from '../auth/scenario.js';
 import { appRequest } from '../directus-api.js';
@@ -197,6 +197,78 @@ describe('writes at each app (US4.1, US4.3)', () => {
 		});
 
 		assertSameTranscripts(transcripts, 'minimal permissions');
+	});
+});
+
+describe('D-261: what an update or a delete of comments may do at Backoffice', () => {
+	it('without a login: no update and no delete by keys or by a query, also with a Public permission', async () => {
+		const open = await createPolicy('directus', 'cmt-public', {
+			permissions: (['read', 'update', 'delete'] as const).map((action) => ({
+				collection: 'directus_comments',
+				action,
+				fields: ['*'],
+				permissions: {},
+			})),
+		});
+		const access = await attachPolicy('directus', open, { role: null, user: null });
+
+		try {
+			const answers = await scenario(urls(), async (ctx) => {
+				const { id } = (await appRequest('directus', 'POST', '/comments', { collection: POSTS, item, comment: 'kept' }))
+					.data;
+				const send = async (method: string, path: string, body: Record<string, unknown> | string[]) =>
+					(await call(ctx, { method, path, body })).status;
+
+				const out = {
+					updateOne: await send('PATCH', `/comments/${id}`, { comment: 'x' }),
+					updateKeys: await send('PATCH', '/comments', { keys: [id], data: { comment: 'x' } }),
+					updateQuery: await send('PATCH', '/comments', {
+						query: { filter: { id: { _eq: id } } },
+						data: { comment: 'x' },
+					}),
+					deleteKeys: await send('DELETE', '/comments', [id]),
+					left: (await hostDb()('directus_comments').select('comment').where({ id }))[0]?.comment,
+				};
+
+				await appRequest('directus', 'DELETE', '/comments', [id]);
+				return out;
+			});
+
+			expect(answers).toEqual({
+				directus: { updateOne: 403, updateKeys: 200, updateQuery: 200, deleteKeys: 204, left: undefined },
+				backoffice: { updateOne: 403, updateKeys: 403, updateQuery: 403, deleteKeys: 403, left: 'kept' },
+			});
+		} finally {
+			await appRequest('directus', 'DELETE', `/access/${access}`);
+		}
+	});
+
+	it('an update may not point the comment at an item the caller cannot read, nor change its author', async () => {
+		const editing = await createPolicy('directus', 'cmt-editor', {
+			permissions: [{ collection: 'directus_comments', action: 'update', fields: ['*'], permissions: {} }],
+		});
+		await attachPolicy('directus', editing, { user: author.id });
+
+		const answers = await scenario(urls(), async (ctx) => {
+			const { id } = (await appRequest('directus', 'POST', '/comments', { collection: POSTS, item, comment: 'moved' }))
+				.data;
+			const patch = async (body: Record<string, unknown>) =>
+				(await call(ctx, { method: 'PATCH', path: `/comments/${id}`, headers: bearer(author), body })).status;
+
+			const out = {
+				unreadable: await patch({ collection: 'directus_policies', item: randomUUID() }),
+				author: await patch({ user_created: reader.id }),
+			};
+
+			await appRequest('directus', 'DELETE', `/comments/${id}`);
+			return out;
+		});
+
+		expect(answers).toEqual({
+			// Without a body: the caller cannot read the comment of someone else.
+			directus: { unreadable: 204, author: 204 },
+			backoffice: { unreadable: 403, author: 400 },
+		});
 	});
 });
 

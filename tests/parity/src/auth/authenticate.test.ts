@@ -119,6 +119,14 @@ describe('POST /users/me/tfa/generate', () => {
 	it('no token: 401 INVALID_CREDENTIALS', async () => {
 		await expectParity(generate(), 401, 'INVALID_CREDENTIALS');
 	});
+
+	it.each(['?access_token[]=x', '?access_token[a]=x'])('D-257: %s is no string, 401 at Backoffice', async (query) => {
+		const { directus, backoffice } = await parity(generate({}, undefined, query));
+		// Measured: Postgres and SQLite 401, MySQL 500 (Knex refuses an array or an object there).
+		expect([401, 500]).toContain(directus.status);
+		expect(backoffice.status).toBe(401);
+		expect((backoffice.json as any).errors[0].extensions.code).toBe('INVALID_CREDENTIALS');
+	});
 });
 
 describe('US3.8: routes of feature 001 stay public with a token (D-10)', () => {

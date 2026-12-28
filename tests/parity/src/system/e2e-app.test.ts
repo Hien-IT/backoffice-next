@@ -69,7 +69,8 @@ describe('hydrate of every page (admin and an app access user)', () => {
 			[await admin(), adminId, null],
 			[bearer(appUser), appUser.id, roleId],
 		] as const) {
-			await same({ path: '/settings', headers });
+			// D-262: the app access user gets fewer fields at Backoffice (compared in src/system/settings.test.ts).
+			if (!role) await same({ path: '/settings', headers });
 
 			await same({ path: `/presets?filter[user][_eq]=${user}&limit=-1`, headers });
 			if (role) await same({ path: `/presets?filter[role][_eq]=${role}&filter[user][_null]=true&limit=-1`, headers });

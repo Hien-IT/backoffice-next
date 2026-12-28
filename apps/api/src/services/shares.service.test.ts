@@ -154,6 +154,27 @@ describe('writes (spec FR-040)', () => {
 		expect(validateAccess).toHaveBeenCalledTimes(2);
 	});
 
+	test('updateMany needs the share action on the new item and keeps the author (D-260)', async () => {
+		const update = vi.spyOn(ItemsService.prototype, 'updateMany').mockResolvedValue(['s1']);
+		const accountability = { user: 'u1', role: null, admin: false } as any;
+		await db('directus_shares').insert({ id: 's1', collection: 'posts', item: '1' });
+		// ItemsService throws it after the permission checks.
+		const deferred = () => update.mock.lastCall![2]!.preMutationError;
+
+		await service(accountability).updateMany(['s1'], { item: '2' });
+		expect(deferred()).toBeUndefined();
+		expect(validateAccess).toHaveBeenCalledWith(
+			{ accountability, action: 'share', collection: 'posts', primaryKeys: ['2'] },
+			{ schema, knex: db },
+		);
+
+		vi.mocked(validateAccess).mockRejectedValueOnce(new ForbiddenError());
+		await service(accountability).updateMany(['s1'], { item: '3' });
+		expect(deferred()).toBeInstanceOf(ForbiddenError);
+		await service(accountability).updateMany(['s1'], { user_created: 'admin' });
+		expect(deferred()).toMatchObject({ code: 'INVALID_PAYLOAD' });
+	});
+
 	test('updateMany and deleteMany clear the permissions cache after writing', async () => {
 		const order: string[] = [];
 		vi.mocked(clearCache).mockImplementation(async () => void order.push('clear'));

@@ -423,7 +423,7 @@ describe('run log', () => {
 
 		await getFlowManager().runWebhookFlow(
 			'POST-f1',
-			{ headers: { authorization: 'Bearer t' }, body: { token: 'k-123', payload: { password: 'p' } } },
+			{ headers: { authorization: 'Bearer t' }, body: { token: 'k-123', note: 'k-123', payload: { password: 'p' } } },
 			context,
 		);
 
@@ -446,7 +446,11 @@ describe('run log', () => {
 		]);
 
 		expect(revision.data.data.$trigger.headers.authorization).toBe('--redacted--');
-		expect(revision.data.data.$trigger.body.token).toBe('--redacted:API_KEY--');
+		expect(revision.data.data.$trigger.body).toEqual({
+			token: '--redacted--', // D-265, DR 11 leaves the keys right below `body`
+			note: '--redacted:API_KEY--',
+			payload: { password: '--redacted--' },
+		});
 		expect(revision.data.data.second).toMatchObject({ name: 'Error', message: 'bad' });
 	});
 

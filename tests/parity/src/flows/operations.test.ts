@@ -4,11 +4,13 @@
 // as placeholders. `reduced` keeps the resolve cases; `full` adds the reject cases and the slow sandbox limits.
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { closeHostDb, hostDb } from '../auth/db-effects.js';
 import { urls } from '../auth/fixtures.js';
 import { assertSameTranscripts, scenario } from '../auth/scenario.js';
 import { appRequest } from '../directus-api.js';
-import { call, snap } from '../files/helpers.js';
-import { cleanup, createUserCollection, uniqueName } from '../permissions/fixtures.js';
+import { admin, call, fixture, idsOf, multipart, snap } from '../files/helpers.js';
+import { deleteObjects, listObjects } from '../files/storage-capture.js';
+import { cleanup, createUser, createUserCollection, uniqueName } from '../permissions/fixtures.js';
 import { cleanupFlows, type OperationDef, same, seedFlow } from './helpers.js';
 
 const full = process.env['PARITY_SUITE'] !== 'reduced';
@@ -48,6 +50,7 @@ beforeAll(async () => {
 afterAll(async () => {
 	await cleanupFlows(seeded);
 	await cleanup();
+	await closeHostDb();
 });
 
 describe('condition', () => {
@@ -231,6 +234,103 @@ describe('items', () => {
 		// Spec 027 (D-192): the key the flow made is a UUID v7 at Backoffice, a v4 at Directus.
 		expect(versions).toEqual({ directus: '4', backoffice: '7' });
 	});
+
+	test('D-263: update and delete with an empty key and no query: every item at Directus, no item at Backoffice', async () => {
+		const own = await createUserCollection(uniqueName('flows_empty').replace(/-/g, '_'), [
+			{ field: 'title', type: 'string' },
+		]);
+		const key = '{{ $trigger.body.id }}';
+
+		const update = await flow([
+			{
+				key: 'run',
+				type: 'item-update',
+				options: { collection: own, key, payload: { title: 'x' }, permissions: '$full' },
+			},
+		]);
+		const remove = await flow([
+			{ key: 'run', type: 'item-delete', options: { collection: own, key, permissions: '$full' } },
+		]);
+
+		const answers = await scenario(urls(), async (ctx) => {
+			await appRequest('directus', 'POST', `/items/${own}`, [{ title: 'a' }, { title: 'b' }]);
+			const trigger = async (id: string) =>
+				((await call(ctx, { method: 'POST', path: `/flows/trigger/${id}`, body: { id: '' } })).json as any).run;
+			const titles = async () =>
+				(await appRequest('directus', 'GET', `/items/${own}?sort=title`)).data.map((row: any) => row.title);
+
+			const out = {
+				updated: (await trigger(update))?.length ?? null,
+				after: await titles(),
+				deleted: (await trigger(remove))?.length ?? null,
+				left: await titles(),
+			};
+
+			await appRequest('directus', 'DELETE', `/items/${own}`, { query: { limit: -1 } });
+			return out;
+		});
+
+		expect(answers).toEqual({
+			directus: { updated: 2, after: ['x', 'x'], deleted: 2, left: [] },
+			backoffice: { updated: null, after: ['a', 'b'], deleted: null, left: ['a', 'b'] },
+		});
+	});
+
+	test('D-264: a user and a file written by a flow go through UsersService and FilesService at Backoffice', async () => {
+		const secret = await flow([
+			{
+				key: 'run',
+				type: 'item-update',
+				options: {
+					collection: 'directus_users',
+					key: '{{ $trigger.body.user }}',
+					payload: { tfa_secret: 'made-by-a-flow' },
+					permissions: '$full',
+				},
+			},
+		]);
+		const remove = await flow([
+			{
+				key: 'run',
+				type: 'item-delete',
+				options: { collection: 'directus_files', key: '{{ $trigger.body.file }}', permissions: '$full' },
+			},
+		]);
+
+		const answers = await scenario(urls(), async (ctx) => {
+			const user = await createUser('directus', 'flows-ops-user');
+			const { body, headers } = multipart([
+				{ name: 'storage', value: 'local' },
+				{ name: 'file', data: fixture('image-8bit.png'), filename: 'flow.png', contentType: 'image/png' },
+			]);
+			const uploaded = await call(ctx, {
+				method: 'POST',
+				path: '/files',
+				headers: { ...(await admin()), ...headers },
+				body,
+			});
+			const [file] = idsOf(uploaded);
+
+			const trigger = async (id: string) =>
+				(
+					(await call(ctx, { method: 'POST', path: `/flows/trigger/${id}`, body: { user: user.id, file: file! } }))
+						.json as any
+				).run;
+
+			const rejected = (await trigger(secret))?.code ?? null;
+			await trigger(remove);
+			const row = await hostDb()('directus_users').select('tfa_secret').where({ id: user.id }).first();
+			const objects = await listObjects('local', file!);
+			await deleteObjects('local', objects);
+
+			return { rejected, tfa_secret: row.tfa_secret, objects: objects.length };
+		});
+
+		expect(answers).toEqual({
+			directus: { rejected: null, tfa_secret: 'made-by-a-flow', objects: 1 },
+			backoffice: { rejected: 'INVALID_PAYLOAD', tfa_secret: null, objects: 0 },
+		});
+	});
 });
 
 describe('other operations', () => {
@@ -373,7 +473,19 @@ describe('other operations', () => {
 			{ key: 'unknown', type: 'request', options: { url: 'http://nope.invalid/', method: 'GET' } },
 		]);
 
-		const all = await run(id);
+		const { directus } = await same({
+			method: 'POST',
+			path: `/flows/trigger/${id}`,
+			body: {},
+			// The error holds the HTTP agent, which keeps an empty list for every host it refused before: at Backoffice also
+			// those of D-248 (files/import.test.ts).
+			normalize: (captured) => ({
+				...captured,
+				json: JSON.parse(captured.text.replace(/"sockets":\{[^{}]*\}/g, '"sockets":{}')),
+				headers: { ...captured.headers, etag: '' },
+			}),
+		});
+		const all = directus.json as any;
 		// Errors of the HTTP agent serialize with the enumerable fields axios adds; the same at both apps.
 		expect(all.denied).toBeTypeOf('object');
 		expect(all.unknown).toBeTypeOf('object');

@@ -9,8 +9,8 @@ import inquirer from 'inquirer';
 import { load as loadYaml } from 'js-yaml';
 import getDatabase, { isInstalled, validateDatabaseConnection } from '../../../database/index.js';
 import { useLogger } from '../../../logger/index.js';
-import { isNestedMetaUpdate } from '../../../utils/apply-diff.js';
 import { applySnapshot } from '../../../utils/apply-snapshot.js';
+import { diffKind } from '../../../utils/diff-kind.js';
 import { getSnapshotDiff } from '../../../utils/get-snapshot-diff.js';
 import { getSnapshot } from '../../../utils/get-snapshot.js';
 
@@ -91,7 +91,7 @@ export async function apply(
 				const lines = [chalk.underline.bold('Collections:')];
 
 				for (const { collection, diff } of snapshotDiff.collections) {
-					if (diff[0]?.kind === DiffKind.EDIT) {
+					if (diffKind(diff) === DiffKind.EDIT) {
 						lines.push(`  - ${chalk.magenta('Update')} ${collection}`);
 
 						for (const change of diff) {
@@ -116,7 +116,7 @@ export async function apply(
 				const lines = [chalk.underline.bold('Fields:')];
 
 				for (const { collection, field, diff } of snapshotDiff.fields) {
-					if (diff[0]?.kind === DiffKind.EDIT || isNestedMetaUpdate(diff[0]!)) {
+					if (diffKind(diff) === DiffKind.EDIT) {
 						lines.push(`  - ${chalk.magenta('Update')} ${collection}.${field}`);
 
 						for (const change of diff) {
@@ -172,7 +172,7 @@ export async function apply(
 				for (const { collection, field, related_collection, diff } of snapshotDiff.relations) {
 					const relatedCollection = formatRelatedCollection(related_collection);
 
-					if (diff[0]?.kind === DiffKind.EDIT) {
+					if (diffKind(diff) === DiffKind.EDIT) {
 						lines.push(`  - ${chalk.magenta('Update')} ${collection}.${field}${relatedCollection}`);
 
 						for (const change of diff) {

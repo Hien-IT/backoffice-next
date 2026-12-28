@@ -9,7 +9,14 @@ import { assertSameTranscripts, type ScenarioContext, scenario } from '../auth/s
 import { type AppName, appRequest } from '../directus-api.js';
 import { cleanupFlows, seedFlow, settled } from '../flows/helpers.js';
 import { capture, type Captured } from '../parity.js';
-import { attachPolicy, cleanup, createPolicy, createUser, type TestUser } from '../permissions/fixtures.js';
+import {
+	attachPolicy,
+	cleanup,
+	createPolicy,
+	createUser,
+	createUserCollection,
+	type TestUser,
+} from '../permissions/fixtures.js';
 import { admin, call, comparable, jwtPayload, same, snap, systemEffects, verifyHashAt, warnLines } from './helpers.js';
 
 const run = Math.random().toString(16).slice(2, 10);
@@ -404,6 +411,47 @@ describe('updates and deletes as scenarios', () => {
 		});
 
 		assertSameTranscripts(transcripts, 'share updates');
+	});
+
+	it('D-260: an update may not point the share at an item the caller cannot share, nor change its author', async () => {
+		const editing = await createPolicy('directus', 'sh-editor', {
+			permissions: [{ collection: 'directus_shares', action: 'update', fields: ['*'], permissions: {} }],
+		});
+		await attachPolicy('directus', editing, { user: sharer.id });
+		const PRIVATE = await createUserCollection(`parity_sh_private_${run}`, [{ field: 'title', type: 'string' }]);
+		const hidden = (await appRequest('directus', 'POST', `/items/${PRIVATE}`, { title: 'hidden' })).data.id;
+
+		const answers = await scenario(urls(), async (ctx) => {
+			const id = await share();
+			const patch = async (body: Record<string, unknown>) =>
+				(await call(ctx, { method: 'PATCH', path: `/shares/${id}`, headers: bearer(sharer), body })).status;
+
+			const out = {
+				sameCollection: await patch({ item: String(otherItem) }),
+				otherCollection: await patch({ collection: PRIVATE, item: String(hidden) }),
+				author: await patch({ user_created: reader.id }),
+				row: await hostDb()('directus_shares').select('collection', 'item', 'user_created').where({ id }).first(),
+			};
+
+			await hostDb()('directus_shares').where({ id }).delete();
+			return out;
+		});
+
+		expect(answers).toEqual({
+			directus: {
+				sameCollection: 200,
+				otherCollection: 200,
+				// Without a body: the caller cannot read the share of someone else any more.
+				author: 204,
+				row: { collection: PRIVATE, item: String(hidden), user_created: reader.id },
+			},
+			backoffice: {
+				sameCollection: 200,
+				otherCollection: 403,
+				author: 400,
+				row: { collection: POSTS, item: String(otherItem), user_created: sharer.id },
+			},
+		});
 	});
 });
 

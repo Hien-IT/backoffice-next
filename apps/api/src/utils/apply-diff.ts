@@ -8,11 +8,10 @@ import type {
 	SchemaOverview,
 	Snapshot,
 	SnapshotDiff,
-	SnapshotField,
 	SnapshotSystemField,
 } from '@backoffice/types';
 import { DiffKind } from '@backoffice/types';
-import type { Diff, DiffDeleted, DiffNew } from 'deep-diff';
+import type { Diff, DiffNew } from 'deep-diff';
 import deepDiff from 'deep-diff';
 import type { Knex } from 'knex';
 import { cloneDeep, merge, set } from 'lodash-es';
@@ -27,6 +26,7 @@ import { RelationsService } from '../services/relations.service.js';
 import type { Collection } from '../types/index.js';
 import { transaction } from '../utils/transaction.js';
 import { getSchema } from '../schema/get-database-schema.js';
+import { diffKind } from './diff-kind.js';
 
 type CollectionDelta = {
 	collection: string;
@@ -147,7 +147,7 @@ export async function applyDiff(
 		// Finds all collections that need to be created
 		const filterCollectionsForCreation = ({ diff }: { collection: string; diff: Diff<Collection | undefined>[] }) => {
 			// Check new collections only
-			const isNewCollection = diff[0]?.kind === DiffKind.NEW;
+			const isNewCollection = diffKind(diff) === DiffKind.NEW;
 			if (!isNewCollection) return false;
 
 			// Create now if no group
@@ -167,7 +167,7 @@ export async function applyDiff(
 			//			TheCurrentCollectionInIteration - I exist in snapshotDiff as a new collection but will be created as part of NestedCollection
 			const parentWillBeCreatedInThisApply =
 				snapshotDiff.collections.filter(
-					({ collection, diff }) => diff[0]?.kind === DiffKind.NEW && collection === groupName,
+					({ collection, diff }) => diffKind(diff) === DiffKind.NEW && collection === groupName,
 				).length > 0;
 
 			// Has group, but parent is not new, parent is also not being created in this snapshot apply
@@ -180,16 +180,12 @@ export async function applyDiff(
 		// then continue with nested collections recursively
 		await createCollections(snapshotDiff.collections.filter(filterCollectionsForCreation));
 
-		const collectionsToDelete = snapshotDiff.collections.filter(({ diff }) => {
-			if (diff.length === 0 || diff[0] === undefined) return false;
-			const collectionDiff = diff[0] as DiffDeleted<Collection>;
-			return collectionDiff.kind === DiffKind.DELETE;
-		});
+		const collectionsToDelete = snapshotDiff.collections.filter(({ diff }) => diffKind(diff) === DiffKind.DELETE);
 
 		if (collectionsToDelete.length > 0) await deleteCollections(collectionsToDelete);
 
 		for (const { collection, diff } of snapshotDiff.collections) {
-			if (diff?.[0]?.kind === DiffKind.EDIT || diff?.[0]?.kind === DiffKind.ARRAY) {
+			if (diffKind(diff) === DiffKind.EDIT || diffKind(diff) === DiffKind.ARRAY) {
 				const currentCollection = currentSnapshot.collections.find((field) => {
 					return field.collection === collection;
 				});
@@ -216,7 +212,7 @@ export async function applyDiff(
 		});
 
 		for (const { collection, field, diff } of snapshotDiff.fields) {
-			if (diff?.[0]?.kind === DiffKind.NEW && !isNestedMetaUpdate(diff?.[0])) {
+			if (diffKind(diff) === DiffKind.NEW) {
 				try {
 					const rhs = (diff[0] as DiffNew<Field>).rhs;
 
@@ -233,7 +229,7 @@ export async function applyDiff(
 				}
 			}
 
-			if (diff?.[0]?.kind === DiffKind.EDIT || diff?.[0]?.kind === DiffKind.ARRAY || isNestedMetaUpdate(diff[0]!)) {
+			if (diffKind(diff) === DiffKind.EDIT || diffKind(diff) === DiffKind.ARRAY) {
 				const currentField = currentSnapshot.fields.find((snapshotField) => {
 					return snapshotField.collection === collection && snapshotField.field === field;
 				});
@@ -253,7 +249,7 @@ export async function applyDiff(
 				}
 			}
 
-			if (diff?.[0]?.kind === DiffKind.DELETE && !isNestedMetaUpdate(diff?.[0])) {
+			if (diffKind(diff) === DiffKind.DELETE) {
 				try {
 					await fieldsService.deleteField(collection, field, mutationOptions);
 
@@ -273,7 +269,7 @@ export async function applyDiff(
 					(relation) =>
 						(relation.collection === collection &&
 							relation.field === field &&
-							!relation.diff.some((diff) => diff.kind === DiffKind.NEW)) === false,
+							diffKind(relation.diff) !== DiffKind.NEW) === false,
 				);
 			}
 		}
@@ -309,7 +305,7 @@ export async function applyDiff(
 				set(structure, diffEdit.path!, undefined);
 			}
 
-			if (diff?.[0]?.kind === DiffKind.NEW) {
+			if (diffKind(diff) === DiffKind.NEW) {
 				try {
 					await relationsService.createOne(
 						{
@@ -325,7 +321,7 @@ export async function applyDiff(
 				}
 			}
 
-			if (diff?.[0]?.kind === DiffKind.EDIT || diff?.[0]?.kind === DiffKind.ARRAY) {
+			if (diffKind(diff) === DiffKind.EDIT || diffKind(diff) === DiffKind.ARRAY) {
 				const currentRelation = currentSnapshot.relations.find((relation) => {
 					return relation.collection === collection && relation.field === field;
 				});
@@ -345,7 +341,7 @@ export async function applyDiff(
 				}
 			}
 
-			if (diff?.[0]?.kind === DiffKind.DELETE) {
+			if (diffKind(diff) === DiffKind.DELETE) {
 				try {
 					await relationsService.deleteOne(collection, field, mutationOptions);
 				} catch (err) {
@@ -370,11 +366,4 @@ export async function applyDiff(
 			emitter.emitAction(nestedActionEvent.event, nestedActionEvent.meta, nestedActionEvent.context);
 		}
 	}
-}
-
-export function isNestedMetaUpdate(diff: Diff<SnapshotField | undefined>): boolean {
-	if (!diff) return false;
-	if (diff.kind !== DiffKind.NEW && diff.kind !== DiffKind.DELETE) return false;
-	if (!diff.path || diff.path.length < 2 || diff.path[0] !== 'meta') return false;
-	return true;
 }

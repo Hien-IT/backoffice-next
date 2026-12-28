@@ -92,11 +92,33 @@ describe('createOne checks', () => {
 		expect(UsersService.prototype.readOne).not.toHaveBeenCalled();
 	});
 
-	test('update and delete without a user are Forbidden', async () => {
+	test('update and delete without a user are Forbidden, also several rows at once (D-261)', async () => {
 		const anonymous = new CommentsService({ schema, accountability: null });
 
-		expect(() => anonymous.updateOne('c1', { comment: 'x' })).toThrow(ForbiddenError);
-		expect(() => anonymous.deleteOne('c1')).toThrow(ForbiddenError);
+		await expect(anonymous.updateMany(['c1', 'c2'], { comment: 'x' })).rejects.toBeInstanceOf(ForbiddenError);
+		await expect(anonymous.deleteMany(['c1', 'c2'])).rejects.toBeInstanceOf(ForbiddenError);
+		expect(ItemsService.prototype.updateMany).not.toHaveBeenCalled();
+		expect(ItemsService.prototype.deleteMany).not.toHaveBeenCalled();
+	});
+
+	test('an update needs read access to the new item and keeps the author (D-261)', async () => {
+		// ItemsService throws it after the permission checks.
+		const deferred = () => vi.mocked(ItemsService.prototype.updateMany).mock.lastCall![2]!.preMutationError;
+
+		await service().updateMany(['c1'], { comment: 'x' });
+		expect(validateAccess).not.toHaveBeenCalled();
+		expect(deferred()).toBeUndefined();
+
+		vi.mocked(validateAccess).mockRejectedValueOnce(new ForbiddenError());
+		await service().updateMany(['c1'], { collection: 'posts', item: '2' });
+		expect(deferred()).toBeInstanceOf(ForbiddenError);
+		expect(validateAccess).toHaveBeenCalledWith(
+			expect.objectContaining({ action: 'read', collection: 'posts', primaryKeys: ['2'] }),
+			expect.anything(),
+		);
+
+		await service().updateMany(['c1'], { user_created: READER } as any);
+		expect(deferred()).toMatchObject({ code: 'INVALID_PAYLOAD' });
 	});
 });
 

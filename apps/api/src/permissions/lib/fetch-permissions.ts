@@ -1,5 +1,6 @@
 // Ported from DR: api/src/permissions/lib/fetch-permissions.ts
-import type { Accountability, PermissionsAction } from '@backoffice/types';
+import { appAccessSettingsFields } from '@backoffice/system-data';
+import type { Accountability, Permission, PermissionsAction } from '@backoffice/types';
 import type { Context } from '../types.js';
 import { extractRequiredDynamicVariableContextForPermissions } from '../utils/extract-required-dynamic-variable-context.js';
 import { fetchDynamicVariableData } from '../utils/fetch-dynamic-variable-data.js';
@@ -15,10 +16,21 @@ export interface FetchPermissionsOptions {
 	bypassDynamicVariableProcessing?: boolean;
 }
 
+// Backoffice (D-262): done after the cache, whose rows are shared with DR and stay as DR writes them.
+function limitAppSettings(permissions: Permission[]): Permission[] {
+	return permissions.map((permission) =>
+		permission.system && permission.collection === 'directus_settings'
+			? { ...permission, fields: appAccessSettingsFields }
+			: permission,
+	);
+}
+
 export async function fetchPermissions(options: FetchPermissionsOptions, context: Context) {
-	const permissions = await fetchRawPermissions(
-		{ ...options, bypassMinimalAppPermissions: options.bypassDynamicVariableProcessing ?? false },
-		context,
+	const permissions = limitAppSettings(
+		await fetchRawPermissions(
+			{ ...options, bypassMinimalAppPermissions: options.bypassDynamicVariableProcessing ?? false },
+			context,
+		),
 	);
 
 	if (options.accountability && !options.bypassDynamicVariableProcessing) {

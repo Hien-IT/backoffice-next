@@ -2,8 +2,8 @@
 import { defineOperationApi } from '../define-operation-api.js';
 import type { Accountability, Item, PrimaryKey } from '@backoffice/types';
 import { optionToObject, toArray } from '@backoffice/utils';
-import { ItemsService } from '../../services/items.service.js';
 import { getAccountabilityForRole } from '../../utils/get-accountability-for-role.js';
+import { getItemsService } from '../get-items-service.js';
 
 type Options = {
 	collection: string;
@@ -29,7 +29,7 @@ export default defineOperationApi<Options>({
 			customAccountability = await getAccountabilityForRole(permissions, { database, schema, accountability });
 		}
 
-		const itemsService = new ItemsService(collection, {
+		const itemsService = getItemsService(collection, {
 			schema: await getSchema({ database }),
 			accountability: customAccountability,
 			knex: database,

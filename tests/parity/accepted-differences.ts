@@ -1138,4 +1138,122 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'Web only: a key the form drops because it equals its initial value keeps the conditions or the validation; Directus clears them.',
 	},
+	// D-254..D-269: the second group of fixes of Directus 12 (owner 2026-12-29), written after reading its diffs. Tested
+	// per app in the file each reason names, where Directus answers what it does there.
+	{
+		id: 'D-254',
+		feature: '010',
+		kind: 'doc',
+		reason:
+			'The hash endpoints (REST and GraphQL) need a signed-in user, 403 without one; Directus answers everyone. src/system/utils-misc.test.ts, src/graphql/system.test.ts.',
+	},
+	{
+		id: 'D-255',
+		feature: '011',
+		kind: 'doc',
+		reason:
+			'A GraphQL document may select as many fields, fragments expanded, as GRAPHQL_QUERY_TOKEN_LIMIT, and may send each public system mutation (login, password request and reset, invite accept, register) once; Directus limits its tokens only. src/graphql/errors.test.ts.',
+	},
+	{
+		id: 'D-256',
+		feature: '009',
+		kind: 'doc',
+		reason:
+			'A manual flow needs a login; Directus runs it for everyone when the Public role may read the item. src/flows/manual.test.ts.',
+	},
+	{
+		id: 'D-257',
+		feature: '003',
+		kind: 'doc',
+		reason:
+			'A token that is no string answers 401 before the database. Directus compares it there: 401 (logout 204) on Postgres and SQLite, 500 on MySQL, where a number finds the session of someone else by a cast. src/auth/authenticate.test.ts, src/auth/refresh.test.ts.',
+	},
+	{
+		id: 'D-258',
+		feature: '007',
+		kind: 'doc',
+		reason:
+			'A file may not take the path of another file, a path of the extensions folder or of the API, nor an unknown storage location, TUS uploads too; Directus checks the path of other files only outside TUS. src/files/files.test.ts, src/files/tus.test.ts.',
+	},
+	{
+		id: 'D-259',
+		feature: '007',
+		kind: 'doc',
+		reason:
+			'The result of a transformation may have as many pixels as ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION squared, 400 above it; Directus limits the source only. src/files/assets.test.ts.',
+	},
+	{
+		id: 'D-260',
+		feature: '010',
+		kind: 'doc',
+		reason:
+			'An update of a share checks the item it points at like a new share and may not change the author. src/system/shares.test.ts.',
+	},
+	{
+		id: 'D-261',
+		feature: '008',
+		kind: 'doc',
+		reason:
+			'Updates and deletes of comments by keys or by a query need a login too, an update may not point at an item the caller cannot read nor change the author. src/history/comments.test.ts.',
+	},
+	{
+		id: 'D-262',
+		feature: '004',
+		kind: 'http',
+		// The list of fields app access gives on directus_settings, `*` at Directus. The answers of GET /settings and of
+		// the data model routes to an app user are compared per app in src/system/settings.test.ts.
+		endpoints: ['GET /permissions/me', 'POST /graphql/system'],
+		location: { jsonPointer: /^\/data\/(permissions_me\/)?directus_settings\/read\/fields$/ },
+		reason:
+			'App access alone reads the settings fields the app needs (settings-fields.yaml); Directus gives it every field, AI keys and login rules too.',
+	},
+	{
+		id: 'D-263',
+		feature: '009',
+		kind: 'doc',
+		reason:
+			'The Update Data and Delete Data operations without a key and without a query do nothing; Directus writes every item of the collection. src/flows/operations.test.ts.',
+	},
+	{
+		id: 'D-264',
+		feature: '009',
+		kind: 'doc',
+		reason:
+			'Create, Update and Delete Data on a system collection go through its service (its checks, caches and stored files); Directus writes the rows only. src/flows/operations.test.ts.',
+	},
+	{
+		id: 'D-265',
+		feature: '009',
+		kind: 'doc',
+		reason:
+			'The run log of a flow also redacts secrets under `body`, at any depth and in arrays; Directus only right under `payload`. src/flows/logs.test.ts.',
+	},
+	{
+		id: 'D-266',
+		feature: '010',
+		kind: 'doc',
+		reason:
+			'Revert writes only the fields that differ, never a concealed, hashed or encrypted one, through the service of the collection, and needs read permission on the item; Directus writes the whole snapshot, the mask of a secret too. src/system/utils-misc.test.ts.',
+	},
+	{
+		id: 'D-267',
+		feature: '006',
+		kind: 'doc',
+		reason:
+			'A diff that adds or removes one property of a collection, field or relation is an update; Directus drops or creates the collection. src/schema-management/schema.test.ts.',
+	},
+	{
+		id: 'D-268',
+		feature: '008',
+		kind: 'doc',
+		reason:
+			'The revisions of a bulk update hold the data of their own item; Directus pairs the rows by index. src/history/revisions.test.ts.',
+	},
+	{
+		id: 'D-269',
+		feature: '003',
+		kind: 'doc',
+		reason:
+			'Two refreshes of a session at once give one new session on MySQL and MariaDB too; Directus makes two there. src/auth/refresh.test.ts.',
+	},
 ];

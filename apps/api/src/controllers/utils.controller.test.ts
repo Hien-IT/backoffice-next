@@ -106,22 +106,26 @@ test('GET /utils/random/string: 32 characters by default, the asked length, 400 
 	}
 });
 
-test('POST /utils/hash/generate and /verify: argon2, required fields, a broken hash', async () => {
+test('POST /utils/hash/generate and /verify: argon2, required fields, a broken hash; 403 without a login (D-254)', async () => {
 	const request = await agent();
+	const post = (path: string, body: object) => request.post(path).set('Authorization', admin()).send(body);
 
-	expect((await request.post('/utils/hash/generate').send({})).body.errors[0].message).toBe(
+	expect((await request.post('/utils/hash/generate').send({ string: 'secret' })).status).toBe(403);
+	expect((await request.post('/utils/hash/verify').send({ string: 'secret', hash: 'x' })).status).toBe(403);
+
+	expect((await post('/utils/hash/generate', {})).body.errors[0].message).toBe(
 		'Invalid payload. "string" is required.',
 	);
 
-	const hash = (await request.post('/utils/hash/generate').send({ string: 'secret' })).body.data;
+	const hash = (await post('/utils/hash/generate', { string: 'secret' })).body.data;
 	expect(hash).toMatch(/^\$argon2/);
 
-	expect((await request.post('/utils/hash/verify').send({ string: 'secret', hash })).body).toEqual({ data: true });
-	expect((await request.post('/utils/hash/verify').send({ string: 'other', hash })).body).toEqual({ data: false });
-	expect((await request.post('/utils/hash/verify').send({ string: 'x' })).body.errors[0].message).toBe(
+	expect((await post('/utils/hash/verify', { string: 'secret', hash })).body).toEqual({ data: true });
+	expect((await post('/utils/hash/verify', { string: 'other', hash })).body).toEqual({ data: false });
+	expect((await post('/utils/hash/verify', { string: 'x' })).body.errors[0].message).toBe(
 		'Invalid payload. "hash" is required.',
 	);
-	expect((await request.post('/utils/hash/verify').send({ string: 'x', hash: 'broken' })).body.errors[0].message).toBe(
+	expect((await post('/utils/hash/verify', { string: 'x', hash: 'broken' })).body.errors[0].message).toBe(
 		'Invalid payload. Invalid "hash" or "string".',
 	);
 });

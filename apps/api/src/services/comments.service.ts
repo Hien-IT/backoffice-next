@@ -7,6 +7,7 @@ import { useLogger } from '../logger/index.js';
 import { fetchRolesTree } from '../permissions/lib/fetch-roles-tree.js';
 import { fetchGlobalAccess } from '../permissions/modules/fetch-global-access/fetch-global-access.js';
 import { validateAccess } from '../permissions/modules/validate-access/validate-access.js';
+import { validateTargetAccess } from '../permissions/utils/validate-target-access.js';
 import { isValidUuid } from '../utils/is-valid-uuid.js';
 import { Url } from '../utils/url.js';
 import { userName } from '../utils/user-name.js';
@@ -176,5 +177,32 @@ ${comment}
 		if (!this.accountability?.user) throw new ForbiddenError();
 
 		return super.deleteOne(key, opts);
+	}
+
+	// Backoffice (D-261): DR 11 has the two checks above only, which the writes by keys or by a query pass by
+	override async updateMany(
+		keys: PrimaryKey[],
+		data: Partial<Comment>,
+		opts: MutationOptions = {},
+	): Promise<PrimaryKey[]> {
+		if (!this.accountability?.user) throw new ForbiddenError();
+
+		try {
+			await validateTargetAccess(
+				{ accountability: this.accountability, action: 'read', table: 'directus_comments', keys, data },
+				{ schema: this.schema, knex: this.knex },
+			);
+		} catch (err: any) {
+			// Defer the error to be thrown until after permission checks
+			opts.preMutationError = err;
+		}
+
+		return super.updateMany(keys, data, opts);
+	}
+
+	override async deleteMany(keys: PrimaryKey[], opts?: MutationOptions): Promise<PrimaryKey[]> {
+		if (!this.accountability?.user) throw new ForbiddenError();
+
+		return super.deleteMany(keys, opts);
 	}
 }

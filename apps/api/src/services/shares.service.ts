@@ -10,6 +10,7 @@ import { nanoid } from 'nanoid';
 import { useLogger } from '../logger/index.js';
 import { clearCache as clearPermissionsCache } from '../permissions/cache.js';
 import { validateAccess } from '../permissions/modules/validate-access/validate-access.js';
+import { validateTargetAccess } from '../permissions/utils/validate-target-access.js';
 import type { DirectusTokenPayload, ShareData } from '../types/index.js';
 import { getMilliseconds } from '../utils/get-milliseconds.js';
 import { getSecret } from '../utils/get-secret.js';
@@ -45,7 +46,21 @@ export class SharesService extends ItemsService {
 		return super.createOne(data, opts);
 	}
 
-	override async updateMany(keys: PrimaryKey[], data: Partial<Item>, opts?: MutationOptions): Promise<PrimaryKey[]> {
+	override async updateMany(
+		keys: PrimaryKey[],
+		data: Partial<Item>,
+		opts: MutationOptions = {},
+	): Promise<PrimaryKey[]> {
+		try {
+			await validateTargetAccess(
+				{ accountability: this.accountability, action: 'share', table: 'directus_shares', keys, data },
+				{ schema: this.schema, knex: this.knex },
+			);
+		} catch (err: any) {
+			// Defer the error to be thrown until after permission checks
+			opts.preMutationError = err;
+		}
+
 		// Backoffice: after the write, DR also clears the cache for a caller it then refuses (DR 12 PR 27800)
 		const result = await super.updateMany(keys, data, opts);
 		await clearPermissionsCache();

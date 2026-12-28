@@ -561,6 +561,10 @@ en-US/vi-VN.
   ở `/items`, không có trong GraphQL và OAS: D-181). Muốn Directus app cũng không thấy bảng: thêm
   `backoffice_migrations` vào `DB_EXCLUDE_TABLES` của **cả hai** app, giữ hai bảng mặc định
   (`spatial_ref_sys,sysdiagrams,backoffice_migrations`; tùy chọn).
+- **Không áp file snapshot cũ bằng Directus:** file `schema snapshot` lấy trước khi có một cột `bo_*` của
+  `directus_collections` thiếu cột đó, và Directus 11.17.4 (`schema apply`, `POST /schema/apply`) đọc sự khác nhau này
+  thành "xóa collection": các collection có trong file bị xóa cùng dữ liệu. Backoffice chỉ sửa thuộc tính (D-267, spec
+  006). Lấy lại snapshot sau khi `bootstrap` chạy, hoặc áp file cũ bằng Backoffice.
 - **Nâng Directus lên bản sau 11.17.4:** trước khi ghim bản mới,
   `grep -rn "bo_\|backoffice_" directus/api/src/database/migrations` phải rỗng (tên cột hay bảng trùng sẽ làm migration
   của một bên lỗi).

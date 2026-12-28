@@ -271,6 +271,28 @@ describe.skipIf(vendor === 'cockroachdb')('diff and apply (FR-041 to FR-043)', (
 		expect(byBackoffice).toEqual(byDirectus);
 	});
 
+	// As with a file taken before the Backoffice migration that added the bo_show_* columns to directus_collections.
+	it('D-267: a file whose collection lacks one meta property: Directus drops the collection, Backoffice keeps it', async () => {
+		const kept: Partial<Record<AppName, boolean>> = {};
+
+		for (const app of ['directus', 'backoffice'] as const) {
+			await startingModel();
+
+			try {
+				const snapshot = (await appRequest(app, 'GET', '/schema/snapshot')).data;
+				delete snapshot.collections.find((c: any) => c.collection === A).meta.bo_show_search;
+
+				const diff = (await appRequest(app, 'POST', '/schema/diff', snapshot)).data;
+				await appRequest(app, 'POST', '/schema/apply', diff);
+				kept[app] = await db.schema.hasTable(A);
+			} finally {
+				await cleanupTables('directus', TABLES);
+			}
+		}
+
+		expect(kept).toEqual({ directus: false, backoffice: true });
+	});
+
 	it('hash and diff errors: every detailed reason of validateApplyDiff, force', async () => {
 		await startingModel();
 

@@ -23,6 +23,9 @@ export async function getAccountabilityForToken(
 	const database = getDatabase();
 
 	if (token) {
+		// Backoffice (D-257, spec 003): `?access_token[]=` and a JSON cookie are no strings, DR sends them to the database.
+		if (typeof token !== 'string') throw new InvalidCredentialsError();
+
 		if (isDirectusJWT(token)) {
 			const payload = verifyAccessJWT(token, getSecret());
 

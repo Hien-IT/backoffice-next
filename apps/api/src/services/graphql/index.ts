@@ -18,6 +18,7 @@ import { formatError } from './errors/format.js';
 import { GraphQLExecutionError, GraphQLValidationError } from './errors/index.js';
 import { generateSchema } from './schema/index.js';
 import { addPathToValidationError } from './utils/add-path-to-validation-error.js';
+import { assertDocumentLimits } from './utils/assert-document-limits.js';
 import processError from './utils/process-error.js';
 
 const env = useEnv();
@@ -50,6 +51,9 @@ export class GraphQLService {
 		operationName,
 		contextValue,
 	}: GraphQLParams): Promise<FormattedExecutionResult> {
+		// Backoffice (D-255, spec 011): DR 11 limits only the tokens.
+		assertDocumentLimits(document, operationName);
+
 		const schema = await this.getSchema();
 
 		const validationErrors = validate(schema, document, validationRules).map((validationError) =>

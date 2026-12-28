@@ -44,8 +44,15 @@ export const COLLECTIONS_WITHOUT_SERVICE_YET = [
 /**
  * Select the correct service for the given collection. This allows the individual services to run
  * their custom checks (f.e. it allows `UsersService` to prevent updating TFA secret from outside).
+ *
+ * Backoffice (DR 12 PR 28526): with `allowGenericSystemCollections` a system collection without its own service gets a
+ * plain `ItemsService` instead of `ForbiddenError` (flow item operations and revert reach them in DR 11 too).
  */
-export function getService(collection: string, opts: AbstractServiceOptions): ItemsService {
+export function getService(
+	collection: string,
+	opts: AbstractServiceOptions,
+	{ allowGenericSystemCollections = false } = {},
+): ItemsService {
 	switch (collection) {
 		case 'directus_access':
 			return new AccessService(opts);
@@ -91,7 +98,7 @@ export function getService(collection: string, opts: AbstractServiceOptions): It
 			if (COLLECTIONS_WITHOUT_SERVICE_YET.includes(collection)) return new ItemsService(collection, opts);
 
 			// Deny usage of other system collections via ItemsService
-			if (collection.startsWith('directus_')) throw new ForbiddenError();
+			if (collection.startsWith('directus_') && !allowGenericSystemCollections) throw new ForbiddenError();
 
 			return new ItemsService(collection, opts);
 	}

@@ -1,7 +1,10 @@
 // Feature 009 (T020; spec US1 ca 5, 6, FR-012; contracts/flows-api.md §3): manual flows with the request bodies of the
 // Directus app (composables/use-flows.ts), the six 403 checks in order, and a non-admin user.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { urls } from '../auth/fixtures.js';
+import { scenario } from '../auth/scenario.js';
 import { appRequest } from '../directus-api.js';
+import { call } from '../files/helpers.js';
 import {
 	attachPolicy,
 	cleanup,
@@ -19,6 +22,7 @@ let keys: number[];
 let flowId: string;
 let noSelection: string;
 let noCollections: string;
+let readAll: string;
 let reader: TestUser;
 let limited: TestUser;
 const seeded: string[] = [];
@@ -58,7 +62,7 @@ beforeAll(async () => {
 	}
 
 	// Reads every item of the collection; `limited` reads only the item titled "a".
-	const readAll = await createPolicy('directus', 'flows-manual-all', {
+	readAll = await createPolicy('directus', 'flows-manual-all', {
 		permissions: [{ collection, action: 'read', fields: ['*'] }],
 	});
 
@@ -108,6 +112,19 @@ describe('403 in the order of Directus', () => {
 
 	test('not authenticated', async () => {
 		expect((await run(flowId, { collection, keys: [keys[0]] })).directus.status).toBe(403);
+	});
+
+	test('D-256: not authenticated, the Public role reads the item: Directus runs the flow, Backoffice refuses', async () => {
+		const access = await attachPolicy('directus', readAll, { role: null, user: null });
+
+		try {
+			const answers = await scenario(urls(), (ctx) =>
+				call(ctx, { method: 'POST', path: `/flows/trigger/${flowId}`, body: { collection, keys: [keys[0]] } }),
+			);
+			expect([answers.directus.status, answers.backoffice.status]).toEqual([200, 403]);
+		} finally {
+			await appRequest('directus', 'DELETE', `/access/${access}`);
+		}
 	});
 });
 

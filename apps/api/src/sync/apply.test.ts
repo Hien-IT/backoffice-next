@@ -577,6 +577,15 @@ test('selectSchemaDiff: a new collection brings its new fields; other fields and
 	expect(diff.systemFields).toEqual([]);
 });
 
+test('selectSchemaDiff: a collection that got a property is not a new one: its fields come only when ticked (D-267)', () => {
+	const source = snap(['a'], [['a', 'x']]);
+	const target = snap(['a'], []);
+	(source.collections[0]!.meta as Record<string, unknown>)['bo_later'] = null;
+	const ticked = [row({ id: 'schema/collection:a', group: 'schema', kind: 'collection', key: 'a', state: 'changed' })];
+
+	expect(selectSchemaDiff(ticked, source, target)).toMatchObject({ collections: [{ collection: 'a' }], fields: [] });
+});
+
 // D-214.3 (FR-049, T096): a partial export. The source holds collection "b" (in a folder it does not carry) and "a".
 describe('partial data model (D-214.3)', () => {
 	const scope = ['a', 'b'];

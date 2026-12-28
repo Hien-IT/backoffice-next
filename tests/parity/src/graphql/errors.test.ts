@@ -2,7 +2,7 @@
 // GraphQL error at both apps, compared verbatim (status, code, message, locations, path, extensions): parse and
 // validation errors, execution errors, resolver errors as the admin and as another user, scalar errors, the method and
 // query-string checks of parseGraphQL, and a subscription sent over HTTP (research R12.1, R12.2).
-import { afterAll, beforeAll, describe, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeHostDb } from '../auth/db-effects.js';
 import { assertParity, parity } from '../parity.js';
 import { cleanup } from '../permissions/fixtures.js';
@@ -11,6 +11,7 @@ import {
 	adminJwt,
 	createGraphqlModel,
 	createGraphqlUsers,
+	gql,
 	type GraphqlModel,
 	type GraphqlUsers,
 	sameGql,
@@ -77,6 +78,30 @@ describe('parse and validation (US5.1)', () => {
 		await sameGql('system', `{ users(filter: { password: { _null: false } }, limit: 1) { password } }`, {
 			token: admin,
 		});
+	});
+});
+
+describe('D-255: limits of a document at Backoffice (Directus limits only its tokens)', () => {
+	it('a login sent twice by aliases, fragments that expand to more fields than GRAPHQL_QUERY_TOKEN_LIMIT', async () => {
+		const login = 'auth_login(email: "nobody@example.com", password: "x") { access_token }';
+		// 13 fragments that spread the next one twice: 8,192 fields from about 100 tokens.
+		const names = Array.from({ length: 13 }, (_, i) => `f${i}`);
+		const fragments = names.map((name, i) => {
+			const next = names[i + 1];
+			return `fragment ${name} on ${m.articles} { ${next ? `...${next} ... on ${m.articles} { ...${next} }` : 'id title'} }`;
+		});
+
+		for (const [scope, document] of [
+			['system', `mutation { a: ${login} b: ${login} }`],
+			['items', `{ ${m.articles}(limit: 1) { ...f0 } } ${fragments.join(' ')}`],
+		] as const) {
+			const directus = await gql('directus', scope, document, { token: admin });
+			const backoffice = await gql('backoffice', scope, document, { token: admin });
+
+			expect(directus.status, scope).toBe(200);
+			expect(backoffice.status, scope).toBe(400);
+			expect((backoffice.json as any).errors[0].extensions.code).toBe('GRAPHQL_VALIDATION');
+		}
 	});
 });
 

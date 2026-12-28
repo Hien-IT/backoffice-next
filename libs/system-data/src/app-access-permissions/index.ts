@@ -17,6 +17,9 @@ export const schemaPermissions: Permission[] = (schemaPermissionsRaw as unknown 
 	(row) => ({ ...defaults, ...row }) as Permission,
 );
 
+/** Backoffice (D-262): what app access alone gives to read of `directus_settings`, see the comment of the file. */
+export const appAccessSettingsFields = loadYaml(new URL('./settings-fields.yaml', import.meta.url)) as string[];
+
 export const appAccessMinimalPermissions: Permission[] = [
 	...schemaPermissions,
 	...(permissions as unknown as DataPermission[]),

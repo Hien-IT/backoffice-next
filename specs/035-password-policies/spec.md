@@ -345,7 +345,8 @@ Số FR theo thứ tự thêm vào: FR-055 đến FR-060 thêm khi clarify và c
   nhiều), sửa user (một hoặc nhiều, kể cả user sửa chính mình), đăng ký công khai, đặt lại mật khẩu qua liên kết, nhận
   lời mời, và chức năng đổi mật khẩu của 034; tức mọi đường đi qua dịch vụ user của Backoffice: REST, GraphQL, import
   file, extension dùng dịch vụ user. Không kiểm (như regex của Settings ở Directus): thao tác dựng sẵn "tạo/sửa dữ liệu"
-  của flow (bản port ghi bằng dịch vụ item chung, không qua dịch vụ user; sửa khi implement lượt 1), lệnh `users passwd`
+  của flow (bản port ghi bằng dịch vụ item chung, không qua dịch vụ user; sửa khi implement lượt 1; **từ 2026-12-29 có
+  kiểm**, vì hai thao tác đó đi qua dịch vụ user: D-264 của spec 009), lệnh `users passwd`
   (FR-022), Directus app, ghi thẳng DB (D-218.2); các mật khẩu đó được ghi nhận vào lịch sử ở lần tải app kế tiếp
   (FR-037). Password policy được kiểm đúng lúc regex của Settings hiện nay được kiểm: khi tạo, payload có key
   `password`; khi sửa và khi tạo nhiều, giá trị `password` khác rỗng. Đặt `password` về null (xóa mật khẩu) không bị
@@ -742,7 +743,7 @@ Mục ghi "chốt clarify" đã có câu trả lời của chủ dự án ở Cl
   hash lịch sử (argon2, gồm cả hash hiện tại) vẫn đọc được bởi extension của admin có truy cập DB, và ở mô hình chung
   DB bởi admin Directus qua `/items` của Directus (với Directus đây là bảng chưa quản lý; sửa câu khi implement lượt 1);
   (12) thao tác dựng sẵn của flow ghi mật khẩu không qua dịch vụ user nên không bị kiểm, như regex của Settings ở
-  Directus (FR-017); (11) Min Age Days tính từ lần ghi nhận gần nhất, kể cả
+  Directus (FR-017; hết từ 2026-12-29, D-264 của spec 009); (11) Min Age Days tính từ lần ghi nhận gần nhất, kể cả
   lần ghi nhận đầu tiên của user cũ và lần ghi nhận sau khi đổi ở Directus app. Điểm 1–3 chủ dự án chốt 2026-12-02 khi
   viết spec; điểm 6–8 duyệt 2026-12-02 cùng plan; điểm 4, 5, 9, 10 xác nhận 2026-12-02 khi checklist; điểm 11 là hệ
   quả của cách tính đã nêu trong câu hỏi về Min Age Days, chưa hỏi riêng; điểm 12 tìm ra khi implement lượt 1

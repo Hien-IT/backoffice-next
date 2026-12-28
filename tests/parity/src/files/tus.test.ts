@@ -9,7 +9,7 @@ import { type App, urls } from '../auth/fixtures.js';
 import { getStorages, type StorageLocation } from '../config.js';
 import { appRequest } from '../directus-api.js';
 import { assertParity, parity } from '../parity.js';
-import { createUser } from '../permissions/fixtures.js';
+import { attachPolicy, cleanup, createPolicy, createUser } from '../permissions/fixtures.js';
 import { closeRedis, redis } from '../redis.js';
 import { metadata, tus, type TusResponse } from '../tus-request.js';
 import { admin, fixture } from './helpers.js';
@@ -22,6 +22,7 @@ const created: string[] = [];
 afterAll(async () => {
 	const ids = created.splice(0);
 	if (ids.length) await appRequest('directus', 'DELETE', '/files', ids).catch(() => undefined);
+	await cleanup();
 	await closeHostDb();
 	await closeRedis();
 }, 120_000);
@@ -248,6 +249,65 @@ describe('replace, delete in progress, lock (FR-012, FR-015, FR-053)', () => {
 		expect(results['directus']).toMatchObject({
 			row: { filename_disk: '<id>.jpg', type: 'image/png' },
 			objects: ['<id>.jpg'],
+		});
+	}, 120_000);
+
+	it('D-258: replace_id and filename_disk sent by the client reach the file of someone else only at Directus', async () => {
+		const policy = await createPolicy('directus', 'tus-uploader', {
+			// A chunked upload also updates its own row.
+			permissions: (['create', 'read', 'update'] as const).map((action) => ({
+				collection: 'directus_files',
+				action,
+				fields: ['*'],
+				permissions: action === 'update' ? { uploaded_by: { _eq: '$CURRENT_USER' } } : {},
+			})),
+		});
+		const uploader = await createUser('directus', 'tus-uploader');
+		await attachPolicy('directus', policy, { user: uploader.id });
+		const headers = { authorization: `Bearer ${uploader.token}` };
+		const png = fixture('image-8bit.png');
+		const results: Record<string, unknown> = {};
+
+		for (const app of ['directus', 'backoffice'] as const) {
+			const base = pair()[app];
+
+			/** Uploads a photo as the admin, then the PNG as the uploader with `meta`; the status and what is left of the photo. */
+			const attempt = async (meta: (target: string) => Record<string, string>) => {
+				const form = new FormData();
+				form.set('file', new Blob([fixture('photo.jpg')], { type: 'image/jpeg' }), 'photo.jpg');
+				const res = await fetch(new URL('/files', base), { method: 'POST', headers: await admin(), body: form });
+				const target = ((await res.json()) as { data: { id: string } }).data.id;
+				created.push(target);
+				const before = await captureObjects('local', target);
+
+				const start = await tus(base, 'POST', '/files/tus', {
+					...headers,
+					'upload-length': String(png.length),
+					'upload-metadata': metadata({ filename_download: 'new.png', type: 'image/png', ...meta(target) }),
+				});
+
+				const id = start.headers['location']?.split('/').pop();
+
+				if (start.status === 201) {
+					const row = await hostDb()('directus_files').where({ tus_id: id }).first();
+					created.push(row.id);
+					const type = 'application/offset+octet-stream';
+					await tus(base, 'PATCH', `/files/tus/${id}`, { ...headers, 'upload-offset': '0', 'content-type': type }, png);
+				}
+
+				const after = await captureObjects('local', target);
+				return { status: start.status, kept: JSON.stringify(after) === JSON.stringify(before) };
+			};
+
+			results[app] = {
+				replaceId: await attempt((target) => ({ replace_id: target })),
+				filenameDisk: await attempt((target) => ({ filename_disk: `${target}.jpg` })),
+			};
+		}
+
+		expect(results).toEqual({
+			directus: { replaceId: { status: 201, kept: false }, filenameDisk: { status: 201, kept: false } },
+			backoffice: { replaceId: { status: 201, kept: true }, filenameDisk: { status: 403, kept: true } },
 		});
 	}, 120_000);
 

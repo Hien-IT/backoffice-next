@@ -7,6 +7,14 @@ import getDatabase from '../../database/index.js';
 import { ItemsService } from '../items.service.js';
 import { TusDataStore } from './data-store.js';
 
+vi.mock('@backoffice/env', () => ({
+	useEnv: () => ({
+		STORAGE_LOCATIONS: 'local,s3',
+		STORAGE_LOCAL_DRIVER: 'local',
+		STORAGE_LOCAL_ROOT: '.',
+		EXTENSIONS_PATH: './extensions',
+	}),
+}));
 vi.mock('../../database/index.js', () => ({ default: vi.fn() }));
 vi.mock('../../logger/index.js', () => ({ useLogger: () => ({ warn: vi.fn(), error: vi.fn() }) }));
 vi.mock('../items.service.js', () => ({ ItemsService: vi.fn() }));
@@ -21,6 +29,7 @@ const items = {
 
 let existingFile: Record<string, unknown> | undefined;
 let defaultFolder: string | null;
+let nameTaken = false;
 
 const driver = {
 	tusExtensions: ['creation', 'termination', 'expiration'],
@@ -48,6 +57,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	existingFile = undefined;
 	defaultFolder = null;
+	nameTaken = false;
 	vi.mocked(ItemsService).mockImplementation(() => items as any);
 	items.createOne.mockResolvedValue('11111111-1111-1111-1111-111111111111');
 
@@ -56,9 +66,12 @@ beforeEach(() => {
 			const builder = {
 				from: vi.fn(() => builder),
 				andWhere: vi.fn(() => builder),
-				first: vi.fn(async () =>
-					columns.includes('storage_default_folder') ? { storage_default_folder: defaultFolder } : existingFile,
-				),
+				where: vi.fn(() => builder),
+				first: vi.fn(async () => {
+					if (columns.includes('storage_default_folder')) return { storage_default_folder: defaultFolder };
+					if (columns.length === 1) return nameTaken ? { filename_disk: 'taken.jpg' } : undefined;
+					return existingFile;
+				}),
 			};
 
 			return builder;
@@ -110,13 +123,64 @@ describe('create', () => {
 	});
 
 	test('marks a replacement with replace_id when the target exists', async () => {
-		existingFile = { tus_id: null, filename_disk: 'abc.jpg' };
+		existingFile = { tus_id: null, filename_disk: 'abc.jpg', storage: 'local' };
 
 		const result = await store().create(upload({ filename_download: 'photo.png', type: 'image/png', id: 'abc' }));
 
 		expect(result.metadata!['replace_id']).toBe('abc');
 		expect(items.createOne.mock.calls[0]![0]).not.toHaveProperty('id');
 		expect(items.createOne.mock.calls[0]![0]).not.toHaveProperty('replace_id');
+	});
+});
+
+// Backoffice (D-258): DR 11 trusts these keys of the client.
+describe('create: metadata of the client that names another file', () => {
+	const replaced = { tus_id: null, filename_disk: 'abc.jpg', storage: 'local' };
+
+	test('replace_id is dropped', async () => {
+		const result = await store().create(upload({ filename_download: 'a.jpg', replace_id: 'victim' }));
+
+		expect(result.metadata).not.toHaveProperty('replace_id');
+	});
+
+	test('filename_disk: normalized, 403 in the extensions folder or when another file has it', async () => {
+		await store().create(upload({ filename_download: 'a.jpg', filename_disk: '../x/a.jpg' }));
+		expect(driver.createChunkedUpload).toHaveBeenCalledWith('x/a.jpg', expect.anything());
+
+		const extension = upload({ filename_download: 'a.jpg', filename_disk: 'extensions/evil/index.js' });
+		await expect(store().create(extension)).rejects.toMatchObject({ status_code: 403 });
+
+		nameTaken = true;
+		const taken = upload({ filename_download: 'a.jpg', filename_disk: 'taken.jpg' });
+		await expect(store().create(taken)).rejects.toMatchObject({ status_code: 403 });
+
+		expect(items.createOne).toHaveBeenCalledTimes(1);
+	});
+
+	test('a replacement: no filename_disk of the client, not from another location or into the extensions folder', async () => {
+		existingFile = replaced;
+		await store().create(upload({ filename_download: 'a.jpg', id: 'abc', filename_disk: 'abc.jpg' }));
+
+		expect(driver.createChunkedUpload).toHaveBeenCalledWith(
+			'11111111-1111-1111-1111-111111111111.jpg',
+			expect.anything(),
+		);
+
+		existingFile = { ...replaced, storage: 's3' };
+		const other = store().create(upload({ filename_download: 'a.jpg', id: 'abc' }));
+		await expect(other).rejects.toBe(ERRORS.INVALID_METADATA);
+
+		existingFile = { ...replaced, filename_disk: 'extensions/evil/index.js' };
+		const extension = store().create(upload({ filename_download: 'a.jpg', id: 'abc' }));
+		await expect(extension).rejects.toMatchObject({ status_code: 403 });
+	});
+
+	test('a replacement that the storage refuses leaves no row', async () => {
+		existingFile = replaced;
+		vi.mocked(driver.createChunkedUpload).mockRejectedValueOnce(new Error('disk full'));
+
+		await expect(store().create(upload({ filename_download: 'a.jpg', id: 'abc' }))).rejects.toBe(ERRORS.UNKNOWN_ERROR);
+		expect(items.deleteOne).toHaveBeenCalledWith('11111111-1111-1111-1111-111111111111', { emitEvents: false });
 	});
 });
 

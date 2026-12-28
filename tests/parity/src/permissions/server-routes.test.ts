@@ -56,6 +56,12 @@ describe.each(['/server/info', '/server/health', '/server/specs/oas'])('%s', (pa
 	it.each(Object.keys(STATUS))('%s token', async (kind) => {
 		const req: ParityRequest = { path, headers: tokens()[kind]! };
 		const result = path === '/server/health' ? await parityStable(req) : await parity(req);
+
+		// D-262: app access gives fewer settings fields at Backoffice (compared in src/system/settings.test.ts).
+		if (kind === 'user') {
+			result.differences = result.differences.filter((d) => !d.location.startsWith('/components/schemas/Settings/'));
+		}
+
 		assertSame(path, result);
 		expect(result.directus.status).toBe(STATUS[kind]);
 	});

@@ -1,6 +1,7 @@
 // Ported from DR: api/src/operations/item-delete/index.test.ts
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ItemsService } from '../../services/items.service.js';
+import { getService } from '../../utils/get-service.js';
 import config from './index.js';
 
 vi.mock('../../services/items.service.js', () => {
@@ -12,6 +13,9 @@ vi.mock('../../services/items.service.js', () => {
 });
 
 const getSchema = vi.fn().mockResolvedValue({});
+
+vi.mock('../../utils/get-service.js', { spy: true });
+vi.mock('../../database/index.js', () => ({ default: vi.fn(), getDatabaseClient: vi.fn() }));
 
 vi.mock('../../utils/get-accountability-for-role.js', () => ({
 	getAccountabilityForRole: vi.fn((role: string | null, _context) => Promise.resolve(role)),
@@ -45,13 +49,63 @@ describe('Operations / Item Delete', () => {
 		);
 	});
 
-	test('should have fallback when query is not defined', async () => {
-		await config.handler(
-			{ collection: testCollection } as any,
+	// Backoffice (D-263): DR 11 deletes every item here
+	test.each([
+		{},
+		{ key: null },
+		{ key: '' },
+		{ key: [] },
+		{ query: {} },
+		{ query: '{}' },
+		{ key: [], query: null },
+		{ key: '', query: {} },
+	])('should delete nothing when neither a key nor a query names an item: $key, $query', async (options) => {
+		const result = await config.handler(
+			{ collection: testCollection, ...options } as any,
 			{ accountability: testAccountability, getSchema } as any,
 		);
 
-		expect(ItemsService.prototype.deleteByQuery).toHaveBeenCalledWith({}, expect.anything());
+		expect(result).toBe(null);
+		expect(ItemsService.prototype.deleteByQuery).not.toHaveBeenCalled();
+		expect(ItemsService.prototype.deleteOne).not.toHaveBeenCalled();
+		expect(ItemsService.prototype.deleteMany).not.toHaveBeenCalled();
+	});
+
+	test('the key 0 is a key (Backoffice, D-263)', async () => {
+		await config.handler(
+			{ collection: testCollection, key: 0 } as any,
+			{ accountability: testAccountability, getSchema } as any,
+		);
+
+		expect(ItemsService.prototype.deleteOne).toHaveBeenCalledWith(0, expect.anything());
+		expect(ItemsService.prototype.deleteByQuery).not.toHaveBeenCalled();
+	});
+
+	test('a system collection goes through its own service (Backoffice, D-264)', async () => {
+		await config.handler(
+			{ collection: 'directus_files', query: testQuery } as any,
+			{ accountability: testAccountability, getSchema } as any,
+		);
+
+		expect(getService).toHaveBeenCalledWith(
+			'directus_files',
+			expect.objectContaining({ schema: {}, accountability: testAccountability }),
+			{ allowGenericSystemCollections: true },
+		);
+	});
+
+	test('a flow without a user deletes comments as DR 11 does, CommentsService asks for one (D-264)', async () => {
+		const options = { collection: 'directus_comments', key: 'c1' };
+		const run = (accountability: unknown) => config.handler(options as any, { accountability, getSchema } as any);
+
+		await run(null);
+		await run({ user: null, admin: true });
+		expect(getService).not.toHaveBeenCalled();
+		expect(ItemsService.prototype.deleteOne).toHaveBeenCalledTimes(2);
+
+		vi.mocked(getService).mockReturnValueOnce(new ItemsService('directus_comments', {} as any));
+		await run(testAccountability);
+		expect(getService).toHaveBeenCalledWith('directus_comments', expect.anything(), expect.anything());
 	});
 
 	test.each([undefined, []])('should call deleteByQuery with correct query when key is $payload', async (key) => {

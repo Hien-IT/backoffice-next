@@ -1,7 +1,8 @@
 // Copies the DR 11.17.4 app permission data into apps/web/src/permissions/app-permissions-data.json for the
 // policy pages and the system-permissions matrix (spec 016 FR-055, FR-105, research R5):
 // - `minimal`: appAccessMinimalPermissions of directus/packages/system-data/src/app-access-permissions/index.ts, built the
-//   same way from its two yaml files (the defaults first, then the row);
+//   same way from its two yaml files (the defaults first, then the row); directus_settings with the fields Backoffice
+//   gives to app access (D-262), so a policy made in the app does not store `*` for it;
 // - `recommended`, `actions`, `disabledActions`: directus/app/src/app-permissions.ts (TypeScript, loaded with jiti).
 // `nx run web:sync-permissions-data`, or `jiti scripts/sync-permissions-data.mjs [out]`. The output is committed;
 // scripts/sync-permissions-data.test.ts renders it again and compares.
@@ -14,6 +15,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
 const DATA = 'directus/packages/system-data/src/app-access-permissions';
 export const SOURCES = [`${DATA}/schema-access-permissions.yaml`, `${DATA}/app-access-permissions.yaml`];
+const SETTINGS_FIELDS = 'libs/system-data/src/app-access-permissions/settings-fields.yaml';
 export const APP_PERMISSIONS = 'directus/app/src/app-permissions.ts';
 export const OUT = join(ROOT, 'apps/web/src/permissions/app-permissions-data.json');
 export const VERSION = '11.17.4';
@@ -23,7 +25,11 @@ const DEFAULTS = { policy: null, permissions: {}, validation: null, presets: nul
 
 /** appAccessMinimalPermissions: the schema rows, then the app rows, each over the defaults. */
 export function minimalPermissions(readText = (path) => readFileSync(join(ROOT, path), 'utf8')) {
-	return SOURCES.flatMap((path) => yaml.load(readText(path))).map((row) => ({ ...DEFAULTS, ...row }));
+	return SOURCES.flatMap((path) => yaml.load(readText(path))).map((row) => ({
+		...DEFAULTS,
+		...row,
+		...(row.collection === 'directus_settings' && { fields: yaml.load(readText(SETTINGS_FIELDS)) }),
+	}));
 }
 
 /** The JSON text of the data file, with the sources and the date on top. */

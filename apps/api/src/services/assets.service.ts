@@ -31,6 +31,7 @@ import getDatabase from '../database/index.js';
 import { useLogger } from '../logger/index.js';
 import { validateItemAccess } from '../permissions/modules/validate-access/lib/validate-item-access.js';
 import { getStorage } from '../storage/index.js';
+import { getLargestImageSize } from '../utils/get-largest-image-size.js';
 import { getMilliseconds } from '../utils/get-milliseconds.js';
 import { isValidUuid } from '../utils/is-valid-uuid.js';
 import * as TransformationUtils from '../utils/transformations.js';
@@ -366,6 +367,14 @@ export class AssetsService {
 				height > (env['ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION'] as number)
 			) {
 				logger.warn(`Image is too large to be transformed, or image size couldn't be determined.`);
+				throw new IllegalAssetTransformationError({ invalidTransformations: ['width', 'height'] });
+			}
+
+			// Backoffice (D-259): the result may have as many pixels as the largest source, also halfway the transforms
+			if (
+				getLargestImageSize({ width, height }, transforms) >
+				Number(env['ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION']) ** 2
+			) {
 				throw new IllegalAssetTransformationError({ invalidTransformations: ['width', 'height'] });
 			}
 

@@ -417,7 +417,9 @@ export class AuthenticationService {
 		const STALL_TIME = env['LOGIN_STALL_TIME'] as number;
 		const timeStart = performance.now();
 
-		if (!refreshToken) {
+		// Backoffice (D-257, spec 003): MySQL compares a number or an object with the token column by a cast, so
+		// `refresh_token: 1` matches the session of someone else whose token starts with 1.
+		if (typeof refreshToken !== 'string' || !refreshToken) {
 			throw new InvalidCredentialsError();
 		}
 
@@ -601,24 +603,26 @@ export class AuthenticationService {
 
 		// Update the existing session record to have a short safety timeout
 		// before expiring, and add the reference to the new session token
-		const updatedSession = await this.knex('directus_sessions')
-			.update(
-				{
-					next_token: newSessionToken,
-					expires: new Date(Date.now() + GRACE_PERIOD),
-				},
-				['next_token'],
-			)
+		// Backoffice: the count of updated rows, on every vendor; DR reads `.length` of the returned rows, which MySQL
+		// does not give, so two refreshes at once made two sessions there.
+		const updated = await this.knex('directus_sessions')
+			.update({
+				next_token: newSessionToken,
+				expires: new Date(Date.now() + GRACE_PERIOD),
+			})
 			.where({ token: oldSessionToken, next_token: null });
 
-		if (updatedSession.length === 0) {
+		if (updated === 0) {
 			// Don't create a new session record, we already have a "next_token" reference
-			const { next_token } = await this.knex('directus_sessions')
+			const session = await this.knex('directus_sessions')
 				.select('next_token')
 				.where({ token: oldSessionToken })
 				.first();
 
-			return next_token;
+			// Signed out between the read of the session and this update
+			if (!session?.next_token) throw new InvalidCredentialsError();
+
+			return session.next_token;
 		}
 
 		// Instead of updating the current session record with a new token,
@@ -642,6 +646,9 @@ export class AuthenticationService {
 	}
 
 	async logout(refreshToken: string): Promise<void> {
+		// Backoffice (D-257, spec 003): see refresh.
+		if (typeof refreshToken !== 'string') throw new InvalidCredentialsError();
+
 		const record = await this.knex
 			.select<
 				User & Session

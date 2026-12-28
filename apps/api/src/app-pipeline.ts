@@ -16,6 +16,7 @@ import passkeySessionCacheGuard from './middleware/passkey-session-cache-guard.j
 import uploadedExtensionsCacheGuard from './middleware/uploaded-extensions-cache-guard.js';
 import customApiCacheGuard from './middleware/custom-api-cache-guard.js';
 import urlImportCacheGuard from './middleware/url-import-cache-guard.js';
+import settingsCacheGuard from './middleware/settings-cache-guard.js';
 import collectionTogglesGuard from './middleware/collection-toggles-guard.js';
 import cors from './middleware/cors.js';
 import extractToken from './middleware/extract-token.js';
@@ -189,6 +190,9 @@ export async function createExpressApp(options: ExpressAppOptions = {}): Promise
 
 	// Backoffice (spec 042, D-237): /api/* and /backoffice/custom-apis* skip the shared cache while Custom API is on.
 	app.use(customApiCacheGuard);
+
+	// Backoffice (D-262): GET /settings of an app user skips the shared cache, the answer has fewer fields than DR's.
+	app.use(settingsCacheGuard);
 
 	app.use(checkCacheMiddleware);
 
