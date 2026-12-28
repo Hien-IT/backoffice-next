@@ -215,6 +215,16 @@ describe('getSchema (cache, lock, bus)', () => {
 		expect(await useLock().get(LOCK)).toBe(4);
 	});
 
+	// Backoffice (DR 12 PR 28178)
+	test('each wait that times out takes its listener off the bus', async () => {
+		const subscribe = vi.spyOn(useBus(), 'subscribe');
+		const unsubscribe = vi.spyOn(useBus(), 'unsubscribe');
+		await useLock().increment(LOCK);
+		await expect(getSchema({ database: db })).rejects.toThrow('hit infinite loop');
+		expect(subscribe).toHaveBeenCalledTimes(3);
+		expect(unsubscribe.mock.calls).toEqual(subscribe.mock.calls);
+	});
+
 	test('turn >= CACHE_SCHEMA_MAX_ITERATIONS deletes the lock, so the retry builds the schema', async () => {
 		env({ CACHE_SCHEMA_MAX_ITERATIONS: 2 });
 		await useLock().increment(LOCK);

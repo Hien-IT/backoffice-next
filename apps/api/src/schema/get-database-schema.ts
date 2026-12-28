@@ -70,11 +70,14 @@ export async function getSchema(
 	if (currentProcessShouldHandleOperation === false) {
 		logger.trace('Schema cache is prepared in another process, waiting for result.');
 
-		const timeout: Promise<any> = new Promise((_, reject) =>
-			setTimeout(reject, env['CACHE_SCHEMA_SYNC_TIMEOUT'] as number),
-		);
-
+		// Backoffice (DR 12 PR 28178): the timeout also ends the subscription; DR 11 leaves the listener on the bus until
+		// the next message, and the timer running after a message.
 		const subscription = new Promise<SchemaOverview>((resolve, reject) => {
+			const timeout = setTimeout(() => {
+				cleanup();
+				reject();
+			}, env['CACHE_SCHEMA_SYNC_TIMEOUT'] as number);
+
 			bus.subscribe(messageKey, busListener).catch(reject);
 
 			function busListener(options: { schema: SchemaOverview | null }) {
@@ -93,11 +96,12 @@ export async function getSchema(
 			}
 
 			function cleanup() {
+				clearTimeout(timeout);
 				bus.unsubscribe(messageKey, busListener).catch(reject);
 			}
 		});
 
-		return Promise.race([timeout, subscription]).catch(() => getSchema(options, attempt + 1));
+		return subscription.catch(() => getSchema(options, attempt + 1));
 	}
 
 	let schema: SchemaOverview | null = null;
