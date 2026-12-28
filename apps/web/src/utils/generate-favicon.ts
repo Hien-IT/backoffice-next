@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/generate-favicon.ts
+// Ported from DR: app/src/utils/generate-favicon.ts
 // Backoffice: the white mark is the temporary Backoffice "B" (Q-7 tạm) instead of the DR logo (FR-036); the
 // fallback color is the design-system primary.
 import { cssVar } from './css-var.ts';

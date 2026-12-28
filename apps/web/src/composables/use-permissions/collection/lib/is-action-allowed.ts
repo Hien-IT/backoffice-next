@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/collection/lib/is-action-allowed.ts
+// Ported from DR: app/src/composables/use-permissions/collection/lib/is-action-allowed.ts
 import type { PermissionsAction } from '@directus/types';
 import { computed, unref } from 'vue';
 import type { Collection } from '../../types/index.ts';

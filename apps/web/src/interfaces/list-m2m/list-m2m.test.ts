@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/list-m2m/list-m2m.test.ts
+// Ported from DR: app/src/interfaces/list-m2m/list-m2m.test.ts
 // Backoffice: mounted with the Bo* stubs of our template: BoRemove for v-remove, BoTable (`item-append` slot as
 // v-table, `update:columns` with { key, width } its `update:headers`), BoSortableList for
 // vuedraggable; the pinia stores are real (no @pinia/testing). Fixture, option and permission tests are in

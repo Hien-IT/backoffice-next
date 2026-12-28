@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/comments-sidebar-detail.vue -->
+<!-- Ported from DR: app/src/views/private/components/comments-sidebar-detail.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Comments and shares" (Q-11) and the date headings of Q-10; axios -> sdk (FR-001). The section opens
 // through `sidebarStore.activeAccordionItem` (SidebarDetail, Q-9) instead of useGroupable. The display string is the

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/extract-error-code.ts
+// Ported from DR: app/src/utils/extract-error-code.ts
 // Backoffice: errors come from @directus/sdk (an `errors` list) or are API error objects; no axios response.
 type ErrorList = { extensions?: { code?: string } }[];
 

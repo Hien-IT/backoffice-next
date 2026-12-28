@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/schema/parse-query.test.ts
+// Ported from DR: api/src/services/graphql/schema/parse-query.test.ts
 import type { SelectionNode } from 'graphql';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { sanitizeQuery } from '../../../utils/sanitize-query.js';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/select-multiple-dropdown/select-multiple-dropdown.vue -->
+<!-- Ported from DR: app/src/interfaces/select-multiple-dropdown/select-multiple-dropdown.vue -->
 <script setup lang="ts">
 // Backoffice: VSelect multiple is BoMultiSelect (MultiSelect recipe).
 import { sortBy } from 'lodash-es';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-relation-m2o.ts
+// Ported from DR: app/src/composables/use-relation-m2o.ts
 // Backoffice: `as string` on related_collection for the strict null checks of @directus/tsconfig.
 import type { Field, Relation } from '@directus/types';
 import { computed, type Ref } from 'vue';

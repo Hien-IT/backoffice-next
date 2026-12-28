@@ -1,4 +1,4 @@
-// Ported from directus/packages/system-data/src/collections/index.test.ts
+// Ported from DR: packages/system-data/src/collections/index.test.ts
 import { describe, expect, test } from 'vitest';
 import { isSystemCollection, systemCollectionNames, systemCollectionRows } from './index.js';
 

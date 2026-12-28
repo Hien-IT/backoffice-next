@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/marketplace/routes/registry/registry.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/marketplace/routes/registry/registry.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020 US6, recipe Q-42): PrivateView with the settings sub-menu; the DR banner (logo SVG) is
 // the page title; skeleton cards until the first answer, the registry error in a danger BoNotice, BoInfo when empty.

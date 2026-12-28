@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/flows/overview.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/flows/overview.vue -->
 <script setup lang="ts">
 // Backoffice (spec 017 US1, FR-010 to FR-016, recipes Q-2 and Q-33): VTable is BoTable in a `fill` page (D-99: only the
 // table body scrolls, so the header stays fixed as DR `fixed-header`), the status column is a Badge instead of

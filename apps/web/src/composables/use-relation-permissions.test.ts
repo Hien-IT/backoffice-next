@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-relation-permissions.test.ts
+// Ported from DR: app/src/composables/use-relation-permissions.test.ts
 // Backoffice: useCollectionPermissions is inlined in use-relation-permissions.ts (not ported on its own yet), so the
 // `related` / `junction` refs of the DR tests become `access` rows of the permissions store (/permissions/me)
 // that `hasPermission` reads; the assertions are the DR ones.

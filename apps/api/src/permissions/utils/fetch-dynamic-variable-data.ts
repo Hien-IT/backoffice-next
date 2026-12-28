@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/fetch-dynamic-variable-data.ts
+// Ported from DR: api/src/permissions/utils/fetch-dynamic-variable-data.ts
 import { useEnv } from '@backoffice/env';
 import type { Accountability } from '@backoffice/types';
 import { getSimpleHash } from '@backoffice/utils';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/utils/drivers.ts
+// Ported from DR: api/src/cli/utils/drivers.ts
 import type { Driver } from '@backoffice/types';
 
 // Backoffice (spec 021 D-146): `init` offers the vendors Backoffice installs (D-145); the others are set up with DR.

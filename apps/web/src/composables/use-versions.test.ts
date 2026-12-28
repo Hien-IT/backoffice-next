@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-versions.test.ts
+// Ported from DR: app/src/composables/use-versions.test.ts
 // Backoffice: the SDK client is mocked in place of `@/api` (a request is `{ path, method, params, body }`) and
 // vue-router in place of @vueuse/router; the `?version=` sync tests are Backoffice ones.
 import type { ContentVersion } from '@directus/types';

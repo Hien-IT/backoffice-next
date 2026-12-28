@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/index.ts
+// Ported from DR: api/src/extensions/index.ts
 import { ExtensionManager } from './manager.js';
 
 let extensionManager: ExtensionManager | undefined;

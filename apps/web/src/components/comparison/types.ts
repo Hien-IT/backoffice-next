@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/components/comparison/types.ts
+// Ported from DR: app/src/views/private/components/comparison/types.ts
 // Backoffice: `Activity` (directus/app/src/types/activity.ts, not ported) is reduced to the two fields used here.
 import type { ContentVersion, User } from '@directus/types';
 import type { Revision } from '../../types/revisions.ts';

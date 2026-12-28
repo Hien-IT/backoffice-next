@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/components/schema.yaml
+# Ported from DR: packages/specs/src/components/schema.yaml
 type: object
 properties:
   version:

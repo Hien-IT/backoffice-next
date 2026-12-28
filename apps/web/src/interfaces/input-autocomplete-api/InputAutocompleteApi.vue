@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/input-autocomplete-api/input-autocomplete-api.vue -->
+<!-- Ported from DR: app/src/interfaces/input-autocomplete-api/input-autocomplete-api.vue -->
 <script setup lang="ts">
 // Backoffice: VMenu + VInput + VList are BoCombobox (component-specs Combobox, `ignore-filter`: the API filters).
 // Requests (FR-023, contracts/api-calls #43): a URL starting with "/" goes through apiFetch (session, API base URL,

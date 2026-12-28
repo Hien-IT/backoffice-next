@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/localized-format.ts
+// Ported from DR: app/src/utils/localized-format.ts
 // Backoffice: `!`/casts only for the strict tsconfig (noUncheckedIndexedAccess, exactOptionalPropertyTypes).
 import { format as formatOriginal } from 'date-fns';
 import { getDateFNSLocale } from './get-date-fns-locale.ts';

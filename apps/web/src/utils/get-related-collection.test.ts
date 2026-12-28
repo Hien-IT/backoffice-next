@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-related-collection.test.ts
+// Ported from DR: app/src/utils/get-related-collection.test.ts
 import { beforeEach, expect, type Mock, test, vi } from 'vitest';
 import { useRelationsStore } from '../stores/relations.ts';
 import { getLocalTypeForField } from './get-local-type.ts';

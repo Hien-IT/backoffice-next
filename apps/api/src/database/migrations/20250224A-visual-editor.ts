@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20250224A-visual-editor.ts
+// Ported from DR: api/src/database/migrations/20250224A-visual-editor.ts
 import type { SettingsModuleBarLink, SettingsModuleBarModule } from '@backoffice/types';
 import type { Knex } from 'knex';
 

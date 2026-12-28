@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/kanban/index.ts; Ported from directus/packages/composables/src/use-filter-fields.ts
+// Ported from DR: app/src/layouts/kanban/index.ts; Ported from DR: packages/composables/src/use-filter-fields.ts
 // Backoffice: no `useAiToolsStore().onSystemToolResult` refresh (D-70, no AI tools); `useSync` of @directus/composables
 // is a local writable computed (same get/emit); the components load async (the registry imports every index.ts
 // eagerly); api (axios) -> sdk; image URLs on the API URL (getApiUrl) instead of getRootPath (the API may be on another

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/date/index.ts
+// Ported from DR: api/src/database/helpers/date/index.ts
 export { DateHelperDefault as postgres } from './dialects/default.js';
 export { DateHelperDefault as redshift } from './dialects/default.js';
 export { DateHelperDefault as cockroachdb } from './dialects/default.js';

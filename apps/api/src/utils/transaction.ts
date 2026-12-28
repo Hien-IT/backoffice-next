@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/transaction.ts
+// Ported from DR: api/src/utils/transaction.ts
 import type { DatabaseClient } from '@backoffice/types';
 import { isObject } from '@backoffice/utils';
 import { type Knex } from 'knex';

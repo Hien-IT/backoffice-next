@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-date-picker/v-date-picker.vue -->
+<!-- Ported from DR: app/src/components/v-date-picker/v-date-picker.vue -->
 <script setup lang="ts">
 import { isDynamicVariable, parseNow } from '@directus/utils';
 import {

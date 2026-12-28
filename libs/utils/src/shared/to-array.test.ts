@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/to-array.test.ts
+// Ported from DR: packages/utils/shared/to-array.test.ts
 import { describe, expect, it } from 'vitest';
 import { toArray } from './to-array.js';
 

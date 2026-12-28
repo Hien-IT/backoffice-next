@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema/src/index.ts
+// Ported from DR: packages/schema/src/index.ts
 import type { Knex } from 'knex';
 import CockroachDBSchemaInspector from './dialects/cockroachdb.js';
 import MSSQLSchemaInspector from './dialects/mssql.js';

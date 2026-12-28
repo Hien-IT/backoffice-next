@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/common/common.seed.ts
+// Ported from DR: tests/blackbox/common/common.seed.ts
 // Backoffice (feature 006): the tests flow of Directus' setup (tests_flow_data, sequencer-data.json) is not ported, so
 // the seed only deletes the collections of common.test.ts left by an earlier run.
 import { expect, it } from 'vitest';

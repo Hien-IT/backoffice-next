@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-table/table-header.test.ts
+// Ported from DR: app/src/components/v-table/table-header.test.ts
 // Backoffice: BoTable is one component (header + rows); the DR sort cases plus selection, resize, spacing,
 // loading and empty states of the simple Table recipe, manual sort (v-table `manualSortKey`), `click:row` and the
 // `item-append` slot.

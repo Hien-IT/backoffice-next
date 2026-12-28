@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/comments.ts
+// Ported from DR: api/src/services/comments.ts
 import { useEnv } from '@backoffice/env';
 import { ErrorCode, ForbiddenError, InvalidPayloadError, isBackofficeError } from '@backoffice/errors';
 import type { AbstractServiceOptions, Accountability, Comment, MutationOptions, PrimaryKey } from '@backoffice/types';

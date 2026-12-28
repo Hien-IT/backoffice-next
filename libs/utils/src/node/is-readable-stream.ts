@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/is-readable-stream.ts
+// Ported from DR: packages/utils/node/is-readable-stream.ts
 import type { Readable } from 'node:stream';
 
 export const isReadableStream = (input: any): input is Readable => {

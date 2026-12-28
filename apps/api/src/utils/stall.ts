@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/stall.ts
+// Ported from DR: api/src/utils/stall.ts
 import { performance } from 'perf_hooks';
 
 /**

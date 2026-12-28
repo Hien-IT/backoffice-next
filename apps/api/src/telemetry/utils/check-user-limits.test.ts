@@ -1,4 +1,4 @@
-// Ported from directus/api/src/telemetry/utils/check-user-limits.test.ts
+// Ported from DR: api/src/telemetry/utils/check-user-limits.test.ts
 import { expect, test, vi } from 'vitest';
 import { checkUserLimits } from './check-user-limits.js';
 

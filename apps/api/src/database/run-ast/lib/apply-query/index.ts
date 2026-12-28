@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/index.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/index.ts
 import type { Filter, Permission, Query, SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
 import type { AliasMap } from '../../../../utils/get-column-path.js';

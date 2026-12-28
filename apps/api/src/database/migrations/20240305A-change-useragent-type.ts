@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20240305A-change-useragent-type.ts
+// Ported from DR: api/src/database/migrations/20240305A-change-useragent-type.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';
 

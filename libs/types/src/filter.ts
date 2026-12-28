@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/filter.ts
+// Ported from DR: packages/types/src/filter.ts
 export type FilterOperator =
 	| 'eq'
 	| 'neq'

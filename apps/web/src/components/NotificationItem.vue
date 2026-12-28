@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/notifications-drawer.vue -->
+<!-- Ported from DR: app/src/views/private/components/notifications-drawer.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-071, FR-072, FR-074, recipe Q-39): one row of the notifications list (the VListItem of
 // notifications-drawer.vue:356-394; DR notification-item.vue is the snackbar, not ported, FR-080). Differences:

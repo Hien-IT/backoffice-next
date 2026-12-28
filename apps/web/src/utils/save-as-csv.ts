@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/save-as-csv.ts
+// Ported from DR: app/src/utils/save-as-csv.ts
 // Backoffice: displays come from the internal registry (`getDisplay`) instead of `useExtension`; the CSV text is built by
 // `buildCSV` so tests can compare it with the file the DR app downloads (spec 014 FR-092, T010).
 import type { Field, Item } from '@directus/types';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/index.ts
+// Ported from DR: api/src/database/helpers/index.ts
 import type { SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { getDatabaseClient } from '../index.js';

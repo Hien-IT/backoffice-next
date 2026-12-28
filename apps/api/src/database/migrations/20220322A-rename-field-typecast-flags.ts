@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20220322A-rename-field-typecast-flags.ts
+// Ported from DR: api/src/database/migrations/20220322A-rename-field-typecast-flags.ts
 import { toArray } from '@backoffice/utils';
 import type { Knex } from 'knex';
 import { isArray } from 'lodash-es';

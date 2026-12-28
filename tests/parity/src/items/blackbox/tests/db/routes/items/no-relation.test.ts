@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/no-relation.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/no-relation.test.ts
 import { randomUUID } from 'node:crypto';
 import config, { getUrl } from '@common/config';
 import { CreateItem } from '@common/functions';

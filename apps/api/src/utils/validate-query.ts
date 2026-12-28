@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/validate-query.ts
+// Ported from DR: api/src/utils/validate-query.ts
 import { useEnv } from '@backoffice/env';
 import { InvalidQueryError } from '@backoffice/errors';
 import type { Filter, Query } from '@backoffice/types';

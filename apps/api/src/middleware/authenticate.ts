@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/authenticate.ts
+// Ported from DR: api/src/middleware/authenticate.ts
 import { useEnv } from '@backoffice/env';
 import { ErrorCode, isBackofficeError } from '@backoffice/errors';
 import type { Accountability } from '@backoffice/types';

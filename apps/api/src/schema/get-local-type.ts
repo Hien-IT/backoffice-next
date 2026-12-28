@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-local-type.ts
+// Ported from DR: api/src/utils/get-local-type.ts
 import type { FieldMeta, Type } from '@backoffice/types';
 
 const localTypeMap: Record<string, Type | 'unknown'> = {

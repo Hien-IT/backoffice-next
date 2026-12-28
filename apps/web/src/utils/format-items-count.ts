@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/format-items-count.ts
+// Ported from DR: app/src/utils/format-items-count.ts
 import type { ComposerNumberFormatting, ComposerTranslation } from 'vue-i18n';
 
 export type FormatItemsCountPaginatedOptions = {

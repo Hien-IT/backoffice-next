@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/fetch-inconsistent-field-map/fetch-inconsistent-field-map.test.ts
+// Ported from DR: api/src/permissions/modules/fetch-inconsistent-field-map/fetch-inconsistent-field-map.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Accountability, Permission } from '@backoffice/types';
 import { beforeEach, expect, test, vi } from 'vitest';

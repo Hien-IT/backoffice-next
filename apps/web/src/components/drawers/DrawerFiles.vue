@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/drawer-files.vue; Ported from directus/app/src/utils/get-folder-filter.ts -->
+<!-- Ported from DR: app/src/views/private/components/drawer-files.vue; Ported from DR: app/src/utils/get-folder-filter.ts -->
 <script setup lang="ts">
 // Backoffice: files-navigation.vue (folder tree sidebar) is a folder select above the table with the same targets
 // (the root or `folder`, its sub folders, all files, my files, recent files); folders come from GET /folders as
@@ -138,7 +138,7 @@ function useFolders() {
 	}
 }
 
-// Ported from directus/app/src/utils/get-folder-filter.ts
+// Ported from DR: app/src/utils/get-folder-filter.ts
 function getFolderFilter(folder?: string, special?: SpecialFolder, currentUserId?: string): Filter {
 	const filterParsed: Filter = {
 		_and: [

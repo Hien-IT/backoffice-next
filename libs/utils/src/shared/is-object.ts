@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/is-object.ts
+// Ported from DR: packages/utils/shared/is-object.ts
 import type { UnknownObject } from '@backoffice/types';
 
 export function isObject(input: unknown): input is UnknownObject {

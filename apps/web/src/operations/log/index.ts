@@ -1,4 +1,4 @@
-// Ported from directus/app/src/operations/log/index.ts
+// Ported from DR: app/src/operations/log/index.ts
 import { defineOperationApp } from '../types.ts';
 
 export default defineOperationApp({

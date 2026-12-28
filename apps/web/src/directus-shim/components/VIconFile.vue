@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-icon-file.vue -->
+<!-- Ported from DR: app/src/components/v-icon-file.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): new, the file type tile of the cards layout (layouts/cards/components/Card.vue):
 // the icon with the extension below it, so a long extension needs no `right` placement.

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-form/utils/selective-clone.ts
+// Ported from DR: app/src/components/v-form/utils/selective-clone.ts
 import type { Field } from '@directus/types';
 import { cloneDeep } from 'lodash-es';
 import { markRaw } from 'vue';

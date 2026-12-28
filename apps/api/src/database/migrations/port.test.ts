@@ -45,6 +45,6 @@ test.each(sourceFiles)('%s is a verbatim port', (file) => {
 	const [header, ...rest] = readFileSync(new URL(file, PORT_DIR), 'utf8').split('\n');
 	const source = readFileSync(new URL(file, SOURCE_DIR), 'utf8');
 
-	expect(header).toBe(`// Ported from directus/api/src/database/migrations/${file}`);
+	expect(header).toBe(`// Ported from DR: api/src/database/migrations/${file}`);
 	expect(rest.join('\n')).toBe(mapImports(source));
 });

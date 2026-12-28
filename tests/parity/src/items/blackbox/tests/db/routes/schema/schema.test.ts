@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/schema/schema.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/schema/schema.test.ts
 import { randomUUID } from 'node:crypto';
 import { getUrl } from '@common/config';
 import {

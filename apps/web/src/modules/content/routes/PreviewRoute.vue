@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/content/routes/preview.vue -->
+<!-- Ported from DR: app/src/modules/content/routes/preview.vue -->
 <script setup lang="ts">
 // Backoffice: no visual editing (Q1 = A), so no `saved` message to the opener; the version key comes from the
 // `?version=` query until the versions of user story 4 (useVersions) are ported.

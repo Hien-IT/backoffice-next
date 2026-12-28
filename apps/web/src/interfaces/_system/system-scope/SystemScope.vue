@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-scope/system-scope.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-scope/system-scope.vue -->
 <script setup lang="ts">
 // Backoffice: VSelect is BoSelect, linked to the form label by the FormField ids (FR-094); BoSelect has no divider
 // item, so the current value is simply the first item. VSkeletonLoader is the pulse box of the 013 interfaces. The

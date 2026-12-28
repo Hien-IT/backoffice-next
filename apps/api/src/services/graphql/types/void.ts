@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/types/void.ts
+// Ported from DR: api/src/services/graphql/types/void.ts
 import { GraphQLScalarType } from 'graphql';
 
 export const GraphQLVoid = new GraphQLScalarType({

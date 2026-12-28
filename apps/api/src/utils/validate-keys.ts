@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/validate-keys.ts
+// Ported from DR: api/src/utils/validate-keys.ts
 import { ForbiddenError } from '@backoffice/errors';
 import type { PrimaryKey, SchemaOverview } from '@backoffice/types';
 import { isValidUuid } from './is-valid-uuid.js';

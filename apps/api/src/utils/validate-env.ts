@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/validate-env.ts
+// Ported from DR: api/src/utils/validate-env.ts
 import { useEnv } from '@backoffice/env';
 import { useLogger } from '../logger/index.js';
 

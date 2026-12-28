@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/users/components/navigation.vue; Ported from directus/app/src/modules/users/components/NavigationRole.vue -->
+<!-- Ported from DR: app/src/modules/users/components/navigation.vue; Ported from DR: app/src/modules/users/components/NavigationRole.vue -->
 <script setup lang="ts">
 // Backoffice: recipe layout-patterns §11 (Q-17), like the folder tree of FilesNavigation: the four status links, a
 // divider, then the role tree. NavigationRole.vue's recursion is flattened into rows with `aria-level`, walked with the

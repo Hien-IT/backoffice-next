@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-block-editor/alignment.ts
+// Ported from DR: app/src/interfaces/input-block-editor/alignment.ts
 // Backoffice: the icons are filled with currentColor (theme colors, light and dark) instead of black.
 import type {
 	API,

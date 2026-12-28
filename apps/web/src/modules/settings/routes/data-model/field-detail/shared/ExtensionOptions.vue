@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/shared/extension-options.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/shared/extension-options.vue -->
 <script setup lang="ts">
 // Backoffice: VForm is BoForm, VNotice is BoNotice. An options component (the `list` and `map` interfaces, D-56
 // lifted) is the config's `options` itself instead of a globally registered `<type>-options-<id>`; VErrorBoundary is

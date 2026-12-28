@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/codes.ts
+// Ported from DR: packages/errors/src/codes.ts
 // Backoffice: copied (the web app does not depend on the @backoffice/errors workspace lib, spec 017 research R1).
 export enum ErrorCode {
 	ContainsNullValues = 'CONTAINS_NULL_VALUES',

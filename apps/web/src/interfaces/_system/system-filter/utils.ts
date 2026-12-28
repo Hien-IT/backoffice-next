@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-filter/utils.ts; Ported from directus/app/src/utils/extract-field-from-function.ts
+// Ported from DR: app/src/interfaces/_system/system-filter/utils.ts; Ported from DR: app/src/utils/extract-field-from-function.ts
 import type { FieldFunction, Filter } from '@directus/types';
 import { get, isPlainObject } from 'lodash-es';
 

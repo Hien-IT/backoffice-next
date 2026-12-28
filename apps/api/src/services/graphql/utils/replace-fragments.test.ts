@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/utils/replace-fragments.test.ts
+// Ported from DR: api/src/services/graphql/utils/replace-fragments.test.ts
 import type { FragmentDefinitionNode, SelectionNode } from 'graphql';
 import { describe, expect, test } from 'vitest';
 import { replaceFragmentsInSelections } from './replace-fragments.js';

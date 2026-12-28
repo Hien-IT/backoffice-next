@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/apply-conditions.ts
+// Ported from DR: app/src/utils/apply-conditions.ts
 // Backoffice: `version` is the content version name holder; 013 has no versions screen, so callers pass null (FR-013).
 import type { ContentVersion, Field } from '@directus/types';
 import { validatePayload } from '@directus/utils';

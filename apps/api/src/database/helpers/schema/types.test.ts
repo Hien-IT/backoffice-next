@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/types.test.ts
+// Ported from DR: api/src/database/helpers/schema/types.test.ts
 import type { Knex } from 'knex';
 import { describe, expect, test, vi } from 'vitest';
 import { SchemaHelper } from './types.js';

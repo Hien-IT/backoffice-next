@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/private-view/stores/nav-bar.test.ts
+// Ported from DR: app/src/views/private/private-view/stores/nav-bar.test.ts
 // Backoffice: real localStorage (happy-dom) and a memory router; breakpoints mocked through use-media-query.
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

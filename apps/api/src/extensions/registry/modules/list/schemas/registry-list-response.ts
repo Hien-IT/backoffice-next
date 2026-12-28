@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/modules/list/schemas/registry-list-response.ts
+// Ported from DR: packages/extensions-registry/src/modules/list/schemas/registry-list-response.ts
 import { EXTENSION_TYPES } from '@backoffice/constants';
 import { z } from 'zod';
 

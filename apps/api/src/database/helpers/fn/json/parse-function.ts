@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/fn/json/parse-function.ts
+// Ported from DR: api/src/database/helpers/fn/json/parse-function.ts
 import { useEnv } from '@backoffice/env';
 import { InvalidQueryError } from '@backoffice/errors';
 import type { Type } from '@backoffice/types';

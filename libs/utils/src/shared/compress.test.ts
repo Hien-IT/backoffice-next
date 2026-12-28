@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/compress.test.ts
+// Ported from DR: packages/utils/shared/compress.test.ts
 import { describe, expect, test } from 'vitest';
 import { compress, decode, decompress, encode, getValueForToken, mapToSortedArray, to10, to36 } from './compress.js';
 

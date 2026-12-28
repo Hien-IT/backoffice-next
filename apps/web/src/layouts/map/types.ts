@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/map/types.ts
+// Ported from DR: app/src/layouts/map/types.ts
 import type { CameraOptions } from 'maplibre-gl';
 
 export type LayoutQuery = {

@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/extensions/update.yaml
+# Ported from DR: packages/specs/src/paths/extensions/update.yaml
 patch:
   summary: Update an Extension
   description: Update an existing extension.

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-minimal-grid-class.ts
+// Ported from DR: app/src/utils/get-minimal-grid-class.ts
 // Backoffice: used by select-radio and select-multiple-checkbox; string-width is
 // not a dependency, so the width is the UTF-16 length (shortcut: wide CJK/emoji labels count as 1, add string-width if
 // such choices get a too dense grid).

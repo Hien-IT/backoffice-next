@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/panels/pie-chart/panel-pie-chart.vue -->
+<!-- Ported from DR: app/src/panels/pie-chart/panel-pie-chart.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-047..FR-050, recipe Q-35): ApexCharts loaded lazily (loadApexCharts) with an unmount/race
 // guard; DR theme variables replaced by the chart theme tokens (THEME; default color cssVar('--color-brand-500'),

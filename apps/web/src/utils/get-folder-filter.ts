@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-folder-filter.ts
+// Ported from DR: app/src/utils/get-folder-filter.ts
 import type { Filter } from '@directus/types';
 import { subDays } from 'date-fns';
 import type { SpecialFolder } from '../types/folders.ts';

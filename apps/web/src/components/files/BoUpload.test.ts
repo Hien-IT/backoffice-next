@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-upload.test.ts
+// Ported from DR: app/src/components/v-upload.test.ts
 // Backoffice: mounted with our components and a stubbed fetch (no files store, tooltip directive or outlets); the
 // upload, import, validation and selection tests are ours.
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';

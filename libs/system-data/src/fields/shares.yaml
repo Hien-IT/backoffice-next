@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/shares.yaml
+# Ported from DR: packages/system-data/src/fields/shares.yaml
 table: directus_shares
 
 fields:

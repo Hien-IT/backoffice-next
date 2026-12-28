@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/common/logger/redact.test.ts
+// Ported from DR: tests/blackbox/tests/common/logger/redact.test.ts
 // Backoffice (feature 011, research R10): the Directus test spawns its own process with LOG_STYLE=raw and reads its
 // stdout through TestLogger. The parity suite does not spawn processes; the blackbox pair runs with LOG_STYLE=raw and
 // LOG_LEVEL=info (env/profile-blackbox.env), so ContainerLogger reads the container log of the app under test instead,

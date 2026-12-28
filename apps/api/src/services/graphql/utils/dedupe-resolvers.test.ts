@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/utils/dedupe-resolvers.test.ts
+// Ported from DR: api/src/services/graphql/utils/dedupe-resolvers.test.ts
 import type { GraphQLParams } from '../../../types/index.js';
 import type { GraphQLResolveInfo } from 'graphql';
 import { parse } from 'graphql';

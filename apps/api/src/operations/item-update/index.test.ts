@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/item-update/index.test.ts
+// Ported from DR: api/src/operations/item-update/index.test.ts
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ItemsService } from '../../services/items.service.js';
 import config from './index.js';

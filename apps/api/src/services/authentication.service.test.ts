@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/authentication.test.ts
+// Ported from DR: api/src/services/authentication.test.ts
 import { InvalidCredentialsError, InvalidOtpError, ServiceUnavailableError } from '@backoffice/errors';
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import knex, { type Knex } from 'knex';

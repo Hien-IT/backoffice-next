@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/exec/index.test.ts
+// Ported from DR: api/src/operations/exec/index.test.ts
 import { expect, test } from 'vitest';
 import config from './index.js';
 

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-simple/relationship-configuration.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail-simple/relationship-configuration.vue -->
 <script setup lang="ts">
 // Backoffice: the m2a multiple VSelect is BoMultiSelect (managed collections, then the CRUD-safe system ones; a flat
 // list instead of the DR `system` group, singletons disabled); required marks are a star with an sr-only text.

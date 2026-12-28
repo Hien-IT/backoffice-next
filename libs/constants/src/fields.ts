@@ -1,4 +1,4 @@
-// Ported from directus/packages/constants/src/fields.ts
+// Ported from DR: packages/constants/src/fields.ts
 export const KNEX_TYPES = [
 	'bigInteger',
 	'boolean',

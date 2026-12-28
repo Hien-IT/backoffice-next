@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/roles/public-item.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/roles/public-item.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US4-3, FR-053): requests through the SDK (FR-001); the save button with the SaveOptions split
 // button (recipe Q-8); the unsaved-changes dialog puts "keep editing" first (D-76). BoForm types `primaryKey` without

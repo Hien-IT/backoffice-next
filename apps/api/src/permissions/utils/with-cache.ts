@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/with-cache.ts
+// Ported from DR: api/src/permissions/utils/with-cache.ts
 import { getSimpleHash } from '@backoffice/utils';
 import { useCache } from '../cache.js';
 

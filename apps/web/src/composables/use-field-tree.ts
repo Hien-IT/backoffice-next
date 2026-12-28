@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-field-tree.ts
+// Ported from DR: app/src/composables/use-field-tree.ts
 // Backoffice: `includeRelations` may be a ref (FieldList passes its prop, 014); imports use the apps/web stores.
 import type { Field, Relation, Type } from '@directus/types';
 import { getRelationType } from '@directus/utils';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/extract-token.ts
+// Ported from DR: api/src/middleware/extract-token.ts
 import { useEnv } from '@backoffice/env';
 import { InvalidPayloadError } from '@backoffice/errors';
 import type { RequestHandler } from 'express';

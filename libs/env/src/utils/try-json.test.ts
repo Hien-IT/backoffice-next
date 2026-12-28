@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/try-json.test.ts
+// Ported from DR: packages/env/src/utils/try-json.test.ts
 import { parseJSON } from '@backoffice/utils';
 import { afterEach, expect, test, vi } from 'vitest';
 import { tryJson } from './try-json.js';

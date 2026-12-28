@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/read-configuration-from-process.test.ts
+// Ported from DR: packages/env/src/utils/read-configuration-from-process.test.ts
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { readConfigurationFromProcess } from './read-configuration-from-process.js';
 

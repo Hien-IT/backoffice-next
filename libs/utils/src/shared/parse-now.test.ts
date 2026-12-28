@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/parse-now.test.ts
+// Ported from DR: packages/utils/shared/parse-now.test.ts
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { parseNow } from './parse-now.js';
 

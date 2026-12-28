@@ -1,4 +1,4 @@
-// Ported from directus/api/src/auth/auth.ts
+// Ported from DR: api/src/auth/auth.ts
 import type { SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { UsersService } from '../services/users.service.js';

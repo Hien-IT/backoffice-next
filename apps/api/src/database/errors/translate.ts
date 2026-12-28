@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/errors/translate.ts
+// Ported from DR: api/src/database/errors/translate.ts
 import type { Item } from '@backoffice/types';
 import type { Knex } from 'knex';
 import emitter from '../../emitter.js';

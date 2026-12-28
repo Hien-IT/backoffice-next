@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/extensions/components/ExtensionItem.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/extensions/components/ExtensionItem.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-41): a bordered row per extension, the status as a text chip (not by color alone), bundle
 // entries nested under the bundle; errors open the error dialog (showUnexpectedError, 014).

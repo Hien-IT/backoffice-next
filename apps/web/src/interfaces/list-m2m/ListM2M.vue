@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/list-m2m/list-m2m.vue -->
+<!-- Ported from DR: app/src/interfaces/list-m2m/list-m2m.vue -->
 <script setup lang="ts">
 // Backoffice: template rewritten with the Bo* components. List layout: BoSortableList (drag handle plus the D-60 row
 // menu "Move up" / "Move down"); table layout: BoTable with v-table's manual sort, `click:row` (also Enter on a

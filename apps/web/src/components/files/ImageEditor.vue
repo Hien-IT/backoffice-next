@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/image-editor.vue -->
+<!-- Ported from DR: app/src/views/private/components/image-editor.vue -->
 <script setup lang="ts">
 // Backoffice: user story 5 of feature 015 (FR-040 to FR-046, D-59 lifted), recipe "Image editor" (Q-16). A flush
 // BoDrawer; the toolbar is a row of named buttons with BoTooltip (three tools as a pressed group), the aspect ratio

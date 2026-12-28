@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/flows/flow.vue (script: staged flow and panels, links, arrows,
+// Ported from DR: app/src/modules/settings/routes/flows/flow.vue (script: staged flow and panels, links, arrows,
 // duplicate, copy to, delete, save).
 // Backoffice (spec 017 FR-020 to FR-031, research R4): the logic of the flow page as a composable, so the staging and the
 // bodies of Save can be tested without the canvas (SC-006). Navigation goes through the `router` given by the page,

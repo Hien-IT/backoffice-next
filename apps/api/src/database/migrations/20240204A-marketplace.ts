@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20240204A-marketplace.ts
+// Ported from DR: api/src/database/migrations/20240204A-marketplace.ts
 import { randomUUID } from 'node:crypto';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

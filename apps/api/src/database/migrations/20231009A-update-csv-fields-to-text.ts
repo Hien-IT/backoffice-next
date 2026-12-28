@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20231009A-update-csv-fields-to-text.ts
+// Ported from DR: api/src/database/migrations/20231009A-update-csv-fields-to-text.ts
 import { createInspector } from '@backoffice/schema';
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';

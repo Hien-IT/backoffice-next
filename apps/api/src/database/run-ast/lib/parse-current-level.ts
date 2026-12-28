@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/parse-current-level.ts
+// Ported from DR: api/src/database/run-ast/lib/parse-current-level.ts
 import type { Query, SchemaOverview } from '@backoffice/types';
 import type { FieldNode, FunctionFieldNode, NestedCollectionNode } from '../../../types/ast.js';
 import { parseFilterKey } from '../../../utils/parse-filter-key.js';

@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox (router behaviour measured on Directus 11.17.4), FR-048, US2.10–US2.13.
+// Ported from DR: tests/blackbox (router behaviour measured on Directus 11.17.4), FR-048, US2.10–US2.13.
 import { describe, expect, it } from 'vitest';
 import { assertParity, parity, parityStable } from '../parity.js';
 import { profileUrls } from '../profiles.js';

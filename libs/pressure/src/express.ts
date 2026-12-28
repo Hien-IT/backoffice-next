@@ -1,4 +1,4 @@
-// Ported from directus/packages/pressure/src/express.ts
+// Ported from DR: packages/pressure/src/express.ts
 import type { RequestHandler } from 'express';
 import type { PressureMonitorOptions } from './monitor.js';
 import { PressureMonitor } from './monitor.js';

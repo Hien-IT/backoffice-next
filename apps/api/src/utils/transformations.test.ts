@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/transformations.test.ts
+// Ported from DR: api/src/utils/transformations.test.ts
 import type { File, Transformation, TransformationParams } from '@backoffice/types';
 import { describe, expect, test } from 'vitest';
 import { maybeExtractFormat, resolvePreset } from './transformations.js';

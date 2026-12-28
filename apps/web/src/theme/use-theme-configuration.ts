@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-theme-configuration.ts
+// Ported from DR: app/src/composables/use-theme-configuration.ts
 // Backoffice: theme names (theme_light, theme_dark, default_theme_*) do not change the Backoffice look (D-43); themeLight
 // and themeDark are only read by the system-theme-overrides interface (015, FR-085) to show the DR rules. The
 // overrides are turned into design-system tokens by override-map.ts.

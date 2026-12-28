@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-permissions/detail/components/fields.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-permissions/detail/components/fields.vue -->
 <script setup lang="ts">
 // Backoffice: VCheckboxTree is BoCheckboxTree, which renders the `field` label itself, VNotice BoNotice; useSync
 // of @directus/composables is a computed with the same get/set.

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/is-dynamic-variable.test.ts
+// Ported from DR: packages/utils/shared/is-dynamic-variable.test.ts
 import { describe, expect, it } from 'vitest';
 import { isDynamicVariable } from './is-dynamic-variable.js';
 

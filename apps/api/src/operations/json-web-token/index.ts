@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/json-web-token/index.ts
+// Ported from DR: api/src/operations/json-web-token/index.ts
 import { defineOperationApi } from '../define-operation-api.js';
 import { optionToObject, optionToString } from '@backoffice/utils';
 import jwt from 'jsonwebtoken';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/displays/datetime/datetime.vue -->
+<!-- Ported from DR: app/src/displays/datetime/datetime.vue -->
 <script setup lang="ts">
 // Backoffice: the logic of directus/app/src/components/use-datetime.vue (its renderless slot) is inlined here.
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';

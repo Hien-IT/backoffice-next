@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/wrap-embeds.ts
+// Ported from DR: api/src/extensions/lib/wrap-embeds.ts
 /**
  * Wraps an array of passed strings in a set of HTML comments with the given label
  */

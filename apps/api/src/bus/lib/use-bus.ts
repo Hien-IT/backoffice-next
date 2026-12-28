@@ -1,4 +1,4 @@
-// Ported from directus/api/src/bus/lib/use-bus.ts
+// Ported from DR: api/src/bus/lib/use-bus.ts
 import { useEnv } from '@backoffice/env';
 import { type Bus, createBus } from '@backoffice/memory';
 import { redisConfigAvailable, useRedis } from '../../redis/index.js';

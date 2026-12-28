@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/range-not-satisfiable.ts
+// Ported from DR: packages/errors/src/errors/range-not-satisfiable.ts
 import type { Range } from '@backoffice/types';
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 

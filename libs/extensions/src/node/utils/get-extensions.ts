@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/node/utils/get-extensions.ts
+// Ported from DR: packages/extensions/src/node/utils/get-extensions.ts
 import { join, resolve } from 'path';
 import { isTypeIn } from '@backoffice/utils';
 import { listFolders, resolvePackage } from '@backoffice/utils/node';

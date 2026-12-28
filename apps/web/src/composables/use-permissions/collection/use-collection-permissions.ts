@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/collection/use-collection-permissions.ts
+// Ported from DR: app/src/composables/use-permissions/collection/use-collection-permissions.ts
 import { type ComputedRef, computed, unref } from 'vue';
 import { usePermissionsStore } from '../../../stores/permissions.ts';
 import { useUserStore } from '../../../stores/user.ts';

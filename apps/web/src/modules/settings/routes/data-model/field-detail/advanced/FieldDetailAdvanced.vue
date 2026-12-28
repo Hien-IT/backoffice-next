@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced.vue; Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-tabs.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced.vue; Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-tabs.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-22): the tab list (field-detail-advanced-tabs.vue, same tabs by local type) and the tab content
 // in one BoTabs: vertical from 1024px, horizontal above the content below. DR puts the tabs in the drawer

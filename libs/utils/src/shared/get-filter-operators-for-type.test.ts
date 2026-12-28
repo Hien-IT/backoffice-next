@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-filter-operators-for-type.test.ts
+// Ported from DR: packages/utils/shared/get-filter-operators-for-type.test.ts
 import { describe, expect, it } from 'vitest';
 import { getFilterOperatorsForType } from './get-filter-operators-for-type.js';
 

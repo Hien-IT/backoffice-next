@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-accountability-for-role.ts
+// Ported from DR: api/src/utils/get-accountability-for-role.ts
 import type { Accountability, SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { fetchRolesTree } from '../permissions/lib/fetch-roles-tree.js';

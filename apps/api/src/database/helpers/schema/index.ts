@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/index.ts
+// Ported from DR: api/src/database/helpers/schema/index.ts
 export { SchemaHelperCockroachDb as cockroachdb } from './dialects/cockroachdb.js';
 export { SchemaHelperDefault as redshift } from './dialects/default.js';
 export { SchemaHelperMSSQL as mssql } from './dialects/mssql.js';

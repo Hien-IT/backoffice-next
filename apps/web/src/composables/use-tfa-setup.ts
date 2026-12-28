@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-tfa-setup.ts
+// Ported from DR: app/src/composables/use-tfa-setup.ts
 // Backoffice: requests through the SDK; the QR code is a data URL for an <img> (qrcode.toDataURL) instead of a
 // canvas; the localStorage key has the backoffice- prefix (FR-017).
 import { useLocalStorage } from '@vueuse/core';

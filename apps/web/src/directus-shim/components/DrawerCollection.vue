@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/drawer-collection.vue -->
+<!-- Ported from DR: app/src/views/private/components/drawer-collection.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): the global drawer-collection of DR on the app's DrawerCollection, which
 // passes every slot of the caller to the drawer. `active` is a Boolean prop here as in DR (absent = closed).

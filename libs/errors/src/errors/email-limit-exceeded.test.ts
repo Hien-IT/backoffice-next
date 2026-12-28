@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/email-limit-exceeded.test.ts
+// Ported from DR: packages/errors/src/errors/email-limit-exceeded.test.ts
 import { expect, test } from 'vitest';
 import { messageConstructor } from './email-limit-exceeded.js';
 

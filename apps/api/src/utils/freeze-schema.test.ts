@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/freeze-schema.test.ts
+// Ported from DR: api/src/utils/freeze-schema.test.ts
 import { expect, test } from 'vitest';
 import { freezeSchema, unfreezeSchema } from './freeze-schema.js';
 

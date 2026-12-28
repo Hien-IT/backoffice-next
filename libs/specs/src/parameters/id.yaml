@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/parameters/id.yaml
+# Ported from DR: packages/specs/src/parameters/id.yaml
 description: Index
 name: id
 in: path

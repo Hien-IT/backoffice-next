@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-collection-from-alias.test.ts
+// Ported from DR: api/src/utils/get-collection-from-alias.test.ts
 import { expect, it } from 'vitest';
 import { getCollectionFromAlias } from './get-collection-from-alias.js';
 import type { AliasMap } from './get-column-path.js';

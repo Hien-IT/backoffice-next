@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-stringified-value.test.ts
+// Ported from DR: app/src/utils/get-stringified-value.test.ts
 import { expect, test } from 'vitest';
 import { getStringifiedValue } from './get-stringified-value.ts';
 

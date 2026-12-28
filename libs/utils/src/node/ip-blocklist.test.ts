@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/ip-blocklist.test.ts
+// Ported from DR: packages/utils/node/ip-blocklist.test.ts
 import os from 'node:os';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { IpBlocklist } from './ip-blocklist.js';

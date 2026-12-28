@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/components/collection.yaml
+# Ported from DR: packages/specs/src/components/collection.yaml
 type: object
 properties:
   collection:

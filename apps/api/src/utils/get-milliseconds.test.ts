@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-milliseconds.test.ts
+// Ported from DR: api/src/utils/get-milliseconds.test.ts
 import { expect, test } from 'vitest';
 import { getMilliseconds } from './get-milliseconds.js';
 

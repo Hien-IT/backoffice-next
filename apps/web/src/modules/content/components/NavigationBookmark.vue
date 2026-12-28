@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/content/components/navigation-bookmark.vue -->
+<!-- Ported from DR: app/src/modules/content/components/navigation-bookmark.vue -->
 <script setup lang="ts">
 // Backoffice: recipe layout-patterns §9, a bookmark is a child row of its collection in the tree; the active state is
 // the DR `query` match of v-list-item (same collection and `?bookmark=<id>`), computed by ContentNavigation.

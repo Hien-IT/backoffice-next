@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-folders.test.ts
+// Ported from DR: app/src/composables/use-folders.test.ts
 // Backoffice: the folder state is module level, so each test resets it; extra tests for one load per app and errors.
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, test, vi } from 'vitest';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20211103A-set-unique-to-user-token.ts
+// Ported from DR: api/src/database/migrations/20211103A-set-unique-to-user-token.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

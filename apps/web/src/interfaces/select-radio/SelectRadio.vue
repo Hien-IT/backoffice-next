@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/select-radio/select-radio.vue -->
+<!-- Ported from DR: app/src/interfaces/select-radio/select-radio.vue -->
 <script setup lang="ts">
 // Backoffice: the VRadio list is BoRadio (Radio recipe, grid from getMinimalGridClass); the "other" row keeps the
 // DR markup (icon button + input) with the recipe classes. `color` defaults to the theme brand color (BoRadio

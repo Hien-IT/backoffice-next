@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-secret.ts
+// Ported from DR: api/src/utils/get-secret.ts
 import { useEnv } from '@backoffice/env';
 import { nanoid } from 'nanoid';
 

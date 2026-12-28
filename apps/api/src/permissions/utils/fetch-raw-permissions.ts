@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/fetch-raw-permissions.ts
+// Ported from DR: api/src/permissions/utils/fetch-raw-permissions.ts
 import type { Accountability, Filter, Permission, PermissionsAction } from '@backoffice/types';
 import { sortBy } from 'lodash-es';
 import { withAppMinimalPermissions } from '../lib/with-app-minimal-permissions.js';

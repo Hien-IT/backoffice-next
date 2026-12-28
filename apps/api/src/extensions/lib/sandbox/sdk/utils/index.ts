@@ -1,2 +1,2 @@
-// Ported from directus/api/src/extensions/lib/sandbox/sdk/utils/index.ts
+// Ported from DR: api/src/extensions/lib/sandbox/sdk/utils/index.ts
 export * from './wrap.js';

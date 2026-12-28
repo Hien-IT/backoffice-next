@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/notification-dialogs.vue; Ported from directus/app/src/views/private/components/notifications-group.vue -->
+<!-- Ported from DR: app/src/views/private/components/notification-dialogs.vue; Ported from DR: app/src/views/private/components/notifications-group.vue -->
 <script setup lang="ts">
 // Backoffice: the queue renders as toasts at the bottom end of the screen like the DR notifications-group (owner
 // 2026-10-23, D-172 replaces the in-place notices of D-66): opaque cards (recipe Toast of component-specs.md), the

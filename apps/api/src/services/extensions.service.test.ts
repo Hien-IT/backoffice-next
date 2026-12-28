@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/extensions.test.ts, extended for spec 020 (readAll, updateOne, deleteOne,
+// Ported from DR: api/src/services/extensions.test.ts, extended for spec 020 (readAll, updateOne, deleteOne,
 // uninstall, reinstall, the extensions limit).
 import { ServiceUnavailableError } from '@backoffice/errors';
 import { useEnv } from '@backoffice/env';

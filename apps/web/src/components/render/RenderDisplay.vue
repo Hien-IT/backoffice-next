@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/render-display.vue -->
+<!-- Ported from DR: app/src/views/private/components/render-display.vue -->
 <script setup lang="ts">
 // Backoffice: the display comes from the registry (getDisplay) instead of a global component.
 import { computed } from 'vue';

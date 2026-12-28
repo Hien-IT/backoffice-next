@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/forbidden.ts
+// Ported from DR: packages/errors/src/errors/forbidden.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 interface ForbiddenErrorExtensions {

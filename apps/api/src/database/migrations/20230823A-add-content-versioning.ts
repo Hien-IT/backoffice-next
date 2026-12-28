@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20230823A-add-content-versioning.ts
+// Ported from DR: api/src/database/migrations/20230823A-add-content-versioning.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';
 

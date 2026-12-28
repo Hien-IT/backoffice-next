@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/common/auth/refresh.test.ts (the REST part) on scenario(): each app
+// Ported from DR: tests/blackbox/tests/common/auth/refresh.test.ts (the REST part) on scenario(): each app
 // refreshes the session of its own user (research R11). Feature 003 adds token errors, user status, cross-use in
 // both directions, concurrent session refreshes and the rows written (contracts/db-writes.md §2).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/routes/login/components/login-form/login-form.vue -->
+<!-- Ported from DR: app/src/routes/login/components/login-form/login-form.vue -->
 <script setup lang="ts">
 // Backoffice: fields have visible labels (FR-067); errors show in a danger BoNotice (role=alert) instead of a warning
 // notice; the email check is a plain pattern instead of zod (not a dependency of the app). Owner 2026-10-29: no "Forgot

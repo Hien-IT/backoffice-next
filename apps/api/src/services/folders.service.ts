@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/folders.ts
+// Ported from DR: api/src/services/folders.ts
 import type { AbstractServiceOptions, Folder } from '@backoffice/types';
 import { validateAccess } from '../permissions/modules/validate-access/validate-access.js';
 import { NameDeduper } from './assets/name-deduper.js';

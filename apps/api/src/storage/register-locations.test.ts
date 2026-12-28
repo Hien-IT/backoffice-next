@@ -1,4 +1,4 @@
-// Ported from directus/api/src/storage/register-locations.test.ts
+// Ported from DR: api/src/storage/register-locations.test.ts
 import { useEnv } from '@backoffice/env';
 import type { StorageManager } from '@backoffice/storage';
 import { randNumber, randWord } from '@ngneat/falso';

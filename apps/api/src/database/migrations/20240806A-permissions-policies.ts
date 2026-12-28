@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20240806A-permissions-policies.ts
+// Ported from DR: api/src/database/migrations/20240806A-permissions-policies.ts
 import { randomUUID } from 'node:crypto';
 import type { Accountability, Permission } from '@backoffice/types';
 import { processChunk, toBoolean } from '@backoffice/utils';

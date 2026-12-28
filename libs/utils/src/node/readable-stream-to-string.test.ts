@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/readable-stream-to-string.test.ts
+// Ported from DR: packages/utils/node/readable-stream-to-string.test.ts
 import { Readable } from 'node:stream';
 import { expect, test } from 'vitest';
 import { readableStreamToString } from './readable-stream-to-string.js';

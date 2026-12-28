@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/calendar/options.test.ts
+// Ported from DR: app/src/layouts/calendar/options.test.ts
 // Backoffice: the app i18n (en-US) instead of a spied `t`; BoInput/BoSelect stubbed like v-collection-field-template
 // and v-select; plus the update events of the BoSelect values (string values, "Deselect" item).
 import { mount } from '@vue/test-utils';

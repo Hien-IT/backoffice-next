@@ -1,4 +1,4 @@
-// Ported from directus/packages/format-title/src/utils/handle-special-words.test.ts
+// Ported from DR: packages/format-title/src/utils/handle-special-words.test.ts
 import { expect, test } from 'vitest';
 import { handleSpecialWords } from './handle-special-words.js';
 

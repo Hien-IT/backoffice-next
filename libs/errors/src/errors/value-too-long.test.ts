@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/value-too-long.test.ts
+// Ported from DR: packages/errors/src/errors/value-too-long.test.ts
 import { beforeEach, expect, test } from 'vitest';
 import type { ValueTooLongErrorExtensions } from './value-too-long.js';
 import { messageConstructor } from './value-too-long.js';

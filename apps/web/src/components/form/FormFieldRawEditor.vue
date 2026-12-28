@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-form/components/form-field-raw-editor.vue -->
+<!-- Ported from DR: app/src/components/v-form/components/form-field-raw-editor.vue -->
 <script setup lang="ts">
 // Backoffice: BoDialog (Modal recipe) instead of v-dialog + v-card; input-code comes from the registry and, until it
 // is registered, objects are edited in system-raw-editor as multi-line text (the cast below parses the JSON).

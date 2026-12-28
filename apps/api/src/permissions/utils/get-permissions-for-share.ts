@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/get-permissions-for-share.ts
+// Ported from DR: api/src/permissions/utils/get-permissions-for-share.ts
 import { schemaPermissions } from '@backoffice/system-data';
 import type { Accountability, Filter, Permission, SchemaOverview } from '@backoffice/types';
 import { set, uniq } from 'lodash-es';

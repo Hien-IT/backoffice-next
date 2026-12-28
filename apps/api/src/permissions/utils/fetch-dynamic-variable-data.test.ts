@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/fetch-dynamic-variable-data.test.ts
+// Ported from DR: api/src/permissions/utils/fetch-dynamic-variable-data.test.ts
 import type { Accountability } from '@backoffice/types';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { PoliciesService } from '../../services/policies.service.js';

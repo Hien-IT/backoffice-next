@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/invalid-path-parameter.ts
+// Ported from DR: packages/errors/src/errors/invalid-path-parameter.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export interface InvalidPathParameterErrorExtensions {

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-mfa-setup/system-mfa-setup.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-mfa-setup/system-mfa-setup.vue -->
 <script setup lang="ts">
 // Backoffice: recipe Q-19 "TFA field". The block VCheckbox is a BoCheckbox in a bordered h-11 box with the `launch`
 // icon; VDialog + VCard are BoDialog (title from the step shown; submit buttons in the actions row reach their form

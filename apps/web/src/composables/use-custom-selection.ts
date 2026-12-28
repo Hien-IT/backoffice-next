@@ -1,4 +1,4 @@
-// Ported from directus/packages/composables/src/use-custom-selection.ts
+// Ported from DR: packages/composables/src/use-custom-selection.ts
 import { nanoid } from 'nanoid';
 import type { ComputedRef, Ref } from 'vue';
 import { computed, ref, watch } from 'vue';

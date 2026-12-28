@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/private-view/stores/sidebar.test.ts
+// Ported from DR: app/src/views/private/private-view/stores/sidebar.test.ts
 // Backoffice: real localStorage (happy-dom) instead of a mocked useLocalStorage; storage keys and blocked storage.
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

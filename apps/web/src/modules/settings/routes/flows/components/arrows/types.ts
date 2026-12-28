@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/flows/components/arrows/types.ts
+// Ported from DR: app/src/modules/settings/routes/flows/components/arrows/types.ts
 import type { Target } from '../../types.ts';
 
 export interface Arrow {

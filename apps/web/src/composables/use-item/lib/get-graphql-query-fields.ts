@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-item/lib/get-graphql-query-fields.ts
+// Ported from DR: app/src/composables/use-item/lib/get-graphql-query-fields.ts
 import { useFieldsStore } from '../../../stores/fields.ts';
 import { useRelationsStore } from '../../../stores/relations.ts';
 import { getRelatedCollection } from '../../../utils/get-related-collection.ts';

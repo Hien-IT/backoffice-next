@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/sequence/types.ts
+// Ported from DR: api/src/database/helpers/sequence/types.ts
 import type { Knex } from 'knex';
 import { DatabaseHelper } from '../types.js';
 

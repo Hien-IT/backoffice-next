@@ -1,4 +1,4 @@
-// Ported from directus/tests/e2e/tests/endpoints/files/old.test.ts
+// Ported from DR: tests/e2e/tests/endpoints/files/old.test.ts
 // Backoffice (research R7 of spec 007): the requests go to each app with the admin token of the parity environment
 // (directus/tests/e2e uses the static token `admin`); the created rows are removed after each request.
 import { describe, expect, test } from 'vitest';

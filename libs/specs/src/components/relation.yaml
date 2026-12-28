@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/components/relation.yaml
+# Ported from DR: packages/specs/src/components/relation.yaml
 type: object
 properties:
   id:

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/notifications-drawer.vue -->
+<!-- Ported from DR: app/src/views/private/components/notifications-drawer.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-071 to FR-077, research R8, recipe Q-39): BoDrawer on `appStore.notificationsDrawerOpen`,
 // mounted once by PrivateView as a lazy chunk (`data-notifications-drawer`, FR-109). Differences from DR:

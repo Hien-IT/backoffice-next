@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/common/assets/cache-revalidate.test.ts
+// Ported from DR: tests/blackbox/tests/common/assets/cache-revalidate.test.ts
 // Backoffice (T048): the two nodes the original spawns are the assets-limit pair (ASSETS_CACHE_REVALIDATE=true) and the
 // assets-stress pair (ASSETS_CACHE_TTL=1h), both read env/profile-blackbox.env; the env names the node by URL.
 import { createReadStream } from 'node:fs';

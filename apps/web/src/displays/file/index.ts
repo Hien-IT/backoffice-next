@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/file/index.ts
+// Ported from DR: app/src/displays/file/index.ts
 import { defineDisplay } from '../types.ts';
 import DisplayFile from './DisplayFile.vue';
 

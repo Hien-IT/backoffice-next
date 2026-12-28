@@ -1,4 +1,4 @@
-// Ported from directus/app/src/constants.ts
+// Ported from DR: app/src/constants.ts
 // Backoffice: only the constants the app shell, the form and the interfaces use; DIRECTUS_LOGO dropped (FR-083); RTL_LANGUAGES from
 // constants/text-direction.ts.
 import type { Type } from '@directus/types';

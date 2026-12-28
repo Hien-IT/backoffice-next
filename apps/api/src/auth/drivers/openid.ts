@@ -1,4 +1,4 @@
-// Ported from directus/api/src/auth/drivers/openid.ts
+// Ported from DR: api/src/auth/drivers/openid.ts
 import { useEnv } from '@backoffice/env';
 import {
 	ErrorCode,

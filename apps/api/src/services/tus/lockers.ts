@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/tus/lockers.ts
+// Ported from DR: api/src/services/tus/lockers.ts
 import type { Kv } from '@backoffice/memory';
 import { ERRORS, type Lock, type Locker, type RequestRelease } from '@tus/utils';
 import { useLock } from '../../lock/index.js';

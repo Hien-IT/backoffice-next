@@ -1,4 +1,4 @@
-// Ported from directus/api/src/auth/utils/resolve-login-redirect.test.ts
+// Ported from DR: api/src/auth/utils/resolve-login-redirect.test.ts
 import { useEnv } from '@backoffice/env';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { resolveLoginRedirect } from './resolve-login-redirect.js';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-fancy-select.vue -->
+<!-- Ported from DR: app/src/components/v-fancy-select.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-22, field drawer Interface / Display tabs): a list of option buttons (`aria-pressed`) with an
 // icon, a name and a description; once one is chosen only it stays, with a `cancel` button to choose again. Dividers

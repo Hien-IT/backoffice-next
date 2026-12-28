@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/extensions.ts
+// Ported from DR: api/src/services/extensions.ts
 // Backoffice (spec 020): full port. Spec 031 (D-212): installUpload, and uninstall of the `upload` source.
 import { randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';

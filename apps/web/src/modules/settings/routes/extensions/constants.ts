@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/extensions/constants.ts; Ported from directus/app/src/constants/extension-type-icon-map.ts
+// Ported from DR: app/src/modules/settings/routes/extensions/constants.ts; Ported from DR: app/src/constants/extension-type-icon-map.ts
 import type { ExtensionType } from './types.ts';
 
 export const extensionTypeIconMap: Record<ExtensionType, string> = {

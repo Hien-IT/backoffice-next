@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/kanban/actions.vue -->
+<!-- Ported from DR: app/src/layouts/kanban/actions.vue -->
 <script setup lang="ts">
 // Backoffice: as TabularActions, the count line is a `role="status"` region that stays in the DOM (no fade transition);
 // below `sm` it is screen reader only instead of `display: none`.

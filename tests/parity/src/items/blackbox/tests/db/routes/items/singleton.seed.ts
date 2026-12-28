@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/singleton.seed.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/singleton.seed.ts
 import {
 	CreateCollection,
 	CreateField,

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/fields/components/FieldSelect.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/fields/components/FieldSelect.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-21): the content of one row of the field grid. The row box, drag handle and menu come from the
 // BoSortableList row; a group field shows its header and its own nested BoSortableList of the `fields` group. The

@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema/src/types/foreign-key.ts
+// Ported from DR: packages/schema/src/types/foreign-key.ts
 export type ForeignKey = {
 	table: string;
 	column: string;

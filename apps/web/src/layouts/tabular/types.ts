@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/tabular/types.ts; Ported from directus/app/src/components/v-table/types.ts
+// Ported from DR: app/src/layouts/tabular/types.ts; Ported from DR: app/src/components/v-table/types.ts
 export type LayoutOptions = {
 	widths?: {
 		[field: string]: number;

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/import-export.ts
+// Ported from DR: api/src/services/import-export.ts
 import { createReadStream, createWriteStream } from 'node:fs';
 import { appendFile } from 'node:fs/promises';
 import type { Readable, Writable } from 'node:stream';

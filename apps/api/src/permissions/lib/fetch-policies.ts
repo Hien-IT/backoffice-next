@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/lib/fetch-policies.ts
+// Ported from DR: api/src/permissions/lib/fetch-policies.ts
 import type { Accountability, Filter } from '@backoffice/types';
 import type { Context } from '../types.js';
 import { filterPoliciesByIp } from '../utils/filter-policies-by-ip.js';

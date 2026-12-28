@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/errors/dialects/oracle.ts
+// Ported from DR: api/src/database/errors/dialects/oracle.ts
 import { ContainsNullValuesError } from '@backoffice/errors';
 import type { OracleError } from './types.js';
 

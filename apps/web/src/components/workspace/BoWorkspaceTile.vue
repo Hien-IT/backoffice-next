@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-workspace-tile.vue -->
+<!-- Ported from DR: app/src/components/v-workspace-tile.vue -->
 <script setup lang="ts">
 // Backoffice (spec 017 FR-025, recipe Q-30): the move drag of the flows editor, no RTL mirroring (no RTL language in the
 // app). Feature 018 (FR-024, recipe Q-34) adds the 8 resize handles of the Insights dashboard (`resizable`, off by

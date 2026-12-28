@@ -1,4 +1,4 @@
-// Ported from directus/app/src/types/user.ts
+// Ported from DR: app/src/types/user.ts
 // Backoffice: @directus/types is not a dependency (FR-002 package rule); only the fields of directus_users the app
 // shell reads are typed.
 export type ShareUser = {

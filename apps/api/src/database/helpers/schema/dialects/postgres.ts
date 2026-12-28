@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/dialects/postgres.ts
+// Ported from DR: api/src/database/helpers/schema/dialects/postgres.ts
 import { useEnv } from '@backoffice/env';
 import { InvalidPayloadError } from '@backoffice/errors';
 import { toArray } from '@backoffice/utils';

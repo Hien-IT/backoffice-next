@@ -1,4 +1,4 @@
-// Ported from directus/app/src/directives/click-outside.ts
+// Ported from DR: app/src/directives/click-outside.ts
 import { type Directive, type DirectiveBinding, watch } from 'vue';
 
 type Handler = (event: Event) => void;

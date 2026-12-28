@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/schema-cache.ts
+// Ported from DR: api/src/services/graphql/schema-cache.ts
 import { useEnv } from '@backoffice/env';
 import { GraphQLSchema } from 'graphql';
 import { LRUMap } from 'mnemonist';

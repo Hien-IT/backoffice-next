@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/item/lib/is-action-allowed.ts
+// Ported from DR: app/src/composables/use-permissions/item/lib/is-action-allowed.ts
 import type { ItemPermissions } from '@directus/types';
 import { computed, type MaybeRef, type Ref, unref } from 'vue';
 import type { Collection, IsNew } from '../../types/index.ts';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-pagination.vue -->
+<!-- Ported from DR: app/src/components/v-pagination.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Data table and pagination (Q-2)": a `nav` with `aria-label`, hidden when there is one page or
 // none (DR: the tabular layout hides v-pagination then), `aria-current="page"` on the current page, labelled

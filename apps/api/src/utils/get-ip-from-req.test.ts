@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-ip-from-req.test.ts
+// Ported from DR: api/src/utils/get-ip-from-req.test.ts
 import type { IncomingMessage } from 'http';
 import { useEnv } from '@backoffice/env';
 import { describe, expect, test, vi } from 'vitest';

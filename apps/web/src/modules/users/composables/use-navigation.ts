@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/users/composables/use-navigation.ts
+// Ported from DR: app/src/modules/users/composables/use-navigation.ts
 // Backoffice: the request goes through the SDK; a failed read (403) opens the error dialog as DR unexpectedError
 // does and leaves the tree empty (CHK018). The roles and the open roles are shared by every caller, as in DR.
 import type { Role } from '@directus/types';

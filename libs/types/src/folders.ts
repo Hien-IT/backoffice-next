@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/folders.ts
+// Ported from DR: packages/types/src/folders.ts
 export type Folder = {
 	id: string;
 	name: string;

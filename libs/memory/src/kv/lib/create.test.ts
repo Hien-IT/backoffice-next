@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/kv/lib/create.test.ts
+// Ported from DR: packages/memory/src/kv/lib/create.test.ts
 import { expect, test, vi } from 'vitest';
 import type { KvConfig } from '../index.js';
 import { createKv } from './create.js';

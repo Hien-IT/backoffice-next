@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/merge-with-parent-items.test.ts
+// Ported from DR: api/src/database/run-ast/utils/merge-with-parent-items.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Item } from '@backoffice/types';
 import { describe, expect, test } from 'vitest';

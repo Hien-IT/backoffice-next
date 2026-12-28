@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/bookmark-add.vue -->
+<!-- Ported from DR: app/src/views/private/components/bookmark-add.vue -->
 <script setup lang="ts">
 // Backoffice: v-dialog is BoDialog (recipe "Bookmark dialog", component-specs 014): closing it (Esc, outside click)
 // is the DR `@esc` cancel; Enter submits the form (DR `@apply`). The activator slot gets `{ on }` like

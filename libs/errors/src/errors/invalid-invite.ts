@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/invalid-invite.ts
+// Ported from DR: packages/errors/src/errors/invalid-invite.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export const InvalidInviteError: BackofficeErrorConstructor = createError(

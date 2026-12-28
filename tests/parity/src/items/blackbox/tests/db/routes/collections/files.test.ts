@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/collections/files.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/collections/files.test.ts
 import { getUrl } from '@common/config';
 import vendors from '@common/get-dbs-to-test';
 import { USER } from '@common/variables';

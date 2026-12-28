@@ -1,4 +1,4 @@
-# Ported from directus/api/src/database/seeds/13-settings.yaml
+# Ported from DR: api/src/database/seeds/13-settings.yaml
 table: directus_settings
 
 columns:

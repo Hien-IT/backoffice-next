@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-form/components/validation-nested-groups.vue -->
+<!-- Ported from DR: app/src/components/v-form/components/validation-nested-groups.vue -->
 <script setup lang="ts">
 // Backoffice: validation-nested-groups-list.vue (the recursive list) is the `ValidationNestedGroupsList` part of this
 // file; classes instead of the scoped styles.

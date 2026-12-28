@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/shared/constants/shared-deps.ts
+// Ported from DR: packages/extensions/src/shared/constants/shared-deps.ts
 /**
  * Dependencies that we guarantee are available in the global scope of the app's bundle when app
  * extensions are used. These are virtually rewritten to use the existing bundled instances in the

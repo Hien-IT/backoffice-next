@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/translations.ts
+// Ported from DR: api/src/services/translations.ts
 import { InvalidPayloadError } from '@backoffice/errors';
 import type { AbstractServiceOptions, Item, MutationOptions, PrimaryKey } from '@backoffice/types';
 import getDatabase from '../database/index.js';

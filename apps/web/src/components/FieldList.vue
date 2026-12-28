@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-field-list/v-field-list.vue; Ported from directus/app/src/components/v-field-list/VFieldListItem.vue -->
+<!-- Ported from DR: app/src/components/v-field-list/v-field-list.vue; Ported from DR: app/src/components/v-field-list/VFieldListItem.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Search and advanced filter (Q-7)" → Field list and the tree rules of layout-patterns §9. The
 // VFieldListItem recursion becomes one flat `role="tree"` list of `treeitem` rows (aria-level, roving tabindex,

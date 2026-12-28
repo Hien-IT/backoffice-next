@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/generate-alias.test.ts
+// Ported from DR: api/src/database/run-ast/utils/generate-alias.test.ts
 import type { Query } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import type { FnHelperOptions } from '../../helpers/fn/types.js';

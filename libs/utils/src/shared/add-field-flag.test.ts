@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/add-field-flag.test.ts
+// Ported from DR: packages/utils/shared/add-field-flag.test.ts
 import type { RawField } from '@backoffice/types';
 import { describe, expect, it } from 'vitest';
 import { addFieldFlag } from './add-field-flag.js';

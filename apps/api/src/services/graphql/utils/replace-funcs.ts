@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/utils/replace-funcs.ts
+// Ported from DR: api/src/services/graphql/utils/replace-funcs.ts
 import { FUNCTIONS } from '@backoffice/constants';
 import { InvalidQueryError } from '@backoffice/errors';
 import type { Filter } from '@backoffice/types';

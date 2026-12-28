@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/utils/filter-replace-m2a.ts
+// Ported from DR: api/src/services/graphql/utils/filter-replace-m2a.ts
 import type { DeepQuery, Filter, NestedDeepQuery, Query, SchemaOverview } from '@backoffice/types';
 import { getRelation, getRelationType } from '@backoffice/utils';
 

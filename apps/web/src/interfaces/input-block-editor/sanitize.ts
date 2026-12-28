@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-block-editor/sanitize.ts
+// Ported from DR: app/src/interfaces/input-block-editor/sanitize.ts
 // Backoffice: verbatim; imports only (lodash-es, the OutputData type imported instead of the EditorJS UMD global).
 import { isObject } from '@directus/utils';
 import type { OutputBlockData, OutputData } from '@editorjs/editorjs';

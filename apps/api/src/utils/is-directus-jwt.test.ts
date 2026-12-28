@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/is-directus-jwt.test.ts
+// Ported from DR: api/src/utils/is-directus-jwt.test.ts
 import jwt from 'jsonwebtoken';
 import { expect, test } from 'vitest';
 import isDirectusJWT from './is-directus-jwt.js';

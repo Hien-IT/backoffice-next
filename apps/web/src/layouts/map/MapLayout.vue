@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/map/map.vue -->
+<!-- Ported from DR: app/src/layouts/map/map.vue -->
 <script setup lang="ts">
 // Backoffice: map frame of recipe Q-6: full content height in a `rounded-2xl border` card, the item popup is a
 // theme popover with RenderTemplate, the geometry error is a danger BoNotice over the map (role="alert"), a missing

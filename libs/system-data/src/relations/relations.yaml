@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/relations/relations.yaml
+# Ported from DR: packages/system-data/src/relations/relations.yaml
 table: directus_relations
 
 defaults:

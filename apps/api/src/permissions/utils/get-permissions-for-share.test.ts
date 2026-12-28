@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/get-permissions-for-share.test.ts
+// Ported from DR: api/src/permissions/utils/get-permissions-for-share.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Accountability } from '@backoffice/types';
 import { beforeAll, describe, expect, test, vi } from 'vitest';

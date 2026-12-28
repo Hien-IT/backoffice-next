@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/components/search-input.test.ts
+// Ported from DR: app/src/views/private/components/search-input.test.ts
 // Backoffice: real Pinia instead of @pinia/testing; buttons instead of v-icon stubs (same `icon-*` classes); SystemFilter
 // is stubbed; a portaled Reka layer (`data-reka-popper-content-wrapper`) plays the `.v-menu-content` part.
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount, VueWrapper } from '@vue/test-utils';

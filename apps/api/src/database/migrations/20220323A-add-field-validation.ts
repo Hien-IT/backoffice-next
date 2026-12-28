@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20220323A-add-field-validation.ts
+// Ported from DR: api/src/database/migrations/20220323A-add-field-validation.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/items.ts
+// Ported from DR: api/src/controllers/items.ts
 // Backoffice: one Nest handler per DR route, in the same order (research R2 of spec 005); `collectionExists` and
 // `validateBatch` run through runMiddleware in the order of the DR router, `next()` to `respond` is respond().
 import { ErrorCode, ForbiddenError, isBackofficeError, RouteNotFoundError } from '@backoffice/errors';

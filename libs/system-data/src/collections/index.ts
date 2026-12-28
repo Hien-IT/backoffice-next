@@ -1,4 +1,4 @@
-// Ported from directus/packages/system-data/src/collections/index.ts
+// Ported from DR: packages/system-data/src/collections/index.ts
 import { loadYaml } from '../load-yaml.js';
 import type { BaseCollectionMeta, DataCollectionMeta } from '../types.js';
 const systemData = loadYaml(new URL('./collections.yaml', import.meta.url));

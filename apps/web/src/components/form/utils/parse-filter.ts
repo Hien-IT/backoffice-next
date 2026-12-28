@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/parse-filter.ts
+// Ported from DR: app/src/utils/parse-filter.ts
 import type { Accountability, Filter } from '@directus/types';
 import { parseFilter as parseFilterShared } from '@directus/utils';
 import { useUserStore } from '../../../stores/user.ts';

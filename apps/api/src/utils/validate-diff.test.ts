@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/validate-diff.test.ts
+// Ported from DR: api/src/utils/validate-diff.test.ts
 import type {
 	Snapshot,
 	SnapshotCollection,

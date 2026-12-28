@@ -1,4 +1,4 @@
-// Ported from directus/packages/composables/src/use-shortcut.ts; Ported from directus/packages/composables/src/translate-shortcut.ts
+// Ported from DR: packages/composables/src/use-shortcut.ts; Ported from DR: packages/composables/src/translate-shortcut.ts
 import { capitalize } from 'lodash-es';
 import type { ComponentPublicInstance, Ref } from 'vue';
 import { onMounted, onUnmounted, ref } from 'vue';

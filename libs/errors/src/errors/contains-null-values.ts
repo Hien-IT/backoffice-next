@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/contains-null-values.ts
+// Ported from DR: packages/errors/src/errors/contains-null-values.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export interface ContainsNullValuesErrorExtensions {

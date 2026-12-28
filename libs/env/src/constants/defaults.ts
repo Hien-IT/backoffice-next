@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/constants/defaults.ts
+// Ported from DR: packages/env/src/constants/defaults.ts
 import { resolve } from 'node:path';
 import { cwd } from 'node:process';
 import { DEFAULT_CHUNK_SIZE } from '@backoffice/constants';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/utils/aggregate-query.test.ts
+// Ported from DR: api/src/services/graphql/utils/aggregate-query.test.ts
 import { RelationBuilder, SchemaBuilder } from '@backoffice/schema-builder';
 import type { Query } from '@backoffice/types';
 import type { FieldNode, SelectionNode } from 'graphql';

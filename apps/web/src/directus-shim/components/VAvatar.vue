@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-avatar.vue -->
+<!-- Ported from DR: app/src/components/v-avatar.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7, recipe Q-44 Avatar): new; round by default as the recipe, `tile` = rounded-lg
 // (so `round` changes nothing); sizes 24/32/40/48/56 px; a string `border` is the border color

@@ -1,4 +1,4 @@
-// Ported from directus/packages/format-title/src/index.test.ts
+// Ported from DR: packages/format-title/src/index.test.ts
 import { expect, test } from 'vitest';
 import formatTitle from './index.js';
 

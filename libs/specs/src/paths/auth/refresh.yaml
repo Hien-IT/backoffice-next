@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/auth/refresh.yaml
+# Ported from DR: packages/specs/src/paths/auth/refresh.yaml
 post:
   summary: Refresh Token
   description: Refresh a Temporary Access Token.

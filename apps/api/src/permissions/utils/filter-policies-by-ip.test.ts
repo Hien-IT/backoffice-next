@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/filter-policies-by-ip.test.ts
+// Ported from DR: api/src/permissions/utils/filter-policies-by-ip.test.ts
 import { expect, test } from 'vitest';
 import type { AccessRow } from '../lib/fetch-policies.js';
 import { filterPoliciesByIp } from './filter-policies-by-ip.js';

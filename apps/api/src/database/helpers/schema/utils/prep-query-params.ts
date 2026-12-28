@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/utils/prep-query-params.ts
+// Ported from DR: api/src/database/helpers/schema/utils/prep-query-params.ts
 import type { Knex } from 'knex';
 import { isString } from 'lodash-es';
 import type { Sql } from '../types.js';

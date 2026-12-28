@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/path-to-relative-url.ts
+// Ported from DR: packages/utils/node/path-to-relative-url.ts
 import path from 'path';
 
 export function pathToRelativeUrl(filePath: string, root = '.'): string {

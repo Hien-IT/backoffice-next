@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-relationship.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-relationship.vue -->
 <script setup lang="ts">
 // Backoffice: the five tabs under their apps/web names.
 import { storeToRefs } from 'pinia';

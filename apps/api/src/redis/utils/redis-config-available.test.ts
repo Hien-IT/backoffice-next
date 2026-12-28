@@ -1,4 +1,4 @@
-// Ported from directus/api/src/redis/utils/redis-config-available.test.ts
+// Ported from DR: api/src/redis/utils/redis-config-available.test.ts
 import { useEnv } from '@backoffice/env';
 import { afterEach, expect, test, vi } from 'vitest';
 import { redisConfigAvailable } from './redis-config-available.js';

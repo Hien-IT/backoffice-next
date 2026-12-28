@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/item-create/index.ts
+// Ported from DR: api/src/operations/item-create/index.ts
 import { defineOperationApi } from '../define-operation-api.js';
 import type { Accountability, Item, PrimaryKey } from '@backoffice/types';
 import { optionToObject, toArray } from '@backoffice/utils';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/displays/translations/translations.vue -->
+<!-- Ported from DR: app/src/displays/translations/translations.vue -->
 <script setup lang="ts">
 import { isNil } from 'lodash-es';
 import { computed, toRefs } from 'vue';

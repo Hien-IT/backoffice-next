@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/schema.ts
+// Ported from DR: api/src/services/schema.ts
 import { ForbiddenError } from '@backoffice/errors';
 import type {
 	AbstractServiceOptions,

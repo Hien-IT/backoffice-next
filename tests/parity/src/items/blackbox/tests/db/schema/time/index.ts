@@ -1,2 +1,2 @@
-// Ported from directus/tests/blackbox/tests/db/schema/time/index.ts
+// Ported from DR: tests/blackbox/tests/db/schema/time/index.ts
 export * from '../date';

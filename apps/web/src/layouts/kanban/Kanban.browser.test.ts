@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/kanban/kanban.test.ts
+// Ported from DR: app/src/layouts/kanban/kanban.test.ts
 // Backoffice: the two date format cases mount Kanban.vue with the real i18n (no $t mock, no v-menu / v-dialog stubs);
 // the other cases (T059) render the layout over the fixture API as the collection screen does and drive the keyboard
 // path of the drags (D-69), the group dialogs (delete confirmation D-74), permissions and the horizontal scroll.

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/storage/index.ts
+// Ported from DR: api/src/storage/index.ts
 import type { StorageManager } from '@backoffice/storage';
 import { validateEnv } from '../utils/validate-env.js';
 import { registerDrivers } from './register-drivers.js';

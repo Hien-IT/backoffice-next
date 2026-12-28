@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/flows/components/options-overview.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/flows/components/options-overview.vue -->
 <script setup lang="ts">
 // Backoffice (spec 017 FR-022, recipe Q-30): the title (tooltip = the key) and the overview rows of the operation or
 // trigger, as plain text; the copy button only when the browser can copy (use-clipboard, notice toast D-172).

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/tabular/index.ts
+// Ported from DR: app/src/layouts/tabular/index.ts
 // Backoffice: no `useAiToolsStore().onSystemToolResult` refresh (D-70, no AI tools); `useSync` of @directus/composables
 // is a local writable computed (same get/emit).
 import type { Field } from '@directus/types';

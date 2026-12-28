@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/format-date.test.ts
+// Ported from DR: app/src/utils/format-date.test.ts
 import { format as formatDateFns } from 'date-fns';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { formatDate, type FormatDateOptions, formatTimezoneLabel } from './format-date.ts';

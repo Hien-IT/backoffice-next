@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-input-password/input-password.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-input-password/input-password.vue -->
 <script setup lang="ts">
 // Backoffice: VInput is ../../input/InputField.vue (port of v-input.vue, ids from FormField); the eye icon is a named
 // button with a tooltip instead of a clickable icon.

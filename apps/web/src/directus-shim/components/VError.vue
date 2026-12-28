@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-error.vue -->
+<!-- Ported from DR: app/src/components/v-error.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): the code and message box of v-error in the error colors of the Alert recipe;
 // the message also comes from an @directus/sdk error (`errors` list). The copy icon is a labelled button.

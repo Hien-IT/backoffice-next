@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/permissions/check-item-permissions.test.ts (with its .seed.ts,
+// Ported from DR: tests/blackbox/tests/db/routes/permissions/check-item-permissions.test.ts (with its .seed.ts,
 // feature 004, T067). Backoffice: the collections and items are made through the API of Directus (/collections, /items are later
 // features); each app runs the cases with its own app-access user and its own permissions (CreatePermission of that
 // app), and the two answers are compared after the assertions of the blackbox test.

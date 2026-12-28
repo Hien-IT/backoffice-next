@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/collections.test.ts
+// Ported from DR: api/src/services/collections.test.ts
 import { ForbiddenError, InvalidPayloadError } from '@backoffice/errors';
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Accountability, Collection, FieldMutationOptions } from '@backoffice/types';

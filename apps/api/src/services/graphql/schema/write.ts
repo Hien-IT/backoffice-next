@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/schema/write.ts
+// Ported from DR: api/src/services/graphql/schema/write.ts
 import type { GraphQLResolveInfo } from 'graphql';
 import { GraphQLBoolean, GraphQLID, GraphQLList, GraphQLNonNull } from 'graphql';
 import type { ResolverDefinition, SchemaComposer } from 'graphql-compose';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/panels/pie-chart/color-generator.ts
+// Ported from DR: app/src/panels/pie-chart/color-generator.ts
 // Backoffice: `color` (already a dependency, feature 013) instead of chroma-js; same Lab steps (research R1).
 import Color from 'color';
 

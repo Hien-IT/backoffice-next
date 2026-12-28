@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-relation-m2m.ts
+// Ported from DR: app/src/composables/use-relation-m2m.ts
 import type { Field, Relation } from '@directus/types';
 import { computed, type Ref } from 'vue';
 import { type Collection, useCollectionsStore } from '../stores/collections.ts';

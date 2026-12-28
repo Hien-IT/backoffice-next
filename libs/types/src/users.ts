@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/users.ts
+// Ported from DR: packages/types/src/users.ts
 import type { Policy } from './policies.js';
 
 export type Role = {

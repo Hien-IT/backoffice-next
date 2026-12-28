@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/is-directus-variable.test.ts
+// Ported from DR: packages/env/src/utils/is-directus-variable.test.ts
 import { expect, test, vi } from 'vitest';
 import { isDirectusVariable } from './is-directus-variable.js';
 

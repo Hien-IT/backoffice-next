@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/validate-payload.test.ts
+// Ported from DR: packages/utils/shared/validate-payload.test.ts
 import type { Filter } from '@backoffice/types';
 import { describe, expect, it, test } from 'vitest';
 import { validatePayload } from './validate-payload.js';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/geometry/dialects/postgres.ts
+// Ported from DR: api/src/database/helpers/geometry/dialects/postgres.ts
 import type { Field, RawField } from '@backoffice/types';
 import type { Knex } from 'knex';
 import type { GeoJSONGeometry } from 'wellknown';

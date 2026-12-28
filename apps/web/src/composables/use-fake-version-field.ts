@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-fake-version-field.ts
+// Ported from DR: app/src/composables/use-fake-version-field.ts
 // Backoffice: `ref<string | null>(null)` for the primary key (Ref is invariant under the strict tsconfig).
 import type { Field } from '@directus/types';
 import { computed, type ComputedRef, type Ref, ref } from 'vue';

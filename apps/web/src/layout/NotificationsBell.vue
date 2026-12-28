@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/module-bar-avatar.vue -->
+<!-- Ported from DR: app/src/views/private/components/module-bar-avatar.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-070, recipe Q-38): the notifications button of module-bar-avatar.vue (:56-65) as the round
 // TailAdmin header button with a count badge instead of VBadge (hidden at 0, the button stays usable for the Archive

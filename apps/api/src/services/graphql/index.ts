@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/index.ts
+// Ported from DR: api/src/services/graphql/index.ts
 import { useEnv } from '@backoffice/env';
 import type {
 	AbstractServiceOptions,

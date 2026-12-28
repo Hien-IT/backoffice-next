@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/cache/lib/create.ts
+// Ported from DR: packages/memory/src/cache/lib/create.ts
 import type { CacheConfig } from '../types/config.js';
 import { CacheLocal } from './local.js';
 import { CacheMulti } from './multi.js';

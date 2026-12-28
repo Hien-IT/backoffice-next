@@ -1,4 +1,4 @@
-# Ported from directus/api/src/database/seeds/14-webhooks.yaml
+# Ported from DR: api/src/database/seeds/14-webhooks.yaml
 table: directus_webhooks
 
 columns:

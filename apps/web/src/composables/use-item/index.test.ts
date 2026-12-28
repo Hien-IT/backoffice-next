@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-item/index.test.ts
+// Ported from DR: app/src/composables/use-item/index.test.ts
 // Backoffice: real Pinia stores instead of @pinia/testing (store actions spied with vi.spyOn); the sdk module keeps its
 // requestEndpoint, which sends the body as JSON text, so `command()` parses it back for the assertions.
 import type { AppCollection, Field, Relation } from '@directus/types';

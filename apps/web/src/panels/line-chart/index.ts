@@ -1,4 +1,4 @@
-// Ported from directus/app/src/panels/line-chart/index.ts
+// Ported from DR: app/src/panels/line-chart/index.ts
 // Backoffice: no preview SVG (D-110); definePanel is the identity helper of ../types.ts.
 import { definePanel } from '../types.ts';
 import { computed } from 'vue';

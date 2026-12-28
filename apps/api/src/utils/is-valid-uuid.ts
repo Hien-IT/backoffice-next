@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/is-valid-uuid.ts
+// Ported from DR: api/src/utils/is-valid-uuid.ts
 type UUID = `${string}-${string}-${string}-${string}-${string}`;
 
 /**

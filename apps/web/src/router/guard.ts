@@ -1,4 +1,4 @@
-// Ported from directus/app/src/router.ts (onBeforeEach, onAfterEach)
+// Ported from DR: app/src/router.ts (onBeforeEach, onAfterEach)
 // Backoffice: the localStorage key has the backoffice- prefix (FR-017, D-39).
 import { useLocalStorage } from '@vueuse/core';
 import type { NavigationGuard, NavigationHookAfter } from 'vue-router';

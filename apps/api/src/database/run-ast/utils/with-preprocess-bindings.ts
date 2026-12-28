@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/with-preprocess-bindings.ts
+// Ported from DR: api/src/database/run-ast/utils/with-preprocess-bindings.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../../helpers/index.js';
 

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-form/components/form-field.vue -->
+<!-- Ported from DR: app/src/components/v-form/components/form-field.vue -->
 <script setup lang="ts">
 // Backoffice: template per the form grid (layout-patterns §8) and the Field label row recipe; the collab context is
 // removed (D-54). Comparison mode (spec 014 FR-072, lifts D-55) shows the label and passes the context on. The note is markdown sanitized by utils/markdown.ts, links in

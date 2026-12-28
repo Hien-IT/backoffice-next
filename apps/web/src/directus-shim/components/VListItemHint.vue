@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-list-item-hint.vue -->
+<!-- Ported from DR: app/src/components/v-list-item-hint.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): template only, design-system classes; the item color in an active item (contrast).
 withDefaults(defineProps<{ center?: boolean | undefined }>(), { center: false });

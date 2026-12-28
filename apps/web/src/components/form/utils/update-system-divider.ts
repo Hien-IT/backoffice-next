@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-form/utils/update-system-divider.ts
+// Ported from DR: app/src/components/v-form/utils/update-system-divider.ts
 import type { Field } from '@directus/types';
 
 export function updateSystemDivider(fields: Field[], isFieldVisible = (field: Field) => field.meta?.hidden !== true) {

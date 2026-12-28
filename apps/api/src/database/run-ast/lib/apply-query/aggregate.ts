@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/aggregate.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/aggregate.ts
 import type { Aggregate, SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
 

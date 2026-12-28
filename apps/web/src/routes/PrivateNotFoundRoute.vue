@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/routes/private-not-found.vue -->
+<!-- Ported from DR: app/src/routes/private-not-found.vue -->
 <script setup lang="ts">
 // Backoffice: the page title is set by PrivateView (useHead with the title prop); v-info in the blank page card of the design-system.
 import BoIcon from '../components/BoIcon.vue';

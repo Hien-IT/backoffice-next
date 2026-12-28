@@ -1,4 +1,4 @@
-// Ported from directus/packages/pressure/src/monitor.ts
+// Ported from DR: packages/pressure/src/monitor.ts
 import type { IntervalHistogram } from 'node:perf_hooks';
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 import { memoryUsage } from 'node:process';

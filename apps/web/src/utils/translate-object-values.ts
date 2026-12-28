@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/translate-object-values.ts
+// Ported from DR: app/src/utils/translate-object-values.ts
 import { cloneDeep } from 'lodash-es';
 import { i18n } from '../lang/index.ts';
 

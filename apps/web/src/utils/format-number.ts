@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/format-number.ts
+// Ported from DR: app/src/utils/format-number.ts
 /**
  * Formats a number using Intl.NumberFormat
  *

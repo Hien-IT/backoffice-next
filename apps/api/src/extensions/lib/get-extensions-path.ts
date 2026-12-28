@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/get-extensions-path.ts
+// Ported from DR: api/src/extensions/lib/get-extensions-path.ts
 import { join } from 'path';
 import { useEnv } from '@backoffice/env';
 

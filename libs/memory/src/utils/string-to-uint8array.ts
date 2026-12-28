@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/string-to-uint8array.ts
+// Ported from DR: packages/memory/src/utils/string-to-uint8array.ts
 const encoder = new TextEncoder();
 
 /**

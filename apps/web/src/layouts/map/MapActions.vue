@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/map/actions.vue -->
+<!-- Ported from DR: app/src/layouts/map/actions.vue -->
 <script setup lang="ts">
 // Backoffice: the count line is a `role="status"` region like the tabular actions (FR-115b). Keyboard path of the map
 // clicks and box select (D-69, recipe Q-6): a popover "Items in view" lists up to 100 items of the map as buttons that

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/list-folders.ts
+// Ported from DR: packages/utils/node/list-folders.ts
 import path from 'path';
 import fse from 'fs-extra';
 

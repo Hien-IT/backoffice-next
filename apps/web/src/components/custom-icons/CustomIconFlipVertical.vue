@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-icon/custom-icons/flip_vertical.vue -->
+<!-- Ported from DR: app/src/components/v-icon/custom-icons/flip_vertical.vue -->
 <script lang="ts">
 export default {};
 </script>

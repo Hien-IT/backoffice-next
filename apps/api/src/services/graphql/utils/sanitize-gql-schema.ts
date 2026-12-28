@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/utils/sanitize-gql-schema.ts
+// Ported from DR: api/src/services/graphql/utils/sanitize-gql-schema.ts
 import type { Relation, SchemaOverview } from '@backoffice/types';
 import { useLogger } from '../../../logger/index.js';
 

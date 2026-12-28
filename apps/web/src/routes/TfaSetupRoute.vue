@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/routes/tfa-setup.vue -->
+<!-- Ported from DR: app/src/routes/tfa-setup.vue -->
 <script setup lang="ts">
 // Backoffice: the QR code is an <img> with the secret as text (data-testid="tfa-secret" for E2E); errors go through
 // translateAPIError in a danger notice; the router comes from useRouter.

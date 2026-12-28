@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-field.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-field.vue -->
 <script setup lang="ts">
 // Backoffice: VCheckbox is BoCheckbox, VNotice BoNotice, VSkeletonLoader a pulsing block; the list interface comes
 // through the registry (import cycle, as CollectionDialog.vue). SEARCHABLE_TYPES of @directus/constants inlined.

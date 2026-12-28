@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-relation-permissions.ts
+// Ported from DR: app/src/composables/use-relation-permissions.ts
 // Backoffice: use-permissions/collection/use-collection-permissions.ts is not ported yet (the item screens of feature
 // 014 need the rest of it); the create/update/delete part these composables read is inlined below, as in DR
 // (isActionAllowed: `hasPermission` of the permissions store, read from /permissions/me, FR-041).
@@ -12,7 +12,7 @@ import type { RelationO2M } from './use-relation-o2m.ts';
 // shortcut: only the actions the relation table needs, upgrade to the full port of use-permissions with feature 014.
 type UsableCollectionPermissions = Record<'createAllowed' | 'updateAllowed' | 'deleteAllowed', ComputedRef<boolean>>;
 
-// Ported from directus/app/src/composables/use-permissions/collection/lib/is-action-allowed.ts
+// Ported from DR: app/src/composables/use-permissions/collection/lib/is-action-allowed.ts
 const isActionAllowed = (collection: MaybeRef<string | null>, action: PermissionsAction) => {
 	const { hasPermission } = usePermissionsStore();
 

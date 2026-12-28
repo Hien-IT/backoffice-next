@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/utils.ts
+// Ported from DR: api/src/services/utils.ts
 import { ForbiddenError, InvalidPayloadError } from '@backoffice/errors';
 import { systemCollectionRows } from '@backoffice/system-data';
 import type { AbstractServiceOptions, Accountability, PrimaryKey, SchemaOverview } from '@backoffice/types';

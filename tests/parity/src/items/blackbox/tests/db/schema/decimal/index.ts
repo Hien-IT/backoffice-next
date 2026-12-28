@@ -1,2 +1,2 @@
-// Ported from directus/tests/blackbox/tests/db/schema/decimal/index.ts
+// Ported from DR: tests/blackbox/tests/db/schema/decimal/index.ts
 export * from '../integer';

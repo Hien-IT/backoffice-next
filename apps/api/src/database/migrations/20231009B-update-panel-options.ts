@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20231009B-update-panel-options.ts
+// Ported from DR: api/src/database/migrations/20231009B-update-panel-options.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex) {

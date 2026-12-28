@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/data-model/collections/composables/use-expand-collapse.ts
+// Ported from DR: app/src/modules/settings/routes/data-model/collections/composables/use-expand-collapse.ts
 // Backoffice: the localStorage key has the `backoffice-` prefix (D-39).
 import { useLocalStorage } from '@vueuse/core';
 import { computed } from 'vue';

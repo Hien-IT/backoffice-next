@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-drawer.vue -->
+<!-- Ported from DR: app/src/components/v-drawer.vue -->
 <script lang="ts">
 import type { InjectionKey } from 'vue';
 

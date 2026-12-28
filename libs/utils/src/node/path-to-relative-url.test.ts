@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/path-to-relative-url.test.ts
+// Ported from DR: packages/utils/node/path-to-relative-url.test.ts
 // Backoffice: the test file sits in src/node (two levels under the package root), not node/.
 import { dirname } from 'node:path/posix';
 import { fileURLToPath } from 'node:url';

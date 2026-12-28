@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/commands/cache/clear.ts
+// Ported from DR: api/src/cli/commands/cache/clear.ts
 import { useEnv } from '@backoffice/env';
 import { clearSystemCache, getCache } from '../../../cache.js';
 import { useLogger } from '../../../logger/index.js';

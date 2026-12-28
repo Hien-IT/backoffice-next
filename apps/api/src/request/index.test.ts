@@ -1,4 +1,4 @@
-// Ported from directus/api/src/request/index.test.ts
+// Ported from DR: api/src/request/index.test.ts
 import { Agent } from 'node:http';
 import type { AxiosInstance } from 'axios';
 import axios from 'axios';

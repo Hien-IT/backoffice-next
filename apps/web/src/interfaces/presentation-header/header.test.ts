@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/presentation-header/header.test.ts
+// Ported from DR: app/src/interfaces/presentation-header/header.test.ts
 // Backoffice: mounted with the real Bo* components (no stubs); buttons are found as `.actions-container` children,
 // the v-menu as the "Actions" trigger. Fixture, option and flow tests are in InterfaceHeader.test.ts.
 import { mount } from '@vue/test-utils';

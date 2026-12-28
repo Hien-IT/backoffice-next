@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-version-display-name.test.ts
+// Ported from DR: app/src/utils/get-version-display-name.test.ts
 import { describe, expect, it } from 'vitest';
 import { DRAFT_VERSION_KEY } from '../constants.ts';
 import { getVersionDisplayName } from './get-version-display-name.ts';

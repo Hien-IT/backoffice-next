@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/select-color/select-color.test.ts
+// Ported from DR: app/src/interfaces/select-color/select-color.test.ts
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, test } from 'vitest';
 import { computed } from 'vue';

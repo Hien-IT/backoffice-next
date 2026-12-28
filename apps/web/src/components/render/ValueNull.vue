@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/value-null.vue -->
+<!-- Ported from DR: app/src/views/private/components/value-null.vue -->
 <script setup lang="ts">
 // Backoffice: ValueNull recipe; "--" is hidden from screen readers, which read `no_value` instead.
 </script>

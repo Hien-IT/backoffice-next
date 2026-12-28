@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/files/index.ts
+// Ported from DR: app/src/interfaces/files/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceFiles from './Files.vue';
 

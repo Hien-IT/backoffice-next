@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/select-icon/select-icon.vue -->
+<!-- Ported from DR: app/src/interfaces/select-icon/select-icon.vue -->
 <script setup lang="ts">
 // Backoffice: the picker (icons.json groups + Social, search, virtual scroller) is BoIconPicker; this maps `value`/`input`.
 import { inject } from 'vue';

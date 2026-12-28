@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/commands/users/passwd.ts
+// Ported from DR: api/src/cli/commands/users/passwd.ts
 import getDatabase from '../../../database/index.js';
 import { useLogger } from '../../../logger/index.js';
 import { UsersService } from '../../../services/users.service.js';

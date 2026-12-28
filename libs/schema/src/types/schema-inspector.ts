@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema/src/types/schema-inspector.ts
+// Ported from DR: packages/schema/src/types/schema-inspector.ts
 import type { Knex } from 'knex';
 import type { Column } from './column.js';
 import type { ForeignKey } from './foreign-key.js';

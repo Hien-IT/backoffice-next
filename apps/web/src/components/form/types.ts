@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-form/types.ts
+// Ported from DR: app/src/components/v-form/types.ts
 // Backoffice: indicatorStyle is left out: no registered interface sets it, so the DR default applies (groups
 // `hidden`, other fields `active`, see BoForm.vue).
 import type { DeepPartial, Field, InterfaceConfig } from '@directus/types';

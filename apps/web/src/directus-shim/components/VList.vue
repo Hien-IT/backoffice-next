@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-list.vue -->
+<!-- Ported from DR: app/src/components/v-list.vue -->
 <script setup lang="ts">
 import { useGroupableParent } from '@directus/composables';
 import { provide, toRefs } from 'vue';

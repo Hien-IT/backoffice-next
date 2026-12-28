@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/transformations.ts
+// Ported from DR: api/src/utils/transformations.ts
 import type { File, Transformation, TransformationFormat, TransformationSet } from '@backoffice/types';
 import { clamp } from 'lodash-es';
 import type { Region } from 'sharp';

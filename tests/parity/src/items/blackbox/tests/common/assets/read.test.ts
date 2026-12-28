@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/common/assets/read.test.ts
+// Ported from DR: tests/blackbox/tests/common/assets/read.test.ts
 import { createReadStream } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'path';

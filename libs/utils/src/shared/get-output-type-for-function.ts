@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-output-type-for-function.ts
+// Ported from DR: packages/utils/shared/get-output-type-for-function.ts
 import type { FieldFunction, Type } from '@backoffice/types';
 
 export function getOutputTypeForFunction(fn: FieldFunction): Type {

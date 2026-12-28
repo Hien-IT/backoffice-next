@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/collections/collections.yaml
+# Ported from DR: packages/system-data/src/collections/collections.yaml
 table: directus_collections
 
 defaults:

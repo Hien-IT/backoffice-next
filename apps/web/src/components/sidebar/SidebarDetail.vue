@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/sidebar-detail.vue -->
+<!-- Ported from DR: app/src/views/private/components/sidebar-detail.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Detail panel sections (Q-9)" and the L-4 section block (layout-patterns §7). Each section is its
 // own single, collapsible Reka AccordionRoot bound to `sidebarStore.activeAccordionItem` (DR: one AccordionRoot

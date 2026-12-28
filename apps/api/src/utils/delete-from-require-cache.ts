@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/delete-from-require-cache.ts
+// Ported from DR: api/src/utils/delete-from-require-cache.ts
 import { createRequire } from 'node:module';
 import { useLogger } from '../logger/index.js';
 

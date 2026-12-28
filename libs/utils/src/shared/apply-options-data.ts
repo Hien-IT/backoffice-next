@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/apply-options-data.ts
+// Ported from DR: packages/utils/shared/apply-options-data.ts
 import type { JsonValue } from '@backoffice/types';
 import type { ResolveFn, Scope } from 'micromustache';
 import { get, renderFn } from 'micromustache';

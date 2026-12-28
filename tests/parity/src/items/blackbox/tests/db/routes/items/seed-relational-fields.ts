@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/seed-relational-fields.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/seed-relational-fields.ts
 import { getUrl } from '@common/config';
 import { CreateItem } from '@common/functions';
 import type { Vendor } from '@common/get-dbs-to-test';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-skeleton-loader.vue -->
+<!-- Ported from DR: app/src/components/v-skeleton-loader.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): the seven v-skeleton-loader shapes with the app's loading placeholder
 // (animate-pulse on gray-100, still with reduced motion): input 44px like BoInput, the tall input as a textarea, list

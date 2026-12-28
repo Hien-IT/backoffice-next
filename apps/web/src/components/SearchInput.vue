@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/search-input.vue -->
+<!-- Ported from DR: app/src/views/private/components/search-input.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Search and advanced filter (Q-7)": a pill that widens on focus, buttons instead of clickable
 // icons (FR-027), the filter in a Reka Popover anchored to the pill instead of the inline expand (no `main-element`

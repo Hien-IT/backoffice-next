@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/authenticate.test.ts
+// Ported from DR: api/src/middleware/authenticate.test.ts
 import { InvalidCredentialsError } from '@backoffice/errors';
 import type { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/number/index.ts
+// Ported from DR: api/src/database/helpers/number/index.ts
 export { NumberHelperPostgres as postgres } from './dialects/postgres.js';
 export { NumberHelperPostgres as redshift } from './dialects/postgres.js';
 export { NumberHelperDefault as cockroachdb } from './dialects/default.js';

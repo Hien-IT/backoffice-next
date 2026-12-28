@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/utils/import.yaml
+# Ported from DR: packages/specs/src/paths/utils/import.yaml
 post:
   summary: Import Items
   description: Import multiple records from a JSON or CSV file into a collection.

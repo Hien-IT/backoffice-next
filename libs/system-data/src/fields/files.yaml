@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/files.yaml
+# Ported from DR: packages/system-data/src/fields/files.yaml
 table: directus_files
 
 fields:

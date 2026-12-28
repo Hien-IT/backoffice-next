@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/utils/prep-query-params.test.ts
+// Ported from DR: api/src/database/helpers/schema/utils/prep-query-params.test.ts
 import { expect, test } from 'vitest';
 import { prepQueryParams } from './prep-query-params.js';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/get-column.test.ts
+// Ported from DR: api/src/database/run-ast/utils/get-column.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import knex from 'knex';
 import { expect, test, vi } from 'vitest';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/file-preview-replace.vue -->
+<!-- Ported from DR: app/src/views/private/components/file-preview-replace.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "File page and file details" (Q-15): the preview block (013 FilePreview) with a secondary
 // "replace file" button under it; the dialog is a BoDialog with BoUpload replacing this file (`fileId`, from URL).

@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/folders/folder.yaml
+# Ported from DR: packages/specs/src/paths/folders/folder.yaml
 get:
   summary: Retrieve a Folder
   description: Retrieve a single folder by unique identifier.

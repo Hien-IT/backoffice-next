@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/utils/replace-fragments.ts
+// Ported from DR: api/src/services/graphql/utils/replace-fragments.ts
 import type { FragmentDefinitionNode, SelectionNode } from 'graphql';
 import { flatten } from 'lodash-es';
 

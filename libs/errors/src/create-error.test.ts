@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/create-error.test.ts
+// Ported from DR: packages/errors/src/create-error.test.ts
 import { beforeEach, expect, test, vi } from 'vitest';
 import { createError } from './create-error.js';
 

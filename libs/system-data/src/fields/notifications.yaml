@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/notifications.yaml
+# Ported from DR: packages/system-data/src/fields/notifications.yaml
 table: directus_notifications
 
 fields:

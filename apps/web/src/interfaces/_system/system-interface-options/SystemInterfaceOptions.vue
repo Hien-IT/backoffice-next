@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-interface-options/system-interface-options.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-interface-options/system-interface-options.vue -->
 <script setup lang="ts">
 // Backoffice: VForm is BoForm, VNotice is BoNotice; an options component (list, map) is the config's `options` itself
 // instead of a registered `interface-options-<id>` component. The inset frame is the Input border recipe.

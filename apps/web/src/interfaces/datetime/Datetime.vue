@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/datetime/datetime.vue; Ported from directus/app/src/components/use-datetime.vue (formatting) -->
+<!-- Ported from DR: app/src/interfaces/datetime/datetime.vue; Ported from DR: app/src/components/use-datetime.vue (formatting) -->
 <script setup lang="ts">
 // Backoffice: DatePicker recipe (component-specs Tier 3): a trigger button showing the formatted value opens BoDatePicker
 // in a Reka popover (DR v-menu + v-list-item); the formatting of directus/app/src/components/use-datetime.vue is

@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/authentication.ts
+// Ported from DR: packages/types/src/authentication.ts
 export type LoginResult = {
 	accessToken: string;
 	refreshToken: string;

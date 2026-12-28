@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/validate-item.ts
+// Ported from DR: app/src/utils/validate-item.ts
 // Backoffice: `new FailedValidationError(...).extensions` of @directus/validation is the mapped extensions object, so
 // the mapping is called directly (joi-to-error-extensions.ts).
 import type { ContentVersion, Field, LogicalFilterAND } from '@directus/types';

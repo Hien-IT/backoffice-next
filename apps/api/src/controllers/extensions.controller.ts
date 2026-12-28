@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/extensions.ts
+// Ported from DR: api/src/controllers/extensions.ts
 // Backoffice: one Nest handler per DR route, in the same order (research R6, R16 of spec 010);
 // useCollection('directus_extensions') is applied in app.module.ts, `next()` to `respond` is respond(), the uuid route
 // params are checked by uuidParam. Spec 020 (D-37 lifted): install, reinstall and uninstall go through ExtensionsService

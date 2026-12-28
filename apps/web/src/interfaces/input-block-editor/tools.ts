@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-block-editor/tools.ts
+// Ported from DR: app/src/interfaces/input-block-editor/tools.ts
 import ChecklistTool from '@editorjs/checklist';
 import CodeTool from '@editorjs/code';
 import DelimiterTool from '@editorjs/delimiter';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/validate-snapshot.test.ts
+// Ported from DR: api/src/utils/validate-snapshot.test.ts
 import type { Snapshot } from '@backoffice/types';
 import { describe, expect, test, vi } from 'vitest';
 import { validateSnapshot } from './validate-snapshot.js';

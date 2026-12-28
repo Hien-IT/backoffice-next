@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/graphql.ts
+// Ported from DR: packages/types/src/graphql.ts
 // Backoffice: kept in the app (not @backoffice/types) because it names express and graphql types.
 import type { Request, Response } from 'express';
 import type { DocumentNode } from 'graphql';

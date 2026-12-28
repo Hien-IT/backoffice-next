@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-theme-overrides/SystemThemeOverridesGroup.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-theme-overrides/SystemThemeOverridesGroup.vue -->
 <script setup lang="ts">
 // Backoffice: the group toggle is a disclosure button (`aria-expanded`, `aria-controls`) with the FOCUS recipe; the
 // expand transition is left out. A dot marks a group with a stored value.

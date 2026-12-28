@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/input-rich-text-html/input-rich-text-html.vue -->
+<!-- Ported from DR: app/src/interfaces/input-rich-text-html/input-rich-text-html.vue -->
 <script setup lang="ts">
 // Backoffice: EditorFrame recipe (BoEditorFrame: FIELD border and focus ring, the softLength counter under the frame)
 // around TinyMCE 6.8.6 self-hosted (ES imports, no CDN or API key), its UI on the theme tokens (tinymce-overrides.css)

@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/bus/lib/redis.test.ts
+// Ported from DR: packages/memory/src/bus/lib/redis.test.ts
 import { Redis } from 'ioredis';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {

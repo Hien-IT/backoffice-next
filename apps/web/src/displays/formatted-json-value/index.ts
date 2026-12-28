@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/formatted-json-value/index.ts
+// Ported from DR: app/src/displays/formatted-json-value/index.ts
 import { toArray } from '@directus/utils';
 import { render } from 'micromustache';
 import { defineDisplay } from '../types.ts';

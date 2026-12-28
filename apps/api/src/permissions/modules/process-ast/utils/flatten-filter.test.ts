@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/flatten-filter.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/flatten-filter.test.ts
 import type { Filter, Query } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import type { FieldKey } from '../types.js';

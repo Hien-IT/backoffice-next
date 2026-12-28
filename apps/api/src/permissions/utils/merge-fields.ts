@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/merge-fields.ts
+// Ported from DR: api/src/permissions/utils/merge-fields.ts
 import { intersection, union } from 'lodash-es';
 
 export function mergeFields(fieldsA: string[] | null, fieldsB: string[] | null, strategy: 'and' | 'or') {

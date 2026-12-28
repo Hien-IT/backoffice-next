@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/components/permissions.yaml
+# Ported from DR: packages/specs/src/components/permissions.yaml
 type: object
 properties:
   id:

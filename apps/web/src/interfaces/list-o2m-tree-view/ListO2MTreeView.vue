@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/list-o2m-tree-view/list-o2m-tree-view.vue -->
+<!-- Ported from DR: app/src/interfaces/list-o2m-tree-view/list-o2m-tree-view.vue -->
 <script setup lang="ts">
 // Backoffice: the tree is a group linked to the field label (FR-094). A related collection missing from the
 // collections store (no read permission) shows the recursive-only notice instead of throwing. `version` defaults to

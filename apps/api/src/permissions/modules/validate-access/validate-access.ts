@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/validate-access/validate-access.ts
+// Ported from DR: api/src/permissions/modules/validate-access/validate-access.ts
 import { ForbiddenError } from '@backoffice/errors';
 import type { Accountability, PermissionsAction, PrimaryKey } from '@backoffice/types';
 import type { Context } from '../../types.js';

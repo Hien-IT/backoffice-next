@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/utils/aggregate-query.ts
+// Ported from DR: api/src/services/graphql/utils/aggregate-query.ts
 import type { Accountability, Aggregate, Query, SchemaOverview } from '@backoffice/types';
 import type { FieldNode, SelectionNode } from 'graphql';
 import { sanitizeQuery } from '../../../utils/sanitize-query.js';

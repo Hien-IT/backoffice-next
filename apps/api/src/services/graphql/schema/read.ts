@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/schema/read.ts
+// Ported from DR: api/src/services/graphql/schema/read.ts
 import {
 	GraphQLBoolean,
 	GraphQLFloat,

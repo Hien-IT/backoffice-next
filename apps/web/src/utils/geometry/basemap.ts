@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/geometry/basemap.ts
+// Ported from DR: app/src/utils/geometry/basemap.ts
 // Backoffice: maplibre-gl 6.14.0 instead of 1.15.3 (1.15.3 has a critical XSS advisory, fixed only in >= 6.4.1): the
 // style types are the v6 style spec, `mapbox://` URLs need getMapboxTransformRequest; stored values are unaffected.
 import type { MapOptions, RequestTransformFunction } from 'maplibre-gl';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/throw-error/index.test.ts
+// Ported from DR: api/src/operations/throw-error/index.test.ts
 import { InternalServerError } from '@backoffice/errors';
 import { describe, expect, test } from 'vitest';
 import config from './index.js';

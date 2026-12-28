@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/invalid-payload.test.ts
+// Ported from DR: packages/errors/src/errors/invalid-payload.test.ts
 import { beforeEach, expect, test } from 'vitest';
 import type { InvalidPayloadErrorExtensions } from './invalid-payload.js';
 import { messageConstructor } from './invalid-payload.js';

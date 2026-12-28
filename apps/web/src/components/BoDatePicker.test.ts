@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-date-picker/v-date-picker.test.ts
+// Ported from DR: app/src/components/v-date-picker/v-date-picker.test.ts
 /* eslint-disable vue/one-component-per-file, vue/require-prop-types, vue/order-in-components -- DR test stubs kept as written */
 import { CalendarDate, Time } from '@internationalized/date';
 import { mount } from '@vue/test-utils';

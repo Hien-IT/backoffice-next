@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/data-model/utils/get-junction-collection-name.ts
+// Ported from DR: app/src/modules/settings/routes/data-model/utils/get-junction-collection-name.ts
 import { collectionExists } from './collection-exists.ts';
 
 export function getAutomaticJunctionCollectionName(collectionA: string, field: string) {

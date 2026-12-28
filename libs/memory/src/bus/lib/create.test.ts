@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/bus/lib/create.test.ts
+// Ported from DR: packages/memory/src/bus/lib/create.test.ts
 import { expect, test, vi } from 'vitest';
 import type { BusConfigLocal, BusConfigRedis } from '../index.js';
 import { createBus } from './create.js';

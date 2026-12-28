@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/roles.ts
+// Ported from DR: api/src/services/roles.ts
 import { InvalidPayloadError } from '@backoffice/errors';
 import type { AbstractServiceOptions, Item, MutationOptions, PrimaryKey } from '@backoffice/types';
 import { UserIntegrityCheckFlag } from '@backoffice/types';

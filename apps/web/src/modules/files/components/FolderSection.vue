@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/files/components/folder-section.vue -->
+<!-- Ported from DR: app/src/modules/files/components/folder-section.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Folder cards and drop zone" (Q-14): the cards layout Card with the folder icon, no image request;
 // owner 2026-10-24 (D-176): the folder look (brand tile, filled icon) and a "Folder" subtitle tell folders from files.

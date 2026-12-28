@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema/src/dialects/mssql.test.ts
+// Ported from DR: packages/schema/src/dialects/mssql.test.ts
 import { describe, expect, it } from 'vitest';
 import { parseDefaultValue, rawColumnToColumn } from './mssql.js';
 

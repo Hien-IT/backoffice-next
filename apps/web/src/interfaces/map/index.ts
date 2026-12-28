@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/map/index.ts
+// Ported from DR: app/src/interfaces/map/index.ts
 import { defineAsyncComponent } from 'vue';
 import { defineInterface } from '../types.ts';
 

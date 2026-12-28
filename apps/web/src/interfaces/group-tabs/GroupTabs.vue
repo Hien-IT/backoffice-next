@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/group-tabs/group-tabs.vue -->
+<!-- Ported from DR: app/src/interfaces/group-tabs/group-tabs.vue -->
 <script setup lang="ts">
 // Backoffice: TabsRoot/TabsList + tab-trigger.vue + tab-content.vue become BoTabs (Tier 3 Tabs recipe, underline
 // instead of the pill list); the trigger logic (edited, validationMessages) and the content field list are functions

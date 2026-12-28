@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/extensions/list.yaml
+# Ported from DR: packages/specs/src/paths/extensions/list.yaml
 get:
   summary: List Extensions
   description: List the installed extensions and their configuration in the project.

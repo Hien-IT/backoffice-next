@@ -1,4 +1,4 @@
-// Ported from directus/api/src/metrics/lib/create-metrics.ts. Without the PM2 aggregation (process.on('message'),
+// Ported from DR: api/src/metrics/lib/create-metrics.ts. Without the PM2 aggregation (process.on('message'),
 // pm2 sync, AggregatorRegistry): the image runs one process, each container reports its own metrics (D-19).
 import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';

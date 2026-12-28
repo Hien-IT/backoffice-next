@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/input-code/input-code.vue -->
+<!-- Ported from DR: app/src/interfaces/input-code/input-code.vue -->
 <script setup lang="ts">
 // Backoffice: EditorFrame recipe (FIELD border on the frame, CodeMirror colors from codemirror-theme.css on the theme
 // tokens, light and dark) instead of the global DR `_codemirror.scss`; the template button is an ICON_BTN with a

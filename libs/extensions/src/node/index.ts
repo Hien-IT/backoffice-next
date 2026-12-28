@@ -1,2 +1,2 @@
-// Ported from directus/packages/extensions/src/node/index.ts
+// Ported from DR: packages/extensions/src/node/index.ts
 export * from './utils/index.js';

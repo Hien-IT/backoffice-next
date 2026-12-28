@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/lib/extract-fields-from-children.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/lib/extract-fields-from-children.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { DeepPartial, SchemaOverview } from '@backoffice/types';
 import { describe, expect, it } from 'vitest';

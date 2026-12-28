@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-sdk/src/index.ts
+// Ported from DR: packages/extensions-sdk/src/index.ts
 // Backoffice (spec 020, research R4, contracts/web.md §3): the module app extensions import as
 // `@directus/extensions-sdk`, served through the import map of index.html. The composables read the injects of
 // directus-shim/use-system.ts; the define* helpers are identities (defineTheme too: theme extensions are not loaded, D-135).

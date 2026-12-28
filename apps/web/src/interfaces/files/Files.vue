@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/files/files.vue -->
+<!-- Ported from DR: app/src/interfaces/files/files.vue -->
 <script setup lang="ts">
 // Backoffice: the draggable v-list is BoSortableList (SortableList row menu recipe, D-60): the row menu holds the
 // DR items (open in a new tab, download) and "Move up" / "Move down", which emit the same order as a drag and

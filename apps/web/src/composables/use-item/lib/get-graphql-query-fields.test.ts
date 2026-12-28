@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-item/lib/get-graphql-query-fields.test.ts
+// Ported from DR: app/src/composables/use-item/lib/get-graphql-query-fields.test.ts
 import type { Field, Relation } from '@directus/types';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

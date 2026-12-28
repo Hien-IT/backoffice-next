@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-progress-circular.vue -->
+<!-- Ported from DR: app/src/components/v-progress-circular.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): v-progress-circular on BoProgressCircular (1em, current color) in a box of the
 // DR sizes; the default slot sits in the middle; `animationiteration` comes from the spinning svg. The progressbar

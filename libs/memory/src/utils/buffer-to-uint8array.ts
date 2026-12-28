@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/buffer-to-uint8array.ts
+// Ported from DR: packages/memory/src/utils/buffer-to-uint8array.ts
 /**
  * Convert a NodeJS Buffer to a JS Uint8Array
  *

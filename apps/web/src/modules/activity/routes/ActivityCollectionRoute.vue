@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/activity/routes/collection.vue -->
+<!-- Ported from DR: app/src/modules/activity/routes/collection.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-060, FR-061, FR-064): layouts render from the registry (getLayout(id).component and .slots)
 // like the Content and Users lists (014 research R4) instead of global `layout-*` components; VInfo is BoInfo. The

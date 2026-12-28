@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/get-ast-from-query/utils/get-related-collection.test.ts
+// Ported from DR: api/src/database/get-ast-from-query/utils/get-related-collection.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import { expect, test } from 'vitest';
 import { getRelatedCollection } from './get-related-collection.js';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/is-valid-json.ts
+// Ported from DR: packages/utils/shared/is-valid-json.ts
 import { parseJSON } from './parse-json.js';
 
 export function isValidJSON(input: string): boolean {

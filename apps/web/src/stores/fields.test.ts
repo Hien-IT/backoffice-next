@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/fields.test.ts
+// Ported from DR: app/src/stores/fields.test.ts
 // Backoffice: the API is mocked with mockApi (fetch) instead of vi.mock('@/api'); translate-literal is inlined in the
 // store, so the tests check the translated values instead of spying on it. Tests after the DR ones cover the
 // getters.

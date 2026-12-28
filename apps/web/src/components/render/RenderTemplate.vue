@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/render-template.vue -->
+<!-- Ported from DR: app/src/views/private/components/render-template.vue -->
 <script setup lang="ts">
 // Backoffice: displays come from the registry (getDisplay); translate-literal.ts is inlined; styles as Tailwind
 // classes (one line, cut with an ellipsis, parts centered vertically).

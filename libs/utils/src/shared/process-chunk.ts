@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/process-chunk.ts
+// Ported from DR: packages/utils/shared/process-chunk.ts
 export async function processChunk<T = unknown>(
 	arr: T[],
 	size: number,

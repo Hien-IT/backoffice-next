@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/components/overlay-item.test.ts (isSavable and the cancel dialog; the
+// Ported from DR: app/src/views/private/components/overlay-item.test.ts (isSavable and the cancel dialog; the
 // collab cases are gone with D-54), plus the drawer-item behaviour on the fixture snapshot: fetch, edit, junction
 // rows, client-side validation before staging (FR-018), unsaved-changes confirm (FR-084), permissions, nesting.
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';

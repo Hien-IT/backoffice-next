@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/utils/process-error.ts
+// Ported from DR: api/src/services/graphql/utils/process-error.ts
 import { type BackofficeError, isBackofficeError } from '@backoffice/errors';
 import type { Accountability } from '@backoffice/types';
 import type { GraphQLError, GraphQLFormattedError } from 'graphql';

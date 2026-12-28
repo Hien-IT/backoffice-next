@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/validate-query.test.ts
+// Ported from DR: api/src/utils/validate-query.test.ts
 import { useEnv } from '@backoffice/env';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 

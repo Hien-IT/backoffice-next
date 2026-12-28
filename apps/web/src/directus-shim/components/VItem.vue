@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-item.vue -->
+<!-- Ported from DR: app/src/components/v-item.vue -->
 <script setup lang="ts">
 import { useGroupable } from '@directus/composables';
 import { toRefs, type Ref } from 'vue';

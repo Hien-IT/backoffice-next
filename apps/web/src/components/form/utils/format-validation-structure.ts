@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/format-validation-structure.ts
+// Ported from DR: app/src/utils/format-validation-structure.ts
 import { i18n } from '../../../lang/index.ts';
 
 export type ValidationNode = {

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/users/routes/item.vue -->
+<!-- Ported from DR: app/src/modules/users/routes/item.vue -->
 <script setup lang="ts">
 // Backoffice: user story 4 of feature 015 (FR-070 to FR-076), replacing the 012 profile page (D-48 lifted). The form is
 // BoForm on use-item of 014; no collaboration (D-68), so no collab header, collision modal or collab dialogs, and

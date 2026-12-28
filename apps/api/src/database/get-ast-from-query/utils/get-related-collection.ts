@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/get-ast-from-query/utils/get-related-collection.ts
+// Ported from DR: api/src/database/get-ast-from-query/utils/get-related-collection.ts
 import type { SchemaOverview } from '@backoffice/types';
 import { getRelation } from '@backoffice/utils';
 

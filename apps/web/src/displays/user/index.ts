@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/user/index.ts
+// Ported from DR: app/src/displays/user/index.ts
 import { userName } from '../../utils/user-name.ts';
 import { defineDisplay } from '../types.ts';
 import DisplayUser from './DisplayUser.vue';

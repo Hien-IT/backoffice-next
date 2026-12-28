@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/data-model/field-detail/store/types.ts
+// Ported from DR: app/src/modules/settings/routes/data-model/field-detail/store/types.ts
 import { useFieldDetailStore } from './index.ts';
 
 export type StateUpdates = DeepPartial<ReturnType<typeof useFieldDetailStore>['$state']>;

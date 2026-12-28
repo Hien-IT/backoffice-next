@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/shared/constants/index.ts
+// Ported from DR: packages/extensions/src/shared/constants/index.ts
 export {
 	APP_EXTENSION_TYPES,
 	API_EXTENSION_TYPES,

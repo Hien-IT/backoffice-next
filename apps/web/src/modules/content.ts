@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/content/index.ts
+// Ported from DR: app/src/modules/content/index.ts
 // Backoffice: route components are lazy (bundle budget, plan §Performance); the last accessed collection key is
 // `backoffice-last-accessed-collection` (D-39); NoCollections is a module of its own so the guard stays testable.
 import type { Collection } from '@directus/types';

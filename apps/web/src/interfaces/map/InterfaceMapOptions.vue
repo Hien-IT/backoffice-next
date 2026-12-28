@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/map/options.vue -->
+<!-- Ported from DR: app/src/interfaces/map/options.vue -->
 <script setup lang="ts">
 // Backoffice (D-56 lifted): VSelect is BoSelect (`showDeselect`); maplibre-gl 6 with its worker URL like
 // InterfaceMap.vue; the map box is the Input border recipe. GEOMETRY_TYPES of @directus/constants (not a dependency)

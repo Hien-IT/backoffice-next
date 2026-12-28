@@ -1,4 +1,4 @@
-// Ported from directus/packages/validation/src/errors/failed-validation.ts
+// Ported from DR: packages/validation/src/errors/failed-validation.ts
 import { createError, type BackofficeErrorConstructor } from '@backoffice/errors';
 import type { ClientFilterOperator } from '@backoffice/types';
 import { toArray } from '@backoffice/utils';

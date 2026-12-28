@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-stringified-value.ts
+// Ported from DR: app/src/utils/get-stringified-value.ts
 import { isValidJSON, parseJSON } from '@directus/utils';
 
 /**

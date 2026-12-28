@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/get-ast-from-query/lib/parse-fields.test.ts
+// Ported from DR: api/src/database/get-ast-from-query/lib/parse-fields.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Accountability } from '@backoffice/types';
 import { getRelation } from '@backoffice/utils';

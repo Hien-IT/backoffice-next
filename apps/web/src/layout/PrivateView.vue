@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/private-view/components/private-view.vue -->
+<!-- Ported from DR: app/src/views/private/private-view/components/private-view.vue -->
 <script setup lang="ts">
 // Backoffice: the TailAdmin AdminLayout of design-system layout-patterns (D-52) instead of private-view-root.vue and
 // private-view-main.vue: sidebar in one column (owner 2026-10-22, D-157: logo and module tiles on the project color,

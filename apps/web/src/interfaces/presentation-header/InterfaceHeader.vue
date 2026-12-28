@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/presentation-header/header.vue -->
+<!-- Ported from DR: app/src/interfaces/presentation-header/header.vue -->
 <script setup lang="ts">
 // Backoffice: template on the page header recipe (layout-patterns §5) with BoButton, BoDialog and BoMenu (Dropdown
 // menu recipe). Link types map to the Button variants

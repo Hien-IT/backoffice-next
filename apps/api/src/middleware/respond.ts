@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/respond.ts
+// Ported from DR: api/src/middleware/respond.ts
 // Backoffice: a function awaited by the Nest handlers (`return respond(req, res)`) instead of an Express handler after
 // the route; `return void` keeps the early returns while the handlers return nothing.
 import { useEnv } from '@backoffice/env';

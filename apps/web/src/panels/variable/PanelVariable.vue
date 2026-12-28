@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/panels/variable/panel-variable.vue -->
+<!-- Ported from DR: app/src/panels/variable/panel-variable.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-051, FR-052, FR-055, FR-056): the interface comes from the registry (getInterface) instead
 // of the global `interface-${inter}` component; the padding is PanelTile's. The interface is labelled by the tile

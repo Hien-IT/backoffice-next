@@ -1,4 +1,4 @@
-// Ported from directus/api/src/redis/lib/create-redis.test.ts
+// Ported from DR: api/src/redis/lib/create-redis.test.ts
 import { useEnv } from '@backoffice/env';
 import { Redis } from 'ioredis';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

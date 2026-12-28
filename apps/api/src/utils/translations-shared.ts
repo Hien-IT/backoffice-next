@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/translations-shared.ts
+// Ported from DR: api/src/utils/translations-shared.ts
 import { GENERATE_SPECIAL, RELATIONAL_TYPES, TRANSLATIONS_STRIPPED_ON_CLONE_SPECIALS } from '@backoffice/constants';
 import { InvalidPayloadError } from '@backoffice/errors';
 import type { Field, RawField } from '@backoffice/types';

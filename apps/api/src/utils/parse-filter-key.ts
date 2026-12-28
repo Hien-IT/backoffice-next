@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/parse-filter-key.ts
+// Ported from DR: api/src/utils/parse-filter-key.ts
 /**
  * Result for keys with a function (e.g. `year(date_created)`):
  * - Group 1: Function (`year`)

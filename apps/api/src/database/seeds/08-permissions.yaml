@@ -1,4 +1,4 @@
-# Ported from directus/api/src/database/seeds/08-permissions.yaml
+# Ported from DR: api/src/database/seeds/08-permissions.yaml
 table: directus_permissions
 
 columns:

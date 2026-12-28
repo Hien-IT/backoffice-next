@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20220402A-remove-default-value-panel-icon.ts
+// Ported from DR: api/src/database/migrations/20220402A-remove-default-value-panel-icon.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';
 

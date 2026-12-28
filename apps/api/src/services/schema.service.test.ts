@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/schema.test.ts
+// Ported from DR: api/src/services/schema.test.ts
 import { ForbiddenError } from '@backoffice/errors';
 import type { Accountability, Snapshot, SnapshotDiffWithHash } from '@backoffice/types';
 import type { Diff } from 'deep-diff';

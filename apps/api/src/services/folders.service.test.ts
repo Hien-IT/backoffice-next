@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/folders.test.ts
+// Ported from DR: api/src/services/folders.test.ts
 import { ForbiddenError } from '@backoffice/errors';
 import type { Accountability, SchemaOverview } from '@backoffice/types';
 import { beforeEach, describe, expect, test, vi } from 'vitest';

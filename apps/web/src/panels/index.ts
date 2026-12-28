@@ -1,4 +1,4 @@
-// Ported from directus/app/src/panels/index.ts
+// Ported from DR: app/src/panels/index.ts
 import { sortBy } from 'lodash-es';
 import type { PanelConfig } from './types.ts';
 

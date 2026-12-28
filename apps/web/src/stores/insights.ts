@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/insights.ts
+// Ported from DR: app/src/stores/insights.ts
 // Backoffice: GraphQL goes through apiFetch (the SDK would throw on a 200 answer that carries partial `errors`), REST
 // through the SDK; panel types come from the static registry (no extensions, XI); isSystemCollection is the
 // get-item-route check; escapeRegExp of lodash-es replaces escape-string-regexp (research T001 (a)); errors open the

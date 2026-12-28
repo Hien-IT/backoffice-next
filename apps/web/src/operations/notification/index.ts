@@ -1,4 +1,4 @@
-// Ported from directus/app/src/operations/notification/index.ts
+// Ported from DR: app/src/operations/notification/index.ts
 import { defineOperationApp } from '../types.ts';
 
 export default defineOperationApp({

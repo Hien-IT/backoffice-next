@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/settings.ts
+// Ported from DR: api/src/services/settings.ts
 // Backoffice: setOwner does not send the owner report to COMPLIANCE_URL (telemetry is out of scope, Principle XI;
 // D-38, Clarifications of spec 010). The owner fields are written as DR writes them once the report was sent
 // (project_status null), so no `pending` status makes the `project` job of a DR next to this app send it later.

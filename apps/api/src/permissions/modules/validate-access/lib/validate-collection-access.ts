@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/validate-access/lib/validate-collection-access.ts
+// Ported from DR: api/src/permissions/modules/validate-access/lib/validate-collection-access.ts
 import type { Accountability, PermissionsAction } from '@backoffice/types';
 import { fetchPermissions } from '../../../lib/fetch-permissions.js';
 import { fetchPolicies } from '../../../lib/fetch-policies.js';

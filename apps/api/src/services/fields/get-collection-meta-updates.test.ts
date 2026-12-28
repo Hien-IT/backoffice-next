@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/fields/get-collection-meta-updates.test.ts
+// Ported from DR: api/src/services/fields/get-collection-meta-updates.test.ts
 import { expect, test } from 'vitest';
 import { getCollectionMetaUpdates } from './get-collection-meta-updates.js';
 

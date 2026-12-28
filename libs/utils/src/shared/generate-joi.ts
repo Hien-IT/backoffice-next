@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/generate-joi.ts
+// Ported from DR: packages/utils/shared/generate-joi.ts
 import type { FieldFilter } from '@backoffice/types';
 import type { AnySchema, StringSchema as BaseStringSchema, DateSchema, NumberSchema } from 'joi';
 import BaseJoi from 'joi';

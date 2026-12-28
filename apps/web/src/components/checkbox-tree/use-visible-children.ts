@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-checkbox-tree/use-visible-children.ts
+// Ported from DR: app/src/components/v-checkbox-tree/use-visible-children.ts
 // Backoffice: a plain function over values instead of refs (BoCheckboxTree evaluates it per node while it builds the
 // flat tree), and lodash-es `deburr` instead of the `diacritics` package (not a dependency of apps/web).
 import { deburr as removeDiacritics } from 'lodash-es';

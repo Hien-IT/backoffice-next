@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/rating/index.ts
+// Ported from DR: app/src/displays/rating/index.ts
 import { defineDisplay } from '../types.ts';
 import DisplayRating from './DisplayRating.vue';
 

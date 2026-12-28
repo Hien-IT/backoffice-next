@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/parse-json.ts
+// Ported from DR: packages/utils/shared/parse-json.ts
 /**
  * Run JSON.parse, but ignore `__proto__` properties. This prevents prototype pollution attacks
  */

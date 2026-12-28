@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-resizeable.vue -->
+<!-- Ported from DR: app/src/components/v-resizeable.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): v-resizeable sets the width of its first child; the grab bar is dragged with the
 // pointer as in DR (snap zones, double click resets) and is also a focusable `separator` (design-system XII):

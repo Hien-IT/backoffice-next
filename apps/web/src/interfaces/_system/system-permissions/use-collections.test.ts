@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-permissions/add-collection/use-collections.test.ts
+// Ported from DR: app/src/interfaces/_system/system-permissions/add-collection/use-collections.test.ts
 // Backoffice: a real pinia (no @pinia/testing in apps/web; the store has no action called here).
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vitest';

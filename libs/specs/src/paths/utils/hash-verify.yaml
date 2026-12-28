@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/utils/hash-verify.yaml
+# Ported from DR: packages/specs/src/paths/utils/hash-verify.yaml
 post:
   summary: Hash a string
   description: Generate a hash for a given string.

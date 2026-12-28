@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/translations/collection.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/translations/collection.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US6-4): the layout renders from the registry inside the 014 layout wrapper, as the Content and
 // Users lists (014 research R4); the page fills the window (D-99). Header buttons are named BoButtons and the

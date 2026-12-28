@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/presentation-links/presentation-links.test.ts
+// Ported from DR: app/src/interfaces/presentation-links/presentation-links.test.ts
 // Backoffice: mounted with the real BoButton (an external link is an `a` with target `_blank`, an internal link a
 // router link, a flow a `button`) instead of a v-button stub reading its props as attributes. Fixture, option and
 // request tests are in PresentationLinks.test.ts.

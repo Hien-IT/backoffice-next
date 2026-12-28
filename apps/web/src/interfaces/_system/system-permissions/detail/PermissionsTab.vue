@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-permissions/detail/components/permissions.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-permissions/detail/components/permissions.vue -->
 <script setup lang="ts">
 // Backoffice: VForm is BoForm, VNotice BoNotice.
 import type { DeepPartial, Field, Permission, Policy } from '@directus/types';

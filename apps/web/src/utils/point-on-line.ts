@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/point-on-line.ts
+// Ported from DR: app/src/utils/point-on-line.ts
 export type Point = [number, number];
 
 /**

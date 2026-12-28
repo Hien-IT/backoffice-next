@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-graphql-type.ts
+// Ported from DR: api/src/utils/get-graphql-type.ts
 import type { Type } from '@backoffice/types';
 import type { GraphQLType } from 'graphql';
 import {

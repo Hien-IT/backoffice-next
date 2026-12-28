@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-permissions/add-collection/add-collection.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-permissions/add-collection/add-collection.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-23): a secondary button opening a BoMenu (managed collections, a divider, the system ones; the
 // rows already in the table are disabled) instead of the VSelect with a button preview.

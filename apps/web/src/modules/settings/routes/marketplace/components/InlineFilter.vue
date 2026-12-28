@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/marketplace/routes/registry/components/inline-filter.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/marketplace/routes/registry/components/inline-filter.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-42): the toolbar row (search BoInput with a leading icon, type and sort BoSelects with sr-only
 // labels, the item count at the end). The search debounce stays the DR 300 ms. BoSelect values cannot be empty

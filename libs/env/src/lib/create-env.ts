@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/lib/create-env.ts
+// Ported from DR: packages/env/src/lib/create-env.ts
 import { readFileSync } from 'node:fs';
 import { DEFAULTS } from '../constants/defaults.js';
 import type { Env } from '../types/env.js';

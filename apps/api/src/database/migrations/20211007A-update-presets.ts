@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20211007A-update-presets.ts
+// Ported from DR: api/src/database/migrations/20211007A-update-presets.ts
 import type { Filter, LogicalFilterAND } from '@backoffice/types';
 import { parseJSON } from '@backoffice/utils';
 import type { Knex } from 'knex';

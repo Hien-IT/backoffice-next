@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/extract-paths-from-query.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/extract-paths-from-query.test.ts
 import type { Query } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import { extractPathsFromQuery } from './extract-paths-from-query.js';

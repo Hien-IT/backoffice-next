@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/reconstruct-comparison-html.test.ts
+// Ported from DR: app/src/utils/reconstruct-comparison-html.test.ts
 import { describe, expect, it } from 'vitest';
 import { reconstructComparisonHtml } from './reconstruct-comparison-html.ts';
 import type { Change } from '../composables/use-comparison-diff.ts';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-validation-error-details.ts
+// Ported from DR: app/src/composables/use-validation-error-details.ts
 import type { Field, ValidationError } from '@directus/types';
 import { computed, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';

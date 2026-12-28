@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/kv/types/class.ts
+// Ported from DR: packages/memory/src/kv/types/class.ts
 import type { Lock } from './lock.js';
 
 export interface Kv {

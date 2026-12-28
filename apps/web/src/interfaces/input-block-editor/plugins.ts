@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-block-editor/plugins.ts
+// Ported from DR: app/src/interfaces/input-block-editor/plugins.ts
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- DR file: the tools are typed against `any` shims
 // @ts-nocheck
 // Backoffice: unexpectedError has no notifications store before feature 018 (D-45): a local console warning.

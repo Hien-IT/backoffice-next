@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/manager.ts
+// Ported from DR: api/src/extensions/manager.ts
 // Backoffice (spec 020): the app bundle keeps the shared dependencies as bare specifiers resolved by the import map of
 // the web app (research R4, D-137) and is built whatever SERVE_APP says; the built-in operations come from the static
 // list of feature 009; the `services` context is loaded lazily (research R3); `init` hooks are removed by event (R-61);

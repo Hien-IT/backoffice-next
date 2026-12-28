@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/content/components/NavigationItem.vue -->
+<!-- Ported from DR: app/src/modules/content/components/NavigationItem.vue -->
 <script setup lang="ts">
 // Backoffice: recipe layout-patterns §9. The node (child collections, bookmarks, search match) comes from
 // buildNavigationTree; the open state, active state and roving tabindex from ContentNavigation (provide/inject in place

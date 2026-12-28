@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-edits-guard.ts
+// Ported from DR: app/src/composables/use-edits-guard.ts
 import { isEqual } from 'lodash-es';
 import { type MaybeRef, type Ref, ref, unref } from 'vue';
 import { type LocationQuery, useRoute } from 'vue-router';

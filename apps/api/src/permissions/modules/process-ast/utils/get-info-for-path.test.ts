@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/get-info-for-path.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/get-info-for-path.test.ts
 import { expect, test } from 'vitest';
 import type { FieldMap } from '../types.js';
 import { getInfoForPath } from './get-info-for-path.js';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-theme-overrides/system-theme-overrides-rule.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-theme-overrides/system-theme-overrides-rule.vue -->
 <script setup lang="ts">
 // Backoffice: recipe Q-19 rule row (label linked to the input, swatch `size-5 rounded border` with the value as inline
 // background); the input is named by its full path (`navigation.background`), since rule names repeat across groups.

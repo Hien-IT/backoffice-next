@@ -1,4 +1,4 @@
-/* Ported from directus/app/src/styles/_tooltip.scss: the one #tooltip of the v-tooltip directive, on theme tokens
+/* Ported from DR: app/src/styles/_tooltip.scss: the one #tooltip of the v-tooltip directive, on theme tokens
    (Tooltip recipe of component-specs.md: dark surface in light mode, light surface in dark mode). */
 #tooltip {
 	--tooltip-foreground-color: var(--color-white);

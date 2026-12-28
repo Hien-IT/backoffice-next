@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/query/filter/index.ts
+// Ported from DR: tests/blackbox/tests/db/query/filter/index.ts
 import vendors from '@common/get-dbs-to-test';
 import type { PrimaryKeyType } from '@common/types';
 import type { ClientFilterOperator } from '@backoffice/types';

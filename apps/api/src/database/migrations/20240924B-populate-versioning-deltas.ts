@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20240924B-populate-versioning-deltas.ts
+// Ported from DR: api/src/database/migrations/20240924B-populate-versioning-deltas.ts
 import { parseJSON } from '@backoffice/utils';
 import type { Knex } from 'knex';
 import { assign } from 'lodash-es';

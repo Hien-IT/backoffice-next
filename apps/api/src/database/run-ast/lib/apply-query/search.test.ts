@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/search.test.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/search.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Permission } from '@backoffice/types';
 import knex from 'knex';

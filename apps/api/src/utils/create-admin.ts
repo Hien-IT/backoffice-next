@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/create-admin.ts
+// Ported from DR: api/src/utils/create-admin.ts
 import { useEnv } from '@backoffice/env';
 import type { SchemaOverview } from '@backoffice/types';
 import type { Policy, Role, User } from '@backoffice/types';

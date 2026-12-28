@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/tags/tags.vue -->
+<!-- Ported from DR: app/src/interfaces/tags/tags.vue -->
 <script setup lang="ts">
 // Backoffice: TagsInput recipe (component-specs Tier 3). BoTagsInput (Reka) holds the input and the custom tags
 // (Enter, comma, blur, paste add; Backspace removes); the presets are toggle chips below it, so a selected preset is

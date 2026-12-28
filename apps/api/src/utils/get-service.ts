@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-service.ts
+// Ported from DR: api/src/utils/get-service.ts
 // Backoffice: the switch keeps the 23 collections of DR, in three groups (research R6 of spec 004):
 // - the services this app has, imported one by one (DR imports all of them from services/index.ts);
 // - collections whose own service comes with a later feature: a plain ItemsService until then (D-31 of spec 004);

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/storage/register-drivers.ts
+// Ported from DR: api/src/storage/register-drivers.ts
 import { useEnv } from '@backoffice/env';
 import type { StorageManager } from '@backoffice/storage';
 import { getStorageDriver } from './get-storage-driver.js';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/components/folder-picker.vue (behaviour); the tests are ours.
+// Ported from DR: app/src/views/private/components/folder-picker.vue (behaviour); the tests are ours.
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, expect, test } from 'vitest';

@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/server/info.yaml
+# Ported from DR: packages/specs/src/paths/server/info.yaml
 get:
   summary: System Info
   description: Perform a system status check and return the options.

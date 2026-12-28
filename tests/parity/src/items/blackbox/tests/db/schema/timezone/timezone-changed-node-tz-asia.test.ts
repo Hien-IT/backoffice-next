@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/schema/timezone/timezone-changed-node-tz-asia.test.ts
+// Ported from DR: tests/blackbox/tests/db/schema/timezone/timezone-changed-node-tz-asia.test.ts
 // Backoffice (feature 006, research R7): the node this file spawned with another TZ is the container pair tz-asia
 // (env/profile-tz-asia.env); getUrl(vendor, env) maps env[vendor].TZ to the app under test of that pair.
 import config, { getUrl, hasProfile } from '@common/config';

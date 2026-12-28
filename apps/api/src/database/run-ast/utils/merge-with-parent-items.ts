@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/merge-with-parent-items.ts
+// Ported from DR: api/src/database/run-ast/utils/merge-with-parent-items.ts
 import { useEnv } from '@backoffice/env';
 import type { Item, PrimaryKey, SchemaOverview } from '@backoffice/types';
 import { toArray } from '@backoffice/utils';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/composables/src/use-shortcut.test.ts; Ported from directus/packages/composables/src/translate-shortcut.test.ts
+// Ported from DR: packages/composables/src/use-shortcut.test.ts; Ported from DR: packages/composables/src/translate-shortcut.test.ts
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, type Mock, test, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';

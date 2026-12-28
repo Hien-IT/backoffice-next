@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-rich-text-html/useImage.ts
+// Ported from DR: app/src/interfaces/input-rich-text-html/useImage.ts
 // Backoffice: the inner function of useImage as a util (used by useImage and useMedia); getPublicURL -> getApiUrl.
 import { getApiUrl } from '../api/sdk.ts';
 

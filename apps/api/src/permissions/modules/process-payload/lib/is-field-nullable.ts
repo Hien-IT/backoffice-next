@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-payload/lib/is-field-nullable.ts
+// Ported from DR: api/src/permissions/modules/process-payload/lib/is-field-nullable.ts
 import { GENERATE_SPECIAL } from '@backoffice/constants';
 import type { FieldOverview } from '@backoffice/types';
 

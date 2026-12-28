@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/presets.yaml
+# Ported from DR: packages/system-data/src/fields/presets.yaml
 table: directus_presets
 
 fields:

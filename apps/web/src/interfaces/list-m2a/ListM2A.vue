@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/list-m2a/list-m2a.vue -->
+<!-- Ported from DR: app/src/interfaces/list-m2a/list-m2a.vue -->
 <script setup lang="ts">
 // Backoffice: rows are BoSortableList (SortableList row menu recipe, D-60): drag handle plus a row menu with the
 // v-remove action (getRemoveAction of BoRemove, confirmation dialog here) and Move up / Move down, which emit the same sorted

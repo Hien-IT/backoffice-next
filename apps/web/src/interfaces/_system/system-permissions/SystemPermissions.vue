@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-permissions/system-permissions.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-permissions/system-permissions.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US4-6, US4-7, recipe Q-23): the table, chips and dialogs are the Bo components with the theme
 // tokens; the script is DR's. @directus/constants and @directus/system-data are not dependencies of apps/web:

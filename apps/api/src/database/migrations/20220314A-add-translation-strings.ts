@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20220314A-add-translation-strings.ts
+// Ported from DR: api/src/database/migrations/20220314A-add-translation-strings.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

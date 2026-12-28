@@ -1,4 +1,4 @@
-// Ported from directus/api/src/storage/register-drivers.test.ts
+// Ported from DR: api/src/storage/register-drivers.test.ts
 import { useEnv } from '@backoffice/env';
 import type { Driver, StorageManager } from '@backoffice/storage';
 import { randWord } from '@ngneat/falso';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-config-from-env.test.ts
+// Ported from DR: api/src/utils/get-config-from-env.test.ts
 import { useEnv } from '@backoffice/env';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { getConfigFromEnv } from './get-config-from-env.js';

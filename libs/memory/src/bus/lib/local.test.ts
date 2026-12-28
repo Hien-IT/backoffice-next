@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/bus/lib/local.test.ts
+// Ported from DR: packages/memory/src/bus/lib/local.test.ts
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { BusLocal } from './local.js';
 

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/panels/label/panel-label.vue -->
+<!-- Ported from DR: app/src/panels/label/panel-label.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-042..FR-046, recipe Q-36): styles as Tailwind classes (text `text-gray-800
 // dark:text-white/90` instead of `var(--color-text)`, fonts `font-outfit`, `font-[serif]`, `font-[monospace]` as

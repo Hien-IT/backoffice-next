@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/fn/types.test.ts
+// Ported from DR: api/src/database/helpers/fn/types.test.ts
 import type { Relation, SchemaOverview } from '@backoffice/types';
 import knex, { type Knex } from 'knex';
 import { createTracker, MockClient, Tracker } from 'knex-mock-client';

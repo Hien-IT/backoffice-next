@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/permissions.ts
+// Ported from DR: packages/types/src/permissions.ts
 import { PERMISSION_ACTIONS } from '@backoffice/constants';
 import type { Filter } from './filter.js';
 

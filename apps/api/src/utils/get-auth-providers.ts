@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-auth-providers.ts
+// Ported from DR: api/src/utils/get-auth-providers.ts
 import { useEnv } from '@backoffice/env';
 import { toArray } from '@backoffice/utils';
 

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/array-helpers.ts
+// Ported from DR: packages/utils/shared/array-helpers.ts
 export function isIn<T extends readonly string[]>(value: string, array: T): value is T[number] {
 	return array.includes(value);
 }

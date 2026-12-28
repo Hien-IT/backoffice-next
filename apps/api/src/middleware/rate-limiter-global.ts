@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/rate-limiter-global.ts
+// Ported from DR: api/src/middleware/rate-limiter-global.ts
 import { useEnv } from '@backoffice/env';
 import { HitRateLimitError } from '@backoffice/errors';
 import type { RequestHandler } from 'express';

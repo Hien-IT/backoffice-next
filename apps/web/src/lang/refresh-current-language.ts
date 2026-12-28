@@ -1,4 +1,4 @@
-// Ported from directus/app/src/lang/refresh-current-language.ts
+// Ported from DR: app/src/lang/refresh-current-language.ts
 import { useFieldsStore } from '../stores/fields.ts';
 import { useTranslationsStore } from '../stores/translations.ts';
 import { useUserStore } from '../stores/user.ts';

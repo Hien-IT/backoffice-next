@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/settings/settings.yaml
+# Ported from DR: packages/specs/src/paths/settings/settings.yaml
 get:
   summary: Retrieve Settings
   description: List the settings.

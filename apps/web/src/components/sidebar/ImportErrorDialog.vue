@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/import-error-dialog.vue -->
+<!-- Ported from DR: app/src/views/private/components/import-error-dialog.vue -->
 <script setup lang="ts">
 // Backoffice: recipe Q-12 (import error dialog: Modal with an error Alert summary and a list of
 // `import_data_error_row` lines, `max-h-80 overflow-auto`); v-dialog + v-card = BoDialog with the title, VNotice =

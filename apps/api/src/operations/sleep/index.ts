@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/sleep/index.ts
+// Ported from DR: api/src/operations/sleep/index.ts
 import { defineOperationApi } from '../define-operation-api.js';
 
 type Options = {

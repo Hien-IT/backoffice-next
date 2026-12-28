@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/fields/crud.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/fields/crud.test.ts
 import config, { getUrl } from '@common/config';
 import { ClearCaches, DisableTestCachingSetup } from '@common/functions';
 import vendors from '@common/get-dbs-to-test';

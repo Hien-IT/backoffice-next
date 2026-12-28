@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/get-ast-from-query/get-ast-from-query.ts
+// Ported from DR: api/src/database/get-ast-from-query/get-ast-from-query.ts
 /**
  * Generate an AST based on a given collection and query
  */

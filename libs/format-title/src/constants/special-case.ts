@@ -1,4 +1,4 @@
-// Ported from directus/packages/format-title/src/constants/special-case.ts
+// Ported from DR: packages/format-title/src/constants/special-case.ts
 export default [
 	'2FA',
 	'4K',

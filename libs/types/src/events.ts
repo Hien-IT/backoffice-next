@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/events.ts
+// Ported from DR: packages/types/src/events.ts
 import type { Knex } from 'knex';
 import type { Accountability } from './accountability.js';
 import type { PromiseCallback } from './misc.js';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-field-template/v-field-template.vue; Ported from directus/app/src/utils/flatten-field-groups.ts -->
+<!-- Ported from DR: app/src/components/v-field-template/v-field-template.vue; Ported from DR: app/src/utils/flatten-field-groups.ts -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): the DR chip editor (contenteditable with a button per field, removed by
 // click, Enter or Space) in the Input recipe; the field menu is a Reka popover with FieldList on the given `tree`
@@ -33,7 +33,7 @@ const props = withDefaults(
 	},
 );
 
-/** Ported from directus/app/src/utils/flatten-field-groups.ts: the tree without the group nodes. */
+/** Ported from DR: app/src/utils/flatten-field-groups.ts: the tree without the group nodes. */
 function flattenFieldGroups(list: FieldNode[]): FieldNode[] {
 	return list.flatMap((item: FieldNode) => {
 		if (Array.isArray(item.children) && item.children.length > 0) {

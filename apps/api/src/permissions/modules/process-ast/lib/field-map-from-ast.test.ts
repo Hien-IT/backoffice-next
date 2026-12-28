@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/lib/field-map-from-ast.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/lib/field-map-from-ast.test.ts
 import type { DeepPartial, SchemaOverview } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import type { AST } from '../../../../types/ast.js';

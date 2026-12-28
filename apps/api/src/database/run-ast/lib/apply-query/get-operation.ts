@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/get-operation.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/get-operation.ts
 import { isObject } from '@backoffice/utils';
 
 /**

@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/is-directus-error.test.ts
+// Ported from DR: packages/errors/src/is-directus-error.test.ts
 import { beforeEach, expect, test } from 'vitest';
 import { createError } from './create-error.js';
 import { isBackofficeError } from './is-backoffice-error.js';

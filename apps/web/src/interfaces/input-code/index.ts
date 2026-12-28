@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-code/index.ts
+// Ported from DR: app/src/interfaces/input-code/index.ts
 import { defineInterface, type InterfaceConfig } from '../types.ts';
 import CodeMirror from 'codemirror';
 import InterfaceCode from './InputCode.vue';

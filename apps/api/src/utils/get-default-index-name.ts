@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-default-index-name.ts
+// Ported from DR: api/src/utils/get-default-index-name.ts
 import { getSimpleHash } from '@backoffice/utils';
 
 export type GetDefaultIndexNameOptions = {

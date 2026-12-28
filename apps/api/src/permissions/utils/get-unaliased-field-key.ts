@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/get-unaliased-field-key.ts
+// Ported from DR: api/src/permissions/utils/get-unaliased-field-key.ts
 import { parseJsonFunction } from '../../database/helpers/fn/json/parse-function.js';
 import type { FieldNode, FunctionFieldNode, NestedCollectionNode } from '../../types/index.js';
 import { parseFilterKey } from '../../utils/parse-filter-key.js';

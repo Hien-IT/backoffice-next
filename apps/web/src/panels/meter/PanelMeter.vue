@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/panels/meter/panel-meter.vue -->
+<!-- Ported from DR: app/src/panels/meter/panel-meter.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-042..FR-046, recipe Q-36): default color `var(--color-brand-500)` (D-108) instead of
 // `var(--theme--primary)`; the track is `stroke-gray-100 dark:stroke-gray-800` instead of

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/versioning/split-recursive.test.ts
+// Ported from DR: api/src/utils/versioning/split-recursive.test.ts
 import { expect, test } from 'vitest';
 import { splitRecursive } from './split-recursive.js';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/resolvers/mutation.ts
+// Ported from DR: api/src/services/graphql/resolvers/mutation.ts
 import type { Item, PrimaryKey } from '@backoffice/types';
 import type { GraphQLResolveInfo } from 'graphql';
 import { assertCollectionToggles } from '../../../utils/collection-toggles.js';

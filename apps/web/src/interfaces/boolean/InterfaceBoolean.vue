@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/boolean/boolean.vue -->
+<!-- Ported from DR: app/src/interfaces/boolean/boolean.vue -->
 <script setup lang="ts">
 // Backoffice: VCheckbox in `block` mode (directus/app/src/components/v-checkbox.vue: a field-sized button with the
 // iconOn / iconOff / indeterminate icon and the label) on the FIELD classes; BoCheckbox has no icon or block mode.

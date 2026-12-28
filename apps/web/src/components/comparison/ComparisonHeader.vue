@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/comparison/comparison-header.vue -->
+<!-- Ported from DR: app/src/views/private/components/comparison/comparison-header.vue -->
 <script setup lang="ts">
 // Backoffice: no `collab` mode (D-68); the revision picker is a BoMenu, the notice icon a focusable button with a
 // tooltip, the skeletons the form skeleton (layout-patterns §8).

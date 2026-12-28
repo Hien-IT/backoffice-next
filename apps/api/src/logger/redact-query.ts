@@ -1,4 +1,4 @@
-// Ported from directus/api/src/logger/redact-query.ts
+// Ported from DR: api/src/logger/redact-query.ts
 import { REDACTED_TEXT } from '@backoffice/utils';
 
 export function redactQuery(originalPath: string) {

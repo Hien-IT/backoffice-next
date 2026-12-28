@@ -1,4 +1,4 @@
-// Ported from directus/api/src/storage/get-storage-driver.ts (local and s3 only: other drivers are out of scope,
+// Ported from DR: api/src/storage/get-storage-driver.ts (local and s3 only: other drivers are out of scope,
 // Principle XI; the startup check stops before reaching here, FR-034)
 import type { Driver } from '@backoffice/storage';
 

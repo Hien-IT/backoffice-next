@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/compress.ts
+// Ported from DR: packages/utils/shared/compress.ts
 const enum Types {
 	NULL = 'null',
 	UNDEFINED = 'undefined',

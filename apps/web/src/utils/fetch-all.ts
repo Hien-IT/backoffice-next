@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/fetch-all.ts
+// Ported from DR: app/src/utils/fetch-all.ts
 // Backoffice: requests go through the SDK (FR-001) instead of axios; the SDK serializes `params` with queryToParams
 // (filter as JSON, fields joined by commas), which the API reads the same way as axios' bracket notation.
 import { requestEndpoint, sdk } from '../api/sdk.ts';

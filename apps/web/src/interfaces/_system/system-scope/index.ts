@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-scope/index.ts
+// Ported from DR: app/src/interfaces/_system/system-scope/index.ts
 import { defineInterface } from '../../types.ts';
 import InterfaceSystemScope from './SystemScope.vue';
 

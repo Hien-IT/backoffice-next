@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/flow-dialogs.vue -->
+<!-- Ported from DR: app/src/views/private/components/flow-dialogs.vue -->
 <script setup lang="ts">
 // Backoffice: Modal recipe (BoDialog: Esc, outside click and focus return come from Reka); Enter does not confirm
 // (DR `@apply`), the confirm button does. The result of the run is a toast or the error dialog (use-run-manual-flow).

@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/cache/lib/define.ts
+// Ported from DR: packages/memory/src/cache/lib/define.ts
 import type { Cache } from '../types/class.js';
 import type { CacheConfig } from '../types/config.js';
 import { createCache } from './create.js';

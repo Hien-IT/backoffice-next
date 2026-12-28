@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/authentication.ts
+// Ported from DR: api/src/services/authentication.ts
 import { performance } from 'perf_hooks';
 import { Action } from '@backoffice/constants';
 import { useEnv } from '@backoffice/env';

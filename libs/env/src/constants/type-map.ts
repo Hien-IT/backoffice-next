@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/constants/type-map.ts
+// Ported from DR: packages/env/src/constants/type-map.ts
 import type { EnvType } from '../types/env-type.js';
 
 /**

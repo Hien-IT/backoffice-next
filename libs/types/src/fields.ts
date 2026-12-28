@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/fields.ts
+// Ported from DR: packages/types/src/fields.ts
 import type {
 	FUNCTIONS,
 	GEOMETRY_FORMATS,

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-with-arrays.ts
+// Ported from DR: packages/utils/shared/get-with-arrays.ts
 /**
  * Basically the same as `get` from `lodash`, but will convert nested array values to arrays, so for example:
  *

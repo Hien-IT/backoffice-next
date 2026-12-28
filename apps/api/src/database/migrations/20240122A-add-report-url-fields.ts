@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20240122A-add-report-url-fields.ts
+// Ported from DR: api/src/database/migrations/20240122A-add-report-url-fields.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

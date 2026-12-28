@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/boolean/boolean.test.ts
+// Ported from DR: app/src/displays/boolean/boolean.test.ts
 import { mount } from '@vue/test-utils';
 import { describe, expect, test } from 'vitest';
 import { i18n } from '../../lang/index.ts';

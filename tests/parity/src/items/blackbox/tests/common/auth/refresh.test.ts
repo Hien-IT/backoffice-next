@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/common/auth/refresh.test.ts
+// Ported from DR: tests/blackbox/tests/common/auth/refresh.test.ts
 import { getUrl } from '@common/config';
 import vendors from '@common/get-dbs-to-test';
 import { requestGraphQL } from '@common/transport';

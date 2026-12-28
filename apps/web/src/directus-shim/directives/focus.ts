@@ -1,4 +1,4 @@
-// Ported from directus/app/src/directives/focus.ts
+// Ported from DR: app/src/directives/focus.ts
 import type { Directive } from 'vue';
 
 const Focus: Directive = {

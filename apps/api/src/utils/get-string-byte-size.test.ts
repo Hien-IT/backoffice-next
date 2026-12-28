@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-string-byte-size.test.ts
+// Ported from DR: api/src/utils/get-string-byte-size.test.ts
 import { describe, expect, it } from 'vitest';
 import { stringByteSize } from './get-string-byte-size.js';
 

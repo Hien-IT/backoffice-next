@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/bus/lib/create.ts
+// Ported from DR: packages/memory/src/bus/lib/create.ts
 import type { BusConfig } from '../types/config.js';
 import { BusLocal } from './local.js';
 import { BusRedis } from './redis.js';

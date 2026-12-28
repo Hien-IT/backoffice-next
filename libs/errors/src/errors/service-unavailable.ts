@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/service-unavailable.ts
+// Ported from DR: packages/errors/src/errors/service-unavailable.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export interface ServiceUnavailableErrorExtensions {

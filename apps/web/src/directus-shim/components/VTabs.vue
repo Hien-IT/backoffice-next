@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-tabs.vue -->
+<!-- Ported from DR: app/src/components/v-tabs.vue -->
 <script setup lang="ts">
 import { useGroupableParent } from '@directus/composables';
 import { provide, ref, toRefs } from 'vue';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/validate-access/lib/validate-collection-access.test.ts
+// Ported from DR: api/src/permissions/modules/validate-access/lib/validate-collection-access.test.ts
 import type { Accountability, Permission } from '@backoffice/types';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { fetchPermissions } from '../../../lib/fetch-permissions.js';

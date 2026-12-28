@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/shares.ts
+// Ported from DR: api/src/controllers/shares.ts
 // Backoffice: one Nest handler per DR route, in the same order (research R4, R16 of spec 010); validateBatch runs
 // through runMiddleware, useCollection('directus_shares') is applied in app.module.ts, `next()` to `respond` is
 // respond(). Express 5 has no regex params: `/info/:pk` and `/:pk` check the uuid in the handler (404 otherwise, like

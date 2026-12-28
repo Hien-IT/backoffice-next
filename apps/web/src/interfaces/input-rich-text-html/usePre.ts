@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-rich-text-html/usePre.ts
+// Ported from DR: app/src/interfaces/input-rich-text-html/usePre.ts
 import type { Ref } from 'vue';
 import { i18n } from '../../lang/index.ts';
 

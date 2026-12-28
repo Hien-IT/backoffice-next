@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/common/functions.ts (CreateRole, CreateUser, CreatePolicy, CreatePermission,
+// Ported from DR: tests/blackbox/common/functions.ts (CreateRole, CreateUser, CreatePolicy, CreatePermission,
 // DeletePermission), then helpers of feature 004 (spec FR-100, FR-101, research R13).
 // Backoffice: every helper takes the app whose API makes the fixture (write flows compare one fixture per app) and
 // runs as that app's admin instead of the blackbox static tokens; roles are passed by id instead of the ROLE names.

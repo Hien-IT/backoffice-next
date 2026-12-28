@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/apply-diff.ts
+// Ported from DR: api/src/utils/apply-diff.ts
 import type {
 	ActionEventParams,
 	Field,

@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/node/utils/generate-extensions-entrypoint.test.ts
+// Ported from DR: packages/extensions/src/node/utils/generate-extensions-entrypoint.test.ts
 import { describe, expect, it } from 'vitest';
 import type { Extension, ExtensionSettings } from '../../shared/types/index.js';
 import { generateExtensionsEntrypoint } from './generate-extensions-entrypoint.js';

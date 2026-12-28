@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/fetch-global-access/lib/fetch-global-access-for-roles.ts
+// Ported from DR: packages/utils/node/fetch-global-access/lib/fetch-global-access-for-roles.ts
 import type { Accountability, GlobalAccess } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { fetchGlobalAccessForQuery } from '../utils/fetch-global-access-for-query.js';

@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/files/storage.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/files/storage.test.ts
 import { createReadStream } from 'fs';
 import { join } from 'path';
 import { getStorages, getUrl, paths } from '@common/config';

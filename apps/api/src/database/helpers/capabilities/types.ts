@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/capabilities/types.ts
+// Ported from DR: api/src/database/helpers/capabilities/types.ts
 import { DatabaseHelper } from '../types.js';
 
 export class CapabilitiesHelper extends DatabaseHelper {

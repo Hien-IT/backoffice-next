@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-cache-headers.test.ts
+// Ported from DR: api/src/utils/get-cache-headers.test.ts
 import { useEnv } from '@backoffice/env';
 import type { Accountability } from '@backoffice/types';
 import type { Request } from 'express';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/cards/components/card.vue -->
+<!-- Ported from DR: app/src/layouts/cards/components/card.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Cards grid (Q-3)". The card body is a link to the item (`href` from the router, Enter opens it,
 // Space and the click toggle the selection in select mode as DR); the selector is a BoCheckbox outside the link

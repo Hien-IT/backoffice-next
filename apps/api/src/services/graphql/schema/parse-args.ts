@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/schema/parse-args.ts
+// Ported from DR: api/src/services/graphql/schema/parse-args.ts
 import type { ArgumentNode, GraphQLResolveInfo, ValueNode } from 'graphql';
 
 /**

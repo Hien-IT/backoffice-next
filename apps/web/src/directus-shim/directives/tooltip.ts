@@ -1,4 +1,4 @@
-// Ported from directus/app/src/directives/tooltip.ts
+// Ported from DR: app/src/directives/tooltip.ts
 import { nanoid } from 'nanoid';
 import type { Directive, DirectiveBinding } from 'vue';
 import { useUserStore } from '../../stores/user.ts';

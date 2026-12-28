@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/filesize/index.ts
+// Ported from DR: app/src/displays/filesize/index.ts
 import { h } from 'vue';
 import { formatFilesize } from '../../utils/format-filesize.ts';
 import { defineDisplay } from '../types.ts';

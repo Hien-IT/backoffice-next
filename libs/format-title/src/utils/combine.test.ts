@@ -1,4 +1,4 @@
-// Ported from directus/packages/format-title/src/utils/combine.test.ts
+// Ported from DR: packages/format-title/src/utils/combine.test.ts
 import { expect, test } from 'vitest';
 import { combine } from './combine.js';
 

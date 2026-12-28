@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/date/dialects/sqlite.ts
+// Ported from DR: api/src/database/helpers/date/dialects/sqlite.ts
 import { DateHelper } from '../types.js';
 
 export class DateHelperSQLite extends DateHelper {

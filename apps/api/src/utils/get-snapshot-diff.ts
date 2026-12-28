@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-snapshot-diff.ts
+// Ported from DR: api/src/utils/get-snapshot-diff.ts
 import type { Snapshot, SnapshotDiff, SnapshotSystemField } from '@backoffice/types';
 import { DiffKind } from '@backoffice/types';
 import deepDiff from 'deep-diff';

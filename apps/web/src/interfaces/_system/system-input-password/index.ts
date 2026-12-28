@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-input-password/index.ts
+// Ported from DR: app/src/interfaces/_system/system-input-password/index.ts
 import { defineInterface } from '../../types.ts';
 import InputPassword from './SystemInputPassword.vue';
 

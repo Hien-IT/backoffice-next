@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/user-name.ts
+// Ported from DR: app/src/utils/user-name.ts
 import { i18n } from '../lang/index.ts';
 import type { AppUser } from '../types/user.ts';
 

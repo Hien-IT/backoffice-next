@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/not-found.ts (404 mapping and the `request.not_found` hook); the response
+// Ported from DR: api/src/controllers/not-found.ts (404 mapping and the `request.not_found` hook); the response
 // itself is written by the ported Express error handler, so Nest routes, Nest's 404 and Express middleware errors share
 // one format.
 import { type ArgumentsHost, Catch, type ExceptionFilter, NotFoundException } from '@nestjs/common';

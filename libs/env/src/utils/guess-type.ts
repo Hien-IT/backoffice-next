@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/guess-type.ts
+// Ported from DR: packages/env/src/utils/guess-type.ts
 import type { EnvType } from '../types/env-type.js';
 
 export const guessType = (value: unknown): EnvType => {

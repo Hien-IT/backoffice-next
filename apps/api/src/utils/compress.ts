@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/compress.ts
+// Ported from DR: api/src/utils/compress.ts
 import { compress as compressJSON, decompress as decompressJSON } from '@backoffice/utils';
 import { compress as compressSnappy, uncompress as uncompressSnappy } from 'snappy';
 

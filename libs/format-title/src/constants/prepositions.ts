@@ -1,4 +1,4 @@
-// Ported from directus/packages/format-title/src/constants/prepositions.ts
+// Ported from DR: packages/format-title/src/constants/prepositions.ts
 export default [
 	'about',
 	'above',

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sync/utils.ts
+// Ported from DR: api/src/extensions/lib/sync/utils.ts
 import { stat } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 import { useEnv } from '@backoffice/env';

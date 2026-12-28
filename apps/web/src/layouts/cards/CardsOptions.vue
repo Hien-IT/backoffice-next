@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/cards/options.vue -->
+<!-- Ported from DR: app/src/layouts/cards/options.vue -->
 <script setup lang="ts">
 // Backoffice: BoSelect with its label instead of `.type-label` + v-select (`show-deselect` = a "Deselect" item while a
 // source is set); v-collection-field-template is a BoInput with a field picker button (FieldList in a popover, as the

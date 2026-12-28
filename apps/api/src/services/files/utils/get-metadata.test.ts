@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/files/utils/get-metadata.test.ts
+// Ported from DR: api/src/services/files/utils/get-metadata.test.ts
 import { Readable, Transform } from 'node:stream';
 import type { Sharp } from 'sharp';
 import { expect, test, vi } from 'vitest';

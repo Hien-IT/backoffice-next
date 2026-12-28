@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210927A-replace-fields-group.ts
+// Ported from DR: api/src/database/migrations/20210927A-replace-fields-group.ts
 import type { Knex } from 'knex';
 import { uniq } from 'lodash-es';
 import { getHelpers } from '../helpers/index.js';

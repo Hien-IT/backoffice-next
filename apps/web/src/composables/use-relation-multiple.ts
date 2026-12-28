@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-relation-multiple.ts
+// Ported from DR: app/src/composables/use-relation-multiple.ts
 // Backoffice: `@/sdk` -> src/api/sdk.ts (FR-001). unexpectedError has no notifications store before feature 018
 // (D-45): it warns in the console and the last load error is returned as `error` for the interface to show (FR-046).
 // Backoffice: strict flags (noPropertyAccessFromIndexSignature): bracket access on `oldValue`, `updatedItem` typed

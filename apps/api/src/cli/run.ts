@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/run.ts
+// Ported from DR: api/src/cli/run.ts
 import { createCli } from './index.js';
 
 createCli()

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/resolve-package.ts
+// Ported from DR: packages/utils/node/resolve-package.ts
 import { createRequire } from 'node:module';
 import path from 'path';
 

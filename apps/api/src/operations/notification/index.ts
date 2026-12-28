@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/notification/index.ts
+// Ported from DR: api/src/operations/notification/index.ts
 import { defineOperationApi } from '../define-operation-api.js';
 import type { Accountability } from '@backoffice/types';
 import { optionToString, toArray } from '@backoffice/utils';

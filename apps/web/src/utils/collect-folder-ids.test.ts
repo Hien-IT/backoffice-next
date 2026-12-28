@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/collect-folder-ids.test.ts
+// Ported from DR: app/src/utils/collect-folder-ids.test.ts
 import { describe, expect, it } from 'vitest';
 import { collectAllFolderIds } from './collect-folder-ids.ts';
 

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-system.ts
+// Ported from DR: app/src/composables/use-system.ts
 // Backoffice (spec 020, FR-079): the four injects of @directus/extensions-sdk (useStores, useApi, useSdk,
 // useExtensions); the injection keys are those of @directus/constants (copied: the web app does not depend on it).
 import type { App } from 'vue';

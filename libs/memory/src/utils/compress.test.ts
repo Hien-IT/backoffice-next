@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/compress.test.ts
+// Ported from DR: packages/memory/src/utils/compress.test.ts
 import { expect, test } from 'vitest';
 import { compress, decompress } from './compress.js';
 

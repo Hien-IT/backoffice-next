@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/default-permission.ts
+// Ported from DR: api/src/permissions/utils/default-permission.ts
 import type { Permission } from '@backoffice/types';
 
 export const DEFUAULT_PERMISSION = {

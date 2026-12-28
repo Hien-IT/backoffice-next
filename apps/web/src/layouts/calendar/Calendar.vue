@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/calendar/calendar.vue -->
+<!-- Ported from DR: app/src/layouts/calendar/calendar.vue -->
 <script setup lang="ts">
 // Backoffice: BoNotice (Alert warning, recipe Q-4) instead of v-notice; the `.fc` look comes from ./calendar.css
 // (FullCalendar variables on the theme tokens, light/dark, reduced motion: FR-110c) instead of the global

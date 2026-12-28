@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-workspace-tile.vue -->
+<!-- Ported from DR: app/src/components/v-workspace-tile.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): v-workspace-tile on BoWorkspaceTile, resizable by default as DR; `color`
 // colors the header icon, `note` is the header info tooltip. `preview` is declared as in DR, which never emits it

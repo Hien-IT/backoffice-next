@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/routes/login/components/sso-links.vue -->
+<!-- Ported from DR: app/src/routes/login/components/sso-links.vue -->
 <script setup lang="ts">
 // Backoffice: links start from apiUrl of config.json (the API may be on another origin) instead of getRootPath() on
 // the page origin; they are real <a href> (keyboard, FR-067) that save the provider on click; the localStorage key is

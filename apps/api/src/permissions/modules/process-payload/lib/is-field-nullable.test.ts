@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-payload/lib/is-field-nullable.test.ts
+// Ported from DR: api/src/permissions/modules/process-payload/lib/is-field-nullable.test.ts
 import type { FieldOverview } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import { isFieldNullable } from './is-field-nullable.js';

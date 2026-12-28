@@ -1,4 +1,4 @@
-// Ported from directus/app/src/operations/index.ts
+// Ported from DR: app/src/operations/index.ts
 import { sortBy } from 'lodash-es';
 import type { OperationAppConfig } from './types.ts';
 

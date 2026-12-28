@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/notifications.ts
+// Ported from DR: packages/types/src/notifications.ts
 import type { PrimaryKey } from './items.js';
 
 export type Notification = {

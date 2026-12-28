@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-collection/system-collection.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-collection/system-collection.vue -->
 <script setup lang="ts">
 // Backoffice: VSelect is BoSelect (`showDeselect` row when allowNone), linked to the form label by the FormField ids.
 import { computed, inject } from 'vue';

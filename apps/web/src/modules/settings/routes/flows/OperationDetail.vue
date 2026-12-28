@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/flows/components/operation-detail.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/flows/components/operation-detail.vue -->
 <script setup lang="ts">
 // Backoffice (spec 017 FR-040 to FR-043, recipe Q-31): VDrawer is BoDrawer (persistent, `apply` = meta+Enter), VInput
 // is BoInput (`dbSafe` for the key, the uniqueness error linked to the field; no decorative `title` / `vpn_key` icons), VFancySelect is BoFancySelect, VNotice is

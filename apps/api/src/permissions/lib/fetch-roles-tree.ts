@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/lib/fetch-roles-tree.ts
+// Ported from DR: api/src/permissions/lib/fetch-roles-tree.ts
 import { fetchRolesTree as _fetchRolesTree } from '@backoffice/utils/node';
 import { withCache } from '../utils/with-cache.js';
 

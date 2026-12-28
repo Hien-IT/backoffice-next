@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/codes.ts
+// Ported from DR: packages/errors/src/codes.ts
 export enum ErrorCode {
 	ContainsNullValues = 'CONTAINS_NULL_VALUES',
 	ContentTooLarge = 'CONTENT_TOO_LARGE',

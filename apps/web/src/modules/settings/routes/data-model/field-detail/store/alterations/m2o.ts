@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/data-model/field-detail/store/alterations/m2o.ts
+// Ported from DR: app/src/modules/settings/routes/data-model/field-detail/store/alterations/m2o.ts
 import { set } from 'lodash-es';
 import type { HelperFunctions, State, StateUpdates } from '../types.ts';
 import { useCollectionsStore } from '../../../../../../../stores/collections.ts';

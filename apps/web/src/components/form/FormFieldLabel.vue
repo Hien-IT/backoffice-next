@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-form/components/form-field-label.vue -->
+<!-- Ported from DR: app/src/components/v-form/components/form-field-label.vue -->
 <script setup lang="ts">
 // Backoffice: Field label row recipe (component-specs, Q-1): the name is a <label for> (no menu button around it),
 // the field menu is the `menu` slot (its chevron trigger); the collab indicator is removed (D-54). The hidden

@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/parameters/uuid.yaml
+# Ported from DR: packages/specs/src/parameters/uuid.yaml
 description: Unique identifier for the object.
 name: id
 in: path

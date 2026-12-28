@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/constants/directus-variables.ts
+// Ported from DR: packages/env/src/constants/directus-variables.ts
 /**
  * Variables in the environment that Directus will read as configuration
  */

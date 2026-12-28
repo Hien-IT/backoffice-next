@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210924A-add-collection-organization.ts
+// Ported from DR: api/src/database/migrations/20210924A-add-collection-organization.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';
 

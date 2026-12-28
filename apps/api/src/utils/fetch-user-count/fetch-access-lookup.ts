@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/fetch-user-count/fetch-access-lookup.ts
+// Ported from DR: api/src/utils/fetch-user-count/fetch-access-lookup.ts
 import type { PrimaryKey } from '@backoffice/types';
 import type { Knex } from 'knex';
 

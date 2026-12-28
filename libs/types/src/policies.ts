@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/policies.ts
+// Ported from DR: packages/types/src/policies.ts
 export interface Policy {
 	id: string;
 	name: string;

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/boolean/index.ts
+// Ported from DR: app/src/displays/boolean/index.ts
 import { defineDisplay } from '../types.ts';
 import DisplayBoolean from './DisplayBoolean.vue';
 

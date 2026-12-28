@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/extract-required-dynamic-variable-context.test.ts
+// Ported from DR: api/src/permissions/utils/extract-required-dynamic-variable-context.test.ts
 import type { Permission } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import {

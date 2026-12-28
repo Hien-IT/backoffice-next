@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-hash/index.ts
+// Ported from DR: app/src/interfaces/input-hash/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceInputHash from './InputHash.vue';
 

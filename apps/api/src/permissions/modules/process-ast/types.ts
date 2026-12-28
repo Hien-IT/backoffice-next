@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/types.ts
+// Ported from DR: api/src/permissions/modules/process-ast/types.ts
 export type CollectionKey = string;
 export type FieldKey = string;
 export type QueryPath = string[];

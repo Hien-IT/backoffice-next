@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/extensions/extensions.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/extensions/extensions.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020 US5, recipe Q-41): PrivateView with the settings sub-menu, groups in API order, skeleton rows
 // until the first answer, BoInfo when empty. Spec 031 (D-212): an Upload extension button in the page header actions

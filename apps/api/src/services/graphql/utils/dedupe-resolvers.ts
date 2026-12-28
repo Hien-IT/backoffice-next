@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/utils/dedupe-resolvers.ts
+// Ported from DR: api/src/services/graphql/utils/dedupe-resolvers.ts
 // Backoffice: GraphQLParams lives in apps/api/src/types (packages/types/src/graphql.ts), not in @backoffice/types.
 import type { GraphQLParams } from '../../../types/index.js';
 import type { GraphQLFieldResolver, GraphQLResolveInfo } from 'graphql';

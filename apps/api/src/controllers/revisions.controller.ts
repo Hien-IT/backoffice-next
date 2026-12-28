@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/revisions.ts
+// Ported from DR: api/src/controllers/revisions.ts
 // Backoffice: one Nest handler per DR route, in the same order (research R4 of spec 008); validateBatch runs
 // through runMiddleware, useCollection('directus_revisions') is applied in app.module.ts, `next()` to `respond` is
 // respond().

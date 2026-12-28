@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-remove.vue -->
+<!-- Ported from DR: app/src/components/v-remove.vue -->
 <script lang="ts">
 // Backoffice: the icon, tooltip and confirmation rule of v-remove are also exported as `getRemoveAction`, so the lists
 // whose remove action is a row menu item (D-60: list-m2a, list-o2m-tree-view, list, collection-item-multiple-dropdown)

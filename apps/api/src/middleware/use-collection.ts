@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/use-collection.ts
+// Ported from DR: api/src/middleware/use-collection.ts
 /**
  * Set req.collection for use in other middleware. Used as an alternative on validate-collection for
  * system collections

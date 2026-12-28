@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/filter/get-filter-type.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/filter/get-filter-type.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { FieldFunction, FieldOverview } from '@backoffice/types';
 import { getFunctionsForType, getOutputTypeForFunction } from '@backoffice/utils';

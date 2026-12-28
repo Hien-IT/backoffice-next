@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/routes/setup/setup.vue -->
+<!-- Ported from DR: app/src/routes/setup/setup.vue -->
 <script setup lang="ts">
 // Backoffice: the form of routes/setup/form.vue and the fields and validation of routes/setup/form.ts are folded in
 // as plain fields (no v-form); the email check is a plain pattern instead of zod (not a dependency of the app). The

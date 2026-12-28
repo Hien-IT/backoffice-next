@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/fetch-share-info.ts
+// Ported from DR: api/src/permissions/utils/fetch-share-info.ts
 import type { AbstractServiceOptions } from '@backoffice/types';
 import { withCache } from './with-cache.js';
 

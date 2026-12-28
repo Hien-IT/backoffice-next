@@ -1,4 +1,4 @@
-// Ported from directus/api/src/types/index.ts (subset: the types features 003, 004, 006, 009 and 011 use)
+// Ported from DR: api/src/types/index.ts (subset: the types features 003, 004, 006, 009 and 011 use)
 export * from './ast.js';
 export * from './auth.js';
 export * from './collection.js';

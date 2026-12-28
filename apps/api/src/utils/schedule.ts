@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/schedule.ts
+// Ported from DR: api/src/utils/schedule.ts
 import { CronJob, validateCronExpression } from 'cron';
 import { SynchronizedClock } from '../synchronization.js';
 

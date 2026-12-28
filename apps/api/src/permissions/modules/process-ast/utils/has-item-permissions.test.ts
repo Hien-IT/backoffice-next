@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/has-item-permissions.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/has-item-permissions.test.ts
 import type { Permission } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import { hasItemPermissions } from './has-item-permissions.js';

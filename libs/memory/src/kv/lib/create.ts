@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/kv/lib/create.ts
+// Ported from DR: packages/memory/src/kv/lib/create.ts
 import type { KvConfig } from '../types/config.js';
 import { KvLocal } from './local.js';
 import { KvRedis } from './redis.js';

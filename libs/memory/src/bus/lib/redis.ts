@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/bus/lib/redis.ts
+// Ported from DR: packages/memory/src/bus/lib/redis.ts
 import type { Redis } from 'ioredis';
 import {
 	bufferToUint8Array,

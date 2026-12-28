@@ -1,4 +1,16 @@
 <!--
+Sync Impact Report (3.6.1, 2026-12-29)
+- Version change: 3.6.0 → 3.6.1
+- Modified principles: I. Directus là nguồn tham chiếu, chỉ đọc: dòng ghi nguồn ở đầu file port đổi từ
+  `Ported from directus/<đường dẫn>` sang `Ported from DR: <đường dẫn>`, "DR" là Directus như Nguyên tắc IX. Nghĩa vụ
+  ghi đường dẫn file gốc giữ nguyên.
+- Added sections: không. Removed sections: không.
+- PATCH: đổi cách viết, không đổi quy định.
+- Lý do: chủ dự án (kiêm tech lead) chọn ngày 2026-12-29.
+- Templates: ✅ `.specify/templates/overrides/plan-template.md` (số phiên bản); spec, tasks, checklist template không
+  nhắc mục này. ✅ `tools/check-port-headers.mjs` và các test đọc dòng này.
+- Follow-up: spec, plan, tasks đã viết giữ cách ghi cũ.
+
 Sync Impact Report (3.6.0, 2026-12-24)
 - Version change: 3.5.0 → 3.6.0
 - Modified principles: VI. Kiến trúc: "FE hỗ trợ desktop và tablet (màn hình từ 768px)" thành "FE hỗ trợ desktop, tablet
@@ -279,7 +291,8 @@ Sync Impact Report (1.0.0)
 
 - KHÔNG ĐƯỢC sửa, xóa hay tạo file trong thư mục `directus/`.
 - ĐƯỢC copy code từ `directus/` sang `apps/` và `libs/`. File copy hoặc port PHẢI ghi đường dẫn
-  file gốc trong comment đầu file (ví dụ `// Ported from directus/api/src/services/items.ts`).
+  file gốc trong comment đầu file, tính từ thư mục `directus/` (ví dụ `// Ported from DR: api/src/services/items.ts`;
+  "DR" là Directus, xem Nguyên tắc IX).
 - Hành vi chuẩn là hành vi của Directus 11.17.4 (api 35.2.0, app 15.10.0). Khi spec không nói rõ,
   app mới PHẢI làm giống Directus.
 
@@ -563,4 +576,4 @@ này PHẢI giống Directus khi tính năng đó tắt.
 - Mỗi PR và mỗi lần review PHẢI kiểm tra tuân thủ. Vi phạm chỉ được chấp nhận khi ghi trong bảng
   "Complexity Tracking" của plan, có lý do và được tech lead duyệt.
 
-**Version**: 3.6.0 | **Ratified**: 2026-10-08 | **Last Amended**: 2026-12-24
+**Version**: 3.6.1 | **Ratified**: 2026-10-08 | **Last Amended**: 2026-12-29

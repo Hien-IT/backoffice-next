@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/vector2.ts
+// Ported from DR: app/src/utils/vector2.ts
 export class Vector2 {
 	x = 0;
 	y = 0;

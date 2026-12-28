@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/refresh-sidebar-detail.vue -->
+<!-- Ported from DR: app/src/views/private/components/refresh-sidebar-detail.vue -->
 <script setup lang="ts">
 // Backoffice: BoSelect with its label instead of `.type-label` + v-select (recipe Q-9); BoSelect values are strings,
 // so the intervals go through String/Number and "do not refresh" is the `none` item value (Reka Select items cannot

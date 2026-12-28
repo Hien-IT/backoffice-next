@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/group-detail/index.ts
+// Ported from DR: app/src/interfaces/group-detail/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceGroupDetail from './GroupDetail.vue';
 

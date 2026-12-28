@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/color/index.ts
+// Ported from DR: app/src/displays/color/index.ts
 import { defineDisplay } from '../types.ts';
 import DisplayColor from './DisplayColor.vue';
 

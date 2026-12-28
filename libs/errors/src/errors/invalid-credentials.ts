@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/invalid-credentials.ts
+// Ported from DR: packages/errors/src/errors/invalid-credentials.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export const InvalidCredentialsError: BackofficeErrorConstructor<void> = createError(

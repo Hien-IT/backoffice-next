@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/common/auth/login.test.ts (the REST part: GraphQL comes with feature 011,
+// Ported from DR: tests/blackbox/tests/common/auth/login.test.ts (the REST part: GraphQL comes with feature 011,
 // WebSockets are D-08), on parity(): the same request to both apps, tokens compared by their claims and kind
 // (normalizeJwt, normalizeSetCookie). Feature 003 adds the modes, payload errors, providers and the cross-use check.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

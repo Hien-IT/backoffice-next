@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-flows.ts
+// Ported from DR: app/src/composables/use-flows.ts
 // Backoffice: the result is a toast (notify) or the error dialog (showUnexpectedError) like DR (owner 2026-12-21; an
 // inline BoNotice under the page before, from D-45). useInjectRunManualFlow builds this
 // composable as a default when no screen provided one (FR-057, R10), so `header` and `presentation-links` run flows

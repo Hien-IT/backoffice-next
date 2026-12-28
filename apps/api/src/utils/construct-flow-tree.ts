@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/construct-flow-tree.ts
+// Ported from DR: api/src/utils/construct-flow-tree.ts
 import type { Flow, FlowRaw, Operation, OperationRaw } from '@backoffice/types';
 import { omit } from 'lodash-es';
 

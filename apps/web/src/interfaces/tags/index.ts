@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/tags/index.ts
+// Ported from DR: app/src/interfaces/tags/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceTags from './Tags.vue';
 

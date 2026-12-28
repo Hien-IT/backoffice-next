@@ -1,4 +1,4 @@
-// Ported from directus/packages/format-title/src/index.ts
+// Ported from DR: packages/format-title/src/index.ts
 import { capitalize } from './utils/capitalize.js';
 import { combine } from './utils/combine.js';
 import { decamelize } from './utils/decamelize.js';

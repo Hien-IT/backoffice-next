@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/collection-exists.ts
+// Ported from DR: api/src/middleware/collection-exists.ts
 /**
  * Check if requested collection exists, and save it to req.collection
  */

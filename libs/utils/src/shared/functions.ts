@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/functions.ts
+// Ported from DR: packages/utils/shared/functions.ts
 import type { FieldFunction } from '@backoffice/types';
 import { getDate, getDay, getWeek, parseISO } from 'date-fns';
 

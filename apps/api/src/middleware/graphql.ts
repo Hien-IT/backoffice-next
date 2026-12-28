@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/graphql.ts
+// Ported from DR: api/src/middleware/graphql.ts
 import { useEnv } from '@backoffice/env';
 import { InvalidPayloadError, InvalidQueryError, MethodNotAllowedError } from '@backoffice/errors';
 import type { GraphQLParams } from '../types/index.js';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/validate-batch.test.ts
+// Ported from DR: api/src/middleware/validate-batch.test.ts
 import { InvalidPayloadError } from '@backoffice/errors';
 import type { Request, Response } from 'express';
 import { beforeEach, expect, test, vi } from 'vitest';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/lang/set-language.ts
+// Ported from DR: app/src/lang/set-language.ts
 // Backoffice: only en-US and vi-VN are bundled (D-46). Another available language loads the en-US strings, and
 // `html[lang]` names the language actually loaded (spec "Ngôn ngữ"). The Backoffice overlay is merged on top.
 import { useCollectionsStore } from '../stores/collections.ts';

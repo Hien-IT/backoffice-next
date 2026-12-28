@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-relation.test.ts
+// Ported from DR: packages/utils/shared/get-relation.test.ts
 import type { Relation } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import { getRelation, getRelations, getRelationsForCollection } from './get-relation.js';

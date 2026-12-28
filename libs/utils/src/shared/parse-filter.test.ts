@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/parse-filter.test.ts
+// Ported from DR: packages/utils/shared/parse-filter.test.ts
 import type { Filter, Policy, User } from '@backoffice/types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseFilter } from './parse-filter.js';

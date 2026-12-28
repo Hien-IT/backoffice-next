@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/sequence/dialects/postgres.ts
+// Ported from DR: api/src/database/helpers/sequence/dialects/postgres.ts
 import type { Knex } from 'knex';
 import { AutoSequenceHelper } from '../types.js';
 

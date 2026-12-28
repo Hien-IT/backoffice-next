@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/list-o2m-tree-view/NestedDraggable.vue -->
+<!-- Ported from DR: app/src/interfaces/list-o2m-tree-view/NestedDraggable.vue -->
 <script setup lang="ts">
 // Backoffice: each level is a BoSortableList in `tree` mode (SortableList row menu recipe, D-60) sharing the
 // vuedraggable group `g1` as DR, so a mouse drag moves rows across levels (`added` / `removed` go to change());

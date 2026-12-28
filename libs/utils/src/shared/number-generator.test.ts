@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/number-generator.test.ts
+// Ported from DR: packages/utils/shared/number-generator.test.ts
 import { expect, test } from 'vitest';
 import { numberGenerator } from './number-generator.js';
 

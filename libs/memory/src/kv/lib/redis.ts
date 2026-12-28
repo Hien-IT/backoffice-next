@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/kv/lib/redis.ts
+// Ported from DR: packages/memory/src/kv/lib/redis.ts
 import { Redlock } from '@sesamecare-oss/redlock';
 import {
 	bufferToUint8Array,

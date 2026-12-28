@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-card-subtitle.vue -->
+<!-- Ported from DR: app/src/components/v-card-subtitle.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): template only, design-system Card recipe classes.
 </script>

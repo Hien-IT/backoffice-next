@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/components/export-sidebar-detail.test.ts
+// Ported from DR: app/src/views/private/components/export-sidebar-detail.test.ts
 // Backoffice: mounted on the fixture API (collection bo_content, 30 items) instead of mocked composables; the
 // InterfaceSystemFields stub becomes the field chips and the FieldList of the popover. Added: import (progress,
 // background, FAILED_VALIDATION dialog), download through fetch -> blob -> saveAs, save to the library, the lock to

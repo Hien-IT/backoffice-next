@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/schema/index.ts
+// Ported from DR: tests/blackbox/tests/db/schema/index.ts
 // Alias types
 export * as SchemaAlias from './alias';
 

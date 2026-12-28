@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/verify-session-jwt.ts
+// Ported from DR: api/src/utils/verify-session-jwt.ts
 import { InvalidCredentialsError } from '@backoffice/errors';
 import getDatabase from '../database/index.js';
 import type { DirectusTokenPayload } from '../types/index.js';

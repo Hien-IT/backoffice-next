@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/input-rich-text-md/input-rich-text-md.vue -->
+<!-- Ported from DR: app/src/interfaces/input-rich-text-md/input-rich-text-md.vue -->
 <script setup lang="ts">
 // Backoffice: EditorFrame recipe (BoEditorFrame: FIELD border, Reka toolbar with one Tab stop, the softLength counter
 // under the frame) with CodeMirror colors from codemirror-theme.css; the heading menu is a BoMenu, the table menu a

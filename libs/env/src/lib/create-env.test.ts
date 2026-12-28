@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/lib/create-env.test.ts
+// Ported from DR: packages/env/src/lib/create-env.test.ts
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { getConfigPath } from '../utils/get-config-path.js';

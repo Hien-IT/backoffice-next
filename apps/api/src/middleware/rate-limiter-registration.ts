@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/rate-limiter-registration.ts
+// Ported from DR: api/src/middleware/rate-limiter-registration.ts
 // Backoffice: the limiter is created on the first request, not at import, so the configuration is read after the
 // startup checks (research R11 of spec 004, like the login attempts limiter of feature 003).
 import { useEnv } from '@backoffice/env';

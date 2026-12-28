@@ -1,4 +1,4 @@
-// Ported from directus/app/src/sdk.ts
+// Ported from DR: app/src/sdk.ts
 // Backoffice: one client for every request (FR-001): the DR app also has an axios client (api.ts), whose
 // request queue and requests store are folded into the fetch wrapper below. The base URL is apiUrl of config.json
 // (the API may be on another origin), not the page URL.
@@ -10,7 +10,7 @@ import { useRequestsStore } from '../stores/requests.ts';
 
 export type SdkClient = DirectusClient<unknown> & AuthenticationClient<unknown> & RestClient<unknown>;
 
-// Ported from directus/app/src/api.ts
+// Ported from DR: app/src/api.ts
 export let requestQueue: PQueue = new PQueue({
 	concurrency: 5,
 	intervalCap: 5,

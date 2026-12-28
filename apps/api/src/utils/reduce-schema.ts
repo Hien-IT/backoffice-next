@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/reduce-schema.ts
+// Ported from DR: api/src/utils/reduce-schema.ts
 import type { SchemaOverview } from '@backoffice/types';
 import type { FieldMap } from '../permissions/modules/fetch-allowed-field-map/fetch-allowed-field-map.js';
 

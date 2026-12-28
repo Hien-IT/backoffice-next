@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/extract-required-dynamic-variable-context.ts
+// Ported from DR: api/src/permissions/utils/extract-required-dynamic-variable-context.ts
 import type { Permission } from '@backoffice/types';
 import { deepMap } from '@backoffice/utils';
 

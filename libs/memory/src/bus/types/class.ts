@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/bus/types/class.ts
+// Ported from DR: packages/memory/src/bus/types/class.ts
 export type MessageHandler<T = unknown> = (payload: T) => void;
 
 export interface Bus {

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-revision-fields.ts
+// Ported from DR: app/src/utils/get-revision-fields.ts
 import type { Field } from '@directus/types';
 import { isDateCreated, isDateUpdated, isHidden, isRelational, isUserCreated, isUserUpdated } from './field-utils.ts';
 

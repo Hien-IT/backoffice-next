@@ -1,4 +1,4 @@
-// Ported from directus/app/src/panels/meter/index.ts
+// Ported from DR: app/src/panels/meter/index.ts
 // Backoffice: no preview SVG (D-110); definePanel is the identity helper of ../types.ts.
 import { definePanel } from '../types.ts';
 import PanelMeter from './PanelMeter.vue';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/get-ast-from-query/lib/parse-fields.ts
+// Ported from DR: api/src/database/get-ast-from-query/lib/parse-fields.ts
 import { REGEX_BETWEEN_PARENS } from '@backoffice/constants';
 import type { Accountability, Query, Relation, SchemaOverview } from '@backoffice/types';
 import { getRelation, getRelationType, parseFilterFunctionPath } from '@backoffice/utils';

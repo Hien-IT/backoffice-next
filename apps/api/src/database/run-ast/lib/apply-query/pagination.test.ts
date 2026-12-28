@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/pagination.test.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/pagination.test.ts
 import knex from 'knex';
 import { expect, test, vi } from 'vitest';
 import { Client_SQLite3 } from './mock.js';

@@ -1,4 +1,4 @@
-// Ported from directus/tests/e2e/tests/endpoints/files/files.test.ts
+// Ported from DR: tests/e2e/tests/endpoints/files/files.test.ts
 // Backoffice (research R7 of spec 007): the repo has no harness of directus/tests/e2e; the assertions run unchanged
 // against each app (the SDK calls become fetch), on `local` and, like `options.extras.minio`, on the `s3` location.
 // The fixture is tests/parity/fixtures/assets/files-image.jpg (directus/tests/e2e/tests/endpoints/files/image.jpg).

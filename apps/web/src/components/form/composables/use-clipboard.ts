@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-clipboard.ts
+// Ported from DR: app/src/composables/use-clipboard.ts
 // Backoffice: the app has no snackbar notifications yet (feature 018), so `notify` is not called; the copy and paste
 // still work and the functions keep their return values. `message` is kept for callers ported later.
 import { computed } from 'vue';

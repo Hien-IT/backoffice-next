@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/create-default-accountability.ts
+// Ported from DR: api/src/permissions/utils/create-default-accountability.ts
 import type { Accountability } from '@backoffice/types';
 
 export function createDefaultAccountability(overrides?: Partial<Accountability>): Accountability {

@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/node/utils/generate-extensions-entrypoint.ts
+// Ported from DR: packages/extensions/src/node/utils/generate-extensions-entrypoint.ts
 import path from 'path';
 import { isIn, isTypeIn, pluralize } from '@backoffice/utils';
 import { pathToRelativeUrl } from '@backoffice/utils/node';

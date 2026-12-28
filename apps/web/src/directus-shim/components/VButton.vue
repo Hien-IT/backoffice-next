@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-button.vue -->
+<!-- Ported from DR: app/src/components/v-button.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): wraps BoButton (extended with size, square, shape, outlined, dashed, active,
 // align, the status variants and the `loading` slot). `kind`/`secondary`/`warning`/`danger` map to the BoButton

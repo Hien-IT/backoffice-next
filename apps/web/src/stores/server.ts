@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/server.ts
+// Ported from DR: app/src/stores/server.ts
 // Backoffice: requests go through the SDK client; mcp_enabled and ai_enabled stay false (D-17, Principle XI) and
 // extensions is read for app extensions (spec 020, FR-079). `files` is read from feature 013 (upload accept lists, FR-053), `uploads` from feature 015 (TUS,
 // chunk size and upload concurrency, FR-022).

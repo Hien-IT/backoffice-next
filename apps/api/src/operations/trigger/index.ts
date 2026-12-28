@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/trigger/index.ts
+// Ported from DR: api/src/operations/trigger/index.ts
 import { defineOperationApi } from '../define-operation-api.js';
 import { optionToObject } from '@backoffice/utils';
 import { omit } from 'lodash-es';

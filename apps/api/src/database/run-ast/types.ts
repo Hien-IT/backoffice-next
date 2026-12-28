@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/types.ts
+// Ported from DR: api/src/database/run-ast/types.ts
 import type { Knex } from 'knex';
 import type { AST } from '../../types/ast.js';
 

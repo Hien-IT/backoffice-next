@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/url.ts
+// Ported from DR: api/src/utils/url.ts
 import { URL } from 'url';
 
 export class Url {

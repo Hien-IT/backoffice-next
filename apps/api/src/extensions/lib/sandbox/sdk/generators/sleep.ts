@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/sdk/generators/sleep.ts
+// Ported from DR: api/src/extensions/lib/sandbox/sdk/generators/sleep.ts
 import { setTimeout } from 'node:timers/promises';
 import type { ExtensionSandboxRequestedScopes } from '@backoffice/extensions';
 import type { Reference } from 'isolated-vm';

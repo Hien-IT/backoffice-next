@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-theme/index.ts
+// Ported from DR: app/src/interfaces/_system/system-theme/index.ts
 // Backoffice: the component is loaded on first use, so the DR theme data (theme-presets.json) and the preview
 // stay out of the main chunk (research R10).
 import { defineAsyncComponent } from 'vue';

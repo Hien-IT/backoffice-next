@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/color/color.test.ts
+// Ported from DR: app/src/displays/color/color.test.ts
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { i18n } from '../../lang/index.ts';

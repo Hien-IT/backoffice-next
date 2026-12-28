@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/extensions/components/extension-item-options.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/extensions/components/extension-item-options.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-41): a BoMenu on a `more_vert` icon button. A disabled menu item cannot show a tooltip
 // (Reka skips it), so the locked reasons (`enabled_dev_tooltip`, `uninstall_locked`) are its title attribute.

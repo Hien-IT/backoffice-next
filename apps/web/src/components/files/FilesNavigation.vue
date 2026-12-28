@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/files-navigation.vue; Ported from directus/app/src/views/private/components/files-navigation-folder.vue -->
+<!-- Ported from DR: app/src/views/private/components/files-navigation.vue; Ported from DR: app/src/views/private/components/files-navigation-folder.vue -->
 <script setup lang="ts">
 // Backoffice: recipe layout-patterns §11 (Q-13), rendered in the `navigation` slot of AppSidebar like the Content tree
 // (Clarifications Q3). files-navigation-folder.vue's recursion is flattened into rows with `aria-level`, walked with the

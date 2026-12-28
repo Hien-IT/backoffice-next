@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-collections-translations/utils.test.ts
+// Ported from DR: app/src/interfaces/_system/system-collections-translations/utils.test.ts
 import type { Field, Relation } from '@directus/types';
 import { describe, expect, test } from 'vitest';
 import { detectTranslationConfigs, isFieldEligibleForTranslations } from './utils.ts';

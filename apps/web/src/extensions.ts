@@ -1,4 +1,4 @@
-// Ported from directus/app/src/extensions.ts
+// Ported from DR: app/src/extensions.ts
 // Backoffice (spec 020, FR-060..FR-069): the app bundle comes from the API of config.json in development too (the
 // import map of index.html resolves its shared dependencies, research R4); the registries are the id lookups of
 // 013/017/018 with register* added; theme extensions are not registered (D-135, `themes` stays empty).

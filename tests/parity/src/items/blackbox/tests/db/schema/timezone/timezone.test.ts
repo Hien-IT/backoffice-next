@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/schema/timezone/timezone.test.ts
+// Ported from DR: tests/blackbox/tests/db/schema/timezone/timezone.test.ts
 import { getUrl } from '@common/config';
 import {
 	ClearCaches,

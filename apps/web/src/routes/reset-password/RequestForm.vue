@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/routes/reset-password/request.vue -->
+<!-- Ported from DR: app/src/routes/reset-password/request.vue -->
 <script setup lang="ts">
 // Backoffice: the email field has a visible label (FR-067); the sent notice has a second line telling to ask an
 // administrator for the link, as the system sends no email (FR-052, D-42); requests go through the SDK.

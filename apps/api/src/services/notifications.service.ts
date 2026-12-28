@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/notifications.ts
+// Ported from DR: api/src/services/notifications.ts
 // Backoffice: no mail (Principle X, spec FR-042, D-33): sendEmail decides like DR whether the recipient gets a
 // mail, then writes a warning instead of rendering and sending it. Gone with it: md, Url, fetchRolesTree,
 // fetchGlobalAccess, MailService and the EMAIL_* settings, until feature 010.

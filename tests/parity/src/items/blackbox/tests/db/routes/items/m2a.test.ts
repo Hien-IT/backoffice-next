@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/m2a.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/m2a.test.ts
 import { randomUUID } from 'node:crypto';
 import config, { getUrl } from '@common/config';
 import { CreateItem, ReadItem } from '@common/functions';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/drawer-collection.vue -->
+<!-- Ported from DR: app/src/views/private/components/drawer-collection.vue -->
 <script setup lang="ts">
 // Backoffice: the layout of the collection preset (FR-029, D-58 lifted), rendered from the layout registry like
 // CollectionRoute. The temporary preset (FR-019) is never written. No layout options in the drawer, as DR

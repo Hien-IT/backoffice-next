@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/dialects/mysql.ts
+// Ported from DR: api/src/database/helpers/schema/dialects/mysql.ts
 import assert from 'node:assert';
 import { useEnv } from '@backoffice/env';
 import { toArray } from '@backoffice/utils';

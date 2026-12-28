@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/presets/collection/components/presets-info-sidebar-detail.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/presets/collection/components/presets-info-sidebar-detail.vue -->
 <script setup lang="ts">
 // Backoffice: a `dl` in the SidebarDetail section like RoleInfoSidebarDetail. The request is apiFetch (the SDK keeps
 // only `data` and drops `meta`); errors open the error dialog (showUnexpectedError, D-66).

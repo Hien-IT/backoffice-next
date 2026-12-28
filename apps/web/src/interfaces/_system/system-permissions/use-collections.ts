@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-permissions/add-collection/use-collections.ts
+// Ported from DR: app/src/interfaces/_system/system-permissions/add-collection/use-collections.ts
 // Backoffice: isSystemCollection from get-item-route.ts (@directus/system-data is not a dependency of apps/web).
 import { orderBy } from 'lodash-es';
 import type { MaybeRefOrGetter } from 'vue';

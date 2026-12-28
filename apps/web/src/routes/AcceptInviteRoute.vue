@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/routes/accept-invite.vue -->
+<!-- Ported from DR: app/src/routes/accept-invite.vue -->
 <script setup lang="ts">
 // Backoffice: fields have visible labels (FR-067) and the password autocomplete is new-password (DR: password);
 // a token that is not a JWT leaves the email empty instead of throwing while rendering, the form still posts and the

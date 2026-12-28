@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/commands/database/install.ts
+// Ported from DR: api/src/cli/commands/database/install.ts
 import getDatabase from '../../../database/index.js';
 import installSeeds from '../../../database/seeds/run.js';
 import { useLogger } from '../../../logger/index.js';

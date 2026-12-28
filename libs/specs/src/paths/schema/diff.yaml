@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/schema/diff.yaml
+# Ported from DR: packages/specs/src/paths/schema/diff.yaml
 post:
   summary: Retrieve Schema Difference
   description:

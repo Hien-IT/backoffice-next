@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/server.ts (GET /server/info, /server/health, /server/specs/oas,
+// Ported from DR: api/src/controllers/server.ts (GET /server/info, /server/health, /server/specs/oas,
 // /server/specs/graphql/:scope?, POST /server/setup).
 import { useEnv } from '@backoffice/env';
 import { ErrorCode, ForbiddenError, isBackofficeError, RouteNotFoundError } from '@backoffice/errors';

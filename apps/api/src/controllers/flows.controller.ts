@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/flows.ts
+// Ported from DR: api/src/controllers/flows.ts
 // Backoffice: one Nest handler per DR route, in the same order (research R3 of spec 009); validateBatch runs
 // through runMiddleware, useCollection('directus_flows') is applied in app.module.ts, `next()` to `respond` is
 // respond(). Express 5 has no regular expression route parameters, so the trigger handlers check the uuid themselves.

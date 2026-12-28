@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-schema.ts (getSchema with the in-memory cache, the shared
+// Ported from DR: api/src/utils/get-schema.ts (getSchema with the in-memory cache, the shared
 // `schemaCache--preparing` lock and the `schemaCache--done` bus message, and getDatabaseSchema). Relations are read
 // by read-relations.ts (no ItemsService, feature 001).
 import { useEnv } from '@backoffice/env';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-permissions/permissions-toggle.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-permissions/permissions-toggle.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-23): the chip is a menu button (BoMenu) showing the action, with the level as its accessible
 // name and `title` (DR tooltip) and as an icon: all `check`, custom `rule`, none `block`; an app-minimal chip with

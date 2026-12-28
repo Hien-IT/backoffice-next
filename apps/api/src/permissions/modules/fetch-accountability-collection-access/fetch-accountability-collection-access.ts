@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/fetch-accountability-collection-access/fetch-accountability-collection-access.ts
+// Ported from DR: api/src/permissions/modules/fetch-accountability-collection-access/fetch-accountability-collection-access.ts
 import {
 	BACKOFFICE_PERMISSION_ACTIONS,
 	type BackofficePermissionsAction,

@@ -17,7 +17,7 @@ function src(files: Record<string, string>) {
 
 test('comments, tests and lowercase identifiers are fine', () => {
 	const root = src({
-		'a.ts': "// Ported from directus/app/src/a.ts (Directus)\nconst url = 'https://docs.directus.io'; // like Directus",
+		'a.ts': "// Ported from DR: app/src/a.ts (Directus)\nconst url = 'https://docs.directus.io'; // like Directus",
 		'B.vue': "<!-- Ported from Directus -->\n<template><p>{{ $t('x') }}</p></template>",
 		'c.css': '/* Directus look */ .a {}',
 		'd.test.ts': "expect('Directus')",

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-snapshot.test.ts
+// Ported from DR: api/src/utils/get-snapshot.test.ts
 import type { SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { beforeEach, describe, expect, type Mock, test, vi } from 'vitest';

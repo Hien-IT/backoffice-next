@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-column-widths.ts
+// Ported from DR: app/src/composables/use-column-widths.ts
 import { useEventListener, useLocalStorage } from '@vueuse/core';
 import { type MaybeRefOrGetter, ref } from 'vue';
 

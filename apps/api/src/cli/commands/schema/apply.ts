@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/commands/schema/apply.ts
+// Ported from DR: api/src/cli/commands/schema/apply.ts
 import { promises as fs } from 'fs';
 import path from 'path';
 import type { Snapshot, SnapshotDiff } from '@backoffice/types';

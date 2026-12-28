@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/context-has-dynamic-variables.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/context-has-dynamic-variables.test.ts
 import { beforeEach, expect, test } from 'vitest';
 import type { DynamicVariableContext } from '../../../utils/extract-required-dynamic-variable-context.js';
 import { contextHasDynamicVariables } from './context-has-dynamic-variables.js';

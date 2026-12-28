@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/server/health.test.ts (public user; the admin and logged-in
+// Ported from DR: tests/blackbox/tests/db/routes/server/health.test.ts (public user; the admin and logged-in
 // variants are in permissions/server-routes.test.ts; the GraphQL part waits for 011).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { compose, redisDown, redisUp } from '../docker.js';

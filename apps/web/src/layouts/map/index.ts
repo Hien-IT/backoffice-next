@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/map/index.ts
+// Ported from DR: app/src/layouts/map/index.ts
 // Backoffice: no `useAiToolsStore().onSystemToolResult` refresh (D-70, no AI tools); `useSync` of @directus/composables
 // is a local writable computed (same get/emit); the components are async so MapLibre, Mapbox Draw and the geocoder stay
 // out of the entry chunk (the registry imports every layout index eagerly, SC-012).

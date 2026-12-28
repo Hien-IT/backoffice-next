@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/roles/collection.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/roles/collection.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US4-1, recipe Q-2): BoTable with the DR headers and requests; the create button is a
 // BoButton link. BoTextOverflow has no `highlight` yet, so the search match is marked here (v-highlight: every match,

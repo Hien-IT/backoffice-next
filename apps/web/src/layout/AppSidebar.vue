@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/module-bar.vue -->
+<!-- Ported from DR: app/src/views/private/components/module-bar.vue -->
 <script setup lang="ts">
 // Backoffice: the TailAdmin sidebar (design-system layout-patterns §2, D-52) holding the DR module bar and the
 // module navigation in one column, in the manner of the Arc browser sidebar and the owner's mock-up (2026-10-22, D-157):

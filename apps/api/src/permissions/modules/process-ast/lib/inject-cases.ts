@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/lib/inject-cases.ts
+// Ported from DR: api/src/permissions/modules/process-ast/lib/inject-cases.ts
 import type { Permission } from '@backoffice/types';
 import { uniq } from 'lodash-es';
 import type { AST, FieldNode, FunctionFieldNode, NestedCollectionNode } from '../../../../types/ast.js';

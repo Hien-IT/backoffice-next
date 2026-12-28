@@ -1,4 +1,4 @@
-// Ported from directus/api/src/logger/redact-query.test.ts
+// Ported from DR: api/src/logger/redact-query.test.ts
 import { REDACTED_TEXT } from '@backoffice/utils';
 import { expect, test } from 'vitest';
 import { redactQuery } from './redact-query.js';

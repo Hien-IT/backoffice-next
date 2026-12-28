@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20230401A-update-material-icons.ts
+// Ported from DR: api/src/database/migrations/20230401A-update-material-icons.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';
 

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/flows/components/arrows/lib/find-best-position.ts
+// Ported from DR: app/src/modules/settings/routes/flows/components/arrows/lib/find-best-position.ts
 import { GRID_SIZE, PANEL_HEIGHT, PANEL_WIDTH } from '../../../constants.ts';
 import type { Panel } from '../types.ts';
 import { isPointInPanel } from '../utils/is-point-in-panel.ts';

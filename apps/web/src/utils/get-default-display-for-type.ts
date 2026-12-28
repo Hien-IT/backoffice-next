@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-default-display-for-type.ts
+// Ported from DR: app/src/utils/get-default-display-for-type.ts
 import type { Type } from '@directus/types';
 
 const defaultDisplayMap: Record<Type, string> = {

@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/cache/lib/multi.ts
+// Ported from DR: packages/memory/src/cache/lib/multi.ts
 import { processId } from '@backoffice/utils/node';
 import { type Bus, createBus } from '../../bus/index.js';
 import type { Lock } from '../../kv/types/lock.js';

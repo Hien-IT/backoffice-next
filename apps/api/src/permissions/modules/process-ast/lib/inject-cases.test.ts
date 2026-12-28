@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/lib/inject-cases.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/lib/inject-cases.test.ts
 import type { DeepPartial, Permission } from '@backoffice/types';
 import { beforeAll, expect, test, vi } from 'vitest';
 import type { AST } from '../../../../types/ast.js';

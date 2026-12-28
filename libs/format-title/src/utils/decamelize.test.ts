@@ -1,4 +1,4 @@
-// Ported from directus/packages/format-title/src/utils/decamelize.test.ts
+// Ported from DR: packages/format-title/src/utils/decamelize.test.ts
 import { expect, test } from 'vitest';
 import { decamelize } from './decamelize.js';
 

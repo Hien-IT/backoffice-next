@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-versioned-hash.test.ts
+// Ported from DR: api/src/utils/get-versioned-hash.test.ts
 import { describe, expect, test, vi } from 'vitest';
 import { getVersionedHash } from './get-versioned-hash.js';
 

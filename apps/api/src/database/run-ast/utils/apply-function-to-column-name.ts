@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/apply-function-to-column-name.ts
+// Ported from DR: api/src/database/run-ast/utils/apply-function-to-column-name.ts
 import { REGEX_BETWEEN_PARENS } from '@backoffice/constants';
 
 /**

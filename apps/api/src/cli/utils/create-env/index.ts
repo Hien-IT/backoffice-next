@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/utils/create-env/index.ts
+// Ported from DR: api/src/cli/utils/create-env/index.ts
 import fs from 'fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

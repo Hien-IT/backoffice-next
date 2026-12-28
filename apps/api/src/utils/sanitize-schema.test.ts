@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/sanitize-schema.test.ts
+// Ported from DR: api/src/utils/sanitize-schema.test.ts
 import type { Column } from '@backoffice/schema';
 import type { Field, Relation, SnapshotSystemField } from '@backoffice/types';
 import { describe, expect, test } from 'vitest';

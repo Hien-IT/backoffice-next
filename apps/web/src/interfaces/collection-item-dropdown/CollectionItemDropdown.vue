@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/collection-item-dropdown/collection-item-dropdown.vue -->
+<!-- Ported from DR: app/src/interfaces/collection-item-dropdown/collection-item-dropdown.vue -->
 <script setup lang="ts">
 // Backoffice: v-list-item is a field-styled row whose main control is a native button stretched over the row, the
 // deselect button (v-remove, BoRemove) is a sibling; v-prevent-focusout is not needed (drawers are portals). unexpectedError

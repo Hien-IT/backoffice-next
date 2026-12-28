@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail.vue; Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-actions.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail.vue; Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-actions.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-22, spec 016 US3): BoDrawer (wide) with the simple mode (interface cards, a search in the header)
 // or the advanced mode (tabs, a save icon button in the header: field-detail-advanced-actions.vue). D-97: a field that

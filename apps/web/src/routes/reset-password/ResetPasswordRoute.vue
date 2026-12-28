@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/routes/reset-password/reset-password.vue -->
+<!-- Ported from DR: app/src/routes/reset-password/reset-password.vue -->
 <script setup lang="ts">
 import { useHead } from '@unhead/vue';
 import { computed } from 'vue';

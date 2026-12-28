@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/components/flow.yaml
+# Ported from DR: packages/specs/src/components/flow.yaml
 type: object
 properties:
   id:

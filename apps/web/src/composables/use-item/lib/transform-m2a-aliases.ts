@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-item/lib/transform-m2a-aliases.ts
+// Ported from DR: app/src/composables/use-item/lib/transform-m2a-aliases.ts
 import type { M2AAliasMap } from './get-graphql-query-fields.ts';
 
 /**

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/test-utils/database.ts
+// Ported from DR: api/src/test-utils/database.ts
 /**
  * Database mocking utilities for service tests
  * Provides simplified mocks for src/database/index module used in service testing

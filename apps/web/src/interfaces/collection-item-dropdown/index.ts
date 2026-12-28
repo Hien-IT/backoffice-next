@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/collection-item-dropdown/index.ts
+// Ported from DR: app/src/interfaces/collection-item-dropdown/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceSimpleDropdownM2o from './CollectionItemDropdown.vue';
 

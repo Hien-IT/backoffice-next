@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/sanitize-query.ts
+// Ported from DR: api/src/utils/sanitize-query.ts
 import { useEnv } from '@backoffice/env';
 import { InvalidQueryError } from '@backoffice/errors';
 import type { Accountability, Aggregate, Query, SchemaOverview } from '@backoffice/types';

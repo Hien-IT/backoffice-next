@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/specifications.test.ts
+// Ported from DR: api/src/services/specifications.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Accountability } from '@backoffice/types';
 import type { Knex } from 'knex';

@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/utils/cache-clear.yaml
+# Ported from DR: packages/specs/src/paths/utils/cache-clear.yaml
 post:
   summary: Clear Cache
   description: Resets both the data and schema cache of Backoffice.

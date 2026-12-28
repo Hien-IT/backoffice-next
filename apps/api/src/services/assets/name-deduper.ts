@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/assets/name-deduper.ts
+// Ported from DR: api/src/services/assets/name-deduper.ts
 import sanitize from 'sanitize-filename';
 
 const DEFAULT_GROUP = Symbol('undefined');

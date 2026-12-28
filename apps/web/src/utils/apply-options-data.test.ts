@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/apply-options-data.test.ts
+// Ported from DR: packages/utils/shared/apply-options-data.test.ts
 // Backoffice: runs the DR test against the installed @directus/utils (spec 018 FR-053, release-gate CHK051).
 import { describe, expect, it } from 'vitest';
 import { applyOptionsData, optionToObject, optionToString } from '@directus/utils';

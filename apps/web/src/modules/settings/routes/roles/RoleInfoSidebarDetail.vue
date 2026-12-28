@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/roles/role-info-sidebar-detail.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/roles/role-info-sidebar-detail.vue -->
 <script setup lang="ts">
 // Backoffice: a `dl` in the SidebarDetail section like UserInfoSidebarDetail (015); the copy button is a named icon
 // button (an unnamed clickable icon in DR) and reports the result through the notice toast of useClipboard (D-172).

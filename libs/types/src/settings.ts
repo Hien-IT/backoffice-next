@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/settings.ts (subset: OwnerInformation, feature 010; SettingsModuleBarModule,
+// Ported from DR: packages/types/src/settings.ts (subset: OwnerInformation, feature 010; SettingsModuleBarModule,
 // SettingsModuleBarLink, feature 021 for the ported migration 20250224A)
 export type OwnerInformation = {
 	project_owner: string | null;

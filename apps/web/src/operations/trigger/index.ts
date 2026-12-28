@@ -1,4 +1,4 @@
-// Ported from directus/app/src/operations/trigger/index.ts
+// Ported from DR: app/src/operations/trigger/index.ts
 import { defineOperationApp, type OperationField } from '../types.ts';
 import { useFlowsStore } from '../../stores/flows.ts';
 

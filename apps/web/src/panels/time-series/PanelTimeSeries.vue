@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/panels/time-series/panel-time-series.vue -->
+<!-- Ported from DR: app/src/panels/time-series/panel-time-series.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-047..FR-050, recipe Q-35): ApexCharts loaded lazily (loadApexCharts) with an unmount/race
 // guard; DR theme variables replaced by the chart theme tokens (THEME, D-108 default color); animations stay off

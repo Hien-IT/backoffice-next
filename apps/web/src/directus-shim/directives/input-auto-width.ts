@@ -1,4 +1,4 @@
-// Ported from directus/app/src/directives/input-auto-width.ts
+// Ported from DR: app/src/directives/input-auto-width.ts
 import type { Directive } from 'vue';
 
 interface AutoWidthElement extends HTMLInputElement {

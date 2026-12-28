@@ -1,3 +1,3 @@
-// Ported from directus/packages/memory/src/kv/types/index.ts
+// Ported from DR: packages/memory/src/kv/types/index.ts
 export type * from './class.js';
 export type * from './config.js';

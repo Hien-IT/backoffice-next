@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/modules/list/types/list-query.ts
+// Ported from DR: packages/extensions-registry/src/modules/list/types/list-query.ts
 import type { EXTENSION_TYPES } from '@backoffice/constants';
 
 // Backoffice: @backoffice/types has no extension types; the same union as @directus/types ExtensionType.

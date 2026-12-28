@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/files/lib/extract-metadata.ts
+// Ported from DR: api/src/services/files/lib/extract-metadata.ts
 import type { File } from '@backoffice/types';
 import { SUPPORTED_IMAGE_METADATA_FORMATS } from '../../../constants.js';
 import { getStorage } from '../../../storage/index.js';

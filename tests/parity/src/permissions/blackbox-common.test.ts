@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/common/common.test.ts (createRole() and createUser(), 7 cases), feature 004
+// Ported from DR: tests/blackbox/common/common.test.ts (createRole() and createUser(), 7 cases), feature 004
 // FR-100.
 // Backoffice: each case runs at each app with fixtures made through that app's API (scenario()), then the two
 // answers are compared; names carry the app so the two fixtures do not collide, the assertions of the blackbox test

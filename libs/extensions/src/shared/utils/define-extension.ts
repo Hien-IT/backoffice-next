@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/shared/utils/define-extension.ts
+// Ported from DR: packages/extensions/src/shared/utils/define-extension.ts
 // Backoffice: API side helpers only; the app helpers (defineInterface, defineDisplay...) live in the web app's
 // `@directus/extensions-sdk` shared module (feature 020, contracts/web.md §3).
 import type { EndpointConfig, HookConfig, OperationApiConfig } from '../types/index.js';

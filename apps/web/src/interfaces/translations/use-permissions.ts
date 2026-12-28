@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/index.ts
+// Ported from DR: app/src/composables/use-permissions/index.ts
 // Backoffice: only `itemPermissions` (saveAllowed, deleteAllowed, fields) that translation-form.vue reads, on the
 // permissions store (/permissions/me). Same rules as use-permissions/item (get-fields.ts, is-action-allowed.ts) and
 // lib/is-save-allowed.ts. shortcut: /permissions/me/<collection>/<pk> is not in contracts/api-calls.md, so a `partial`

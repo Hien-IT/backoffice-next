@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-permissions/detail/components/app-minimal.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-permissions/detail/components/app-minimal.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-23): a divider line, the warning BoNotice and the read-only values in a `pre`.
 import BoNotice from '../../../../components/BoNotice.vue';

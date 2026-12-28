@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-notice.vue -->
+<!-- Ported from DR: app/src/components/v-notice.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): v-notice on BoNotice. `icon` true or null = the icon of the type, false hides it;
 // the title slot is the heading line. `multiline` and `indentContent` are accepted: BoNotice always wraps and puts the

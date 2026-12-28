@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/insights/routes/dashboard.vue (tile slot); Ported from directus/app/src/components/v-workspace-tile.vue (header) -->
+<!-- Ported from DR: app/src/modules/insights/routes/dashboard.vue (tile slot); Ported from DR: app/src/components/v-workspace-tile.vue (header) -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-020, FR-021, FR-106, recipe Q-34): one dashboard tile. The header (icon in the panel color,
 // name, note) is drawn here instead of BoWorkspaceTile's, whose header keeps the flows look; the note is an icon button

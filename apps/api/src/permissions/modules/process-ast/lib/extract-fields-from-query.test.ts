@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/lib/extract-fields-from-query.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/lib/extract-fields-from-query.test.ts
 import type { DeepPartial, Query, SchemaOverview } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import { extractFieldsFromQuery } from './extract-fields-from-query.js';

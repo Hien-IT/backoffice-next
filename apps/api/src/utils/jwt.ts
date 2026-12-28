@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/jwt.ts
+// Ported from DR: api/src/utils/jwt.ts
 import { InvalidTokenError, ServiceUnavailableError, TokenExpiredError } from '@backoffice/errors';
 import jwt from 'jsonwebtoken';
 import type { DirectusTokenPayload } from '../types/index.js';

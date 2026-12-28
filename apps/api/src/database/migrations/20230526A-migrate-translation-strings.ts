@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20230526A-migrate-translation-strings.ts
+// Ported from DR: api/src/database/migrations/20230526A-migrate-translation-strings.ts
 import { randomUUID } from 'node:crypto';
 import type { Knex } from 'knex';
 import { set } from 'lodash-es';

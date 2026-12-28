@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210626A-change-filesize-bigint.ts
+// Ported from DR: api/src/database/migrations/20210626A-change-filesize-bigint.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';
 

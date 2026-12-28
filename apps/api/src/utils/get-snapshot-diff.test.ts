@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-snapshot-diff.test.ts
+// Ported from DR: api/src/utils/get-snapshot-diff.test.ts
 import type { Snapshot } from '@backoffice/types';
 import { describe, expect, test, vi } from 'vitest';
 import { getSnapshotDiff } from './get-snapshot-diff.js';

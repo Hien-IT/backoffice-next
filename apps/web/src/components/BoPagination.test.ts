@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-pagination.test.ts
+// Ported from DR: app/src/components/v-pagination.test.ts
 // Backoffice: page buttons are found by their number text (no `.page` class); recipe Q-2 cases added.
 import { mount } from '@vue/test-utils';
 import { describe, expect, test } from 'vitest';

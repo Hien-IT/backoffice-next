@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210907A-webhooks-collections-not-null.ts
+// Ported from DR: api/src/database/migrations/20210907A-webhooks-collections-not-null.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';
 

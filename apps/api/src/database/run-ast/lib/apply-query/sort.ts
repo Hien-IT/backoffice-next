@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/sort.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/sort.ts
 import type { Aggregate, Relation, SchemaOverview } from '@backoffice/types';
 import { getRelationInfo } from '@backoffice/utils';
 import type { Knex } from 'knex';

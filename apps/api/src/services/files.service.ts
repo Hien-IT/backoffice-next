@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/files.ts
+// Ported from DR: api/src/services/files.ts
 import type { Readable } from 'node:stream';
 import { PassThrough as PassThroughStream, Transform as TransformStream } from 'node:stream';
 import zlib from 'node:zlib';

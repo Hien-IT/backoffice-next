@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/components/file-preview-replace.test.ts (behaviour), with our components:
+// Ported from DR: app/src/views/private/components/file-preview-replace.test.ts (behaviour), with our components:
 // the replace button opens the upload dialog for this file and emits `replace` after the upload.
 import { enableAutoUnmount, flushPromises, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';

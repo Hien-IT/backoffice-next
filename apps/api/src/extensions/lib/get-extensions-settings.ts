@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/get-extensions-settings.ts
+// Ported from DR: api/src/extensions/lib/get-extensions-settings.ts
 // Backoffice: the rows are read and created inside the extensions settings lock (research R6, R-58).
 import { randomUUID } from 'node:crypto';
 import { useEnv } from '@backoffice/env';

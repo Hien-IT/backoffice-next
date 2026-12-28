@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/split-fields.ts
+// Ported from DR: api/src/utils/split-fields.ts
 import { InvalidQueryError } from '@backoffice/errors';
 
 /**

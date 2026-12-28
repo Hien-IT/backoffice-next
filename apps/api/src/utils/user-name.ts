@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/user-name.ts
+// Ported from DR: api/src/utils/user-name.ts
 import type { User } from '@backoffice/types';
 
 export function userName(user: Partial<User>): string {

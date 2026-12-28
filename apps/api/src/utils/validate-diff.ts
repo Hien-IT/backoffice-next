@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/validate-diff.ts
+// Ported from DR: api/src/utils/validate-diff.ts
 import { InvalidPayloadError } from '@backoffice/errors';
 import type { SnapshotDiffWithHash, SnapshotWithHash } from '@backoffice/types';
 import { DiffKind } from '@backoffice/types';

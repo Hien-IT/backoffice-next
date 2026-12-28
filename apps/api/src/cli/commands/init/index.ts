@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/commands/init/index.ts
+// Ported from DR: api/src/cli/commands/init/index.ts
 import { randomUUID } from 'node:crypto';
 import chalk from 'chalk';
 import inquirer from 'inquirer';

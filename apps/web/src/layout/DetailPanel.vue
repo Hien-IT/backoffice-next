@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/private-view/components/private-view-sidebar.vue -->
+<!-- Ported from DR: app/src/views/private/private-view/components/private-view-sidebar.vue -->
 <script setup lang="ts">
 // Backoffice: the right detail panel of design-system layout-patterns (L-4, D-52). No accordion of sidebar details or
 // AI panel (D-45, D-41). Owner 2026-10-20: a popover under its page header toggle on every screen, instead of the

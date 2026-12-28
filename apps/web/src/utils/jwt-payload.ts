@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/jwt-payload.ts
+// Ported from DR: app/src/utils/jwt-payload.ts
 export function jwtPayload(token: string): any {
 	const payloadBase64 = token.split('.')[1];
 

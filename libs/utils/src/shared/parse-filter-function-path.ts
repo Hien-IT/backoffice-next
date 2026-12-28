@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/parse-filter-function-path.ts
+// Ported from DR: packages/utils/shared/parse-filter-function-path.ts
 /**
  * Parse count(a.b.c) as a.b.count(c) and a.b.count(c.d) as a.b.c.count(d)
  */

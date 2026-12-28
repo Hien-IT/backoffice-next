@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/collection-item-multiple-dropdown/collection-item-multiple-dropdown.vue -->
+<!-- Ported from DR: app/src/interfaces/collection-item-multiple-dropdown/collection-item-multiple-dropdown.vue -->
 <script setup lang="ts">
 // Backoffice: `api.get` (axios) -> `sdk` (FR-001); Draggable + v-list rows -> BoSortableList (D-60: the deselect
 // action and "Move up" / "Move down" are in the row menu; a disabled list hides the drag handle instead of greying

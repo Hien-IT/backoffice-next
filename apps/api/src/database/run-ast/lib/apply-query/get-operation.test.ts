@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/get-operation.test.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/get-operation.test.ts
 import { expect, test } from 'vitest';
 import { getOperation } from './get-operation.js';
 

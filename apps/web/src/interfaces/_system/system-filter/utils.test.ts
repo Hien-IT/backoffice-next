@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/extract-field-from-function.test.ts
+// Ported from DR: app/src/utils/extract-field-from-function.test.ts
 // Backoffice: DR has no test for system-filter/utils.ts; the cases below follow the code of that file.
 import { describe, expect, test } from 'vitest';
 import {

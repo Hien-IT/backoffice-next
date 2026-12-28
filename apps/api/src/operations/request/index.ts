@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/request/index.ts
+// Ported from DR: api/src/operations/request/index.ts
 import { defineOperationApi } from '../define-operation-api.js';
 import { isValidJSON } from '@backoffice/utils';
 import { isAxiosError } from 'axios';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/flows/components/logs-drawer.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/flows/components/logs-drawer.vue -->
 <script setup lang="ts">
 // Backoffice (spec 017 FR-052, recipe Q-32): BoDrawer (not persistent), an ordered list of steps with a status dot
 // (default and resolve brand, reject orange), BoDetail sections with the JSON in <pre> (Vue prints objects as JSON with

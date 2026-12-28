@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/is-directus-error.ts
+// Ported from DR: packages/errors/src/is-directus-error.ts
 import type { BackofficeError } from './create-error.js';
 import type { ExtensionsMap } from './types.js';
 

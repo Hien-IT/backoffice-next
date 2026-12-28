@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/adjust-date.test.ts
+// Ported from DR: packages/utils/shared/adjust-date.test.ts
 import { describe, expect, it } from 'vitest';
 import { adjustDate } from './adjust-date.js';
 

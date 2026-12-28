@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/schema.ts
+// Ported from DR: api/src/middleware/schema.ts
 import type { RequestHandler } from 'express';
 import { getSchema } from '../schema/get-database-schema.js';
 import asyncHandler from '../utils/async-handler.js';

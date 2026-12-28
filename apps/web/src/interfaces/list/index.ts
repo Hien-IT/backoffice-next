@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/list/index.ts
+// Ported from DR: app/src/interfaces/list/index.ts
 import { defineAsyncComponent } from 'vue';
 import { defineInterface } from '../types.ts';
 import InterfaceList from './InterfaceList.vue';

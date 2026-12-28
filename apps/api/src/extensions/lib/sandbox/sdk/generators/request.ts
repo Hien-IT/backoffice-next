@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/sdk/generators/request.ts
+// Ported from DR: api/src/extensions/lib/sandbox/sdk/generators/request.ts
 import type { ExtensionSandboxRequestedScopes } from '@backoffice/extensions';
 import encodeUrl from 'encodeurl';
 import globToRegExp from 'glob-to-regexp';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/components/comparison/use-comparison.ts
+// Ported from DR: app/src/views/private/components/comparison/use-comparison.ts
 // Backoffice: axios -> sdk (FR-001); unexpectedError -> showUnexpectedError; no `collab` mode (D-68: no
 // currentCollab, no `your_version` name). processRichTextHtmlFields returns copies and a revision comparison keeps the
 // values before the diff markup in `raw`: restoring a revision writes them, not the highlighted HTML (D-124).

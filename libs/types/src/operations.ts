@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/extensions/operations.ts and api-extension-context.ts
+// Ported from DR: packages/types/src/extensions/operations.ts and api-extension-context.ts
 // Backoffice: API side only (no app config, no extension system); `services` is the service index of the API
 // instead of Directus' ExtensionsServices type.
 import type { Knex } from 'knex';

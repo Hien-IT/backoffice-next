@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-dialog.vue -->
+<!-- Ported from DR: app/src/components/v-dialog.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7 #14, Q-44): v-dialog on a Reka Dialog (focus trap, scroll lock, aria-hidden
 // siblings, Esc only on the top-most layer, focus return to the opener) instead of focus-trap and useShortcut. As

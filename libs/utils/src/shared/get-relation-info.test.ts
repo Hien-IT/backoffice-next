@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-relation-info.test.ts
+// Ported from DR: packages/utils/shared/get-relation-info.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import { describe, expect, test } from 'vitest';
 import { getRelationInfo } from './get-relation-info.js';

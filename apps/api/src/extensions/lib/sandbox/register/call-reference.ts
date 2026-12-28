@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/register/call-reference.ts
+// Ported from DR: api/src/extensions/lib/sandbox/register/call-reference.ts
 import { useEnv } from '@backoffice/env';
 import type { Reference } from 'isolated-vm';
 import { useLogger } from '../../../../logger/index.js';

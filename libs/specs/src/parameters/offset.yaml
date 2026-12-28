@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/parameters/offset.yaml
+# Ported from DR: packages/specs/src/parameters/offset.yaml
 description: How many items to skip when fetching data.
 in: query
 name: offset

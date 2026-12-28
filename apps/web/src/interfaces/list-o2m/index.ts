@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/list-o2m/index.ts
+// Ported from DR: app/src/interfaces/list-o2m/index.ts
 import { defineInterface, type InterfaceConfig } from '../types.ts';
 
 // Backoffice: option rows typed as InterfaceConfig expects (DeepPartial<Field> also allows `schema: null`).

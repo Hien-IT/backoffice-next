@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/number/dialects/sqlite.ts
+// Ported from DR: api/src/database/helpers/number/dialects/sqlite.ts
 import type { NumericValue } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { NumberDatabaseHelper } from '../types.js';

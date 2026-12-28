@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/utils/assert-version-compatibility.test.ts
+// Ported from DR: packages/extensions-registry/src/utils/assert-version-compatibility.test.ts
 import { OutOfDateError } from '@backoffice/errors';
 import { afterEach, expect, test, vi } from 'vitest';
 import { assertVersionCompatibility } from './assert-version-compatibility.js';

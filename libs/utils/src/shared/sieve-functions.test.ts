@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/sieve-functions.test.ts
+// Ported from DR: packages/utils/shared/sieve-functions.test.ts
 import { expect, test } from 'vitest';
 import { sieveFunctions } from './sieve-functions.js';
 

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-default-interface-for-type.ts
+// Ported from DR: app/src/utils/get-default-interface-for-type.ts
 import type { Type } from '@directus/types';
 
 const defaultInterfaceMap: Record<Type, string> = {

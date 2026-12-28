@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/is-directus-variable.ts
+// Ported from DR: packages/env/src/utils/is-directus-variable.ts
 import { DIRECTUS_VARIABLES_REGEX } from '../constants/directus-variables.js';
 
 export const isDirectusVariable = (key: string): boolean => {

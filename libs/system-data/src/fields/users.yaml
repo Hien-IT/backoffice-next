@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/users.yaml
+# Ported from DR: packages/system-data/src/fields/users.yaml
 table: directus_users
 
 fields:

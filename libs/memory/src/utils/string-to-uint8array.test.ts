@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/string-to-uint8array.test.ts
+// Ported from DR: packages/memory/src/utils/string-to-uint8array.test.ts
 import { expect, test } from 'vitest';
 import { stringToUint8Array } from './string-to-uint8array.js';
 

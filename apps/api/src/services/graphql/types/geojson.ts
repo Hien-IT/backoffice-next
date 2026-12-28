@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/types/geojson.ts
+// Ported from DR: api/src/services/graphql/types/geojson.ts
 import { GraphQLScalarType } from 'graphql';
 import { GraphQLJSON } from 'graphql-compose';
 

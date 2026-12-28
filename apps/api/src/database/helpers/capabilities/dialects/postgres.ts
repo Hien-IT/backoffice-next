@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/capabilities/dialects/postgres.ts
+// Ported from DR: api/src/database/helpers/capabilities/dialects/postgres.ts
 import { CapabilitiesHelper } from '../types.js';
 
 export class CapabilitiesHelperPostgres extends CapabilitiesHelper {

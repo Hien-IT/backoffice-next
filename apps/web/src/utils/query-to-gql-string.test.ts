@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/query-to-gql-string.test.ts
+// Ported from DR: app/src/utils/query-to-gql-string.test.ts
 import type { Field, Query } from '@directus/types';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, test, vi } from 'vitest';

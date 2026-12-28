@@ -1,4 +1,4 @@
-# Ported from directus/api/src/database/seeds/15-migrations.yaml
+# Ported from DR: api/src/database/seeds/15-migrations.yaml
 table: directus_migrations
 
 columns:

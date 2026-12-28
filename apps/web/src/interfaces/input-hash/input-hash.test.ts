@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-hash/input-hash.test.ts
+// Ported from DR: app/src/interfaces/input-hash/input-hash.test.ts
 // Backoffice: no stubs (InputField is the real v-input port); the second half adds the fixture, FR-066 and option
 // tests of contracts/tests.md §5.
 import type { FieldRaw } from '@directus/types';

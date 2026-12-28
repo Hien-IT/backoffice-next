@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/select-dropdown/index.ts
+// Ported from DR: app/src/interfaces/select-dropdown/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceSelectDropdown from './SelectDropdown.vue';
 

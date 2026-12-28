@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-list-item.vue (isActiveRoute)
+// Ported from DR: app/src/components/v-list-item.vue (isActiveRoute)
 // Backoffice (spec 020, data-model §7): shared by the VList shims. VList (and the items `ul` of VListGroup) provide
 // LIST, so an item knows it sits in a `ul` (its link or button then gets an `li` around it, a `ul` may only hold `li`)
 // and reads the list's `dense` / `nav`.

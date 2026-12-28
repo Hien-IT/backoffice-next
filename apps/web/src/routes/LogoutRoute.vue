@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/routes/logout.vue -->
+<!-- Ported from DR: app/src/routes/logout.vue -->
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { logout } from '../auth.ts';

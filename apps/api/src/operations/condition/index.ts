@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/condition/index.ts
+// Ported from DR: api/src/operations/condition/index.ts
 import { defineOperationApi } from '../define-operation-api.js';
 import type { Filter } from '@backoffice/types';
 import { parseFilter, validatePayload } from '@backoffice/utils';

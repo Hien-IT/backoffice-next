@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/displays/hash/hash.vue -->
+<!-- Ported from DR: app/src/displays/hash/hash.vue -->
 <script setup lang="ts">
 import ValueNull from '../../components/render/ValueNull.vue';
 

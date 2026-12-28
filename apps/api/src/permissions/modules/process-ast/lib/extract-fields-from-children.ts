@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/lib/extract-fields-from-children.ts
+// Ported from DR: api/src/permissions/modules/process-ast/lib/extract-fields-from-children.ts
 import type { SchemaOverview } from '@backoffice/types';
 import type { FieldNode, FunctionFieldNode, NestedCollectionNode } from '../../../../types/ast.js';
 import { getUnaliasedFieldKey } from '../../../utils/get-unaliased-field-key.js';

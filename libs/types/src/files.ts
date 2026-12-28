@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/files.ts
+// Ported from DR: packages/types/src/files.ts
 import type { Readable } from 'node:stream';
 
 export type File = {

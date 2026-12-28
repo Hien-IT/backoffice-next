@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/utils/await-connection.ts (fetch instead of axios; configurable retries).
+// Ported from DR: tests/blackbox/utils/await-connection.ts (fetch instead of axios; configurable retries).
 import type { Knex } from 'knex';
 import { setTimeout as sleep } from 'node:timers/promises';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/fields/build-collection-and-field-relations.test.ts
+// Ported from DR: api/src/services/fields/build-collection-and-field-relations.test.ts
 import { expect, test } from 'vitest';
 import { buildCollectionAndFieldRelations } from './build-collection-and-field-relations.js';
 

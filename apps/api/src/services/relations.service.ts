@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/relations.ts
+// Ported from DR: api/src/services/relations.ts
 import { useEnv } from '@backoffice/env';
 import { ForbiddenError, InvalidPayloadError } from '@backoffice/errors';
 import type { ForeignKey, SchemaInspector } from '@backoffice/schema';

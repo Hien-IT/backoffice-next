@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/extensions/app-extension-config.ts, hooks.ts, endpoints.ts and manager.ts
+// Ported from DR: packages/types/src/extensions/app-extension-config.ts, hooks.ts, endpoints.ts and manager.ts
 // Backoffice: API side only (the web app uses @directus/types for the app configs, feature 013); the zod schemas live
 // in @backoffice/extensions, so SplitEntrypoint and the sandbox options are plain types here (same shape).
 import type { ReadStream } from 'node:fs';

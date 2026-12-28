@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/modules/list/list.ts
+// Ported from DR: packages/extensions-registry/src/modules/list/list.ts
 import ky from 'ky';
 import { assertVersionCompatibility } from '../../utils/assert-version-compatibility.js';
 import { constructUrl } from './lib/construct-url.js';

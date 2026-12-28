@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/invalid-otp.ts
+// Ported from DR: packages/errors/src/errors/invalid-otp.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export const InvalidOtpError: BackofficeErrorConstructor<void> = createError(

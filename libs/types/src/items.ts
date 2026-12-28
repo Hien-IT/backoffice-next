@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/items.ts
+// Ported from DR: packages/types/src/items.ts
 import type { BackofficeError } from './error.js';
 import type { EventContext } from './events.js';
 import type { PermissionsAction } from './permissions.js';

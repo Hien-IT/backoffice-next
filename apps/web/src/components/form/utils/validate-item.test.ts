@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/validate-item.test.ts
+// Ported from DR: app/src/utils/validate-item.test.ts
 import type { DeepPartial, Field } from '@directus/types';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, expect, test, vi } from 'vitest';

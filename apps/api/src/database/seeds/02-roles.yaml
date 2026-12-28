@@ -1,4 +1,4 @@
-# Ported from directus/api/src/database/seeds/02-roles.yaml
+# Ported from DR: api/src/database/seeds/02-roles.yaml
 table: directus_roles
 
 columns:

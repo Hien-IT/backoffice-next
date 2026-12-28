@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/extract-field-from-function.test.ts
+// Ported from DR: app/src/utils/extract-field-from-function.test.ts
 import { expect, test } from 'vitest';
 import { extractFieldFromFunction } from './extract-field-from-function.ts';
 

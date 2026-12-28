@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/items.test.ts
+// Ported from DR: api/src/services/items.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import { UserIntegrityCheckFlag } from '@backoffice/types';
 import knex, { type Knex } from 'knex';

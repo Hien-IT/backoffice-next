@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-checkbox.vue -->
+<!-- Ported from DR: app/src/components/v-checkbox.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): wraps BoCheckbox (extended with `icon` for custom iconOn/iconOff/
 // iconIndeterminate). The DR logic (array model with `value`, `checked`, indeterminate when the model is null,

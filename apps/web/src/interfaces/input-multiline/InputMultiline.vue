@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/input-multiline/input-multiline.vue -->
+<!-- Ported from DR: app/src/interfaces/input-multiline/input-multiline.vue -->
 <script setup lang="ts">
 // Backoffice: VTextarea (nullable and trim logic of directus/app/src/components/v-textarea.vue) is inlined on a
 // textarea with the component-specs Textarea classes, linked to the form label and messages (FR-094); `font` maps to

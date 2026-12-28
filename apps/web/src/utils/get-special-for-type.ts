@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-special-for-type.ts
+// Ported from DR: app/src/utils/get-special-for-type.ts
 import type { Type } from '@directus/types';
 
 export function getSpecialForType(type: Type): string[] | null {

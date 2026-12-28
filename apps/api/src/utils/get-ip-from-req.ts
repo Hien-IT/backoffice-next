@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-ip-from-req.ts
+// Ported from DR: api/src/utils/get-ip-from-req.ts
 import type { IncomingMessage } from 'http';
 import { isIP } from 'net';
 import { useEnv } from '@backoffice/env';

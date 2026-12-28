@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/stall.test.ts
+// Ported from DR: api/src/utils/stall.test.ts
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stall } from './stall.js';
 

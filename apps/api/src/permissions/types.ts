@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/types.ts
+// Ported from DR: api/src/permissions/types.ts
 import type { Accountability, SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
 

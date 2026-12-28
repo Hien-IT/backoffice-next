@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-accountability-for-token.ts
+// Ported from DR: api/src/utils/get-accountability-for-token.ts
 import { InvalidCredentialsError } from '@backoffice/errors';
 import type { Accountability } from '@backoffice/types';
 import { findTokenUser } from '../auth/tokens/tokens.js';

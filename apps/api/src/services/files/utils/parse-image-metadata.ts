@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/files/utils/parse-image-metadata.ts
+// Ported from DR: api/src/services/files/utils/parse-image-metadata.ts
 const IPTC_ENTRY_TYPES = new Map([
 	[0x78, 'caption'],
 	[0x6e, 'credit'],

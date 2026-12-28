@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/list-m2a/index.ts
+// Ported from DR: app/src/interfaces/list-m2a/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceListM2A from './ListM2A.vue';
 

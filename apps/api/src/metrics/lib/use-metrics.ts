@@ -1,4 +1,4 @@
-// Ported from directus/api/src/metrics/lib/use-metrics.ts
+// Ported from DR: api/src/metrics/lib/use-metrics.ts
 import { useEnv } from '@backoffice/env';
 import { toBoolean } from '@backoffice/utils';
 import { createMetrics } from './create-metrics.js';

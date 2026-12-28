@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/collection/lib/is-sort-allowed.ts
+// Ported from DR: app/src/composables/use-permissions/collection/lib/is-sort-allowed.ts
 import { useCollection } from '../../../../composables/use-collection.ts';
 import { computed, ref, unref } from 'vue';
 import type { Collection } from '../../types/index.ts';

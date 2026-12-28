@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/is-url-allowed.test.ts
+// Ported from DR: api/src/utils/is-url-allowed.test.ts
 import { expect, test } from 'vitest';
 import isUrlAllowed from './is-url-allowed.js';
 

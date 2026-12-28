@@ -1,4 +1,4 @@
-// Ported from directus/api/src/telemetry/utils/should-check-user-limits.ts
+// Ported from DR: api/src/telemetry/utils/should-check-user-limits.ts
 import { useEnv } from '@backoffice/env';
 
 /**

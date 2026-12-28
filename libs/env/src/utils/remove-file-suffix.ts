@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/remove-file-suffix.ts
+// Ported from DR: packages/env/src/utils/remove-file-suffix.ts
 /**
  * Convert a _FILE property back to the config option key name
  */

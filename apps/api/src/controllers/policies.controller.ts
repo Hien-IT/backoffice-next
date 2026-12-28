@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/policies.ts
+// Ported from DR: api/src/controllers/policies.ts
 // Backoffice: one Nest handler per DR route, in the same order; `router.use(useCollection(...))` is applied by
 // AppModule.configure, `validateBatch` runs through runMiddleware (research R3), `next()` to `respond` is respond().
 import { ErrorCode, ForbiddenError, isBackofficeError } from '@backoffice/errors';

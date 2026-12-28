@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/utils/create-db-connection.ts
+// Ported from DR: api/src/cli/utils/create-db-connection.ts
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import path from 'path';

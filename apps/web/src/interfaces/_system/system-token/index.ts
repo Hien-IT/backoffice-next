@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-token/index.ts
+// Ported from DR: app/src/interfaces/_system/system-token/index.ts
 import { defineInterface } from '../../types.ts';
 import InterfaceSystemToken from './SystemToken.vue';
 

@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/value-out-of-range.ts
+// Ported from DR: packages/errors/src/errors/value-out-of-range.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export interface ValueOutOfRangeErrorExtensions {

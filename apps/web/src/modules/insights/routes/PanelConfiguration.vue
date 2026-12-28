@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/insights/routes/panel-configuration.vue -->
+<!-- Ported from DR: app/src/modules/insights/routes/panel-configuration.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-029 to FR-032, recipe Q-37, research R6): VDrawer is BoDrawer (persistent, `apply` =
 // meta+Enter), the type grid is BoFancySelect `layout="grid"` without the preview images (D-110) and without the

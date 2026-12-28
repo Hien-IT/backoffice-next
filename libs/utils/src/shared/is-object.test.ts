@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/is-object.test.ts
+// Ported from DR: packages/utils/shared/is-object.test.ts
 import { describe, expect, it } from 'vitest';
 import { isObject } from './is-object.js';
 

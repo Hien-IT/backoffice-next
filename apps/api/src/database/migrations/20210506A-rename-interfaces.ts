@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210506A-rename-interfaces.ts
+// Ported from DR: api/src/database/migrations/20210506A-rename-interfaces.ts
 import { parseJSON } from '@backoffice/utils';
 import type { Knex } from 'knex';
 

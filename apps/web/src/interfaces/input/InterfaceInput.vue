@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/input/input.vue -->
+<!-- Ported from DR: app/src/interfaces/input/input.vue -->
 <script setup lang="ts">
 // Backoffice: VInput is InputField.vue (port of v-input.vue); `font` maps to the theme font classes (BoTextarea);
 // the remaining-characters counter keeps the DR thresholds (shown when focused, warning < 10 %, danger < 5 %).

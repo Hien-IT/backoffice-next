@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sync/status.test.ts
+// Ported from DR: api/src/extensions/lib/sync/status.test.ts
 import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { exists } from 'fs-extra';

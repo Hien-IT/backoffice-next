@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-fancy-select.vue -->
+<!-- Ported from DR: app/src/components/v-fancy-select.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): wraps BoFancySelect (list layout); the `itemText`, `itemValue` and
 // `itemDescription` keys are mapped to its `text`, `value` and `description`. `{ divider: true }` items pass as they are.

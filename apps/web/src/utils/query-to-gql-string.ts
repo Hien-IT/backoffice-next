@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/query-to-gql-string.ts
+// Ported from DR: app/src/utils/query-to-gql-string.ts
 import { isSystemCollection } from './get-item-route.ts';
 import type { Filter, Query } from '@directus/types';
 import { parseJSON, toArray } from '@directus/utils';

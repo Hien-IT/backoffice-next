@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/calendar/index.ts
+// Ported from DR: app/src/layouts/calendar/index.ts
 // Backoffice: no `useAiToolsStore().onSystemToolResult` refresh (D-70, no AI tools); `useSync` of @directus/composables
 // is a local writable computed (same get/emit); the component, its slots and FullCalendar load lazily (the layout
 // registry imports every index.ts eagerly, SC-012), so `createCalendar` awaits the FullCalendar modules before

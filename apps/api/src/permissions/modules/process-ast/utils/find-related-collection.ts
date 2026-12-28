@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/find-related-collection.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/find-related-collection.ts
 import type { SchemaOverview } from '@backoffice/types';
 import { getRelationInfo } from '@backoffice/utils';
 import type { CollectionKey, FieldKey } from '../types.js';

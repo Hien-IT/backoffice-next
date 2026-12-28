@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/revisions/revisions.yaml
+# Ported from DR: packages/specs/src/paths/revisions/revisions.yaml
 get:
   summary: List Revisions
   description: List the revisions.

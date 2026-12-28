@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/user.ts
+// Ported from DR: app/src/stores/user.ts
 import { useLocalStorage, useSessionStorage } from '@vueuse/core';
 import { merge } from 'lodash-es';
 import { defineStore } from 'pinia';

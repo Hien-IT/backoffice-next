@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/cache/lib/redis.ts
+// Ported from DR: packages/memory/src/cache/lib/redis.ts
 import type { Kv } from '../../kv/index.js';
 import { createKv } from '../../kv/index.js';
 import type { Lock } from '../../kv/types/lock.js';

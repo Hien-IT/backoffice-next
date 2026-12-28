@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/email-limit-exceeded.ts
+// Ported from DR: packages/errors/src/errors/email-limit-exceeded.ts
 import ms from 'ms';
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 

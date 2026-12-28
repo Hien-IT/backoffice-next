@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/utils/handle-registry-error.test.ts
+// Ported from DR: api/src/controllers/utils/handle-registry-error.test.ts
 import { ServiceUnavailableError } from '@backoffice/errors';
 import { describe, expect, it } from 'vitest';
 import { handleRegistryError } from './handle-registry-error.js';

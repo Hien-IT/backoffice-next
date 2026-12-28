@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/flows/components/operation.vue and flow.vue (exported types).
+// Ported from DR: app/src/modules/settings/routes/flows/components/operation.vue and flow.vue (exported types).
 // Backoffice: the types of the two SFCs in one module, so the arrows lib and the composable import no component.
 import type { Vector2 } from '../../../../utils/vector2.ts';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/redact-object.test.ts
+// Ported from DR: api/src/utils/redact-object.test.ts
 import { getRedactedString, REDACTED_TEXT } from '@backoffice/utils';
 import { merge } from 'lodash-es';
 import { describe, expect, test } from 'vitest';

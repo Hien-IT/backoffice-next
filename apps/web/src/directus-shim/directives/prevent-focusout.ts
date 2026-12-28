@@ -1,4 +1,4 @@
-// Ported from directus/app/src/directives/prevent-focusout.ts
+// Ported from DR: app/src/directives/prevent-focusout.ts
 import type { Directive } from 'vue';
 
 const PreventFocusout: Directive = {

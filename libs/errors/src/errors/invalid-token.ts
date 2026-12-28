@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/invalid-token.ts
+// Ported from DR: packages/errors/src/errors/invalid-token.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export const InvalidTokenError: BackofficeErrorConstructor<void> = createError(

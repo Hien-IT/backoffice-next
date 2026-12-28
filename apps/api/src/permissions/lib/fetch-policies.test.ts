@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/lib/fetch-policies.test.ts
+// Ported from DR: api/src/permissions/lib/fetch-policies.test.ts
 import type { Accountability } from '@backoffice/types';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { AccessService } from '../../services/access.service.js';

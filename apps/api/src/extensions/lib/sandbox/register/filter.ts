@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/register/filter.ts
+// Ported from DR: api/src/extensions/lib/sandbox/register/filter.ts
 import type { FilterHandler, PromiseCallback } from '@backoffice/types';
 import type { Reference } from 'isolated-vm';
 import emitter from '../../../../emitter.js';

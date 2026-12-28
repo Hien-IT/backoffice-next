@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-table/v-table.vue -->
+<!-- Ported from DR: app/src/components/v-table/v-table.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): v-table on BoTable. Headers `{ text, value, ... }` become columns
 // `{ label, key, ... }` and back on `update:headers` (the caller's header objects with the new width and order); items

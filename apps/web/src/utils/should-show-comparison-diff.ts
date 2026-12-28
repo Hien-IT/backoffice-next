@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/should-show-comparison-diff.ts
+// Ported from DR: app/src/utils/should-show-comparison-diff.ts
 import { isArray, isNil, isPlainObject, isString } from 'lodash-es';
 
 export function shouldShowComparisonDiff(

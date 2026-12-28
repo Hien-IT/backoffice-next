@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/extensions/components/extension-group-divider.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/extensions/components/extension-group-divider.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-41): the group title in the uppercase small style of the recipe, the type icon before it.
 import { pluralize } from '@directus/utils';

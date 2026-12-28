@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/fields/components/fields-management.vue; Ported from directus/app/src/modules/settings/routes/data-model/fields/components/field-select-menu.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/fields/components/fields-management.vue; Ported from DR: app/src/modules/settings/routes/data-model/fields/components/field-select-menu.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-21, spec 016 US2, FR-021 to FR-027):
 // - Locked system fields first in a plain grid, then the root BoSortableList of the `fields` group (two-column grid,

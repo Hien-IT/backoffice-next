@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/permissions/permissions-me.yaml
+# Ported from DR: packages/specs/src/paths/permissions/permissions-me.yaml
 get:
   summary: List My Permissions
   description: List the permissions that apply to the current user.

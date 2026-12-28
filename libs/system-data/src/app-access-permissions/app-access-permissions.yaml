@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/app-access-permissions/app-access-permissions.yaml
+# Ported from DR: packages/system-data/src/app-access-permissions/app-access-permissions.yaml
 # NOTE: Activity/collections/fields/presets/relations/revisions will have an extra hardcoded filter
 # to filter out collections you don't have read access
 

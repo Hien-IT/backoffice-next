@@ -1,4 +1,4 @@
-// Ported from directus/app/src/panels/relational-variable/use-display-items.ts
+// Ported from DR: app/src/panels/relational-variable/use-display-items.ts
 // Backoffice (spec 018 FR-051, FR-052, FR-055, FR-056): the shared SDK client of api/sdk.ts instead of useSdk; errors
 // open the error dialog through showUnexpectedError.
 import type { Item } from '@directus/types';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-display.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-display.vue -->
 <script setup lang="ts">
 // Backoffice: VFancySelect is BoFancySelect, VNotice BoNotice, VSkeletonLoader a pulsing block; registry names and
 // descriptions are `$t:` keys, translated here (DR translates them when it registers the extensions).

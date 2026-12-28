@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/utils/sleep.ts
+// Ported from DR: tests/blackbox/utils/sleep.ts
 export function sleep(ms: number) {
 	return new Promise<void>((resolve) => {
 		setTimeout(() => {

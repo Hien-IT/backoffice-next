@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/collections/collection.yaml
+# Ported from DR: packages/specs/src/paths/collections/collection.yaml
 get:
   summary: Retrieve a Collection
   description: Retrieves the details of a single collection.

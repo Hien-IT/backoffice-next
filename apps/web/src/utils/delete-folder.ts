@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/delete-folder.ts
+// Ported from DR: app/src/utils/delete-folder.ts
 // Backoffice: requests go through the SDK (FR-001) instead of axios.
 import { requestEndpoint, sdk } from '../api/sdk.ts';
 import type { Folder } from '../composables/use-folders.ts';

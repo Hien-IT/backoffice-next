@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/date/dialects/oracle.ts
+// Ported from DR: api/src/database/helpers/date/dialects/oracle.ts
 import { DateHelper } from '../types.js';
 
 export class DateHelperOracle extends DateHelper {

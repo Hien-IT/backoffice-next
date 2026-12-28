@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/fields.yaml
+# Ported from DR: packages/system-data/src/fields/fields.yaml
 # directus_fields isn't surfaced in the app
 table: directus_fields
 

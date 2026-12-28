@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/payload.ts
+// Ported from DR: api/src/services/payload.ts
 import { randomUUID } from 'node:crypto';
 import { ForbiddenError, InvalidPayloadError } from '@backoffice/errors';
 import { isSystemCollection } from '@backoffice/system-data';

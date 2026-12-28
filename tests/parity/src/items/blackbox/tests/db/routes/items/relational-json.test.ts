@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/relational-json.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/relational-json.test.ts
 import { getUrl } from '@common/config';
 import vendors from '@common/get-dbs-to-test';
 import { PRIMARY_KEY_TYPES, USER } from '@common/variables';

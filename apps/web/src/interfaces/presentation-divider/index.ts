@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/presentation-divider/index.ts
+// Ported from DR: app/src/interfaces/presentation-divider/index.ts
 import { defineInterface } from '../types.ts';
 import InterfacePresentationDivider from './PresentationDivider.vue';
 

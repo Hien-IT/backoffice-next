@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/activity.ts
+// Ported from DR: api/src/services/activity.ts
 import type { AbstractServiceOptions } from '@backoffice/types';
 import { ItemsService } from './items.service.js';
 

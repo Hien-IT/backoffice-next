@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/errors/format.ts
+// Ported from DR: api/src/services/graphql/errors/format.ts
 import type { BackofficeError } from '@backoffice/errors';
 import { GraphQLError } from 'graphql';
 import { set } from 'lodash-es';

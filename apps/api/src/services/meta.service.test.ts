@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/meta.test.ts
+// Ported from DR: api/src/services/meta.test.ts
 import { ForbiddenError } from '@backoffice/errors';
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Permission, Query } from '@backoffice/types';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-revision-fields.test.ts
+// Ported from DR: app/src/utils/get-revision-fields.test.ts
 // Backoffice: the field data is cast to Field[] (its meta has no `searchable`, required by @directus/types 15.0.3).
 import type { Field } from '@directus/types';
 import { describe, expect, it } from 'vitest';

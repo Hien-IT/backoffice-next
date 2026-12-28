@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20251224A-remove-webhooks.ts
+// Ported from DR: api/src/database/migrations/20251224A-remove-webhooks.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

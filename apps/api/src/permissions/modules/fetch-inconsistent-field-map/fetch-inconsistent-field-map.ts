@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/fetch-inconsistent-field-map/fetch-inconsistent-field-map.ts
+// Ported from DR: api/src/permissions/modules/fetch-inconsistent-field-map/fetch-inconsistent-field-map.ts
 import type { Accountability, PermissionsAction } from '@backoffice/types';
 import { difference, intersection, uniq } from 'lodash-es';
 import { fetchPermissions } from '../../lib/fetch-permissions.js';

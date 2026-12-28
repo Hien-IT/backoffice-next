@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-interface-options/index.ts
+// Ported from DR: app/src/interfaces/_system/system-interface-options/index.ts
 import { defineInterface } from '../../types.ts';
 import InterfaceSystemInterfaceOptions from './SystemInterfaceOptions.vue';
 

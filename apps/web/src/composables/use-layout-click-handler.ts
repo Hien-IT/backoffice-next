@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-layout-click-handler.ts
+// Ported from DR: app/src/composables/use-layout-click-handler.ts
 import type { Field, Item, PrimaryKey } from '@directus/types';
 import type { Ref } from 'vue';
 import { useRouter } from 'vue-router';

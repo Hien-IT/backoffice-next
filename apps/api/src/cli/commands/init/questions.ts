@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/commands/init/questions.ts
+// Ported from DR: api/src/cli/commands/init/questions.ts
 import path from 'path';
 import type { Driver } from '@backoffice/types';
 

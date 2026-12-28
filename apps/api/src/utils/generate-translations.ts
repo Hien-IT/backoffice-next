@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/generate-translations.ts
+// Ported from DR: api/src/utils/generate-translations.ts
 import { InvalidPayloadError } from '@backoffice/errors';
 import type {
 	AbstractServiceOptions,

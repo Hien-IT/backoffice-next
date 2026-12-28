@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/number/dialects/postgres.ts
+// Ported from DR: api/src/database/helpers/number/dialects/postgres.ts
 import type { NumericValue } from '@backoffice/types';
 import { NumberDatabaseHelper, type NumberInfo } from '../types.js';
 import { numberInRange } from '../utils/number-in-range.js';

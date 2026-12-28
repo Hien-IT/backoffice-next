@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/module-bar-logo.vue -->
+<!-- Ported from DR: app/src/views/private/components/module-bar-logo.vue -->
 <script setup lang="ts">
 // Backoffice: the logo at the top of the sidebar (layout-patterns §2, D-157; DR module-bar-logo.vue and
 // private-view-nav-project-name.vue): the logo, the project name and the descriptor in white or gray-900, whichever

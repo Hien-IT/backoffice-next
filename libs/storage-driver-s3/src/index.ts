@@ -1,4 +1,4 @@
-// Ported from directus/packages/storage-driver-s3/src/index.ts
+// Ported from DR: packages/storage-driver-s3/src/index.ts
 import fs, { promises as fsProm } from 'node:fs';
 import { Agent as HttpAgent } from 'node:http';
 import { Agent as HttpsAgent } from 'node:https';

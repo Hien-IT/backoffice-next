@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/version.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/version.test.ts
 import { getUrl } from '@common/config';
 import { CreateItem, CreateVersion, SaveVersion } from '@common/functions';
 import vendors from '@common/get-dbs-to-test';

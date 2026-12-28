@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/fields/collection-fields.yaml
+# Ported from DR: packages/specs/src/paths/fields/collection-fields.yaml
 get:
   summary: List Fields in Collection
   description: Returns a list of the fields available in the given collection.

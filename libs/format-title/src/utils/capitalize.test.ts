@@ -1,4 +1,4 @@
-// Ported from directus/packages/format-title/src/utils/capitalize.test.ts
+// Ported from DR: packages/format-title/src/utils/capitalize.test.ts
 import { expect, test } from 'vitest';
 import { capitalize } from './capitalize.js';
 

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/fields/fields.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/fields/fields.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US2-1, FR-020): PrivateView with back to the data model and the breadcrumb, the delete
 // collection button (not for system collections) and its BoDialog, the save button (PATCH /collections/:c with the

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/drawer-item.vue -->
+<!-- Ported from DR: app/src/views/private/components/drawer-item.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): the global drawer-item of DR on the app's DrawerItem. As DR the
 // props have no default here (overlay-item.vue fills them in), so unset ones are left to DrawerItem, except

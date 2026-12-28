@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/fn/index.ts
+// Ported from DR: api/src/database/helpers/fn/index.ts
 export { FnHelperPostgres as postgres } from './dialects/postgres.js';
 export { FnHelperPostgres as redshift } from './dialects/postgres.js';
 export { FnHelperPostgres as cockroachdb } from './dialects/postgres.js';

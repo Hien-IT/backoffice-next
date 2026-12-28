@@ -1,4 +1,4 @@
-// Ported from directus/app/src/idle.test.ts
+// Ported from DR: app/src/idle.test.ts
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, type MockInstance, test, vi } from 'vitest';
 import { type DefineComponent, defineComponent, h, onMounted, onUnmounted } from 'vue';

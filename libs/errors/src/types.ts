@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/types.ts
+// Ported from DR: packages/errors/src/types.ts
 import { ErrorCode } from './codes.js';
 import type { ContainsNullValuesErrorExtensions } from './errors/contains-null-values.js';
 import type { HitRateLimitErrorExtensions } from './errors/hit-rate-limit.js';

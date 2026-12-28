@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/sanitize-query.ts
+// Ported from DR: api/src/middleware/sanitize-query.ts
 /**
  * Sanitize query parameters.
  * This ensures that query params are formatted and ready to go for the services.

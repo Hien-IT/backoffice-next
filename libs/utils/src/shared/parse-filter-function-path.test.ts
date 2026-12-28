@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/parse-filter-function-path.test.ts
+// Ported from DR: packages/utils/shared/parse-filter-function-path.test.ts
 import { describe, expect, test } from 'vitest';
 import { parseFilterFunctionPath } from './parse-filter-function-path.js';
 

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/group-raw/index.ts
+// Ported from DR: app/src/interfaces/group-raw/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceGroupRaw from './GroupRaw.vue';
 

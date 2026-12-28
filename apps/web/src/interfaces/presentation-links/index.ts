@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/presentation-links/index.ts
+// Ported from DR: app/src/interfaces/presentation-links/index.ts
 import { defineInterface } from '../types.ts';
 import InterfacePresentationLinks from './PresentationLinks.vue';
 

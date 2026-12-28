@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-language/index.ts
+// Ported from DR: app/src/interfaces/_system/system-language/index.ts
 import { defineInterface } from '../../types.ts';
 import InterfaceSystemLanguage from './SystemLanguage.vue';
 

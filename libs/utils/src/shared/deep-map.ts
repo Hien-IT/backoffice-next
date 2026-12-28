@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/deep-map.ts
+// Ported from DR: packages/utils/shared/deep-map.ts
 import { isObjectLike, isPlainObject } from 'lodash-es';
 
 /**

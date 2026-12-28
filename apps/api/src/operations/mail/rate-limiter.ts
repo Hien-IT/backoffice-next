@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/mail/rate-limiter.ts
+// Ported from DR: api/src/operations/mail/rate-limiter.ts
 import { useEnv } from '@backoffice/env';
 import { EmailLimitExceededError } from '@backoffice/errors';
 import { toBoolean } from '@backoffice/utils';

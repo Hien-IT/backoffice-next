@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-flows.test.ts
+// Ported from DR: app/src/composables/use-flows.test.ts
 // Backoffice: useFlows lives in use-run-manual-flow.ts (013, which has its own tests for the dialogs and the default
 // injection). Real i18n, translate, useCollection and sdk on the fixture API (collection bo_content, contracts
 // api-calls #95) instead of the DR mocks; getManualFlowsForCollection is spied on the real flows store like the

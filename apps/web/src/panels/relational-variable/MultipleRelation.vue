@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/panels/relational-variable/multiple-relation.vue -->
+<!-- Ported from DR: app/src/panels/relational-variable/multiple-relation.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-051, FR-052, FR-055, FR-056): v-list/v-list-item are a <ul> of bordered rows like the list
 // interfaces (list-interface mixin), v-remove is BoRemove, v-notice is BoNotice, skeletons are pulse blocks; the text

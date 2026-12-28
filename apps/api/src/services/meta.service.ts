@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/meta.ts
+// Ported from DR: api/src/services/meta.ts
 import type { AbstractServiceOptions, Accountability, Permission, Query, SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { isArray } from 'lodash-es';

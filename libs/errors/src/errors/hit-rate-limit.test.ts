@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/hit-rate-limit.test.ts
+// Ported from DR: packages/errors/src/errors/hit-rate-limit.test.ts
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { messageConstructor } from './hit-rate-limit.js';
 

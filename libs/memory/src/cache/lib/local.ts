@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/cache/lib/local.ts
+// Ported from DR: packages/memory/src/cache/lib/local.ts
 import { createKv, type Kv } from '../../kv/index.js';
 import type { Lock } from '../../kv/types/lock.js';
 import type { Cache } from '../types/class.js';

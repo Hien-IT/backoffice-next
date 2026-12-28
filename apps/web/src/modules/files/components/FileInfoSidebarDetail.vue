@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/files/components/file-info-sidebar-detail.vue -->
+<!-- Ported from DR: app/src/modules/files/components/file-info-sidebar-detail.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "File page and file details" (Q-15): a `dl` in the SidebarDetail section; dates in the short
 // form with the long form in a BoTooltip; the owner and editor requests that fail leave their row out (DR does

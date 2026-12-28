@@ -37,7 +37,7 @@ test('the 15 Directus 11.17.4 seed files are copied', () => {
 test.each(seedFiles)('%s is a verbatim copy', (file) => {
 	const [header, ...rest] = readFileSync(new URL(file, PORT_DIR), 'utf8').split('\n');
 
-	expect(header).toBe(`# Ported from directus/api/src/database/seeds/${file}`);
+	expect(header).toBe(`# Ported from DR: api/src/database/seeds/${file}`);
 	expect(rest.join('\n')).toBe(readFileSync(new URL(file, SOURCE_DIR), 'utf8'));
 });
 

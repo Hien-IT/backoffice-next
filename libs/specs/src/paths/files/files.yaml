@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/files/files.yaml
+# Ported from DR: packages/specs/src/paths/files/files.yaml
 get:
   summary: List Files
   description: List the files.

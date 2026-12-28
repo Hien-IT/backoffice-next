@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20260113A-add-revisions-index.ts
+// Ported from DR: api/src/database/migrations/20260113A-add-revisions-index.ts
 import type { Knex } from 'knex';
 import { FieldsService } from '../../services/fields.service.js';
 import { getSchema } from '../../schema/get-database-schema.js';

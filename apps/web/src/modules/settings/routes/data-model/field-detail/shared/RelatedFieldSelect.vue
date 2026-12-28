@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/shared/related-field-select.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/shared/related-field-select.vue -->
 <script setup lang="ts">
 // Backoffice: VInput with an append menu is a db-safe BoInput next to a BoMenu button of the collection fields
 // (alias, primary key, denied types and `disabledFields` disabled); an existing field shows in the brand color.

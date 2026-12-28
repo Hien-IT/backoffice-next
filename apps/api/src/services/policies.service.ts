@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/policies.ts
+// Ported from DR: api/src/services/policies.ts
 import { InvalidPayloadError } from '@backoffice/errors';
 import type { AbstractServiceOptions, MutationOptions, Policy, PrimaryKey } from '@backoffice/types';
 import { UserIntegrityCheckFlag } from '@backoffice/types';

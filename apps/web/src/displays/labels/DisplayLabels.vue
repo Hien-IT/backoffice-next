@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/displays/labels/labels.vue -->
+<!-- Ported from DR: app/src/displays/labels/labels.vue -->
 <script setup lang="ts">
 import formatTitle from '@directus/format-title';
 import { isEmpty, isString } from 'lodash-es';

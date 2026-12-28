@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/should-skip-cache.ts
+// Ported from DR: api/src/utils/should-skip-cache.ts
 import url from 'url';
 import { useEnv } from '@backoffice/env';
 import { getEndpoint } from '@backoffice/utils';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/operations/json-web-token/index.ts
+// Ported from DR: app/src/operations/json-web-token/index.ts
 import { defineOperationApp } from '../types.ts';
 
 export default defineOperationApp({

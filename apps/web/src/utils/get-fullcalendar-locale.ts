@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-fullcalendar-locale.ts
+// Ported from DR: app/src/utils/get-fullcalendar-locale.ts
 import type { LocaleInput } from '@fullcalendar/core';
 
 export async function getFullcalendarLocale(lang: string): Promise<LocaleInput | undefined> {

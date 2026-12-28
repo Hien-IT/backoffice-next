@@ -1,4 +1,4 @@
-// Ported from directus/app/src/panels/pie-chart/index.ts
+// Ported from DR: app/src/panels/pie-chart/index.ts
 // Backoffice: no preview SVG (D-110); definePanel is the identity helper of ../types.ts; default color token (D-108).
 import { definePanel } from '../types.ts';
 import { cssVar } from '../../utils/css-var.ts';

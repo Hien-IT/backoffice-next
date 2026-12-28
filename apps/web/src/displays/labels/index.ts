@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/labels/index.ts
+// Ported from DR: app/src/displays/labels/index.ts
 import { defineDisplay } from '../types.ts';
 import DisplayLabels from './DisplayLabels.vue';
 

@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/common/config.ts (getUrl and the env values the item tests read).
+// Ported from DR: tests/blackbox/common/config.ts (getUrl and the env values the item tests read).
 // Backoffice: the suite runs once per app of the `blackbox` profile pair (PARITY_BLACKBOX_APP, research R6 of spec 005):
 // getUrl() is the app under test; getSetupUrl() makes the data model, the roles, policies and users: the Directus of the
 // pair, or the new app with PARITY_BLACKBOX_SETUP_APP=backoffice (feature 006, FR-064). GraphQL goes to the app under

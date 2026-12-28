@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/index.ts
+// Ported from DR: app/src/layouts/index.ts
 // Backoffice: no global `layout-<id>` components; the screens render `getLayout(id).component` and its slots (research R4).
 import { sortBy } from 'lodash-es';
 import { type Component, defineComponent, h } from 'vue';

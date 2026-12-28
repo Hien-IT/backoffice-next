@@ -1,4 +1,4 @@
-// Ported from directus/api/src/test-utils/services/folders-service.ts
+// Ported from DR: api/src/test-utils/services/folders-service.ts
 /**
  * FoldersService mocking utilities for service tests
  * Provides simplified mocks for src/services/folders module used in service testing

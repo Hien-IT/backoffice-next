@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/services.ts (subset: AbstractServiceOptions and AbstractService; the other service
+// Ported from DR: packages/types/src/services.ts (subset: AbstractServiceOptions and AbstractService; the other service
 // interfaces describe extension-facing services and come with the features that port them)
 import type { Knex } from 'knex';
 import type { Accountability } from './accountability.js';

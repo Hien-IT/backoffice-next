@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/resolvers/system-admin.ts
+// Ported from DR: api/src/services/graphql/resolvers/system-admin.ts
 import { InvalidPayloadError } from '@backoffice/errors';
 import { isSystemField } from '@backoffice/system-data';
 import type { GraphQLParams } from '../../../types/index.js';

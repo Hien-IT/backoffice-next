@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sync/status.ts
+// Ported from DR: api/src/extensions/lib/sync/status.ts
 /**
  * Utility functions to write a `.status` file on the filesystem to indicate active synchronization
  */

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-emoji-picker.vue -->
+<!-- Ported from DR: app/src/components/v-emoji-picker.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): the DR picker (@joeattardi/emoji-button 4.6.4, its own popup and styles)
 // opened by a BoButton icon button named "Insert emoji". Its theme follows the `dark` class of `html` (the app

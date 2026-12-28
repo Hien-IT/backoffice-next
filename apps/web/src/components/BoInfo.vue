@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-info.vue -->
+<!-- Ported from DR: app/src/components/v-info.vue -->
 <script setup lang="ts">
 // Backoffice: the blank page card of the design-system (Card empty-page classes, layout-patterns BoForm empty state);
 // the type colors the round icon box with the Badge light pairs of component-specs (no new contrast pair).

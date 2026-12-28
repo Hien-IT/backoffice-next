@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema/src/utils/strip-quotes.ts
+// Ported from DR: packages/schema/src/utils/strip-quotes.ts
 /**
  * Strip leading/trailing quotes from a string and handle null values.
  */

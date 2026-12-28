@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/read-configuration-from-dotenv.test.ts
+// Ported from DR: packages/env/src/utils/read-configuration-from-dotenv.test.ts
 import { readFileSync } from 'node:fs';
 import { parse } from 'dotenv';
 import { afterEach, expect, test, vi } from 'vitest';

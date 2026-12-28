@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-autocomplete-api/index.ts
+// Ported from DR: app/src/interfaces/input-autocomplete-api/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceInputAutocompleteAPI from './InputAutocompleteApi.vue';
 

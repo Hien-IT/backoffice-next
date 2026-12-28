@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/fetch-global-access/lib/fetch-global-access-for-roles.test.ts
+// Ported from DR: packages/utils/node/fetch-global-access/lib/fetch-global-access-for-roles.test.ts
 import type { GlobalAccess } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { beforeEach, describe, expect, test, vi } from 'vitest';

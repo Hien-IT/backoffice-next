@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-checkbox-tree/v-checkbox-tree.vue -->
+<!-- Ported from DR: app/src/components/v-checkbox-tree/v-checkbox-tree.vue -->
 <script setup lang="ts">
 // Backoffice: one flat Reka Tree (roving focus, expand/collapse, role=tree) instead of nested VList groups; the
 // per-node logic of VCheckboxTreeCheckbox.vue lives in checkbox-tree/value-combining.ts. The search input (more than

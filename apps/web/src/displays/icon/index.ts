@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/icon/index.ts
+// Ported from DR: app/src/displays/icon/index.ts
 import { defineDisplay } from '../types.ts';
 import DisplayIcon from './DisplayIcon.vue';
 

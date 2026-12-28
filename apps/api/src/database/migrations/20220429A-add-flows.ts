@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20220429A-add-flows.ts
+// Ported from DR: api/src/database/migrations/20220429A-add-flows.ts
 import { randomUUID } from 'node:crypto';
 import { parseJSON, toArray } from '@backoffice/utils';
 import type { Knex } from 'knex';

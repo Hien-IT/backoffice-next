@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/fetch-roles-tree.test.ts
+// Ported from DR: packages/utils/node/fetch-roles-tree.test.ts
 import type { Knex } from 'knex';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { fetchRolesTree } from './fetch-roles-tree.js';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/store.ts
+// Ported from DR: api/src/utils/store.ts
 import { type CacheConfig, createCache } from '@backoffice/memory';
 import { redisConfigAvailable, useRedis } from '../redis/index.js';
 

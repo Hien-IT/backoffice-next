@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/installation/manager.ts
+// Ported from DR: api/src/extensions/lib/installation/manager.ts
 // Backoffice (spec 031, D-212): the steps after the tarball stream is at hand are shared by the registry install and
 // the upload of an npm-pack tarball (installFromStream); an upload goes to .upload/<id> (a folder DR never scans, so DR
 // does not turn it into a registry extension), its errors are 400 with a reason instead of the 503 of the registry.

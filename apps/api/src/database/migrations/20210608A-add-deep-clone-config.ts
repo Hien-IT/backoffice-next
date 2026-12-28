@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210608A-add-deep-clone-config.ts
+// Ported from DR: api/src/database/migrations/20210608A-add-deep-clone-config.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

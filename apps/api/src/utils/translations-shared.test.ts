@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/translations-shared.test.ts
+// Ported from DR: api/src/utils/translations-shared.test.ts
 import { InvalidPayloadError } from '@backoffice/errors';
 import type { Field } from '@backoffice/types';
 import { describe, expect, test } from 'vitest';

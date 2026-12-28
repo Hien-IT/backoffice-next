@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/presentation-notice/index.ts
+// Ported from DR: app/src/interfaces/presentation-notice/index.ts
 import { defineInterface } from '../types.ts';
 import InterfacePresentationNotice from './PresentationNotice.vue';
 

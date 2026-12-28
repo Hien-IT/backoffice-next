@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-filter/input-group.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-filter/input-group.vue -->
 <script setup lang="ts">
 // Backoffice: icon buttons are buttons with labels (FR-027); `{{ }}` braces of the variable input are text around a
 // compact input.

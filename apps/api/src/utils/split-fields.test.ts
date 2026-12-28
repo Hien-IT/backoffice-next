@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/split-fields.test.ts
+// Ported from DR: api/src/utils/split-fields.test.ts
 import { describe, expect, test } from 'vitest';
 import { splitFields } from './split-fields.js';
 

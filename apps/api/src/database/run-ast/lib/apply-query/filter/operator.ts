@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/filter/operator.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/filter/operator.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { FieldFunction, SchemaOverview } from '@backoffice/types';
 import { getOutputTypeForFunction } from '@backoffice/utils';

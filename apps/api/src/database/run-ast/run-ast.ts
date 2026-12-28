@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/run-ast.ts
+// Ported from DR: api/src/database/run-ast/run-ast.ts
 import { useEnv } from '@backoffice/env';
 import type { Accountability, Filter, Item, Permission, Query, SchemaOverview } from '@backoffice/types';
 import { cloneDeep, merge } from 'lodash-es';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/dialects/oracle.ts
+// Ported from DR: api/src/database/helpers/schema/dialects/oracle.ts
 import crypto from 'node:crypto';
 import type { KNEX_TYPES } from '@backoffice/constants';
 import type { Column } from '@backoffice/schema';

@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/settings.yaml
+# Ported from DR: packages/system-data/src/fields/settings.yaml
 table: directus_settings
 
 fields:

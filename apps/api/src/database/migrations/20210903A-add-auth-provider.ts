@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210903A-add-auth-provider.ts
+// Ported from DR: api/src/database/migrations/20210903A-add-auth-provider.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';
 

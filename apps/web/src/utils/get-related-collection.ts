@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-related-collection.ts
+// Ported from DR: app/src/utils/get-related-collection.ts
 // Backoffice: `!`/casts only for the strict tsconfig (noUncheckedIndexedAccess, exactOptionalPropertyTypes).
 import type { Relation } from '@directus/types';
 import { getLocalTypeForField } from './get-local-type.ts';

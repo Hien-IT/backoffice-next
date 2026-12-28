@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/generate-host-function-reference.ts
+// Ported from DR: api/src/extensions/lib/sandbox/generate-host-function-reference.ts
 /**
  * Generate an anonymous function wrapper with the provided arguments that applies the args against a referenced function in the host
  *

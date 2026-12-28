@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-raw-editor/mustacheMode.ts
+// Ported from DR: app/src/interfaces/_system/system-raw-editor/mustacheMode.ts
 export const mustacheMode = {
 	start: [{ regex: /\{\{/, push: 'mustache', token: 'tag' }],
 	mustache: [

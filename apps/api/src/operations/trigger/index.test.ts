@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/trigger/index.test.ts
+// Ported from DR: api/src/operations/trigger/index.test.ts
 import { afterEach, expect, test, vi } from 'vitest';
 
 const runOperationFlow = vi.fn();

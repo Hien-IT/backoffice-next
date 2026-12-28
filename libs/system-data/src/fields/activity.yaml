@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/activity.yaml
+# Ported from DR: packages/system-data/src/fields/activity.yaml
 table: directus_activity
 
 fields:

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-snapshot.ts
+// Ported from DR: api/src/utils/get-snapshot.ts
 import type { Field, Relation, SchemaOverview, Snapshot } from '@backoffice/types';
 // Backoffice: the DR version the shared database runs, instead of directus/package.json (same value, 11.17.4).
 import { DIRECTUS_COMPAT_VERSION as version } from '../constants.js';

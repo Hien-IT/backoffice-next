@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/formatted-value/index.ts
+// Ported from DR: app/src/displays/formatted-value/index.ts
 import formatTitle from '@directus/format-title';
 import dompurify from 'dompurify';
 import { defineDisplay } from '../types.ts';

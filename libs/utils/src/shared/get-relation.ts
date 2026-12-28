@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-relation.ts
+// Ported from DR: packages/utils/shared/get-relation.ts
 import type { SchemaOverview } from '@backoffice/types';
 import type { Relation } from '@backoffice/types';
 

@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema/src/utils/extract-max-length.ts
+// Ported from DR: packages/schema/src/utils/extract-max-length.ts
 /**
  * Extracts the length value out of a given datatype
  * For example: `varchar(32)` => 32

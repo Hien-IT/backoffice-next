@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-breadcrumb.vue -->
+<!-- Ported from DR: app/src/components/v-breadcrumb.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): v-breadcrumb with RouterLink sections in the page header's subdued text colors;
 // a disabled section is plain text.

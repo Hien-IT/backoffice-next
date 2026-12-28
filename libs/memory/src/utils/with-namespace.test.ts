@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/with-namespace.test.ts
+// Ported from DR: packages/memory/src/utils/with-namespace.test.ts
 import { expect, test } from 'vitest';
 import { withNamespace } from './with-namespace.js';
 

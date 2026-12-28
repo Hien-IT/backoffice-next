@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/collections/collections.yaml
+# Ported from DR: packages/specs/src/paths/collections/collections.yaml
 get:
   summary: List Collections
   description: Returns a list of the collections available in the project.

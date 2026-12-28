@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/resolvers/get-relation-type.ts
+// Ported from DR: api/src/services/graphql/resolvers/get-relation-type.ts
 import { GraphQLNonNull, GraphQLString } from 'graphql';
 import type {
 	ObjectTypeComposerFieldConfigAsObjectDefinition,

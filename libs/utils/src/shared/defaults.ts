@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/defaults.ts
+// Ported from DR: packages/utils/shared/defaults.ts
 /**
  * Returns the input source object with the defaults applied
  *

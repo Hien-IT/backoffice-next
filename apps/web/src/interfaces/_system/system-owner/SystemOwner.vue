@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-owner/system-owner.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-owner/system-owner.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US5-3, recipe Q-25): a read-only row with the owner email and a named edit icon button; the
 // drawer holds the owner fields of the setup form (form.ts: email, usage, organisation when commercial) in BoForm and

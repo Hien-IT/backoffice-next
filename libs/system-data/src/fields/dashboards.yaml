@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/dashboards.yaml
+# Ported from DR: packages/system-data/src/fields/dashboards.yaml
 table: directus_dashboards
 
 fields:

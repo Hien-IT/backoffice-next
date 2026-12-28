@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/flows/constants.ts
+// Ported from DR: app/src/modules/settings/routes/flows/constants.ts
 import { Vector2 } from '../../../../utils/vector2.ts';
 
 export const PANEL_WIDTH = 14;

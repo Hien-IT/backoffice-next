@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/routes/login/login.vue -->
+<!-- Ported from DR: app/src/routes/login/login.vue -->
 <script setup lang="ts">
 // Backoffice: the provider select has a visible label (FR-067); ssoErrorCode (?error&code) goes to SsoLinks (FR-042).
 import { useHead } from '@unhead/vue';

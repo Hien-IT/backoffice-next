@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/sdk/generators/log.ts
+// Ported from DR: api/src/extensions/lib/sandbox/sdk/generators/log.ts
 import type { ExtensionSandboxRequestedScopes } from '@backoffice/extensions';
 import type { Reference } from 'isolated-vm';
 import { useLogger } from '../../../../../logger/index.js';

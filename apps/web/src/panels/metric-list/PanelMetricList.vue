@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/panels/metric-list/panel-metric-list.vue -->
+<!-- Ported from DR: app/src/panels/metric-list/panel-metric-list.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-042..FR-046, recipe Q-36): default color `cssVar('--color-brand-500')` (D-108) instead of
 // `cssVar('--theme--primary')`; v-list/v-list-item become a `ul`/`li` list; look of the Q-36 recipe (label and value

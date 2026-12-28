@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/apply-snapshot.ts
+// Ported from DR: api/src/utils/apply-snapshot.ts
 import type { SchemaOverview, Snapshot, SnapshotDiff } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { flushCaches } from '../cache.js';

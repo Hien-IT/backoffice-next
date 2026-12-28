@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema-builder/src/defaults.ts
+// Ported from DR: packages/schema-builder/src/defaults.ts
 import type { CollectionOverview, FieldOverview, Relation } from '@backoffice/types';
 
 export type CollectionDefaults = Omit<CollectionOverview, 'fields' | 'primary' | 'collection'>;

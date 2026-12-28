@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/shared/shared-view.vue -->
+<!-- Ported from DR: app/src/views/shared/shared-view.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7, Q-45): the DR shared view of extensions on the public layout of 012, like
 // the share page (routes/SharedRoute.vue): the layout shows the project logo and name, then the `title` row. `inline`

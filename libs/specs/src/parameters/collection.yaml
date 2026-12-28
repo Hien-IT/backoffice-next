@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/parameters/collection.yaml
+# Ported from DR: packages/specs/src/parameters/collection.yaml
 description: Collection of which you want to retrieve the items from.
 name: collection
 in: path

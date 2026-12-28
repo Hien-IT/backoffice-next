@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/parse-now.ts
+// Ported from DR: packages/utils/shared/parse-now.ts
 import { REGEX_BETWEEN_PARENS } from '@backoffice/constants';
 import { adjustDate } from './adjust-date.js';
 

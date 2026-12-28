@@ -1,4 +1,4 @@
-// Ported from directus/api/src/auth/utils/generate-callback-url.test.ts
+// Ported from DR: api/src/auth/utils/generate-callback-url.test.ts
 import { useEnv } from '@backoffice/env';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { generateCallbackUrl } from './generate-callback-url.js';

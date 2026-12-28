@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/fetch-global-access/fetch-global-access.ts
+// Ported from DR: api/src/permissions/modules/fetch-global-access/fetch-global-access.ts
 import type { Accountability, GlobalAccess } from '@backoffice/types';
 import {
 	fetchGlobalAccessForRoles as _fetchGlobalAccessForRoles,

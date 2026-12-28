@@ -1,4 +1,4 @@
-// Ported from directus/api/src/auth/utils/generate-callback-url.ts
+// Ported from DR: api/src/auth/utils/generate-callback-url.ts
 import { useEnv } from '@backoffice/env';
 import { toArray } from '@backoffice/utils';
 import { Url } from '../../utils/url.js';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/buffer-to-uint8array.test.ts
+// Ported from DR: packages/memory/src/utils/buffer-to-uint8array.test.ts
 import { expect, test } from 'vitest';
 import { bufferToUint8Array } from './buffer-to-uint8array.js';
 

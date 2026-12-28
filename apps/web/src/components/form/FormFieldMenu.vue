@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-form/components/form-field-menu.vue -->
+<!-- Ported from DR: app/src/components/v-form/components/form-field-menu.vue -->
 <script setup lang="ts">
 // Backoffice: the menu holds its own trigger, the chevron of the Field label row recipe (DR opens it from the
 // whole label); items follow the Dropdown menu recipe on Reka DropdownMenu. Options and disable rules are DR'

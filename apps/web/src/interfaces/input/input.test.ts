@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input/input.test.ts
+// Ported from DR: app/src/interfaces/input/input.test.ts
 // Backoffice: v-input is InputField.vue (mounted for real, its props read with findComponent); the second half adds
 // the fixture and option tests of contracts/tests.md §5.
 import type { FieldRaw } from '@directus/types';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-endpoint.test.ts
+// Ported from DR: packages/utils/shared/get-endpoint.test.ts
 import { describe, expect, it } from 'vitest';
 import { getEndpoint } from './get-endpoint.js';
 

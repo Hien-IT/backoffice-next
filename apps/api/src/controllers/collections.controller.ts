@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/collections.ts
+// Ported from DR: api/src/controllers/collections.ts
 // Backoffice: one Nest handler per DR route, in the same order (research R2 of spec 006); `validateBatch` runs
 // through runMiddleware, `next()` to `respond` is respond(). No useCollection: req.collection stays undefined, as in
 // DR (permissionsCacheable of the response cache).

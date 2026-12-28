@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/extract-error-code.test.ts (behaviour; sdk errors instead of axios)
+// Ported from DR: app/src/utils/extract-error-code.test.ts (behaviour; sdk errors instead of axios)
 import { expect, test } from 'vitest';
 import { extractErrorCode } from './extract-error-code.ts';
 

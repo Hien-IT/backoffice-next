@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/displays/formatted-json-value/formatted-json-value.vue -->
+<!-- Ported from DR: app/src/displays/formatted-json-value/formatted-json-value.vue -->
 <script setup lang="ts">
 import { render } from 'micromustache';
 import { computed } from 'vue';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema/src/types/table.ts
+// Ported from DR: packages/schema/src/types/table.ts
 export interface Table {
 	name: string;
 

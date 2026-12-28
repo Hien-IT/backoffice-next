@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-clipboard.test.ts
+// Ported from DR: app/src/composables/use-clipboard.test.ts
 // Backoffice: the composable does not notify (no snackbars before 018), so the notify mock and i18n are gone.
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, test, vi } from 'vitest';

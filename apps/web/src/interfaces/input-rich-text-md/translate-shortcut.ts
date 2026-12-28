@@ -1,4 +1,4 @@
-// Ported from directus/packages/composables/src/translate-shortcut.ts
+// Ported from DR: packages/composables/src/translate-shortcut.ts
 import { capitalize } from 'lodash-es';
 
 export function translateShortcut(keys: string[]): string {

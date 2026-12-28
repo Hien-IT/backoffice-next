@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-schema.ts
+// Ported from DR: app/src/composables/use-schema.ts
 // Backoffice: a folder (no primary key) gets `primary` undefined instead of a TypeError on `!.field`.
 import type { CollectionOverview, FieldOverview, SchemaOverview } from '@directus/types';
 import { computed, type ComputedRef } from 'vue';

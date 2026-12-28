@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/timezones.ts
+// Ported from DR: app/src/utils/timezones.ts
 // Backoffice: kept next to the datetime interface (only user in 013); move to src/utils if a display needs it.
 type TimezoneOption = {
 	text: string;

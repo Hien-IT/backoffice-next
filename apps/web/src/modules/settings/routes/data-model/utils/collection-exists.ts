@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/data-model/utils/collection-exists.ts
+// Ported from DR: app/src/modules/settings/routes/data-model/utils/collection-exists.ts
 import { useCollectionsStore } from '../../../../../stores/collections.ts';
 
 export function collectionExists(collection: string) {

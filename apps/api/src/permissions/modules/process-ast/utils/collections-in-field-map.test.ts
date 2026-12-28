@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/collections-in-field-map.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/collections-in-field-map.test.ts
 import { expect, test } from 'vitest';
 import type { FieldMap } from '../types.js';
 import { collectionsInFieldMap } from './collections-in-field-map.js';

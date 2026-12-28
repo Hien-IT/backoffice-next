@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-card.vue -->
+<!-- Ported from DR: app/src/components/v-card.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): template only, the design-system Card recipe (opaque in dark mode as cards
 // mostly sit in dialogs); `disabled` blocks interaction and fades the content, `tile` drops the radius.

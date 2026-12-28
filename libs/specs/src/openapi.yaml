@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/openapi.yaml
+# Ported from DR: packages/specs/src/openapi.yaml
 openapi: 3.0.1
 info:
   title: Backoffice

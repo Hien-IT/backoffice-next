@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/with-namespace.ts
+// Ported from DR: packages/memory/src/utils/with-namespace.ts
 /**
  * Prepend given namespace to given key, separated by a `:`
  *

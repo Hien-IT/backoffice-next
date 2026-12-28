@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/responses/unauthorizedError.yaml
+# Ported from DR: packages/specs/src/responses/unauthorizedError.yaml
 description: 'Error: Unauthorized request'
 content:
   application/json:

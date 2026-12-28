@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-icon/v-icon.vue -->
+<!-- Ported from DR: app/src/components/v-icon/v-icon.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): wraps BoIcon (Material Symbols, the DR custom SVG and social icons,
 // `filled`, `data-icon`); the size comes from `--v-icon-size` (DR sizes) and the color from `--v-icon-color`

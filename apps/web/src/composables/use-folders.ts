@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-folders.ts
+// Ported from DR: app/src/composables/use-folders.ts
 import { computed, type Ref, ref, watch } from 'vue';
 import { fetchAll } from '../utils/fetch-all.ts';
 import { unexpectedError } from '../utils/unexpected-error.ts';

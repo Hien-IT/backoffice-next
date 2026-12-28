@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/parameters/sort.yaml
+# Ported from DR: packages/specs/src/parameters/sort.yaml
 description: >
   How to sort the returned items. `sort` is a CSV of fields used to sort the fetched items. Sorting defaults to
   ascending (ASC) order but a minus sign (` - `) can be used to reverse this to descending (DESC) order. Fields are

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/schedules/retention.ts
+// Ported from DR: api/src/schedules/retention.ts
 import { Action } from '@backoffice/constants';
 import { useEnv } from '@backoffice/env';
 import { toBoolean } from '@backoffice/utils';

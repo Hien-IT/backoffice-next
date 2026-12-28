@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/push-group-options-down.ts
+// Ported from DR: app/src/utils/push-group-options-down.ts
 import type { Field, FieldMeta } from '@directus/types';
 import { cloneDeep } from 'lodash-es';
 

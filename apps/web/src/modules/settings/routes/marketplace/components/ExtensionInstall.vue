@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/marketplace/routes/extension/components/extension-install.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/marketplace/routes/extension/components/extension-install.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-43, R-60): full-width BoButtons; at the extensions limit the disabled install button sits in a
 // focusable wrapper so the tooltip still opens (a disabled button gets no pointer or focus events). Errors open the

@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/m2a.seed.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/m2a.seed.ts
 import { CreateCollection, CreateField, CreateFieldM2A, CreateItem, DeleteCollection } from '@common/functions';
 import vendors from '@common/get-dbs-to-test';
 import { SeedFunctions } from '@common/seed-functions';

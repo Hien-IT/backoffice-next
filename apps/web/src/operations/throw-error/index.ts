@@ -1,4 +1,4 @@
-// Ported from directus/app/src/operations/throw-error/index.ts
+// Ported from DR: app/src/operations/throw-error/index.ts
 import { ErrorCode } from './error-codes.ts';
 import { defineOperationApp } from '../types.ts';
 

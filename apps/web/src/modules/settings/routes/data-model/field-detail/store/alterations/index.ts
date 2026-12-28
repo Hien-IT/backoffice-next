@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/data-model/field-detail/store/alterations/index.ts
+// Ported from DR: app/src/modules/settings/routes/data-model/field-detail/store/alterations/index.ts
 export * as global from './global.ts';
 export * as file from './file.ts';
 export * as files from './files.ts';

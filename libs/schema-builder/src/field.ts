@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema-builder/src/field.ts
+// Ported from DR: packages/schema-builder/src/field.ts
 import { ok as assert } from 'node:assert/strict';
 import type { FieldOverview, SchemaOverview } from '@backoffice/types';
 import { SchemaBuilder } from './builder.js';

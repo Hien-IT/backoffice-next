@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/format-field-function.ts
+// Ported from DR: app/src/utils/format-field-function.ts
 import { i18n } from '../../../lang/index.ts';
 import { useFieldsStore } from '../../../stores/fields.ts';
 import { extractFieldFromFunction } from './extract-field-from-function.ts';

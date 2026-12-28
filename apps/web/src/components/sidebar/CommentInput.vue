@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/comment-input.vue -->
+<!-- Ported from DR: app/src/views/private/components/comment-input.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Comments and shares" (Q-11): a BoTextarea instead of v-template-input, so a mention shows as
 // `@<uuid>` while typing (the name is shown once posted) and the `previews` prop is not needed; no emoji picker and no

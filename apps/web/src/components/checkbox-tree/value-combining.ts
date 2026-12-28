@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-checkbox-tree/VCheckboxTreeCheckbox.vue
+// Ported from DR: app/src/components/v-checkbox-tree/VCheckboxTreeCheckbox.vue
 // Backoffice: the <script setup> logic as plain functions over one node's props. DR nests one component per
 // group and every level rewrites the emitted value on its way up; BoCheckboxTree renders one flat Reka Tree and runs
 // `setTreeValue` for the node, then for each ancestor, which is the same chain. `emitValue` returns instead of emitting.

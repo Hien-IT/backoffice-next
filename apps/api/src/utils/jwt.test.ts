@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/jwt.test.ts
+// Ported from DR: api/src/utils/jwt.test.ts
 import { InvalidTokenError, TokenExpiredError } from '@backoffice/errors';
 import { ServiceUnavailableError } from '@backoffice/errors';
 import jwt from 'jsonwebtoken';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/router-passthrough.ts
+// Ported from DR: app/src/utils/router-passthrough.ts
 import { type FunctionalComponent, h } from 'vue';
 import { RouterView } from 'vue-router';
 

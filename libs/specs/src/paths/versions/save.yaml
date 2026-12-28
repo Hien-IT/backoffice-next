@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/versions/save.yaml
+# Ported from DR: packages/specs/src/paths/versions/save.yaml
 post:
   summary: Save to a Content Version
   description: Save item changes to an existing Content Version.

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/format-validation-structure.test.ts
+// Ported from DR: app/src/utils/format-validation-structure.test.ts
 import { beforeEach, expect, test, vi } from 'vitest';
 import { createI18n } from 'vue-i18n';
 import {

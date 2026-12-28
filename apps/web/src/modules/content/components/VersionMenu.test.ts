@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/content/components/version-menu.test.ts
+// Ported from DR: app/src/modules/content/components/version-menu.test.ts
 // Backoffice: the real Reka menu and BoDialogs are used (opened with the keyboard, read from document.body) in place of
 // the VMenu/VList/VDialog stubs; the SDK client is mocked in place of `@/api`. The tests after "reserved version key"
 // (create, rename, delete, switch) are Backoffice ones.

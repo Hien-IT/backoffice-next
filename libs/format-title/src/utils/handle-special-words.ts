@@ -1,4 +1,4 @@
-// Ported from directus/packages/format-title/src/utils/handle-special-words.ts
+// Ported from DR: packages/format-title/src/utils/handle-special-words.ts
 import acronyms from '../constants/acronyms.js';
 import articles from '../constants/articles.js';
 import conjunctions from '../constants/conjunctions.js';

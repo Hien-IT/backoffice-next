@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/is-compressed.ts
+// Ported from DR: packages/memory/src/utils/is-compressed.ts
 export const isCompressed = (array: Uint8Array): boolean => {
 	/**
 	 * Gzipped values always have a 10-byte header, an 8-byte footer, and a minimum value of 1 byte

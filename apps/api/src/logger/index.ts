@@ -1,4 +1,4 @@
-// Ported from directus/api/src/logger/index.ts (without LogsStream and the WebSocket logs branches: out of scope, Principle XI)
+// Ported from DR: api/src/logger/index.ts (without LogsStream and the WebSocket logs branches: out of scope, Principle XI)
 import { URL } from 'node:url';
 import { useEnv } from '@backoffice/env';
 import { REDACTED_TEXT, toArray } from '@backoffice/utils';

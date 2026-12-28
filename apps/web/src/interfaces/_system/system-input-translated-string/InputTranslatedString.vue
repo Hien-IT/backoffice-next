@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-input-translated-string/input-translated-string.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-input-translated-string/input-translated-string.vue -->
 <script setup lang="ts">
 // Backoffice: the attached v-menu is a Reka Popover anchored on the field (trigger: the translate button, labelled
 // `translations`); the list rows are buttons, the info button of a row sits next to it (no nested buttons). The

@@ -169,7 +169,7 @@ Constitution là bộ nguyên tắc bắt buộc. Mọi spec, plan, tasks đều
 
 I. Directus là nguồn tham chiếu, chỉ đọc
 - Tuyệt đối không sửa, xóa, hay tạo file trong thư mục directus/.
-- Được copy code từ directus/ sang apps/ và libs/. File copy hoặc port phải ghi đường dẫn file gốc ở comment đầu file.
+- Được copy code từ directus/ sang apps/ và libs/. File copy hoặc port phải ghi đường dẫn file gốc ở comment đầu file, dạng `Ported from DR: api/src/...` ("DR" là Directus).
 - Hành vi chuẩn là hành vi của Directus 11.17.4 (api 35.2.0, app 15.10.0). Khi spec không nói rõ, làm giống Directus.
 
 II. Dùng chung database với Directus
@@ -267,7 +267,8 @@ Quy trình sửa constitution: mọi thay đổi phải ghi lý do, tăng phiên
 Feature 021 (2.2.0 → 3.0.0), 022 (3.1.0 → 3.2.0), 026 (3.2.0 → 3.3.0) và 027 (3.3.0 → 3.4.0) đã sửa constitution. Prompt sửa nằm ở bước 0 của feature đó trong
 mục 6. Bản 3.5.0 (2026-12-21) do chủ dự án sửa ngoài feature: mặc định của `METRICS_NAME_PREFIX` và
 `METRICS_HEALTH_CHECK_PREFIX` được đổi (Nguyên tắc IX, D-238 của 001). Bản 3.6.0 (2026-12-24) cũng vậy: màn hình nhỏ nhất
-là 360px thay cho 768px (Nguyên tắc VI, D-243 của 012).
+là 360px thay cho 768px (Nguyên tắc VI, D-243 của 012). Bản 3.6.1 (2026-12-29): dòng ghi nguồn ở đầu file port là
+`Ported from DR: <đường dẫn>` thay cho `Ported from directus/<đường dẫn>` (Nguyên tắc I).
 
 ---
 

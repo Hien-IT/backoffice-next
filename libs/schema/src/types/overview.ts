@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema/src/types/overview.ts
+// Ported from DR: packages/schema/src/types/overview.ts
 export type SchemaOverview = {
 	[table: string]: {
 		primary: string;

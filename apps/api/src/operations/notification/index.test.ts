@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/notification/index.test.ts
+// Ported from DR: api/src/operations/notification/index.test.ts
 import { afterEach, expect, test, vi } from 'vitest';
 import { NotificationsService } from '../../services/notifications.service.js';
 import config from './index.js';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/directives/register.ts
+// Ported from DR: app/src/directives/register.ts
 import type { App } from 'vue';
 import ClickOutside from './click-outside.ts';
 import ContextMenu from './context-menu.ts';

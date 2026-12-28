@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/geometry/types.ts
+// Ported from DR: api/src/database/helpers/geometry/types.ts
 import type { Field, RawField } from '@backoffice/types';
 import type { Knex } from 'knex';
 import type { GeoJSONGeometry } from 'wellknown';

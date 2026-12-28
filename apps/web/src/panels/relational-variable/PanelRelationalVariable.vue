@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/panels/relational-variable/panel-relational-variable.vue -->
+<!-- Ported from DR: app/src/panels/relational-variable/panel-relational-variable.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-051, FR-052, FR-055, FR-056): unexpectedError is showUnexpectedError (error dialog); the
 // padding is PanelTile's; displayTemplate, filter and limit are optional props since the stored options may lack them

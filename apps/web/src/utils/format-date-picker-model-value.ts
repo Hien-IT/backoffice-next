@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/format-date-picker-model-value.ts
+// Ported from DR: app/src/utils/format-date-picker-model-value.ts
 import type { DateValue } from '@internationalized/date';
 
 type PickerType = 'date' | 'time' | 'dateTime' | 'timestamp';

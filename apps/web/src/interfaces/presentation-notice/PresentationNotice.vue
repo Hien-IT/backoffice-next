@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/presentation-notice/presentation-notice.vue -->
+<!-- Ported from DR: app/src/interfaces/presentation-notice/presentation-notice.vue -->
 <script setup lang="ts">
 // Backoffice: v-notice is BoNotice (Alert recipe) with role note (a static note, not a live status); v-md is
 // utils/markdown.ts (DOMPurify, FR-065).

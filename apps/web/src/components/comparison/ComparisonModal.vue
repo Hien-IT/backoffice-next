@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/comparison/comparison-modal.vue -->
+<!-- Ported from DR: app/src/views/private/components/comparison/comparison-modal.vue -->
 <script setup lang="ts">
 // Backoffice: no `collab` mode (D-68: no currentCollab, collabContext, `discard`/`collab_collision`). Recipe Q-10:
 // Reka dialog `max-w-6xl` (BoDialog is fixed at 700px), "show differences only" Switch, `outdated` as a warning

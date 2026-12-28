@@ -1,4 +1,4 @@
-// Ported from directus/packages/constants/src/number.ts
+// Ported from DR: packages/constants/src/number.ts
 /* Directus default settings for DECIMAL type */
 export const DEFAULT_NUMERIC_PRECISION = 10;
 export const DEFAULT_NUMERIC_SCALE = 5;

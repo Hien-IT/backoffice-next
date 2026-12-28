@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/dialects/default.test.ts
+// Ported from DR: api/src/database/helpers/schema/dialects/default.test.ts
 import type { Knex } from 'knex';
 import { describe, expect, test, vi } from 'vitest';
 import { SchemaHelperDefault } from './default.js';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-permissions/detail/permissions-detail.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-permissions/detail/permissions-detail.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US4-8, recipe Q-23): BoDrawer; the tab list (detail/components/tabs.vue, a dot when the tab has
 // a value) and the tab content in one BoTabs, vertical from 1024px as the field drawer (Q-22); the save button of

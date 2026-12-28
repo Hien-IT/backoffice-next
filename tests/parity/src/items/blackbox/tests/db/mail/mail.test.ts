@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/mail/mail.test.ts
+// Ported from DR: tests/blackbox/tests/db/mail/mail.test.ts
 // Backoffice (feature 010, T023, D-33, research R15): no email is ever sent (Principle X), so the fake SMTP server and
 // the wait for two messages are gone. Each app answers 200 and writes the two notifications; Backoffice writes one
 // warning line per notification whose recipient has an email and email_notifications on, instead of the mail. The

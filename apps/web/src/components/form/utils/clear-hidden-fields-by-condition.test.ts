@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/clear-hidden-fields-by-condition.test.ts
+// Ported from DR: app/src/utils/clear-hidden-fields-by-condition.test.ts
 // Backoffice: a real pinia instead of @pinia/testing (no signed-in user, so parseFilter returns the rule as is).
 import type { Field } from '@directus/types';
 import { createPinia, setActivePinia } from 'pinia';

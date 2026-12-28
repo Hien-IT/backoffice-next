@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/errors/dialects/sqlite.ts
+// Ported from DR: api/src/database/errors/dialects/sqlite.ts
 import {
 	ContainsNullValuesError,
 	InvalidForeignKeyError,

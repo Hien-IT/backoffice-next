@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/common/get-dbs-to-test.ts
+// Ported from DR: tests/blackbox/common/get-dbs-to-test.ts
 export const allVendors = [
 	'postgres',
 	'postgres10',

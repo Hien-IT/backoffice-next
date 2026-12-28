@@ -1,4 +1,4 @@
-// Ported from directus/packages/themes/src/utils/rules-to-css-vars.ts
+// Ported from DR: packages/themes/src/utils/rules-to-css-vars.ts
 // Backoffice: `flat` and `decamelize` are not dependencies of apps/web (research R6); the rules are flattened with `--`
 // by a small recursion and decamelized with the two decamelize regexes (separator `-`).
 import type { DeepPartial, Theme } from '@directus/types';

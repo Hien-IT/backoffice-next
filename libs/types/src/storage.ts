@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/storage.ts
+// Ported from DR: packages/types/src/storage.ts
 export interface Range {
 	start: number | undefined;
 	end: number | undefined;

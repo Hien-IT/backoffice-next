@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/fn/dialects/mysql.ts
+// Ported from DR: api/src/database/helpers/fn/dialects/mysql.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { Knex } from 'knex';
 import { toPath } from 'lodash-es';

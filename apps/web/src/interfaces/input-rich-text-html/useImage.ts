@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-rich-text-html/useImage.ts
+// Ported from DR: app/src/interfaces/input-rich-text-html/useImage.ts
 // Backoffice: getPublicURL -> getApiUrl; replaceUrlAccessToken is the shared util; a file without `filename_disk`
 // (a user who cannot read that field) takes the extension of its type instead of throwing.
 import type { File, SettingsStorageAssetPreset } from '@directus/types';

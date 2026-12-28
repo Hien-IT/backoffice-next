@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/select-multiple-checkbox/index.ts
+// Ported from DR: app/src/interfaces/select-multiple-checkbox/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceSelectMultipleCheckboxes from './SelectMultipleCheckbox.vue';
 

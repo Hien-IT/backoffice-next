@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/tabular/actions.vue -->
+<!-- Ported from DR: app/src/layouts/tabular/actions.vue -->
 <script setup lang="ts">
 // Backoffice: the count line is a `role="status"` `aria-live="polite"` region that stays in the DOM (FR-115b), so the
 // page change (new count line) and the sort change (screen reader text) are announced; no fade transition (the region

@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema/src/utils/extract-type.ts
+// Ported from DR: packages/schema/src/utils/extract-type.ts
 /**
  * Extracts the type out of a given datatype
  * For example: `varchar(32)` => varchar

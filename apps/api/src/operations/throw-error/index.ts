@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/throw-error/index.ts
+// Ported from DR: api/src/operations/throw-error/index.ts
 import { createError, InternalServerError } from '@backoffice/errors';
 import { defineOperationApi } from '../define-operation-api.js';
 

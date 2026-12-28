@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/generate-hash.ts
+// Ported from DR: api/src/utils/generate-hash.ts
 import argon2 from 'argon2';
 import { getConfigFromEnv } from './get-config-from-env.js';
 

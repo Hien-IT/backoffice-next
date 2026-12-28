@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/panels/list/panel-list.vue -->
+<!-- Ported from DR: app/src/panels/list/panel-list.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-042..FR-046, recipe Q-36): v-list/v-list-item become a `ul`/`li` list; with `linkToItem` a
 // row is a `button` (keyboard access, focus ring) instead of a clickable div; borders `border-gray-100

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-hover.vue -->
+<!-- Ported from DR: app/src/components/v-hover.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): new, the DR component as is (no markup of its own to style).
 import { ref } from 'vue';

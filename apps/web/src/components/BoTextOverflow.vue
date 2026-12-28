@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-text-overflow.vue -->
+<!-- Ported from DR: app/src/components/v-text-overflow.vue -->
 <script setup lang="ts">
 // Backoffice: the full text shows as the native `title` when it is cut (DR: v-tooltip); `highlight` (v-highlight
 // for search results) comes with the screens that search (014).

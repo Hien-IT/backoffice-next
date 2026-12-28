@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/assets.ts
+// Ported from DR: api/src/controllers/assets.ts
 // Backoffice: one Nest handler per DR route, in the same order (research R4 of spec 007). The three handlers of
 // GET /:pk/:filename? (query validation, Content-Security-Policy, file) are one method, in the same order; the optional
 // segment is two Nest paths (Express 5 syntax). useCollection('directus_files') is applied in app.module.ts. The

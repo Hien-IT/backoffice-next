@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/compress.ts
+// Ported from DR: packages/memory/src/utils/compress.ts
 import { promisify } from 'node:util';
 import { gunzip as gunzipCallback, gzip as gzipCallback } from 'node:zlib';
 import { bufferToUint8Array } from './buffer-to-uint8array.js';

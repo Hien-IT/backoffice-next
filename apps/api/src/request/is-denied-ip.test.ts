@@ -1,4 +1,4 @@
-// Ported from directus/api/src/request/is-denied-ip.test.ts
+// Ported from DR: api/src/request/is-denied-ip.test.ts
 import os from 'node:os';
 import { useEnv } from '@backoffice/env';
 import type { Logger } from 'pino';

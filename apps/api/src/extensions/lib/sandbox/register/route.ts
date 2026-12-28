@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/register/route.ts
+// Ported from DR: api/src/extensions/lib/sandbox/register/route.ts
 import type { IncomingHttpHeaders } from 'node:http';
 import type { RequestHandler, Router } from 'express';
 import express4 from 'express4';

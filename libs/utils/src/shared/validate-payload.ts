@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/validate-payload.ts
+// Ported from DR: packages/utils/shared/validate-payload.ts
 import type { FieldFilter, Filter } from '@backoffice/types';
 import type Joi from 'joi';
 import { flatten } from 'lodash-es';

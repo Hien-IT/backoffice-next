@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/sdk/instantiate.ts
+// Ported from DR: api/src/extensions/lib/sandbox/sdk/instantiate.ts
 import type { ExtensionSandboxRequestedScopes } from '@backoffice/extensions';
 import { numberGenerator } from '@backoffice/utils';
 import type { Isolate, Module } from 'isolated-vm';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/utils/assert-version-compatibility.ts
+// Ported from DR: packages/extensions-registry/src/utils/assert-version-compatibility.ts
 import { OutOfDateError } from '@backoffice/errors';
 import { SUPPORTED_VERSION } from '../constants.js';
 import { getApiVersion } from './get-api-version.js';

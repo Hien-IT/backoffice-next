@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/register/operation.ts
+// Ported from DR: api/src/extensions/lib/sandbox/register/operation.ts
 import type { OperationHandler, PromiseCallback } from '@backoffice/types';
 import type { Reference } from 'isolated-vm';
 import { getFlowManager } from '../../../../flows.js';

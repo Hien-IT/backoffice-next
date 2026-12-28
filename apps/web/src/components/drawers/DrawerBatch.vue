@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/drawer-batch.vue -->
+<!-- Ported from DR: app/src/views/private/components/drawer-batch.vue -->
 <script setup lang="ts">
 // Backoffice: requests go through the SDK; errors other than validation open the unexpected error dialog of useNotices.
 // The direct save (PATCH <endpoint> with keys, translations merge, `refresh` event) came with feature 014 (batch edit

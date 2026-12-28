@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/users-invite.vue -->
+<!-- Ported from DR: app/src/views/private/components/users-invite.vue -->
 <script setup lang="ts">
 // Backoffice: user story 3 of feature 015 (FR-063, recipe Q-19). BoDialog with a BoTextarea and a BoSelect; the
 // `RECORD_NOT_UNIQUE` errors stay in the dialog (danger notice, as DR), other errors open the error dialog

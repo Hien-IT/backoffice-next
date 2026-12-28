@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/unsupported-media-type.test.ts
+// Ported from DR: packages/errors/src/errors/unsupported-media-type.test.ts
 import { expect, test } from 'vitest';
 import { messageConstructor } from './unsupported-media-type.js';
 

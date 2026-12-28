@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/select-radio/select-radio.test.ts
+// Ported from DR: app/src/interfaces/select-radio/select-radio.test.ts
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, test } from 'vitest';
 import { computed } from 'vue';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/tabular/options.vue -->
+<!-- Ported from DR: app/src/layouts/tabular/options.vue -->
 <script setup lang="ts">
 // Backoffice: BoSelect with its label instead of `.type-label` + v-select; `useSync` = emit of the update.
 import BoSelect from '../../components/BoSelect.vue';

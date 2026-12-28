@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20240701A-add-tus-data.ts
+// Ported from DR: api/src/database/migrations/20240701A-add-tus-data.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/index.ts (subset: only the helpers features 001 to 003 and 010 use)
+// Ported from DR: packages/utils/node/index.ts (subset: only the helpers features 001 to 003 and 010 use)
 export * from './get-node-env.js';
 export * from './ip-blocklist.js';
 export * from './ip-in-networks.js';

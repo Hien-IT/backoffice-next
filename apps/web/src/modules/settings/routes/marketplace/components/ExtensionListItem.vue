@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/marketplace/components/extension-list-item.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/marketplace/components/extension-list-item.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-42): a list row holding a RouterLink card (icon tile, name with the type and installed chips,
 // author with the verified icon, two-line description, meta column from `sm`); the parent renders the `ul`.

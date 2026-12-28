@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/fields/build-collection-and-field-relations.ts
+// Ported from DR: api/src/services/fields/build-collection-and-field-relations.ts
 import type { Relation } from '@backoffice/types';
 
 /**

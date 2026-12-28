@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/appearance/item.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/appearance/item.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US5-5): as ProjectRoute, with the fields of `theming_group` only. Owner 2026-10-23 (D-168): no
 // DR theme choice nor theme overrides (the Backoffice look does not follow them, D-43, D-88); the values stay in

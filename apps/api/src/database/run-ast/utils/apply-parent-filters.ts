@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/apply-parent-filters.ts
+// Ported from DR: api/src/database/run-ast/utils/apply-parent-filters.ts
 import type { Item, SchemaOverview } from '@backoffice/types';
 import { toArray } from '@backoffice/utils';
 import { isNil, merge, uniq } from 'lodash-es';

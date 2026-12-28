@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/select-color/index.ts
+// Ported from DR: app/src/interfaces/select-color/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceColor from './SelectColor.vue';
 

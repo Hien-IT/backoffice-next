@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/hit-rate-limit.ts
+// Ported from DR: packages/errors/src/errors/hit-rate-limit.ts
 import ms from 'ms';
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 

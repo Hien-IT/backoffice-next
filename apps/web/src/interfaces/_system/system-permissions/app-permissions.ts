@@ -1,4 +1,4 @@
-// Ported from directus/app/src/app-permissions.ts
+// Ported from DR: app/src/app-permissions.ts
 // Backoffice (spec 016 FR-055): the rows come from src/permissions/app-permissions-data.json, rendered from the
 // DR 11.17.4 sources by scripts/sync-permissions-data.mjs. `appAccessMinimalPermissions` is the export of
 // @directus/system-data (not a dependency of apps/web) with the same rows.

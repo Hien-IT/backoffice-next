@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-route.test.ts
+// Ported from DR: app/src/utils/get-route.test.ts
 import { describe, expect, it } from 'vitest';
 import { getCollectionRoute, getItemRoute, getSystemCollectionRoute, isSystemCollection } from './get-item-route.ts';
 

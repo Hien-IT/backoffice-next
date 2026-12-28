@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/merge-item-data.ts
+// Ported from DR: app/src/utils/merge-item-data.ts
 import { mergeWith } from 'lodash-es';
 
 export function mergeItemData(

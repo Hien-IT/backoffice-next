@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/assets.ts
+// Ported from DR: api/src/services/assets.ts
 import type { Readable } from 'node:stream';
 import path from 'path';
 import { useEnv } from '@backoffice/env';

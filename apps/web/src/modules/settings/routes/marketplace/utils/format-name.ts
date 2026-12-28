@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/marketplace/utils/format-name.ts
+// Ported from DR: app/src/modules/settings/routes/marketplace/utils/format-name.ts
 import formatTitle from '@directus/format-title';
 import type { RegistryExtension, RegistryListItem } from '../types.ts';
 

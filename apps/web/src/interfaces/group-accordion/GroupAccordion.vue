@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/group-accordion/group-accordion.vue -->
+<!-- Ported from DR: app/src/interfaces/group-accordion/group-accordion.vue -->
 <script setup lang="ts">
 // Backoffice: VItemGroup + accordion-section.vue become BoAccordion (Tier 3 Accordion recipe); the section logic
 // (fieldsInSection, edited, validationMessage) lives here per field; Shift+click toggle-all is in BoAccordion. The

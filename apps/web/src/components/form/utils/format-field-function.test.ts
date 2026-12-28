@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/format-field-function.test.ts
+// Ported from DR: app/src/utils/format-field-function.test.ts
 // Backoffice: a real pinia with getField spied instead of @pinia/testing (not a dependency); no crypto stub needed.
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, expect, type Mock, test, vi } from 'vitest';

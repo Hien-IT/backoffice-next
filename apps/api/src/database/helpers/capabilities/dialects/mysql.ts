@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/capabilities/dialects/mysql.ts
+// Ported from DR: api/src/database/helpers/capabilities/dialects/mysql.ts
 import { CapabilitiesHelper } from '../types.js';
 
 export class CapabilitiesHelperMySQL extends CapabilitiesHelper {

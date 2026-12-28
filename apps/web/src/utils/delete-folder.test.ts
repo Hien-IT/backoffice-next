@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/delete-folder.test.ts
+// Ported from DR: app/src/utils/delete-folder.test.ts
 // Backoffice: the requests go through the SDK, so the mock records { path, method, params, body } commands.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { moveAndDelete, moveSingleFolder, recursiveDelete } from './delete-folder.ts';

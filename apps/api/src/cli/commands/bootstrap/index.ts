@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/commands/bootstrap/index.ts
+// Ported from DR: api/src/cli/commands/bootstrap/index.ts
 import { useEnv } from '@backoffice/env';
 import type { Knex } from 'knex';
 import { email } from 'zod';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/fetch-global-access/utils/fetch-global-access-for-query.test.ts
+// Ported from DR: packages/utils/node/fetch-global-access/utils/fetch-global-access-for-query.test.ts
 import type { Accountability } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { beforeEach, expect, test, vi } from 'vitest';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/sequence/index.ts
+// Ported from DR: api/src/database/helpers/sequence/index.ts
 export { AutoIncrementHelperPostgres as postgres } from './dialects/postgres.js';
 export { AutoIncrementHelperDefault as mysql } from './dialects/default.js';
 export { AutoIncrementHelperDefault as cockroachdb } from './dialects/default.js';

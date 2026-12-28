@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/date/dialects/mysql.ts
+// Ported from DR: api/src/database/helpers/date/dialects/mysql.ts
 import { parseISO } from 'date-fns';
 import { DateHelper } from '../types.js';
 

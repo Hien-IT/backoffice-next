@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/lib/field-map-from-ast.ts
+// Ported from DR: api/src/permissions/modules/process-ast/lib/field-map-from-ast.ts
 import type { SchemaOverview } from '@backoffice/types';
 import type { AST } from '../../../../types/ast.js';
 import type { FieldMap } from '../types.js';

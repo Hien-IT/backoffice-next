@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/clear-hidden-fields-by-condition.ts
+// Ported from DR: app/src/utils/clear-hidden-fields-by-condition.ts
 import type { Field, Item } from '@directus/types';
 import { cloneDeep } from 'lodash-es';
 import { applyConditions } from './apply-conditions.ts';

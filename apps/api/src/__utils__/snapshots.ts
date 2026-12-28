@@ -1,4 +1,4 @@
-// Ported from directus/api/src/__utils__/snapshots.ts
+// Ported from DR: api/src/__utils__/snapshots.ts
 import type { Snapshot, SnapshotField, SnapshotRelation } from '@backoffice/types';
 
 export const snapshotBeforeCreateCollection: Snapshot = {

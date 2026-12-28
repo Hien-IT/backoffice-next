@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/data-model/field-detail/store/index.test.ts
+// Ported from DR: app/src/modules/settings/routes/data-model/field-detail/store/index.test.ts
 // Backoffice: createPinia + vi.spyOn on the store functions instead of @pinia/testing (not a dependency); the SDK is
 // mocked instead of the DR api module; no crypto stub (node has crypto.getRandomValues).
 import { createPinia, setActivePinia } from 'pinia';

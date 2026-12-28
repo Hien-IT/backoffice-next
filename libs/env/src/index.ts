@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/index.ts
+// Ported from DR: packages/env/src/index.ts
 export { useEnv } from './lib/use-env.js';
 
 // Backoffice: raw-configuration helpers for the startup warnings of apps/api (FR-014).

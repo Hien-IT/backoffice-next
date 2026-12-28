@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/select-dropdown-m2o/select-dropdown-m2o.vue -->
+<!-- Ported from DR: app/src/interfaces/select-dropdown-m2o/select-dropdown-m2o.vue -->
 <script setup lang="ts">
 // Backoffice: v-list-item is a field-styled row whose main control is a native button stretched over the row (the
 // whole row stays clickable as in DR, actions are sibling buttons instead of nested ones); v-remove is BoRemove;

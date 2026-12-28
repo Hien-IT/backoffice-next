@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/relations.ts
+// Ported from DR: app/src/stores/relations.ts
 // Backoffice: upsertRelation came with the Settings data model screens (016); the AI tools hook is removed (D-54).
 import type { DeepPartial, Relation } from '@directus/types';
 import { getRelations, getRelationType } from '@directus/utils';

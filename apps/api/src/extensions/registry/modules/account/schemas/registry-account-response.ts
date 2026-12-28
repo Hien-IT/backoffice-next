@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/modules/account/schemas/registry-account-response.ts
+// Ported from DR: packages/extensions-registry/src/modules/account/schemas/registry-account-response.ts
 import { z } from 'zod';
 
 export const RegistryAccountResponse = z.object({

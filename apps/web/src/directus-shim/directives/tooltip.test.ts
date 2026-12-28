@@ -1,4 +1,4 @@
-// Ported from directus/app/src/directives/tooltip.test.ts
+// Ported from DR: app/src/directives/tooltip.test.ts
 import { describe, expect, it } from 'vitest';
 import { animateIn, getTooltip, isDisabled } from './tooltip.ts';
 

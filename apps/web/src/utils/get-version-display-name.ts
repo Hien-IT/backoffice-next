@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-version-display-name.ts
+// Ported from DR: app/src/utils/get-version-display-name.ts
 import formatTitle from '@directus/format-title';
 import type { ContentVersion } from '@directus/types';
 import { isNil } from 'lodash-es';

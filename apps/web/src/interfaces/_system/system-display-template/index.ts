@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-display-template/index.ts
+// Ported from DR: app/src/interfaces/_system/system-display-template/index.ts
 import { defineInterface } from '../../types.ts';
 import InterfaceSystemDisplayTemplate from './SystemDisplayTemplate.vue';
 

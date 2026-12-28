@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/map/options.vue -->
+<!-- Ported from DR: app/src/layouts/map/options.vue -->
 <script setup lang="ts">
 // Backoffice: BoSelect, BoInput and BoCheckbox with their labels instead of `.type-label` + v-select/v-checkbox; the
 // display template is a text input (the app has no v-collection-field-template yet), same `{{ field }}` syntax and

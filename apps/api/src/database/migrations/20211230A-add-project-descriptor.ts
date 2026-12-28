@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20211230A-add-project-descriptor.ts
+// Ported from DR: api/src/database/migrations/20211230A-add-project-descriptor.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

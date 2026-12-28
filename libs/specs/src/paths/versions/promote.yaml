@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/versions/promote.yaml
+# Ported from DR: packages/specs/src/paths/versions/promote.yaml
 post:
   summary: Promote a Content Version
   description:

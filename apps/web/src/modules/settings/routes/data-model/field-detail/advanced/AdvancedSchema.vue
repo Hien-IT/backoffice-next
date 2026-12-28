@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-schema.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-schema.vue -->
 <script setup lang="ts">
 // Backoffice: VInput/VSelect/VCheckbox/VTextarea are the Bo components; BoSelect values are strings, so the null
 // "do nothing" choice and the boolean default values go through string keys (`asKey` / `fromKey`); the type list

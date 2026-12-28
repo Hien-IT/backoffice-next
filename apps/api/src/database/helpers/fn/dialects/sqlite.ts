@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/fn/dialects/sqlite.ts
+// Ported from DR: api/src/database/helpers/fn/dialects/sqlite.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { Knex } from 'knex';
 import type { JsonFilterType } from '../json/parse-function.js';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/flows.ts
+// Ported from DR: app/src/stores/flows.ts
 // Backoffice: the AI tools hook is removed (D-54).
 import type { FlowRaw } from '@directus/types';
 import { defineStore } from 'pinia';

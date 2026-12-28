@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/remove-temporary-fields.ts
+// Ported from DR: api/src/database/run-ast/utils/remove-temporary-fields.ts
 import type { Item, SchemaOverview } from '@backoffice/types';
 import { toArray } from '@backoffice/utils';
 import { cloneDeep, pick } from 'lodash-es';

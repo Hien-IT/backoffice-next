@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/item/use-item-permissions.ts
+// Ported from DR: app/src/composables/use-permissions/item/use-item-permissions.ts
 // Backoffice (spec 025, D-189.4): no shareAllowed, the app has no share UI.
 import type { Field } from '@directus/types';
 import type { ComputedRef, MaybeRef, Ref } from 'vue';

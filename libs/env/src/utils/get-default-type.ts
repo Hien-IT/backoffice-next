@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/get-default-type.ts
+// Ported from DR: packages/env/src/utils/get-default-type.ts
 import { TYPE_MAP_REGEX } from '../constants/type-map.js';
 import type { EnvType } from '../types/env-type.js';
 

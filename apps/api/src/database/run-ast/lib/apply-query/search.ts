@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/search.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/search.ts
 import { NUMERIC_TYPES } from '@backoffice/constants';
 import type { FieldOverview, NumericType, Permission, SchemaOverview } from '@backoffice/types';
 import { isIn } from '@backoffice/utils';

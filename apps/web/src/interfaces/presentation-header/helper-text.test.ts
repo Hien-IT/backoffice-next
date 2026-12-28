@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/presentation-header/helper-text.test.ts
+// Ported from DR: app/src/interfaces/presentation-header/helper-text.test.ts
 import { mount } from '@vue/test-utils';
 import { describe, expect, test } from 'vitest';
 import HelperText from './HelperText.vue';

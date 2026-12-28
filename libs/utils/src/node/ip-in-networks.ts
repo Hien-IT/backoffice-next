@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/ip-in-networks.ts
+// Ported from DR: packages/utils/node/ip-in-networks.ts
 import { IpBlocklist } from './ip-blocklist.js';
 
 /**

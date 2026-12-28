@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/users.ts
+// Ported from DR: api/src/controllers/users.ts
 // Backoffice: one Nest handler per DR route, in the same order (like roles.controller.ts).
 import {
 	ErrorCode,

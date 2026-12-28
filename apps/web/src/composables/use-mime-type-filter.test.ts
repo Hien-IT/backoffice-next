@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-mime-type-filter.test.ts
+// Ported from DR: app/src/composables/use-mime-type-filter.test.ts
 import { describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { parseGlobalMimeTypeAllowList, useMimeTypeFilter } from './use-mime-type-filter.ts';

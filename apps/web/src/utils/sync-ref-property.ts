@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/sync-ref-property.ts
+// Ported from DR: app/src/utils/sync-ref-property.ts
 import { computed, type Ref, unref } from 'vue';
 
 export function syncRefProperty<R, T extends keyof R>(ref: Ref<R>, key: T, defaultValue: R[T] | Ref<R[T]>) {

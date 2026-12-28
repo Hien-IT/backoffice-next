@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/marketplace/routes/extension/components/extension-metadata-downloads-sparkline.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/marketplace/routes/extension/components/extension-metadata-downloads-sparkline.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-43): ApexCharts loaded lazily as the 018 panels (loadApexCharts, unmount guard); the theme
 // variables become the brand token (stroke brand-500, the same color at 15% for the area, readable in both modes,

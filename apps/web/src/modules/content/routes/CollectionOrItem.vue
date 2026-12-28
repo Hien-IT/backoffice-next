@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/content/routes/collection-or-item.vue -->
+<!-- Ported from DR: app/src/modules/content/routes/collection-or-item.vue -->
 <script setup lang="ts">
 import { useLocalStorage } from '@vueuse/core';
 import { computed, watch } from 'vue';

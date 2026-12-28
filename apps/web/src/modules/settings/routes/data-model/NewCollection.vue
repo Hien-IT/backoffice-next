@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/new-collection.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/new-collection.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US1-7, US1-8, FR-015, recipe Q-27): BoDrawer with horizontal BoTabs over the form instead of
 // v-drawer tabs in its sidebar (two steps; a vertical list leaves the 640px drawer too narrow); the payloads, the relations of user_created/user_updated, the store

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/collections.ts
+// Ported from DR: api/src/services/collections.ts
 import { useEnv } from '@backoffice/env';
 import { ForbiddenError, InvalidPayloadError } from '@backoffice/errors';
 import type { SchemaInspector } from '@backoffice/schema';

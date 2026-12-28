@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-date-time-formatted.ts
+// Ported from DR: packages/utils/shared/get-date-time-formatted.ts
 export function getDateTimeFormatted() {
 	const date = new Date();
 

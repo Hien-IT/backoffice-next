@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/serialize.ts
+// Ported from DR: packages/memory/src/utils/serialize.ts
 import { parseJSON } from '@backoffice/utils';
 import { stringToUint8Array } from './string-to-uint8array.js';
 import { uint8ArrayToString } from './uint8array-to-string.js';

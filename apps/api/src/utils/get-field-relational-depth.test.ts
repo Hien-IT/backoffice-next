@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-field-relational-depth.test.ts
+// Ported from DR: api/src/utils/get-field-relational-depth.test.ts
 import { describe, expect, test } from 'vitest';
 import { getFieldRelationalDepth } from './get-field-relational-depth.js';
 

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-collections-translations/system-collections-translations-dialog.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-collections-translations/system-collections-translations-dialog.vue -->
 <script setup lang="ts">
 // Backoffice: VDrawer is BoDrawer, VCheckbox (array mode) is one boolean BoCheckbox per field, VSelect allow-other is
 // BoCombobox, VInput is BoInput (`dbSafe`), VNotice is BoNotice (titles as a bold first line), VButton is BoButton;

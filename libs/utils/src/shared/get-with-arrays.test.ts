@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-with-arrays.test.ts
+// Ported from DR: packages/utils/shared/get-with-arrays.test.ts
 import { expect, test } from 'vitest';
 import { get } from './get-with-arrays.js';
 

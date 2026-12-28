@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/schema/parse-query.ts
+// Ported from DR: api/src/services/graphql/schema/parse-query.ts
 import type { Accountability, Query, SchemaOverview } from '@backoffice/types';
 import { getRelationInfo } from '@backoffice/utils';
 import type { FieldNode, GraphQLResolveInfo, InlineFragmentNode, SelectionNode } from 'graphql';

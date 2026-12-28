@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-form/components/validation-nested-groups-list.vue -->
+<!-- Ported from DR: app/src/components/v-form/components/validation-nested-groups-list.vue -->
 <script setup lang="ts">
 // Backoffice: list markers and spacing as classes (disc for "all", square for "any").
 export type RenderItem =

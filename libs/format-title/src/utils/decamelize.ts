@@ -1,4 +1,4 @@
-// Ported from directus/packages/format-title/src/utils/decamelize.ts
+// Ported from DR: packages/format-title/src/utils/decamelize.ts
 export function decamelize(string: string): string {
 	return string
 		.replace(/([a-z\d])([A-Z])/g, '$1_$2')

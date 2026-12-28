@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/data-model/field-detail/store/alterations/presentation.ts
+// Ported from DR: app/src/modules/settings/routes/data-model/field-detail/store/alterations/presentation.ts
 import { set } from 'lodash-es';
 import type { HelperFunctions, State, StateUpdates } from '../types.ts';
 

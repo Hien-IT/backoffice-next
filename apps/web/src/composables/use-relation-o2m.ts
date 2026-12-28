@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-relation-o2m.ts
+// Ported from DR: app/src/composables/use-relation-o2m.ts
 // Backoffice: `as string` on many_field for the strict null checks of @directus/tsconfig.
 import type { Field, Relation } from '@directus/types';
 import { computed, type Ref } from 'vue';

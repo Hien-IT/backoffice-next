@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-block-editor/sanitize.test.ts
+// Ported from DR: app/src/interfaces/input-block-editor/sanitize.test.ts
 // Backoffice: results cast to `any` (strict types); added: allowed markup kept and the output shape.
 import { describe, expect, test } from 'vitest';
 import { sanitizeBlockData, sanitizeValue } from './sanitize.ts';

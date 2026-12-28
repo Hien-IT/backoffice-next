@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-inline-fields/system-inline-fields.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-inline-fields/system-inline-fields.vue -->
 <script setup lang="ts">
 // Backoffice: the list interface through the registry (importing List.vue here would start the BoForm-registry import
 // cycle from the wrong end, as CollectionDialog.vue).

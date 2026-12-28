@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-permissions/detail/components/presets.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-permissions/detail/components/presets.vue -->
 <script setup lang="ts">
 // Backoffice: VNotice is BoNotice; useSync of @directus/composables is a computed with the same get/set.
 import type { Permission, Policy } from '@directus/types';

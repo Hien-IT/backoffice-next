@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/inject-function-results.test.ts
+// Ported from DR: packages/utils/shared/inject-function-results.test.ts
 import { describe, expect, it } from 'vitest';
 import { injectFunctionResults } from './inject-function-results.js';
 

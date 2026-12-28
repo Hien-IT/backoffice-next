@@ -1,4 +1,4 @@
-# Ported from directus/api/src/database/seeds/06-folders.yaml
+# Ported from DR: api/src/database/seeds/06-folders.yaml
 table: directus_folders
 
 columns:

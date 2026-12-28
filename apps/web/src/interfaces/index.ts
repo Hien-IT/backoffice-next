@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/index.ts
+// Ported from DR: app/src/interfaces/index.ts
 import { sortBy } from 'lodash-es';
 import type { InterfaceConfig } from './types.ts';
 

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-template-data.ts
+// Ported from DR: app/src/composables/use-template-data.ts
 import type { Collection, Item, PrimaryKey } from '@directus/types';
 import { getEndpoint, getFieldsFromTemplate } from '@directus/utils';
 import { has, merge, pick } from 'lodash-es';

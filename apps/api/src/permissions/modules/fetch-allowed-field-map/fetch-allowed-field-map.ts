@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/fetch-allowed-field-map/fetch-allowed-field-map.ts
+// Ported from DR: api/src/permissions/modules/fetch-allowed-field-map/fetch-allowed-field-map.ts
 import type { Accountability, PermissionsAction } from '@backoffice/types';
 import { uniq } from 'lodash-es';
 import { fetchPermissions } from '../../lib/fetch-permissions.js';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-form/v-form.test.ts
+// Ported from DR: app/src/components/v-form/v-form.test.ts
 // Backoffice: the registry is mocked with the
 // fake interfaces of test-interfaces.ts; a real pinia instead of @pinia/testing; no outlet elements (Reka portals).
 import type { Field } from '@directus/types';

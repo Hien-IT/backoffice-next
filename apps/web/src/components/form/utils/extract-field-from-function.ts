@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/extract-field-from-function.ts
+// Ported from DR: app/src/utils/extract-field-from-function.ts
 import type { FieldFunction } from '@directus/types';
 
 // Backoffice: @directus/constants is not a dependency of apps/web; the constant is copied from its regex.ts.

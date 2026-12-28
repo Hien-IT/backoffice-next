@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/commands/database/migrate.ts
+// Ported from DR: api/src/cli/commands/database/migrate.ts
 import getDatabase from '../../../database/index.js';
 import run from '../../../database/migrations/run.js';
 import { useLogger } from '../../../logger/index.js';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/flows/flow.vue (the "Copy To" dialog) -->
+<!-- Ported from DR: app/src/modules/settings/routes/flows/flow.vue (the "Copy To" dialog) -->
 <script setup lang="ts">
 // Backoffice (spec 017 FR-028, recipe Q-33): BoDialog with one BoSelect of the other flows; an info notice and a
 // disabled confirm when there is none. Cancel first.

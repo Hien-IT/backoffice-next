@@ -1,4 +1,4 @@
-// Ported from directus/api/src/request/is-denied-ip.ts
+// Ported from DR: api/src/request/is-denied-ip.ts
 import { useEnv } from '@backoffice/env';
 import { IpBlocklist } from '@backoffice/utils/node';
 import { useLogger } from '../logger/index.js';

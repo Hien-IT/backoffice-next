@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-page-size.test.ts
+// Ported from DR: app/src/composables/use-page-size.test.ts
 import { describe, expect, test, vi } from 'vitest';
 import { useServerStore } from '../stores/server.ts';
 import { usePageSize } from './use-page-size.ts';

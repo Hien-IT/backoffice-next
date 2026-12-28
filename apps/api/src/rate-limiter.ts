@@ -1,4 +1,4 @@
-// Ported from directus/api/src/rate-limiter.ts
+// Ported from DR: api/src/rate-limiter.ts
 import { createRequire } from 'node:module';
 import { useEnv } from '@backoffice/env';
 import { merge } from 'lodash-es';

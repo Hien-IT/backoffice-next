@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/browser/css-var.ts
+// Ported from DR: packages/utils/browser/css-var.ts
 /**
  * Get the value of a globally registered CSS variable
  */

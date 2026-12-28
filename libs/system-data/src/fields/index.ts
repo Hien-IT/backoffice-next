@@ -1,4 +1,4 @@
-// Ported from directus/packages/system-data/src/fields/index.ts
+// Ported from DR: packages/system-data/src/fields/index.ts
 import { loadYaml } from '../load-yaml.js';
 import type { FieldIndex, FieldMeta } from '../types.js';
 const defaults = loadYaml(new URL('./_defaults.yaml', import.meta.url));

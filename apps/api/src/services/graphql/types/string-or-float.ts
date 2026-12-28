@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/types/string-or-float.ts
+// Ported from DR: api/src/services/graphql/types/string-or-float.ts
 import { GraphQLScalarType, Kind } from 'graphql';
 
 /**

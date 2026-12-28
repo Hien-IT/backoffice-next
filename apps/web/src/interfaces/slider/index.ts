@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/slider/index.ts
+// Ported from DR: app/src/interfaces/slider/index.ts
 import { APP_NUMERIC_TYPES } from '../../constants.ts';
 import { defineInterface } from '../types.ts';
 import InterfaceSlider from './InterfaceSlider.vue';

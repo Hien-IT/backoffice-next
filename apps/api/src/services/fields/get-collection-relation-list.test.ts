@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/fields/get-collection-relation-list.test.ts
+// Ported from DR: api/src/services/fields/get-collection-relation-list.test.ts
 import { expect, test } from 'vitest';
 import { getCollectionRelationList } from './get-collection-relation-list.js';
 

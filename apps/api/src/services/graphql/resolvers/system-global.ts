@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/resolvers/system-global.ts
+// Ported from DR: api/src/services/graphql/resolvers/system-global.ts
 import { useEnv } from '@backoffice/env';
 import { ErrorCode, ForbiddenError, InvalidPayloadError, isBackofficeError } from '@backoffice/errors';
 import type { Accountability } from '@backoffice/types';

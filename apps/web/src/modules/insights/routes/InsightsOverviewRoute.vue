@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/insights/routes/overview.vue -->
+<!-- Ported from DR: app/src/modules/insights/routes/overview.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 US1, FR-010 to FR-015, recipe Q-2): VTable is BoTable with multi-select in a `fill` page (D-99),
 // VMenu is BoMenu, VDialog BoDialog, VInfo BoInfo, header buttons BoButton. api -> SDK; errors open the error dialog.

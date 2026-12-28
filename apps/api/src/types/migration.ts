@@ -1,4 +1,4 @@
-// Ported from directus/api/src/types/migration.ts
+// Ported from DR: api/src/types/migration.ts
 export type Migration = {
 	version: string;
 	name: string;

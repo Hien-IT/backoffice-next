@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/create-error.ts
+// Ported from DR: packages/errors/src/create-error.ts
 import type { BackofficeError } from '@backoffice/types';
 
 export interface BackofficeErrorConstructor<Extensions = void> {

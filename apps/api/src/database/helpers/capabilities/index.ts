@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/capabilities/index.ts
+// Ported from DR: api/src/database/helpers/capabilities/index.ts
 export { CapabilitiesHelperPostgres as postgres } from './dialects/postgres.js';
 export { CapabilitiesHelperPostgres as redshift } from './dialects/postgres.js';
 export { CapabilitiesHelperPostgres as cockroachdb } from './dialects/postgres.js';

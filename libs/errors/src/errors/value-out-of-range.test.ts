@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/value-out-of-range.test.ts
+// Ported from DR: packages/errors/src/errors/value-out-of-range.test.ts
 import { expect, test } from 'vitest';
 import type { ValueOutOfRangeErrorExtensions } from './value-out-of-range.js';
 import { messageConstructor } from './value-out-of-range.js';

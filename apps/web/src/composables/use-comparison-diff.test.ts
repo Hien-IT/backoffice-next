@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-comparison-diff.test.ts
+// Ported from DR: app/src/composables/use-comparison-diff.test.ts
 import { describe, expect, it } from 'vitest';
 import { useComparisonDiff } from './use-comparison-diff.ts';
 

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/components/comparison/use-comparison.test.ts
+// Ported from DR: app/src/views/private/components/comparison/use-comparison.test.ts
 // Backoffice: `@/api` (axios) -> the sdk mock below, which hands `api.get(path, { params })` to the same mockApi.get
 // so the cases stay as they are; unexpectedError -> showUnexpectedError.
 import { beforeEach, describe, expect, it, vi } from 'vitest';

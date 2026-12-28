@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/users/me-tracking.yaml
+# Ported from DR: packages/specs/src/paths/users/me-tracking.yaml
 patch:
   summary: Update Last Page
   description:

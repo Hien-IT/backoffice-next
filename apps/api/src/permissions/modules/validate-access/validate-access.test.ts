@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/validate-access/validate-access.test.ts
+// Ported from DR: api/src/permissions/modules/validate-access/validate-access.test.ts
 import { ForbiddenError } from '@backoffice/errors';
 import type { Accountability } from '@backoffice/types';
 import { beforeEach, expect, test, vi } from 'vitest';

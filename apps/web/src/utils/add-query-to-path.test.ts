@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/add-query-to-path.test.ts
+// Ported from DR: app/src/utils/add-query-to-path.test.ts
 import { expect, test } from 'vitest';
 import { addQueryToPath } from './add-query-to-path.ts';
 

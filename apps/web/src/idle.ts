@@ -1,4 +1,4 @@
-// Ported from directus/app/src/idle.ts
+// Ported from DR: app/src/idle.ts
 import { throttle } from 'lodash-es';
 import { emitter, Events } from './events.ts';
 

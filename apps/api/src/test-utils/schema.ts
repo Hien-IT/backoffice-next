@@ -1,4 +1,4 @@
-// Ported from directus/api/src/test-utils/schema.ts
+// Ported from DR: api/src/test-utils/schema.ts
 /**
  * Schema mocking utilities for service tests
  * Provides simplified mocks for @directus/schema module used in service testing

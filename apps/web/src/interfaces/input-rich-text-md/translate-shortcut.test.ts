@@ -1,4 +1,4 @@
-// Ported from directus/packages/composables/src/translate-shortcut.test.ts
+// Ported from DR: packages/composables/src/translate-shortcut.test.ts
 // Backoffice: navigator.platform is spied instead of replacing window.navigator.
 import { afterEach, expect, test, vi } from 'vitest';
 import { translateShortcut } from './translate-shortcut.ts';

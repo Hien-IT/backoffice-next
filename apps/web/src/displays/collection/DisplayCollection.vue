@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/displays/collection/collection.vue -->
+<!-- Ported from DR: app/src/displays/collection/collection.vue -->
 <script setup lang="ts">
 import { toRefs } from 'vue';
 import BoIcon from '../../components/BoIcon.vue';

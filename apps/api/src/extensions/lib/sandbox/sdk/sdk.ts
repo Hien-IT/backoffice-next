@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/sdk/sdk.ts
+// Ported from DR: api/src/extensions/lib/sandbox/sdk/sdk.ts
 import { logGenerator, requestGenerator, sleepGenerator } from './generators/index.js';
 
 /**

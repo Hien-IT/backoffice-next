@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/is-permission-empty.ts
+// Ported from DR: app/src/utils/is-permission-empty.ts
 import type { Permission } from '@directus/types';
 
 export function isPermissionEmpty(perm: Permission): boolean {

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/lib/with-app-minimal-permissions.ts
+// Ported from DR: api/src/permissions/lib/with-app-minimal-permissions.ts
 import { appAccessMinimalPermissions } from '@backoffice/system-data';
 import type { Accountability, Permission, Query } from '@backoffice/types';
 import { cloneDeep } from 'lodash-es';

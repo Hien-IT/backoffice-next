@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/list-o2m-tree-view/index.ts
+// Ported from DR: app/src/interfaces/list-o2m-tree-view/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceListO2MTreeView from './ListO2MTreeView.vue';
 

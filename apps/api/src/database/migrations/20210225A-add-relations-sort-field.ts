@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210225A-add-relations-sort-field.ts
+// Ported from DR: api/src/database/migrations/20210225A-add-relations-sort-field.ts
 import { parseJSON } from '@backoffice/utils';
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';

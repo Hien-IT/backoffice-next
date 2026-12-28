@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/encrypt.ts
+// Ported from DR: api/src/utils/encrypt.ts
 import crypto from 'node:crypto';
 import { promisify } from 'node:util';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/fetch-user-count/fetch-access-roles.ts
+// Ported from DR: api/src/utils/fetch-user-count/fetch-access-roles.ts
 import type { PrimaryKey } from '@backoffice/types';
 import type { Knex } from 'knex';
 

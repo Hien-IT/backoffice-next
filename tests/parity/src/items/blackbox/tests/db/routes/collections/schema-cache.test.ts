@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/collections/schema-cache.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/collections/schema-cache.test.ts
 // Backoffice (feature 006, research R7): the four nodes this file spawned are the containers of the profile pairs
 // schema-cache (Redis bus) and schema-cache-nomsg (no Redis), with the env the original gave them; node 1 is the app
 // under test, node 2 the other app (nodeUrl), so each run checks one direction between Directus and the new app. The

@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/guess-type.test.ts
+// Ported from DR: packages/env/src/utils/guess-type.test.ts
 import { describe, expect, test } from 'vitest';
 import { guessType } from './guess-type.js';
 

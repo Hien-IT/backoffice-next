@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/validate-env.test.ts
+// Ported from DR: api/src/utils/validate-env.test.ts
 import { useEnv } from '@backoffice/env';
 import type { Logger } from 'pino';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';

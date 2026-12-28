@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-workspace.vue -->
+<!-- Ported from DR: app/src/components/v-workspace.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): v-workspace on BoWorkspace. Without a `tile` slot each tile is a VWorkspaceTile
 // holding the default slot `{ tile, gridSize }` and its six events are re-emitted with the tile, as DR. Zoom to fit

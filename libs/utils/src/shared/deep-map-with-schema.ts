@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/deep-map-with-schema.ts
+// Ported from DR: packages/utils/shared/deep-map-with-schema.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { CollectionOverview, FieldOverview, Relation, SchemaOverview } from '@backoffice/types';
 import { isPlainObject } from 'lodash-es';

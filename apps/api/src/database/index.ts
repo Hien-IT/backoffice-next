@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/index.ts (validateMigrations is rewritten in validate-migrations.ts, FR-031)
+// Ported from DR: api/src/database/index.ts (validateMigrations is rewritten in validate-migrations.ts, FR-031)
 import { performance } from 'perf_hooks';
 import { useEnv } from '@backoffice/env';
 import type { SchemaInspector } from '@backoffice/schema';

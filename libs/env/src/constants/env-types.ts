@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/constants/env-types.ts
+// Ported from DR: packages/env/src/constants/env-types.ts
 /**
  * Casting flags that are read from env var values. For example `number:1` is read as `1` instead of
  * `'1'`

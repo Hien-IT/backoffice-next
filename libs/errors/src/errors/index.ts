@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/index.ts
+// Ported from DR: packages/errors/src/errors/index.ts
 export { ContainsNullValuesError } from './contains-null-values.js';
 export { ContentTooLargeError } from './content-too-large.js';
 export { EmailLimitExceededError } from './email-limit-exceeded.js';

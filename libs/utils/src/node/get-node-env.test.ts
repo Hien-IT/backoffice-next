@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/get-node-env.test.ts
+// Ported from DR: packages/utils/node/get-node-env.test.ts
 import { afterEach, expect, test, vi } from 'vitest';
 import { getNodeEnv } from './get-node-env.js';
 

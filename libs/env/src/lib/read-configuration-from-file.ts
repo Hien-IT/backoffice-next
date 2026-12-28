@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/lib/read-configuration-from-file.ts
+// Ported from DR: packages/env/src/lib/read-configuration-from-file.ts
 import { existsSync } from 'node:fs';
 import { JAVASCRIPT_FILE_EXTS } from '@backoffice/constants';
 import { isIn } from '@backoffice/utils';

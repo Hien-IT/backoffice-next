@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/comments.ts
+// Ported from DR: packages/types/src/comments.ts
 import type { PrimaryKey } from './items.js';
 import type { User } from './users.js';
 

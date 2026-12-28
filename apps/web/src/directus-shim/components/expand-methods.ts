@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/transition/expand-methods.ts
+// Ported from DR: app/src/components/transition/expand-methods.ts
 // Backoffice (spec 020, data-model §7 #67): under prefers-reduced-motion the size is not animated (the element shows
 // or hides at once; Vue ends the transition as no CSS transition runs).
 interface HTMLExpandElement extends HTMLElement {

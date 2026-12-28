@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/log/index.ts
+// Ported from DR: api/src/operations/log/index.ts
 import { defineOperationApi } from '../define-operation-api.js';
 import { optionToString } from '@backoffice/utils';
 import { useLogger } from '../../logger/index.js';

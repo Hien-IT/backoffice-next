@@ -25,7 +25,7 @@ test('passes with no manifest directory', () => {
 test('passes when header names the source', () => {
 	const root = workspace({
 		'directus/api/src/a.ts': 'x',
-		'apps/api/src/a.ts': '// Ported from directus/api/src/a.ts\nx',
+		'apps/api/src/a.ts': '// Ported from DR: api/src/a.ts\nx',
 		...manifest([{ source: 'api/src/a.ts', dest: 'apps/api/src/a.ts' }]),
 	});
 

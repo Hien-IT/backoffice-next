@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/types/bigint.ts
+// Ported from DR: api/src/services/graphql/types/bigint.ts
 import { GraphQLScalarType, Kind } from 'graphql';
 
 // minimum and maximum int64 values database vendors use for big integer

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/layout-sidebar-detail.vue -->
+<!-- Ported from DR: app/src/views/private/components/layout-sidebar-detail.vue -->
 <script setup lang="ts">
 // Backoffice: layouts come from the registry of src/layouts (getLayouts) instead of useExtensions; the icon of the
 // current layout shows through the BoSelect item icon; the form grid is a vertical stack of the panel (recipe Q-9).

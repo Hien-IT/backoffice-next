@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/fn/dialects/postgres.test.ts
+// Ported from DR: api/src/database/helpers/fn/dialects/postgres.test.ts
 import { describe, expect, test, vi } from 'vitest';
 import { buildPostgresJsonPath } from './postgres.js';
 

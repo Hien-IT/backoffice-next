@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-modules/system-modules.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-modules/system-modules.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US5-4, recipe Q-25): BoSortableList (mouse drag and the D-96 Up/Down menu) instead of
 // vuedraggable in a VList; module rows have a BoSwitch, the locked row a lock icon, link rows open the drawer on their

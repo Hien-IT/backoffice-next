@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20240817A-update-icon-fields-length.ts
+// Ported from DR: api/src/database/migrations/20240817A-update-icon-fields-length.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/fields/get-collection-meta-updates.ts
+// Ported from DR: api/src/services/fields/get-collection-meta-updates.ts
 import type { CollectionsOverview } from '@backoffice/types';
 import { parseJSON } from '@backoffice/utils';
 import type { Knex } from 'knex';

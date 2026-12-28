@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/get-filter-path.test.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/get-filter-path.test.ts
 import { expect, test } from 'vitest';
 import { getFilterPath } from './get-filter-path.js';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/sort.test.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/sort.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import knex from 'knex';
 import { createTracker } from 'knex-mock-client';

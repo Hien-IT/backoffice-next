@@ -1,4 +1,4 @@
-// Ported from directus/packages/storage-driver-local/src/index.test.ts
+// Ported from DR: packages/storage-driver-local/src/index.test.ts
 import type { Dir, WriteStream } from 'node:fs';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { access, copyFile, mkdir, opendir, rename, stat, unlink } from 'node:fs/promises';

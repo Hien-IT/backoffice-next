@@ -1,4 +1,4 @@
-// Ported from directus/api/src/types/events.ts
+// Ported from DR: api/src/types/events.ts
 import type { ActionHandler, FilterHandler, InitHandler } from '@backoffice/types';
 import type { ScheduledJob } from '../utils/schedule.js';
 

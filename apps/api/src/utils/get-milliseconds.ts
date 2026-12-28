@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-milliseconds.ts
+// Ported from DR: api/src/utils/get-milliseconds.ts
 import ms, { type StringValue } from 'ms';
 
 /**

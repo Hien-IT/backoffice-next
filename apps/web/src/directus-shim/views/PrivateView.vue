@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/private-view/components/private-view.vue -->
+<!-- Ported from DR: app/src/views/private/private-view/components/private-view.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7, Q-45): the DR private view of extensions on the app shell of
 // layout/PrivateView.vue (D-127/D-128). `showBack`/`backTo` → the back button (it replaces the icon, as in DR);

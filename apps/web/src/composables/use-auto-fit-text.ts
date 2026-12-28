@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-auto-fit-text.ts
+// Ported from DR: app/src/composables/use-auto-fit-text.ts
 import type { Ref } from 'vue';
 
 function extractValues(paddingString: string): { top: number; right: number; bottom: number; left: number } {

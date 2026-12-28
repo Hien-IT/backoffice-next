@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/lib/fetch-permissions.ts
+// Ported from DR: api/src/permissions/lib/fetch-permissions.ts
 import type { Accountability, PermissionsAction } from '@backoffice/types';
 import type { Context } from '../types.js';
 import { extractRequiredDynamicVariableContextForPermissions } from '../utils/extract-required-dynamic-variable-context.js';

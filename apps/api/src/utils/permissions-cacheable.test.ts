@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/permissions-cacheable.test.ts
+// Ported from DR: api/src/utils/permissions-cacheable.test.ts
 import type { Permission } from '@backoffice/types';
 import { describe, expect, test, vi } from 'vitest';
 import { fetchPermissions } from '../permissions/lib/fetch-permissions.js';

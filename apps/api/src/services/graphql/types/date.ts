@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/types/date.ts
+// Ported from DR: api/src/services/graphql/types/date.ts
 import { GraphQLScalarType, GraphQLString } from 'graphql';
 
 export const GraphQLDate = new GraphQLScalarType({

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/get-field-alias.ts
+// Ported from DR: api/src/database/run-ast/utils/get-field-alias.ts
 import type { FieldNode, FunctionFieldNode, M2ONode, O2MNode } from '../../../types/index.js';
 import { applyFunctionToColumnName } from './apply-function-to-column-name.js';
 

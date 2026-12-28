@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/ip-blocklist.ts
+// Ported from DR: packages/utils/node/ip-blocklist.ts
 import { BlockList, type IPVersion, isIPv6 } from 'node:net';
 import os from 'node:os';
 

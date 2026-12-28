@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/utils/validate-date-difference.ts
+// Ported from DR: tests/blackbox/utils/validate-date-difference.ts
 export function validateDateDifference(expectedDate: Date, receivedDate: Date, maxDifferenceMs: number): Date {
 	const difference = Math.abs(expectedDate.getTime() - receivedDate.getTime());
 

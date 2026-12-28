@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/items/item.yaml
+# Ported from DR: packages/specs/src/paths/items/item.yaml
 get:
   summary: Retrieve an Item
   description: Retrieve a single item by unique identifier.

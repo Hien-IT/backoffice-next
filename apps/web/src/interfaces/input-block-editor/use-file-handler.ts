@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-block-editor/use-file-handler.ts
+// Ported from DR: app/src/interfaces/input-block-editor/use-file-handler.ts
 import { ref } from 'vue';
 
 type UploaderHandler = (file: Record<string, any>) => void;

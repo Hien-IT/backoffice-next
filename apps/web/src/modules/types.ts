@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/index.ts
+// Ported from DR: app/src/modules/index.ts
 // Backoffice: the ModuleConfig fields of @directus/extensions the app shell uses (data-model §Module).
 import type { RouteRecordRaw } from 'vue-router';
 import type { CollectionAccess } from '../stores/permissions.ts';

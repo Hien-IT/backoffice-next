@@ -1,4 +1,4 @@
-// Ported from directus/tests/e2e/tests/endpoints/assets/assets.test.ts
+// Ported from DR: tests/e2e/tests/endpoints/assets/assets.test.ts
 // Backoffice (research R7 of spec 007): no harness of directus/tests/e2e here; the same requests run against each app
 // with the admin of the parity environment, and `toMatchFile` becomes a byte comparison with the result images of
 // the Directus test (tests/parity/fixtures/assets). Each app works on its own upload, so neither reuses the derived

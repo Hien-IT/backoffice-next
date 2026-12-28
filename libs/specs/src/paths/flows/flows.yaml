@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/flows/flows.yaml
+# Ported from DR: packages/specs/src/paths/flows/flows.yaml
 get:
   summary: List Flows
   description: Get all flows.

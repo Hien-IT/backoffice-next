@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/tabular/tabular.vue -->
+<!-- Ported from DR: app/src/layouts/tabular/tabular.vue -->
 <script setup lang="ts">
 // Backoffice: BoTable (recipe "Data table and pagination (Q-2)") instead of v-table: the header menu is a Reka
 // Dropdown menu with radio items for sort and alignment, plus "Move left" / "Move right" and a width input (keyboard

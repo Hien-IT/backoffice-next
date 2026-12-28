@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/tus/utils/wait-timeout.ts
+// Ported from DR: api/src/services/tus/utils/wait-timeout.ts
 export function waitTimeout(timeout: number, signal: AbortSignal) {
 	return new Promise<boolean>((resolve) => {
 		const handler = setTimeout(() => {

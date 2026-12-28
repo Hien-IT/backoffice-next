@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/select-dropdown-m2o/index.ts
+// Ported from DR: app/src/interfaces/select-dropdown-m2o/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceSelectDropdownM2O from './SelectDropdownM2O.vue';
 

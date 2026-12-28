@@ -1,4 +1,4 @@
-// Ported from directus/api/src/test-utils/services/revisions-service.ts
+// Ported from DR: api/src/test-utils/services/revisions-service.ts
 /**
  * RevisionsService mocking utilities for service tests
  * Provides simplified mocks for src/services/revisions module used in service testing

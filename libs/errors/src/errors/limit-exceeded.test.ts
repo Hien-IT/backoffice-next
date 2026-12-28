@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/limit-exceeded.test.ts
+// Ported from DR: packages/errors/src/errors/limit-exceeded.test.ts
 import { beforeEach, expect, test } from 'vitest';
 import { type LimitExceededErrorExtensions, messageConstructor } from './limit-exceeded.js';
 

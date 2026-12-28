@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/geometry/controls.ts
+// Ported from DR: app/src/utils/geometry/controls.ts
 // Backoffice: maplibre-gl 6.14.0 (D-62): the control groups use the `maplibregl-ctrl*` classes, the custom
 // `select.*` events go through `Map.fire` of v6 (typed by a cast, they are not in the MapLibre event map).
 import { type Map, Point } from 'maplibre-gl';

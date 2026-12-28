@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/kanban/kanban.vue -->
+<!-- Ported from DR: app/src/layouts/kanban/kanban.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Kanban board (Q-5)": the board scrolls horizontally inside the layout (the page does not, FR-116);
 // v-menu -> Reka dropdown menus; the column menu also has "Move left" / "Move right" (keyboard path of the column drag,

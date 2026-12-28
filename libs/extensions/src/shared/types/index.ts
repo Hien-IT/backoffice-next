@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/shared/types/index.ts
+// Ported from DR: packages/extensions/src/shared/types/index.ts
 // Backoffice: API side types only (the web app takes the app configs from @directus/types, feature 013).
 export type {
 	ApiExtensionContext,

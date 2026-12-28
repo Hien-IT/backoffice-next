@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-route.ts
+// Ported from DR: app/src/utils/get-route.ts
 // Backoffice: @directus/system-data is not a dependency of apps/web; getEndpoint of @directus/utils (which calls
 // isSystemCollection) gives the same answer.
 import { getEndpoint } from '@directus/utils';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/request/index.ts
+// Ported from DR: api/src/request/index.ts
 import type { AxiosInstance } from 'axios';
 
 export const _cache: { axiosInstance: AxiosInstance | null } = {

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/presentation-header/index.ts
+// Ported from DR: app/src/interfaces/presentation-header/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceHeader from './InterfaceHeader.vue';
 

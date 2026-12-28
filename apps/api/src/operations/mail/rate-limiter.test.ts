@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/mail/rate-limiter.test.ts
+// Ported from DR: api/src/operations/mail/rate-limiter.test.ts
 import { useEnv } from '@backoffice/env';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 

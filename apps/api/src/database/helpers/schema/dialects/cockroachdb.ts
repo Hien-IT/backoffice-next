@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/dialects/cockroachdb.ts
+// Ported from DR: api/src/database/helpers/schema/dialects/cockroachdb.ts
 import assert from 'node:assert';
 import type { KNEX_TYPES } from '@backoffice/constants';
 import { useEnv } from '@backoffice/env';

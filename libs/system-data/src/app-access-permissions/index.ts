@@ -1,4 +1,4 @@
-// Ported from directus/packages/system-data/src/app-access-permissions/index.ts
+// Ported from DR: packages/system-data/src/app-access-permissions/index.ts
 import { loadYaml } from '../load-yaml.js';
 import type { DataPermission, Permission } from '../types.js';
 const permissions = loadYaml(new URL('./app-access-permissions.yaml', import.meta.url));

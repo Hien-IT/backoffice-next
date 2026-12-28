@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/marketplace/routes/account/account.vue; Ported from directus/app/src/modules/settings/routes/marketplace/routes/account/components/account-banner.vue; Ported from directus/app/src/modules/settings/routes/marketplace/routes/account/components/account-metadata.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/marketplace/routes/account/account.vue; Ported from DR: app/src/modules/settings/routes/marketplace/routes/account/components/account-banner.vue; Ported from DR: app/src/modules/settings/routes/marketplace/routes/account/components/account-metadata.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020 US6, recipe Q-43): the banner (64 px avatar, name, verified chip, location and company) and
 // the metadata card (bio, npm, GitHub, website links) are inlined; the account's extensions use the Q-42 rows. The

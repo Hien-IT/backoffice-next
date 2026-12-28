@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/file-preview.vue -->
+<!-- Ported from DR: app/src/views/private/components/file-preview.vue -->
 <script setup lang="ts">
 // Backoffice: Image preview recipe (component-specs Tier 3). Outside a modal the click target is a button (keyboard
 // path to the lightbox); in a modal the whole preview emits click like DR, except the native media controls.

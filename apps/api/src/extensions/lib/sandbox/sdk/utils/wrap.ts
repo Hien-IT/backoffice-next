@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/sdk/utils/wrap.ts
+// Ported from DR: api/src/extensions/lib/sandbox/sdk/utils/wrap.ts
 /**
  * Call the passed function in a try-catch, and return the output wrapped in a state object.
  *

@@ -1,4 +1,4 @@
-// Ported from directus/packages/constants/src/activity.ts
+// Ported from DR: packages/constants/src/activity.ts
 export enum Action {
 	CREATE = 'create',
 	UPDATE = 'update',

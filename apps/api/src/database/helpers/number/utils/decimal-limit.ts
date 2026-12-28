@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/number/utils/decimal-limit.ts
+// Ported from DR: api/src/database/helpers/number/utils/decimal-limit.ts
 import { DEFAULT_NUMERIC_PRECISION, DEFAULT_NUMERIC_SCALE } from '@backoffice/constants';
 
 export function calculateDecimalLimit(precision: number | null, scale: number | null) {

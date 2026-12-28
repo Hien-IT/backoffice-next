@@ -1,4 +1,4 @@
-// Ported from directus/packages/system-data/src/index.ts
+// Ported from DR: packages/system-data/src/index.ts
 export * from './collections/index.js';
 export * from './relations/index.js';
 export * from './fields/index.js';

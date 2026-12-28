@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-progress-linear.vue -->
+<!-- Ported from DR: app/src/components/v-progress-linear.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): v-progress-linear on BoProgressLinear (`colorful` and the `{ value }` slot
 // there); `absolute`, `fixed`, `top`, `bottom` position the bar as the DR classes do, `rounded` rounds it. The

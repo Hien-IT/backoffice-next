@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/assets.ts
+// Ported from DR: packages/types/src/assets.ts
 import type { ResizeOptions, Sharp } from 'sharp';
 
 // List of allowed sharp methods to expose.

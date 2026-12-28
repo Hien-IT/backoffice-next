@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-icon/social-icon.vue -->
+<!-- Ported from DR: app/src/components/v-icon/social-icon.vue -->
 <script setup lang="ts">
 import { findIconDefinition, icon, type IconName, library } from '@fortawesome/fontawesome-svg-core';
 import { fab } from '@fortawesome/free-brands-svg-icons';

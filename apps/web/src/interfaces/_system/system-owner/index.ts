@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-owner/index.ts
+// Ported from DR: app/src/interfaces/_system/system-owner/index.ts
 import { defineInterface } from '../../types.ts';
 import InterfaceSystemOwner from './SystemOwner.vue';
 

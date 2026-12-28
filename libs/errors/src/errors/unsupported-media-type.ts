@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/unsupported-media-type.ts
+// Ported from DR: packages/errors/src/errors/unsupported-media-type.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export interface UnsupportedMediaTypeErrorExtensions {

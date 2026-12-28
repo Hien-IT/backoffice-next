@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-groups.test.ts
+// Ported from DR: app/src/utils/get-groups.test.ts
 import { expect, test } from 'vitest';
 import { getGroups } from './get-groups.ts';
 

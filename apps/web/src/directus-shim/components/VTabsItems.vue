@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-tabs-items.vue -->
+<!-- Ported from DR: app/src/components/v-tabs-items.vue -->
 <script setup lang="ts">
 import VItemGroup from './VItemGroup.vue';
 

@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/policies.yaml
+# Ported from DR: packages/system-data/src/fields/policies.yaml
 table: directus_policies
 
 fields:

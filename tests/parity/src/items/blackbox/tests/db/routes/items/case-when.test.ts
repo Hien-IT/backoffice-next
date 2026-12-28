@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/case-when.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/case-when.test.ts
 import { getDirectusUrl, getUrl } from '@common/config';
 import { CreateItem } from '@common/functions';
 import vendors from '@common/get-dbs-to-test';

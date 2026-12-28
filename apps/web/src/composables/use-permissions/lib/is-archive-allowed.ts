@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/lib/is-archive-allowed.ts
+// Ported from DR: app/src/composables/use-permissions/lib/is-archive-allowed.ts
 import { useCollection } from '../../../composables/use-collection.ts';
 import { computed, type ComputedRef, ref, unref } from 'vue';
 import type { Collection } from '../types/index.ts';

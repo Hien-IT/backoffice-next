@@ -1,4 +1,4 @@
-// Ported from directus/app/src/types/revisions.ts
+// Ported from DR: app/src/types/revisions.ts
 export type Revision = {
 	data: Record<string, any> | null;
 	delta: Record<string, any> | null;

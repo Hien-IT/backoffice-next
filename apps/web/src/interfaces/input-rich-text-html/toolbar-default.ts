@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-rich-text-html/toolbar-default.ts
+// Ported from DR: app/src/interfaces/input-rich-text-html/toolbar-default.ts
 export default [
 	'bold',
 	'italic',

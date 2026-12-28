@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20220801A-update-notifications-timestamp-column.ts
+// Ported from DR: api/src/database/migrations/20220801A-update-notifications-timestamp-column.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';
 

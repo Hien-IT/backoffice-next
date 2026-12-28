@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/boolean/index.ts
+// Ported from DR: app/src/interfaces/boolean/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceBoolean from './InterfaceBoolean.vue';
 

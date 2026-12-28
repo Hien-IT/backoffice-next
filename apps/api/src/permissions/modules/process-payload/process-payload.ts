@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-payload/process-payload.ts
+// Ported from DR: api/src/permissions/modules/process-payload/process-payload.ts
 import type { Accountability, Filter, Item, PermissionsAction } from '@backoffice/types';
 import { parseFilter, validatePayload } from '@backoffice/utils';
 import { FailedValidationError, joiValidationErrorItemToErrorExtensions } from '@backoffice/validation';

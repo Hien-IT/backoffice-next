@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema/src/types/column.ts
+// Ported from DR: packages/schema/src/types/column.ts
 export interface Column {
 	name: string;
 	table: string;

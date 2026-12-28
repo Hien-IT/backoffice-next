@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/content/routes/collection.vue -->
+<!-- Ported from DR: app/src/modules/content/routes/collection.vue -->
 <script setup lang="ts">
 // Backoffice: user stories 1 and 3 of feature 014 (FR-006, FR-008, FR-012 to FR-017, FR-020 to FR-028, FR-040,
 // FR-042): layout, preset, archive filter, search and filter, bookmark controls (recipe Q-8), create button, empty and

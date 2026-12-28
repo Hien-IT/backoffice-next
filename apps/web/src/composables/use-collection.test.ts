@@ -1,4 +1,4 @@
-// Ported from directus/packages/composables/src/use-collection.test.ts
+// Ported from DR: packages/composables/src/use-collection.test.ts
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { ref } from 'vue';
 import { useCollection } from './use-collection.ts';

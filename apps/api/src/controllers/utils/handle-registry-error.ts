@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/utils/handle-registry-error.ts
+// Ported from DR: api/src/controllers/utils/handle-registry-error.ts
 import { ServiceUnavailableError } from '@backoffice/errors';
 
 export function handleRegistryError(error: unknown): never {

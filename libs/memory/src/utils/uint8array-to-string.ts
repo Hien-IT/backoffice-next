@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/uint8array-to-string.ts
+// Ported from DR: packages/memory/src/utils/uint8array-to-string.ts
 const decoder = new TextDecoder();
 
 /**

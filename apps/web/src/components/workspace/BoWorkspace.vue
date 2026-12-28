@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-workspace.vue -->
+<!-- Ported from DR: app/src/components/v-workspace.vue -->
 <script setup lang="ts">
 // Backoffice (spec 017 FR-021, recipe Q-29 / layout-patterns §13): the tiles sit on an 18 px CSS grid, sized from the
 // furthest tile as in DR (edit mode adds 25 cells). Only the `tile` slot rendering the flows editor uses is

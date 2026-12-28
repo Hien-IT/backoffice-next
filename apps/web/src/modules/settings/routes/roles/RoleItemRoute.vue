@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/roles/item.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/roles/item.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US4-2, FR-052): the header actions are BoButtons (delete, invite, save with the SaveOptions
 // split button of recipe Q-8) and the confirmations BoDialogs; the unsaved-changes dialog puts "keep editing" first

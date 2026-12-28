@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/payload.ts (read side of the cast-boolean, cast-json and cast-csv
+// Ported from DR: api/src/services/payload.ts (read side of the cast-boolean, cast-json and cast-csv
 // transformers). Used where feature 001 reads system rows with knex instead of ItemsService (research R16).
 import { parseJSON } from '@backoffice/utils';
 

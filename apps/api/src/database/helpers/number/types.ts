@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/number/types.ts
+// Ported from DR: api/src/database/helpers/number/types.ts
 import type { NumericType, NumericValue } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { DatabaseHelper } from '../types.js';

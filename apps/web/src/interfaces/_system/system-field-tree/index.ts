@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-field-tree/index.ts
+// Ported from DR: app/src/interfaces/_system/system-field-tree/index.ts
 import { defineInterface } from '../../types.ts';
 import InterfaceSystemFieldTree from './SystemFieldTree.vue';
 

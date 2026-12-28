@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/get-ast-from-query/utils/get-allowed-sort.test.ts
+// Ported from DR: api/src/database/get-ast-from-query/utils/get-allowed-sort.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Accountability, Query } from '@backoffice/types';
 import type { Knex } from 'knex';

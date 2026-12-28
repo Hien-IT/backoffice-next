@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/validate-path/create-error.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/validate-path/create-error.ts
 import { type BackofficeError, ForbiddenError } from '@backoffice/errors';
 
 export function createCollectionForbiddenError(path: string, collection: string): BackofficeError<any> {

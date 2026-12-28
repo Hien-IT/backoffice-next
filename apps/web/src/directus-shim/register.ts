@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/register.ts; Ported from directus/app/src/views/register.ts
+// Ported from DR: app/src/components/register.ts; Ported from DR: app/src/views/register.ts
 // Backoffice (spec 020, FR-073..FR-082, data-model §7): the global components, views and directives the DR app
 // registers, so app extensions built for DR 11.17.4 render inside the new app. Each name maps to a shim under
 // ./components or ./views (on Bo* and the design-system) or to the port that already has the same contract. Imported

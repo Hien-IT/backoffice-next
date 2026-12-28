@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-field/system-field.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-field/system-field.vue -->
 <script setup lang="ts">
 // Backoffice: VNotice is BoNotice, VSelect is BoSelect (disabled items, `showDeselect` row when allowNone), linked to
 // the form label by the FormField ids.

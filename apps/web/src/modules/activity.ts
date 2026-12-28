@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/activity/index.ts
+// Ported from DR: app/src/modules/activity/index.ts
 // Backoffice (spec 018 FR-002): route components are lazy like the other modules; the item drawer is a floating child
 // route rendered in the page's `detail` view. D-40 lifted. `/content/directus_activity(/:pk)` reaches these routes
 // through `checkForSystem` of the content module (getItemRoute, FR-065).

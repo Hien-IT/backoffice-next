@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/find-related-collection.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/find-related-collection.test.ts
 import type { DeepPartial, SchemaOverview } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import { findRelatedCollection } from './find-related-collection.js';

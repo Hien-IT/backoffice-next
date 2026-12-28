@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/add-related-primary-key-to-fields.ts
+// Ported from DR: app/src/utils/add-related-primary-key-to-fields.ts
 import { useFieldsStore } from '../stores/fields.ts';
 
 /**

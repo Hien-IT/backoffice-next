@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/kv/lib/local.ts
+// Ported from DR: packages/memory/src/kv/lib/local.ts
 import { LRUCache } from 'lru-cache';
 import { deserialize, serialize } from '../../utils/index.js';
 import type { Kv } from '../types/class.js';

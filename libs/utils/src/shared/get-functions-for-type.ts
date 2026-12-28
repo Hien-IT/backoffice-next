@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-functions-for-type.ts
+// Ported from DR: packages/utils/shared/get-functions-for-type.ts
 import type { FieldFunction, Type } from '@backoffice/types';
 
 export function getFunctionsForType(type: Type): FieldFunction[] {

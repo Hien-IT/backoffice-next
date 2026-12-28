@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/shared/related-collection-select.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/shared/related-collection-select.vue -->
 <script setup lang="ts">
 // Backoffice: VInput with an append menu is a db-safe BoInput next to a BoMenu button (`list_alt`, `select_existing`):
 // the configured collections (singletons disabled), a divider, then the CRUD-safe system collections (DR puts

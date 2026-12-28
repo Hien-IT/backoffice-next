@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/group-accordion/group-accordion.test.ts
+// Ported from DR: app/src/interfaces/group-accordion/group-accordion.test.ts
 // Backoffice: VItem/VItemGroup stubs are gone (BoAccordion is mounted for real, `start: 'first'` opens the section);
 // the second half mounts the bo_groups fixture fields in BoForm (contracts/tests.md §5). The registry is the fake one
 // of the form tests plus the real group interfaces.

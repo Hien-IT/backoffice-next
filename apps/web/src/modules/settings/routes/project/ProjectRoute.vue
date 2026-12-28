@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/project/project.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/project/project.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US5-1, US5-2): PrivateView with the breadcrumb, a BoButton save, BoForm `directus_settings`
 // without the theming, AI and MCP groups (D-93 for the last two), the unsaved changes dialog with Keep Editing first

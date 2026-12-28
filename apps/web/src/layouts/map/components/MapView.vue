@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/map/components/map.vue -->
+<!-- Ported from DR: app/src/layouts/map/components/map.vue -->
 <script setup lang="ts">
 // Backoffice: Map frame recipe of 013 (recipe Q-6): zoom, location, fit data and box select are theme buttons with
 // aria-labels driving the map API and the BoxSelectControl (the library control groups are hidden), Shift + drag still

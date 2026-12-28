@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-filter/input-component.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-filter/input-component.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Search and advanced filter (Q-7)": compact value controls. The text input keeps the DR
 // rules (pattern by type, dynamic variables such as `$NOW(-7 days)`, `$CURRENT_USER`, comma handling) and grows with

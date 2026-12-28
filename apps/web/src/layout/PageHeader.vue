@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/private-view/components/private-view-header-bar.vue -->
+<!-- Ported from DR: app/src/views/private/private-view/components/private-view-header-bar.vue -->
 <script setup lang="ts">
 // Backoffice: the page header of the TailAdmin content area (layout-patterns §5, component-specs Breadcrumb): icon,
 // h1 title and actions, then the toggle of the right detail panel (L-4, a popover since 2026-10-20: DetailPanel.vue). Feature 014: the DR `headline` row above

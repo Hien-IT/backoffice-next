@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/join-filter-with-cases.test.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/join-filter-with-cases.test.ts
 import { expect, test } from 'vitest';
 import { joinFilterWithCases } from './join-filter-with-cases.js';
 

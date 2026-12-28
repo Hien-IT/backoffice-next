@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-icon/social-icons.ts
+// Ported from DR: app/src/components/v-icon/social-icons.ts
 export const socialIcons: string[] = [
 	'42_group',
 	'500px',

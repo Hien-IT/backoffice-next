@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-divider.vue -->
+<!-- Ported from DR: app/src/components/v-divider.vue -->
 <script setup lang="ts">
 import BoDivider from '../../components/BoDivider.vue';
 

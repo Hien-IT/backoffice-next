@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-rich-text-html/index.ts
+// Ported from DR: app/src/interfaces/input-rich-text-html/index.ts
 // Backoffice: the component is loaded on first use so TinyMCE stays out of the main chunk; no preview.
 import { defineAsyncComponent } from 'vue';
 import { defineInterface } from '../types.ts';

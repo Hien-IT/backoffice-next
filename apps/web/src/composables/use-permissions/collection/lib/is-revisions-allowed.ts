@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/collection/lib/is-revisions-allowed.ts
+// Ported from DR: app/src/composables/use-permissions/collection/lib/is-revisions-allowed.ts
 import { computed } from 'vue';
 import { usePermissionsStore } from '../../../../stores/permissions.ts';
 

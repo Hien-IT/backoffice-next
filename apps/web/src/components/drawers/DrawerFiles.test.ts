@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/components/drawer-files.test.ts
+// Ported from DR: app/src/views/private/components/drawer-files.test.ts
 // Backoffice: the folder target comes from the folder select (files-navigation.vue is not ported), the real
 // useSessionStorage runs on happy-dom's sessionStorage, and the folder filter is checked instead of mocked. Added: the
 // filter given to DrawerCollection, the folders request, the fixture files and the BoUpload `library` pattern.

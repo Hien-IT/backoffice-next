@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/errors/dialects/mssql.ts
+// Ported from DR: api/src/database/errors/dialects/mssql.ts
 import {
 	ContainsNullValuesError,
 	InvalidForeignKeyError,

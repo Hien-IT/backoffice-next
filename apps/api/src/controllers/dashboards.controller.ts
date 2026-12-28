@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/dashboards.ts
+// Ported from DR: api/src/controllers/dashboards.ts
 // Backoffice: one Nest handler per DR route, in the same order (research R16 of spec 010, R4 of spec 008);
 // validateBatch runs through runMiddleware, useCollection('directus_dashboards') is applied in app.module.ts,
 // `next()` to `respond` is respond().

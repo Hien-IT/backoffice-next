@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/sieve-functions.ts
+// Ported from DR: packages/utils/shared/sieve-functions.ts
 export function sieveFunctions(data: unknown): unknown {
 	if (typeof data === 'function') {
 		return undefined;

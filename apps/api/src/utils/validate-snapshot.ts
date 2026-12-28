@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/validate-snapshot.ts
+// Ported from DR: api/src/utils/validate-snapshot.ts
 import { TYPES } from '@backoffice/constants';
 import { InvalidPayloadError } from '@backoffice/errors';
 import type { Snapshot } from '@backoffice/types';

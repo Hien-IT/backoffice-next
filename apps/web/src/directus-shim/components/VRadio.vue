@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-radio.vue -->
+<!-- Ported from DR: app/src/components/v-radio.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): one radio (BoRadio is a whole group), drawn with the Radio recipe item; custom
 // `iconOn`/`iconOff` draw the icon only (Radio recipe). DR renders a button with aria-pressed; here the button has

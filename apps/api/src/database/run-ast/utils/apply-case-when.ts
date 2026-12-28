@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/apply-case-when.ts
+// Ported from DR: api/src/database/run-ast/utils/apply-case-when.ts
 import type { Filter, Permission, SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
 import type { AliasMap } from '../../../utils/get-column-path.js';

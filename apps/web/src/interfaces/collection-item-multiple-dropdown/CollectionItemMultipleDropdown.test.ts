@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/collection-item-multiple-dropdown/collection-item-multiple-dropdown.test.ts
+// Ported from DR: app/src/interfaces/collection-item-multiple-dropdown/collection-item-multiple-dropdown.test.ts
 // Backoffice: mounted on the bo_rel `collection_items` field of the fixture snapshot with the real stores and
 // mockFixtureApi instead of mocked stores and `api.get`; the DR cases are kept (mount, action buttons, disabled,
 // nonEditable), plus FR-049 options, order, value shape (empty is null), reorder through BoSortableList (D-60),

@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/method-not-allowed.ts
+// Ported from DR: packages/errors/src/errors/method-not-allowed.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export interface MethodNotAllowedErrorExtensions {

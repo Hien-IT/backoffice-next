@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/index.test.ts
+// Ported from DR: app/src/interfaces/index.test.ts
 import { describe, expect, test } from 'vitest';
 import { getInterface, getInterfaces, sortInterfaces } from './index.ts';
 import type { InterfaceConfig } from './types.ts';

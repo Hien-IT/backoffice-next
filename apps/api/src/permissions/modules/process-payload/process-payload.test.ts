@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-payload/process-payload.test.ts
+// Ported from DR: api/src/permissions/modules/process-payload/process-payload.test.ts
 import { ForbiddenError } from '@backoffice/errors';
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Accountability, Permission, PermissionsAction } from '@backoffice/types';

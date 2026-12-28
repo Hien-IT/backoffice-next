@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/item/lib/get-fields.ts
+// Ported from DR: app/src/composables/use-permissions/item/lib/get-fields.ts
 import { useCollection } from '../../../../composables/use-collection.ts';
 import type { Field, ItemPermissions } from '@directus/types';
 import { cloneDeep } from 'lodash-es';

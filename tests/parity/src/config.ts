@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/common/config.ts (vendor connection part: same images and host ports).
+// Ported from DR: tests/blackbox/common/config.ts (vendor connection part: same images and host ports).
 // The two apps run inside Docker and read tests/parity/env/<vendor>.env; the test process reaches the
 // databases through these host ports (snapshots, read-only role, temporary databases).
 import type { Knex } from 'knex';

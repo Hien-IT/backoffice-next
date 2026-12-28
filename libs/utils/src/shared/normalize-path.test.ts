@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/normalize-path.test.ts
+// Ported from DR: packages/utils/shared/normalize-path.test.ts
 import { describe, expect, it } from 'vitest';
 import { normalizePath } from './normalize-path.js';
 

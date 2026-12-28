@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/validate-path/validate-path-permissions.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/validate-path/validate-path-permissions.test.ts
 import { ForbiddenError } from '@backoffice/errors';
 import type { Permission } from '@backoffice/types';
 import { expect, test } from 'vitest';

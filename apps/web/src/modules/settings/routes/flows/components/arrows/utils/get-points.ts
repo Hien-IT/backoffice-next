@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/flows/components/arrows/utils/get-points.ts
+// Ported from DR: app/src/modules/settings/routes/flows/components/arrows/utils/get-points.ts
 import { ATTACHMENT_OFFSET, GRID_SIZE } from '../../../constants.ts';
 import { Vector2 } from '../../../../../../../utils/vector2.ts';
 

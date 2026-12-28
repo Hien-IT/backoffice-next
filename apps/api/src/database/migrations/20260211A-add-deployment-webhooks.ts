@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20260211A-add-deployment-webhooks.ts
+// Ported from DR: api/src/database/migrations/20260211A-add-deployment-webhooks.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

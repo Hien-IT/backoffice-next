@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/versioning/handle-version.ts
+// Ported from DR: api/src/utils/versioning/handle-version.ts
 import { ForbiddenError } from '@backoffice/errors';
 import type { Accountability, Item, PrimaryKey, Query, QueryOptions } from '@backoffice/types';
 import { deepMapWithSchema } from '@backoffice/utils';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/export-sidebar-detail.vue -->
+<!-- Ported from DR: app/src/views/private/components/export-sidebar-detail.vue -->
 <script setup lang="ts">
 // Backoffice: recipe Q-12 (export dialog = BoDialog with a 2-column grid, location radio, count notice that turns
 // warning when locked to files; import block with background checkbox and progress) inside a Q-9 SidebarDetail.

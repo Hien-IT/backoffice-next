@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/number/dialects/mssql.ts
+// Ported from DR: api/src/database/helpers/number/dialects/mssql.ts
 import type { NumericValue } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { NumberDatabaseHelper, type NumberInfo } from '../types.js';

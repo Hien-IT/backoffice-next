@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/add-join.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/add-join.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { SchemaOverview } from '@backoffice/types';
 import { getRelationInfo } from '@backoffice/utils';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/is-detailed-update-syntax.ts
+// Ported from DR: packages/utils/shared/is-detailed-update-syntax.ts
 import { isObject } from './is-object.js';
 
 /**

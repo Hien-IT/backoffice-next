@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/filter-items.ts
+// Ported from DR: api/src/utils/filter-items.ts
 import type { FieldFilter, Item, Query } from '@backoffice/types';
 import { generateJoi } from '@backoffice/utils';
 

@@ -1,4 +1,4 @@
-// Ported from directus/packages/validation/src/utils/joi-to-error-extensions.ts
+// Ported from DR: packages/validation/src/utils/joi-to-error-extensions.ts
 import type { ValidationErrorItem } from 'joi';
 import type { FailedValidationErrorExtensions } from '../errors/failed-validation.js';
 

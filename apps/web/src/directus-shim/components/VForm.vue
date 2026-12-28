@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-form/v-form.vue -->
+<!-- Ported from DR: app/src/components/v-form/v-form.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): v-form on BoForm (the interfaces come from the registry, extension ones
 // included). `collabContext` is accepted and ignored: no collaboration (D-141).

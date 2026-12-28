@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-pagination.vue -->
+<!-- Ported from DR: app/src/components/v-pagination.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): v-pagination on BoPagination with the DR defaults: no page buttons without
 // `totalVisible` (0 for BoPagination, whose default is 7), no first/last unless asked, shown with one page too. The nav

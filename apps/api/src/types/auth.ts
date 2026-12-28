@@ -1,4 +1,4 @@
-// Ported from directus/api/src/types/auth.ts
+// Ported from DR: api/src/types/auth.ts
 import type { Knex } from 'knex';
 
 export interface AuthDriverOptions {

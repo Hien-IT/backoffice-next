@@ -1,4 +1,4 @@
-// Ported from directus/app/src/directives/markdown.ts
+// Ported from DR: app/src/directives/markdown.ts
 import type { Directive, DirectiveBinding } from 'vue';
 import { md } from '../../utils/markdown.ts';
 

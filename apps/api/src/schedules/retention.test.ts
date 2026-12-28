@@ -1,4 +1,4 @@
-// Ported from directus/api/src/schedules/retention.test.ts
+// Ported from DR: api/src/schedules/retention.test.ts
 import { useEnv } from '@backoffice/env';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import * as schedule from '../utils/schedule.js';

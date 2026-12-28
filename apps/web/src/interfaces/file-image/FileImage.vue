@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/file-image/file-image.vue -->
+<!-- Ported from DR: app/src/interfaces/file-image/file-image.vue -->
 <script setup lang="ts">
 // Backoffice: Image preview recipe (component-specs Tier 3): the title and meta stay under the image and the action
 // row is always visible (DR shows them on hover). Feature 015 (D-59 lifted): the `tune` button opens the shared

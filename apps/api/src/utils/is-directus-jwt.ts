@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/is-directus-jwt.ts
+// Ported from DR: api/src/utils/is-directus-jwt.ts
 import jwt from 'jsonwebtoken';
 
 /**

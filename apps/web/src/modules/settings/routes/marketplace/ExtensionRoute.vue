@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/marketplace/routes/extension/extension.vue; Ported from directus/app/src/modules/settings/routes/marketplace/routes/extension/components/extension-banner.vue; Ported from directus/app/src/modules/settings/routes/marketplace/routes/extension/components/extension-readme.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/marketplace/routes/extension/extension.vue; Ported from DR: app/src/modules/settings/routes/marketplace/routes/extension/components/extension-banner.vue; Ported from DR: app/src/modules/settings/routes/marketplace/routes/extension/components/extension-readme.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020 US6, recipe Q-43): the banner and readme components are inlined (a card each); two columns
 // from `xl`. Loading shows a skeleton of the banner and the column; an error (not found, registry down) a danger

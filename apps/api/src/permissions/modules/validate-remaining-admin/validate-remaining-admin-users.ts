@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/validate-remaining-admin/validate-remaining-admin-users.ts
+// Ported from DR: api/src/permissions/modules/validate-remaining-admin/validate-remaining-admin-users.ts
 import { fetchUserCount, type FetchUserCountOptions } from '../../../utils/fetch-user-count/fetch-user-count.js';
 import type { Context } from '../../types.js';
 import { validateRemainingAdminCount } from './validate-remaining-admin-count.js';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-token/system-token.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-token/system-token.vue -->
 <script setup lang="ts">
 // Backoffice: recipe Q-19 "Token field". VInput is ../../input/InputField.vue (ids from FormField); the three icons
 // are named ghost BoButtons with tooltips (the key icon stays a plain icon when it cannot remove); VDialog + VCard are

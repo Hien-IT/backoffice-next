@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/displays/icon/icon.vue -->
+<!-- Ported from DR: app/src/displays/icon/icon.vue -->
 <script setup lang="ts">
 import { computed } from 'vue';
 import BoIcon from '../../components/BoIcon.vue';

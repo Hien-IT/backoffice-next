@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/resolvers/query.ts
+// Ported from DR: api/src/services/graphql/resolvers/query.ts
 import type { Item, Query } from '@backoffice/types';
 import { parseFilterFunctionPath } from '@backoffice/utils';
 import type { GraphQLResolveInfo } from 'graphql';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/hide-drag-image.ts
+// Ported from DR: app/src/utils/hide-drag-image.ts
 /**
  * Set the passed data transfer's drag image to an empty image object of 0x0 size
  */

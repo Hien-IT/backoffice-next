@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/components/file.yaml
+# Ported from DR: packages/specs/src/components/file.yaml
 type: object
 properties:
   id:

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/load-extensions.ts
+// Ported from DR: api/src/cli/load-extensions.ts
 import { useEnv } from '@backoffice/env';
 import { isInstalled } from '../database/index.js';
 import { migrationsValid as validateMigrations } from '../database/validate-migrations.js';

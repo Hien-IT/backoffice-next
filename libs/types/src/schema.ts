@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/schema.ts
+// Ported from DR: packages/types/src/schema.ts
 import type { Type } from './fields.js';
 import type { Filter } from './filter.js';
 import type { Relation } from './relations.js';

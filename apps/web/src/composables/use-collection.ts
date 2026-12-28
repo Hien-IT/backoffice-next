@@ -1,4 +1,4 @@
-// Ported from directus/packages/composables/src/use-collection.ts
+// Ported from DR: packages/composables/src/use-collection.ts
 import type { AppCollection, Field } from '@directus/types';
 import type { ComputedRef, Ref } from 'vue';
 import { computed, ref } from 'vue';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/roles/use-save.ts
+// Ported from DR: app/src/modules/settings/routes/roles/use-save.ts
 // Backoffice: the request goes through the SDK (FR-001), which returns `data`; errors open the error dialog (D-66).
 import type { Ref } from 'vue';
 import { ref } from 'vue';

@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/json-fields.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/json-fields.test.ts
 import { randomUUID } from 'node:crypto';
 import { getUrl } from '@common/config';
 import { CreateItem } from '@common/functions';

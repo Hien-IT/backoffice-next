@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/no-relation.seed.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/no-relation.seed.ts
 import { CreateCollection, CreateField, DeleteCollection } from '@common/functions';
 import vendors from '@common/get-dbs-to-test';
 import { PRIMARY_KEY_TYPES } from '@common/variables';

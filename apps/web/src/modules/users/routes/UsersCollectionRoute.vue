@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/users/routes/collection.vue -->
+<!-- Ported from DR: app/src/modules/users/routes/collection.vue -->
 <script setup lang="ts">
 // Backoffice: user story 3 of feature 015 (FR-060 to FR-066). Layouts render from the registry as the Content
 // collection screen (014 research R4) and the Files library. Batch errors open the error dialog (showUnexpectedError,

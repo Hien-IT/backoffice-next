@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/data-model/field-detail/store/alterations/file.ts
+// Ported from DR: app/src/modules/settings/routes/data-model/field-detail/store/alterations/file.ts
 import { set } from 'lodash-es';
 import type { HelperFunctions, State, StateUpdates } from '../types.ts';
 import { setRelatedOneFieldForCorrespondingField } from './m2o.ts';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/types/pino-http-print.d.ts
+// Ported from DR: api/src/types/pino-http-print.d.ts
 declare module 'pino-http-print' {
 	import { Stream, Transform } from 'stream';
 

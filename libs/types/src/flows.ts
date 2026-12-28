@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/flows.ts
+// Ported from DR: packages/types/src/flows.ts
 export type TriggerType = 'event' | 'schedule' | 'operation' | 'webhook' | 'manual';
 
 type Status = 'active' | 'inactive';

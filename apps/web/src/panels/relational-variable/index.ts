@@ -1,4 +1,4 @@
-// Ported from directus/app/src/panels/relational-variable/index.ts
+// Ported from DR: app/src/panels/relational-variable/index.ts
 // Backoffice: no preview SVG (D-110); definePanel is the identity helper of ../types.ts.
 import { definePanel } from '../types.ts';
 import PanelRelationalVariable from './PanelRelationalVariable.vue';

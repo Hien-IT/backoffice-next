@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/utils/prepare-request.ts
+// Ported from DR: tests/blackbox/utils/prepare-request.ts
 import { getUrl } from '@common/config';
 import type { Vendor } from '@common/get-dbs-to-test';
 import request from 'supertest';

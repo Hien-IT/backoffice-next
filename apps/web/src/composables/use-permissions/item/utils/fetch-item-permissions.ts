@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/item/utils/fetch-item-permissions.ts
+// Ported from DR: app/src/composables/use-permissions/item/utils/fetch-item-permissions.ts
 // Backoffice: axios -> sdk (FR-001).
 import type { ItemPermissions } from '@directus/types';
 import { computedAsync } from '@vueuse/core';

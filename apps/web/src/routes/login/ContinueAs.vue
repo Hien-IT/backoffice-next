@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/routes/login/components/continue-as.vue -->
+<!-- Ported from DR: app/src/routes/login/components/continue-as.vue -->
 <script setup lang="ts">
 // Backoffice: /users/me through the SDK; a failed request shows a notice (the app has no unexpectedError helper).
 import { onMounted, ref } from 'vue';

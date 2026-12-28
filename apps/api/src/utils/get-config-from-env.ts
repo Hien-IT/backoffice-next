@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-config-from-env.ts
+// Ported from DR: api/src/utils/get-config-from-env.ts
 import { useEnv } from '@backoffice/env';
 import { toArray } from '@backoffice/utils';
 import camelcase from 'camelcase';

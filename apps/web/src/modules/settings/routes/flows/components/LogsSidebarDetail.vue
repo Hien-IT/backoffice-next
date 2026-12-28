@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/flows/components/logs-sidebar-detail.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/flows/components/logs-sidebar-detail.vue -->
 <script setup lang="ts">
 // Backoffice (spec 017 US4, FR-050 to FR-055, recipe Q-32): SidebarDetail of the detail panel (open when the sidebar
 // store has `logs` active, as the revisions section of 014), BoProgressLinear, BoDetail per day, a toggle button with

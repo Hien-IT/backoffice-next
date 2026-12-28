@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/common/assets/limit.test.ts
+// Ported from DR: tests/blackbox/tests/common/assets/limit.test.ts
 import { createReadStream } from 'fs';
 import { join } from 'path';
 import config, { getStorages, getUrl, paths } from '@common/config';

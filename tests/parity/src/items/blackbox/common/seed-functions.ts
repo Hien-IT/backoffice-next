@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/common/seed-functions.ts
+// Ported from DR: tests/blackbox/common/seed-functions.ts
 import type { PrimaryKeyType } from '@common/types';
 import seedrandom from 'seedrandom';
 import { v5 as uuid } from 'uuid';

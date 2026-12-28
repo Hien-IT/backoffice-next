@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/process-ast.ts
+// Ported from DR: api/src/permissions/modules/process-ast/process-ast.ts
 import type { Accountability, PermissionsAction } from '@backoffice/types';
 import type { AST } from '../../../types/ast.js';
 import { fetchPermissions } from '../../lib/fetch-permissions.js';

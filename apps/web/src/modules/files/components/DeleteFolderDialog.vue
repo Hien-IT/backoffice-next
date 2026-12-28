@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/files/components/delete-folder-dialog.vue -->
+<!-- Ported from DR: app/src/modules/files/components/delete-folder-dialog.vue -->
 <script setup lang="ts">
 // Backoffice: BoDialog with the Modal recipe (Cancel first, D-76), the content behaviour as a BoRadio group; errors
 // show in the dialog (D-66) instead of the error dialog of unexpectedError.

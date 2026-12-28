@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/displays/color/color.vue -->
+<!-- Ported from DR: app/src/displays/color/color.vue -->
 <script setup lang="ts">
 import Color from 'color';
 import { computed } from 'vue';

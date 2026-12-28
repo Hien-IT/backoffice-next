@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-filter/system-filter.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-filter/system-filter.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Search and advanced filter (Q-7)": the rule list is a bordered box (none when `inline`), "Add
 // filter" is a ghost button opening FieldList (readable fields only, functions, lazy relations) in a Reka popover with

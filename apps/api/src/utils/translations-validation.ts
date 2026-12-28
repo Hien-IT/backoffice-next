@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/translations-validation.ts
+// Ported from DR: api/src/utils/translations-validation.ts
 import { REGEX_DB_SAFE_IDENTIFIER } from '@backoffice/constants';
 import { z } from 'zod';
 

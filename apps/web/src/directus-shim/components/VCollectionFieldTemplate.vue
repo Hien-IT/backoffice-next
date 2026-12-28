@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-collection-field-template.vue -->
+<!-- Ported from DR: app/src/components/v-collection-field-template.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): VFieldTemplate on the field tree of `collection` (useFieldTree), a notice
 // without a collection. The attributes (aria-label) go to the field template's textbox.

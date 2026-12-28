@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/read-configuration-from-yaml.ts
+// Ported from DR: packages/env/src/utils/read-configuration-from-yaml.ts
 import { requireYaml } from '@backoffice/utils/node';
 import { isPlainObject } from 'lodash-es';
 

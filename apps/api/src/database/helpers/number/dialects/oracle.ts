@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/number/dialects/oracle.ts
+// Ported from DR: api/src/database/helpers/number/dialects/oracle.ts
 import type { NumericValue } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { NumberDatabaseHelper } from '../types.js';

@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/seed-all-field-types.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/seed-all-field-types.ts
 import { CreateField, CreateItem, ReadItem } from '@common/functions';
 import type { Vendor } from '@common/get-dbs-to-test';
 import { SeedFunctions } from '@common/seed-functions';

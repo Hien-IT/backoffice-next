@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/insights/routes/dashboard.vue -->
+<!-- Ported from DR: app/src/modules/insights/routes/dashboard.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 US2, US3, FR-020 to FR-029, recipe Q-34): VWorkspace is BoWorkspace (+ zoomToFit) with one
 // PanelTile per panel; header buttons are BoButton (zoom is a pressed toggle); VDialog is BoDialog with Keep Editing

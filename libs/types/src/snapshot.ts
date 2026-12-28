@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/snapshot.ts
+// Ported from DR: packages/types/src/snapshot.ts
 import type { Table } from '@backoffice/schema';
 import type { Diff } from 'deep-diff';
 import type { ApiCollection } from './collection.js';

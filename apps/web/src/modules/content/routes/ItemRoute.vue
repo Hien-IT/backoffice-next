@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/content/routes/item.vue -->
+<!-- Ported from DR: app/src/modules/content/routes/item.vue -->
 <script setup lang="ts">
 // Backoffice: user story 2 of feature 014 (FR-050 to FR-062, FR-115c/d). No collaboration, AI tools or visual editing
 // (D-70, Q1 = A): `discardAndStay` clears the edits. User story 5: versions (VersionMenu, save version), the detail

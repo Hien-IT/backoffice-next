@@ -1,4 +1,4 @@
-// Ported from directus/packages/composables/src/use-layout.ts
+// Ported from DR: packages/composables/src/use-layout.ts
 // Backoffice: the layouts come from `getLayouts()` (no extensions store); the wrappers are built once per layout.
 import type { Filter } from '@directus/types';
 import type { Component, ComputedRef, PropType, Ref } from 'vue';

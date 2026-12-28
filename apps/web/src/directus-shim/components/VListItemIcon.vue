@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-list-item-icon.vue -->
+<!-- Ported from DR: app/src/components/v-list-item-icon.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): template only, design-system classes; the item color in an active item (contrast).
 withDefaults(defineProps<{ center?: boolean | undefined }>(), { center: false });

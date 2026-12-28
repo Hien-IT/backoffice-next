@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/hide-drag-image.test.ts
+// Ported from DR: app/src/utils/hide-drag-image.test.ts
 import { expect, test, vi } from 'vitest';
 import { hideDragImage } from './hide-drag-image.ts';
 

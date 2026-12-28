@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-field-list/v-field-list.test.ts
+// Ported from DR: app/src/components/v-field-list/v-field-list.test.ts
 // Backoffice: real fields/relations stores seeded with the 013 fixture snapshot instead of mocked stores and a mocked
 // useFieldTree; tree, functions, search, selection and keyboard cases added (FR-041, recipe Q-7, layout-patterns §9).
 import { enableAutoUnmount, mount } from '@vue/test-utils';

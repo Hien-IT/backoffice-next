@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema/src/dialects/mysql.ts
+// Ported from DR: packages/schema/src/dialects/mysql.ts
 import type { Knex } from 'knex';
 import type { Column, TableColumn } from '../types/column.js';
 import type { ForeignKey } from '../types/foreign-key.js';

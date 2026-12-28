@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/roles.yaml
+# Ported from DR: packages/system-data/src/fields/roles.yaml
 table: directus_roles
 
 fields:

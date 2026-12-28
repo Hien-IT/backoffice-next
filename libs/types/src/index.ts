@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/index.ts (subset: only the types the features built so far use)
+// Ported from DR: packages/types/src/index.ts (subset: only the types the features built so far use)
 export * from './accountability.js';
 export * from './assets.js';
 export * from './authentication.js';

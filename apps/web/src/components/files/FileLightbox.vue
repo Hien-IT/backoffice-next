@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/file-lightbox.vue -->
+<!-- Ported from DR: app/src/views/private/components/file-lightbox.vue -->
 <script setup lang="ts">
 // Backoffice: Lightbox recipe (component-specs Tier 3) on a Reka Dialog (focus trap, Esc, focus return); a header with
 // the file title, a download link and a labelled close button (DR has only an unlabelled close button).

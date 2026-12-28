@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/comparison/comparison-toggle.vue -->
+<!-- Ported from DR: app/src/views/private/components/comparison/comparison-toggle.vue -->
 <script setup lang="ts">
 // Backoffice: BoMenu with a chip-like trigger (DR: v-menu with v-chip); "previous" is the solid brand chip,
 // "latest" the light one, as the DR colors.

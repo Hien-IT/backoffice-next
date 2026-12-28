@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-filter/Nodes.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-filter/Nodes.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Search and advanced filter (Q-7)": rule rows and group rows with TailAdmin classes; the field
 // button opens FieldList in a Reka popover, the operator a BoMenu (DR v-select inline). Drag and drop keeps the

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/translations.ts
+// Ported from DR: app/src/stores/translations.ts
 // Backoffice: api (axios) -> sdk (FR-001).
 import { defineStore } from 'pinia';
 import { ref, unref, watch } from 'vue';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/user-popover.vue -->
+<!-- Ported from DR: app/src/views/private/components/user-popover.vue -->
 <script setup lang="ts">
 import { readUser } from '@directus/sdk';
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';

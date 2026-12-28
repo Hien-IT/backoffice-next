@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-accountability-for-role.test.ts
+// Ported from DR: api/src/utils/get-accountability-for-role.test.ts
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { fetchRolesTree } from '../permissions/lib/fetch-roles-tree.js';
 import { fetchGlobalAccess } from '../permissions/modules/fetch-global-access/fetch-global-access.js';

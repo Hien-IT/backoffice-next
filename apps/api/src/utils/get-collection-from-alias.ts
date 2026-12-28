@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-collection-from-alias.ts
+// Ported from DR: api/src/utils/get-collection-from-alias.ts
 import type { AliasMap } from './get-column-path.js';
 
 /**

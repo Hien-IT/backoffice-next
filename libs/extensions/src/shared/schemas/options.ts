@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/shared/schemas/options.ts
+// Ported from DR: packages/extensions/src/shared/schemas/options.ts
 import { z } from 'zod';
 import { API_EXTENSION_TYPES, APP_EXTENSION_TYPES, HYBRID_EXTENSION_TYPES } from '../constants/index.js';
 

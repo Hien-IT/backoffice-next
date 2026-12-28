@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/fields/change-fields.seed.ts
+// Ported from DR: tests/blackbox/tests/db/routes/fields/change-fields.seed.ts
 import { CreateCollection, CreateField, CreateFieldO2M, CreateItem, DeleteCollection } from '@common/functions';
 import vendors from '@common/get-dbs-to-test';
 import { SeedFunctions } from '@common/seed-functions';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/misc.ts
+// Ported from DR: packages/types/src/misc.ts
 type Primitive = undefined | null | string | number | boolean | bigint | symbol;
 type Builtin = Primitive | Date | Error | RegExp | ((...args: any[]) => unknown);
 

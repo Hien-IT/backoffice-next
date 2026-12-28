@@ -1,4 +1,4 @@
-# Ported from directus/api/src/database/seeds/11-revisions.yaml
+# Ported from DR: api/src/database/seeds/11-revisions.yaml
 table: directus_revisions
 
 columns:

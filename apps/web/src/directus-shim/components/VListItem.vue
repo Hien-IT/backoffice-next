@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-list-item.vue -->
+<!-- Ported from DR: app/src/components/v-list-item.vue -->
 <script setup lang="ts">
 import { useGroupable } from '@directus/composables';
 import { computed, inject, type FunctionalComponent } from 'vue';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/user-name.test.ts
+// Ported from DR: api/src/utils/user-name.test.ts
 import { describe, expect, it } from 'vitest';
 import { userName } from './user-name.js';
 

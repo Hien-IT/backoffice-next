@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/collection.ts
+// Ported from DR: packages/types/src/collection.ts
 import type { Table } from '@backoffice/schema';
 import type { Field, RawField } from './fields.js';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/redact-object.ts
+// Ported from DR: api/src/utils/redact-object.ts
 import type { UnknownObject } from '@backoffice/types';
 import { isObject } from '@backoffice/utils';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/installation/index.ts
+// Ported from DR: api/src/extensions/lib/installation/index.ts
 import { InstallationManager } from './manager.js';
 
 let manager: InstallationManager | undefined;

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-simple/field-configuration.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail-simple/field-configuration.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-22): the configuration panel of the chosen card; VInput/VSelect/VCheckbox/VButton are the Bo
 // components, the key gets the focus when the panel opens. interfaceIdsToInterface reads the apps/web registry.

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-column-path.ts
+// Ported from DR: api/src/utils/get-column-path.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { Relation, SchemaOverview } from '@backoffice/types';
 import { getRelationInfo } from '@backoffice/utils';

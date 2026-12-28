@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/extract-paths-from-query.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/extract-paths-from-query.ts
 import type { Query } from '@backoffice/types';
 import { isEqual, uniqWith } from 'lodash-es';
 import type { FieldKey } from '../types.js';

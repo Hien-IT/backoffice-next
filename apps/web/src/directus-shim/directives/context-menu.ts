@@ -1,4 +1,4 @@
-// Ported from directus/app/src/directives/context-menu.ts
+// Ported from DR: app/src/directives/context-menu.ts
 import type { Directive, DirectiveBinding } from 'vue';
 
 function mounted(element: HTMLElement, binding: DirectiveBinding): void {

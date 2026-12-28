@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/validate-remaining-admin/validate-remaining-admin-count.ts
+// Ported from DR: api/src/permissions/modules/validate-remaining-admin/validate-remaining-admin-count.ts
 import { UnprocessableContentError } from '@backoffice/errors';
 
 export function validateRemainingAdminCount(count: number) {

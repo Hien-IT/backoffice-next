@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/fn/dialects/mssql.ts
+// Ported from DR: api/src/database/helpers/fn/dialects/mssql.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { Knex } from 'knex';
 import type { FnHelperOptions } from '../types.js';

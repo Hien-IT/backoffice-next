@@ -1,4 +1,4 @@
-// Ported from directus/api/src/synchronization.ts
+// Ported from DR: api/src/synchronization.ts
 import { useEnv } from '@backoffice/env';
 import { Redis } from 'ioredis';
 import { getConfigFromEnv } from './utils/get-config-from-env.js';

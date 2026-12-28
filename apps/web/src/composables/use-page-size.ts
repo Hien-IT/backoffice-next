@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-page-size.ts
+// Ported from DR: app/src/composables/use-page-size.ts
 import { computed, type ComputedRef, type MaybeRef, unref } from 'vue';
 import { useServerStore } from '../stores/server.ts';
 

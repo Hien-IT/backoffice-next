@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/validate-access/lib/validate-item-access.ts
+// Ported from DR: api/src/permissions/modules/validate-access/lib/validate-item-access.ts
 import type { Accountability, PermissionsAction, PrimaryKey } from '@backoffice/types';
 import { toBoolean } from '@backoffice/utils';
 import { fetchPermittedAstRootFields } from '../../../../database/run-ast/modules/fetch-permitted-ast-root-fields.js';

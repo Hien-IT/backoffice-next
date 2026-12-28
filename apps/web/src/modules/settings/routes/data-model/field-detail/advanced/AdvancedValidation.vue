@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-validation.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-validation.vue -->
 <script setup lang="ts">
 // Backoffice: VForm is BoForm, VNotice BoNotice.
 import type { DeepPartial, Field } from '@directus/types';

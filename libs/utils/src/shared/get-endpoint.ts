@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-endpoint.ts
+// Ported from DR: packages/utils/shared/get-endpoint.ts
 import { isSystemCollection } from '@backoffice/system-data';
 
 export function getEndpoint(collection: string): string {

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/slider/slider.vue -->
+<!-- Ported from DR: app/src/interfaces/slider/slider.vue -->
 <script setup lang="ts">
 // Backoffice: VSlider (show-thumb-label, show-ticks) is BoSlider (component-specs Slider recipe); the thumb carries
 // the form label and messages (FR-094). A null value puts the thumb mid-way without emitting (v-slider.vue).

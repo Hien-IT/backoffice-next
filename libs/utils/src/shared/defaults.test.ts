@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/defaults.test.ts
+// Ported from DR: packages/utils/shared/defaults.test.ts
 import { expect, test } from 'vitest';
 import { defaults } from './defaults.js';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/run.test.ts
+// Ported from DR: api/src/database/migrations/run.test.ts
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

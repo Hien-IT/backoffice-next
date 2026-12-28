@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/presets/presets.yaml
+# Ported from DR: packages/specs/src/paths/presets/presets.yaml
 get:
   tags:
     - Presets

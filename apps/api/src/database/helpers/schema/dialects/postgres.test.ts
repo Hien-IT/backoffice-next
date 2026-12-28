@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/dialects/postgres.test.ts
+// Ported from DR: api/src/database/helpers/schema/dialects/postgres.test.ts
 import type { Knex } from 'knex';
 import { describe, expect, test, vi } from 'vitest';
 import { SchemaHelperPostgres } from './postgres.js';

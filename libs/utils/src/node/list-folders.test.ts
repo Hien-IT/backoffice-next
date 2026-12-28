@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/list-folders.test.ts
+// Ported from DR: packages/utils/node/list-folders.test.ts
 // Backoffice: node:fs mkdtemp instead of the `tmp` package; adds the ignoreHidden case.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

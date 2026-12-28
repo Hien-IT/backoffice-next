@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/not-null-violation.ts
+// Ported from DR: packages/errors/src/errors/not-null-violation.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export interface NotNullViolationErrorExtensions {

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/flows/components/arrows/arrows.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/flows/components/arrows/arrows.vue -->
 <script setup lang="ts">
 // Backoffice (spec 017 FR-024, recipe Q-29): the SVG over the canvas in theme colours (resolve brand, reject orange and
 // dashed so the branch is not told by colour only, subdued gray), no RTL mirroring (no RTL language), the fade only

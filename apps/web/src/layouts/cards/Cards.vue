@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/cards/cards.vue -->
+<!-- Ported from DR: app/src/layouts/cards/cards.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Cards grid (Q-3)": the grid columns are `size × 40` px (DR `size × 2.25rem`; 40 px is the
 // width `isSingleRow` uses) with `gap-6`; D-228 (owner 2026-12-12): every card keeps that width, the columns never

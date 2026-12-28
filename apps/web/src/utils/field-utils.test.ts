@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/field-utils.test.ts
+// Ported from DR: app/src/utils/field-utils.test.ts
 // Backoffice: `searchable` added to each meta (required by FieldMeta of @directus/types 15.0.3).
 import type { Field } from '@directus/types';
 import { expect, test } from 'vitest';

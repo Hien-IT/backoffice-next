@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/group-raw/group-raw.test.ts
+// Ported from DR: app/src/interfaces/group-raw/group-raw.test.ts
 // Backoffice: BoForm is mounted for real (no stub); the registry is the fake one of the form tests plus group-raw;
 // the second half mounts the bo_groups fixture (contracts/tests.md §5).
 import type { Field } from '@directus/types';

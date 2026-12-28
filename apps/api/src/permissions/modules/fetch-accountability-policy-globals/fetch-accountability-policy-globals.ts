@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/fetch-accountability-policy-globals/fetch-accountability-policy-globals.ts
+// Ported from DR: api/src/permissions/modules/fetch-accountability-policy-globals/fetch-accountability-policy-globals.ts
 import type { Accountability, Globals } from '@backoffice/types';
 import { fetchPolicies } from '../../lib/fetch-policies.js';
 import type { Context } from '../../types.js';

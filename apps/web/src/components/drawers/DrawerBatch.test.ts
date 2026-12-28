@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/components/drawer-batch.test.ts
+// Ported from DR: app/src/views/private/components/drawer-batch.test.ts
 // Backoffice: the stageOnSave case is ported; the direct save (feature 014) is checked on the fixture mock API (PATCH
 // with keys and data, then `refresh`). The form cases run on bo_rel_target of the fixture snapshot.
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';

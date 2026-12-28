@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-auth-providers.test.ts
+// Ported from DR: api/src/utils/get-auth-providers.test.ts
 import { useEnv } from '@backoffice/env';
 import { describe, expect, test, vi } from 'vitest';
 import { getAuthProviders } from './get-auth-providers.js';

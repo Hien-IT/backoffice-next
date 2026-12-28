@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/files/lib/get-sharp-instance.test.ts
+// Ported from DR: api/src/services/files/lib/get-sharp-instance.test.ts
 import { useEnv } from '@backoffice/env';
 import { beforeAll, expect, test, vi } from 'vitest';
 import { getSharpInstance } from './get-sharp-instance.js';

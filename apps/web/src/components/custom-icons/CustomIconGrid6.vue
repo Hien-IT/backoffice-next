@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-icon/custom-icons/grid_6.vue -->
+<!-- Ported from DR: app/src/components/v-icon/custom-icons/grid_6.vue -->
 <script lang="ts">
 export default {};
 </script>

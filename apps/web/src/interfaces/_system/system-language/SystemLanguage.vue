@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-language/system-language.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-language/system-language.vue -->
 <script setup lang="ts">
 // Backoffice: VSelect is BoSelect, linked to the form label by the FormField ids (FR-094). Reka Select values cannot be
 // null or '', so the "project default" item (null) uses a sentinel value. A stored code missing from the list shows

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20240716A-update-files-date-fields.ts
+// Ported from DR: api/src/database/migrations/20240716A-update-files-date-fields.ts
 import type { Knex } from 'knex';
 import { getDatabaseClient } from '../index.js';
 

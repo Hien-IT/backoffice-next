@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/collections-in-field-map.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/collections-in-field-map.ts
 import type { CollectionKey, FieldMap } from '../types.js';
 
 export function collectionsInFieldMap(fieldMap: FieldMap): CollectionKey[] {

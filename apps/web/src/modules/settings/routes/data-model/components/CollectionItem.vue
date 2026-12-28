@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/collections/components/CollectionItem.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/collections/components/CollectionItem.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-20, layout-patterns §12): the row content of one collection inside a BoSortableList row of the
 // page (drag handle and row menu come from BoSortableList), then its children in a nested BoSortableList of the same

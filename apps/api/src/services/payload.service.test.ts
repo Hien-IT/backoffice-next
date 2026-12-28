@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/payload.test.ts
+// Ported from DR: api/src/services/payload.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Accountability, Item, PayloadAction } from '@backoffice/types';
 import type { Knex } from 'knex';

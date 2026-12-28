@@ -1,4 +1,4 @@
-// Ported from directus/app/src/shims.d.ts (the vue-virtual-scroller module only; the package ships no types)
+// Ported from DR: app/src/shims.d.ts (the vue-virtual-scroller module only; the package ships no types)
 declare module 'vue-virtual-scroller' {
 	import {
 		type ComponentOptionsMixin,

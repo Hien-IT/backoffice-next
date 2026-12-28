@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-redacted-string.test.ts
+// Ported from DR: packages/utils/shared/get-redacted-string.test.ts
 import { describe, expect, it } from 'vitest';
 import { getRedactedString } from './get-redacted-string.js';
 

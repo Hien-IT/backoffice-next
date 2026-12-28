@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/permissions.ts
+// Ported from DR: api/src/services/permissions.ts
 import { ForbiddenError, InvalidPayloadError } from '@backoffice/errors';
 import type {
 	AbstractServiceOptions,

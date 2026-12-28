@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/versions.ts
+// Ported from DR: packages/types/src/versions.ts
 export type ContentVersion = {
 	id: string;
 	key: string;

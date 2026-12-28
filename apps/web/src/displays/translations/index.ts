@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/translations/index.ts
+// Ported from DR: app/src/displays/translations/index.ts
 import { getFieldsFromTemplate } from '@directus/utils';
 import { get, set } from 'lodash-es';
 import { i18n } from '../../lang/index.ts';

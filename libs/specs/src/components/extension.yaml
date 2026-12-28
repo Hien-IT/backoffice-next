@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/components/extension.yaml
+# Ported from DR: packages/specs/src/components/extension.yaml
 type: object
 properties:
   bundle:

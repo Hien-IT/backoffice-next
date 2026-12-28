@@ -1,4 +1,4 @@
-// Ported from directus/api/src/server.ts (without WebSocket controllers, telemetry and AI telemetry: out of scope).
+// Ported from DR: api/src/server.ts (without WebSocket controllers, telemetry and AI telemetry: out of scope).
 import * as http from 'http';
 import * as https from 'https';
 import type { ListenOptions } from 'net';

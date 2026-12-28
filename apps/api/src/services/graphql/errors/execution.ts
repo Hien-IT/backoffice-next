@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/errors/execution.ts
+// Ported from DR: api/src/services/graphql/errors/execution.ts
 import { createError } from '@backoffice/errors';
 import type { GraphQLError } from 'graphql';
 

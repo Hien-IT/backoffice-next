@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/calendar/options.vue -->
+<!-- Ported from DR: app/src/layouts/calendar/options.vue -->
 <script setup lang="ts">
 // Backoffice: BoSelect with its label instead of `.type-label` + v-select; `show-deselect` is a "Deselect" item on top
 // while a field is chosen (BoSelect has no clear button); the first day values go through the string values of BoSelect;

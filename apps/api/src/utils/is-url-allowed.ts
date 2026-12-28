@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/is-url-allowed.ts
+// Ported from DR: api/src/utils/is-url-allowed.ts
 import { URL } from 'url';
 import { toArray } from '@backoffice/utils';
 import { useLogger } from '../logger/index.js';

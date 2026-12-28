@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/modules/download/download.test.ts
+// Ported from DR: packages/extensions-registry/src/modules/download/download.test.ts
 import ky from 'ky';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { assertVersionCompatibility } from '../../utils/assert-version-compatibility.js';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-fields/system-fields.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-fields/system-fields.vue -->
 <script setup lang="ts">
 // Backoffice: the Draggable VList is BoSortableList (drag handle and the D-96 Move up / Move down menu, which emit the
 // same reordered list), the remove `close` icon is a row action; VMenu + VFieldList is a popover with FieldList (as

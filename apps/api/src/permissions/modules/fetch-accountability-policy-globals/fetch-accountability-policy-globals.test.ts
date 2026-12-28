@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/fetch-accountability-policy-globals/fetch-accountability-policy-globals.test.ts
+// Ported from DR: api/src/permissions/modules/fetch-accountability-policy-globals/fetch-accountability-policy-globals.test.ts
 import type { Accountability } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { beforeEach, expect, test, vi } from 'vitest';

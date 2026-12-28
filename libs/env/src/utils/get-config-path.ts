@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/get-config-path.ts
+// Ported from DR: packages/env/src/utils/get-config-path.ts
 import { resolve } from 'node:path';
 import { DEFAULTS } from '../constants/defaults.js';
 

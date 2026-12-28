@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/get-ast-from-query/utils/get-deep-query.ts
+// Ported from DR: api/src/database/get-ast-from-query/utils/get-deep-query.ts
 import { mapKeys, omitBy } from 'lodash-es';
 
 /**

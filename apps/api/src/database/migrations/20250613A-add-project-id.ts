@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20250613A-add-project-id.ts
+// Ported from DR: api/src/database/migrations/20250613A-add-project-id.ts
 import type { Knex } from 'knex';
 import { v7 as uuid } from 'uuid';
 

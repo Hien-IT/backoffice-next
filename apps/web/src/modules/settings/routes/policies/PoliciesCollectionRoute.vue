@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/policies/collection.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/policies/collection.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US4-4, recipes Q-2 and Q-27): BoTable with the DR headers and requests; the create button
 // is a BoButton link; the row menu is a BoMenu on a named `more_vert` icon button (an unnamed clickable icon in

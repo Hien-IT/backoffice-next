@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/content-too-large.ts
+// Ported from DR: packages/errors/src/errors/content-too-large.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export const ContentTooLargeError: BackofficeErrorConstructor<void> = createError(

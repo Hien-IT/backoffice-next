@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/types/index.ts
+// Ported from DR: app/src/composables/use-permissions/types/index.ts
 import type { PrimaryKey as PrimaryKeyOrig } from '@directus/types';
 import type { MaybeRef } from 'vue';
 

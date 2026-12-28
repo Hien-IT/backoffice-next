@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/policies/use-duplicate.test.ts
+// Ported from DR: app/src/modules/settings/routes/policies/use-duplicate.test.ts
 // Backoffice: the requests go through the SDK, so the fetch is stubbed (mockApi) instead of mocking `@/api`; the
 // assertions read the request bodies and query of the stub (a pinia is active for the SDK fetch wrapper).
 import { createPinia, setActivePinia } from 'pinia';

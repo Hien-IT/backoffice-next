@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-graphql-query-and-variables.ts
+// Ported from DR: api/src/utils/get-graphql-query-and-variables.ts
 import type { Request } from 'express';
 import { pick } from 'lodash-es';
 

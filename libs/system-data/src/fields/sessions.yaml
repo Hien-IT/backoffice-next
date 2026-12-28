@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/sessions.yaml
+# Ported from DR: packages/system-data/src/fields/sessions.yaml
 table: directus_sessions
 
 fields:

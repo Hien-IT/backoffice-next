@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-default-values-from-fields.ts
+// Ported from DR: app/src/utils/get-default-values-from-fields.ts
 import type { Field } from '@directus/types';
 import { computed, type ComputedRef, type Ref, unref } from 'vue';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/emitter.ts
+// Ported from DR: api/src/emitter.ts
 // Backoffice: no extension registers hooks here (Principle XI); the listeners are the websocket.event bus bridge
 // (websocket/controllers/hooks.ts, feature 005) and, from feature 009, flows.
 import type { ActionHandler, EventContext, FilterHandler, InitHandler } from '@backoffice/types';

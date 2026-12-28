@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/flows/flow.vue (template, shortcuts, dialogs) -->
+<!-- Ported from DR: app/src/modules/settings/routes/flows/flow.vue (template, shortcuts, dialogs) -->
 <script setup lang="ts">
 // Backoffice (spec 017 US2, FR-020 to FR-032, recipes Q-29, Q-30, Q-33): the script logic is use-flow-editor.ts;
 // PrivateView `fill` with the canvas as the scroll area (D-99), no breadcrumb (D-101), BoButton header actions,

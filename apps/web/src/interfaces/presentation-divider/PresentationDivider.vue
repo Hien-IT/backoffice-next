@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/presentation-divider/presentation-divider.vue -->
+<!-- Ported from DR: app/src/interfaces/presentation-divider/presentation-divider.vue -->
 <script setup lang="ts">
 // Backoffice: v-divider is BoDivider (Tier 3 Divider recipe); `title` comes translated from the fields store
 // (`$t:` options). `large` has no counterpart in the recipe.

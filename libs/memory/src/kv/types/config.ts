@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/kv/types/config.ts
+// Ported from DR: packages/memory/src/kv/types/config.ts
 import type { Redis } from 'ioredis';
 
 export interface ExtendedRedis extends Redis {

@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/common/assets/concurrency.test.ts
+// Ported from DR: tests/blackbox/tests/common/assets/concurrency.test.ts
 // Backoffice: autocannon runs from tests/parity (devDependency, same version as tests/benchmark).
 import { spawn } from 'child_process';
 import { createReadStream } from 'fs';

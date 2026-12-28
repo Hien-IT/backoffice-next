@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/utils/filter-replace-m2a.test.ts
+// Ported from DR: api/src/services/graphql/utils/filter-replace-m2a.test.ts
 import { RelationBuilder, SchemaBuilder } from '@backoffice/schema-builder';
 import { describe, expect, test } from 'vitest';
 import { filterReplaceM2A, filterReplaceM2ADeep } from './filter-replace-m2a.js';

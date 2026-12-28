@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/validate-path/validate-path-existence.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/validate-path/validate-path-existence.ts
 import type { SchemaOverview } from '@backoffice/types';
 import { createCollectionForbiddenError, createFieldsForbiddenError } from './create-error.js';
 

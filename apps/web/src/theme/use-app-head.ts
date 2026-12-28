@@ -1,4 +1,4 @@
-// Ported from directus/app/src/app.vue (useHead)
+// Ported from DR: app/src/app.vue (useHead)
 // Backoffice: default name Backoffice and the design-system primary instead of the DR name and color (D-39);
 // a set project_color is the primary like the DR themes (`primary: var(--project-color)`, owner 2026-10-22,
 // D-158): the brand-* scale of the theme is derived from it;

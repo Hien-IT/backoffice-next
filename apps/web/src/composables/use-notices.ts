@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/notifications.ts; Ported from directus/app/src/utils/notify.ts; Ported from directus/app/src/utils/unexpected-error.ts
+// Ported from DR: app/src/stores/notifications.ts; Ported from DR: app/src/utils/notify.ts; Ported from DR: app/src/utils/unexpected-error.ts
 // From the store: add, remove, queue, dialogs.
 // Backoffice: notice toasts at the bottom end (NoticeStack, D-172 since 2026-10-23; in place under the page header by
 // D-66 before) instead of the snackbar of feature 018 (spec 014 FR-054b);

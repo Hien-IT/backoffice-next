@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-raw-editor/system-raw-editor.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-raw-editor/system-raw-editor.vue -->
 <script setup lang="ts">
 // Backoffice: template and CodeMirror styles follow the EditorFrame recipe (FIELD border on the frame, the shared
 // styles/codemirror-theme.css for the editor, light and dark, FR-095) instead of the global DR

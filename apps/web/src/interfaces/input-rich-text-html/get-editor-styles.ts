@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-rich-text-html/get-editor-styles.ts
+// Ported from DR: app/src/interfaces/input-rich-text-html/get-editor-styles.ts
 // Backoffice: the content iframe does not inherit the page CSS, so the theme tokens are read with cssVar() (light, or
 // dark when `html.dark` is set, FR-095); the body is transparent, with the page's color-scheme, so the EditorFrame
 // background (and its disabled state) shows through. Fonts: Outfit + Noto Sans (Vietnamese) are self-hosted for the

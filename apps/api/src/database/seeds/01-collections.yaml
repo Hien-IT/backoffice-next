@@ -1,4 +1,4 @@
-# Ported from directus/api/src/database/seeds/01-collections.yaml
+# Ported from DR: api/src/database/seeds/01-collections.yaml
 table: directus_collections
 
 columns:

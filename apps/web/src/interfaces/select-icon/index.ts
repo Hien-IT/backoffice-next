@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/select-icon/index.ts
+// Ported from DR: app/src/interfaces/select-icon/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceSelectIcon from './SelectIcon.vue';
 

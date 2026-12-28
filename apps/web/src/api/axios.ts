@@ -1,4 +1,4 @@
-// Ported from directus/app/src/api.ts
+// Ported from DR: app/src/api.ts
 // Backoffice (spec 020, Q3 = A): the axios client that app extensions get from `useApi()`. It shares the request
 // queue and the requests store of the SDK client (sdk.ts); the base URL is the API URL of config.json, read on each
 // request since the SDK is created after this module loads. Only extensions use it (012 FR-001 stays for the app).

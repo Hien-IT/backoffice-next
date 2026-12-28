@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-drawer.vue -->
+<!-- Ported from DR: app/src/components/v-drawer.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7 #39): v-drawer on BoDrawer, which is already its port (v-drawer-header folded
 // in, same slots and emits; extended with `sidebarLabel`). Every slot is forwarded. An unset `applyShortcut` takes the

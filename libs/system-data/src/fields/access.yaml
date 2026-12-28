@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/access.yaml
+# Ported from DR: packages/system-data/src/fields/access.yaml
 table: directus_access
 
 fields:

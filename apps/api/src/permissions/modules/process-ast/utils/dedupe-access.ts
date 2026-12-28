@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/dedupe-access.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/dedupe-access.ts
 import type { Filter, Permission } from '@backoffice/types';
 import hash from 'object-hash';
 

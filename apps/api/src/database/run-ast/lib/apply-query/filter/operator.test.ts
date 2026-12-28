@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/filter/operator.test.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/filter/operator.test.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import knex from 'knex';

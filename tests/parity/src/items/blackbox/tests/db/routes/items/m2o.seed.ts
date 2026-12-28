@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/m2o.seed.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/m2o.seed.ts
 import { CreateCollection, CreateField, CreateFieldM2O, CreateItem, DeleteCollection } from '@common/functions';
 import vendors from '@common/get-dbs-to-test';
 import { SeedFunctions } from '@common/seed-functions';

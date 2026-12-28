@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/public/public-view.vue -->
+<!-- Ported from DR: app/src/views/public/public-view.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7, Q-45): the DR public view of extensions on the public layout of 012
 // (layout/PublicView.vue); `wide` widens the form column to 40 rem.

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/hash/index.ts
+// Ported from DR: app/src/displays/hash/index.ts
 import { defineDisplay } from '../types.ts';
 import DisplayHash from './DisplayHash.vue';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/generate-alias.ts
+// Ported from DR: api/src/database/run-ast/utils/generate-alias.ts
 import type { Query } from '@backoffice/types';
 import { getSimpleHash } from '@backoffice/utils';
 import { customAlphabet } from 'nanoid/non-secure';

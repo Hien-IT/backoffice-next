@@ -1,4 +1,4 @@
-// Ported from directus/app/src/panels/metric/index.ts
+// Ported from DR: app/src/panels/metric/index.ts
 // Backoffice: no preview SVG (D-110); definePanel is the identity helper of ../types.ts.
 import type { PanelQuery } from '@directus/types';
 import { definePanel } from '../types.ts';

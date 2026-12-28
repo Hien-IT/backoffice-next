@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20220429D-drop-non-null-from-sender-of-notifications.ts
+// Ported from DR: api/src/database/migrations/20220429D-drop-non-null-from-sender-of-notifications.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

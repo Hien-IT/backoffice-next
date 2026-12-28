@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/flows/components/arrows/lib/generate-arrows.ts
+// Ported from DR: app/src/modules/settings/routes/flows/components/arrows/lib/generate-arrows.ts
 import { GRID_SIZE, REJECT_OFFSET, RESOLVE_OFFSET } from '../../../constants.ts';
 import type { ParentInfo } from '../../../types.ts';
 import type { ArrowInfo, Target } from '../../../types.ts';

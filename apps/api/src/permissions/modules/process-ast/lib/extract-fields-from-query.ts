@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/lib/extract-fields-from-query.ts
+// Ported from DR: api/src/permissions/modules/process-ast/lib/extract-fields-from-query.ts
 import type { Query, SchemaOverview } from '@backoffice/types';
 import { parseFilterKey } from '../../../../utils/parse-filter-key.js';
 import type { CollectionKey, FieldKey, FieldMap } from '../types.js';

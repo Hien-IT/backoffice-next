@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/get-ast-from-query/lib/convert-wildcards.ts
+// Ported from DR: api/src/database/get-ast-from-query/lib/convert-wildcards.ts
 import type { Accountability, Query, Relation, SchemaOverview } from '@backoffice/types';
 import { getRelation } from '@backoffice/utils';
 import type { Knex } from 'knex';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/is-file-key.test.ts
+// Ported from DR: packages/env/src/utils/is-file-key.test.ts
 import { expect, test } from 'vitest';
 import { isFileKey } from './is-file-key.js';
 

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/flows/flow-drawer.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/flows/flow-drawer.vue -->
 <script setup lang="ts">
 // Backoffice (spec 017 FR-012, recipe Q-33): VDrawer is BoDrawer (persistent, `apply` = meta+Enter), the sidebar tabs
 // are a vertical BoTabs from 1024 px (horizontal above the content below, as the field drawer of 016; a 160 px column,

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210519A-add-system-fk-triggers.ts
+// Ported from DR: api/src/database/migrations/20210519A-add-system-fk-triggers.ts
 import { createInspector } from '@backoffice/schema';
 import type { Knex } from 'knex';
 import { useLogger } from '../../logger/index.js';

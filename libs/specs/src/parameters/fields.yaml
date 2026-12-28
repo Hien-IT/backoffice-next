@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/parameters/fields.yaml
+# Ported from DR: packages/specs/src/parameters/fields.yaml
 description: Control what fields are being returned in the object.
 in: query
 name: fields

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/schema/index.ts
+// Ported from DR: api/src/services/graphql/schema/index.ts
 import { useEnv } from '@backoffice/env';
 import { isSystemCollection } from '@backoffice/system-data';
 import type { SchemaOverview } from '@backoffice/types';

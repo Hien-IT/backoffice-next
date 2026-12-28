@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/kanban/types.ts
+// Ported from DR: app/src/layouts/kanban/types.ts
 import type { User } from '@directus/types';
 
 export type LayoutOptions = {

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/apply-snapshot.test.ts
+// Ported from DR: api/src/utils/apply-snapshot.test.ts
 import type { Snapshot, SnapshotField } from '@backoffice/types';
 import type { Knex } from 'knex';
 import knex from 'knex';

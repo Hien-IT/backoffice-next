@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-input.vue -->
+<!-- Ported from DR: app/src/components/v-input.vue -->
 <script setup lang="ts">
 type Booleanish = boolean | 'true' | 'false';
 // Backoffice (spec 020, data-model §7): the whole v-input (BoInput is a labelled single <input> with the FIELD recipe

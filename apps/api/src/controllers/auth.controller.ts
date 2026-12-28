@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/auth.ts. Each driver router of DR is a handler object in its driver
+// Ported from DR: api/src/controllers/auth.ts. Each driver router of DR is a handler object in its driver
 // file (research R3 of spec 003): a provider without a handler for the method and path is a 404, like a request that
 // falls through the Express routers.
 import { useEnv } from '@backoffice/env';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/utils/get-api-version.ts
+// Ported from DR: packages/extensions-registry/src/utils/get-api-version.ts
 import ky from 'ky';
 import { DEFAULT_REGISTRY } from '../constants.js';
 import { RegistryVersionResponse } from '../schemas/registry-version-response.js';

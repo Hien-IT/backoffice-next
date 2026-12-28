@@ -1,4 +1,4 @@
-# Ported from directus/api/src/database/seeds/09-presets.yaml
+# Ported from DR: api/src/database/seeds/09-presets.yaml
 table: directus_presets
 
 columns:

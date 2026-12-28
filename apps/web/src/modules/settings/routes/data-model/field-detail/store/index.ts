@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/data-model/field-detail/store/index.ts
+// Ported from DR: app/src/modules/settings/routes/data-model/field-detail/store/index.ts
 import type { Collection, Field, LocalType, Relation } from '@directus/types';
 import type { DeepPartial } from './types.ts';
 import { getEndpoint } from '@directus/utils';

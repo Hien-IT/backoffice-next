@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/files/tus.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/files/tus.test.ts
 // Backoffice: TUS_ENABLED=true on the blackbox pair (env/profile-blackbox.env, as in Directus' blackbox env).
 import { getUrl } from '@common/config';
 import { CreatePermission, DeletePermission } from '@common/functions';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/resolvers/system.ts
+// Ported from DR: api/src/services/graphql/resolvers/system.ts
 import { useEnv } from '@backoffice/env';
 import type { CollectionAccess } from '@backoffice/types';
 import type { GraphQLParams } from '../../../types/index.js';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/flows.test.ts
+// Ported from DR: app/src/stores/flows.test.ts
 // Backoffice: the API is mocked with mockApi (fetch); tests after the DR ones cover the request, the
 // permission and error paths and isActiveFlow.
 import { createPinia, setActivePinia } from 'pinia';

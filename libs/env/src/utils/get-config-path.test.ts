@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/get-config-path.test.ts
+// Ported from DR: packages/env/src/utils/get-config-path.test.ts
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { DEFAULTS } from '../constants/defaults.js';

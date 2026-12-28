@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/format-filesize.test.ts
+// Ported from DR: app/src/utils/format-filesize.test.ts
 import { expect, test } from 'vitest';
 import { formatFilesize } from './format-filesize.ts';
 

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/types.ts
+// Ported from DR: api/src/database/helpers/schema/types.ts
 import assert from 'node:assert';
 import type { KNEX_TYPES } from '@backoffice/constants';
 import type { Column } from '@backoffice/schema';

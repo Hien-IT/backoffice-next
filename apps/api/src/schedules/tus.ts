@@ -1,4 +1,4 @@
-// Ported from directus/api/src/schedules/tus.ts
+// Ported from DR: api/src/schedules/tus.ts
 import { RESUMABLE_UPLOADS } from '../constants.js';
 import { createTusServer } from '../services/tus/index.js';
 import { getSchema } from '../schema/get-database-schema.js';

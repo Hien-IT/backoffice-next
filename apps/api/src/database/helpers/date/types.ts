@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/date/types.ts
+// Ported from DR: api/src/database/helpers/date/types.ts
 import { parseISO } from 'date-fns';
 import { DatabaseHelper } from '../types.js';
 

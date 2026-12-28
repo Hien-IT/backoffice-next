@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/parameters/meta.yaml
+# Ported from DR: packages/specs/src/parameters/meta.yaml
 description: What metadata to return in the response.
 in: query
 name: meta

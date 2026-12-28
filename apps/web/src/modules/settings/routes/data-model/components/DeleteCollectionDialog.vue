@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/collections/components/collection-options.vue (delete dialog) -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/collections/components/collection-options.vue (delete dialog) -->
 <script setup lang="ts">
 // Backoffice: the delete dialog of the collection menu as its own BoDialog (Cancel first and focused, recipe Q-27). The
 // fields of other collections that point at this one are deleted first, as DR does (a2o relations are ignored on

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-local-type.ts
+// Ported from DR: app/src/utils/get-local-type.ts
 import type { LocalType, Relation } from '@directus/types';
 import { getRelation } from '@directus/utils';
 import { useFieldsStore } from '../stores/fields.ts';

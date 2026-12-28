@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210518A-add-foreign-key-constraints.ts
+// Ported from DR: api/src/database/migrations/20210518A-add-foreign-key-constraints.ts
 import { createInspector } from '@backoffice/schema';
 import type { RelationMeta } from '@backoffice/types';
 import type { Knex } from 'knex';

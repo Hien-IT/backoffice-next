@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/index.ts (subset: the item services; feature 004 adds the permission services,
+// Ported from DR: api/src/services/index.ts (subset: the item services; feature 004 adds the permission services,
 // feature 006 the data model services, feature 007 the file services, feature 008 the history services, feature 009 the flow services, feature 010 the
 // remaining system collection services).
 // Backoffice: ServerService, AuthenticationService, SpecificationsService, SettingsService and TFAService are imported

@@ -1,4 +1,4 @@
-// Ported from directus/packages/system-data/src/types.ts
+// Ported from DR: packages/system-data/src/types.ts
 // these types have been duplicated from @directus/types to prevent dependency conflicts
 
 export type RelationMeta = {

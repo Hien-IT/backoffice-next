@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/parse-filter.ts
+// Ported from DR: packages/utils/shared/parse-filter.ts
 import type { Accountability, Filter, Policy, Role, User } from '@backoffice/types';
 import { isObjectLike } from 'lodash-es';
 import { deepMap } from './deep-map.js';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/notifications.ts
+// Ported from DR: app/src/stores/notifications.ts
 // Backoffice: the drawer (018) lists the notifications itself; there are no snackbars: `queue`, `dialogs` and the
 // add/hide/remove/update actions are those of the notice toasts (use-notices, D-172), kept for app extensions
 // (spec 020, FR-079).

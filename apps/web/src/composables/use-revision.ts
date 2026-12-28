@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-revision.ts
+// Ported from DR: app/src/composables/use-revision.ts
 // Backoffice: axios -> sdk (FR-001), `fields` joined with commas; unexpectedError -> showUnexpectedError.
 import { format, parseISO } from 'date-fns';
 import { type Ref, ref, unref, watch } from 'vue';

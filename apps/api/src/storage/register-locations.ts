@@ -1,4 +1,4 @@
-// Ported from directus/api/src/storage/register-locations.ts
+// Ported from DR: api/src/storage/register-locations.ts
 import { useEnv } from '@backoffice/env';
 import type { StorageManager } from '@backoffice/storage';
 import { toArray } from '@backoffice/utils';

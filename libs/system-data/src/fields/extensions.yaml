@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/extensions.yaml
+# Ported from DR: packages/system-data/src/fields/extensions.yaml
 table: directus_extensions
 
 fields:

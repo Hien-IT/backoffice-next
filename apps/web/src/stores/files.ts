@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/files.ts
+// Ported from DR: app/src/stores/files.ts
 import { nanoid } from 'nanoid';
 import { defineStore } from 'pinia';
 import { computed, reactive } from 'vue';

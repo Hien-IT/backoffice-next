@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/schemas/registry-version-response.ts
+// Ported from DR: packages/extensions-registry/src/schemas/registry-version-response.ts
 import { z } from 'zod';
 
 export const RegistryVersionResponse = z.object({

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-navigation-guard.ts
+// Ported from DR: app/src/composables/use-navigation-guard.ts
 import { useEventListener } from '@vueuse/core';
 import type { Ref } from 'vue';
 import { type NavigationGuard, onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router';

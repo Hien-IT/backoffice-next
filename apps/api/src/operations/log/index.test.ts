@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/log/index.test.ts
+// Ported from DR: api/src/operations/log/index.test.ts
 import type { Logger } from 'pino';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useLogger } from '../../logger/index.js';

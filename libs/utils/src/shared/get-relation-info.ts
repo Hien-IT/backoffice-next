@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-relation-info.ts
+// Ported from DR: packages/utils/shared/get-relation-info.ts
 import type { Relation, RelationMeta } from '@backoffice/types';
 import { getRelationType } from './get-relation-type.js';
 import { getRelation } from './get-relation.js';

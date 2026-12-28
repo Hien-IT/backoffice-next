@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-simple-hash.test.ts
+// Ported from DR: packages/utils/shared/get-simple-hash.test.ts
 import { describe, expect, it } from 'vitest';
 import { getSimpleHash } from './get-simple-hash.js';
 

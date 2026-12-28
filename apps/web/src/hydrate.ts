@@ -1,4 +1,4 @@
-// Ported from directus/app/src/hydrate.ts
+// Ported from DR: app/src/hydrate.ts
 // Backoffice: the AI store is not loaded (D-54); the insights store is loaded since feature 018 (D-45 lifted); modules
 // are registered here instead of through the extensions (no app extensions, D-41).
 import { extensionsReady } from './extensions.ts';

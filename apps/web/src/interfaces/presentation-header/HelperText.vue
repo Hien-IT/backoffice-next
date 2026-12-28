@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/presentation-header/helper-text.vue -->
+<!-- Ported from DR: app/src/interfaces/presentation-header/helper-text.vue -->
 <script setup lang="ts">
 // Backoffice: the scoped SCSS for the rich text is a short set of Tailwind arbitrary variants (theme tokens only).
 import dompurify from 'dompurify';

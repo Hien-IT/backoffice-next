@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-cache-headers.ts
+// Ported from DR: api/src/utils/get-cache-headers.ts
 import { useEnv } from '@backoffice/env';
 import type { Request } from 'express';
 import { shouldSkipCache } from './should-skip-cache.js';

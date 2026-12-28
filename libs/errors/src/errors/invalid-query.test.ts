@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/invalid-query.test.ts
+// Ported from DR: packages/errors/src/errors/invalid-query.test.ts
 import { beforeEach, expect, test } from 'vitest';
 import type { InvalidQueryErrorExtensions } from './invalid-query.js';
 import { messageConstructor } from './invalid-query.js';

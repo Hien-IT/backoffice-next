@@ -1,4 +1,4 @@
-// Ported from directus/packages/stores/src/app.ts
+// Ported from DR: packages/stores/src/app.ts
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 

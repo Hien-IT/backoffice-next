@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/utils/get-api-version.test.ts
+// Ported from DR: packages/extensions-registry/src/utils/get-api-version.test.ts
 import ky, { type ResponsePromise } from 'ky';
 import { afterEach, expect, test, vi } from 'vitest';
 import { RegistryVersionResponse } from '../schemas/registry-version-response.js';

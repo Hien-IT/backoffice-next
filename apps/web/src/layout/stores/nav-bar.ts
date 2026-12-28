@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/private-view/stores/nav-bar.ts
+// Ported from DR: app/src/views/private/private-view/stores/nav-bar.ts
 // Backoffice: state of the TailAdmin sidebar (design-system layout-patterns, L-1): `collapsed` is the inline sidebar
 // from `xl` (290 px or the 90 px rail, TailAdmin `isExpanded`), saved under the backoffice- key (Principle IX) with
 // storage errors kept in memory (useLayoutStorage); below `xl` the sidebar is a drawer whose `drawerOpen` (TailAdmin

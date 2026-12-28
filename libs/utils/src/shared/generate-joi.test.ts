@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/generate-joi.test.ts
+// Ported from DR: packages/utils/shared/generate-joi.test.ts
 import type { FieldFilter } from '@backoffice/types';
 import { escapeRegExp } from 'lodash-es';
 import { describe, expect, it } from 'vitest';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/specifications.ts
+// Ported from DR: api/src/services/specifications.ts
 import { useEnv } from '@backoffice/env';
 import formatTitle from '@backoffice/format-title';
 import { spec } from '@backoffice/specs';

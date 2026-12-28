@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/invalid-payload.ts
+// Ported from DR: packages/errors/src/errors/invalid-payload.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export interface InvalidPayloadErrorExtensions {

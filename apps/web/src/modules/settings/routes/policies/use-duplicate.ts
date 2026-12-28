@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/policies/use-duplicate.ts
+// Ported from DR: app/src/modules/settings/routes/policies/use-duplicate.ts
 // Backoffice: requests through the SDK (FR-001), which returns `data`; errors open the error dialog (D-66).
 import type { Permission, Policy } from '@directus/types';
 import type { Ref } from 'vue';

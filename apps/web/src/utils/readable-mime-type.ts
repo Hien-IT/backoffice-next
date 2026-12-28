@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/readable-mime-type/index.ts
+// Ported from DR: app/src/utils/readable-mime-type/index.ts
 import extensions from './readable-mime-type/extensions.json';
 import types from './readable-mime-type/types.json';
 

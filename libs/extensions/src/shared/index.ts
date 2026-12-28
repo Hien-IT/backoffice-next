@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/shared/index.ts
+// Ported from DR: packages/extensions/src/shared/index.ts
 export * from './constants/index.js';
 export * from './schemas/index.js';
 export type * from './types/index.js';

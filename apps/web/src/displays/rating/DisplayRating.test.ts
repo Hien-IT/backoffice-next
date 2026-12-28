@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/rating/rating.test.ts
+// Ported from DR: app/src/displays/rating/rating.test.ts
 import { mount } from '@vue/test-utils';
 import { describe, expect, test } from 'vitest';
 import { fieldsOf, itemOf } from '../../test-utils/fixtures.ts';

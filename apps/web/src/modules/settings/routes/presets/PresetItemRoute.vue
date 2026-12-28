@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/presets/item.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/presets/item.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US6-2, US6-3, recipe Q-26): the local form is BoForm with the DR fields (name, icon and
 // color use the interfaces of the 014 BookmarkAdd dialog); the preview is the registry layout inside the read-only 014

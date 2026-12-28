@@ -1,4 +1,4 @@
-// Ported from directus/app/src/operations/exec/index.ts
+// Ported from DR: app/src/operations/exec/index.ts
 import { defineOperationApp, type OperationField } from '../types.ts';
 
 export default defineOperationApp({

@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/fields/change-fields.test.ts
+// Ported from DR: tests/blackbox/tests/db/routes/fields/change-fields.test.ts
 import { getUrl } from '@common/config';
 import { ClearCaches, CreateField, DeleteField, DisableTestCachingSetup } from '@common/functions';
 import vendors from '@common/get-dbs-to-test';

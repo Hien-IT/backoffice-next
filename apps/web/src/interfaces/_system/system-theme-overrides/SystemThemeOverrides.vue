@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-theme-overrides/system-theme-overrides.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-theme-overrides/system-theme-overrides.vue -->
 <script setup lang="ts">
 // Backoffice: recipe Q-19 "Theme overrides". The rule tree is the DR theme of the signed-in user (static data,
 // theme/use-theme-preset.ts, D-89); keys and values are written as in DR, only the keys mapped in

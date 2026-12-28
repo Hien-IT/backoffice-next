@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/mime-type/index.ts
+// Ported from DR: app/src/displays/mime-type/index.ts
 import mime from 'mime/lite';
 import { h } from 'vue';
 import { readableMimeType } from '../../utils/readable-mime-type.ts';

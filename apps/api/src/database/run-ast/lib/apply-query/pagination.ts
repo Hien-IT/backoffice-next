@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/pagination.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/pagination.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../../../helpers/index.js';
 

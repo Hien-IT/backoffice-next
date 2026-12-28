@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/versions.test.ts
+// Ported from DR: api/src/services/versions.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { createMockKnex, resetKnexMocks } from '../test-utils/knex.js';

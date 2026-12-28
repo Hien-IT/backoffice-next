@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/resolvers/query.test.ts
+// Ported from DR: api/src/services/graphql/resolvers/query.test.ts
 import { ForbiddenError } from '@backoffice/errors';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { assertCollectionToggles } from '../../../utils/collection-toggles.js';

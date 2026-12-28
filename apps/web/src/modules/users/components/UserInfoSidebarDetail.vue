@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/users/components/user-info-sidebar-detail.vue -->
+<!-- Ported from DR: app/src/modules/users/components/user-info-sidebar-detail.vue -->
 <script setup lang="ts">
 // Backoffice: user story 4 of feature 015 (FR-074): a `dl` in the SidebarDetail section like the file details (Q-15);
 // the copy button is a named icon button (an unnamed clickable icon in DR) and reports the result through the

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-simple-hash.ts
+// Ported from DR: packages/utils/shared/get-simple-hash.ts
 /**
  * Generate a simple short hash for a given string
  * This is not cryptographically secure in any way, and has a high chance of collision

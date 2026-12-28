@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/pluralize.test.ts
+// Ported from DR: packages/utils/shared/pluralize.test.ts
 import { describe, expect, it } from 'vitest';
 import { depluralize, pluralize } from './pluralize.js';
 

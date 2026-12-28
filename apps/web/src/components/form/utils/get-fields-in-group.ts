@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-fields-in-group.ts
+// Ported from DR: app/src/utils/get-fields-in-group.ts
 import type { Field } from '@directus/types';
 import { isNil } from 'lodash-es';
 

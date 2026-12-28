@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-nested-validation.ts
+// Ported from DR: app/src/composables/use-nested-validation.ts
 import { isEmpty } from 'lodash-es';
 import { computed, inject, provide, ref } from 'vue';
 

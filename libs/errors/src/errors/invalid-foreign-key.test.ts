@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/invalid-foreign-key.test.ts
+// Ported from DR: packages/errors/src/errors/invalid-foreign-key.test.ts
 import { beforeEach, expect, test } from 'vitest';
 import type { InvalidForeignKeyErrorExtensions } from './invalid-foreign-key.js';
 import { messageConstructor } from './invalid-foreign-key.js';

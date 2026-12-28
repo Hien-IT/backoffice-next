@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-rich-text-html/useInlineCode.ts
+// Ported from DR: app/src/interfaces/input-rich-text-html/useInlineCode.ts
 import type { Ref } from 'vue';
 import { i18n } from '../../lang/index.ts';
 

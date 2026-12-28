@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-default-value.ts
+// Ported from DR: api/src/utils/get-default-value.ts
 import type { Column, SchemaOverview } from '@backoffice/schema';
 import type { FieldMeta } from '@backoffice/types';
 import { parseJSON } from '@backoffice/utils';

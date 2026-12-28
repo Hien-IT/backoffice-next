@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/validate-storage.ts
+// Ported from DR: api/src/utils/validate-storage.ts
 import { constants } from 'fs';
 import { access } from 'node:fs/promises';
 import path from 'path';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/is-compressed.test.ts
+// Ported from DR: packages/memory/src/utils/is-compressed.test.ts
 import { expect, test } from 'vitest';
 import { isCompressed } from './is-compressed.js';
 

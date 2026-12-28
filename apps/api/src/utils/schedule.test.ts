@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/schedule.test.ts
+// Ported from DR: api/src/utils/schedule.test.ts
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { scheduleSynchronizedJob, validateCron } from './schedule.js';
 

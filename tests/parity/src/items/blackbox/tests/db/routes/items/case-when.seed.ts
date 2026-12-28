@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/case-when.seed.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/case-when.seed.ts
 import { getSetupUrl } from '@common/config';
 import { DeleteCollection } from '@common/functions';
 import vendors from '@common/get-dbs-to-test';

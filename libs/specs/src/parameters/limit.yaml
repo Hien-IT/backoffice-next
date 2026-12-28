@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/parameters/limit.yaml
+# Ported from DR: packages/specs/src/parameters/limit.yaml
 description: A limit on the number of objects that are returned.
 in: query
 name: limit

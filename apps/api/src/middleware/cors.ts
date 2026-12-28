@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/cors.ts
+// Ported from DR: api/src/middleware/cors.ts
 import { useEnv } from '@backoffice/env';
 import cors from 'cors';
 import type { RequestHandler } from 'express';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20260110A-add-ai-provider-settings.ts
+// Ported from DR: api/src/database/migrations/20260110A-add-ai-provider-settings.ts
 import type { Knex } from 'knex';
 
 const DEFAULT_OPENAI_MODELS = ['gpt-5-nano', 'gpt-5-mini', 'gpt-5'];

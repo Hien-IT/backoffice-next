@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/files/file.yaml
+# Ported from DR: packages/specs/src/paths/files/file.yaml
 get:
   summary: Retrieve a Files
   description: Retrieve a single file by unique identifier.

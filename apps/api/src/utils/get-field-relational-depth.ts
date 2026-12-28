@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-field-relational-depth.ts
+// Ported from DR: api/src/utils/get-field-relational-depth.ts
 /**
  * Counts the number of relational segments in a field path. Handles function syntax
  * (e.g. json(), year()) by counting relational segments in the prefix and in the first argument

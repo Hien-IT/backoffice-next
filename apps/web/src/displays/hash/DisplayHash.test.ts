@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/hash/hash.test.ts
+// Ported from DR: app/src/displays/hash/hash.test.ts
 import { mount } from '@vue/test-utils';
 import { expect, test } from 'vitest';
 import { i18n } from '../../lang/index.ts';

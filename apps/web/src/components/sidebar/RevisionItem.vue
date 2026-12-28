@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/revision-item.vue -->
+<!-- Ported from DR: app/src/views/private/components/revision-item.vue -->
 <script setup lang="ts">
 // Backoffice: recipe Q-10 row (button, action dot with the action written, time, user). The user name is plain text
 // inside the row button: DR nests a user popover button in it, which is not valid HTML.

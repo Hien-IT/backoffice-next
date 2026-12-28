@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/get-column.ts
+// Ported from DR: api/src/database/run-ast/utils/get-column.ts
 import { REGEX_BETWEEN_PARENS } from '@backoffice/constants';
 import { InvalidQueryError } from '@backoffice/errors';
 import type { FieldFunction, Filter, Permission, Query, SchemaOverview } from '@backoffice/types';

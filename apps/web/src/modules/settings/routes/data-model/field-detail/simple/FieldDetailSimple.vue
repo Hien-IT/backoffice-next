@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-simple/field-detail-simple.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail-simple/field-detail-simple.vue -->
 <script setup lang="ts">
 // Backoffice (recipe Q-22): the interface cards of a group are a Reka RadioGroup (arrow keys move, Enter/Space choose;
 // a click on the chosen card unchooses it, as DR); the preview SVG loads on demand (src/interfaces/previews.ts),

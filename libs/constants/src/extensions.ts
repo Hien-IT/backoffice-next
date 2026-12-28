@@ -1,4 +1,4 @@
-// Ported from directus/packages/constants/src/extensions.ts
+// Ported from DR: packages/constants/src/extensions.ts
 export const APP_EXTENSION_TYPES = ['interface', 'display', 'layout', 'module', 'panel', 'theme'] as const;
 
 export const API_EXTENSION_TYPES = ['hook', 'endpoint'] as const;

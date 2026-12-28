@@ -1,4 +1,4 @@
-# Ported from directus/api/src/database/seeds/07-files.yaml
+# Ported from DR: api/src/database/seeds/07-files.yaml
 table: directus_files
 
 columns:

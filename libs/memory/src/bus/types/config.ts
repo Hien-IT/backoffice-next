@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/bus/types/config.ts
+// Ported from DR: packages/memory/src/bus/types/config.ts
 import type { Redis } from 'ioredis';
 
 export interface BusConfigAbstract {

@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/components/role.yaml
+# Ported from DR: packages/specs/src/components/role.yaml
 type: object
 properties:
   id:

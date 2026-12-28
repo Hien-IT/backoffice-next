@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-interface/system-interface.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-interface/system-interface.vue -->
 <script setup lang="ts">
 // Backoffice: VNotice is BoNotice, VSelect is BoSelect; the interfaces come from the apps/web registry with
 // their names translated (DR translates them when it registers the extensions).

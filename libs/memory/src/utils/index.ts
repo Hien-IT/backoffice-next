@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/index.ts
+// Ported from DR: packages/memory/src/utils/index.ts
 export * from './buffer-to-uint8array.js';
 export * from './compress.js';
 export * from './is-compressed.js';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/query.ts
+// Ported from DR: packages/types/src/query.ts
 import type { Filter } from './filter.js';
 
 export type Query = {

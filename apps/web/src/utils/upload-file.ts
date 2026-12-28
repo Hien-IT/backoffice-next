@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/upload-file.ts
+// Ported from DR: app/src/utils/upload-file.ts
 // Backoffice: TUS (tus-js-client, loaded on demand) when the server enables it, otherwise multipart POST /files or
 // PATCH /files/:id through uploadWithProgress (XMLHttpRequest: fetch has no upload progress), which reports bytes like
 // axios `onUploadProgress` in DR. The TUS endpoint is the SDK API URL (may be another origin; cookies go with
@@ -12,7 +12,7 @@ import { useServerStore } from '../stores/server.ts';
 import { unexpectedError } from './unexpected-error.ts';
 import { uploadWithProgress } from './upload-with-progress.ts';
 
-/** Ported from directus/packages/constants/src/files.ts (8 MiB; @directus/constants is not a dependency). */
+/** Ported from DR: packages/constants/src/files.ts (8 MiB; @directus/constants is not a dependency). */
 export const DEFAULT_CHUNK_SIZE = 8_388_608;
 
 export type ChunkedUploadController = Pick<Upload, 'start' | 'abort'>;

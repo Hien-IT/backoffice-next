@@ -1,4 +1,4 @@
-// Ported from directus/app/src/auth.ts
+// Ported from DR: app/src/auth.ts
 // Backoffice: one SDK client (FR-001); the license-banner cookie is gone.
 import {
 	authenticateShare,

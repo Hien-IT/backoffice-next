@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210929A-rename-login-action.ts
+// Ported from DR: api/src/database/migrations/20210929A-rename-login-action.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/activity/components/navigation.vue -->
+<!-- Ported from DR: app/src/modules/activity/components/navigation.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-004, FR-061, layout-patterns §7): flat sub-menu rows like SettingsNavigation (016 Q-24), as
 // buttons since the filter is the page's `v-model:filter` (a local ref, not the URL, research T001 (e)); the active row

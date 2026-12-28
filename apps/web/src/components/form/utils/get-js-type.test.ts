@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-js-type.test.ts
+// Ported from DR: app/src/utils/get-js-type.test.ts
 import type { Field } from '@directus/types';
 import { expect, test } from 'vitest';
 import { APP_NUMERIC_STRING_TYPES, APP_NUMERIC_TYPES } from '../../../constants.ts';

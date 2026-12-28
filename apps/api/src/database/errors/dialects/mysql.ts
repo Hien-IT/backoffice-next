@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/errors/dialects/mysql.ts
+// Ported from DR: api/src/database/errors/dialects/mysql.ts
 import {
 	ContainsNullValuesError,
 	InvalidForeignKeyError,

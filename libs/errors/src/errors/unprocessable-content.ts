@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/unprocessable-content.ts
+// Ported from DR: packages/errors/src/errors/unprocessable-content.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export interface UnprocessableContentErrorExtensions {

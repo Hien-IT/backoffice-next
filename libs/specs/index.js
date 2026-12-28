@@ -1,4 +1,4 @@
-// Ported from directus/packages/specs/index.js
+// Ported from DR: packages/specs/index.js
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/storage/src/index.ts
+// Ported from DR: packages/storage/src/index.ts
 import type { Readable } from 'node:stream';
 import type { ChunkedUploadContext, Range, ReadOptions, Stat } from '@backoffice/types';
 

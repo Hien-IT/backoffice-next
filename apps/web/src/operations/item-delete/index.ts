@@ -1,4 +1,4 @@
-// Ported from directus/app/src/operations/item-delete/index.ts
+// Ported from DR: app/src/operations/item-delete/index.ts
 import { defineOperationApp } from '../types.ts';
 import { toArray } from '@directus/utils';
 

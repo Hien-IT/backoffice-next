@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-conditions.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/field-detail/field-detail-advanced/field-detail-advanced-conditions.vue -->
 <script setup lang="ts">
 // Backoffice: VForm is BoForm. The list `fields` option gets the repeater fields unwrapped (`.value`): the computed
 // ref of DR is not unwrapped inside a plain options object.

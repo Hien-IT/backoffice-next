@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/select-color/select-color.vue -->
+<!-- Ported from DR: app/src/interfaces/select-color/select-color.vue -->
 <script setup lang="ts">
 // Backoffice: the picker (hex/RGB/HSL inputs, sliders, native picker, the 9 default presets, low contrast warning,
 // `var(--x)` values) is BoColorPicker; this maps `value`/`input`. `width` only laid out the DR inputs grid.

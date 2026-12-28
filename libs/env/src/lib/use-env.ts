@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/lib/use-env.ts
+// Ported from DR: packages/env/src/lib/use-env.ts
 import type { Env } from '../types/env.js';
 import { createEnv } from './create-env.js';
 

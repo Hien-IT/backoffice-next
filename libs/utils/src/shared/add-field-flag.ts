@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/add-field-flag.ts
+// Ported from DR: packages/utils/shared/add-field-flag.ts
 import type { FieldMeta, RawField } from '@backoffice/types';
 
 /**

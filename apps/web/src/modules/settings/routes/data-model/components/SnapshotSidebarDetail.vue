@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/collections/collections.vue (download-snapshot sidebar detail) -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/collections/collections.vue (download-snapshot sidebar detail) -->
 <script setup lang="ts">
 // Backoffice (spec 016 FR-016): the file holds the whole answer body `{ data }` of GET /schema/snapshot, indented by two
 // spaces, named snapshot.json, as DR `downloadSnapshot`. The SDK unwraps `data`, so it is wrapped again here.

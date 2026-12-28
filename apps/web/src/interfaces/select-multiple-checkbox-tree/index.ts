@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/select-multiple-checkbox-tree/index.ts
+// Ported from DR: app/src/interfaces/select-multiple-checkbox-tree/index.ts
 import { defineInterface } from '../types.ts';
 import type { DeepPartial, Field } from '@directus/types';
 import InterfaceSelectMultipleCheckboxesTree from './SelectMultipleCheckboxTree.vue';

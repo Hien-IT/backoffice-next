@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/cards/components/header.vue -->
+<!-- Ported from DR: app/src/layouts/cards/components/header.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Cards grid (Q-3)" header bar: the select-all button is a BoCheckbox (indeterminate while items are
 // selected, a click clears them as the DR cancel icon); the sort field menu is a BoSelect with a screen reader

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-checkbox.vue -->
+<!-- Ported from DR: app/src/components/v-checkbox.vue -->
 <script setup lang="ts">
 // Backoffice: boolean checkbox only (the DR array mode, custom value and block style belong to the choice
 // interfaces, Tier 3 CheckboxGroup); markup is the Tier 1 Checkbox recipe on Reka CheckboxRoot. As in DR a

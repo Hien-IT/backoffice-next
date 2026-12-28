@@ -1,4 +1,4 @@
-// Ported from directus/api/src/redis/lib/use-redis.ts
+// Ported from DR: api/src/redis/lib/use-redis.ts
 import { Redis } from 'ioredis';
 import { createRedis } from './create-redis.js';
 

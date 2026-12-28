@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-block-editor/bus.ts
+// Ported from DR: app/src/interfaces/input-block-editor/bus.ts
 import { useEventBus } from '@vueuse/core';
 
 type Event = {

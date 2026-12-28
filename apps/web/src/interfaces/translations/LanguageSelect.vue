@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/translations/language-select.vue -->
+<!-- Ported from DR: app/src/interfaces/translations/language-select.vue -->
 <script setup lang="ts">
 // Backoffice: the DR activator is one button holding the prepend and controls icons (nested interactive
 // elements); here the bar is a row with the prepend slot, the menu trigger (language name and chevron) and the

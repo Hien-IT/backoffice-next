@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/filter-items.test.ts
+// Ported from DR: api/src/utils/filter-items.test.ts
 import { describe, expect, test } from 'vitest';
 import { filterItems } from './filter-items.js';
 

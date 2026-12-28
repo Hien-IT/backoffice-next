@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-form/utils/get-form-fields.test.ts
+// Ported from DR: app/src/components/v-form/utils/get-form-fields.test.ts
 // Backoffice: the registry lookup (getInterface) is mocked instead of useExtension; indicatorStyle is not ported (D-55).
 import type { DeepPartial, Field, InterfaceConfig } from '@directus/types';
 import { expect, it, vi } from 'vitest';

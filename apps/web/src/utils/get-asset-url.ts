@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-asset-url.ts
+// Ported from DR: app/src/utils/get-asset-url.ts
 // Backoffice: the base is the API URL of config.json (getApiUrl) instead of getPublicURL (the API may be on another
 // origin); getFilesUrl and getFolderUrl are left out (no file module in 012).
 import { getApiUrl } from '../api/sdk.ts';

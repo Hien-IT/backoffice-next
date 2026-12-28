@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/relations.ts
+// Ported from DR: packages/types/src/relations.ts
 import type { ForeignKey } from '@backoffice/schema';
 
 export type RelationMeta = {

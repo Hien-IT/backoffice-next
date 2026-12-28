@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/common/variables.ts
+// Ported from DR: tests/blackbox/common/variables.ts
 // Backoffice: PRIMARY_KEY_TYPES follows PARITY_BLACKBOX_PK_TYPES (reduced suite). Feature 006: DEFAULT_DB_TABLES
 // leaves out tests_flow_data and tests_flow_completed, the tables of the tests flow of Directus' setup (not ported).
 import type { PrimaryKeyType } from './types';

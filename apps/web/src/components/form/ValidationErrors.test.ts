@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-form/components/validation-errors.test.ts
+// Ported from DR: app/src/components/v-form/components/validation-errors.test.ts
 // Backoffice: no component stubs (BoNotice, BoIcon and the nested toggle are ours); the markup snapshot is replaced
 // by a check of the notice title.
 import type { Field, FieldMeta, ValidationError } from '@directus/types';

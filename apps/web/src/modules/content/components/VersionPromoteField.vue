@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/content/components/version-promote-field.vue -->
+<!-- Ported from DR: app/src/modules/content/components/version-promote-field.vue -->
 <script setup lang="ts">
 import BoTextOverflow from '../../../components/BoTextOverflow.vue';
 import ValueNull from '../../../components/render/ValueNull.vue';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/get-file-extension.test.ts
+// Ported from DR: packages/env/src/utils/get-file-extension.test.ts
 import { extname } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { getFileExtension } from './get-file-extension.js';

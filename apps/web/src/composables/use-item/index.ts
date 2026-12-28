@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-item/index.ts
+// Ported from DR: app/src/composables/use-item/index.ts
 import type { Alterations, Field, Item, PrimaryKey, Query, Relation } from '@directus/types';
 import { getEndpoint, isObject } from '@directus/utils';
 import { jsonToGraphQLQuery } from 'json-to-graphql-query';

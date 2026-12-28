@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/error-handler.test.ts
+// Ported from DR: api/src/middleware/error-handler.test.ts
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createError } from '@backoffice/errors';

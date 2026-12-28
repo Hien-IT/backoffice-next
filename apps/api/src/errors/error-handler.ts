@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/error-handler.ts
+// Ported from DR: api/src/middleware/error-handler.ts
 import { ErrorCode, InternalServerError, isBackofficeError } from '@backoffice/errors';
 import type { DeepPartial } from '@backoffice/types';
 import { isObject } from '@backoffice/utils';

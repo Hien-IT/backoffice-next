@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20250609A-license-banner.ts
+// Ported from DR: api/src/database/migrations/20250609A-license-banner.ts
 import { useEnv } from '@backoffice/env';
 import { toBoolean } from '@backoffice/utils';
 import type { Knex } from 'knex';

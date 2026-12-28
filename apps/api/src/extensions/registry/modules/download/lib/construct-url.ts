@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/modules/download/lib/construct-url.ts
+// Ported from DR: packages/extensions-registry/src/modules/download/lib/construct-url.ts
 import { URL } from 'url';
 import { DEFAULT_REGISTRY } from '../../../constants.js';
 import type { DownloadOptions } from '../types/download-options.js';

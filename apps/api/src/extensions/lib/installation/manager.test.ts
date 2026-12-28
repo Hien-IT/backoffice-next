@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/installation/manager.test.ts
+// Ported from DR: api/src/extensions/lib/installation/manager.test.ts
 import { mkdir, readFile, rm } from 'node:fs/promises';
 import { download } from '../../registry/index.js';
 import { beforeEach, describe, expect, test, vi } from 'vitest';

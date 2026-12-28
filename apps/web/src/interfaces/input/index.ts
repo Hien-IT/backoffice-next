@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input/index.ts
+// Ported from DR: app/src/interfaces/input/index.ts
 import { APP_NUMERIC_TYPES } from '../../constants.ts';
 import { defineInterface, type InterfaceConfig } from '../types.ts';
 import InterfaceInput from './InterfaceInput.vue';

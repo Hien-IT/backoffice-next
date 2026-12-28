@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/utils/serialize.test.ts
+// Ported from DR: packages/memory/src/utils/serialize.test.ts
 import { expect, test } from 'vitest';
 import { deserialize, serialize } from './serialize.js';
 

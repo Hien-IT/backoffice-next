@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/validate-user-count-integrity.ts
+// Ported from DR: api/src/utils/validate-user-count-integrity.ts
 import { UserIntegrityCheckFlag } from '@backoffice/types';
 import { validateRemainingAdminCount } from '../permissions/modules/validate-remaining-admin/validate-remaining-admin-count.js';
 import { checkUserLimits } from '../telemetry/utils/check-user-limits.js';

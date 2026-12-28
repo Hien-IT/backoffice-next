@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210716A-add-conditions-to-fields.ts
+// Ported from DR: api/src/database/migrations/20210716A-add-conditions-to-fields.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

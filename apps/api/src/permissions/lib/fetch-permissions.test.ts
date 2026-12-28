@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/lib/fetch-permissions.test.ts
+// Ported from DR: api/src/permissions/lib/fetch-permissions.test.ts
 import type { Accountability, Permission } from '@backoffice/types';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { PermissionsService } from '../../services/permissions.service.js';

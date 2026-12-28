@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-rich-text-html/useMedia.ts
+// Ported from DR: app/src/interfaces/input-rich-text-html/useMedia.ts
 // Backoffice: getPublicURL -> getApiUrl; replaceUrlAccessToken is the shared util.
 import { computed, type Ref, ref, watch } from 'vue';
 import { getApiUrl } from '../../api/sdk.ts';

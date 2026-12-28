@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/tfa.ts
+// Ported from DR: api/src/services/tfa.ts
 import { InvalidPayloadError } from '@backoffice/errors';
 import type { AbstractServiceOptions, PrimaryKey } from '@backoffice/types';
 import type { Knex } from 'knex';

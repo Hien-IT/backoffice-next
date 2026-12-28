@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/icon/icon.test.ts
+// Ported from DR: app/src/displays/icon/icon.test.ts
 import { mount } from '@vue/test-utils';
 import { expect, test } from 'vitest';
 import { fieldsOf, itemOf } from '../../test-utils/fixtures.ts';

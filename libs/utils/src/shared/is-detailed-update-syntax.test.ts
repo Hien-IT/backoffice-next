@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/is-detailed-update-syntax.test.ts
+// Ported from DR: packages/utils/shared/is-detailed-update-syntax.test.ts
 import { describe, expect, it } from 'vitest';
 import { isDetailedUpdateSyntax } from './is-detailed-update-syntax.js';
 

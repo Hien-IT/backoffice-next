@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/process-permissions.ts
+// Ported from DR: api/src/permissions/utils/process-permissions.ts
 import type { Accountability, Permission } from '@backoffice/types';
 import { parseFilter, parsePreset } from '@backoffice/utils';
 

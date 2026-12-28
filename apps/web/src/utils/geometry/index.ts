@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/geometry/index.ts
+// Ported from DR: app/src/utils/geometry/index.ts
 import type {
 	AllGeoJSON,
 	AnyGeometry,

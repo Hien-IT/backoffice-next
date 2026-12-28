@@ -50,8 +50,8 @@ export function checkPortHeaders(root) {
 
 			const firstLine = readFileSync(destPath, 'utf8').split('\n', 1)[0];
 
-			if (!firstLine.includes(`Ported from directus/${source}`)) {
-				errors.push(`${file}: ${dest} first line must contain "Ported from directus/${source}"`);
+			if (!firstLine.includes(`Ported from DR: ${source}`)) {
+				errors.push(`${file}: ${dest} first line must contain "Ported from DR: ${source}"`);
 			}
 		}
 	}

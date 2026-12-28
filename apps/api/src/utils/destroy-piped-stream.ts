@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/destroy-piped-stream.ts
+// Ported from DR: api/src/utils/destroy-piped-stream.ts
 import type { Readable, Writable } from 'stream';
 
 /**

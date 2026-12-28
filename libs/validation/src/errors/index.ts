@@ -1,4 +1,4 @@
-// Ported from directus/packages/validation/src/errors/index.ts
+// Ported from DR: packages/validation/src/errors/index.ts
 export {
 	FailedValidationError,
 	type FailedValidationErrorExtensions,

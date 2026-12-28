@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema-builder/src/builder.test.ts
+// Ported from DR: packages/schema-builder/src/builder.test.ts
 import { expect, test } from 'vitest';
 import { SchemaBuilder } from './builder.js';
 import { CollectionBuilder } from './collection.js';

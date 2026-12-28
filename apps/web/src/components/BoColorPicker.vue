@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/select-color/select-color.vue -->
+<!-- Ported from DR: app/src/interfaces/select-color/select-color.vue -->
 <script setup lang="ts">
 import Color, { type ColorInstance } from 'color';
 import {
@@ -96,13 +96,13 @@ const presetsWithDefaults = computed(
 		],
 );
 
-// Ported from directus/app/src/utils/is-css-var.ts
+// Ported from DR: app/src/utils/is-css-var.ts
 const isCssVarUtil = (input: string): boolean =>
 	(input.match(/\(/g)?.length || 0) === (input.match(/\)/g)?.length || 0) &&
 	input.startsWith('var(') &&
 	input.endsWith(')');
 
-// Ported from directus/app/src/utils/is-hex.ts
+// Ported from DR: app/src/utils/is-hex.ts
 function isHex(hex: string): boolean {
 	return /^#(([a-f\d]{3,4}))$/i.test(hex) || /^#(([a-f\d]{2}){3,4})$/i.test(hex);
 }

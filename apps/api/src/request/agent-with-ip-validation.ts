@@ -1,4 +1,4 @@
-// Ported from directus/api/src/request/agent-with-ip-validation.ts
+// Ported from DR: api/src/request/agent-with-ip-validation.ts
 import type { Agent, ClientRequestArgs } from 'node:http';
 import { isIP } from 'node:net';
 import { isDeniedIp } from './is-denied-ip.js';

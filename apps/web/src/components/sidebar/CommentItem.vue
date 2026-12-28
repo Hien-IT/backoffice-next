@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/comment-item.vue -->
+<!-- Ported from DR: app/src/views/private/components/comment-item.vue -->
 <script setup lang="ts">
 // Backoffice: recipe "Comments and shares" (Q-11): the text is `whitespace-pre-wrap` plain text, not markdown (v-md):
 // `display` is the comment through DOMPurify with no tag plus the `<mark>` of the mentions (FR-110b). The unused

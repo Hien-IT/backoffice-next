@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/lib/read-configuration-from-file.test.ts
+// Ported from DR: packages/env/src/lib/read-configuration-from-file.test.ts
 import { existsSync } from 'node:fs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getFileExtension } from '../utils/get-file-extension.js';

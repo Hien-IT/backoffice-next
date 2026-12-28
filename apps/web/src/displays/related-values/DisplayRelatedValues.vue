@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/displays/related-values/related-values.vue -->
+<!-- Ported from DR: app/src/displays/related-values/related-values.vue -->
 <script setup lang="ts">
 import { get } from 'lodash-es';
 import { computed } from 'vue';

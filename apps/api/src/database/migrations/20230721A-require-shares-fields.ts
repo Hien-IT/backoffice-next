@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20230721A-require-shares-fields.ts
+// Ported from DR: api/src/database/migrations/20230721A-require-shares-fields.ts
 import { createInspector } from '@backoffice/schema';
 import type { Knex } from 'knex';
 import { useLogger } from '../../logger/index.js';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/select-dropdown/select-dropdown.vue -->
+<!-- Ported from DR: app/src/interfaces/select-dropdown/select-dropdown.vue -->
 <script setup lang="ts">
 // Backoffice: VSelect is the Select recipe on Reka Select (choice icon or color dot, "Deselect" row, the selected
 // choice's icon in the trigger like the VSelect prepend, the VSelect search row above 10 choices). With allowOther it is

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/join-filter-with-cases.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/join-filter-with-cases.ts
 import type { Filter } from '@backoffice/types';
 
 export function joinFilterWithCases(filter: Filter | null | undefined, cases: Filter[]) {

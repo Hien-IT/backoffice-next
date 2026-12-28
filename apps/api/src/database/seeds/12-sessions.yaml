@@ -1,4 +1,4 @@
-# Ported from directus/api/src/database/seeds/12-sessions.yaml
+# Ported from DR: api/src/database/seeds/12-sessions.yaml
 table: directus_sessions
 
 columns:

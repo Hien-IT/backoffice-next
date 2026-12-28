@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/apply-options-data.test.ts
+// Ported from DR: packages/utils/shared/apply-options-data.test.ts
 import { describe, expect, it } from 'vitest';
 import { applyOptionsData, optionToObject, optionToString } from './apply-options-data.js';
 

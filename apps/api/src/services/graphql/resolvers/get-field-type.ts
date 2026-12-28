@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/resolvers/get-field-type.ts
+// Ported from DR: api/src/services/graphql/resolvers/get-field-type.ts
 import { GraphQLBoolean, GraphQLInt, GraphQLNonNull, GraphQLString } from 'graphql';
 import type {
 	ObjectTypeComposerFieldConfigAsObjectDefinition,

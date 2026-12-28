@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/inject-function-results.ts
+// Ported from DR: packages/utils/shared/inject-function-results.ts
 import { REGEX_BETWEEN_PARENS } from '@backoffice/constants';
 import type { FieldFunction, Filter } from '@backoffice/types';
 import { cloneDeep, get, isPlainObject, set } from 'lodash-es';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-relation-type.ts
+// Ported from DR: packages/utils/shared/get-relation-type.ts
 import type { Relation } from '@backoffice/types';
 
 type GetRelationOptions = {

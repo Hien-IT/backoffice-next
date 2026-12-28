@@ -1,4 +1,4 @@
-// Ported from directus/api/src/bus/lib/use-bus.test.ts
+// Ported from DR: api/src/bus/lib/use-bus.test.ts
 import { useEnv } from '@backoffice/env';
 import { type BusLocal, type BusRedis, createBus } from '@backoffice/memory';
 import type { Redis } from 'ioredis';

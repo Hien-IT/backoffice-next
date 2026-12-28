@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/fetch-roles-tree.ts
+// Ported from DR: packages/utils/node/fetch-roles-tree.ts
 import type { Knex } from 'knex';
 
 /**

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-upload.vue -->
+<!-- Ported from DR: app/src/components/v-upload.vue -->
 <script setup lang="ts">
 // Backoffice: Upload recipe (component-specs Tier 3). Uploads go through utils/upload-files.ts and upload-file.ts
 // (feature 015: TUS when the server enables it, otherwise multipart with byte progress, `maxConcurrency` from the

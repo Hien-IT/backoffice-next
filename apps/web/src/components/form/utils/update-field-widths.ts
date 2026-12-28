@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-form/utils/update-field-widths.ts
+// Ported from DR: app/src/components/v-form/utils/update-field-widths.ts
 import type { Field } from '@directus/types';
 
 export function updateFieldWidths(fields: Field[], isFieldVisible = (field: Field) => field.meta?.hidden !== true) {

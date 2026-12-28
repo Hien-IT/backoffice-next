@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/fetch-policies-ip-access/fetch-policies-ip-access.ts
+// Ported from DR: api/src/permissions/modules/fetch-policies-ip-access/fetch-policies-ip-access.ts
 import type { Accountability } from '@backoffice/types';
 import { toArray } from '@backoffice/utils';
 import type { Knex } from 'knex';

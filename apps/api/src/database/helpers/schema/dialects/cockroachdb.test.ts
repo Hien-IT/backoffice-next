@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/dialects/cockroachdb.test.ts
+// Ported from DR: api/src/database/helpers/schema/dialects/cockroachdb.test.ts
 import type { Knex } from 'knex';
 import { describe, expect, test, vi } from 'vitest';
 import { SchemaHelperCockroachDb } from './cockroachdb.js';

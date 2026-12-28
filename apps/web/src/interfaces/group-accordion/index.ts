@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/group-accordion/index.ts
+// Ported from DR: app/src/interfaces/group-accordion/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceGroupDivider from './GroupAccordion.vue';
 

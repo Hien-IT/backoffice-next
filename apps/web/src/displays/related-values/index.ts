@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/related-values/index.ts
+// Ported from DR: app/src/displays/related-values/index.ts
 import type { Field } from '@directus/types';
 import { getFieldsFromTemplate } from '@directus/utils';
 import { get, set } from 'lodash-es';

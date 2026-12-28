@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/bus/lib/local.ts
+// Ported from DR: packages/memory/src/bus/lib/local.ts
 import type { Bus, MessageHandler } from '../types/class.js';
 import type { BusConfigLocal } from '../types/config.js';
 

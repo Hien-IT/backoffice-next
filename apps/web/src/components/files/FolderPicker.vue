@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/folder-picker.vue; Ported from directus/app/src/views/private/components/FolderPickerListItem.vue -->
+<!-- Ported from DR: app/src/views/private/components/folder-picker.vue; Ported from DR: app/src/views/private/components/FolderPickerListItem.vue -->
 <script setup lang="ts">
 // Backoffice: recipe layout-patterns §11 (rows without menus) and component-specs 015 "File page": one `role="tree"`
 // of rows with `aria-level` (FolderPickerListItem's recursion flattened), single select with `aria-selected`, the

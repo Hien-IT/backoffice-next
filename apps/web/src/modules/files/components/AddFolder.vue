@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/files/components/add-folder.vue -->
+<!-- Ported from DR: app/src/modules/files/components/add-folder.vue -->
 <script setup lang="ts">
 // Backoffice: BoDialog with the Modal recipe (Cancel first, D-76) and an icon Button activator (`create_new_folder`);
 // errors show in the dialog (D-66) instead of the unexpectedError dialog.

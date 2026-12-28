@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/lib/get-cases.ts
+// Ported from DR: api/src/permissions/modules/process-ast/lib/get-cases.ts
 import type { Filter, Permission } from '@backoffice/types';
 import type { FieldKey } from '../types.js';
 import { dedupeAccess } from '../utils/dedupe-access.js';

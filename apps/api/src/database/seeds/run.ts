@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/seeds/run.ts
+// Ported from DR: api/src/database/seeds/run.ts
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import path from 'path';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-input.vue -->
+<!-- Ported from DR: app/src/components/v-input.vue -->
 <script setup lang="ts">
 // Backoffice: only the parts the input and input-hash interfaces use (prefix/suffix, clickable,
 // small, prepend-outer/append-outer left out). Markup: a FIELD-styled frame (component-specs Input + TimeField root)

@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema-builder/src/relation.ts
+// Ported from DR: packages/schema-builder/src/relation.ts
 import { ok as assert } from 'node:assert/strict';
 import type { DeepPartial, Relation, SchemaOverview } from '@backoffice/types';
 import { merge } from 'lodash-es';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-alias-fields.ts
+// Ported from DR: app/src/composables/use-alias-fields.ts
 // Backoffice: `!`/casts only for the strict tsconfig (noUncheckedIndexedAccess, exactOptionalPropertyTypes).
 import type { Query } from '@directus/types';
 import { get, getSimpleHash } from '@directus/utils';

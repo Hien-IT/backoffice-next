@@ -1,4 +1,4 @@
-// Ported from directus/api/src/test-utils/services/activity-service.ts
+// Ported from DR: api/src/test-utils/services/activity-service.ts
 /**
  * ActivityService mocking utilities for service tests
  * Provides simplified mocks for src/services/activity module used in service testing

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-revisions.ts
+// Ported from DR: app/src/composables/use-revisions.ts
 // Backoffice: axios -> sdk (FR-001), `fields` joined with commas for the SDK query string; unexpectedError ->
 // showUnexpectedError (014 screens); `Action` of @directus/constants (not a dependency of apps/web) as string literals.
 import type { Filter } from '@directus/types';

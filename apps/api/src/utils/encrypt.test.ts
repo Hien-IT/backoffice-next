@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/encrypt.test.ts
+// Ported from DR: api/src/utils/encrypt.test.ts
 import { describe, expect, it } from 'vitest';
 import { decrypt, encrypt } from './encrypt.js';
 

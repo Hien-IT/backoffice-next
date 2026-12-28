@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/field-utils.ts
+// Ported from DR: app/src/utils/field-utils.ts
 import type { DeepPartial, Field } from '@directus/types';
 
 // Backoffice: RELATIONAL_TYPES of @directus/constants (not a dependency of apps/web).

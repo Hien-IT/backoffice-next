@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/try-json.ts
+// Ported from DR: packages/env/src/utils/try-json.ts
 import { parseJSON } from '@backoffice/utils';
 
 export const tryJson = (value: unknown): unknown => {

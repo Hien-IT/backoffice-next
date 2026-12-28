@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input/index.test.ts
+// Ported from DR: app/src/interfaces/input/index.test.ts
 import type { ExtensionOptionsContext } from '@directus/types';
 import { describe, expect, test } from 'vitest';
 import config from './index.ts';

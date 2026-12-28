@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/apply-diff.test.ts
+// Ported from DR: api/src/utils/apply-diff.test.ts
 import type {
 	Snapshot,
 	SnapshotCollection,

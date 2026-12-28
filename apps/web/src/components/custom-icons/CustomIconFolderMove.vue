@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-icon/custom-icons/folder_move.vue -->
+<!-- Ported from DR: app/src/components/v-icon/custom-icons/folder_move.vue -->
 <script lang="ts">
 export default {};
 </script>

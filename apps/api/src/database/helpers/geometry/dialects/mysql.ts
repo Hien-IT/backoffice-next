@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/geometry/dialects/mysql.ts
+// Ported from DR: api/src/database/helpers/geometry/dialects/mysql.ts
 import type { Knex } from 'knex';
 import { GeometryHelper } from '../types.js';
 

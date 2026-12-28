@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sync/sync.ts
+// Ported from DR: api/src/extensions/lib/sync/sync.ts
 import { createWriteStream } from 'node:fs';
 import { mkdir, rm } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';

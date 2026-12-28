@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/paths/activity/activities.yaml
+# Ported from DR: packages/specs/src/paths/activity/activities.yaml
 get:
   operationId: getActivities
   summary: List Activity Actions

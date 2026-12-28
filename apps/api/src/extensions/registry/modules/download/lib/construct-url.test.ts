@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/modules/download/lib/construct-url.test.ts
+// Ported from DR: packages/extensions-registry/src/modules/download/lib/construct-url.test.ts
 import { describe, expect, test } from 'vitest';
 import { DEFAULT_REGISTRY } from '../../../constants.js';
 import { constructUrl } from './construct-url.js';

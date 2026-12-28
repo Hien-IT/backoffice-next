@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/filter/validate-operator.test.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/filter/validate-operator.test.ts
 import { expect, test } from 'vitest';
 import { validateOperator } from './validate-operator.js';
 

@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/common/common.test.ts (createCollection() to deleteCollection(), 9 cases)
+// Ported from DR: tests/blackbox/common/common.test.ts (createCollection() to deleteCollection(), 9 cases)
 // Backoffice (feature 006, T051): the data model part deferred by feature 004 (FR-100 of spec 004 ported createRole()
 // and createUser() to permissions/blackbox-common.test.ts). The helpers make the model through the setup app (Directus,
 // or the new app with PARITY_BLACKBOX_SETUP_APP=backoffice) and the assertions read through the app under test.

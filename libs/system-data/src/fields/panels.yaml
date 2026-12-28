@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/panels.yaml
+# Ported from DR: packages/system-data/src/fields/panels.yaml
 table: directus_panels
 
 fields:

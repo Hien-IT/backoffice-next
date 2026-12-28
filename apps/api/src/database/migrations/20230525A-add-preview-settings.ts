@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20230525A-add-preview-settings.ts
+// Ported from DR: api/src/database/migrations/20230525A-add-preview-settings.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

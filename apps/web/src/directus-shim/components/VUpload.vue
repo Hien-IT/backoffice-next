@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-upload.vue -->
+<!-- Ported from DR: app/src/components/v-upload.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): wraps BoUpload (extended with `start` and `abort`, it has the URL dialog);
 // "Choose from library" (`library` of BoUpload) opens DrawerFiles here, whose selection goes to BoUpload's

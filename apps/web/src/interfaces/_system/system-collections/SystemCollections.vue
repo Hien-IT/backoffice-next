@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-collections/system-collections.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-collections/system-collections.vue -->
 <script setup lang="ts">
 // Backoffice: VNotice is BoNotice; isSystemCollection is the `directus_` prefix (as stores/collections.ts).
 import { computed } from 'vue';

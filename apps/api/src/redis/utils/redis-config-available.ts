@@ -1,4 +1,4 @@
-// Ported from directus/api/src/redis/utils/redis-config-available.ts
+// Ported from DR: api/src/redis/utils/redis-config-available.ts
 import { useEnv } from '@backoffice/env';
 
 /**

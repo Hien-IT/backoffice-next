@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/get-inner-query-column-pre-processor.ts
+// Ported from DR: api/src/database/run-ast/utils/get-inner-query-column-pre-processor.ts
 import type { Filter, Permission, SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
 import type { FieldNode, FunctionFieldNode, M2ONode, O2MNode } from '../../../types/index.js';

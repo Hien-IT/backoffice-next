@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/index.ts
+// Ported from DR: app/src/composables/use-permissions/index.ts
 import type { ComputedRef, MaybeRef } from 'vue';
 import { type UsableCollectionPermissions, useCollectionPermissions } from './collection/use-collection-permissions.ts';
 import { type UsableItemPermissions, useItemPermissions } from './item/use-item-permissions.ts';

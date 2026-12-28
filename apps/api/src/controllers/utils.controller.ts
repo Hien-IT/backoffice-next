@@ -1,4 +1,4 @@
-// Ported from directus/api/src/controllers/utils.ts
+// Ported from DR: api/src/controllers/utils.ts
 // Backoffice: one Nest handler per DR route, in the same order (research R7, R16 of spec 010). collectionExists
 // runs through runMiddleware; `next()` to `respond` is respond(); the routes that answer with res.json or res.end do
 // the same here (no response cache, as in DR). The import reads the raw multipart stream with busboy like

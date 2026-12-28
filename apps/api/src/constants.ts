@@ -136,5 +136,5 @@ export function sessionCookieOptions(): CookieOptions {
 	};
 }
 
-/** Ported from directus/api/src/constants.ts: the `:pk` pattern of `/flows/trigger/:pk` (feature 009). */
+/** Ported from DR: api/src/constants.ts: the `:pk` pattern of `/flows/trigger/:pk` (feature 009). */
 export const UUID_REGEX = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';

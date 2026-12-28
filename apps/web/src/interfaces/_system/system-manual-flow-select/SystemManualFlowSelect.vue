@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-manual-flow-select/system-manual-flow-select.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-manual-flow-select/system-manual-flow-select.vue -->
 <script setup lang="ts">
 // Backoffice: VSelect is BoSelect (the flow icon before its name, `showDeselect`); BoSelect has no item color, so the
 // flow color is not shown.

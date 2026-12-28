@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/adjust-fields-for-displays.ts
+// Ported from DR: app/src/utils/adjust-fields-for-displays.ts
 import type { Field } from '@directus/types';
 import { getDisplay } from '../displays/index.ts';
 import { useFieldsStore } from '../stores/fields.ts';

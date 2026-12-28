@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/select-multiple-checkbox-tree/select-multiple-checkbox-tree.vue -->
+<!-- Ported from DR: app/src/interfaces/select-multiple-checkbox-tree/select-multiple-checkbox-tree.vue -->
 <script setup lang="ts">
 // Backoffice: the search input (more than 10 roots, 250 ms debounce), the tree and the "show selected" toggle are all
 // in BoCheckboxTree (CheckboxTree recipe), which also shows "No options available" for empty choices.

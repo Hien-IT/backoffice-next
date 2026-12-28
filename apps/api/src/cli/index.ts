@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/index.ts
+// Ported from DR: api/src/cli/index.ts
 import { Command, Option } from 'commander';
 import emitter from '../emitter.js';
 import { BACKOFFICE_VERSION } from '../version.js';

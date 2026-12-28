@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-permissions/lib/is-save-allowed.ts
+// Ported from DR: app/src/composables/use-permissions/lib/is-save-allowed.ts
 import { computed, type ComputedRef, unref } from 'vue';
 import type { IsNew } from '../types/index.ts';
 

@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/common/functions.ts
+// Ported from DR: tests/blackbox/common/functions.ts
 // Backoffice: the data model, roles, policies, users, permissions and versions are made through the Directus of the
 // blackbox pair (getSetupUrl: /collections, /fields, /relations are feature 006); items are created, read and updated
 // through the app under test (getUrl), like every request of the item tests.

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/filter/validate-operator.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/filter/validate-operator.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { ClientFilterOperator, Type } from '@backoffice/types';
 import { getFilterOperatorsForType } from '@backoffice/utils';

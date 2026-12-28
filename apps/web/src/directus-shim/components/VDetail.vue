@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-detail.vue -->
+<!-- Ported from DR: app/src/components/v-detail.vue -->
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import BoDetail from '../../components/BoDetail.vue';

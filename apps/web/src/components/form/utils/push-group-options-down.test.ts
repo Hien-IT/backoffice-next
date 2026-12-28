@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/push-group-options-down.test.ts
+// Ported from DR: app/src/utils/push-group-options-down.test.ts
 import type { Field } from '@directus/types';
 import { describe, expect, it, test } from 'vitest';
 import { pushGroupOptionsDown } from './push-group-options-down.ts';

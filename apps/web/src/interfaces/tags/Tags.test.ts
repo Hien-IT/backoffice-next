@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/tags/tags.test.ts
+// Ported from DR: app/src/interfaces/tags/tags.test.ts
 // Backoffice: custom tags are BoTagsInput items (named "Remove <tag>" delete buttons) and presets are toggle buttons;
 // the DR cases are kept, then the option, fixture, emitted-value and a11y checks of contracts/tests.md §5 (FR-027).
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';

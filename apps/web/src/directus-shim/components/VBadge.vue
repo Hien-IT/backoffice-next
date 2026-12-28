@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-badge.vue -->
+<!-- Ported from DR: app/src/components/v-badge.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7, recipe Q-44 "Badge solid small, dot 8 px"): new, Badge solid error colors;
 // `bordered` is a ring in the page background instead of the drop shadows.

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/collect-folder-ids.ts
+// Ported from DR: app/src/utils/collect-folder-ids.ts
 import type { Folder } from '../composables/use-folders.ts';
 
 export function collectAllFolderIds(allFolders: Folder[], rootIds: string[]): string[] {

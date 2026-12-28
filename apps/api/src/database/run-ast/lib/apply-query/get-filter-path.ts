@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/get-filter-path.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/get-filter-path.ts
 import { isObject } from '@backoffice/utils';
 
 export function getFilterPath(key: string, value: Record<string, any>) {

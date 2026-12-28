@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/access.ts
+// Ported from DR: api/src/services/access.ts
 import type { AbstractServiceOptions, Item, MutationOptions, PrimaryKey } from '@backoffice/types';
 import { UserIntegrityCheckFlag } from '@backoffice/types';
 import { clearSystemCache } from '../cache.js';

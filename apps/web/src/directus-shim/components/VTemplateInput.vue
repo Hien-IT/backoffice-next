@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-template-input.vue -->
+<!-- Ported from DR: app/src/components/v-template-input.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): the contenteditable template input of DR with the Input recipe; the
 // caret helpers replace `caret-pos` (not a dependency): the position is the text length before the caret, as

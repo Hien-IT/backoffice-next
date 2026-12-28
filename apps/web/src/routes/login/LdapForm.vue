@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/routes/login/components/login-form/ldap-form.vue -->
+<!-- Ported from DR: app/src/routes/login/components/login-form/ldap-form.vue -->
 <script setup lang="ts">
 // Backoffice: fields have visible labels instead of placeholders (FR-067); errors show in a danger BoNotice
 // (role=alert) instead of a warning notice; INVALID_OTP clears the previous error like LoginForm.

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/auth/drivers/local.ts
+// Ported from DR: api/src/auth/drivers/local.ts
 import { performance } from 'perf_hooks';
 import { useEnv } from '@backoffice/env';
 import { InvalidCredentialsError, InvalidPayloadError } from '@backoffice/errors';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/map/map.vue -->
+<!-- Ported from DR: app/src/interfaces/map/map.vue -->
 <script setup lang="ts">
 // Backoffice: Map frame recipe (FR-063, FR-095): zoom, location, fit, draw modes and delete are theme buttons with
 // aria-labels driving the map and Mapbox Draw APIs (the library's own buttons are hidden); errors are notices below

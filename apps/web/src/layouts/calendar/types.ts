@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/calendar/types.ts
+// Ported from DR: app/src/layouts/calendar/types.ts
 export type LayoutOptions = {
 	template?: string;
 	startDateField?: string;

@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/read-configuration-from-json.test.ts
+// Ported from DR: packages/env/src/utils/read-configuration-from-json.test.ts
 import { createRequire } from 'node:module';
 import { isPlainObject } from 'lodash-es';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';

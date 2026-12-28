@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/data-model/field-detail/store/alterations/translations.ts
+// Ported from DR: app/src/modules/settings/routes/data-model/field-detail/store/alterations/translations.ts
 import { get, set } from 'lodash-es';
 import { collectionExists } from '../../../utils/collection-exists.ts';
 import { fieldExists } from '../../../utils/field-exists.ts';

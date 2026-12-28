@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20211118A-add-notifications.ts
+// Ported from DR: api/src/database/migrations/20211118A-add-notifications.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';
 

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/insights/routes/dashboard.vue (Copy To dialog) -->
+<!-- Ported from DR: app/src/modules/insights/routes/dashboard.vue (Copy To dialog) -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-026): VDialog -> BoDialog, VSelect -> BoSelect, VNotice -> BoNotice. The copy is a staged
 // duplicate on the chosen dashboard (stagePanelDuplicate), saved with the current dashboard, as DR.

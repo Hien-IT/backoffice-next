@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/get-db-query.ts
+// Ported from DR: api/src/database/run-ast/lib/get-db-query.ts
 import { useEnv } from '@backoffice/env';
 import type { Filter, Permission, Query } from '@backoffice/types';
 import type { Knex } from 'knex';

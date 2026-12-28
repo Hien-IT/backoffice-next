@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-code/import-codemirror-mode.ts
+// Ported from DR: app/src/interfaces/input-code/import-codemirror-mode.ts
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- DR file: the CodeMirror mode files ship no types
 // @ts-nocheck
 export default function importCodemirrorMode(mode: string): Promise<void> {

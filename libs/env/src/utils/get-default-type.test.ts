@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/get-default-type.test.ts
+// Ported from DR: packages/env/src/utils/get-default-type.test.ts
 import { afterEach, expect, test, vi } from 'vitest';
 import { getDefaultType } from './get-default-type.js';
 

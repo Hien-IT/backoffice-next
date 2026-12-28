@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/dialects/sqlite.ts
+// Ported from DR: api/src/database/helpers/schema/dialects/sqlite.ts
 import { getDefaultIndexName } from '../../../../utils/get-default-index-name.js';
 import { type IndexNameType, SchemaHelper } from '../types.js';
 

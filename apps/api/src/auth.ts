@@ -1,4 +1,4 @@
-// Ported from directus/api/src/auth.ts
+// Ported from DR: api/src/auth.ts
 import { useEnv } from '@backoffice/env';
 import { InvalidProviderConfigError } from '@backoffice/errors';
 import { toArray } from '@backoffice/utils';

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/cards/index.ts
+// Ported from DR: app/src/layouts/cards/index.ts
 // Backoffice: no `useAiToolsStore().onSystemToolResult` refresh (D-70, no AI tools); `useSync` of @directus/composables
 // is a local writable computed (same get/emit); the layout components are async chunks because the registry imports
 // every layout index.ts eagerly (bundle budget).

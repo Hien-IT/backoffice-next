@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/archive-sidebar-detail.vue -->
+<!-- Ported from DR: app/src/views/private/components/archive-sidebar-detail.vue -->
 <script setup lang="ts">
 // Backoffice: one BoSelect instead of the VRadio group (recipe Q-9); Reka Select items cannot have an empty value, so
 // "not archived" is the `active` item value and maps back to null.

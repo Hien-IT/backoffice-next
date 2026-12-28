@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/collection/index.ts
+// Ported from DR: app/src/displays/collection/index.ts
 import { useCollectionsStore } from '../../stores/collections.ts';
 import { defineDisplay } from '../types.ts';
 import DisplayCollection from './DisplayCollection.vue';

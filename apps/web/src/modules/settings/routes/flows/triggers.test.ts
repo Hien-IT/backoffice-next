@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/flows/triggers.test.ts
+// Ported from DR: app/src/modules/settings/routes/flows/triggers.test.ts
 import { describe, expect, test, vi } from 'vitest';
 import { getTriggers } from './triggers.ts';
 

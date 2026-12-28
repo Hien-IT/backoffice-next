@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/to-boolean.ts
+// Ported from DR: packages/utils/shared/to-boolean.ts
 /**
  * Convert environment variable to Boolean
  */

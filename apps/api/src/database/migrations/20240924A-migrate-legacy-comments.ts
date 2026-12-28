@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20240924A-migrate-legacy-comments.ts
+// Ported from DR: api/src/database/migrations/20240924A-migrate-legacy-comments.ts
 import { randomUUID } from 'node:crypto';
 import { Action } from '@backoffice/constants';
 import type { Knex } from 'knex';

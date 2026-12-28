@@ -1,4 +1,4 @@
-// Ported from directus/app/src/router.ts (routes, router)
+// Ported from DR: app/src/router.ts (routes, router)
 // Backoffice: history base /admin/ (the app is served there, FR-001); route screens are lazy chunks (research R12);
 // /register is the "not available yet" page (D-44).
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';

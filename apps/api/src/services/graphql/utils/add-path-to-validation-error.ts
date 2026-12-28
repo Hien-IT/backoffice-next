@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/utils/add-path-to-validation-error.ts
+// Ported from DR: api/src/services/graphql/utils/add-path-to-validation-error.ts
 import { GraphQLError, locatedError, Token } from 'graphql';
 
 export function addPathToValidationError(validationError: GraphQLError): GraphQLError {

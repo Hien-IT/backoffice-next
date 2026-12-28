@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-table/v-table.vue; Ported from directus/app/src/components/v-table/table-header.vue -->
+<!-- Ported from DR: app/src/components/v-table/v-table.vue; Ported from DR: app/src/components/v-table/table-header.vue -->
 <script setup lang="ts">
 // Backoffice: the simple Table recipe (component-specs "Table, simple"): a real <table> with columns
 // { key, label, width, align, sortable }, selection by row key (DR `selectionUseKeys`), sort and mouse resize

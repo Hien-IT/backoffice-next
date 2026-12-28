@@ -1,4 +1,4 @@
-// Ported from directus/app/src/routes/setup/form.ts
+// Ported from DR: app/src/routes/setup/form.ts
 // Backoffice: the owner fields only (useFormFields(false), no license step, D-53); the register fields stay in the 012
 // SetupRoute, which folds the form in. The email check is a plain pattern instead of zod (not a dependency of the app);
 // the API validates the address again.

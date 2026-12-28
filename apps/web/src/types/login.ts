@@ -1,4 +1,4 @@
-// Ported from directus/app/src/types/login.ts
+// Ported from DR: app/src/types/login.ts
 export interface AuthProvider {
 	driver: string;
 	name: string;

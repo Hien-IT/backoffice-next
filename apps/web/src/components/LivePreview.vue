@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/live-preview.vue -->
+<!-- Ported from DR: app/src/views/private/components/live-preview.vue -->
 <script setup lang="ts">
 // Backoffice: no visual editing (D-67): no editable elements toggle, editing layer, "open in visual editor", dynamic
 // URL, sidebar split, overlay/notification slots or header slots (all only used by the Visual Editor module). The

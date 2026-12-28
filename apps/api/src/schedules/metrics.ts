@@ -1,4 +1,4 @@
-// Ported from directus/api/src/schedules/metrics.ts. The in-process lock is a Principle VII exception
+// Ported from DR: api/src/schedules/metrics.ts. The in-process lock is a Principle VII exception
 // (plan.md Complexity Tracking). Backoffice also stops the job when the server shuts down.
 import { useEnv } from '@backoffice/env';
 import { toBoolean } from '@backoffice/utils';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/list/list.vue -->
+<!-- Ported from DR: app/src/interfaces/list/list.vue -->
 <script setup lang="ts">
 // Backoffice: rows are a BoSortableList (drag handle + "Move up"/"Move down" row menu, D-60) whose menu also holds
 // "Remove Item" (v-remove `confirm`); a row is a button that opens the item drawer. The unused `internalValue`

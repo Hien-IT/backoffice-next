@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/content/composables/use-navigation.ts
+// Ported from DR: app/src/modules/content/composables/use-navigation.ts
 import type { Preset } from '@directus/types';
 import { groupBy, isNil } from 'lodash-es';
 import { type InjectionKey, type Ref, ref, watch } from 'vue';

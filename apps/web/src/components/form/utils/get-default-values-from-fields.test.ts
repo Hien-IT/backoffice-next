@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-default-values-from-fields.test.ts
+// Ported from DR: app/src/utils/get-default-values-from-fields.test.ts
 import { expect, test } from 'vitest';
 import { getDefaultValuesFromFields } from './get-default-values-from-fields.ts';
 

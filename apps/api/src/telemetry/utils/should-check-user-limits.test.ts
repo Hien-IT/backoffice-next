@@ -1,4 +1,4 @@
-// Ported from directus/api/src/telemetry/utils/should-check-user-limits.test.ts
+// Ported from DR: api/src/telemetry/utils/should-check-user-limits.test.ts
 import { useEnv } from '@backoffice/env';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { shouldCheckUserLimits } from './should-check-user-limits.js';

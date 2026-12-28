@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/drawer-item.vue; Ported from directus/app/src/views/private/components/overlay-item.vue; Ported from directus/app/src/views/private/components/overlay-item-content.vue -->
+<!-- Ported from DR: app/src/views/private/components/drawer-item.vue; Ported from DR: app/src/views/private/components/overlay-item.vue; Ported from DR: app/src/views/private/components/overlay-item-content.vue -->
 <script setup lang="ts">
 // Backoffice: drawer-item.vue is a wrapper of overlay-item.vue (overlay="drawer"); the drawer branch of overlay-item.vue
 // and overlay-item-content.vue are folded in here (no modal or popover overlay: no 013 interface opens one). Collab and

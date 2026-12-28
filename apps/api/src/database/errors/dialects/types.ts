@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/errors/dialects/types.ts
+// Ported from DR: api/src/database/errors/dialects/types.ts
 export type MSSQLError = {
 	message: string;
 	code: 'EREQUEST';

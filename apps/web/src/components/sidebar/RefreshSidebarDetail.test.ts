@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/components/refresh-sidebar-detail.test.ts
+// Ported from DR: app/src/views/private/components/refresh-sidebar-detail.test.ts
 import { mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vitest';

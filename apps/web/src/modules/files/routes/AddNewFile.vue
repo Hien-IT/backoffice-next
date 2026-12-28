@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/files/routes/add-new.vue -->
+<!-- Ported from DR: app/src/modules/files/routes/add-new.vue -->
 <script setup lang="ts">
 // Backoffice: BoDialog with BoUpload (multiple, from URL, the folder and the allowed types of the server); closing goes
 // back to the library route (useDialogRoute). Each uploaded file emits `upload` so the library reloads (DR

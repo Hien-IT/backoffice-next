@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/input-block-editor/input-block-editor.vue -->
+<!-- Ported from DR: app/src/interfaces/input-block-editor/input-block-editor.vue -->
 <script setup lang="ts">
 // Backoffice: EditorFrame recipe (BoEditorFrame when `bordered`) with the Editor.js overrides on the theme tokens;
 // `api.defaults.baseURL` -> getApiUrl() (fileURL/url of the file tools, R7); the upload drawer is a BoDrawer with

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-literal-interpolated-translation.ts
+// Ported from DR: app/src/utils/get-literal-interpolated-translation.ts
 /**
  * Literal interpolation to use special characters such as "{", "}", "@", "$", and "|" in app translations
  *

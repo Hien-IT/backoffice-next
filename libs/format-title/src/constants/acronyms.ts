@@ -1,4 +1,4 @@
-// Ported from directus/packages/format-title/src/constants/acronyms.ts
+// Ported from DR: packages/format-title/src/constants/acronyms.ts
 export default [
 	'2D',
 	'3D',

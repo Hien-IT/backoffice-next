@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/errors/dialects/postgres.ts
+// Ported from DR: api/src/database/errors/dialects/postgres.ts
 import {
 	ContainsNullValuesError,
 	InvalidForeignKeyError,

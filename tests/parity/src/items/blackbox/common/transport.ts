@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/common/transport.ts (requestGraphQL only).
+// Ported from DR: tests/blackbox/common/transport.ts (requestGraphQL only).
 // Backoffice: the GraphQL request goes to the host the test passes, the app under test, since feature 011; the
 // WebSocket helpers are left out (Principle XI, D-17).
 import { jsonToGraphQLQuery } from 'json-to-graphql-query';

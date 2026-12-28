@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/register/action.ts
+// Ported from DR: api/src/extensions/lib/sandbox/register/action.ts
 import type { ActionHandler, PromiseCallback } from '@backoffice/types';
 import type { Reference } from 'isolated-vm';
 import emitter from '../../../../emitter.js';

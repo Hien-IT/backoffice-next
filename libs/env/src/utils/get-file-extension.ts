@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/get-file-extension.ts
+// Ported from DR: packages/env/src/utils/get-file-extension.ts
 import { extname } from 'node:path';
 
 /**

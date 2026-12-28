@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/content/routes/no-collections.vue -->
+<!-- Ported from DR: app/src/modules/content/routes/no-collections.vue -->
 <script setup lang="ts">
 // Backoffice: v-info in the blank page card of the design-system (like PrivateNotFoundRoute); the create button opens
 // the new collection drawer of Settings (/settings/data-model/+).

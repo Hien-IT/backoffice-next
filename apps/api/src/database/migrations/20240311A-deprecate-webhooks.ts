@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20240311A-deprecate-webhooks.ts
+// Ported from DR: api/src/database/migrations/20240311A-deprecate-webhooks.ts
 import { randomUUID } from 'node:crypto';
 import { parseJSON, toArray } from '@backoffice/utils';
 import type { Knex } from 'knex';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/shared/utils/define-extension.test.ts (API side helpers only)
+// Ported from DR: packages/extensions/src/shared/utils/define-extension.test.ts (API side helpers only)
 import { describe, expect, it } from 'vitest';
 import { defineEndpoint, defineHook, defineOperationApi } from './define-extension.js';
 

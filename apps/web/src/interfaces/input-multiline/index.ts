@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-multiline/index.ts
+// Ported from DR: app/src/interfaces/input-multiline/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceInputMultiline from './InputMultiline.vue';
 

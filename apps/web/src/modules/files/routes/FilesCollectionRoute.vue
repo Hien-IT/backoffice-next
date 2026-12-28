@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/files/routes/collection.vue -->
+<!-- Ported from DR: app/src/modules/files/routes/collection.vue -->
 <script setup lang="ts">
 // Backoffice: user stories 1 and 2 of feature 015 (FR-010 to FR-021). Layouts render from the registry as the Content
 // collection screen (014 research R4); the folder cards go in the cards `prepend` slot with `extraSelection`

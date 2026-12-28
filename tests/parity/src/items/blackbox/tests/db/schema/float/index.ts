@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/schema/float/index.ts
+// Ported from DR: tests/blackbox/tests/db/schema/float/index.ts
 import type { ClientFilterOperator } from '@backoffice/types';
 import { getFilterOperatorsForType } from '@backoffice/utils';
 import type { GeneratedFilter } from '..';

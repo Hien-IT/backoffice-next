@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-filter-operators-for-type.ts
+// Ported from DR: packages/utils/shared/get-filter-operators-for-type.ts
 import type { ClientFilterOperator, Type } from '@backoffice/types';
 
 type GetFilterOperationsForTypeOptions = {

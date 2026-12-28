@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/displays/formatted-value/formatted-value.vue -->
+<!-- Ported from DR: app/src/displays/formatted-value/formatted-value.vue -->
 <script setup lang="ts">
 import formatTitle from '@directus/format-title';
 import dompurify from 'dompurify';

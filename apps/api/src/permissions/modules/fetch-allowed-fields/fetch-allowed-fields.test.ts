@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/fetch-allowed-fields/fetch-allowed-fields.test.ts
+// Ported from DR: api/src/permissions/modules/fetch-allowed-fields/fetch-allowed-fields.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Accountability, Permission } from '@backoffice/types';
 import { beforeEach, expect, test, vi } from 'vitest';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/content/components/version-menu.vue -->
+<!-- Ported from DR: app/src/modules/content/components/version-menu.vue -->
 <script setup lang="ts">
 // Backoffice: recipe Q-8 (version menu in the breadcrumb line). The VMenu/VList is a Reka DropdownMenu: main and the
 // versions are radio items (the current one checked), the actions are items after a separator, delete/discard in the

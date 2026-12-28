@@ -1,4 +1,4 @@
-// Ported from directus/app/src/layouts/cards/types.ts
+// Ported from DR: app/src/layouts/cards/types.ts
 export type LayoutOptions = {
 	size?: number;
 	icon?: string;

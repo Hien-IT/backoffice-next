@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/collection-item-multiple-dropdown/index.ts
+// Ported from DR: app/src/interfaces/collection-item-multiple-dropdown/index.ts
 import { defineInterface } from '../types.ts';
 import CollectionItemMultipleDropdown from './CollectionItemMultipleDropdown.vue';
 

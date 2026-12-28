@@ -50,7 +50,7 @@ const FIELD_VALID =
 const FIELD_INVALID =
 	'border-error-600 focus:border-error-600 focus:ring-error-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error-600 dark:focus-visible:outline-error-400 dark:border-error-400 dark:focus:border-error-400';
 
-// Ported from directus/app/src/components/v-input.vue (`dbSafe` of onKeyDown and emitValue) and the system keys of
+// Ported from DR: app/src/components/v-input.vue (`dbSafe` of onKeyDown and emitValue) and the system keys of
 // directus/packages/composables/src/use-shortcut.ts.
 const DB_SAFE_KEYS = 'abcdefghijklmnopqrstuvwxyz0123456789_ '.split('');
 const SYSTEM_KEYS = [

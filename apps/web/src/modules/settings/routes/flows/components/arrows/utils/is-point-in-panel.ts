@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/flows/components/arrows/utils/is-point-in-panel.ts
+// Ported from DR: app/src/modules/settings/routes/flows/components/arrows/utils/is-point-in-panel.ts
 import { GRID_SIZE, PANEL_HEIGHT, PANEL_WIDTH } from '../../../constants.ts';
 import type { Panel } from '../types.ts';
 import { Vector2 } from '../../../../../../../utils/vector2.ts';

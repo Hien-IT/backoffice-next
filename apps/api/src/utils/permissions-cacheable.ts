@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/permissions-cacheable.ts
+// Ported from DR: api/src/utils/permissions-cacheable.ts
 import type { Accountability, Filter } from '@backoffice/types';
 import { fetchPermissions } from '../permissions/lib/fetch-permissions.js';
 import { fetchPolicies } from '../permissions/lib/fetch-policies.js';

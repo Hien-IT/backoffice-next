@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/content/components/navigation.vue -->
+<!-- Ported from DR: app/src/modules/content/components/navigation.vue -->
 <script setup lang="ts">
 // Backoffice: recipe layout-patterns §9, rendered in the `navigation` slot of AppSidebar (FR-004). The tree is built
 // once here (buildNavigationTree) and walked with the WAI-ARIA tree keyboard (FR-004b): one roving tabindex over the

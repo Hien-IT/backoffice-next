@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/panels/relational-variable/single-relation.vue -->
+<!-- Ported from DR: app/src/panels/relational-variable/single-relation.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-051, FR-052, FR-055, FR-056): the clickable v-input is the field-styled row of
 // select-dropdown-m2o (a native button stretched over the row, BoRemove as a sibling button) inside the tile region

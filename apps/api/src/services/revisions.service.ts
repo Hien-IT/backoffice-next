@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/revisions.ts
+// Ported from DR: api/src/services/revisions.ts
 import { ForbiddenError, InvalidPayloadError } from '@backoffice/errors';
 import type { AbstractServiceOptions, Item, MutationOptions, PrimaryKey } from '@backoffice/types';
 import { ItemsService } from './items.service.js';

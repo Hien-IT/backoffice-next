@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/kanban/options.vue -->
+<!-- Ported from DR: app/src/layouts/kanban/options.vue -->
 <script setup lang="ts">
 // Backoffice: BoSelect with its label instead of `.type-label` + v-select; `show-deselect` is a "Deselect" first item
 // (emitted as null; Reka Select items cannot have an empty value); BoCheckbox with the `.type-label` text as its group label; v-detail -> BoDetail; the

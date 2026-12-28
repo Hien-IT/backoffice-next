@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/deep-map-with-schema.test.ts
+// Ported from DR: packages/utils/shared/deep-map-with-schema.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import { getRelation } from './get-relation.js'; // Backoffice: relative import inside the package
 import { expect, test } from 'vitest';

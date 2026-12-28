@@ -1,4 +1,4 @@
-// Ported from directus/api/src/lock/lib/use-lock.ts
+// Ported from DR: api/src/lock/lib/use-lock.ts
 import { useEnv } from '@backoffice/env';
 import { createKv, type Kv } from '@backoffice/memory';
 import { redisConfigAvailable, useRedis } from '../../redis/index.js';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/storage-driver-local/src/index.ts
+// Ported from DR: packages/storage-driver-local/src/index.ts
 import fsProm from 'fs/promises';
 import { createReadStream, createWriteStream, ReadStream } from 'node:fs';
 import { access, copyFile, mkdir, opendir, rename, stat, unlink } from 'node:fs/promises';

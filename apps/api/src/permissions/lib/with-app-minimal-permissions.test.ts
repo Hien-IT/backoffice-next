@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/lib/with-app-minimal-permissions.test.ts
+// Ported from DR: api/src/permissions/lib/with-app-minimal-permissions.test.ts
 import type { Accountability, Permission, Query } from '@backoffice/types';
 import { expect, it, vi } from 'vitest';
 import { filterItems } from '../../utils/filter-items.js';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20251014A-add-project-owner.ts
+// Ported from DR: api/src/database/migrations/20251014A-add-project-owner.ts
 import { useEnv } from '@backoffice/env';
 import { toBoolean } from '@backoffice/utils';
 import type { Knex } from 'knex';

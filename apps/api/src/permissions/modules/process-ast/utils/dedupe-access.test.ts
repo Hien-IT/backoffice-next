@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/dedupe-access.test.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/dedupe-access.test.ts
 import type { DeepPartial, Permission } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import { dedupeAccess } from './dedupe-access.js';

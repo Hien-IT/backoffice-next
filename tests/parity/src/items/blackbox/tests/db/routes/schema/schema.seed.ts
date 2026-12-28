@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/schema/schema.seed.ts
+// Ported from DR: tests/blackbox/tests/db/routes/schema/schema.seed.ts
 import {
 	CreateCollection,
 	CreateField,

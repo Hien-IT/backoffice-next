@@ -1,4 +1,4 @@
-// Ported from directus/api/src/operations/exec/index.ts
+// Ported from DR: api/src/operations/exec/index.ts
 import { sieveFunctions } from '@backoffice/utils';
 import { createRequire } from 'node:module';
 import { defineOperationApi } from '../define-operation-api.js';

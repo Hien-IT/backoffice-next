@@ -1,4 +1,4 @@
-// Ported from directus/api/src/telemetry/utils/check-user-limits.ts
+// Ported from DR: api/src/telemetry/utils/check-user-limits.ts
 import { useEnv } from '@backoffice/env';
 import { LimitExceededError } from '@backoffice/errors';
 import { type UserCount } from '../../utils/fetch-user-count/fetch-user-count.js';

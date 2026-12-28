@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/map/style.ts
+// Ported from DR: app/src/interfaces/map/style.ts
 import { cssVar } from '../../utils/css-var.ts';
 
 // Backoffice: theme tokens instead of the DR `--theme--*` variables (FR-095): primary = brand, secondary =

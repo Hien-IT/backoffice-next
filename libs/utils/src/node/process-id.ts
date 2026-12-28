@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/process-id.ts
+// Ported from DR: packages/utils/node/process-id.ts
 import { createHash } from 'node:crypto';
 import { hostname } from 'node:os';
 

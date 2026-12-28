@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-versions.ts
+// Ported from DR: app/src/composables/use-versions.ts
 // Backoffice: requests go through the SDK client (sdk.ts) and errors to the useNotices dialog (FR-054b); the form utils
 // live in components/form/utils; `?version=` is read and written with vue-router (no @vueuse/router), see
 // useVersionQuery; the SDK error carries `errors` directly (no axios `response.data`).

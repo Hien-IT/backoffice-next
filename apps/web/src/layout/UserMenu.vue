@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/views/private/components/module-bar-avatar.vue -->
+<!-- Ported from DR: app/src/views/private/components/module-bar-avatar.vue -->
 <script setup lang="ts">
 // Backoffice: the user menu at the bottom of the sidebar like DR module-bar-avatar.vue (owner 2026-10-22, D-157;
 // under the sidebar logo from 2026-10-20, the TailAdmin header menu before, layout-patterns §4, D-52): avatar and name

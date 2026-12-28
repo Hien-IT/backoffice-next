@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/dialects/mssql.ts
+// Ported from DR: api/src/database/helpers/schema/dialects/mssql.ts
 import { toArray } from '@backoffice/utils';
 import type { Knex } from 'knex';
 import { getDefaultIndexName } from '../../../../utils/get-default-index-name.js';

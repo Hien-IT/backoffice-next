@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-menu.vue -->
+<!-- Ported from DR: app/src/components/v-menu.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7 #38, Q-44): v-menu on BoPopover (Reka Popover, floating-ui) instead of Popper and
 // focus-trap. The popper `placement` maps to side/align, `offsetY`/`offsetX` to the side/align offsets; `attached`

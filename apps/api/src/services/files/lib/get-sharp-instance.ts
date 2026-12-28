@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/files/lib/get-sharp-instance.ts
+// Ported from DR: api/src/services/files/lib/get-sharp-instance.ts
 import { useEnv } from '@backoffice/env';
 import sharp, { type FailOnOptions, type Sharp } from 'sharp';
 

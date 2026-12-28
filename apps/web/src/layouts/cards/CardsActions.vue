@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/layouts/cards/actions.vue -->
+<!-- Ported from DR: app/src/layouts/cards/actions.vue -->
 <script setup lang="ts">
 // Backoffice: as TabularActions, the count line is a `role="status"` `aria-live="polite"` region that stays in the DOM
 // (FR-115b), no fade transition; below `sm` it is screen reader only instead of `display: none`.

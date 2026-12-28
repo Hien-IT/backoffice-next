@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/modules/fetch-permitted-ast-root-fields.ts
+// Ported from DR: api/src/database/run-ast/modules/fetch-permitted-ast-root-fields.ts
 import type { Accountability, Permission, PermissionsAction, SchemaOverview } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { cloneDeep } from 'lodash-es';

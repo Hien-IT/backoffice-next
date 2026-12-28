@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-form/components/form-field.test.ts
+// Ported from DR: app/src/components/v-form/components/form-field.test.ts
 // Backoffice: no outlet elements or directive stubs (Reka portals, utils/markdown.ts); the registry is mocked with
 // the fake interfaces of test-interfaces.ts.
 import { mount } from '@vue/test-utils';

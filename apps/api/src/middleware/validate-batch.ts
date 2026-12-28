@@ -1,4 +1,4 @@
-// Ported from directus/api/src/middleware/validate-batch.ts
+// Ported from DR: api/src/middleware/validate-batch.ts
 import { InvalidPayloadError } from '@backoffice/errors';
 import Joi from 'joi';
 import getDatabase from '../database/index.js';

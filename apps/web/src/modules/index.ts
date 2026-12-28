@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/index.ts
+// Ported from DR: app/src/modules/index.ts
 // Backoffice: the six internal modules are listed statically (D-41) and app extension modules are added by
 // extensions.ts (spec 020); the registered modules live here instead of the extensions store.
 // Backoffice (spec 033, D-215): a seventh, hidden module `docs`, the documentation area (no DR counterpart).

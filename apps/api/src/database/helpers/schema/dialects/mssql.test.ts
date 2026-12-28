@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/schema/dialects/mssql.test.ts
+// Ported from DR: api/src/database/helpers/schema/dialects/mssql.test.ts
 import type { Knex } from 'knex';
 import { describe, expect, test, vi } from 'vitest';
 import { SchemaHelperMSSQL } from './mssql.js';

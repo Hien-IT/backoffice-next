@@ -1,4 +1,4 @@
-// Ported from directus/api/src/flows.ts
+// Ported from DR: api/src/flows.ts
 import { Action } from '@backoffice/constants';
 import { useEnv } from '@backoffice/env';
 import { ForbiddenError } from '@backoffice/errors';

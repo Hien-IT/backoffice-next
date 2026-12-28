@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/graphql/schema/get-types.ts
+// Ported from DR: api/src/services/graphql/schema/get-types.ts
 import { GENERATE_SPECIAL } from '@backoffice/constants';
 import type { GQLScope } from '../../../types/index.js';
 import type { GraphQLNullableType } from 'graphql';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20201105A-add-cascade-system-relations.ts
+// Ported from DR: api/src/database/migrations/20201105A-add-cascade-system-relations.ts
 import type { Knex } from 'knex';
 
 const updates = [

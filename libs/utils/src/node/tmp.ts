@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/tmp.ts
+// Ported from DR: packages/utils/node/tmp.ts
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { tmpdir } from 'node:os';

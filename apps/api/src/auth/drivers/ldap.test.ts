@@ -1,4 +1,4 @@
-// Ported from directus/api/src/auth/drivers/ldap.test.ts (routes as the handler object of research R3, spec 003)
+// Ported from DR: api/src/auth/drivers/ldap.test.ts (routes as the handler object of research R3, spec 003)
 import {
 	InvalidCredentialsError,
 	InvalidProviderConfigError,

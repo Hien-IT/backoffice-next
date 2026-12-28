@@ -1,4 +1,4 @@
-// Ported from directus/api/src/auth/utils/resolve-login-redirect.ts
+// Ported from DR: api/src/auth/utils/resolve-login-redirect.ts
 import { useEnv } from '@backoffice/env';
 import { toArray } from '@backoffice/utils';
 import isUrlAllowed from '../../utils/is-url-allowed.js';

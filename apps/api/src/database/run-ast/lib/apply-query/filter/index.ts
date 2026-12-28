@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/lib/apply-query/filter/index.ts
+// Ported from DR: api/src/database/run-ast/lib/apply-query/filter/index.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { Filter, Permission, Relation, SchemaOverview } from '@backoffice/types';
 import { getRelationInfo } from '@backoffice/utils';

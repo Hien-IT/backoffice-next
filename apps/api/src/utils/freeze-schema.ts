@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/freeze-schema.ts
+// Ported from DR: api/src/utils/freeze-schema.ts
 import type { SchemaOverview } from '@backoffice/types';
 import { cloneDeep } from 'lodash-es';
 

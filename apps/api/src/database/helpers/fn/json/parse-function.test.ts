@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/fn/json/parse-function.test.ts
+// Ported from DR: api/src/database/helpers/fn/json/parse-function.test.ts
 import { describe, expect, test, vi } from 'vitest';
 import { calculateJsonPathDepth, jsonFilterType, parseJsonFunction, splitWildcard } from './parse-function.js';
 

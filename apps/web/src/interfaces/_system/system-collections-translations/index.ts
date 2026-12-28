@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-collections-translations/index.ts
+// Ported from DR: app/src/interfaces/_system/system-collections-translations/index.ts
 import { defineInterface } from '../../types.ts';
 import SystemCollectionsTranslations from './SystemCollectionsTranslations.vue';
 

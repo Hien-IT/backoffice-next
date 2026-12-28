@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/versions.ts
+// Ported from DR: api/src/services/versions.ts
 import { Action } from '@backoffice/constants';
 import { ForbiddenError, InvalidPayloadError, UnprocessableContentError } from '@backoffice/errors';
 import type {

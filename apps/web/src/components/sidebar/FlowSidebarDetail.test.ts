@@ -1,4 +1,4 @@
-// Ported from directus/app/src/views/private/components/flow-sidebar-detail.test.ts
+// Ported from DR: app/src/views/private/components/flow-sidebar-detail.test.ts
 // Backoffice: the real BoButton/BoIcon/BoTooltip render; the flow color is checked on the icon (data color) and the
 // loading state through aria-busy and the spinner, instead of the stubbed v-button attributes.
 import { enableAutoUnmount, mount } from '@vue/test-utils';

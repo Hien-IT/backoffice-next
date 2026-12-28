@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/calculate-field-depth.ts
+// Ported from DR: api/src/utils/calculate-field-depth.ts
 import { isArray, isPlainObject } from 'lodash-es';
 
 /**

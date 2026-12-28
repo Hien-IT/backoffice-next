@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/tus/data-store.ts
+// Ported from DR: api/src/services/tus/data-store.ts
 import { extname } from 'node:path';
 import stream from 'node:stream';
 import formatTitle from '@backoffice/format-title';

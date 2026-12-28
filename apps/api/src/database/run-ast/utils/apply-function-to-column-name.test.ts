@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/run-ast/utils/apply-function-to-column-name.test.ts
+// Ported from DR: api/src/database/run-ast/utils/apply-function-to-column-name.test.ts
 import { expect, test } from 'vitest';
 import { applyFunctionToColumnName } from './apply-function-to-column-name.js';
 

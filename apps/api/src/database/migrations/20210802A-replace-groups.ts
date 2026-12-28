@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20210802A-replace-groups.ts
+// Ported from DR: api/src/database/migrations/20210802A-replace-groups.ts
 import { parseJSON } from '@backoffice/utils';
 import type { Knex } from 'knex';
 import { useLogger } from '../../logger/index.js';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/group-raw/group-raw.vue -->
+<!-- Ported from DR: app/src/interfaces/group-raw/group-raw.vue -->
 <script setup lang="ts">
 // Backoffice: comparison and collab context removed (D-54, D-55).
 import type { ContentVersion, Field, ValidationError } from '@directus/types';

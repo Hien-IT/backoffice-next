@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/merge-permissions.test.ts
+// Ported from DR: api/src/permissions/utils/merge-permissions.test.ts
 import type { Permission } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import { mergePermissions } from './merge-permissions.js';

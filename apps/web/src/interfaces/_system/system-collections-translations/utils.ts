@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-collections-translations/utils.ts
+// Ported from DR: app/src/interfaces/_system/system-collections-translations/utils.ts
 // Backoffice: GENERATE_SPECIAL and RELATIONAL_TYPES of @directus/constants (not a dependency of apps/web) inlined.
 import type { Field, Relation } from '@directus/types';
 

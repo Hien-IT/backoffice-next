@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/datetime/datetime.test.ts
+// Ported from DR: app/src/interfaces/datetime/datetime.test.ts
 // Backoffice: mounts our Datetime.vue (Reka popover + BoDatePicker); the DR cases are kept, then the option,
 // fixture, emitted-format and a11y checks of contracts/tests.md §5 (FR-025).
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';

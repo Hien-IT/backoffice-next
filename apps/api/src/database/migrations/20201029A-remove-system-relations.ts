@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20201029A-remove-system-relations.ts
+// Ported from DR: api/src/database/migrations/20201029A-remove-system-relations.ts
 import type { Knex } from 'knex';
 import { merge } from 'lodash-es';
 

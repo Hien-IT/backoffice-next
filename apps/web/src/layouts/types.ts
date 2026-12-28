@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/shared/utils/define-extension.ts
+// Ported from DR: packages/extensions/src/shared/utils/define-extension.ts
 // Backoffice: the layout types of @directus/types and `defineLayout` (an identity helper, as DR); the five internal
 // layouts only, no layout extensions (D-41, spec 014 FR-020).
 import type { LayoutConfig, LayoutProps, ShowSelect } from '@directus/types';

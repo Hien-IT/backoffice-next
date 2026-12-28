@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/data-model/field-detail/store/alterations/global.ts
+// Ported from DR: app/src/modules/settings/routes/data-model/field-detail/store/alterations/global.ts
 import { set } from 'lodash-es';
 import { useFieldDetailStore } from '../index.ts';
 import type { State, StateUpdates } from '../types.ts';

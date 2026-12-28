@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/select-multiple-dropdown/index.ts
+// Ported from DR: app/src/interfaces/select-multiple-dropdown/index.ts
 import { defineInterface } from '../types.ts';
 import InterfaceSelectMultipleDropdown from './SelectMultipleDropdown.vue';
 

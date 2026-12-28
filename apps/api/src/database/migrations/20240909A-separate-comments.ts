@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20240909A-separate-comments.ts
+// Ported from DR: api/src/database/migrations/20240909A-separate-comments.ts
 import { Action } from '@backoffice/constants';
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';

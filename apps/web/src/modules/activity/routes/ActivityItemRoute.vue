@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/activity/routes/item.vue -->
+<!-- Ported from DR: app/src/modules/activity/routes/item.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-063): VDrawer is BoDrawer, api (axios) is the SDK (api-calls row 200), the header action
 // button is BoButton. Deviations: an untranslated action shows its raw key (DR leaves the row empty, research R8); a load

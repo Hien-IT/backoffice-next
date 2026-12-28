@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/flows/components/arrows/lib/create-line.ts
+// Ported from DR: app/src/modules/settings/routes/flows/components/arrows/lib/create-line.ts
 import { GRID_SIZE } from '../../../constants.ts';
 import type { Panel } from '../types.ts';
 import { findBestPosition } from './find-best-position.ts';

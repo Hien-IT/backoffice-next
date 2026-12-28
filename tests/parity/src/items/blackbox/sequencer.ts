@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/setup/sequencer.ts and sequential-tests.ts (the `before` and `after` lists,
+// Ported from DR: tests/blackbox/setup/sequencer.ts and sequential-tests.ts (the `before` and `after` lists,
 // reduced to the files of the port).
 // Backoffice: 00-seed.test.ts runs first, then the `before` files in list order, every other file in path order, and
 // the `after` files last in list order; no sequencer-data.json. Feature 006 adds the data model files: schema,

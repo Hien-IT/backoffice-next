@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/shares.ts
+// Ported from DR: api/src/services/shares.ts
 // Backoffice: invite writes one warning line per address instead of sending the mail (D-36, research R4 of spec 010).
 import { useEnv } from '@backoffice/env';
 import { ForbiddenError, InvalidCredentialsError } from '@backoffice/errors';

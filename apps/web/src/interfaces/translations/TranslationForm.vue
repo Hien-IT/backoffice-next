@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/translations/translation-form.vue -->
+<!-- Ported from DR: app/src/interfaces/translations/translation-form.vue -->
 <script setup lang="ts">
 // Backoffice: v-form -> BoForm (no `inline` prop, D-55), v-remove -> BoRemove, usePermissions ->
 // ./use-permissions.ts (store only, see there). The activator icon is a button labelled `enable`; the secondary

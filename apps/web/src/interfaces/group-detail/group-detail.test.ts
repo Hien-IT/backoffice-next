@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/group-detail/group-detail.test.ts
+// Ported from DR: app/src/interfaces/group-detail/group-detail.test.ts
 // Backoffice: the edited class of VDivider is the edited dot of BoDetail (`data-edited`); the comparison indicator
 // cases are not ported (no comparison UI, D-55); outlets and directives are not needed (Reka portals). The second half
 // mounts the bo_groups fixture in BoForm (contracts/tests.md §5).

@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/shared/utils/define-extension.test.ts (defineOperationApi case)
+// Ported from DR: packages/extensions/src/shared/utils/define-extension.test.ts (defineOperationApi case)
 import { expect, test } from 'vitest';
 import { defineOperationApi } from './define-operation-api.js';
 

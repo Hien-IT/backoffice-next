@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/cache.ts
+// Ported from DR: api/src/permissions/cache.ts
 // Backoffice: the config is computed on first use instead of at module load (env read in functions, as in 001),
 // and the multi cache closes its bus connection on shutdown (Principle VII, research R6).
 import { useEnv } from '@backoffice/env';

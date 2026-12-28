@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20220614A-rename-hook-trigger-to-event.ts
+// Ported from DR: api/src/database/migrations/20220614A-rename-hook-trigger-to-event.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

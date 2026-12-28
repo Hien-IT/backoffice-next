@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/validate-access/lib/validate-item-access.test.ts
+// Ported from DR: api/src/permissions/modules/validate-access/lib/validate-item-access.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import type { Accountability } from '@backoffice/types';
 import type { Permission } from '@backoffice/types';

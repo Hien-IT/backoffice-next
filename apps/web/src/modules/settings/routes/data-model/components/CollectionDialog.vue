@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/collections/components/collection-dialog.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/collections/components/collection-dialog.vue -->
 <script setup lang="ts">
 // Backoffice: BoDialog (Cancel first, recipe Q-20 / Q-27) instead of v-dialog with an activator slot: the page opens it.
 // The key is a db-safe BoInput (FR-007), disabled when editing; icon, color and the name translations use the 013

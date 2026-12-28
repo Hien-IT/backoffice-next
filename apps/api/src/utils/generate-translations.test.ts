@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/generate-translations.test.ts
+// Ported from DR: api/src/utils/generate-translations.test.ts
 import { InvalidPayloadError } from '@backoffice/errors';
 import type { Knex } from 'knex';
 import knex from 'knex';

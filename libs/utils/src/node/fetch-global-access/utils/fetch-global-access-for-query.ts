@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/node/fetch-global-access/utils/fetch-global-access-for-query.ts
+// Ported from DR: packages/utils/node/fetch-global-access/utils/fetch-global-access-for-query.ts
 import type { Accountability, GlobalAccess, Policy } from '@backoffice/types';
 import type { Knex } from 'knex';
 import { toArray, toBoolean } from '../../../shared/index.js';

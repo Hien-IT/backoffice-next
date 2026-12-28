@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema-builder/src/builder.ts
+// Ported from DR: packages/schema-builder/src/builder.ts
 import { ok as assert } from 'node:assert/strict';
 import type { SchemaOverview } from '@backoffice/types';
 import { CollectionBuilder, type CollectionOveriewBuilderOptions } from './collection.js';

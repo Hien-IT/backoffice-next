@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/normalize-path.ts
+// Ported from DR: packages/utils/shared/normalize-path.ts
 /**
  * Replace windows style backslashes with unix forwards slashes
  */

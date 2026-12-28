@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/modules/list/schemas/registry-list-response.ts; Ported from directus/packages/extensions-registry/src/modules/describe/schemas/registry-describe-response.ts; Ported from directus/packages/extensions-registry/src/modules/account/schemas/registry-account-response.ts
+// Ported from DR: packages/extensions-registry/src/modules/list/schemas/registry-list-response.ts; Ported from DR: packages/extensions-registry/src/modules/describe/schemas/registry-describe-response.ts; Ported from DR: packages/extensions-registry/src/modules/account/schemas/registry-account-response.ts
 // Backoffice: the web app does not depend on @directus/extensions-registry; the zod schemas become plain types of the
 // `data` the registry endpoints answer (spec 020, rows 210 to 212).
 import type { ExtensionType } from '@directus/types';

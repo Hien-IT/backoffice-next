@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20251012A-add-field-searchable.ts
+// Ported from DR: api/src/database/migrations/20251012A-add-field-searchable.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

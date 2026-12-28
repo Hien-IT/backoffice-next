@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-form/utils/selective-clone.test.ts
+// Ported from DR: app/src/components/v-form/utils/selective-clone.test.ts
 import type { Field } from '@directus/types';
 import { describe, expect, it } from 'vitest';
 import { selectiveClone } from './selective-clone.ts';

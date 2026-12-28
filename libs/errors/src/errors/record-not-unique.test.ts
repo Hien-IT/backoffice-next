@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/record-not-unique.test.ts
+// Ported from DR: packages/errors/src/errors/record-not-unique.test.ts
 import { beforeEach, expect, test } from 'vitest';
 import type { RecordNotUniqueErrorExtensions } from './record-not-unique.js';
 import { messageConstructor } from './record-not-unique.js';

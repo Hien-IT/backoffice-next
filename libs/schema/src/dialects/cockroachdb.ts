@@ -1,4 +1,4 @@
-// Ported from directus/packages/schema/src/dialects/cockroachdb.ts
+// Ported from DR: packages/schema/src/dialects/cockroachdb.ts
 import type { Knex } from 'knex';
 import type { Column } from '../types/column.js';
 import type { ForeignKey } from '../types/foreign-key.js';

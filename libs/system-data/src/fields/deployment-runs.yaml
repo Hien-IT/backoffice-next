@@ -1,4 +1,4 @@
-# Ported from directus/packages/system-data/src/fields/deployment-runs.yaml
+# Ported from DR: packages/system-data/src/fields/deployment-runs.yaml
 table: directus_deployment_runs
 
 fields:

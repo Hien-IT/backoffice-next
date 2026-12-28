@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/cache/types/class.ts
+// Ported from DR: packages/memory/src/cache/types/class.ts
 import type { Lock } from '../../kv/types/lock.js';
 
 export interface Cache {

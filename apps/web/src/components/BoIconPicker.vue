@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/select-icon/select-icon.vue -->
+<!-- Ported from DR: app/src/interfaces/select-icon/select-icon.vue -->
 <script setup lang="ts">
 import formatTitle from '@directus/format-title';
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';

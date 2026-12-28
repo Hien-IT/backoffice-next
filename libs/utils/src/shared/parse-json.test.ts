@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/parse-json.test.ts
+// Ported from DR: packages/utils/shared/parse-json.test.ts
 import { describe, expect, it } from 'vitest';
 import { noproto, parseJSON } from './parse-json.js';
 

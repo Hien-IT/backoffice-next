@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/parameters/filter.yaml
+# Ported from DR: packages/specs/src/parameters/filter.yaml
 description: Select items in collection by given conditions.
 in: query
 name: filter

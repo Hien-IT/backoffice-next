@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/fields.ts
+// Ported from DR: api/src/services/fields.ts
 import {
 	DEFAULT_NUMERIC_PRECISION,
 	DEFAULT_NUMERIC_SCALE,

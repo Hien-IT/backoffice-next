@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/fetch-user-count/fetch-active-users.ts
+// Ported from DR: api/src/utils/fetch-user-count/fetch-active-users.ts
 import type { Knex } from 'knex';
 
 export interface ActiveUser {

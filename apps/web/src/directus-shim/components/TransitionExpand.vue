@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/transition/expand.vue -->
+<!-- Ported from DR: app/src/components/transition/expand.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7 #67): the DR height (or width) transition; see expand-methods.ts for
 // reduced motion.

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-error-boundary.vue -->
+<!-- Ported from DR: app/src/components/v-error-boundary.vue -->
 <script setup lang="ts">
 // Backoffice: the source name falls back to the component name of the instance (get-vue-component-name inlined).
 import { kebabCase } from 'lodash-es';

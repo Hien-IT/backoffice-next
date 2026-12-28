@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-info.vue -->
+<!-- Ported from DR: app/src/components/v-info.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): v-info on BoInfo; `center` places it in the middle of the positioned parent as
 // v-info `.center`.

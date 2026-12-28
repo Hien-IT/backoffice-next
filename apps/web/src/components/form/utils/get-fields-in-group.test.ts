@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-fields-in-group.test.ts
+// Ported from DR: app/src/utils/get-fields-in-group.test.ts
 import type { Field } from '@directus/types';
 import { describe, expect, it } from 'vitest';
 import { getFieldsInGroup } from './get-fields-in-group.ts';

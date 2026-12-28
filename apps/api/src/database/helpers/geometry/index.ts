@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/geometry/index.ts
+// Ported from DR: api/src/database/helpers/geometry/index.ts
 export { GeometryHelperPostgres as postgres } from './dialects/postgres.js';
 export { GeometryHelperPostgres as cockroachdb } from './dialects/postgres.js';
 export { GeometryHelperRedshift as redshift } from './dialects/redshift.js';

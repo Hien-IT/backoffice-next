@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-select/v-select.vue -->
+<!-- Ported from DR: app/src/components/v-select/v-select.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): wraps by mode. Single choice is BoSelect (extended with groups, dividers,
 // item color and a `trigger` slot for `preview` and `inline`); its values are strings, so each item gets a string key

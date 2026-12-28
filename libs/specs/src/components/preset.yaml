@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/components/preset.yaml
+# Ported from DR: packages/specs/src/components/preset.yaml
 type: object
 properties:
   id:

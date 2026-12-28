@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20211211A-add-shares.ts
+// Ported from DR: api/src/database/migrations/20211211A-add-shares.ts
 import type { Knex } from 'knex';
 import { getHelpers } from '../helpers/index.js';
 

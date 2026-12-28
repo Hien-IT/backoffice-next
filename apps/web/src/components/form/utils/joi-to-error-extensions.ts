@@ -1,4 +1,4 @@
-// Ported from directus/packages/validation/src/utils/joi-to-error-extensions.ts
+// Ported from DR: packages/validation/src/utils/joi-to-error-extensions.ts
 // Backoffice: @directus/validation is an API package (not a dependency of apps/web); validate-item only needs this
 // mapping, so it is copied with the extensions type of errors/failed-validation.ts. Joi's ValidationErrorItem is
 // typed structurally (joi is only a transitive dependency of @directus/utils).

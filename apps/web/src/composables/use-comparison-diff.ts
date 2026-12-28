@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-comparison-diff.ts
+// Ported from DR: app/src/composables/use-comparison-diff.ts
 // Backoffice: `| undefined` on the optional Change keys (exactOptionalPropertyTypes), so the `diff` results fit.
 import type { Field } from '@directus/types';
 import { diffArrays, diffJson, diffWordsWithSpace } from 'diff';

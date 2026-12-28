@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/sandbox/generate-api-extensions-sandbox-entrypoint.ts
+// Ported from DR: api/src/extensions/lib/sandbox/generate-api-extensions-sandbox-entrypoint.ts
 import type { ApiExtensionType, HybridExtensionType } from '@backoffice/types';
 import { numberGenerator } from '@backoffice/utils';
 import type { Router } from 'express';

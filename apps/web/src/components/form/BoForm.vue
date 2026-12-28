@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-form/v-form.vue -->
+<!-- Ported from DR: app/src/components/v-form/v-form.vue -->
 <script setup lang="ts">
 // Backoffice: template per the form grid (layout-patterns §8: two columns, `with-fill` third column above 726px);
 // use-ai-tools and the collab context are removed (D-54); `inline` only changes the no-fields info (spec 020). Comparison mode (spec 014 FR-072,

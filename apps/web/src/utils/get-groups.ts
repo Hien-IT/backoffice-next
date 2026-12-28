@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-groups.ts
+// Ported from DR: app/src/utils/get-groups.ts
 /**
  * Return array of formatted field groups required to fetch a data set in a given precision
  *

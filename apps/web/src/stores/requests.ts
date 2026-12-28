@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/requests.ts
+// Ported from DR: app/src/stores/requests.ts
 import { nanoid } from 'nanoid';
 import { defineStore } from 'pinia';
 

@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/translations/translation-form.test.ts
+// Ported from DR: app/src/interfaces/translations/translation-form.test.ts
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, test, vi } from 'vitest';
 import { computed } from 'vue';

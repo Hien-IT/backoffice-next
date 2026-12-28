@@ -1,4 +1,4 @@
-// Ported from directus/packages/composables/src/use-custom-selection.test.ts
+// Ported from DR: packages/composables/src/use-custom-selection.test.ts
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { nextTick, ref, type Ref } from 'vue';
 import { useCustomSelection, useCustomSelectionMultiple } from './use-custom-selection.ts';

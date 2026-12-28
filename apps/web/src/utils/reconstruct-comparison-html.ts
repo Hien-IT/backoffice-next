@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/reconstruct-comparison-html.ts
+// Ported from DR: app/src/utils/reconstruct-comparison-html.ts
 import type { Change } from '../composables/use-comparison-diff.ts';
 import { isHtmlString } from '../composables/use-comparison-diff.ts';
 

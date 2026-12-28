@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/collections.test.ts
+// Ported from DR: app/src/stores/collections.test.ts
 // Backoffice: createPinia instead of @pinia/testing; tests after the DR ones cover hydrate and the getters.
 import type { Collection as CollectionRaw } from '@directus/types';
 import { merge } from 'lodash-es';

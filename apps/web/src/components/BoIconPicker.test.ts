@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/select-icon/select-icon.test.ts
+// Ported from DR: app/src/interfaces/select-icon/select-icon.test.ts
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { i18n } from '../lang/index.ts';

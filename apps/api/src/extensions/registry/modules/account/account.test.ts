@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/modules/account/account.test.ts
+// Ported from DR: packages/extensions-registry/src/modules/account/account.test.ts
 import ky, { type ResponsePromise } from 'ky';
 import { afterEach, expect, test, vi } from 'vitest';
 import { assertVersionCompatibility } from '../../utils/assert-version-compatibility.js';

@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-icon/custom-icons/signal_wifi_1_bar.vue -->
+<!-- Ported from DR: app/src/components/v-icon/custom-icons/signal_wifi_1_bar.vue -->
 <script lang="ts">
 export default {};
 </script>

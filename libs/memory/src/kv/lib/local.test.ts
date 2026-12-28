@@ -1,4 +1,4 @@
-// Ported from directus/packages/memory/src/kv/lib/local.test.ts
+// Ported from DR: packages/memory/src/kv/lib/local.test.ts
 import { LRUCache } from 'lru-cache';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { deserialize, serialize } from '../../utils/index.js';

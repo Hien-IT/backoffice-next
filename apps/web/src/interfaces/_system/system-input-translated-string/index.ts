@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/_system/system-input-translated-string/index.ts
+// Ported from DR: app/src/interfaces/_system/system-input-translated-string/index.ts
 // Backoffice: no preview SVG (the interface picker of the data model comes with feature 016).
 import { defineInterface } from '../../types.ts';
 import InterfaceInputTranslatedString from './InputTranslatedString.vue';

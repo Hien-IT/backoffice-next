@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-collections-translations/system-collections-translations.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-collections-translations/system-collections-translations.vue -->
 <script setup lang="ts">
 // Backoffice: VNotice is BoNotice (the title of the success notice as a bold first line), VSelect is BoSelect,
 // VButton is BoButton. isSystemCollection is the `directus_` prefix (as stores/collections.ts).

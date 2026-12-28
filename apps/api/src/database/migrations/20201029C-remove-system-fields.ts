@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20201029C-remove-system-fields.ts
+// Ported from DR: api/src/database/migrations/20201029C-remove-system-fields.ts
 import type { Knex } from 'knex';
 import { merge, uniq } from 'lodash-es';
 

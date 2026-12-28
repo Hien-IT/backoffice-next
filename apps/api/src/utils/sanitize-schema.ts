@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/sanitize-schema.ts
+// Ported from DR: api/src/utils/sanitize-schema.ts
 import type { Column } from '@backoffice/schema';
 import type {
 	Field,

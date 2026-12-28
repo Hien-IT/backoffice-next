@@ -1,4 +1,4 @@
-// Ported from directus/api/src/websocket/controllers/hooks.ts
+// Ported from DR: api/src/websocket/controllers/hooks.ts
 // Backoffice: called from createApp() under the condition of DR' WebSocket controllers (app.ts); the messages go
 // to the Redis bus only, where the DR instances that hold WebSocket clients push them (spec FR-030 to FR-033).
 import { systemCollectionNames } from '@backoffice/system-data';

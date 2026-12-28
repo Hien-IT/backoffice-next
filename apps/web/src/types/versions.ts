@@ -1,4 +1,4 @@
-// Ported from directus/app/src/types/versions.ts
+// Ported from DR: app/src/types/versions.ts
 import type { ContentVersion } from '@directus/types';
 
 /**

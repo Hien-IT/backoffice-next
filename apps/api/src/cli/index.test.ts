@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/index.test.ts
+// Ported from DR: api/src/cli/index.test.ts
 import { Command } from 'commander';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import emitter from '../emitter.js';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/range-not-satisfiable.test.ts
+// Ported from DR: packages/errors/src/errors/range-not-satisfiable.test.ts
 import type { Range } from '@backoffice/types';
 import { expect, test } from 'vitest';
 import { messageConstructor } from './range-not-satisfiable.js';

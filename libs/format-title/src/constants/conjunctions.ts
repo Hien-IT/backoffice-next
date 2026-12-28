@@ -1,4 +1,4 @@
-// Ported from directus/packages/format-title/src/constants/conjunctions.ts
+// Ported from DR: packages/format-title/src/constants/conjunctions.ts
 export default [
 	'and',
 	'that',

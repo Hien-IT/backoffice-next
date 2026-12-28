@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20201028A-remove-collection-foreign-keys.ts
+// Ported from DR: api/src/database/migrations/20201028A-remove-collection-foreign-keys.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

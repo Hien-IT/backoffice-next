@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/file/file.vue -->
+<!-- Ported from DR: app/src/interfaces/file/file.vue -->
 <script setup lang="ts">
 // Backoffice: the attached v-menu is the Dropdown menu recipe (BoMenu) on a field-like trigger; the edit and deselect
 // buttons sit next to the trigger instead of inside it (no nested controls), always visible. The download item opens

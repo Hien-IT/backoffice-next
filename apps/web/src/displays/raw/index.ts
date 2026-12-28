@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/raw/index.ts
+// Ported from DR: app/src/displays/raw/index.ts
 import { defineDisplay } from '../types.ts';
 
 // Backoffice: TYPES and LOCAL_TYPES of @directus/constants (not a dependency of apps/web), copied.

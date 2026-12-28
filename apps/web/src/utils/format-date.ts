@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/format-date.ts
+// Ported from DR: app/src/utils/format-date.ts
 // Backoffice: `!`/casts only for the strict tsconfig (noUncheckedIndexedAccess, exactOptionalPropertyTypes).
 import { isValid } from 'date-fns';
 import { formatInTimeZone } from 'date-fns-tz';

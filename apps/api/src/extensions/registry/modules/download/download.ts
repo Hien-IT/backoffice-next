@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions-registry/src/modules/download/download.ts
+// Ported from DR: packages/extensions-registry/src/modules/download/download.ts
 import type { ReadableStream } from 'stream/web';
 import ky from 'ky';
 import { assertVersionCompatibility } from '../../utils/assert-version-compatibility.js';

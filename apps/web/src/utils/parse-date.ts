@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/parse-date.ts
+// Ported from DR: app/src/utils/parse-date.ts
 import { parse, parseISO } from 'date-fns';
 
 /**

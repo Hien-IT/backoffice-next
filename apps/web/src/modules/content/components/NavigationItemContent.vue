@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/content/components/navigation-item-content.vue -->
+<!-- Ported from DR: app/src/modules/content/components/navigation-item-content.vue -->
 <script setup lang="ts">
 // Backoffice: recipe layout-patterns §9. The color is data (Q-C of 013), set as an inline style; without one the icon
 // takes the row color (DR: var(--theme--foreground)), which keeps the active row contrast (axe color-contrast). `hidden` adds the visibility_off marker of hidden

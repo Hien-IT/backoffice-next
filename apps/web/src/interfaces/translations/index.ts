@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/translations/index.ts
+// Ported from DR: app/src/interfaces/translations/index.ts
 import { useFieldsStore } from '../../stores/fields.ts';
 import { defineInterface } from '../types.ts';
 import InterfaceTranslations from './InterfaceTranslations.vue';

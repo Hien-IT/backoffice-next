@@ -1,4 +1,4 @@
-// Ported from directus/app/src/displays/datetime/index.ts
+// Ported from DR: app/src/displays/datetime/index.ts
 import type { AppField, DeepPartial } from '@directus/types';
 import { formatDate, type FormatDateOptions } from '../../utils/format-date.ts';
 import { getTimezoneOptions } from '../../utils/timezones.ts';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/fields/get-collection-relation-list.ts
+// Ported from DR: api/src/services/fields/get-collection-relation-list.ts
 import { isSystemCollection } from '@backoffice/system-data';
 
 /**

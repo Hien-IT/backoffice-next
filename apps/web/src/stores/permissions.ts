@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/permissions.ts
+// Ported from DR: app/src/stores/permissions.ts
 // Backoffice: action presets are kept raw; parsePreset ($NOW, $CURRENT_USER values) comes with the Content module
 // (feature 014). @directus/types is not a dependency, so the permission shapes are typed locally.
 import { mapValues } from 'lodash-es';

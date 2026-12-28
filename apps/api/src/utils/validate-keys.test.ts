@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/validate-keys.test.ts
+// Ported from DR: api/src/utils/validate-keys.test.ts
 import { randomUUID } from 'node:crypto';
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import { describe, expect, it } from 'vitest';

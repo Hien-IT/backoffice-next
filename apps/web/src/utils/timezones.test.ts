@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/timezones.test.ts
+// Ported from DR: app/src/utils/timezones.test.ts
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getTimezoneOptions } from './timezones.ts';
 

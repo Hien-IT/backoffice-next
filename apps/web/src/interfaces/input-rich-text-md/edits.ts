@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-rich-text-md/edits.ts
+// Ported from DR: app/src/interfaces/input-rich-text-md/edits.ts
 import type { Position } from 'codemirror';
 import { cloneDeep } from 'lodash-es';
 

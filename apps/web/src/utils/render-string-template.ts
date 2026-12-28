@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/render-string-template.ts
+// Ported from DR: app/src/utils/render-string-template.ts
 // Backoffice: `!`/casts only for the strict tsconfig (noUncheckedIndexedAccess, exactOptionalPropertyTypes).
 import type { Field } from '@directus/types';
 import { get, getFieldsFromTemplate } from '@directus/utils';

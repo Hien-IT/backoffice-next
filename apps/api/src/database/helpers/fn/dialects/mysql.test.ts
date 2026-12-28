@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/fn/dialects/mysql.test.ts
+// Ported from DR: api/src/database/helpers/fn/dialects/mysql.test.ts
 import { describe, expect, test, vi } from 'vitest';
 import { convertToMySQLPath } from './mysql.js';
 

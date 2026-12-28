@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/flows/components/operation.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/flows/components/operation.vue -->
 <script setup lang="ts">
 // Backoffice (spec 017 FR-022, FR-023, FR-026, recipe Q-30): VWorkspaceTile is BoWorkspaceTile; the resolve, reject and
 // input handles are buttons with a 32 px hit area centred on the DR attachment points; colours from the theme

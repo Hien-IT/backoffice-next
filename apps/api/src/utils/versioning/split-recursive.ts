@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/versioning/split-recursive.ts
+// Ported from DR: api/src/utils/versioning/split-recursive.ts
 import { isPlainObject } from 'lodash-es';
 
 export function splitRecursive(object: unknown): {

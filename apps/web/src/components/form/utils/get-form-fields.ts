@@ -1,4 +1,4 @@
-// Ported from directus/app/src/components/v-form/utils/get-form-fields.ts
+// Ported from DR: app/src/components/v-form/utils/get-form-fields.ts
 // Backoffice: interfaces come from the registry (getInterface) instead of useExtension; indicatorStyle (comparison
 // mode) is left out (D-55).
 import type { Field } from '@directus/types';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/storage-driver-s3/src/index.test.ts
+// Ported from DR: packages/storage-driver-s3/src/index.test.ts
 import { join } from 'node:path';
 import { PassThrough, Readable } from 'node:stream';
 import type { HeadObjectCommandOutput } from '@aws-sdk/client-s3';

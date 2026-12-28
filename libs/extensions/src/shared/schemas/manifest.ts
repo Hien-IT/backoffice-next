@@ -1,4 +1,4 @@
-// Ported from directus/packages/extensions/src/shared/schemas/manifest.ts
+// Ported from DR: packages/extensions/src/shared/schemas/manifest.ts
 import { z } from 'zod';
 import { EXTENSION_PKG_KEY } from '../constants/index.js';
 import { ExtensionOptions } from './options.js';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/not-null-violation.test.ts
+// Ported from DR: packages/errors/src/errors/not-null-violation.test.ts
 import { beforeEach, expect, test } from 'vitest';
 import type { NotNullViolationErrorExtensions } from './not-null-violation.js';
 import { messageConstructor } from './not-null-violation.js';

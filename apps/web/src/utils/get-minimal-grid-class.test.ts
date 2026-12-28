@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-minimal-grid-class.test.ts
+// Ported from DR: app/src/utils/get-minimal-grid-class.test.ts
 import { describe, expect, test } from 'vitest';
 import { getMinimalGridClass } from './get-minimal-grid-class.ts';
 

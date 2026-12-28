@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/routes/data-model/collections/collections.vue; Ported from directus/app/src/modules/settings/routes/data-model/collections/components/collection-options.vue -->
+<!-- Ported from DR: app/src/modules/settings/routes/data-model/collections/collections.vue; Ported from DR: app/src/modules/settings/routes/data-model/collections/components/collection-options.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 US1, FR-010 to FR-019, recipe Q-20 of layout-patterns §12):
 // - The tree rows are BoSortableList rows of the `collections` group (mouse drag across levels like DR

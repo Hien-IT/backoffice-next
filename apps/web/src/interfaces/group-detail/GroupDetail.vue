@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/group-detail/group-detail.vue -->
+<!-- Ported from DR: app/src/interfaces/group-detail/group-detail.vue -->
 <script setup lang="ts">
 // Backoffice: VDetail + VDivider become BoDetail (Tier 3 Detail recipe); `headerColor` has no default: without it
 // BoDetail uses the theme title color (DR: var(--theme--foreground-accent)). The comparison indicator and collab

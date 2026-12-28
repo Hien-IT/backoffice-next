@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-list-group.vue -->
+<!-- Ported from DR: app/src/components/v-list-group.vue -->
 <script setup lang="ts">
 import { useGroupable } from '@directus/composables';
 import { computed, inject, provide, ref, useSlots, watch } from 'vue';

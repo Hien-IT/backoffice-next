@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/datetime/index.ts
+// Ported from DR: app/src/interfaces/datetime/index.ts
 import { defineInterface, type InterfaceConfig } from '../types.ts';
 import InterfaceDateTime from './Datetime.vue';
 import { getTimezoneOptions } from '../../utils/timezones.ts';

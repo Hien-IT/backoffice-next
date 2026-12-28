@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/get-relation-type.test.ts
+// Ported from DR: packages/utils/shared/get-relation-type.test.ts
 import type { Relation } from '@backoffice/types';
 import { describe, expect, it } from 'vitest';
 import { getRelationType } from './get-relation-type.js';

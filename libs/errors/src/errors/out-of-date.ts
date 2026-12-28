@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/out-of-date.ts
+// Ported from DR: packages/errors/src/errors/out-of-date.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export const OutOfDateError: BackofficeErrorConstructor<void> = createError(

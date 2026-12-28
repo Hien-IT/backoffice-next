@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/assets/name-deduper.test.ts
+// Ported from DR: api/src/services/assets/name-deduper.test.ts
 import { beforeEach, describe, expect, test } from 'vitest';
 import { NameDeduper } from './name-deduper.js';
 

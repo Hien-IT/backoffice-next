@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/pluralize.ts
+// Ported from DR: packages/utils/shared/pluralize.ts
 import type { Plural } from '@backoffice/types';
 
 export function pluralize<T extends string>(str: T): Plural<T> {

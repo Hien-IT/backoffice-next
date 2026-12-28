@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/input-hash/input-hash.vue -->
+<!-- Ported from DR: app/src/interfaces/input-hash/input-hash.vue -->
 <script setup lang="ts">
 // Backoffice: VInput is ../input/InputField.vue (port of v-input.vue); the stored hash never reaches the input
 // (FR-066): the input starts empty and shows `value_securely_stored` with a lock icon while a hash is stored.

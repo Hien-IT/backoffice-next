@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-theme/system-theme.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-theme/system-theme.vue -->
 <script setup lang="ts">
 // Backoffice: recipe Q-19 "Theme picker": a Reka RadioGroup of cards (the buttons with radio icons of DR), each
 // with the DR theme preview. The themes are the static DR theme data (D-89); labels go through the

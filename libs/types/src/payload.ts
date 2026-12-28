@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/payload.ts
+// Ported from DR: packages/types/src/payload.ts
 import type { ActionEventParams, PrimaryKey } from './items.js';
 import type { UserIntegrityCheckFlag } from './users.js';
 

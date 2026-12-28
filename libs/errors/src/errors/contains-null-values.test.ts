@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/contains-null-values.test.ts
+// Ported from DR: packages/errors/src/errors/contains-null-values.test.ts
 import { beforeEach, expect, test } from 'vitest';
 import { messageConstructor } from './contains-null-values.js';
 

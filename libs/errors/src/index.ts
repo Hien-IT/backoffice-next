@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/index.ts
+// Ported from DR: packages/errors/src/index.ts
 export * from './create-error.js';
 export * from './codes.js';
 export * from './is-backoffice-error.js';

@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/definitions/query.yaml
+# Ported from DR: packages/specs/src/definitions/query.yaml
 type: object
 properties:
   fields:

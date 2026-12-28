@@ -1,4 +1,4 @@
-// Ported from directus/app/src/stores/presets.ts
+// Ported from DR: app/src/stores/presets.ts
 // Backoffice: the store is the DR one (feature 014, FR-018); the system default presets of directus_files,
 // directus_users, directus_activity, directus_roles, directus_policies and directus_presets are injected on hydrate
 // as DR does (feature 015, CHK001).

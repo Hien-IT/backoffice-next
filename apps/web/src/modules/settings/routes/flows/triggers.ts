@@ -1,4 +1,4 @@
-// Ported from directus/app/src/modules/settings/routes/flows/triggers.ts
+// Ported from DR: app/src/modules/settings/routes/flows/triggers.ts
 // Backoffice: the field arrays are typed (exactOptionalPropertyTypes would widen their literals).
 import type { DeepPartial, Field, FlowRaw, TriggerType, Width } from '@directus/types';
 import { toArray } from '@directus/utils';

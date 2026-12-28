@@ -1,4 +1,4 @@
-// Ported from directus/app/src/composables/use-extension.ts
+// Ported from DR: app/src/composables/use-extension.ts
 // Backoffice: the interfaces and displays come from the apps/web registries (no extensions store); the other
 // extension types do not exist in the app and give null.
 import { computed, type Ref, unref } from 'vue';

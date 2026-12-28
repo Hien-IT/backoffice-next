@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/migrations/20220429C-drop-non-null-from-ip-of-activity.ts
+// Ported from DR: api/src/database/migrations/20220429C-drop-non-null-from-ip-of-activity.ts
 import type { Knex } from 'knex';
 
 export async function up(knex: Knex): Promise<void> {

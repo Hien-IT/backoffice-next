@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/list-o2m-tree-view/item-preview.vue -->
+<!-- Ported from DR: app/src/interfaces/list-o2m-tree-view/item-preview.vue -->
 <script setup lang="ts">
 // Backoffice: the row content of a BoSortableList row. The edit icon and v-remove move to the row menu of
 // NestedDraggable (SortableList row menu recipe), which also holds the item drawer, so this component emits `edit`

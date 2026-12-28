@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/is-valid-uuid.test.ts
+// Ported from DR: api/src/utils/is-valid-uuid.test.ts
 import { describe, expect, test } from 'vitest';
 import { isValidUuid } from './is-valid-uuid.js';
 

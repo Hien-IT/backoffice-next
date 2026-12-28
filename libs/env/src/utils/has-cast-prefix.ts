@@ -1,4 +1,4 @@
-// Ported from directus/packages/env/src/utils/has-cast-prefix.ts
+// Ported from DR: packages/env/src/utils/has-cast-prefix.ts
 import { isIn } from '@backoffice/utils';
 import { ENV_TYPES } from '../constants/env-types.js';
 

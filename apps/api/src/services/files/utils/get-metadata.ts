@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/files/utils/get-metadata.ts
+// Ported from DR: api/src/services/files/utils/get-metadata.ts
 import type { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { useEnv } from '@backoffice/env';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/utils/shared/is-valid-json.test.ts
+// Ported from DR: packages/utils/shared/is-valid-json.test.ts
 import { describe, expect, it } from 'vitest';
 import { isValidJSON } from './is-valid-json.js';
 

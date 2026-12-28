@@ -1,4 +1,4 @@
-// Ported from directus/api/src/services/relations.ts (readAll with bypassCache and no accountability, and
+// Ported from DR: api/src/services/relations.ts (readAll with bypassCache and no accountability, and
 // stitchRelations). directus_relations is read with knex instead of ItemsService (research R16.3).
 import type { ForeignKey, SchemaInspector } from '@backoffice/schema';
 import { systemRelationRows } from '@backoffice/system-data';

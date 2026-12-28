@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/select-multiple-checkbox/select-multiple-checkbox.vue -->
+<!-- Ported from DR: app/src/interfaces/select-multiple-checkbox/select-multiple-checkbox.vue -->
 <script setup lang="ts">
 // Backoffice: the VCheckbox list, VDetail "show more" and the custom value rows (useCustomSelectionMultiple) are
 // BoCheckboxGroup (CheckboxGroup recipe). nonEditable: every choice and the custom values show as plain disabled

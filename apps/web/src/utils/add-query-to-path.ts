@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/add-query-to-path.ts
+// Ported from DR: app/src/utils/add-query-to-path.ts
 /**
  * Add a object of strings to a given path as query parameters. It will keep whatever query
  * parameters already existed on the path

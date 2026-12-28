@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/destroy-piped-stream.test.ts
+// Ported from DR: api/src/utils/destroy-piped-stream.test.ts
 import { PassThrough } from 'stream';
 import { expect, test } from 'vitest';
 import { destroyPipedStream } from './destroy-piped-stream.js';

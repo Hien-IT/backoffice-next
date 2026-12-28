@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-form/components/validation-errors.vue -->
+<!-- Ported from DR: app/src/components/v-form/components/validation-errors.vue -->
 <script setup lang="ts">
 // Backoffice: ValidationErrors notice recipe (BoNotice danger, field names as buttons that scroll to the field);
 // v-detail of the nested validation rows is a toggle button with aria-expanded.

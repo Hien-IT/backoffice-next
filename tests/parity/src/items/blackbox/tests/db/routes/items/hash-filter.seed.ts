@@ -1,4 +1,4 @@
-// Ported from directus/tests/blackbox/tests/db/routes/items/hash-filter.seed.ts
+// Ported from DR: tests/blackbox/tests/db/routes/items/hash-filter.seed.ts
 import { randomUUID } from 'node:crypto';
 import { CreateCollection, CreateField, CreateFieldO2M, CreateItem, DeleteCollection } from '@common/functions';
 import vendors from '@common/get-dbs-to-test';

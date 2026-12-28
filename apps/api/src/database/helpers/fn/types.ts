@@ -1,4 +1,4 @@
-// Ported from directus/api/src/database/helpers/fn/types.ts
+// Ported from DR: api/src/database/helpers/fn/types.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { Filter, Permission, Query, SchemaOverview } from '@backoffice/types';
 import { parseJSON } from '@backoffice/utils';

@@ -1,4 +1,4 @@
-// Ported from directus/api/src/extensions/lib/get-extensions-settings.test.ts
+// Ported from DR: api/src/extensions/lib/get-extensions-settings.test.ts
 // Backoffice: the lock is mocked here; settings-lock.test.ts covers it (R-58).
 import { useEnv } from '@backoffice/env';
 import { list } from '../registry/index.js';

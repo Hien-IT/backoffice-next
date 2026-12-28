@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/translations/translations.vue -->
+<!-- Ported from DR: app/src/interfaces/translations/translations.vue -->
 <script setup lang="ts">
 // Backoffice: `useWindowSize` of @vueuse/core (same contract as DR composables/use-window-size.ts);
 // use-nested-validation.ts is not ported yet, so its inject (string key `nestedValidation`, no-op default) is inlined

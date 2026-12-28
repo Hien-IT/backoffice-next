@@ -1,4 +1,4 @@
-// Ported from directus/app/src/events.ts
+// Ported from DR: app/src/events.ts
 import mitt from 'mitt';
 
 export const emitter = mitt();

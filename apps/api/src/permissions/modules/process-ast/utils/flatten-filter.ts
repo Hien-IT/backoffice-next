@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/modules/process-ast/utils/flatten-filter.ts
+// Ported from DR: api/src/permissions/modules/process-ast/utils/flatten-filter.ts
 import type { Query } from '@backoffice/types';
 import {
 	isFieldCompareName,

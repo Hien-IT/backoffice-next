@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/parse-filter.test.ts
+// Ported from DR: app/src/utils/parse-filter.test.ts
 // Backoffice: a real pinia with the user set on the store instead of @pinia/testing (not a dependency).
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vitest';

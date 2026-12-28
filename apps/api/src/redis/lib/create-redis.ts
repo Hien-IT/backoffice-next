@@ -1,4 +1,4 @@
-// Ported from directus/api/src/redis/lib/create-redis.ts
+// Ported from DR: api/src/redis/lib/create-redis.ts
 import { useEnv } from '@backoffice/env';
 import { Redis } from 'ioredis';
 import { getConfigFromEnv } from '../../utils/get-config-from-env.js';

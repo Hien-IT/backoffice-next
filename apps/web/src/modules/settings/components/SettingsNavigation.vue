@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/modules/settings/components/navigation.vue -->
+<!-- Ported from DR: app/src/modules/settings/components/navigation.vue -->
 <script setup lang="ts">
 // Backoffice (spec 016 FR-003, layout-patterns §12, Q-24): a flat sub-menu of groups split by dividers. The AI and
 // System Logs rows are out of scope (D-93); Extensions and Marketplace since spec 020 (Marketplace after Extensions, Q-42). No Report Bug / Request Feature group (D-94)

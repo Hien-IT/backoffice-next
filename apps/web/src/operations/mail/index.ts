@@ -1,4 +1,4 @@
-// Ported from directus/app/src/operations/mail/index.ts
+// Ported from DR: app/src/operations/mail/index.ts
 import { defineOperationApp } from '../types.ts';
 
 export default defineOperationApp({

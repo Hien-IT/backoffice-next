@@ -1,4 +1,4 @@
-// Ported from directus/api/src/cli/commands/schema/snapshot.ts
+// Ported from DR: api/src/cli/commands/schema/snapshot.ts
 import { promises as fs, constants as fsConstants } from 'fs';
 import path from 'path';
 import inquirer from 'inquirer';

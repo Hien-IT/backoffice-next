@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-accountability-for-token.test.ts
+// Ported from DR: api/src/utils/get-accountability-for-token.test.ts
 import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import getDatabase from '../database/index.js';

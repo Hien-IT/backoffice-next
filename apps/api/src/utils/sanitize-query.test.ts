@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/sanitize-query.test.ts
+// Ported from DR: api/src/utils/sanitize-query.test.ts
 import { useEnv } from '@backoffice/env';
 import { InvalidQueryError } from '@backoffice/errors';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

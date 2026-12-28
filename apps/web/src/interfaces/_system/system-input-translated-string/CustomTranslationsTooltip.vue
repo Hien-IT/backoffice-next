@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/interfaces/_system/system-input-translated-string/custom-translations-tooltip.vue -->
+<!-- Ported from DR: app/src/interfaces/_system/system-input-translated-string/custom-translations-tooltip.vue -->
 <script setup lang="ts">
 // Backoffice: the v-menu is a disclosure (button with aria-expanded, panel under the key row): a popover inside the
 // key menu's popover is closed by the outer layer. The `translations` tooltip is the button label.

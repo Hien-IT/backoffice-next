@@ -1,4 +1,4 @@
-// Ported from directus/api/src/permissions/utils/merge-permissions.ts
+// Ported from DR: api/src/permissions/utils/merge-permissions.ts
 import type { LogicalFilterAND, LogicalFilterOR, Permission } from '@backoffice/types';
 import { flatten, isEqual, merge, omit } from 'lodash-es';
 import { mergeFields } from './merge-fields.js';

@@ -1,4 +1,4 @@
-// Ported from directus/packages/errors/src/errors/route-not-found.ts
+// Ported from DR: packages/errors/src/errors/route-not-found.ts
 import { createError, type BackofficeErrorConstructor, ErrorCode } from '../index.js';
 
 export interface RouteNotFoundErrorExtensions {

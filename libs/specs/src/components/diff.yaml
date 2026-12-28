@@ -1,4 +1,4 @@
-# Ported from directus/packages/specs/src/components/diff.yaml
+# Ported from DR: packages/specs/src/components/diff.yaml
 type: object
 properties:
   hash:

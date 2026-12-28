@@ -1,4 +1,4 @@
-// Ported from directus/app/src/interfaces/input-rich-text-html/useLink.ts
+// Ported from DR: app/src/interfaces/input-rich-text-html/useLink.ts
 import { computed, type ComputedRef, type Ref, ref } from 'vue';
 import { i18n } from '../../lang/index.ts';
 

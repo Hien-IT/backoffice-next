@@ -1,4 +1,4 @@
-// Ported from directus/api/src/utils/get-column-path.test.ts
+// Ported from DR: api/src/utils/get-column-path.test.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { DeepPartial } from '@backoffice/types';
 import { expect, test } from 'vitest';

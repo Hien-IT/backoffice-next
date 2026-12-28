@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-chip.vue -->
+<!-- Ported from DR: app/src/components/v-chip.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): wraps BoChip (extended with the default slot, removeIcon, outlined, squared,
 // clickable and the lg size): `close` → `removable`, `label` → `squared`; x-small/small → sm, normal → md,

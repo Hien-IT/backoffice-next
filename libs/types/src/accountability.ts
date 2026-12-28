@@ -1,4 +1,4 @@
-// Ported from directus/packages/types/src/accountability.ts
+// Ported from DR: packages/types/src/accountability.ts
 export type ShareScope = {
 	collection: string;
 	item: string;

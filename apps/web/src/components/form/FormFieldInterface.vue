@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-form/components/form-field-interface.vue -->
+<!-- Ported from DR: app/src/components/v-form/components/form-field-interface.vue -->
 <script setup lang="ts">
 // Backoffice: the interface comes from the registry (getInterface) instead of a global component; the error boundary, notice and skeleton follow the Tier 1 Alert and
 // the form skeleton (layout-patterns §8). `id`/`ariaLabelledby`/`ariaDescribedby` are passed only to the raw editor;

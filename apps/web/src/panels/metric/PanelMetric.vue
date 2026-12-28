@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/panels/metric/panel-metric.vue -->
+<!-- Ported from DR: app/src/panels/metric/panel-metric.vue -->
 <script setup lang="ts">
 // Backoffice (spec 018 FR-042..FR-046, recipe Q-36): default color `var(--color-brand-500)` (D-108) instead of
 // `var(--theme--primary)`; styles as Tailwind classes (text `text-gray-800 dark:text-white/90`, fonts `font-outfit`,

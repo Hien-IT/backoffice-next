@@ -1,4 +1,4 @@
-<!-- Ported from directus/app/src/components/v-textarea.vue -->
+<!-- Ported from DR: app/src/components/v-textarea.vue -->
 <script setup lang="ts">
 // Backoffice (spec 020, data-model §7): wraps BoTextarea; `nullable` and `trim` as in DR (emitValue,
 // trimIfEnabled). The attrs go to the textarea, `class`/`style` to the root. `expandOnFocus`: input height until it is

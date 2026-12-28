@@ -1,4 +1,4 @@
-// Ported from directus/app/src/utils/get-local-type.test.ts
+// Ported from DR: app/src/utils/get-local-type.test.ts
 import { beforeEach, expect, type Mock, test, vi } from 'vitest';
 import { useFieldsStore } from '../stores/fields.ts';
 import { useRelationsStore } from '../stores/relations.ts';

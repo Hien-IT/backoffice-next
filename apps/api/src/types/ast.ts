@@ -1,4 +1,4 @@
-// Ported from directus/api/src/types/ast.ts
+// Ported from DR: api/src/types/ast.ts
 import type { Filter, Query, Relation } from '@backoffice/types';
 
 export type M2ONode = {
