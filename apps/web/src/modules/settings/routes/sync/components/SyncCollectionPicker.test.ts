@@ -123,6 +123,31 @@ test('FR-051: the collections a ticked one uses are named and added in one step,
 	expect(wrapper.get('[data-testid="sync-related"] button').text()).toBe('Add 1 collection');
 });
 
+// Owner 2026-12-29.
+test('a folder ticks and unticks every collection inside it, at every level; one inside is still ticked alone', async () => {
+	const store = useCollectionsStore();
+	store.collections = store.collections.map((c) =>
+		c.collection === 'tags' ? { ...c, meta: { ...c.meta!, group: 'orders' } } : c,
+	) as never;
+	wrapper = mountPicker(['customers']);
+	const box = (name: string) => boxes()[wrapper.findAll('li .font-mono').findIndex((key) => key.text() === name)]!;
+
+	await box('shop').trigger('click');
+	expect(wrapper.props('modelValue')).toEqual(['customers', 'shop', 'invoices', 'orders', 'tags']);
+
+	// Unticking one inside leaves the folder: it is the folder of the others.
+	await box('invoices').trigger('click');
+	expect(wrapper.props('modelValue')).toEqual(['customers', 'shop', 'orders', 'tags']);
+	// A collection that only has others nested in it is no folder.
+	await box('orders').trigger('click');
+	expect(wrapper.props('modelValue')).toEqual(['customers', 'shop', 'tags']);
+
+	await box('shop').trigger('click');
+	expect(wrapper.props('modelValue')).toEqual(['customers']);
+	await box('invoices').trigger('click');
+	expect(wrapper.props('modelValue')).toEqual(['customers', 'invoices']);
+});
+
 // Owner 2026-12-29: unticking a folder left the notice, because of ticked collections the list had scrolled away.
 test('the notice names the ticked collections behind it, three at most; "Deselect All" clears the ticks and the notice', async () => {
 	useRelationsStore().relations = ['orders', 'invoices', 'invoices_tags', 'tags'].map(

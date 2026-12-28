@@ -32,7 +32,10 @@ watch(chosen, (value) => value && (picked.value = value));
 interface Entry {
 	name: string;
 	icon: string;
-	depth: number;
+	/** The collections it is nested in, the closest first. */
+	parents: string[];
+	/** A folder of the Data Model: it has no table. */
+	folder: boolean;
 	/** A system collection: only the fields an admin added are in the data model. */
 	custom: boolean;
 }
@@ -42,14 +45,10 @@ const entries = computed<Entry[]>(() => {
 	const own = collectionsStore.configuredCollections;
 	const groupOf = new Map(own.map((c) => [c.collection, c.meta?.group ?? null]));
 
-	const depth = (name: string) => {
-		let level = 0;
+	const parents = (name: string) => {
 		const seen = new Set<string>();
-		for (let at = groupOf.get(name); at && !seen.has(at); at = groupOf.get(at)) {
-			seen.add(at);
-			level++;
-		}
-		return level;
+		for (let at = groupOf.get(name); at && !seen.has(at); at = groupOf.get(at)) seen.add(at);
+		return [...seen];
 	};
 
 	// The data model holds a field of a system collection only when it has a row of its own (`meta`) that is not a
@@ -63,11 +62,18 @@ const entries = computed<Entry[]>(() => {
 	);
 
 	return [
-		...own.map((c) => ({ name: c.collection, icon: c.icon ?? 'box', depth: depth(c.collection), custom: false })),
+		...own.map((c) => ({
+			name: c.collection,
+			icon: c.icon ?? 'box',
+			parents: parents(c.collection),
+			folder: !c.schema,
+			custom: false,
+		})),
 		...[...system].sort().map((name) => ({
 			name,
 			icon: collectionsStore.getCollection(name)?.icon ?? 'box',
-			depth: 0,
+			parents: [],
+			folder: false,
 			custom: true,
 		})),
 	];
@@ -131,10 +137,16 @@ function set(names: Iterable<string>) {
 	chosen.value = picked.value;
 }
 
-function toggle(name: string, on: boolean | null) {
+/** A folder takes every collection inside it along, at every level (owner 2026-12-29). */
+function toggle({ name, folder }: Entry, on: boolean | null) {
 	const next = new Set(picked.value);
-	if (on) next.add(name);
-	else next.delete(name);
+	const inside = folder ? entries.value.filter((entry) => entry.parents.includes(name)) : [];
+
+	for (const row of [name, ...inside.map((entry) => entry.name)]) {
+		if (on) next.add(row);
+		else next.delete(row);
+	}
+
 	set(next);
 }
 </script>
@@ -182,12 +194,12 @@ function toggle(name: string, on: boolean | null) {
 						v-for="entry in shown"
 						:key="entry.name"
 						class="px-3 py-1.5"
-						:style="{ paddingInlineStart: `${0.75 + entry.depth * 1.25}rem` }"
+						:style="{ paddingInlineStart: `${0.75 + entry.parents.length * 1.25}rem` }"
 					>
 						<BoCheckbox
 							:model-value="picked.includes(entry.name)"
 							:disabled="disabled"
-							@update:model-value="toggle(entry.name, $event)"
+							@update:model-value="toggle(entry, $event)"
 						>
 							<span class="inline-flex min-w-0 items-center gap-2">
 								<BoIcon :name="entry.icon" size="sm" class="shrink-0 text-gray-500 dark:text-gray-400" />

@@ -2261,7 +2261,8 @@ components only, no new color pair.
   indented 1.25rem per level, with the collection icon (`sm`, gray-500) and its key in `font-mono text-xs
   wrap-anywhere`. System collections with a field an admin added come last with `sync_export_collections_custom_fields`
   in `text-theme-xs text-gray-500` after the key; a system collection whose only extra fields are the `bo_*` ones of
-  Backoffice is not listed (owner 2026-12-25). A search without a match shows `no_results`.
+  Backoffice is not listed (owner 2026-12-25). The checkbox of a folder ticks and unticks every collection inside it
+  (owner 2026-12-29); no indeterminate state, its own tick means the folder itself is in the file. A search without a match shows `no_results`.
 - Under the block, while a chosen collection uses one that is not chosen (the other side of a relation, a junction
   collection, its folder): an info BoNotice `sync_export_related` naming them, with a secondary `sm` BoButton
   `sync_export_related_add`. Nothing is ticked on its own. Each name carries the ticked collections linked to it

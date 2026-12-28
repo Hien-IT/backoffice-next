@@ -679,6 +679,10 @@ Yêu cầu:
   tick (quyết định 2). Sửa 2026-12-29 (chủ dự án: "tắt hết vẫn còn hiện thông báo này", lúc đó còn 12 collection tick
   ngoài vùng nhìn thấy): mỗi tên kèm các collection đã tick liên kết với nó (nhiều nhất ba tên, sau đó "và n collection
   khác"), và cạnh số đã chọn có nút bỏ chọn tất cả.
+  Cùng ngày (chủ dự án: "nếu chọn thư mục thì tự động chọn các collection bên trong"): tick hay bỏ tick một thư mục
+  (collection không có bảng) áp dụng cho mọi collection bên trong, mọi cấp, kể cả dòng ô tìm đang ẩn. Sau đó vẫn bỏ
+  được từng collection, thư mục giữ tick. Tick một collection bên trong không tự tick thư mục (quyết định 2). Nút "Thêm n
+  collection" chỉ thêm đúng các tên được nêu.
 - **FR-052**: Trang đồng bộ, sau khi so sánh với một file có data model một phần, PHẢI nói rõ nhóm Data model chỉ so
   các collection có trong file và nêu tên chúng, để dòng vắng mặt không bị đọc là "giống nhau".
   Lượt 3: dòng đó nằm dưới header của thẻ Data model; khi bộ lọc không còn dòng nào của Data model (thẻ không hiện) thì

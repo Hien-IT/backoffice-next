@@ -70,8 +70,9 @@ Both environments must still run the same Backoffice version and have the same l
 While the **Data model** group is ticked, the export page has **Collections of the data model**:
 
 - **Every collection** (the default): the file holds the whole data model.
-- **Only the chosen collections**: tick the collections to put in the file; the search filters by name. The file holds
-  only the collections, fields and relations of those collections. A system collection is in the list only when an
+- **Only the chosen collections**: tick the collections to put in the file; the search filters by name. Ticking or
+  unticking a folder does the same to every collection inside it, also the ones the search hides. The file holds only the
+  collections, fields and relations of those collections. A system collection is in the list only when an
   admin added a field to it (marked **custom fields**).
 
 When a chosen collection uses one that is not chosen (the other side of a relation, a junction collection, the folder

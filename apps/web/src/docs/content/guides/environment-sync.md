@@ -67,8 +67,9 @@ Backoffice và cùng danh sách migration.
 Khi nhóm **Data model** được tick, trang xuất có mục **Collection của Data model**:
 
 - **Mọi collection** (mặc định): file chứa cả data model.
-- **Chỉ các collection đã chọn**: tick các collection cần đưa vào file; ô tìm lọc theo tên. File chỉ có collection,
-  field và relation của các collection đó. Collection hệ thống chỉ có trong danh sách khi admin đã thêm field cho nó
+- **Chỉ các collection đã chọn**: tick các collection cần đưa vào file; ô tìm lọc theo tên. Tick hay bỏ tick một thư mục
+  thì mọi collection bên trong theo cùng, kể cả mục ô tìm đang ẩn. File chỉ có collection, field và relation của các
+  collection đó. Collection hệ thống chỉ có trong danh sách khi admin đã thêm field cho nó
   (ghi **field tự thêm**).
 
 Nếu một collection đã chọn dùng một collection chưa chọn (phía kia của một relation, collection nối, thư mục chứa nó),
