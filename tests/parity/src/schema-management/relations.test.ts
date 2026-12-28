@@ -184,7 +184,12 @@ describe('m2o and o2m (FR-030, FR-031, FR-023)', () => {
 				relation({ collection: A, field: 'code', related_collection: B }),
 				{ method: 'POST', path: `/items/${A}`, body: { orphan: 999 } },
 				relation({ collection: A, field: 'orphan', related_collection: B }),
-				{ method: 'PATCH', path: `/relations/${A}/code`, body: { meta: {} } },
+				// The whole relation: SQLite takes a foreign key on a string field, so a body with `meta` alone differs (D-249.1)
+				{
+					method: 'PATCH',
+					path: `/relations/${A}/code`,
+					body: { collection: A, field: 'code', related_collection: B, schema: {}, meta: {} },
+				},
 				{ method: 'DELETE', path: `/relations/${A}/code` },
 				{ method: 'DELETE', path: `/relations/nope/b` },
 			],
