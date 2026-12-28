@@ -322,7 +322,7 @@ Làm theo thứ tự. Mỗi dòng là một lần `/speckit.specify`.
 | 043 | Ba layout riêng của Backoffice cho Content: Tree, Timeline, Spreadsheet (không đổi API, DB; preset dùng chung với Directus); chỉ Backoffice (ba lượt viết xong: Tree 2026-12-23, Timeline và Spreadsheet 2026-12-24) | 013, 014, 018, 020, 022, 025, 030, 033 | FE |
 | 044 | Ba toán tử filter không phân biệt hoa thường `_ieq`, `_nieq`, `_nicontains` (/items, /graphql, bộ lọc của Content; không DDL); theo Directus 12 (soạn 2026-12-29, chủ dự án chọn làm, chưa chạy specify; D-250) | 004, 005, 011, 014, 023, 028, 033 | BE, FE |
 | 045 | Danh sách Flows: nhân bản flow, ô tìm kiếm, tên flow dịch được bằng `$t:` (chỉ web, không DDL, không đổi API); theo Directus 12 (soạn 2026-12-29, chủ dự án chọn làm, chưa chạy specify; D-251, recipe Q-66) | 017, 033 | FE |
-| 046 | Hành động mặc định của nút Save ở trang item (cột `bo_default_save_action`, migration riêng của Backoffice); theo Directus 12 (soạn 2026-12-29, chủ dự án chọn làm, chưa chạy specify; nơi lưu cài đặt chưa chốt; D-252, recipe Q-67) | 014, 016, 021, 022, 032, 033 | BE, FE |
+| 046 | Hành động mặc định của nút Save ở trang item (cột `directus_settings.bo_default_save_action`, migration riêng của Backoffice); theo Directus 12 (soạn 2026-12-29, chủ dự án chọn làm, chưa chạy specify; chủ dự án chốt cùng ngày: cài đặt cho cả dự án; D-252, recipe Q-67) | 014, 016, 021, 022, 032, 033 | BE, FE |
 
 **Mẹo:** API mới giống hệt Directus, nên FE (012–018) có thể bắt đầu ngay, trỏ vào Directus thật. Khi BE xong thì đổi
 URL sang NestJS. Hai mảng chạy song song được.
@@ -377,8 +377,8 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
   044 thêm một gạch đầu dòng vào Q-7, 045 = Q-66, 046 = Q-67 (Q-65 là số cuối trong repo). Sau ba feature mã D kế tiếp
   là D-253, recipe kế tiếp Q-68; trước khi chạy `/speckit.specify` kiểm lại mã cuối trong repo, nếu repo đã dùng tới các
   mã này thì đổi mã D và số Q trong các khối lệnh. Câu hỏi chủ dự án cần trả lời nằm ở bảng "Câu hỏi chủ dự án" của từng
-  file; riêng 046, nơi lưu cài đặt (dự án, collection hay user) chưa chốt và quyết định cả migration. Đã kiểm với Spec
-  Kit 1.5.0.
+  file; riêng 046, chủ dự án chốt ngày 2026-12-29 nơi lưu cài đặt: cả dự án (`directus_settings.bo_default_save_action`,
+  sửa ở Settings > Project), không theo collection hay user. Đã kiểm với Spec Kit 1.5.0.
 
 Mỗi feature có một file riêng trong `docs/speckit/` (tách khỏi file này ngày 2026-12-05, nội dung giữ nguyên). Feature mới
 thêm file `docs/speckit/<số>-<tên thư mục spec>.md` và một dòng ở danh sách dưới.
