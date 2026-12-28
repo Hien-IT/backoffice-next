@@ -1053,4 +1053,11 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'Insights variables are kept per dashboard: each dashboard has the default and the value of its own variable panels. Directus keeps one map for every dashboard, so a key used in two dashboards has one value and the default of the panel that comes last. Web app only, values live in the page; no API, database or saved value change.',
 	},
+	{
+		id: 'D-246',
+		feature: '003',
+		kind: 'doc',
+		reason:
+			'The enforce_tfa claim of an access token covers the policies of GET /policies/me/globals (attached to the user, parent roles, IP filter); Directus reads only those of the role of the user. Tested per app in src/auth/tfa.test.ts.',
+	},
 ];

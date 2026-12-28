@@ -19,6 +19,7 @@ import { DEFAULT_AUTH_PROVIDER } from '../constants.js';
 import getDatabase from '../database/index.js';
 import emitter from '../emitter.js';
 import { fetchRolesTree } from '../permissions/lib/fetch-roles-tree.js';
+import { fetchAccountabilityPolicyGlobals } from '../permissions/modules/fetch-accountability-policy-globals/fetch-accountability-policy-globals.js';
 import { fetchGlobalAccess } from '../permissions/modules/fetch-global-access/fetch-global-access.js';
 import { createRateLimiter, RateLimiterRes } from '../rate-limiter.js';
 import type { RateLimiterAbstract } from 'rate-limiter-flexible';
@@ -302,10 +303,8 @@ export class AuthenticationService {
 
 		const roles = await fetchRolesTree(user.role, { knex: this.knex });
 
-		const globalAccess = await fetchGlobalAccess(
-			{ roles, user: user.id, ip: this.accountability?.ip ?? null },
-			{ knex: this.knex },
-		);
+		const access = { roles, user: user.id, ip: this.accountability?.ip ?? null };
+		const globalAccess = await fetchGlobalAccess(access, { knex: this.knex });
 
 		const tokenPayload: DirectusTokenPayload = {
 			id: user.id,
@@ -314,23 +313,16 @@ export class AuthenticationService {
 			admin_access: globalAccess.admin,
 		};
 
-		// Add role-based enforcement to token payload for users who need to set up 2FA
+		// Backoffice (spec 003, D-246): the policies of GET /policies/me/globals (attached to the user, parent roles, IP
+		// filter), so the claim and the app agree; DR 11 reads only those of the user's own role.
 		// Backoffice (spec 029, D-207.3): not for a passkey login (two factors already).
 		if (!options.passkey && !user.tfa_secret) {
-			// Check if user has role-based enforcement
-			const roleEnforcement = await this.knex
-				.select('directus_policies.enforce_tfa')
-				.from('directus_users')
-				.leftJoin('directus_roles', 'directus_users.role', 'directus_roles.id')
-				.leftJoin('directus_access', 'directus_roles.id', 'directus_access.role')
-				.leftJoin('directus_policies', 'directus_access.policy', 'directus_policies.id')
-				.where('directus_users.id', user.id)
-				.where('directus_policies.enforce_tfa', true)
-				.first();
+			const { enforce_tfa } = await fetchAccountabilityPolicyGlobals(
+				{ ...access, ...globalAccess },
+				{ knex: this.knex, schema: this.schema },
+			);
 
-			if (roleEnforcement) {
-				tokenPayload.enforce_tfa = true;
-			}
+			if (enforce_tfa) tokenPayload.enforce_tfa = true;
 		}
 
 		const refreshToken = nanoid(64);

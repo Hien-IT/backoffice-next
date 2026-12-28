@@ -6,6 +6,7 @@ import { createTracker, MockClient, type Tracker } from 'knex-mock-client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, type MockedFunction, vi } from 'vitest';
 import { getAuthProvider } from '../auth.js';
 import emitter from '../emitter.js';
+import { fetchRolesTree } from '../permissions/lib/fetch-roles-tree.js';
 import { stall } from '../utils/stall.js';
 import { ActivityService } from './activity.service.js';
 import { AuthenticationService } from './authentication.service.js';
@@ -70,6 +71,11 @@ vi.mock('../permissions/lib/fetch-roles-tree.js', () => ({
 
 vi.mock('../permissions/modules/fetch-global-access/fetch-global-access.js', () => ({
 	fetchGlobalAccess: vi.fn().mockResolvedValue({ app: false, admin: false }),
+}));
+
+const globals = vi.hoisted(() => vi.fn().mockResolvedValue({ enforce_tfa: false }));
+vi.mock('../permissions/modules/fetch-accountability-policy-globals/fetch-accountability-policy-globals.js', () => ({
+	fetchAccountabilityPolicyGlobals: globals,
 }));
 
 vi.mock('../utils/get-secret.js', () => ({
@@ -494,7 +500,8 @@ describe('Integration Tests', () => {
 				setupHappyPathTracker();
 				await service.login('default', credentials);
 
-				expect(tracker.history.select).toHaveLength(2);
+				// The user row; the enforce_tfa lookup goes through the mocked policy globals (D-246).
+				expect(tracker.history.select).toHaveLength(1);
 				expect(tracker.history.insert).toHaveLength(1);
 				expect(tracker.history.delete).toHaveLength(1);
 				expect(tracker.history.update).toHaveLength(1);
@@ -581,6 +588,33 @@ describe('Integration Tests', () => {
 					expect.anything(),
 				);
 				expect(mockRateLimiter.set).toHaveBeenCalledWith(mockUser.id, 0, 0);
+			});
+
+			// Backoffice (spec 003, D-246): the claim takes the policies /policies/me/globals takes, not only the role's.
+			it('password: enforce_tfa of the policy globals goes in the token, not looked up once TFA is on', async () => {
+				const jwt = (await import('jsonwebtoken')).default;
+				const claims = () => vi.mocked(jwt.sign).mock.calls.at(-1)![0];
+				tracker.on.insert('directus_sessions').response([1]);
+				tracker.on.delete('directus_sessions').response(1);
+				tracker.on.update('directus_users').response([1]);
+				vi.mocked(fetchRolesTree).mockResolvedValueOnce(['parent', 'child']);
+				globals.mockResolvedValueOnce({ enforce_tfa: true });
+
+				await service.finishLogin({ ...mockUser, tfa_secret: null } as any, {}, finishOptions());
+				expect(claims()).toHaveProperty('enforce_tfa', true);
+				expect(globals).toHaveBeenCalledWith(
+					expect.objectContaining({ user: mockUser.id, roles: ['parent', 'child'] }),
+					expect.anything(),
+				);
+
+				await service.finishLogin({ ...mockUser, tfa_secret: null } as any, {}, finishOptions());
+				expect(claims()).not.toHaveProperty('enforce_tfa');
+
+				globals.mockClear();
+				vi.spyOn(TFAService.prototype, 'verifyOTP').mockResolvedValue(true);
+				await service.finishLogin({ ...mockUser, tfa_secret: 'x' } as any, {}, finishOptions({ otp: '123456' }));
+				expect(claims()).not.toHaveProperty('enforce_tfa');
+				expect(globals).not.toHaveBeenCalled();
 			});
 
 			it('password: tfa_secret without otp is still InvalidOtpError', async () => {

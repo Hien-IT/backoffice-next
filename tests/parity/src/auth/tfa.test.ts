@@ -120,6 +120,31 @@ describe('TFA', () => {
 		expect(decodeJwt((result.backoffice.json as any).data.access_token)).toMatchObject({ enforce_tfa: true });
 	});
 
+	// D-246: the claim covers the policies GET /policies/me/globals covers; Directus reads only those of the user's role.
+	it('US5.7: enforce_tfa of a policy attached to the user, or to a parent role: claim at the new app only', async () => {
+		const claim = async (url: string, user: User) => decodeJwt(await tokenAt(url, user))?.['enforce_tfa'];
+		const plain = await createUser('tfa-plain', { role: await createRole('parity-tfa-plain', { app: true }) });
+		const attached = await createUser('tfa-user-policy');
+		const parent = await createRole('parity-tfa-parent', { enforceTfa: true });
+		const child = await directusRequest('POST', '/roles', { name: 'parity-tfa-child', icon: 'person', parent });
+		const policy = await directusRequest('POST', '/policies', { name: 'parity-tfa-user policy', enforce_tfa: true });
+
+		try {
+			await directusRequest('POST', '/access', { user: attached.id, policy: policy.data.id });
+			const inherited = await createUser('tfa-inherited', { role: child.data.id });
+
+			for (const user of [attached, inherited]) {
+				expect(await claim(process.env['DIRECTUS_URL']!, user)).toBeUndefined();
+				expect(await claim(process.env['BACKOFFICE_URL']!, user)).toBe(true);
+			}
+
+			expect(await claim(process.env['BACKOFFICE_URL']!, plain)).toBeUndefined();
+		} finally {
+			await directusRequest('DELETE', `/policies/${policy.data.id}`);
+			await directusRequest('DELETE', `/roles/${child.data.id}`);
+		}
+	});
+
 	it.each(['/users/me/tfa/enable', '/users/me/tfa/disable', `/users/00000000-0000-4000-8000-000000000000/tfa/disable`])(
 		'US5.6: POST %s without a token: 401 at both apps (built by feature 004, D-09.10 removed)',
 		async (path) => {

@@ -255,7 +255,8 @@ TFA nhận claim `enforce_tfa: true`.
    user SSO gọi generate (không cần `password`), **When** gọi `POST /users/me/tfa/generate`, **Then** cho cùng kết
    quả (status, mã lỗi, message) như Directus.
 5. **Given** user chưa bật TFA và thuộc ít nhất một policy có `enforce_tfa: true` (qua role), **When** đăng nhập,
-   **Then** access token có `enforce_tfa: true`, giống Directus.
+   **Then** access token có `enforce_tfa: true`, giống Directus. Policy gắn thẳng vào user hoặc vào role cha cũng tính
+   (D-246, khác Directus).
 6. **Given** feature 005 chưa xong, **When** gọi `POST /users/me/tfa/enable`, `POST /users/me/tfa/disable` hoặc
    `POST /users/:pk/tfa/disable` ở app mới, **Then** trả `404 ROUTE_NOT_FOUND` như các route `/users` chưa làm (D-09.10).
 
@@ -427,8 +428,8 @@ contract đó phải khớp nhau.
 
 - **FR-010**: Access token PHẢI là JWT ký bằng `SECRET` với cùng thuật toán (HS256, mặc định của `jsonwebtoken`), issuer `directus`, thời hạn
   `ACCESS_TOKEN_TTL` (hoặc `SESSION_COOKIE_TTL` ở chế độ `session`), và đúng các claim của Directus: `id`, `role`,
-  `app_access`, `admin_access`, `enforce_tfa` (chỉ khi user chưa bật TFA và một policy gắn với role của user có
-  `enforce_tfa: true`, đúng truy vấn của Directus), `session` (chế độ `session`), `share` (session của share). `app_access`
+  `app_access`, `admin_access`, `enforce_tfa` (chỉ khi user chưa bật TFA và một policy áp dụng cho user có
+  `enforce_tfa: true`; cùng tập policy với `GET /policies/me/globals` từ 2026-12-29, D-246), `session` (chế độ `session`), `share` (session của share). `app_access`
   và `admin_access` PHẢI tính từ cây role và mọi policy áp dụng cho user, lọc theo IP (`ip_access`), giống
   `fetchRolesTree` và `fetchGlobalAccess`. `expires` trong response là số mili giây của TTL.
 - **FR-011**: Khi `SECRET` không đặt, app mới PHẢI sinh secret ngẫu nhiên cho từng process như Directus và giữ cảnh
@@ -671,6 +672,7 @@ Khác biệt mới:
 | D-25 | Issuer trong `otpauth_url` khi `project_name` trống | `Directus` | `Backoffice` | Nguyên tắc IX (nhãn issuer TFA được liệt kê) | đổi thương hiệu | — |
 | D-09.10 | `POST /users/me/tfa/enable`, `POST /users/me/tfa/disable`, `POST /users/:pk/tfa/disable` | Bật, tắt TFA (kiểm quyền qua `ItemsService`) | `404 ROUTE_NOT_FOUND` | Cần kiểm quyền và revision theo quyền đọc (004, sửa từ 005 theo spec 004), Clarifications | ngoài phạm vi (tạm thời) | 004 |
 | D-26 | Event `auth.login`, `auth.jwt`, `auth.create`, `auth.update`, `authenticate` (filter và action) | Phát cho extension và flow | Không phát; từ feature 005 phát như Directus, chỉ còn flow theo event chưa chạy (thu hẹp ở 005) | Extension ngoài phạm vi (Nguyên tắc XI); flow theo event thuộc feature 009 | ngoài phạm vi (flow: tạm thời) | 009 |
+| D-246 | Claim `enforce_tfa` của access token khi đăng nhập | Chỉ tính policy gắn với role trực tiếp của user: policy gắn thẳng vào user hoặc vào role cha bị bỏ sót, và `ip_access` của policy không được xét. `GET /policies/me/globals` tính đủ, nên claim và app nói khác nhau; đăng nhập SSO của user đó không chuyển tới `/admin/tfa-setup` | Claim lấy từ `fetchAccountabilityPolicyGlobals`, cùng tập policy với `GET /policies/me/globals`: policy của user, của cả cây role, lọc theo IP (user không có role: policy của Public). Đăng nhập bằng passkey và user đã bật TFA vẫn không có claim (D-207.3) | Chủ dự án 2026-12-29 ("vá Claim TFA bỏ sót policy (#28176)"); Directus 12 đã sửa (PR 28176), viết lại theo hành vi, không chép code | đổi của chủ dự án | — |
 
 **Cần xác nhận** (tên chưa chắc có ảnh hưởng luồng hay không, đang giữ nguyên):
 
