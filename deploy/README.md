@@ -186,6 +186,21 @@ mới cho admin. Extension endpoint tên `api` không gọi được khi cờ b�
 balancer (`proxy_read_timeout 300s` ở `deploy/compose/lb`) thì người gọi mất kết nối trước. Directus chạy cạnh không đọc
 biến này và trả 404 cho các route đó.
 
+**Role database.** Ở production, `DB_USER` nên là một role Postgres không phải superuser nhưng là chủ của database. Câu SQL
+của endpoint chạy bằng role này, nên với superuser nó đọc được file của máy database (`pg_read_file`) và catalog của
+server; danh sách tên bị từ chối khi lưu chỉ là chốt chống sơ suất. `deploy/compose` là cấu hình cho máy dev: `DB_USER` ở
+đó là `POSTGRES_USER`, tức superuser. Tạo role và database trước lần chạy đầu, bằng tài khoản quản trị:
+
+```sql
+CREATE ROLE backoffice LOGIN PASSWORD '<mật khẩu>';
+CREATE DATABASE backoffice OWNER backoffice;
+```
+
+Đo trên Postgres 16: role này bị từ chối `pg_read_file` và `SET ROLE` sang superuser, và vẫn tự tạo được `pg_trgm` (index
+của collection). PostGIS (field geometry) thì superuser phải chạy `CREATE EXTENSION postgis;` một lần trong database đó.
+Database đang chạy bằng superuser thì phải đổi chủ của database, schema và mọi bảng, sequence sang role mới trước khi đổi
+`DB_USER`; Directus dùng chung `DB_USER` nên đổi cùng lúc.
+
 ## Extensions (spec 020)
 
 Backoffice nạp cùng extension đã build cho Directus 11.17.4 (trừ `theme`): hook, endpoint, operation chạy trong API mới,

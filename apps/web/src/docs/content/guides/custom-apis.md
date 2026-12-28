@@ -134,7 +134,9 @@ cũng bị từ chối; nối tới bảng người dùng để lấy tên, emai
 - Rate limiter sẵn có tắt mặc định (`RATE_LIMITER_ENABLED`); muốn giới hạn số lần gọi thì người vận hành phải bật.
 - Extension endpoint tên `api` không gọi được khi tính năng bật.
 - Việc chặn bảng và cột bí mật là chốt chống sơ suất, không phải ranh giới cứng: một câu SQL động hay một view vẫn có thể
-  đọc được.
+  đọc được. Câu trả cả dòng của bảng người dùng hoặc bảng share mà không viết `*` hay tên cột cũng lưu được và trả cả
+  hash mật khẩu, token: trên PostgreSQL là `to_jsonb(u)`, `row_to_json(u)`, `u::text` hay `select u`. Với hai bảng này,
+  luôn nêu tên từng cột cần lấy.
 - Trên PostgreSQL, các tên chỉ superuser của database dùng được bị từ chối khi lưu, cả khi nằm trong chuỗi hay chú
   thích: hàm đọc file của máy chủ (`pg_read_file`, `pg_ls_dir`, `lo_import` và các hàm cùng loại), hàm quản trị máy
   chủ, catalog chứa mật khẩu của role (`pg_authid`, `pg_shadow`), `set_config`, hàm chạy SQL từ một chuỗi

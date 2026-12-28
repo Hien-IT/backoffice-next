@@ -141,7 +141,9 @@ two-factor secret, `auth_data`) is refused too; joining the users table to read 
 - The built-in rate limiter is off by default (`RATE_LIMITER_ENABLED`); the operator turns it on to limit calls.
 - An extension endpoint named `api` cannot be called while the feature is on.
 - Blocking secret tables and columns is a guard against mistakes, not a security boundary: dynamic SQL or a view can
-  still read them.
+  still read them. A statement that returns a whole row of the users table or the shares table without a `*` or a column
+  name is saved too, and returns password hashes and tokens: on PostgreSQL `to_jsonb(u)`, `row_to_json(u)`, `u::text` or
+  `select u`. With these two tables, always name each column you need.
 - On PostgreSQL, names that only a database superuser may use are refused when you save, also inside a string or a
   comment: server file functions (`pg_read_file`, `pg_ls_dir`, `lo_import` and the like), server administration
   functions, the catalogs with role passwords (`pg_authid`, `pg_shadow`), `set_config`, functions that run SQL from a

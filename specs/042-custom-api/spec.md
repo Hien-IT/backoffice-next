@@ -614,6 +614,9 @@ Chủ dự án chấp nhận 2026-12-19.
   chuỗi trong một hàm chạy SQL động, hay một view do người khác tạo]. Đo 2026-12-19 (research M-7): trong transaction chỉ
   đọc, Postgres từ chối CTE ghi và `query_to_xml('delete …')`; MySQL ghi được file bằng `select … into outfile` vào thư
   mục `secure_file_priv` của máy database (FR-042 cấm cụm này khi lưu; câu bọc của GET làm nó lỗi cú pháp).
+  Đo 2026-12-29 (T126): câu đọc cả dòng mà không viết `*` hay tên cột (`to_jsonb(u)`, `row_to_json(u)`, `u::text`,
+  `select u` với `directus_users u`) qua kiểm khi lưu và trên Postgres 16 trả mọi cột, gồm `password`. Chủ dự án chọn
+  ghi vào Giới hạn của trang hướng dẫn, không chặn thêm.
 - **G-7**: Ở môi trường `MARKETPLACE_TRUST=sandbox`, đây là mức quyền mới cho admin (đọc ghi thẳng database); vì vậy
   tính năng tắt mặc định.
 - **G-8**: Thay đổi định nghĩa tới replica khác qua thông báo giữa các replica; khi một thông báo bị mất, endpoint vừa
@@ -733,8 +736,11 @@ không dependency mới:
   40 lời gọi xong sau 32 giây. Còn lại: pool riêng đầy thì lời gọi Custom API khác phải chờ (đo: 30,9 giây); SQLite
   dùng pool chính; mỗi instance mở tới `DB_POOL__MAX` + mức này connection.
 
-Chưa sửa, chủ dự án chưa quyết: đổi role database của compose sang role không phải superuser, blocklist không thấy
-`to_jsonb(u)`, `u::text` (G-6).
+Hai điểm còn lại, chủ dự án quyết 2026-12-29 ("A2, B1", T126):
+
+- Q: Đổi role database của compose sang role không phải superuser? → A: Không. Compose giữ nguyên; `deploy/README.md`
+  mục "Custom API" khuyên production dùng role không phải superuser, kèm lệnh tạo.
+- Q: Blocklist chặn thêm `to_jsonb(u)`, `u::text`? → A: Không. Ghi vào Giới hạn của trang hướng dẫn (G-6).
 
 ### Session 2026-12-19
 
