@@ -110,7 +110,9 @@ test('FR-051: the collections a ticked one uses are named and added in one step,
 	wrapper = mountPicker(['invoices']);
 	// The other side of its relation, the junction that points at it, its folder; not the system collection.
 	const notice = wrapper.get('[data-testid="sync-related"]');
-	expect(notice.text()).toContain('also use: customers, invoices_tags, shop.');
+	expect(notice.text()).toContain(
+		'also use: customers (linked to invoices), invoices_tags (linked to invoices), shop (linked to invoices).',
+	);
 	expect(notice.text()).not.toContain('directus_users');
 	expect(wrapper.props('modelValue')).toEqual(['invoices']);
 
@@ -119,4 +121,22 @@ test('FR-051: the collections a ticked one uses are named and added in one step,
 	// The junction is ticked now: its other side is the next one named.
 	expect(wrapper.get('[data-testid="sync-related"]').text()).toContain('tags');
 	expect(wrapper.get('[data-testid="sync-related"] button').text()).toBe('Add 1 collection');
+});
+
+// Owner 2026-12-29: unticking a folder left the notice, because of ticked collections the list had scrolled away.
+test('the notice names the ticked collections behind it, three at most; "Deselect All" clears the ticks and the notice', async () => {
+	useRelationsStore().relations = ['orders', 'invoices', 'invoices_tags', 'tags'].map(
+		(collection) => ({ collection, field: 'customer', related_collection: 'customers', meta: null }) as never,
+	);
+	wrapper = mountPicker(['shop', 'invoices_tags', 'invoices', 'orders', 'tags']);
+	expect(wrapper.get('[data-testid="sync-related"]').text()).toMatch(
+		/also use: customers \(linked to \w+, \w+, \w+ and 1 more\)\./,
+	);
+
+	const clear = wrapper.findAll('button').find((button) => button.text() === 'Deselect All')!;
+	await clear.trigger('click');
+	expect(wrapper.props('modelValue')).toEqual([]);
+	expect(wrapper.get('[data-testid="sync-picked"]').text()).toBe('0 of 7 chosen');
+	expect(wrapper.find('[data-testid="sync-related"]').exists()).toBe(false);
+	expect(clear.attributes('disabled')).toBeDefined();
 });

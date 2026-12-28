@@ -193,6 +193,8 @@ Spec: FR-046, FR-051, FR-052; task T101–T111 (`tasks.md` Phase 14, lượt 3).
   thụt lề như ở đó. Collection hệ thống có field tự thêm đứng cuối, kèm chữ "field tự thêm"; chủ dự án 2026-12-25:
   chỉ khi nó có field có dòng `directus_fields` riêng, không phải field hệ thống và tên không bắt đầu bằng `bo_`. Ô
   tìm không khớp gì thì hiện `no_results`. Khi dựng: hàng đầu nằm ngoài vùng cuộn (nên luôn đứng yên) thay cho `sticky`.
+- Sửa 2026-12-29: sau dòng "Đã chọn n / m" có nút ghost `sm` `deselect_all` (chuỗi có sẵn), disabled khi chưa tick gì;
+  trong thông báo dưới khối, mỗi tên viết theo `sync_export_related_by` ("counters (liên kết với tickets)").
 - Dưới khối: khi có collection liên quan chưa chọn (FR-051), một `BoNotice type="info"` nêu tên chúng và nút secondary
   `sm` "Thêm n collection". Danh sách liên quan tính ở trình duyệt từ relations store: `related_collection` của relation
   thuộc collection đã chọn, `collection` của relation trỏ tới collection đã chọn (phía một-nhiều, collection nối), và

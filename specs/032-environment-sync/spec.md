@@ -676,7 +676,9 @@ Yêu cầu:
   câu cũ.
 - **FR-051**: Trang xuất PHẢI nêu tên các collection chưa tick mà các collection đã tick dựa vào (collection liên
   quan của relation, collection nối của quan hệ nhiều-nhiều, thư mục) và cho thêm tất cả bằng một thao tác. Không tự
-  tick (quyết định 2).
+  tick (quyết định 2). Sửa 2026-12-29 (chủ dự án: "tắt hết vẫn còn hiện thông báo này", lúc đó còn 12 collection tick
+  ngoài vùng nhìn thấy): mỗi tên kèm các collection đã tick liên kết với nó (nhiều nhất ba tên, sau đó "và n collection
+  khác"), và cạnh số đã chọn có nút bỏ chọn tất cả.
 - **FR-052**: Trang đồng bộ, sau khi so sánh với một file có data model một phần, PHẢI nói rõ nhóm Data model chỉ so
   các collection có trong file và nêu tên chúng, để dòng vắng mặt không bị đọc là "giống nhau".
   Lượt 3: dòng đó nằm dưới header của thẻ Data model; khi bộ lọc không còn dòng nào của Data model (thẻ không hiện) thì

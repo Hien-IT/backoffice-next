@@ -72,7 +72,9 @@ Khi nhóm **Data model** được tick, trang xuất có mục **Collection củ
   (ghi **field tự thêm**).
 
 Nếu một collection đã chọn dùng một collection chưa chọn (phía kia của một relation, collection nối, thư mục chứa nó),
-trang nêu tên các collection đó kèm nút **Thêm n collection**. Trang không tự tick.
+trang nêu tên các collection đó, mỗi tên kèm các collection đã chọn liên kết với nó, và có nút **Thêm n collection**.
+Trang không tự tick. Thông báo tính theo mọi collection đang tick, kể cả những mục đã cuộn khỏi danh sách; nút
+**Bỏ chọn tất cả** cạnh số đã chọn bỏ hết các ô tick.
 
 Ở môi trường đích, một file như vậy chỉ so các collection có trong file; thẻ **Data model** ghi tên các collection đó.
 Collection khác của đích không hiện thành dòng "chỉ ở đây", nên không bị tick xóa nhầm. Một dòng cần một collection

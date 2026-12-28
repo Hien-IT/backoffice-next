@@ -78,29 +78,52 @@ const shown = computed(() => {
 	return entries.value.filter((entry) => entry.name.toLowerCase().includes(text));
 });
 
-/** FR-051: what the ticked collections use and is not ticked: the other side of a relation, a junction, a folder. */
+/**
+ * FR-051: what the ticked collections use and is not ticked: the other side of a relation, a junction, a folder; each
+ * with the ticked ones that use it, which the list may have scrolled away (owner 2026-12-29).
+ */
 const related = computed(() => {
 	const ticked = new Set(picked.value);
-	const out = new Set<string>();
+	const users = new Map<string, Set<string>>();
+
+	const use = (name: string, by: string) => {
+		if (ticked.has(by) && !ticked.has(name)) users.set(name, (users.get(name) ?? new Set()).add(by));
+	};
 
 	for (const relation of relationsStore.relations) {
 		const others = [relation.related_collection, ...(relation.meta?.one_allowed_collections ?? [])].filter(
 			(name): name is string => typeof name === 'string',
 		);
-		if (ticked.has(relation.collection)) others.forEach((name) => out.add(name));
-		if (others.some((name) => ticked.has(name))) out.add(relation.collection);
+
+		for (const other of others) {
+			use(other, relation.collection);
+			use(relation.collection, other);
+		}
 	}
 
 	for (const name of ticked) {
 		const group = collectionsStore.getCollection(name)?.meta?.group;
-		if (group) out.add(group);
+		if (group) use(group, name);
 	}
 
 	// A system collection is in every environment already (FR-050), whatever fields an admin added to it.
 	return entries.value
-		.filter((entry) => !entry.custom && out.has(entry.name) && !ticked.has(entry.name))
-		.map((entry) => entry.name);
+		.filter((entry) => !entry.custom && users.has(entry.name))
+		.map((entry) => ({ name: entry.name, by: [...users.get(entry.name)!] }));
 });
+
+const relatedNames = computed(() =>
+	related.value
+		.map(({ name, by }) => {
+			const names = by.slice(0, 3).join(', ');
+			const more = by.length - 3;
+			return t('sync_export_related_by', {
+				name,
+				by: more > 0 ? t('sync_schema_scope_more', { names, count: more }) : names,
+			});
+		})
+		.join(', '),
+);
 
 function set(names: Iterable<string>) {
 	const next = new Set(names);
@@ -149,6 +172,9 @@ function toggle(name: string, on: boolean | null) {
 					<p class="m-0 text-theme-xs text-gray-500 dark:text-gray-400" aria-live="polite" data-testid="sync-picked">
 						{{ t('sync_export_collections_count', { selected: picked.length, total: entries.length }) }}
 					</p>
+					<BoButton variant="ghost" size="sm" :disabled="disabled || picked.length === 0" @click="set([])">
+						{{ t('deselect_all') }}
+					</BoButton>
 				</div>
 
 				<ul class="custom-scrollbar m-0 max-h-80 list-none overflow-y-auto p-0 py-1">
@@ -182,8 +208,14 @@ function toggle(name: string, on: boolean | null) {
 			</div>
 
 			<BoNotice v-if="related.length > 0" type="info" data-testid="sync-related">
-				<p class="m-0 wrap-anywhere">{{ t('sync_export_related', { names: related.join(', ') }) }}</p>
-				<BoButton class="mt-2" variant="secondary" size="sm" :disabled="disabled" @click="set([...picked, ...related])">
+				<p class="m-0 wrap-anywhere">{{ t('sync_export_related', { names: relatedNames }) }}</p>
+				<BoButton
+					class="mt-2"
+					variant="secondary"
+					size="sm"
+					:disabled="disabled"
+					@click="set([...picked, ...related.map(({ name }) => name)])"
+				>
 					{{ t('sync_export_related_add', { count: related.length }, related.length) }}
 				</BoButton>
 			</BoNotice>

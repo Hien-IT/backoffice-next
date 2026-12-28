@@ -2254,8 +2254,9 @@ components only, no new color pair.
   `sync_export_collections_some`, two columns.
 - With the second choice, a bordered block (`rounded-xl border border-gray-200 dark:border-gray-800`, `role="group"`
   labelled by the radio label). Its head row (`border-b`, outside the scroll area, so it stays in place): a BoInput
-  `type="search"` `sync_export_collections_search` (`max-w-xs`) and the count `sync_export_collections_count`
-  (`text-theme-xs text-gray-500`, `aria-live="polite"`). Under it the list scrolls (`max-h-80 overflow-y-auto
+  `type="search"` `sync_export_collections_search` (`max-w-xs`), the count `sync_export_collections_count`
+  (`text-theme-xs text-gray-500`, `aria-live="polite"`) and, since 2026-12-29, a ghost `sm` BoButton `deselect_all`
+  (disabled with nothing ticked). Under it the list scrolls (`max-h-80 overflow-y-auto
   custom-scrollbar`): one BoCheckbox per collection in the order of the Data Model tree, a collection inside a folder
   indented 1.25rem per level, with the collection icon (`sm`, gray-500) and its key in `font-mono text-xs
   wrap-anywhere`. System collections with a field an admin added come last with `sync_export_collections_custom_fields`
@@ -2263,7 +2264,9 @@ components only, no new color pair.
   Backoffice is not listed (owner 2026-12-25). A search without a match shows `no_results`.
 - Under the block, while a chosen collection uses one that is not chosen (the other side of a relation, a junction
   collection, its folder): an info BoNotice `sync_export_related` naming them, with a secondary `sm` BoButton
-  `sync_export_related_add`. Nothing is ticked on its own.
+  `sync_export_related_add`. Nothing is ticked on its own. Each name carries the ticked collections linked to it
+  (`sync_export_related_by`, three at most, then `sync_schema_scope_more`): they may be scrolled out of the list
+  (owner 2026-12-29).
 - Export is disabled while the second choice has no collection ticked, and while the chosen names are too many for
   one request (a danger BoNotice `sync_export_collections_too_many`).
 - Sync page, after a comparison with such a file: one line under the header of the Data model card

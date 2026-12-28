@@ -75,7 +75,9 @@ While the **Data model** group is ticked, the export page has **Collections of t
   admin added a field to it (marked **custom fields**).
 
 When a chosen collection uses one that is not chosen (the other side of a relation, a junction collection, the folder
-it is in), the page names those collections next to an **Add n collections** button. The page ticks nothing on its own.
+it is in), the page names those collections, each with the chosen ones linked to it, next to an **Add n collections**
+button. The page ticks nothing on its own. The notice covers every ticked collection, also the ones scrolled out of the
+list; **Deselect All** next to the count clears every tick.
 
 In the target environment such a file compares only the collections in the file; the **Data model** card names them.
 The other collections of the target are not shown as "only here" rows, so they cannot be ticked for deletion by

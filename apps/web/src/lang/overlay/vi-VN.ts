@@ -350,6 +350,7 @@ export default {
 	sync_export_collections_too_many: 'Quá nhiều collection cho một lần xuất. Hãy chọn ít hơn, hoặc xuất mọi collection.',
 	sync_export_related:
 		'Các collection đã chọn còn dùng: {names}. Relation tới collection mà đích chưa có sẽ không áp dụng được ở đó.',
+	sync_export_related_by: '{name} (liên kết với {by})',
 	sync_export_related_add: 'Thêm {count} collection',
 	sync_schema_scope: 'Chỉ so các collection có trong file ({count}): {names}',
 	sync_schema_scope_more: '{names} và {count} collection khác',

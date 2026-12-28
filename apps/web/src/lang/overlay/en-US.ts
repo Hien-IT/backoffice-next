@@ -358,6 +358,7 @@ export default {
 	sync_export_collections_too_many: 'Too many collections for one export. Choose fewer, or export every collection.',
 	sync_export_related:
 		'The chosen collections also use: {names}. A relation to a collection the target does not have cannot be applied there.',
+	sync_export_related_by: '{name} (linked to {by})',
 	sync_export_related_add: 'Add 1 collection | Add {count} collections',
 	sync_schema_scope: 'Compared only the collections in the file ({count}): {names}',
 	sync_schema_scope_more: '{names} and {count} more',

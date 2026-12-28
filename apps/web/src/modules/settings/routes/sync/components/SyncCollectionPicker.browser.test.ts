@@ -11,6 +11,7 @@ import { useCollectionsStore } from '../../../../../stores/collections.ts';
 import { useFieldsStore } from '../../../../../stores/fields.ts';
 import { useRelationsStore } from '../../../../../stores/relations.ts';
 import '../../../../../styles/index.css';
+import { animationsDone } from '../../../../../test-utils/ui-invariants.ts';
 import SyncCollectionPicker from './SyncCollectionPicker.vue';
 
 enableAutoUnmount(afterEach);
@@ -64,6 +65,8 @@ test('no serious axe violation light and dark; Tab reaches a collection and Spac
 	expect(wrapper.get('[data-testid="sync-related"]').text()).toContain('customers');
 	expect(await violations(wrapper.element)).toEqual([]);
 	document.documentElement.classList.add('dark');
+	// BoButton colors have a transition: axe must read the final ones.
+	await animationsDone();
 	expect(await violations(wrapper.element)).toEqual([]);
 
 	// 20rem wide (a phone): the 60-character key wraps inside the list.
@@ -71,6 +74,8 @@ test('no serious axe violation light and dark; Tab reaches a collection and Spac
 	expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
 
 	(wrapper.get('input[type="search"]').element as HTMLElement).focus();
+	await userEvent.keyboard('{Tab}');
+	expect(document.activeElement?.textContent?.trim()).toBe('Deselect All');
 	await userEvent.keyboard('{Tab}');
 	expect(document.activeElement?.getAttribute('role')).toBe('checkbox');
 	await userEvent.keyboard(' ');
