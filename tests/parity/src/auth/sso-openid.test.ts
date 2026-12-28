@@ -125,6 +125,28 @@ describe.runIf(suite === 'full' && profileUrls('sso'))('OpenID provider (profile
 		expect(backoffice.callback.headers.location).toMatch(/\/admin\/tfa-setup\?redirect=%2Fadmin&provider=oidc$/);
 	});
 
+	it('D-246: enforce_tfa of a policy attached to the user: only the new app redirects to /admin/tfa-setup', async () => {
+		const pair = await idpUsers('oidc-tfa');
+		const policy = await directusRequest('POST', '/policies', { name: 'parity-sso-tfa policy', enforce_tfa: true });
+
+		try {
+			const transcripts = await scenario(sso(), async (ctx) => {
+				const sub = pair[ctx.app];
+				await finishSso(ctx.url, ctx.host, await flow(ctx, 'oidc', sub));
+				await directusRequest('POST', '/access', { user: (await userOf(sub)).id, policy: policy.data.id });
+				const started = await flow(ctx, 'oidc', sub, '?redirect=/admin');
+				return transcript(sub, '/auth/login/oidc/callback', await finishSso(ctx.url, ctx.host, started));
+			});
+
+			expect((transcripts.directus as any).callback.headers.location).toBe('/admin');
+			expect((transcripts.backoffice as any).callback.headers.location).toMatch(
+				/\/admin\/tfa-setup\?redirect=%2Fadmin&provider=oidc$/,
+			);
+		} finally {
+			await directusRequest('DELETE', `/policies/${policy.data.id}`);
+		}
+	});
+
 	it('SYNC_USER_INFO: a second login updates the user from the IdP (§7)', async () => {
 		const pair = await idpUsers('oidc-sync');
 

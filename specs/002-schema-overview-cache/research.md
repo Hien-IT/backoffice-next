@@ -31,6 +31,10 @@ hoặc chưa kiểm chứng thì ghi [Suy luận] hoặc [Chưa kiểm chứng].
   `schemaCache--done` qua `useBus()`; xóa khóa khi bộ đếm ≥ `CACHE_SCHEMA_MAX_ITERATIONS`; chờ tối đa
   `CACHE_SCHEMA_SYNC_TIMEOUT`; phát `{ schema }` và xóa khóa trong `finally`. Port
   `setMemorySchemaCache`/`getMemorySchemaCache` (`cache.ts:133-149`) và `utils/freeze-schema.ts`.
+  **Sửa 2026-12-29 (owner):** không còn port nguyên ở đoạn chờ: bộ đếm giờ nằm trong promise đăng ký, hết giờ thì hủy
+  listener rồi thử lại, nhận message thì hủy bộ đếm (FR-013). Trước đó mỗi lần hết giờ để lại một listener trên bus, sai
+  với hàng "Chờ" của contracts/redis.md §2. Test: `get-database-schema.test.ts` "each wait that times out takes its
+  listener off the bus".
 - **Rationale**: Clarify Q1 chốt làm đúng như Directus. Khi `CACHE_SCHEMA_FREEZE_ENABLED=false` (mặc định),
   `getMemorySchemaCache()` trả `cloneDeep` của schema ở mỗi lần gọi, tức mỗi request. Directus chịu cùng chi phí
   này, nên benchmark so sánh công bằng.

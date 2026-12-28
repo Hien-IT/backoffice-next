@@ -1058,6 +1058,6 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		feature: '003',
 		kind: 'doc',
 		reason:
-			'The enforce_tfa claim of an access token covers the policies of GET /policies/me/globals (attached to the user, parent roles, IP filter); Directus reads only those of the role of the user. Tested per app in src/auth/tfa.test.ts.',
+			'The enforce_tfa claim of an access token covers the policies of GET /policies/me/globals (attached to the user, parent roles, IP filter); Directus reads only those of the role of the user. Tested per app in src/auth/tfa.test.ts and src/auth/sso-openid.test.ts.',
 	},
 ];

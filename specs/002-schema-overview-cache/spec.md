@@ -251,7 +251,10 @@ Redis.
   của `directus/packages/memory`.
 - **FR-013**: Process chờ PHẢI dừng chờ sau `CACHE_SCHEMA_SYNC_TIMEOUT` mili giây (mặc định `10000`) và thử
   lại; sau 3 lần thử PHẢI báo lỗi với cùng message như Directus. Khi bộ đếm đạt
-  `CACHE_SCHEMA_MAX_ITERATIONS` (mặc định `100`) khóa PHẢI bị xóa, giống Directus.
+  `CACHE_SCHEMA_MAX_ITERATIONS` (mặc định `100`) khóa PHẢI bị xóa, giống Directus. Lượt chờ kết thúc bằng cách nào
+  (nhận message hay hết giờ) cũng PHẢI hủy đăng ký `schemaCache--done` của nó và hủy bộ đếm giờ (từ 2026-12-29, theo
+  hành vi của Directus 12, PR 28178; Directus 11.17.4 để listener lại trên bus tới message kế tiếp). Kết quả trả về không
+  đổi nên không có mã D.
 - **FR-014**: Khi `CACHE_SCHEMA=false`, mỗi lần cần schema app mới PHẢI dựng mới từ DB, không dùng cache,
   khóa hay message `schemaCache--done`.
 - **FR-015**: `CACHE_SCHEMA_FREEZE_ENABLED` (mặc định `false`) PHẢI có cùng tác dụng như Directus: bật thì trả

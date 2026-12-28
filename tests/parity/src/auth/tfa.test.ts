@@ -121,7 +121,7 @@ describe('TFA', () => {
 	});
 
 	// D-246: the claim covers the policies GET /policies/me/globals covers; Directus reads only those of the user's role.
-	it('US5.7: enforce_tfa of a policy attached to the user, or to a parent role: claim at the new app only', async () => {
+	it('US5.7: enforce_tfa of a policy attached to the user, to a parent role or out of the IP range: claim per app', async () => {
 		const claim = async (url: string, user: User) => decodeJwt(await tokenAt(url, user))?.['enforce_tfa'];
 		const plain = await createUser('tfa-plain', { role: await createRole('parity-tfa-plain', { app: true }) });
 		const attached = await createUser('tfa-user-policy');
@@ -139,6 +139,12 @@ describe('TFA', () => {
 			}
 
 			expect(await claim(process.env['BACKOFFICE_URL']!, plain)).toBeUndefined();
+
+			// A policy of the user's own role whose ip_access leaves the caller out: Directus does not look at the IP.
+			const elsewhere = await createRole('parity-tfa-ip', { enforceTfa: true, ipAccess: ['10.255.255.1/32'] });
+			const away = await createUser('tfa-ip', { role: elsewhere });
+			expect(await claim(process.env['DIRECTUS_URL']!, away)).toBe(true);
+			expect(await claim(process.env['BACKOFFICE_URL']!, away)).toBeUndefined();
 		} finally {
 			await directusRequest('DELETE', `/policies/${policy.data.id}`);
 			await directusRequest('DELETE', `/roles/${child.data.id}`);

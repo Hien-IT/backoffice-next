@@ -353,8 +353,8 @@ xóa và app kia tính lại quyền ở request kế tiếp.
   policy đó (FR-016, R-02).
 - Cùng user gọi từ IP được phép rồi từ IP bị cấm khi policy admin có `ip_access`: cờ `admin` của lần đầu được dùng lại
   (FR-016, R-01).
-- Claim `enforce_tfa` trong JWT lúc đăng nhập chỉ xét policy của role trực tiếp; `/policies/me/globals` xét mọi policy
-  sau khi lọc IP. Giữ nguyên cả hai.
+- Claim `enforce_tfa` trong JWT lúc đăng nhập: Directus chỉ xét policy của role trực tiếp, còn `/policies/me/globals` xét
+  mọi policy sau khi lọc IP. Từ 2026-12-29 app mới dùng cùng tập policy cho cả hai (D-246 của spec 003).
 - Đọc theo id một item không tồn tại và một item không có quyền: cùng `403`.
 - Tạo item rồi đọc lại bị `403` (có quyền `create` nhưng không có quyền `read`): trả `204` không body.
 - Thứ tự lỗi: người không phải admin bị `403` trước lỗi kiểm dữ liệu của service (email trùng, mật khẩu yếu, URL mời
@@ -448,7 +448,7 @@ xóa và app kia tính lại quyền ở request kế tiếp.
   |----------|--------------|--------|--------------------|-------|
   | Policy dùng cho permission, `GET /permissions/me`, `enforce_tfa` của `GET /policies/me/globals` | `fetchPolicies` → `filterPoliciesByIp` | Có | Bỏ mọi policy có `ip_access` | `policies`, có `ip` trong hash |
   | Cờ `admin`, `app` của accountability; claim `admin_access`, `app_access` lúc đăng nhập (003) | `fetchGlobalAccess` | Có, ở lớp `global-access-roles`, `global-access-user` | Không bỏ policy | `global-access` **không** có `ip` trong hash (R-01) |
-  | Claim `enforce_tfa` lúc đăng nhập (003) | Truy vấn policy của role trực tiếp | Không | — | Không cache |
+  | Claim `enforce_tfa` lúc đăng nhập (003) | Truy vấn policy của role trực tiếp. App mới từ 2026-12-29: `fetchAccountabilityPolicyGlobals` → `fetchPolicies` (D-246 của spec 003) | Directus: không. App mới: có | Directus: —. App mới: bỏ mọi policy có `ip_access` | Directus: không cache. App mới: `policies`, có `ip` trong hash |
 - **FR-017**: Khi một accountability có nhiều permission cùng collection và action (từ nhiều policy), cách gộp PHẢI giống
   Directus. Đây là nguồn duy nhất về quy tắc gộp:
 

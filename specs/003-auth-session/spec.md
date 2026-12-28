@@ -255,10 +255,13 @@ TFA nhận claim `enforce_tfa: true`.
    user SSO gọi generate (không cần `password`), **When** gọi `POST /users/me/tfa/generate`, **Then** cho cùng kết
    quả (status, mã lỗi, message) như Directus.
 5. **Given** user chưa bật TFA và thuộc ít nhất một policy có `enforce_tfa: true` (qua role), **When** đăng nhập,
-   **Then** access token có `enforce_tfa: true`, giống Directus. Policy gắn thẳng vào user hoặc vào role cha cũng tính
-   (D-246, khác Directus).
+   **Then** access token có `enforce_tfa: true`, giống Directus.
 6. **Given** feature 005 chưa xong, **When** gọi `POST /users/me/tfa/enable`, `POST /users/me/tfa/disable` hoặc
    `POST /users/:pk/tfa/disable` ở app mới, **Then** trả `404 ROUTE_NOT_FOUND` như các route `/users` chưa làm (D-09.10).
+7. **Given** user chưa bật TFA và policy `enforce_tfa: true` gắn thẳng vào user hoặc vào role cha, **When** đăng nhập,
+   **Then** access token của app mới có `enforce_tfa: true`, và đăng nhập SSO có `redirect` được chuyển tới
+   `/admin/tfa-setup`; Directus không làm cả hai (D-246). Policy của role mà `ip_access` không chứa IP của request thì
+   app mới không đặt claim, Directus vẫn đặt.
 
 ---
 
