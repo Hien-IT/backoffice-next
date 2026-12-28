@@ -3,8 +3,9 @@
 // at 50% of the Directus req/s, compared by compare.ts (10%). Scenarios: GET /collections, /fields, /relations (the
 // requests the Directus app makes when it starts) as an admin and as a user who reads part of the model, fresh
 // (Cache-Control: no-store) and from the shared response cache; GET /schema/snapshot and POST /schema/diff of that
-// snapshot (204) as an admin, and GET /fields without cache, with HEAVY_CONNECTIONS: a few hundred ms of CPU per request,
-// which 50 connections queue past the 10 s autocannon timeout at both apps. Needs `benchmark:env-up` first.
+// snapshot (204) as an admin, GET /fields without cache and GET /fields as an admin from the cache, with
+// HEAVY_CONNECTIONS: 40 to a few hundred ms of CPU per request, which 50 connections queue past the 10 s autocannon
+// timeout at both apps. Needs `benchmark:env-up` first.
 import { appendFileSync } from 'node:fs';
 import autocannon from 'autocannon';
 import {
@@ -32,7 +33,7 @@ const DURATION = Number(process.env['BENCH_DURATION'] ?? 10);
 const WARMUP = 5;
 const CONNECTIONS = 50;
 const HEAVY_CONNECTIONS = 5;
-// A heavy scenario (HEAVY_CONNECTIONS, 150-400 ms of CPU per request) is measured for p95 at 1-4 req/s: in DURATION
+// A heavy scenario (HEAVY_CONNECTIONS, up to 400 ms of CPU per request) is measured for p95 from 1 req/s: in DURATION
 // a round has a few dozen requests, so p95 is about the second slowest and moves 10-15% between rounds of one app (R11
 // of spec 020, owner 2026-10-23). Its p95 rounds last HEAVY_LATENCY_DURATION.
 const HEAVY_LATENCY_DURATION = Number(process.env['BENCH_HEAVY_LATENCY_DURATION'] ?? 30);
@@ -56,8 +57,10 @@ function scenarios(seeded: SchemaSeed): Scenario[] {
 		for (const user of ['admin', 'user'] as const) {
 			for (const fresh of [true, false]) {
 				// /fields without cache takes about 700 ms of CPU (928 fields): 50 connections queue past the 10 s timeout
-				// at both apps on a GitHub runner (benchmark run 38393898403, 2026-10-13), like the snapshot below.
-				const heavy = path === '/fields' && fresh;
+				// at both apps on a GitHub runner (benchmark run 38393898403, 2026-10-13), like the snapshot below. The admin
+				// answer from the cache (44-69 ms of CPU on a slow runner) timed out at 50 connections in all 7 of 12 runs
+				// where Directus gave under 30 req/s (2026-10-23 to 2026-12-27, e.g. 52183623203; owner 2026-12-29).
+				const heavy = path === '/fields' && (fresh || user === 'admin');
 				out.push({
 					name: path,
 					method: 'GET',

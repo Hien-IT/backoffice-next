@@ -479,6 +479,11 @@ DB mất kết nối khi `CACHE_SCHEMA=false` (D-13). Test: T050, T088.
   đo luân phiên nên mỗi app đứng yên ~11 s trong vòng của app kia, memory reducer thu nhỏ heap của nó lúc ngẫu nhiên và
   app đó vào vòng sau với ngưỡng GC thấp. Cách đã thử và bỏ (baa982e7): gửi `GET /server/info` ~10 req/s vào app đang
   chờ; run 47979890160 vẫn 5,8 major GC mỗi vòng ở API mới, old space 73–102 MB.
+  **Sửa 2026-12-29 (owner):** (8) Ở bộ schema, `GET /fields` (admin, cached) thành kịch bản nặng như (5): 5 kết nối
+  thay vì 50 (`HEAVY_CONNECTIONS`), vòng đo p95 30 s. Bằng chứng: trong 12 run từ 2026-10-23 đến 2026-12-27, cả 7 run
+  mà Directus đạt 20,8–28,5 req/s ở dòng này có timeout 10 s (Directus ở cả 7, API mới ở 5), 5 run đạt 33,0–37,5 req/s
+  không có; các dòng `/collections`, `/relations` không có lỗi nào. CPU/request ở 7 run đó 44–69 ms. Chưa chứng minh vì
+  sao vài kết nối chờ tới 10 s khi trung bình ~2,3 s. Luật CPU 10% của bộ schema giữ nguyên.
 - **Phạm vi ở feature này**: `/server/ping`, `/server/health`, `/server/info` so với Directus cấu hình
   mặc định. `/server/specs/oas` so với một container Directus thứ hai chạy `CACHE_SCHEMA=false`
   (`directus-nocache` trong `tests/benchmark/docker-compose.yml`), vì API mới dựng schema mỗi request
