@@ -5,7 +5,8 @@
 // the confirm dialog names it with a danger button, and it is gone after the apply. Owner change 2026-12-24: after a
 // comparison the form is one line with the source ("Change source" brings it back) and a row opens what applying it
 // changes under itself. D-214.3 (2026-12-25): the export page takes some collections of the data model; a comparison by
-// such a file is about those collections only and the page names them.
+// such a file is about those collections only and the page names them. Owner changes 2026-12-29: a folder ticks the
+// collections inside it, the notice names the ticked collections behind it, Deselect All clears the ticks.
 import type { APIRequestContext, Page } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
@@ -27,6 +28,8 @@ const run = Date.now().toString(36);
 const FLOW = { id: randomUUID(), name: `${DATA_PREFIX} sync flow ${run}` };
 const LOCAL_FLOW = { id: randomUUID(), name: `${DATA_PREFIX} local flow ${run}` };
 const COLLECTION = `e2e_sync_${e2eConfig.replace(/-/g, '_')}_${run}`;
+const FOLDER = `${COLLECTION}_folder`;
+const INSIDE = `${COLLECTION}_inside`;
 const backoffice = e2eConfig !== 'proxy-directus';
 
 let api: AdminApi;
@@ -72,7 +75,9 @@ test.afterAll(async () => {
 	if (!backoffice) return;
 
 	for (const id of [FLOW.id, LOCAL_FLOW.id]) await api.call('DELETE', `/flows/${id}`).catch(() => undefined);
-	await api.call('DELETE', `/collections/${COLLECTION}`).catch(() => undefined);
+	for (const name of [COLLECTION, INSIDE, FOLDER]) {
+		await api.call('DELETE', `/collections/${name}`).catch(() => undefined);
+	}
 	await sourceCall('DELETE', `/flows/${FLOW.id}`).catch(() => undefined);
 	await sourceCall('DELETE', `/collections/${COLLECTION}`).catch(() => undefined);
 });
@@ -293,4 +298,46 @@ test('D-214.3: an export of chosen collections; its file compares those collecti
 	await expect(page.getByRole('tab', { name: 'Different (1)' })).toBeVisible();
 	await expect(page.getByRole('tab', { name: 'Only here (0)' })).toBeVisible();
 	expect(await scan(page)).toEqual([]);
+});
+
+test('the collections of an export: a folder takes what is inside along; the notice says why; Deselect All', async ({
+	page,
+}) => {
+	test.skip(!backoffice, 'the page exists at Backoffice only');
+
+	await api.call('POST', '/collections', { data: { collection: FOLDER, meta: { icon: 'folder' }, schema: null } });
+	await api.call('POST', '/collections', {
+		data: { collection: INSIDE, meta: { icon: 'sync', group: FOLDER }, schema: {} },
+	});
+
+	await open(page);
+	await page.goto('/admin/settings/sync/export');
+	await page.getByRole('radio', { name: 'Only the chosen collections' }).click();
+	const picker = page.getByTestId('sync-collection-picker');
+	const picked = picker.getByTestId('sync-picked');
+	const related = picker.getByTestId('sync-related');
+	const clear = picker.getByRole('button', { name: 'Deselect All' });
+	const folder = picker.getByRole('checkbox', { name: FOLDER });
+	const inside = picker.getByRole('checkbox', { name: INSIDE });
+	await expect(clear).toBeDisabled();
+
+	await folder.click();
+	await expect(inside).toBeChecked();
+	await expect(picked).toContainText('2 of ');
+	await expect(related).toHaveCount(0);
+	await inside.click();
+	await expect(folder).toBeChecked();
+	await expect(picked).toContainText('1 of ');
+
+	await clear.click();
+	await expect(folder).not.toBeChecked();
+	await expect(picked).toContainText('0 of ');
+	await expect(page.getByRole('button', { name: 'Export', exact: true })).toBeDisabled();
+
+	// Ticked alone, the collection still needs its folder: the notice names both, and goes with the last tick.
+	await inside.click();
+	await expect(related).toContainText(`${FOLDER} (linked to ${INSIDE})`);
+	expect(await scan(page)).toEqual([]);
+	await inside.click();
+	await expect(related).toHaveCount(0);
 });

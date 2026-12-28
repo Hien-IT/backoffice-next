@@ -122,5 +122,10 @@ Không có trong CI: ảnh `environment-sync-1.png` (form có thêm lựa chọn
 - E2E `settings-sync.spec.ts`: xuất một collection trên trang, đổi ghi chú của nó ở đích, so sánh bằng file đó: thẻ
   Data model nêu phạm vi, một dòng "khác nhau", không dòng "chỉ ở đây" nào (collection khác của đích không hiện); axe.
   `responsive.spec.ts`: `/settings/sync/export` trong danh sách 360 px.
+- Sửa 2026-12-29 (FR-051): `SyncCollectionPicker.test.ts` (thư mục tick và bỏ tick mọi collection bên trong ở mọi cấp,
+  bỏ riêng một collection thì thư mục giữ tick, collection có collection con không phải thư mục; thông báo nêu tối đa ba
+  collection đã tick liên kết với mỗi tên; "Bỏ chọn tất cả" xóa hết tick và thông báo), `.browser.test.ts` (nút mới nằm
+  giữa ô tìm và danh sách trong thứ tự tab). E2E `settings-sync.spec.ts`: thư mục và collection thật tạo qua API, cùng
+  ba hành vi trên, axe khi có thông báo.
 - Không đo hiệu năng: không đường đọc hay ghi mới.
 

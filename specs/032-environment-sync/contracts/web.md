@@ -217,7 +217,8 @@ Spec: FR-046, FR-051, FR-052; task T101–T111 (`tasks.md` Phase 14, lượt 3).
 - Chuỗi mới (overlay vi/en; "collection" giữ tiếng Anh): `sync_export_collections`, `sync_export_collections_all`,
   `sync_export_collections_some`, `sync_export_collections_search`, `sync_export_collections_count`,
   `sync_export_collections_custom_fields`, `sync_export_related`, `sync_export_related_add`, `sync_schema_scope`,
-  `sync_schema_scope_more`; thêm ở lượt 3: `sync_export_collections_too_many`, `sync_needs_missing`.
+  `sync_schema_scope_more`; thêm ở lượt 3: `sync_export_collections_too_many`, `sync_needs_missing`;
+  thêm 2026-12-29: `sync_export_related_by`.
 - File: `SyncExportRoute.vue`, thành phần mới `components/SyncCollectionPicker.vue` (+ test), `use-sync.ts`,
   `SyncGroup.vue` (dòng phạm vi, prop `note`), `SyncRoute.vue`, `SyncRowItem.vue` (`missing`), `types.ts`
   (`schema_scope`, `missing`).
