@@ -46,15 +46,18 @@ export class SharesService extends ItemsService {
 	}
 
 	override async updateMany(keys: PrimaryKey[], data: Partial<Item>, opts?: MutationOptions): Promise<PrimaryKey[]> {
+		// Backoffice: after the write, DR also clears the cache for a caller it then refuses (DR 12 PR 27800)
+		const result = await super.updateMany(keys, data, opts);
 		await clearPermissionsCache();
 
-		return super.updateMany(keys, data, opts);
+		return result;
 	}
 
 	override async deleteMany(keys: PrimaryKey[], opts?: MutationOptions): Promise<PrimaryKey[]> {
+		const result = await super.deleteMany(keys, opts);
 		await clearPermissionsCache();
 
-		return super.deleteMany(keys, opts);
+		return result;
 	}
 
 	async login(

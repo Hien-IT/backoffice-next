@@ -1,4 +1,5 @@
 // Ported from DR: api/src/database/get-ast-from-query/lib/convert-wildcards.ts
+import { InvalidQueryError } from '@backoffice/errors';
 import type { Accountability, Query, Relation, SchemaOverview } from '@backoffice/types';
 import { getRelation } from '@backoffice/utils';
 import type { Knex } from 'knex';
@@ -97,6 +98,11 @@ export async function convertWildcards(options: ConvertWildcardsOptions, context
 		const fieldKey = fields[index]!;
 
 		if (fieldKey.includes('*') === false) continue;
+
+		// Backoffice (D-247): such an alias would be expanded into itself without end (DR 12 PR 28617)
+		if (fieldKey.split('.')[0] === '*' && Object.keys(options.alias ?? {}).some((key) => key.split('.')[0] === '*')) {
+			throw new InvalidQueryError({ reason: `"alias" key can't be a wildcard \`*\`` });
+		}
 
 		if (fieldKey === '*') {
 			const aliases = Object.keys(options.alias ?? {});

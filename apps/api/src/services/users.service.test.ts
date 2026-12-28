@@ -155,11 +155,23 @@ describe('deleteMany', () => {
 		await expect(service().deleteOne(id)).resolves.toBe(id);
 	});
 
-	test('the last admin: 422 UNPROCESSABLE_CONTENT, the user is kept', async () => {
+	test('the last admin: 422 UNPROCESSABLE_CONTENT, the user and the references to it are kept', async () => {
 		const admin = await service().createOne({ email: 'admin@example.com', role: ADMIN_ROLE });
+		await db('directus_notifications').insert({ sender: admin });
 
 		await expect(service().deleteMany([admin])).rejects.toMatchObject({ code: 'UNPROCESSABLE_CONTENT' });
 		expect(await db('directus_users').where({ id: admin }).first()).toBeDefined();
+		expect((await db('directus_notifications').first()).sender).toBe(admin);
+	});
+
+	// DR 12 PR 27800: DR cleared the references before it refused
+	test('without delete permission: 403, the references to the user are kept', async () => {
+		await service().createOne({ email: 'keeper@example.com', role: ADMIN_ROLE });
+		const id = String(await service().createOne({ email: 'target@example.com' }));
+		await db('directus_notifications').insert({ sender: id });
+
+		await expect(service(createDefaultAccountability()).deleteOne(id)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+		expect((await db('directus_notifications').first()).sender).toBe(id);
 	});
 });
 
@@ -272,6 +284,17 @@ describe('inviteUser and acceptInvite', () => {
 		expect(await invited('a@example.com')).toMatchObject({ status: 'invited', role: ADMIN_ROLE });
 		expect(logger.warn).toHaveBeenCalledTimes(1);
 		expect(JSON.stringify(logger.warn.mock.calls)).not.toMatch(/token|http/);
+	});
+
+	// Backoffice (D-247.2): DR answers 200 for an address that has a user
+	test('without create permission a known and an unknown address answer the same 403', async () => {
+		await service().createOne({ email: 'known@example.com', status: 'active' });
+
+		for (const email of ['known@example.com', 'unknown@example.com']) {
+			await expect(
+				service(createDefaultAccountability()).inviteUser(email, OTHER_ROLE, null),
+			).rejects.toMatchObject({ code: 'FORBIDDEN' });
+		}
 	});
 
 	test('users in another status are left alone and get no log', async () => {

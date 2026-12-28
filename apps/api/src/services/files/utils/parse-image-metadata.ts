@@ -51,31 +51,35 @@ export function parseIptc(buffer: Buffer): Record<string, unknown> {
 	return iptc;
 }
 
+/**
+ * The text between each `<name>` and the `</name>` after it. Backoffice: DR's `<name>(.*?)</name>` scans to the end for
+ * every opening tag without a closing one, quadratic in a file the uploader chose (DR 12 PR 28521).
+ */
+function* readTags(text: string, name: string): Generator<string> {
+	const open = new RegExp(`<${name}>`, 'gi');
+	const close = new RegExp(`</${name}>`, 'gi');
+
+	while (open.exec(text)) {
+		close.lastIndex = open.lastIndex;
+		const end = close.exec(text);
+		if (!end) return;
+
+		yield text.slice(open.lastIndex, end.index);
+		open.lastIndex = close.lastIndex;
+	}
+}
+
 export function parseXmp(buffer: Buffer): Record<string, unknown> {
 	const xmp: Record<string, unknown> = {};
 
 	['title', 'description', 'rights', 'creator', 'subject'].forEach((x) => {
-		const tagRegex = new RegExp(`<dc:${x}>(.*?)</dc:${x}>`, 'smig'),
-			tagMatches = tagRegex.exec(buffer.toString());
+		const [tag] = readTags(buffer.toString(), `dc:${x}`);
+		if (tag === undefined) return;
 
-		if (!tagMatches || tagMatches.length === 0) {
-			return;
-		}
-
-		const value = tagMatches[1]?.trim();
+		const value = tag.trim();
 
 		if (value?.toLowerCase().indexOf('<rdf:bag>') === 0) {
-			const r = new RegExp('<rdf:li>(.*?)</rdf:li>', 'smig');
-			let match = r.exec(value);
-			const result = [];
-
-			while (match) {
-				result.push(match[1]);
-
-				match = r.exec(value);
-			}
-
-			xmp[x] = result;
+			xmp[x] = [...readTags(value, 'rdf:li')];
 		} else {
 			xmp[x] = value?.replace(/<[^>]*>?/gm, '').trim();
 		}

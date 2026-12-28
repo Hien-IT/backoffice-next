@@ -408,3 +408,26 @@ test('D-209: a user allowed hidden fields only gets nothing from *, the named fi
 
 	expect(result).toEqual(['date', 'date']);
 });
+
+// Backoffice (D-247, DR 12 PR 28617): the loop never ended before
+test.each([
+	['*', '*'],
+	['*.*', '*'],
+	['*', '*.x'],
+])('fields %s refuses the alias key %s', async (field, alias) => {
+	await expect(
+		convertWildcards(
+			{ collection: 'articles', fields: [field], alias: { [alias]: 'id' }, accountability: null, backlink: true },
+			{ knex: db, schema },
+		),
+	).rejects.toThrow(`"alias" key can't be a wildcard`);
+});
+
+test('an alias key "*" without a wildcard field changes nothing', async () => {
+	const result = await convertWildcards(
+		{ collection: 'articles', fields: ['id'], alias: { '*': 'id' }, accountability: null, backlink: true },
+		{ knex: db, schema },
+	);
+
+	expect(result).toEqual(['id']);
+});

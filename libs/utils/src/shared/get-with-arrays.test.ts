@@ -41,3 +41,13 @@ test('Returns values spread across multiple places in multi-array path as flatte
 	const input = { test: [{ path: [{ test: 'example' }, { test: 'example2' }] }, { path: [{ test: 'another' }] }] };
 	expect(get(input, 'test.path.test')).toEqual(['example', 'example2', 'another']);
 });
+
+test('Returns the default value when the path stops at null or a missing key', () => {
+	expect(get({ a: null }, 'a.b', 'x')).toBe('x');
+	expect(get({ a: null }, 'a', 'x')).toBe('x');
+	expect(get({ a: {} }, 'a.b.c', 'x')).toBe('x');
+});
+
+test('Reads the part before a colon as the key, at every level', () => {
+	expect(get({ item: { name: 1 } }, 'item:articles.name:x')).toBe(1);
+});

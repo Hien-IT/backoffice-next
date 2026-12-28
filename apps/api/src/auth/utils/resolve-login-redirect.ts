@@ -33,8 +33,13 @@ export function resolveLoginRedirect(redirect: unknown, opts: { provider?: strin
 				throw new Error('Relative URL mismatch');
 			}
 
+			const path = parsedRelativeURL.toString().replace(dummyDomain, '');
+
+			// Backoffice (D-247.1): `/..//host` normalizes to `//host`, which a browser opens as another site (DR 12 PR 28456)
+			if (path.startsWith('//')) throw new Error('Relative URL points to another host');
+
 			// If the protocol & host match then it is a safe relative path
-			return parsedRelativeURL.toString().replace(dummyDomain, '');
+			return path;
 		} catch {
 			// Unparsable URL
 			throw new Error('Invalid relative URL');

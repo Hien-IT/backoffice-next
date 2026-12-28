@@ -2,7 +2,7 @@
 // the Directus app makes them (field requests then relation requests), their foreign keys and metadata, changes and
 // deletions, in sequence on the shared database with the same names (ddl-scenario.ts).
 import knex, { type Knex } from 'knex';
-import { afterAll, beforeAll, describe, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { knexConfig } from '../config.js';
 import { appRequest } from '../directus-api.js';
 import { getDbsToTest } from '../get-dbs-to-test.js';
@@ -72,6 +72,29 @@ describe('m2o and o2m (FR-030, FR-031, FR-023)', () => {
 		},
 	);
 
+	it('D-249.1: a PATCH of the metadata alone keeps the foreign key at Backoffice, Directus drops it', async () => {
+		for (const app of ['directus', 'backoffice'] as const) {
+			const send = ({ method = 'GET', path, body }: ParityRequest) => appRequest(app, method, path, body);
+
+			try {
+				await send(collection(B));
+				await send(collection(A, [{ field: 'b', type: 'integer', schema: {}, meta: { special: ['m2o'] } }]));
+				await send(
+					relation({ collection: A, field: 'b', related_collection: B, schema: { on_delete: 'CASCADE' }, meta: {} }),
+				);
+				await send({ method: 'PATCH', path: `/relations/${A}/b`, body: { meta: { sort_field: null } } });
+
+				const { data } = await send({ path: `/relations/${A}/b` });
+				expect({ app, onDelete: data.schema?.on_delete }).toEqual({
+					app,
+					onDelete: app === 'backoffice' ? 'CASCADE' : undefined,
+				});
+			} finally {
+				for (const name of [A, B]) await send({ method: 'DELETE', path: `/collections/${name}` });
+			}
+		}
+	});
+
 	it('o2m alias on the other side; PATCH on_delete and meta; delete the o2m field, then the m2o field', async () => {
 		await ddlScenario(
 			db,
@@ -98,7 +121,12 @@ describe('m2o and o2m (FR-030, FR-031, FR-023)', () => {
 						meta: { one_deselect_action: 'delete' },
 					},
 				},
-				{ method: 'PATCH', path: `/relations/${A}/b`, body: { schema: { on_delete: 'CASCADE' } } },
+				// A body without `collection` and `field` differs (D-249.1, test above)
+				{
+					method: 'PATCH',
+					path: `/relations/${A}/b`,
+					body: { collection: A, field: 'b', related_collection: B, schema: { on_delete: 'RESTRICT' } },
+				},
 				{ method: 'PATCH', path: `/relations/${A}/b`, body: { schema: { on_delete: 'NOPE' } } },
 				{ method: 'DELETE', path: `/fields/${B}/as` },
 				{ path: `/relations/${A}/b` },

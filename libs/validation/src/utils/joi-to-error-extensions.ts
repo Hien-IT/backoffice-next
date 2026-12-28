@@ -113,7 +113,7 @@ export const joiValidationErrorItemToErrorExtensions = (
 			case 'nends_with':
 			case 'iends_with':
 			case 'niends_with':
-				extensions.substring = regex.substring(3, regex.lastIndexOf('/') - 1);
+				extensions.substring = regex.substring(1, regex.lastIndexOf('/') - 1);
 				break;
 		}
 	}

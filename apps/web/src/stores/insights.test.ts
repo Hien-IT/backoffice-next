@@ -10,6 +10,7 @@ import { useCollectionsStore } from './collections.ts';
 import { useFieldsStore } from './fields.ts';
 import { loadPanelRegistry, useInsightsStore } from './insights.ts';
 import { usePermissionsStore } from './permissions.ts';
+import { useRelationsStore } from './relations.ts';
 
 const DASHBOARD = 'd1';
 
@@ -190,6 +191,33 @@ describe('panel data', () => {
 		expect(store.data['m1']).toEqual([{ count: { id: 1 } }]);
 		expect(store.data['u']).toEqual([{ count: { id: 1 } }]);
 		expect(store.loading).toEqual([]);
+	});
+
+	// DR 12 PR 28442. The first query is the system one, and the /graphql answer is read first.
+	test('a two-query panel keeps its results in query order, whichever answer is read first', async () => {
+		useFieldsStore().fields.push({ collection: 'directus_users', field: 'owner', type: 'integer' } as never);
+		useRelationsStore().relations = [
+			{ collection: 'directus_users', field: 'owner', related_collection: 'bo_insights_data' },
+		] as never;
+		const bar = panel('bar', 'bar-chart', {
+			collection: 'directus_users',
+			xAxis: 'owner',
+			yAxis: 'id',
+			function: 'count',
+			xAxisDisplayField: 'id',
+		});
+		const answer =
+			(rows: unknown) =>
+			({ init }: { init: RequestInit }) =>
+				json({ data: { [JSON.parse(String(init.body)).query.match(/query_[0-9a-f]+/)[0]]: rows } });
+		const { store } = await setup([bar], {
+			'POST /graphql': answer(['labels']),
+			'POST /graphql/system': answer(['aggregate']),
+		});
+
+		await store.refresh(DASHBOARD);
+
+		expect(store.data['bar']).toEqual([['aggregate'], ['labels']]);
 	});
 
 	// The failing alias has no data key (a key with data, even null, counts as succeeded and clears the error, as DR).

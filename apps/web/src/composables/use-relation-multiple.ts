@@ -262,7 +262,13 @@ export function useRelationMultiple(
 
 			for (const item of items) {
 				if (item.$type === undefined || item.$index === undefined) {
-					target.value.update.push(cleanItem(item));
+					// DR 12 PR 28247: a second edit of a row in one tick (the block editor emits twice) has no $index
+					// yet; a second entry for the row would stay stale and, sent last, win over later edits.
+					const pk = item[targetPKField.value];
+					const staged = pk == null ? -1 : target.value.update.findIndex((edit) => edit[targetPKField.value] === pk);
+
+					if (staged === -1) target.value.update.push(cleanItem(item));
+					else target.value.update[staged] = { ...target.value.update[staged], ...cleanItem(item) };
 				} else if (item.$type === 'created') {
 					target.value.create[item.$index] = cleanItem(item);
 				} else if (item.$type === 'updated') {

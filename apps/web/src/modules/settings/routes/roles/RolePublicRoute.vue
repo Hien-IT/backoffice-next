@@ -5,7 +5,7 @@
 // null; null is passed as DR does (the list-m2m then loads the junction rows with `role _null`). Save and stay
 // does not refresh revisions: DR binds no RevisionsSidebarDetail on this page. Errors open the error dialog (D-66).
 import type { Alterations, Field, Item, Policy } from '@directus/types';
-import { cloneDeep, isEmpty, isEqual, isObjectLike } from 'lodash-es';
+import { cloneDeep, get, isEmpty, isEqual, isObjectLike } from 'lodash-es';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
@@ -20,6 +20,8 @@ import { useShortcut } from '../../../../composables/use-shortcut.ts';
 import PrivateView from '../../../../layout/PrivateView.vue';
 import { useFieldsStore } from '../../../../stores/fields.ts';
 import SettingsNavigation from '../../components/SettingsNavigation.vue';
+import { getSystemPermissionChanges } from '../policies/public-policy.ts';
+import SystemPermissionsConfirm from '../policies/SystemPermissionsConfirm.vue';
 import RoleInfoSidebarDetail from './RoleInfoSidebarDetail.vue';
 
 type Access = {
@@ -88,12 +90,24 @@ const hasEdits = computed(() => !isEmpty(edits.value) && !isEqual(initialValue.v
 
 const { confirmLeave, leaveTo } = useEditsGuard(hasEdits);
 
+// Backoffice (D-230, DR 12 PR 28348): a policy created or edited in the policies field is a policy of the Public
+// role, so its new or changed permissions on system collections wait for the same confirmation as on its own page.
+const systemPermissionChanges = computed(() => {
+	const policies = edits.value.policies;
+	const rows = isAlterations<Access>(policies) ? [...policies.create, ...policies.update] : [];
+
+	return rows.flatMap((access) => getSystemPermissionChanges(get(access, 'policy.permissions')));
+});
+
+const systemPermissionsConfirmRef = ref<InstanceType<typeof SystemPermissionsConfirm> | null>(null);
+const guardSave = (saveFn: () => Promise<void>) => systemPermissionsConfirmRef.value?.guardSave(saveFn);
+
 useShortcut('meta+s', () => {
-	if (hasEdits.value) saveAndStay();
+	if (hasEdits.value) guardSave(saveAndStay);
 });
 
 useShortcut('meta+shift+s', () => {
-	if (hasEdits.value) saveAndAddNew();
+	if (hasEdits.value) guardSave(saveAndAddNew);
 });
 
 onMounted(() => {
@@ -217,13 +231,13 @@ function isAlterations<T extends Item>(value: any): value is Alterations<T> {
 					:title="$t('save')"
 					:loading="saving"
 					:disabled="!hasEdits"
-					@click="saveAndQuit"
+					@click="guardSave(saveAndQuit)"
 				/>
 				<SaveOptions
 					v-if="hasEdits"
 					:disabled-options="['save-as-copy']"
-					@save-and-stay="saveAndStay"
-					@save-and-add-new="saveAndAddNew"
+					@save-and-stay="guardSave(saveAndStay)"
+					@save-and-add-new="guardSave(saveAndAddNew)"
 					@discard-and-stay="discardAndStay"
 				/>
 			</div>
@@ -243,6 +257,8 @@ function isAlterations<T extends Item>(value: any): value is Alterations<T> {
 				:loading="loading"
 			/>
 		</div>
+
+		<SystemPermissionsConfirm ref="systemPermissionsConfirmRef" :changes="systemPermissionChanges" :saving="saving" />
 
 		<BoDialog v-model:open="confirmLeave" :title="$t('unsaved_changes')" :description="$t('unsaved_changes_copy')">
 			<template #actions>

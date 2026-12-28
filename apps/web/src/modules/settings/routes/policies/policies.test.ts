@@ -492,13 +492,15 @@ describe('PolicyItemRoute', () => {
 	});
 });
 
-// Backoffice (D-230, DR 12 PR 28310, 28311): the Public policy notice and the confirmation before a save that adds or
-// changes permissions on system collections (the staged import/export rows too).
+// Backoffice (D-230, DR 12 PR 28310, 28311, 28348): the notice of a policy of the Public role (any policy with an
+// access row without role and user, not only the default Public policy) and the confirmation before a save that adds
+// or changes permissions on system collections (the staged import/export rows too).
 describe('PolicyItemRoute: Public policy (D-230)', () => {
-	const PUBLIC = 'abf8a154-5b1c-4a46-ac9c-7300570f4f17';
-	const policy = { id: PUBLIC, name: '$t:public_label', icon: 'public', permissions: [] };
+	const PUBLIC = 'p-guests';
+	const policy = { id: PUBLIC, name: 'Guests', icon: 'public', permissions: [] };
 
 	const answers = {
+		'GET /access': [{ id: 'a-1' }],
 		[`GET /policies/${PUBLIC}`]: policy,
 		[`PATCH /policies/${PUBLIC}`]: (args: { init: RequestInit }) =>
 			json({ data: { ...policy, ...JSON.parse(String(args.init.body)) } }),
@@ -521,10 +523,37 @@ describe('PolicyItemRoute: Public policy (D-230)', () => {
 		);
 
 	test(
-		'the notice shows on the Public policy only',
+		'the notice shows on a policy attached to the Public role',
 		async () => {
 			await setup(`/settings/policies/${PUBLIC}`, answers);
 			expect(notice()!.textContent).toContain(t('public_policy_warning'));
+			const filter = `{"_and":[{"policy":{"_eq":"${PUBLIC}"}},{"role":{"_null":true}},{"user":{"_null":true}}]}`;
+			expect(calls(fetch)).toContain(`GET /access?fields=id&filter=${filter}&limit=1`);
+		},
+		SLOW,
+	);
+
+	test.each([
+		['a policy outside the Public role: no notice, a system collection read saves without asking', [], false],
+		['while the role is not known (the request failed): no notice, but the save asks', undefined, true],
+	])(
+		'%s',
+		async (_name, access, asks) => {
+			const { wrapper } = await setup(`/settings/policies/${PUBLIC}`, {
+				...answers,
+				'GET /access': access ?? (() => json({ errors: [{ message: 'no' }] }, 500)),
+			});
+			expect(notice()).toBeNull();
+
+			const permissions = { create: [read('directus_users')], update: [], delete: [] };
+			wrapper.findComponent(BoForm).vm.$emit('update:modelValue', { permissions });
+			await flushPromises();
+			button(t('save'))!.click();
+			await flushPromises();
+			await flushPromises();
+
+			expect(confirmDialog() !== undefined).toBe(asks);
+			expect(calls(fetch).includes(`PATCH /policies/${PUBLIC}`)).toBe(!asks);
 		},
 		SLOW,
 	);
@@ -591,7 +620,7 @@ describe('PolicyItemRoute: Public policy (D-230)', () => {
 	);
 
 	test(
-		'a staged export of a system collection asks too; another policy never does',
+		'a staged export of a system collection asks too',
 		async () => {
 			const { wrapper } = await setup(`/settings/policies/${PUBLIC}`, answers);
 			const staging = (

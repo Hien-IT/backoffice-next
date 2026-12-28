@@ -10,15 +10,15 @@
  * ```
  */
 export function get(object: Record<string, any> | any[], path: string, defaultValue?: unknown): any {
-	let key = path.split('.')[0]!;
-	const follow = path.split('.').slice(1);
+	let result: any = object;
 
-	if (key.includes(':')) key = key.split(':')[0]!;
+	// Backoffice: a loop, DR splits and joins the rest of the path at every level (DR 12 PR 28521)
+	for (const part of path.split('.')) {
+		const key = part.split(':')[0]!;
 
-	const result = Array.isArray(object) ? getArrayResult(object, key) : object?.[key];
+		result = Array.isArray(result) ? getArrayResult(result, key) : result?.[key];
 
-	if (result !== undefined && follow.length > 0) {
-		return get(result, follow.join('.'), defaultValue);
+		if (result === undefined) return defaultValue;
 	}
 
 	return result ?? defaultValue;

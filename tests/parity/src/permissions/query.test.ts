@@ -1,7 +1,7 @@
 // Feature 004, FR-040: the query of the five endpoints (fields, filter, search, sort, limit, offset, page, meta,
 // aggregate, groupBy, deep, alias, backlink; qs and JSON syntax; SEARCH with body.query) and the 400 INVALID_QUERY
 // cases of validateQuery, for an admin, a user with partial permissions and the public. Reads only: parity().
-import { afterAll, beforeAll, describe, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { appUrl } from '../directus-api.js';
 import { assertParity, capture, parity, type ParityRequest } from '../parity.js';
 import { attachPolicy, cleanup, createPolicy, createRoleTree, createUser, type TestUser } from './fixtures.js';
@@ -160,5 +160,24 @@ describe.each(ENDPOINTS)('%s', (endpoint) => {
 		});
 
 		await same({ method: 'SEARCH', path: `${endpoint}?limit=1`, headers, body: { query: { limit: 'abc' } } });
+	});
+});
+
+describe('D-247: limits on the parsing of a query', () => {
+	it('a filter of 60 nested fields is refused the same at both apps', async () => {
+		let filter: unknown = { _eq: 1 };
+		for (let i = 0; i < 60; i++) filter = { role: filter };
+
+		await same({ method: 'SEARCH', path: '/users', headers: headersOf('admin'), body: { query: { filter } } });
+	});
+
+	// Backoffice only: these two stop a Directus 11.17.4 process (measured 2026-12-29)
+	it('a wildcard alias is refused and a deep path of a built-in member leaves the process working', async () => {
+		const at = (path: string) => capture(appUrl('backoffice'), { path, headers: headersOf('admin') });
+		const before = await at('/users?fields=id&limit=1');
+
+		expect((await at('/users?alias[*]=id&fields=*')).status).toBe(400);
+		expect((await at(`/server/info?deep=${json({ toString: { call: { _limit: 1 } } })}`)).status).toBe(200);
+		expect((await at('/users?fields=id&limit=1')).json).toEqual(before.json);
 	});
 });

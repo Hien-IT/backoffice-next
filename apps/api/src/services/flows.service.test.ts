@@ -3,11 +3,14 @@
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import { afterEach, expect, test, vi } from 'vitest';
 import { getFlowManager } from '../flows.js';
+import { validateAccess } from '../permissions/modules/validate-access/validate-access.js';
 import { FlowsService } from './flows.service.js';
 import { ItemsService } from './items.service.js';
 
 const { reload } = vi.hoisted(() => ({ reload: vi.fn() }));
 vi.mock('../flows.js', () => ({ getFlowManager: vi.fn(() => ({ reload })) }));
+
+vi.mock('../permissions/modules/validate-access/validate-access.js', () => ({ validateAccess: vi.fn() }));
 
 vi.mock('./items.service.js', async () => {
 	const { mockItemsService } = await import('../test-utils/services/items-service.js');
@@ -60,12 +63,30 @@ test('deleteMany unlinks resolve and reject of the operations of the flows, then
 	expect(reload).toHaveBeenCalledTimes(1);
 });
 
-test('R-22: the operations stay unlinked when the delete itself fails (no permission), and nothing reloads', async () => {
+// DR unlinks first (R-22), fixed in DR 12 PR 27800
+test('without delete permission nothing is unlinked, deleted or reloaded', async () => {
 	const calls: string[] = [];
 	const { knex } = knexWith(calls);
-	vi.mocked(ItemsService.prototype.deleteMany).mockRejectedValueOnce(new Error('forbidden'));
+	const accountability = { user: null } as any;
+	vi.mocked(validateAccess).mockRejectedValueOnce(new Error('forbidden'));
 
-	await expect(new FlowsService({ schema, knex }).deleteMany(['f1'])).rejects.toThrow('forbidden');
+	await expect(new FlowsService({ schema, knex, accountability }).deleteMany(['f1'])).rejects.toThrow('forbidden');
+
+	expect(validateAccess).toHaveBeenCalledWith(
+		{ accountability, action: 'delete', collection: 'directus_flows', primaryKeys: ['f1'] },
+		expect.anything(),
+	);
+	expect(calls).toEqual([]);
+	expect(ItemsService.prototype.deleteMany).not.toHaveBeenCalled();
+	expect(reload).not.toHaveBeenCalled();
+});
+
+test('the operations stay unlinked when the delete itself fails, and nothing reloads', async () => {
+	const calls: string[] = [];
+	const { knex } = knexWith(calls);
+	vi.mocked(ItemsService.prototype.deleteMany).mockRejectedValueOnce(new Error('failed'));
+
+	await expect(new FlowsService({ schema, knex }).deleteMany(['f1'])).rejects.toThrow('failed');
 
 	expect(calls).toEqual(['unlink']);
 	expect(reload).not.toHaveBeenCalled();

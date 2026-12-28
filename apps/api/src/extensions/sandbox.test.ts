@@ -53,6 +53,8 @@ export default (router) => {
 		catch (error) { return { status: 200, body: { error: String(error.message) } }; }
 	};
 	router.get('/outside', failing(() => request('http://example.invalid/')));
+	router.get('/leave', failing(() => request(ORIGIN + '/leave')));
+	router.get('/stay', failing(() => request(ORIGIN + '/stay')));
 	router.get('/post', failing(() => request(ORIGIN + '/hello', { method: 'POST' })));
 	router.get('/slow', () => { const end = Date.now() + 2000; while (Date.now() < end) {} return { status: 200, body: {} }; });
 };`;
@@ -86,7 +88,12 @@ async function load(...extensions: Extension[]) {
 }
 
 beforeAll(async () => {
-	upstream = createServer((_req, res) => res.end('hello from upstream')).listen(0, '127.0.0.1');
+	upstream = createServer((req, res) => {
+		// /leave goes to another host (localhost), /stay to the same one
+		const target = { '/leave': `${origin.replace('127.0.0.1', 'localhost')}/hello`, '/stay': '/hello' }[req.url!];
+		if (target) res.writeHead(302, { location: target }).end();
+		else res.end('hello from upstream');
+	}).listen(0, '127.0.0.1');
 	await new Promise((resolve) => upstream.once('listening', resolve));
 	origin = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
 
@@ -126,6 +133,10 @@ test('routes run in the isolate with the log, sleep and request scopes; process.
 	await http.get('/box/fetch').expect(200, { status: 200, data: 'hello from upstream' });
 
 	await http.get('/box/outside').expect(200, { error: 'No permission to request "http://example.invalid/"' });
+	// D-248.1 (DR 12 PR 28457): the target of a redirect needs the scope too
+	const leave = await http.get('/box/leave').expect(200);
+	expect(leave.body.error).toContain(`No permission to request "${origin.replace('127.0.0.1', 'localhost')}/hello"`);
+	await http.get('/box/stay').expect(200, { error: null });
 	await http.get('/box/post').expect(200, { error: 'No permission to use request method "POST"' });
 
 	await manager.unload();

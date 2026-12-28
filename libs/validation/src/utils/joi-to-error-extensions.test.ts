@@ -57,7 +57,7 @@ describe('joiValidationErrorItemToErrorExtensions', () => {
 
 		expect(
 			joiValidationErrorItemToErrorExtensions(
-				item('string.pattern.invert.name', { name: 'ends_with', regex: /.*abc$/ }),
+				item('string.pattern.invert.name', { name: 'ends_with', regex: /abc$/ }),
 			),
 		).toMatchObject({ type: 'ends_with', substring: 'abc' });
 

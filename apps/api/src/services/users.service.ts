@@ -25,6 +25,7 @@ import { clearSystemCache } from '../cache.js';
 import { DEFAULT_AUTH_PROVIDER } from '../constants.js';
 import getDatabase from '../database/index.js';
 import { useLogger } from '../logger/index.js';
+import { validateAccess } from '../permissions/modules/validate-access/validate-access.js';
 import { validateRemainingAdminUsers } from '../permissions/modules/validate-remaining-admin/validate-remaining-admin-users.js';
 import { createDefaultAccountability } from '../permissions/utils/create-default-accountability.js';
 import { getSecret } from '../utils/get-secret.js';
@@ -345,10 +346,20 @@ export class UsersService extends ItemsService {
 			}
 		}
 
+		// Backoffice: DR writes before the access check of super.deleteMany, so a refused delete left its mark (DR 12 PR 27800)
+		if (this.accountability) {
+			await validateAccess(
+				{ accountability: this.accountability, action: 'delete', collection: 'directus_users', primaryKeys: keys },
+				{ knex: this.knex, schema: this.schema },
+			);
+		}
+
 		// Manual constraint, see https://github.com/directus/directus/pull/19912
-		await this.knex('directus_comments').update({ user_updated: null }).whereIn('user_updated', keys);
-		await this.knex('directus_notifications').update({ sender: null }).whereIn('sender', keys);
-		await this.knex('directus_versions').update({ user_updated: null }).whereIn('user_updated', keys);
+		if (!opts.preMutationError) {
+			await this.knex('directus_comments').update({ user_updated: null }).whereIn('user_updated', keys);
+			await this.knex('directus_notifications').update({ sender: null }).whereIn('sender', keys);
+			await this.knex('directus_versions').update({ user_updated: null }).whereIn('user_updated', keys);
+		}
 
 		await super.deleteMany(keys, opts);
 		await this.clearUserSessions(keys);
@@ -375,6 +386,14 @@ export class UsersService extends ItemsService {
 		url: string | null,
 		_subject?: string | null,
 	): Promise<void> {
+		// Backoffice (D-247.2): DR checks access per address, so a caller without it learns which addresses have a user
+		if (this.accountability) {
+			await validateAccess(
+				{ accountability: this.accountability, action: 'create', collection: 'directus_users' },
+				{ knex: this.knex, schema: this.schema },
+			);
+		}
+
 		const opts: MutationOptions = {};
 
 		try {

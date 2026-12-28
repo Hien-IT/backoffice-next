@@ -1,9 +1,9 @@
 // Ported from DR: api/src/utils/sanitize-query.ts
 import { useEnv } from '@backoffice/env';
-import { InvalidQueryError } from '@backoffice/errors';
+import { ErrorCode, InvalidQueryError, isBackofficeError } from '@backoffice/errors';
 import type { Accountability, Aggregate, Query, SchemaOverview } from '@backoffice/types';
 import { parseFilter, parseJSON } from '@backoffice/utils';
-import { flatten, get, isPlainObject, merge, set } from 'lodash-es';
+import { flatten, get, isObjectLike, isPlainObject, merge } from 'lodash-es';
 import getDatabase from '../database/index.js';
 import { useLogger } from '../logger/index.js';
 import { fetchPolicies } from '../permissions/lib/fetch-policies.js';
@@ -12,7 +12,11 @@ import type { Context } from '../permissions/types.js';
 import { extractRequiredDynamicVariableContext } from '../permissions/utils/extract-required-dynamic-variable-context.js';
 import { fetchDynamicVariableData } from '../permissions/utils/fetch-dynamic-variable-data.js';
 import { Meta } from '../types/index.js';
+import { setOwn } from './set-own.js';
 import { splitFields } from './split-fields.js';
+
+/** Above any filter in use; HTTP queries stop at MAX_RELATIONAL_DEPTH (10) in validateQuery. */
+const MAX_FILTER_DEPTH = 50;
 
 /**
  * Sanitize the query parameters and parse them where necessary.
@@ -163,6 +167,19 @@ function sanitizeAggregate(rawAggregate: any): Aggregate {
 	return aggregate as Aggregate;
 }
 
+/**
+ * Backoffice (D-247): whether the field keys of a filter nest deeper than `max`, counted like calculateFieldDepth but
+ * stopping at the limit. Parsing repeats the path of a field for every condition of a logical operator below it, so a
+ * filter validateQuery refuses anyway has to be refused before it.
+ */
+function isDeeperThan(value: Record<string, any>, max: number): boolean {
+	return Object.entries(value).some(([key, nested]) => {
+		if (!isObjectLike(nested)) return false;
+		const left = Array.isArray(value) || key.startsWith('_') ? max : max - 1;
+		return left < 0 || isDeeperThan(nested, left);
+	});
+}
+
 async function sanitizeFilter(rawFilter: any, schema: SchemaOverview, accountability: Accountability | null) {
 	let filters = rawFilter;
 
@@ -174,11 +191,24 @@ async function sanitizeFilter(rawFilter: any, schema: SchemaOverview, accountabi
 		}
 	}
 
+	const maxRelationalDepth = Math.max(Number(useEnv()['MAX_RELATIONAL_DEPTH']) || 0, 2);
+
+	if (isObjectLike(filters) && isDeeperThan(filters, Math.max(maxRelationalDepth, MAX_FILTER_DEPTH))) {
+		throw new InvalidQueryError({ reason: 'Max relational depth exceeded' });
+	}
+
 	try {
 		let filterContext;
 
 		if (accountability) {
 			const dynamicVariableContext = extractRequiredDynamicVariableContext(filters);
+
+			// Backoffice (D-247): these paths are read as fields, so they get the limit of fields
+			for (const path of Object.values(dynamicVariableContext).flatMap((paths: Set<string>) => [...paths])) {
+				if (path.split('.').length > maxRelationalDepth) {
+					throw new InvalidQueryError({ reason: 'Max relational depth exceeded' });
+				}
+			}
 
 			if (contextHasDynamicVariables(dynamicVariableContext)) {
 				const context: Context = {
@@ -202,7 +232,8 @@ async function sanitizeFilter(rawFilter: any, schema: SchemaOverview, accountabi
 		}
 
 		return parseFilter(filters, accountability, filterContext);
-	} catch {
+	} catch (error) {
+		if (isBackofficeError(error, ErrorCode.InvalidQuery)) throw error;
 		throw new InvalidQueryError({ reason: 'Invalid filter object' });
 	}
 }
@@ -282,7 +313,7 @@ async function sanitizeDeep(deep: Record<string, any>, schema: SchemaOverview, a
 		}
 
 		if (Object.keys(parsedLevel).length > 0) {
-			set(result, path, merge({}, get(result, path, {}), parsedLevel));
+			setOwn(result, path, merge({}, get(result, path, {}), parsedLevel));
 		}
 	}
 }

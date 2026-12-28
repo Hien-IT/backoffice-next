@@ -1291,6 +1291,14 @@ describe('Integration Tests', () => {
 				expect(table.string).not.toHaveBeenCalled();
 			});
 
+			// Backoffice (D-249, DR 12 PR 27809): the subtype is written into the DDL
+			test.each(['geometry.Point, 4326); drop table x; --', 'geometry.GeometryCollection'])('refuses %s', (type) => {
+				const service = new FieldsService({ knex: db, schema });
+				const field = { collection: 'test_collection', field: 'shape', type, schema: {}, meta: null } as any;
+
+				expect(() => service.addColumnToTable({} as any, 'test_collection', field)).toThrow('Illegal type passed');
+			});
+
 			test('should add string column', () => {
 				const service = new FieldsService({
 					knex: db,

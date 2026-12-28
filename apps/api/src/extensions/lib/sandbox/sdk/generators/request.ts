@@ -31,14 +31,13 @@ export function requestGenerator(requestedScopes: ExtensionSandboxRequestedScope
 
 		if (permissions === undefined) throw new Error('No permission to access "request"');
 
-		const urlAllowed = permissions.urls.some((urlScope) => {
-			const regex = globToRegExp(urlScope);
-			return regex.test(urlCopied);
-		});
+		const assertUrlAllowed = (url: string) => {
+			if (permissions.urls.some((urlScope) => globToRegExp(urlScope).test(url)) === false) {
+				throw new Error(`No permission to request "${url}"`);
+			}
+		};
 
-		if (urlAllowed === false) {
-			throw new Error(`No permission to request "${urlCopied}"`);
-		}
+		assertUrlAllowed(urlCopied);
 
 		const method = options.typeof !== 'undefined' ? await options.get('method', { reference: true }) : undefined;
 		const body = options.typeof !== 'undefined' ? await options.get('body', { reference: true }) : undefined;
@@ -71,6 +70,8 @@ export function requestGenerator(requestedScopes: ExtensionSandboxRequestedScope
 			method: methodCopied ?? 'GET',
 			data: bodyCopied ?? null,
 			headers: headersCopied ?? {},
+			// Backoffice (D-248.1): axios follows redirects itself, each target needs the scope too (DR 12 PR 28457)
+			beforeRedirect: (redirect) => assertUrlAllowed(redirect['href']),
 		});
 
 		return { status: result.status, statusText: result.statusText, headers: result.headers, data: result.data };

@@ -27,8 +27,11 @@ const validationSync = computed({
 		};
 	},
 	set(value) {
-		if (!isEqual(value.validation, validation.value)) validation.value = value.validation;
-		if (!isEqual(value.validationMessage, validationMessage.value)) validationMessage.value = value.validationMessage;
+		// DR 12 PR 28595: the form drops a key that equals its initial value again (typed back, or Undo Changes);
+		// that is the initial value, not an empty rule or message.
+		const next = { ...validationInitial, ...value };
+		if (!isEqual(next.validation, validation.value)) validation.value = next.validation;
+		if (!isEqual(next.validationMessage, validationMessage.value)) validationMessage.value = next.validationMessage;
 	},
 });
 

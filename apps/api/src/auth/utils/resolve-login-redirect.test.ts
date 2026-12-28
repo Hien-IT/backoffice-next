@@ -326,4 +326,18 @@ describe('resolveLoginRedirect', () => {
 			});
 		});
 	});
+
+	// Backoffice (D-247.1, DR 12 PR 28456)
+	test.each(['/..//evil.example', '/.//evil.example', '/%2e%2e//evil.example', '/..\\/evil.example'])(
+		'throws for %s, which normalizes to //evil.example',
+		(redirect) => {
+			vi.mocked(useEnv).mockReturnValue({ PUBLIC_URL: 'https://directus.app' });
+			expect(() => resolveLoginRedirect(redirect)).toThrow('Invalid relative URL');
+		},
+	);
+
+	test('keeps a double slash inside the path', () => {
+		vi.mocked(useEnv).mockReturnValue({ PUBLIC_URL: 'https://directus.app' });
+		expect(resolveLoginRedirect('/admin/content//nested')).toBe('/admin/content//nested');
+	});
 });

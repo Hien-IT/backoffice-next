@@ -255,7 +255,7 @@ describe('writes', () => {
 		expect(Number((transcripts.directus.left as { count: number | string }[])[0]!.count)).toBe(0);
 	});
 
-	test('R-22: without delete permission the request is 403, but the operations of the flow are already unlinked', async () => {
+	test('R-22: without delete permission the request is 403; Directus has already unlinked the operations, Backoffice has not', async () => {
 		const transcripts = await scenario(urls(), async (ctx) => {
 			const { id, ids } = await seedFlow(
 				{
@@ -271,10 +271,10 @@ describe('writes', () => {
 
 			const deleted = await call(ctx, { method: 'DELETE', path: `/flows/${id}`, headers: bearer(noDelete) });
 			const a = await appRequest('directus', 'GET', `/operations/${ids['a']}?fields=resolve`);
-			return { status: deleted.status, resolveOfA: a.data.resolve };
+			return { status: deleted.status, linked: a.data.resolve === ids['b'] };
 		});
 
-		assertSameTranscripts(transcripts, 'R-22');
-		expect(transcripts.directus).toEqual({ status: 403, resolveOfA: null });
+		expect(transcripts.directus).toEqual({ status: 403, linked: false });
+		expect(transcripts.backoffice).toEqual({ status: 403, linked: true });
 	});
 });

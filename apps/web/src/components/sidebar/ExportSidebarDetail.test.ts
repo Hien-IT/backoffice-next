@@ -166,6 +166,19 @@ describe('export dialog', () => {
 		expect((await blob.text()).split('\n')).toHaveLength(6);
 	});
 
+	// DR 12 PR 28601
+	test('a deleted field of the saved layout is left out of the exported fields and sort', async () => {
+		const layoutQuery = { fields: ['id', 'gone', 'author.gone', 'author.first_name'], sort: '-gone', limit: 5 };
+		const wrapper = mountComponent({ layoutQuery });
+		await openDialog(wrapper);
+		fetch.mockClear();
+
+		dialogButton('Download File').click();
+		await vi.waitFor(() => expect(fileSaver.saveAs).toHaveBeenCalled(), 2000);
+
+		expect(calls(fetch)).toEqual(['GET /items/bo_content?fields=id,author.first_name&sort=id&limit=5&export=csv']);
+	});
+
 	test('a failed download opens the error dialog', async () => {
 		await hydrate({
 			answers: {

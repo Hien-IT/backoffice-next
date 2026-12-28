@@ -4,6 +4,7 @@ import {
 	DEFAULT_NUMERIC_SCALE,
 	KNEX_TYPES,
 	REGEX_BETWEEN_PARENS,
+	TYPES,
 } from '@backoffice/constants';
 import { useEnv } from '@backoffice/env';
 import { ForbiddenError, InvalidPayloadError } from '@backoffice/errors';
@@ -959,7 +960,8 @@ export class FieldsService {
 			column = table.dateTime(field.field, { useTz: false });
 		} else if (field.type === 'timestamp') {
 			column = table.timestamp(field.field, { useTz: true });
-		} else if (field.type.startsWith('geometry')) {
+		} else if (field.type.startsWith('geometry') && (TYPES as readonly string[]).includes(field.type)) {
+			// Backoffice (D-249): only the known subtypes, the rest of the string goes into the DDL (DR 12 PR 27809)
 			column = this.helpers.st.createColumn(table, field);
 		} else if (KNEX_TYPES.includes(field.type as (typeof KNEX_TYPES)[number])) {
 			column = table[field.type as (typeof KNEX_TYPES)[number]](field.field);

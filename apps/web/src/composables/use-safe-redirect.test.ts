@@ -36,6 +36,11 @@ describe('useSafeRedirect', () => {
 		expect((await resolve('https://other.test/page')).redirect).toBe('https://other.test/page');
 	});
 
+	// D-247.1, DR 12 PR 28456
+	test.each(['//evil.test/page', 'http://app.test/admin//evil.test/page'])('%s gives null', async (answer) => {
+		expect((await resolve(answer)).redirect).toBeNull();
+	});
+
 	test('an error or an empty answer gives null; no value sends nothing', async () => {
 		const rejected = () => json({ errors: [{ message: 'x', extensions: { code: 'INVALID_PAYLOAD' } }] }, 400);
 		expect((await resolve(rejected, 'https://evil.test')).redirect).toBeNull();

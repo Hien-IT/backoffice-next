@@ -36,7 +36,10 @@ export function useSafeRedirect() {
 				}),
 			);
 
-			redirect.value = toRelativePath(data);
+			const path = toRelativePath(data);
+
+			// Backoffice (D-247.1): `//host` is another site, also when it is what is left of `/admin//host` (DR 12 PR 28456)
+			redirect.value = path?.startsWith('//') ? null : path;
 		} catch {
 			redirect.value = null;
 		}

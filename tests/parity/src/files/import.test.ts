@@ -7,6 +7,7 @@ import { closeHostDb, hostDb } from '../auth/db-effects.js';
 import { urls } from '../auth/fixtures.js';
 import { assertSameTranscripts, scenario } from '../auth/scenario.js';
 import { appRequest } from '../directus-api.js';
+import { logs } from '../docker.js';
 import { admin, call, fixture, idsOf, snap } from './helpers.js';
 import { captureObjects, fileRows } from './storage-capture.js';
 
@@ -104,6 +105,16 @@ describe('POST /files/import (US5)', () => {
 		},
 		60_000,
 	);
+
+	// Backoffice only: Directus 11.17.4 connects to these addresses. The answer does not tell a denied address from one
+	// that cannot be reached, the log line does.
+	it('D-248: the deny list covers :: and an IPv4 address written as IPv6 at Backoffice', async () => {
+		for (const host of ['::', '::a9fe:a9fe', '64:ff9b::a9fe:a9fe', '2002:a9fe:a9fe::']) {
+			const url = `http://[${host}]:8055/server/ping`;
+			await expect(appRequest('backoffice', 'POST', '/files/import', { url })).rejects.toThrow(': 503 ');
+			expect(logs('backoffice-api')).toContain(`"${url}": Requested domain "${host}" resolves to a denied IP address`);
+		}
+	});
 
 	it('Joi errors of the body', async () => {
 		const transcripts = await scenario(urls(), async (ctx) => ({

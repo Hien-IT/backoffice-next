@@ -66,6 +66,11 @@ export function getFields(
 			}
 		} else if (permission.fields && !permission.fields.includes('*')) {
 			for (const field of fields) {
+				// DR 12 PR 28576: a presentation field (buttons, header, notice, divider) cannot be ticked in a
+				// permission, so it is not read-only for being off the list (its flow buttons were disabled). A group is.
+				const special = field.meta?.special ?? [];
+				if (!special.includes('group') && (special.includes('alias') || special.includes('no-data'))) continue;
+
 				if (!permission.fields.includes(field.field)) {
 					(field as FormField).meta = {
 						...(field.meta || {}),

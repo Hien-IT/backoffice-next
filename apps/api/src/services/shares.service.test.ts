@@ -154,7 +154,7 @@ describe('writes (spec FR-040)', () => {
 		expect(validateAccess).toHaveBeenCalledTimes(2);
 	});
 
-	test('updateMany and deleteMany clear the permissions cache before writing', async () => {
+	test('updateMany and deleteMany clear the permissions cache after writing', async () => {
 		const order: string[] = [];
 		vi.mocked(clearCache).mockImplementation(async () => void order.push('clear'));
 		vi.spyOn(ItemsService.prototype, 'updateMany').mockImplementation(async () => (order.push('update'), ['s1']));
@@ -163,7 +163,10 @@ describe('writes (spec FR-040)', () => {
 		await service().updateMany(['s1'], { max_uses: 3 });
 		await service().deleteMany(['s1']);
 
-		expect(order).toEqual(['clear', 'update', 'clear', 'delete']);
+		vi.mocked(ItemsService.prototype.updateMany).mockRejectedValueOnce(new ForbiddenError());
+		await expect(service().updateMany(['s1'], { max_uses: 3 })).rejects.toBeInstanceOf(ForbiddenError);
+
+		expect(order).toEqual(['update', 'clear', 'delete', 'clear']);
 	});
 });
 

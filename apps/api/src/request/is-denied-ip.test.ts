@@ -193,3 +193,28 @@ test(`Returns true if IPv6-mapped AWS metadata IP is checked against explicit de
 	expect(isDeniedIp('0:0:0:0:0:ffff:a9fe:a9fe')).toBe(true);
 	expect(isDeniedIp('0000:0000:0000:0000:0000:ffff:a9fe:a9fe')).toBe(true);
 });
+
+// Backoffice (D-248, DR 12 PRs 27606 and 27698)
+test.each(['0.0.0.0', '0.1.2.3', '::', '::1'])('0.0.0.0 in the deny list covers %s', (ip) => {
+	vi.mocked(useEnv).mockReturnValue({ IMPORT_IP_DENY_LIST: ['0.0.0.0'] });
+	vi.mocked(os.networkInterfaces).mockReturnValue({});
+
+	expect(isDeniedIp(ip)).toBe(true);
+});
+
+test.each([
+	['::ffff:169.254.169.254', true],
+	['::169.254.169.254', true],
+	['::a9fe:a9fe', true],
+	['64:ff9b::a9fe:a9fe', true],
+	['2002:a9fe:a9fe::1', true],
+	['2002:a9fe:a9fe:1:2:3:4:5', true],
+	['2002:808:808::1', false],
+	['64:ff9b::808:808', false],
+	['2001:db8::a9fe:a9fe', false],
+	['fe80::1%lo0', false],
+])('an IPv4 rule and the IPv6 form %s: denied %s', (ip, denied) => {
+	vi.mocked(useEnv).mockReturnValue({ IMPORT_IP_DENY_LIST: ['169.254.169.254'] });
+
+	expect(isDeniedIp(ip)).toBe(denied);
+});

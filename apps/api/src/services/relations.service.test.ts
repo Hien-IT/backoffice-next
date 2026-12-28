@@ -278,12 +278,25 @@ describe('RelationsService', () => {
 			);
 		});
 
-		test('m2o body without collection or related_collection: TypeError (500), like Directus alterType', async () => {
+		// D-249.1 (DR 12 PR 28137): the key was dropped and not added back
+		test('a body with only `schema` recreates the foreign key', async () => {
 			const service = new RelationsService({ knex: db, schema: buildSchema([m2o()]), accountability: admin });
+			await service.updateOne('articles', 'author', { schema: { on_delete: 'CASCADE' } as Relation['schema'] });
 
-			await expect(
-				service.updateOne('articles', 'author', { schema: { on_delete: 'CASCADE' } as Relation['schema'] }),
-			).rejects.toThrow(TypeError);
+			expect(recorder.calls).toEqual([
+				['dropForeign', 'author', 'articles_author_foreign'],
+				['foreign', 'author', 'articles_author_foreign'],
+				['references', 'authors.id'],
+				['onDelete', 'CASCADE'],
+			]);
+		});
+
+		test('a body with only `meta` leaves the foreign key alone', async () => {
+			const service = new RelationsService({ knex: db, schema: buildSchema([m2o()]), accountability: admin });
+			await service.updateOne('articles', 'author', { meta: { sort_field: 'sort' } as Relation['meta'] });
+
+			expect(mockSchemaBuilder.alterTable).not.toHaveBeenCalled();
+			expect(vi.mocked(ItemsService).prototype.updateOne).toHaveBeenCalledOnce();
 		});
 
 		test('m2a: no DDL', async () => {

@@ -361,10 +361,11 @@ export const useInsightsStore = defineStore('insightsStore', () => {
 				const result = mapKeys(response.data ?? {}, (_, key) => key.substring('query_'.length));
 
 				for (const [key, data] of Object.entries(result)) {
-					const { panel, length } = queries.get(key)!;
+					const { panel, length, index } = queries.get(key)!;
+					// DR 12 PR 28442: by query index, not by answer order (an all-digit key sorts first, items answer
+					// before system), or a two-query panel got its results swapped and rendered empty.
 					if (length === 1) results[panel] = data;
-					else if (!results[panel]) results[panel] = [data];
-					else results[panel]?.push(data);
+					else (results[panel] ??= [])[index] = data;
 				}
 
 				if (Array.isArray(response.errors)) {

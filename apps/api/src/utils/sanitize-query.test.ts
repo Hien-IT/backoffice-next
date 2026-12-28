@@ -251,6 +251,33 @@ describe('filter', () => {
 
 		expect(sanitizedQuery.filter).toEqual({ field_a: { _eq: 'test' } });
 	});
+
+	// Backoffice (D-247, DR 12 PR 28521)
+	test('refuses more than 50 nested fields before parsing, logical operators do not count', async () => {
+		const nest = (levels: number, filter: any, wrap: (inner: any) => any): any =>
+			levels === 0 ? filter : nest(levels - 1, wrap(filter), wrap);
+
+		const fields = (levels: number) => nest(levels, { _eq: 1 }, (inner) => ({ a: inner }));
+
+		await expect(sanitizeQuery({ filter: fields(51) }, null as any)).rejects.toThrowError(
+			'Invalid query. Max relational depth exceeded.',
+		);
+		await expect(sanitizeQuery({ filter: fields(50) }, null as any)).resolves.toEqual({ filter: fields(50) });
+
+		const logical = nest(60, fields(1), (inner) => ({ _and: [inner] }));
+		await expect(sanitizeQuery({ filter: logical }, null as any)).resolves.toBeDefined();
+	});
+
+	test('refuses a dynamic variable path deeper than MAX_RELATIONAL_DEPTH', async () => {
+		vi.mocked(useEnv).mockReturnValue({ MAX_RELATIONAL_DEPTH: 3 });
+		vi.mocked(fetchDynamicVariableData).mockResolvedValue({});
+		const filter = (path: string) => ({ field_a: { _eq: `$CURRENT_USER.${path}` } });
+
+		await expect(sanitizeQuery({ filter: filter('a.b.c.d') }, null as any, {} as any)).rejects.toThrowError(
+			'Invalid query. Max relational depth exceeded.',
+		);
+		await expect(sanitizeQuery({ filter: filter('a.b.c') }, null as any, {} as any)).resolves.toBeDefined();
+	});
 });
 
 describe('offset', () => {
@@ -399,6 +426,15 @@ describe('deep', () => {
 		const sanitizedQuery = await sanitizeQuery({ deep }, null as any);
 
 		expect(sanitizedQuery.deep).toEqual({ deep: { relational_field_a: { _limit: 100, _sort: ['name'] } } });
+	});
+
+	// DR 12 PR 27992: lodash `set` wrote this path onto Object.prototype.toString for the whole process
+	test('keeps relation keys named after built-in members on the result', async () => {
+		const deep = { hasOwnProperty: { apply: { _sort: ['id'] } } };
+		const { deep: result } = await sanitizeQuery({ deep: JSON.stringify(deep) }, null as any);
+
+		expect(result).toEqual(deep);
+		expect(Object.hasOwn(Object.prototype.hasOwnProperty, 'apply')).toBe(false);
 	});
 });
 

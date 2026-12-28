@@ -805,4 +805,25 @@ describe('#parseFilter', () => {
 		const mockContext = { $CURRENT_POLICIES: [{ key: 'policy-key' }] as unknown as Policy[] };
 		expect(parseFilter(mockFilter, mockAccountability, mockContext)).toStrictEqual(mockResult);
 	});
+
+	it('moves logical operators above every field key around them', () => {
+		const filter = { a: { b: { _or: [{ c: { _and: [{ d: { _eq: 1 } }, { e: { _eq: 2 } }] } }, { f: { _eq: 3 } }] } } };
+
+		expect(parseFilter(filter as any, null)).toStrictEqual({
+			_or: [
+				{ _and: [{ a: { b: { c: { d: { _eq: 1 } } } } }, { a: { b: { c: { e: { _eq: 2 } } } } }] },
+				{ a: { b: { f: { _eq: 3 } } } },
+			],
+		});
+	});
+
+	// DR 12 PR 28521: 600 levels over 100 conditions took 3 s, each level shifted the whole result again
+	it('stays fast on a deep field path above many conditions', () => {
+		let filter: any = { _or: Array.from({ length: 100 }, () => ({ x: { _eq: 1 } })) };
+		for (let i = 0; i < 600; i++) filter = { a: filter };
+
+		const start = performance.now();
+		expect((parseFilter(filter, null) as any)._or).toHaveLength(100);
+		expect(performance.now() - start).toBeLessThan(1000);
+	});
 });

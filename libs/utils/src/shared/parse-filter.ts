@@ -57,21 +57,22 @@ function shiftLogicalOperatorsUp(filter: any): any {
 	} else if (key.startsWith('_')) {
 		return filter;
 	} else {
-		const childResult = shiftLogicalOperatorsUp(filter[key]);
-		const childKey = Object.keys(childResult)[0];
-
-		if (!childKey) return { [key]: childResult };
-
-		if (logicalFilterOperators.includes(childKey)) {
-			return shiftLogicalOperatorsUp({
-				[childKey]: childResult[childKey].map((nestedFilter: any) => ({
-					[key]: nestedFilter,
-				})),
-			});
-		}
-
-		return { [key]: childResult };
+		return nestUnderLogicalOperators(key, shiftLogicalOperatorsUp(filter[key]));
 	}
+}
+
+/**
+ * Backoffice: `filter` is already shifted, so the key only goes below its leading logical operators. DR shifts the
+ * result again at every level, which is quadratic in the depth (DR 12 PR 28521).
+ */
+function nestUnderLogicalOperators(key: string, filter: any): any {
+	const operator = Object.keys(filter)[0];
+
+	if (operator && logicalFilterOperators.includes(operator)) {
+		return { [operator]: filter[operator].map((nested: any) => nestUnderLogicalOperators(key, nested)) };
+	}
+
+	return { [key]: filter };
 }
 
 function parseFilterRecursive(

@@ -1060,4 +1060,82 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The enforce_tfa claim of an access token covers the policies of GET /policies/me/globals (attached to the user, parent roles, IP filter); Directus reads only those of the role of the user. Tested per app in src/auth/tfa.test.ts and src/auth/sso-openid.test.ts.',
 	},
+	// D-247..D-249.1: security fixes of Directus 12 (owner 2026-12-29), written after reading its diffs.
+	{
+		id: 'D-247',
+		feature: '005',
+		kind: 'doc',
+		reason:
+			'A filter of more than 50 nested fields and a dynamic variable path longer than MAX_RELATIONAL_DEPTH are refused before parsing (400 INVALID_QUERY); a wildcard alias key next to a wildcard field answers 400, Directus never ends the expansion.',
+	},
+	{
+		id: 'D-247.1',
+		feature: '003',
+		kind: 'doc',
+		reason: 'A relative login redirect that normalizes to `//host` is refused; Directus returns it.',
+	},
+	{
+		id: 'D-247.2',
+		feature: '003',
+		kind: 'doc',
+		reason:
+			'Inviting users needs the create permission for every address; Directus answers 200 for an address that has a user and 403 for another.',
+	},
+	{
+		id: 'D-248',
+		feature: '007',
+		kind: 'doc',
+		reason:
+			'0.0.0.0 in IMPORT_IP_DENY_LIST also covers 0.0.0.0/8 and ::, and the IPv4 rules cover the IPv6 forms that embed an IPv4 address.',
+	},
+	{
+		id: 'D-248.1',
+		feature: '020',
+		kind: 'doc',
+		reason: 'The target of a redirect of a sandbox request needs the request.urls scope too.',
+	},
+	{
+		id: 'D-249',
+		feature: '006',
+		kind: 'doc',
+		reason: 'Only the known geometry subtypes are accepted; Directus writes the string into the DDL.',
+	},
+	{
+		id: 'D-249.1',
+		feature: '006',
+		kind: 'doc',
+		reason:
+			'PATCH /relations with a partial body keeps the foreign key; Directus drops it and answers 200. Tested per app in src/schema-management/relations.test.ts.',
+	},
+	{
+		id: 'D-253',
+		feature: '018',
+		kind: 'doc',
+		reason: 'Web only: the results of a panel with two queries keep the query order; Directus takes the answer order.',
+	},
+	{
+		id: 'D-253.1',
+		feature: '013',
+		kind: 'doc',
+		reason: 'Web only: presentation fields are not read-only for being off the field list of a permission.',
+	},
+	{
+		id: 'D-253.2',
+		feature: '013',
+		kind: 'doc',
+		reason: 'Web only: two edits of one related row in one tick are one update entry; Directus sends two.',
+	},
+	{
+		id: 'D-253.3',
+		feature: '014',
+		kind: 'doc',
+		reason: 'Web only: the export leaves out deleted fields of a saved layout; Directus sends them and gets a 403.',
+	},
+	{
+		id: 'D-253.4',
+		feature: '016',
+		kind: 'doc',
+		reason:
+			'Web only: a key the form drops because it equals its initial value keeps the conditions or the validation; Directus clears them.',
+	},
 ];

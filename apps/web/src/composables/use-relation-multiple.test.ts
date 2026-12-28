@@ -214,6 +214,33 @@ describe('test o2m relation', () => {
 		});
 	});
 
+	// DR 12 PR 28247: both calls read "no edits yet" off displayItems, so neither carries $type/$index.
+	test('updating an item twice in one tick keeps one entry with the last values', async () => {
+		const wrapper = mount(TestComponent, {
+			props: { relation: relationO2M, value: [], id: 1 },
+		});
+
+		wrapper.vm.update({ id: 2, name: 'first' });
+		wrapper.vm.update({ id: 2, name: 'second' });
+		wrapper.vm.update({ name: 'no key' });
+
+		await flushPromises();
+
+		expect(wrapper.vm.value).toEqual({
+			create: [],
+			update: [{ id: 2, name: 'second' }, { name: 'no key' }],
+			delete: [],
+		});
+		expect(wrapper.vm.displayItems[1]).toEqual({
+			id: 2,
+			name: 'second',
+			facility: 1,
+			$edits: 0,
+			$type: 'updated',
+			$index: 0,
+		});
+	});
+
 	test('removing an item', async () => {
 		const wrapper = mount(TestComponent, {
 			props: { relation: relationO2M, value: [], id: 1 },

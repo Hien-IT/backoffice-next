@@ -380,7 +380,7 @@ describe(`generateJoi`, () => {
 		const mockFieldFilter = { field: { _ends_with: 'field' } } as FieldFilter;
 
 		const mockSchema = Joi.object({
-			field: Joi.string().pattern(new RegExp(`.*field$`), {
+			field: Joi.string().pattern(new RegExp(`field$`), {
 				name: 'ends_with',
 			}),
 		})
@@ -406,7 +406,7 @@ describe(`generateJoi`, () => {
 		const mockFieldFilter = { field: { _nends_with: 'field' } } as FieldFilter;
 
 		const mockSchema = Joi.object({
-			field: Joi.string().pattern(new RegExp(`.*field$`), {
+			field: Joi.string().pattern(new RegExp(`field$`), {
 				name: 'nends_with',
 				invert: true,
 			}),
@@ -433,7 +433,7 @@ describe(`generateJoi`, () => {
 		const mockFieldFilter = { field: { _iends_with: 'field' } } as FieldFilter;
 
 		const mockSchema = Joi.object({
-			field: Joi.string().pattern(new RegExp(`.*field$`, 'i'), {
+			field: Joi.string().pattern(new RegExp(`field$`, 'i'), {
 				name: 'iends_with',
 			}),
 		})
@@ -459,7 +459,7 @@ describe(`generateJoi`, () => {
 		const mockFieldFilter = { field: { _niends_with: 'field' } } as FieldFilter;
 
 		const mockSchema = Joi.object({
-			field: Joi.string().pattern(new RegExp(`.*field$`, 'i'), {
+			field: Joi.string().pattern(new RegExp(`field$`, 'i'), {
 				name: 'niends_with',
 				invert: true,
 			}),

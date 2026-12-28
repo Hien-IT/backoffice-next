@@ -11,7 +11,7 @@
 // error dialog (showUnexpectedError) like the other 014 screens.
 import { queryToParams } from '@directus/sdk';
 import type { Filter } from '@directus/types';
-import { getEndpoint } from '@directus/utils';
+import { getEndpoint, toArray } from '@directus/utils';
 import fileSaver from 'file-saver';
 import { debounce, pick } from 'lodash-es';
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
@@ -115,8 +115,13 @@ const isVirtualField = (fieldName: string) => fieldName.startsWith('$');
 
 const isExportableField = (field: { field: string }) => isVirtualField(field.field) === false;
 
+const fieldsStore = useFieldsStore();
+
+// DR 12 PR 28601: a saved layout keeps the fields and the sort of a deleted field, and the export answered 403.
+const fieldExists = (fieldName: string) => fieldsStore.getField(collection.value, fieldName) !== null;
+
 const sanitizeExportFields = (fieldNames: string[] | undefined) => {
-	return fieldNames?.filter((fieldName) => isVirtualField(fieldName) === false) ?? [];
+	return fieldNames?.filter((fieldName) => isVirtualField(fieldName) === false && fieldExists(fieldName)) ?? [];
 };
 
 const getDefaultExportFields = () => {
@@ -156,13 +161,8 @@ watch(
 			exportSettings.fields = getDefaultExportFields();
 		}
 
-		if (props.layoutQuery?.sort) {
-			if (Array.isArray(props.layoutQuery.sort)) {
-				exportSettings.sort = props.layoutQuery.sort[0];
-			} else {
-				exportSettings.sort = props.layoutQuery.sort;
-			}
-		}
+		const sort: string | undefined = toArray(props.layoutQuery?.sort)[0];
+		if (sort && fieldExists(sort.replace(/^-/, ''))) exportSettings.sort = sort;
 	},
 	{ immediate: true },
 );
@@ -513,7 +513,6 @@ const folderItems = computed(() => {
 });
 
 /* Backoffice: system-fields.vue (selected fields as chips, FieldList to add) and system-field.vue (sort field). */
-const fieldsStore = useFieldsStore();
 
 function fieldDisplayName(fieldKey: string) {
 	const parts = fieldKey.split('.');

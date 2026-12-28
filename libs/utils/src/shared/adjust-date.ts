@@ -34,8 +34,9 @@ export function adjustDate(date: Date, adjustment: string): Date | undefined {
 		adjustment = adjustment.substring(1);
 	}
 
+	// Backoffice: the number matches in one way only, `(?:\d+)?\.?\d+` backtracks on long digit runs (DR 12 PR 28521)
 	const match =
-		/^(-?(?:\d+)?\.?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mth|mo|years?|yrs?|y)?$/i.exec(
+		/^(-?(?:\d*\.)?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mth|mo|years?|yrs?|y)?$/i.exec(
 			adjustment,
 		);
 

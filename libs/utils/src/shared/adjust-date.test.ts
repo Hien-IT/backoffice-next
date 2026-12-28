@@ -48,4 +48,15 @@ describe('Adjust a given date by a given change in duration.', () => {
 		const adjustedDate = new Date('2021-09-20T21:06:51.516Z');
 		expect(adjustDate(date, '-1.0ms')).toStrictEqual(adjustedDate);
 	});
+
+	it('reads a number without an integer part', () => {
+		expect(adjustDate(date, '.5 secs')).toStrictEqual(adjustDate(date, '500 ms'));
+	});
+
+	// DR 12 PR 28521: 4.7 s before
+	it('refuses a long run of digits without backtracking', () => {
+		const start = performance.now();
+		expect(adjustDate(date, '1'.repeat(40_000) + 'x')).toBeUndefined();
+		expect(performance.now() - start).toBeLessThan(500);
+	});
 });

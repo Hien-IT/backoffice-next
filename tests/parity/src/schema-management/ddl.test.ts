@@ -104,6 +104,21 @@ describe('every type (FR-020)', () => {
 	});
 });
 
+it('D-249: an unknown geometry subtype is refused before the DDL at Backoffice', async () => {
+	const collection = `${P}_bad_geometry`;
+
+	await expect(
+		appRequest('backoffice', 'POST', '/collections', {
+			collection,
+			schema: {},
+			meta: {},
+			fields: [{ field: 'shape', type: 'geometry.Nope', meta: {}, schema: {} }],
+		}),
+	).rejects.toThrow(/: 400 .*Illegal type passed/);
+
+	expect(await db.schema.hasTable(collection)).toBe(false);
+});
+
 describe('schema options (FR-020)', () => {
 	const O = `${P}_options`;
 

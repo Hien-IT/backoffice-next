@@ -23,7 +23,9 @@ const conditionsSync = computed({
 		return { conditions: conditions.value };
 	},
 	set(value) {
-		conditions.value = value.conditions;
+		// DR 12 PR 28593: the form drops a key that equals its initial value again (a condition saved without
+		// changes); that is the initial value, not "no conditions".
+		conditions.value = { ...conditionsInitial, ...value }.conditions;
 	},
 });
 

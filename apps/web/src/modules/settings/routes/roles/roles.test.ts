@@ -390,4 +390,71 @@ describe('RolePublicRoute', () => {
 		},
 		SLOW,
 	);
+
+	// Backoffice (D-230, DR 12 PR 28348): the confirmation of the policy page, for the policies of the policies field.
+	test(
+		'a policy created or edited here with a system collection permission asks first; Cancel writes nothing',
+		async () => {
+			const { wrapper } = await setup('/settings/roles/public', {
+				'GET /access': [{ id: 'a-1' }],
+				'POST /access': [],
+				'PATCH /access': [],
+				'GET /roles': ROLES,
+			});
+			const confirmDialog = () =>
+				[...document.querySelectorAll('[role="dialog"]')].find((d) =>
+					d.textContent?.includes(t('public_policy_dialog_title')),
+				);
+			const permission = (collection: string, action: string) => ({ collection, action, permissions: null });
+			const policies = {
+				create: [
+					{ policy: { name: 'Guests', permissions: { create: [permission('directus_users', 'read')] } } },
+					{ policy: 'p-3' },
+				],
+				update: [
+					{
+						id: 'a-1',
+						policy: {
+							id: 'p-1',
+							permissions: {
+								create: [permission('articles', 'read')],
+								update: [{ id: 7, ...permission('directus_files', 'update') }],
+								delete: [3],
+							},
+						},
+					},
+				],
+				delete: [],
+			};
+
+			wrapper.findComponent(BoForm).vm.$emit('update:modelValue', { policies });
+			await flushPromises();
+			button(t('save'))!.click();
+			await flushPromises();
+
+			const cells = [...confirmDialog()!.querySelectorAll('tbody tr')].map((r) =>
+				[...r.querySelectorAll('td')].map((td) => td.textContent!.trim()),
+			);
+			expect(cells).toEqual([
+				['backoffice_users', t('read')],
+				['backoffice_files', t('update')],
+			]);
+			expect(confirmDialog()!.textContent).toContain(t('public_policy_dialog_unfiltered_read'));
+
+			dialogButton(t('cancel')).click();
+			await flushPromises();
+			expect(confirmDialog()).toBeUndefined();
+			expect(calls(fetch).filter((c) => /^(POST|PATCH) /.test(c))).toEqual([]);
+
+			button(t('save'))!.click();
+			await flushPromises();
+			dialogButton(t('save')).click();
+			await flushPromises();
+			await flushPromises();
+
+			expect(bodyOf('POST', '/access')).toEqual([policies.create]);
+			expect(bodyOf('PATCH', '/access')).toEqual([policies.update]);
+		},
+		SLOW,
+	);
 });

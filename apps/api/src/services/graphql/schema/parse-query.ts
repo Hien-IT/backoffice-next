@@ -2,9 +2,10 @@
 import type { Accountability, Query, SchemaOverview } from '@backoffice/types';
 import { getRelationInfo } from '@backoffice/utils';
 import type { FieldNode, GraphQLResolveInfo, InlineFragmentNode, SelectionNode } from 'graphql';
-import { get, mapKeys, merge, set, uniq } from 'lodash-es';
+import { get, mapKeys, merge, uniq } from 'lodash-es';
 import { getRelatedCollection } from '../../../database/get-ast-from-query/utils/get-related-collection.js';
 import { sanitizeQuery } from '../../../utils/sanitize-query.js';
+import { setOwn } from '../../../utils/set-own.js';
 import { validateQuery } from '../../../utils/validate-query.js';
 import { filterReplaceM2A, filterReplaceM2ADeep } from '../utils/filter-replace-m2a.js';
 import { replaceFuncs, withBackofficeFilters } from '../utils/replace-funcs.js';
@@ -100,7 +101,7 @@ export async function getQuery(
 
 							const path = parent.replaceAll(':', '__');
 
-							set(
+							setOwn(
 								query.deep,
 								path,
 								merge({}, get(query.deep, parent), { _alias: { [selection.alias!.value]: selection.name.value } }),
@@ -152,7 +153,7 @@ export async function getQuery(
 
 				const path = (currentAlias ?? current).replaceAll(':', '__');
 
-				set(
+				setOwn(
 					query.deep,
 					path,
 					merge(

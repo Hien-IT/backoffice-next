@@ -141,6 +141,29 @@ describe('POST /users/invite (US5.1 to US5.3, FR-060, FR-061)', () => {
 		assertSameTranscripts(same(transcripts, prefix), 'invite partial');
 	});
 
+	it('D-247.2: without the create permission every address gets the same 403 at Backoffice', async () => {
+		const known = await createUser('directus', uniqueName('parity-invite-known'), { role: otherRole });
+		const unknown = `${uniqueName('parity-invite-unknown')}@example.com`;
+		const statuses: Record<string, number[]> = {};
+
+		for (const [app, url] of Object.entries(urls())) {
+			statuses[app] = [];
+
+			for (const email of [known.email, unknown]) {
+				const res = await fetch(`${url}/users/invite`, {
+					method: 'POST',
+					headers: { 'content-type': 'application/json' },
+					body: JSON.stringify({ email, role }),
+				});
+
+				statuses[app].push(res.status);
+			}
+		}
+
+		// Directus tells the public which address has an account
+		expect(statuses).toEqual({ directus: [204, 403], backoffice: [403, 403] });
+	});
+
 	it.runIf(suite === 'full')('the log line names the recipient, without token or link', async () => {
 		const email = `${uniqueName('parity-invite-log')}@example.com`;
 		await appRequest('backoffice', 'POST', '/users/invite', { email, role });

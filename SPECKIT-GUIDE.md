@@ -376,7 +376,7 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
   không chép code vì Directus 12 dùng giấy phép khác. Mã D: 044 = D-250, 045 = D-251, 046 = D-252 (D-246 là mã cuối
   trong repo ngày 2026-12-29; D-247, D-248, D-249 do một session khác giữ cho các bản vá bảo mật chưa vào repo). Recipe:
   044 thêm một gạch đầu dòng vào Q-7, 045 = Q-66, 046 = Q-67 (Q-65 là số cuối trong repo). Sau ba feature mã D kế tiếp
-  là D-253, recipe kế tiếp Q-68; trước khi chạy `/speckit.specify` kiểm lại mã cuối trong repo, nếu repo đã dùng tới các
+  là D-254 (D-253 là các bản vá web cùng ngày), recipe kế tiếp Q-68; trước khi chạy `/speckit.specify` kiểm lại mã cuối trong repo, nếu repo đã dùng tới các
   mã này thì đổi mã D và số Q trong các khối lệnh. Câu hỏi chủ dự án cần trả lời nằm ở bảng "Câu hỏi chủ dự án" của từng
   file; riêng 046, chủ dự án chốt ngày 2026-12-29 nơi lưu cài đặt: cả dự án (`directus_settings.bo_default_save_action`,
   sửa ở Settings > Project), không theo collection hay user. Đã kiểm với Spec Kit 1.5.0.

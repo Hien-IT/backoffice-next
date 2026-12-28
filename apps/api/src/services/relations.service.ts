@@ -351,8 +351,10 @@ export class RelationsService {
 
 		try {
 			await transaction(this.knex, async (trx) => {
-				if (existingRelation.related_collection) {
-					await trx.schema.alterTable(collection, async (table) => {
+				// Backoffice (D-249.1): without `schema` the foreign key stays as it is. DR dropped it and never added it back
+				// when the payload did not repeat `collection` and `field` (DR 12 PR 28137).
+				if (existingRelation.related_collection && relation.schema) {
+					await trx.schema.alterTable(collection, (table) => {
 						let constraintName: string = getDefaultIndexName('foreign', collection, field);
 
 						// If the FK already exists in the DB, drop it first
@@ -364,7 +366,7 @@ export class RelationsService {
 							existingRelation.schema.constraint_name = constraintName;
 						}
 
-						this.alterType(table, relation, fieldSchema.nullable);
+						this.alterType(table, existingRelation, fieldSchema.nullable);
 
 						const builder = table
 							.foreign(field, constraintName || undefined)

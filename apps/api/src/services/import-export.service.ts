@@ -32,7 +32,6 @@ import { dump as toYAML } from 'js-yaml';
 import { parse as toXML } from 'js2xmlparser';
 import { Parser as CSVParser, transforms as CSVTransforms } from 'json2csv';
 import type { Knex } from 'knex';
-import { set } from 'lodash-es';
 import ms, { type StringValue } from 'ms';
 import Papa from 'papaparse';
 import StreamArray from 'stream-json/streamers/StreamArray.js';
@@ -44,6 +43,7 @@ import { validateAccess } from '../permissions/modules/validate-access/validate-
 import type { FieldNode, FunctionFieldNode, NestedCollectionNode } from '../types/index.js';
 import { destroyPipedStream } from '../utils/destroy-piped-stream.js';
 import { getService } from '../utils/get-service.js';
+import { setOwn } from '../utils/set-own.js';
 import { useStore } from '../utils/store.js';
 import { transaction } from '../utils/transaction.js';
 import { Url } from '../utils/url.js';
@@ -595,7 +595,7 @@ export class ImportService {
 
 									for (const field in obj) {
 										if (obj[field] !== undefined) {
-											set(result, field, obj[field]);
+											setOwn(result, field, obj[field]);
 										}
 									}
 

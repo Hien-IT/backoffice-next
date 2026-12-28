@@ -462,6 +462,8 @@ Khác biệt mới:
 | Mã | Hạng mục | Directus 11.17.4 | App mới | Lý do | Loại | Gỡ khi |
 |----|----------|------------------|---------|-------|------|--------|
 | D-32 | `DELETE /collections/directus_<x>` bởi admin | Không chặn: `readByQuery` liệt kê collection hệ thống kèm `schema` (bảng có trong DB), `deleteOne` gọi `dropTable` rồi dọn metadata (`services/collections.ts:621-660`, `validateAccess` bỏ qua admin). Đo ngày 2026-10-12 (T010) trên Directus 11.17.4 SQLite bỏ đi: `DELETE /collections/directus_notifications` trả `204`, bảng `directus_notifications` mất khỏi `sqlite_master` | `403 FORBIDDEN` (message của `ForbiddenError`), không DDL | Nguyên tắc II cấm xóa bảng hệ thống trên DB dùng chung | khác | — |
+| D-249 | Kiểu `geometry.<x>` khi tạo hoặc sửa field (`POST /collections`, `PATCH /fields/:collection`) | `<x>` không kiểm tra và được ghi thẳng vào câu DDL | Chỉ nhận `geometry` và sáu kiểu con trong `TYPES`; kiểu khác: `400 INVALID_PAYLOAD` "Illegal type passed" | Chủ dự án 2026-12-29 ("sửa Mức 1: Directus không thấy gì trước"); Directus 12 đã sửa (PR 27809), viết lại sau khi đọc diff | đổi của chủ dự án | — |
+| D-249.1 | `PATCH /relations/:collection/:field` có body không lặp lại `collection`, `field`, `related_collection` | Khóa ngoại bị xóa và không được tạo lại, vẫn trả `200` | Có `schema`: khóa ngoại được tạo lại theo quan hệ đã lưu. Không có `schema`: không đụng tới khóa ngoại (Directus 12 xóa rồi tạo lại) | Chủ dự án 2026-12-29 ("sửa Mức 1: Directus không thấy gì trước"); Directus 12 đã sửa (PR 28137), viết lại sau khi đọc diff | đổi của chủ dự án | — |
 
 **Rủi ro chấp nhận (tái tạo từ Directus)**: như quy tắc của 004, 005; cần tech lead duyệt khi đóng feature.
 

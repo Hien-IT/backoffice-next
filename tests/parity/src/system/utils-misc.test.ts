@@ -299,6 +299,25 @@ describe('POST /utils/resolve-redirect', () => {
 		await same({ method: 'POST', path: '/utils/resolve-redirect', body: { redirect: '/admin', provider: 1 } });
 		await same({ method: 'POST', path: '/utils/resolve-redirect', body: { redirect: 'https://evil.example.com/x' } });
 	});
+
+	it('D-247.1: a path that normalizes to //host is refused at Backoffice, Directus returns it', async () => {
+		const answers = await Promise.all(
+			Object.values(urls()).map(async (url) => {
+				const res = await fetch(`${url}/utils/resolve-redirect`, {
+					method: 'POST',
+					headers: { 'content-type': 'application/json' },
+					body: JSON.stringify({ redirect: '/..//evil.example.com' }),
+				});
+
+				return { status: res.status, data: ((await res.json()) as { data?: string }).data };
+			}),
+		);
+
+		expect(Object.fromEntries(Object.keys(urls()).map((app, index) => [app, answers[index]]))).toEqual({
+			directus: { status: 200, data: '//evil.example.com' },
+			backoffice: { status: 400, data: undefined },
+		});
+	});
 });
 
 describe('POST /utils/translations/generate', () => {
