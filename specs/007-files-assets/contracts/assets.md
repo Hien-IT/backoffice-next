@@ -54,6 +54,7 @@ Chuỗi ba bước như Directus:
      getAssetSuffix(transforms) +                       // '' hoặc `__${objectHash(transforms)}`
      (maybeNewFormat ? `.${maybeNewFormat}` : path.extname(file.filename_disk)); // toFormat cuối
    ```
+   Định dạng có ký tự khác chữ và số → `400 INVALID_QUERY` (D-272).
    Đã có → stream với `range`. Chưa có: thiếu width/height hoặc > `ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION` → `400
    IllegalAssetTransformation`; `sharp.counters().queue + process > ASSETS_TRANSFORM_MAX_CONCURRENT` → `503 "Server
    too busy"`; `transformer.timeout({seconds: clamp(round(ms(ASSETS_TRANSFORM_TIMEOUT)/1000), 1, 3600)})`; `rotate()`

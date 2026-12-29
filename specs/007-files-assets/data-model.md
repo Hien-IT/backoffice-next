@@ -56,7 +56,7 @@ không `accountability` nên không có revision riêng cho bước metadata (nh
 
 - Đường dẫn: `join(STORAGE_<LOC>_ROOT, filename_disk)` (local: `fullPath = join(root, join(sep, p))`; S3: key
   `root/filename_disk` nếu có `root`). Không thư mục con theo folder.
-- File tạm thay file: `temp_<filename_disk>` cùng location.
+- File tạm thay file: `temp_<uuid>_<id><đuôi>` cùng location, mỗi lần thay một tên (D-271).
 - Health: `directus-health-file` ở mỗi location, không xóa.
 - Ghi S3 bằng `Upload` của lib-storage với `ContentType = type`; `ACL`, `ServerSideEncryption` theo env.
 
