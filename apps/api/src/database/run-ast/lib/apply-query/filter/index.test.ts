@@ -1,6 +1,6 @@
 // Ported from DR: api/src/database/run-ast/lib/apply-query/filter/index.test.ts
 import { SchemaBuilder } from '@backoffice/schema-builder';
-import type { Permission } from '@backoffice/types';
+import type { Filter, Permission, SchemaOverview } from '@backoffice/types';
 import knex from 'knex';
 import { describe, expect, test, vi } from 'vitest';
 import { DEFUAULT_PERMISSION } from '../../../../../permissions/utils/default-permission.js';
@@ -267,6 +267,58 @@ for (const quantifier of ['_some', '_none']) {
 		expect(rawQuery.bindings).toEqual([2]);
 	});
 }
+
+// D-270: DR skips these filters, so every row matches
+describe('several conditions under _some and _none', () => {
+	const whereOf = (schema: SchemaOverview, filter: Record<string, any>) => {
+		const db = vi.mocked(knex.default({ client: Client_SQLite3 }));
+		const queryBuilder = db.queryBuilder();
+		applyFilter(db, schema, queryBuilder, filter as Filter, 'article', {}, [], []);
+		const { sql, bindings } = queryBuilder.toSQL();
+		return { where: sql.split(' where ').slice(1).join(' where '), bindings };
+	};
+
+	const links = `select "links_list"."article_id" as "article_id" from "links_list" where "links_list"."article_id" is not null`;
+	const conditions = [{ name: { _eq: 'a' } }, { id: { _gt: 1 } }];
+
+	test.each([
+		['_some', '_and', 'in', 'and'],
+		['_some', '_or', 'in', 'or'],
+		['_none', '_and', 'not in', 'and'],
+		['_none', '_or', 'not in', 'or'],
+	])('%s with %s', (quantifier, logical, sqlQuantifier, sqlLogical) => {
+		expect(whereOf(o2m_schema, { links: { [quantifier]: { [logical]: conditions } } })).toEqual({
+			where: `"article"."id" ${sqlQuantifier} (${links} and ("links_list"."name" = ? ${sqlLogical} "links_list"."id" > ?))`,
+			bindings: ['a', 1],
+		});
+	});
+
+	// The permission check reads no field from it, so it must not tell whether there are related items
+	test.each([{}, { _and: [] }, { _and: [{}, { name: {} }] }])('without a condition it stays ignored: %j', (value) => {
+		expect(whereOf(o2m_schema, { links: { _some: value } }).where).toBe('');
+	});
+
+	test('below a many-to-one field it is refused like one condition', () => {
+		const schema = new SchemaBuilder()
+			.collection('article', (c) => {
+				c.field('id').id();
+				c.field('author').m2o('users');
+			})
+			.collection('users', (c) => {
+				c.field('id').id();
+				c.field('links').o2m('links_list', 'user_id');
+			})
+			.collection('links_list', (c) => {
+				c.field('id').id();
+				c.field('name').string();
+			})
+			.build();
+
+		expect(() => whereOf(schema, { author: { links: { _some: { _and: conditions } } } })).toThrow(
+			'"_some" can only be used with top level relational alias field',
+		);
+	});
+});
 
 test(`filtering a2o relation`, async () => {
 	const schema = new SchemaBuilder()

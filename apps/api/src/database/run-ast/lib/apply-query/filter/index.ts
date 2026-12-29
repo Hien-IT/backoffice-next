@@ -4,6 +4,7 @@ import type { Filter, Permission, Relation, SchemaOverview } from '@backoffice/t
 import { getRelationInfo } from '@backoffice/utils';
 import type { Knex } from 'knex';
 import { getCases } from '../../../../../permissions/modules/process-ast/lib/get-cases.js';
+import { flattenFilter } from '../../../../../permissions/modules/process-ast/utils/flatten-filter.js';
 import type { AliasMap } from '../../../../../utils/get-column-path.js';
 import { getColumnPath } from '../../../../../utils/get-column-path.js';
 import { getHelpers } from '../../../../helpers/index.js';
@@ -122,9 +123,7 @@ export function applyFilter(
 
 			const operation = getOperation(key, value);
 
-			if (!operation) continue;
-
-			const { operator: filterOperator, value: filterValue } = operation;
+			if (!operation && !hasQuantifiedCondition(filterPath, { [key]: value })) continue;
 
 			if (
 				filterPath.length > 1 ||
@@ -196,6 +195,8 @@ export function applyFilter(
 
 				if (!columnPath) continue;
 
+				const { operator: filterOperator, value: filterValue } = operation!;
+
 				const { type, special } = getFilterType(
 					schema.collections[targetCollection]!.fields,
 					filterPath.at(-1)!,
@@ -206,6 +207,8 @@ export function applyFilter(
 
 				applyOperator(knex, dbQuery, schema, columnPath, filterOperator, filterValue, logical, targetCollection);
 			} else {
+				const { operator: filterOperator, value: filterValue } = operation!;
+
 				const { type, special } = getFilterType(schema.collections[collection]!.fields, filterPath[0]!, collection)!;
 
 				validateOperator(type, filterOperator, special);
@@ -225,4 +228,18 @@ export function applyFilter(
 			}
 		}
 	}
+}
+
+/**
+ * Backoffice (spec 005, D-270): whether the filter holds a condition below `_some` or `_none`. getOperation finds none
+ * when several of them are under `_and`/`_or`, and DR then skips the filter, so every row matches. Without any condition
+ * it stays skipped: the permission check (flattenFilter) sees no field in it.
+ */
+function hasQuantifiedCondition(filterPath: string[], filter: Filter) {
+	if (!filterPath.slice(1).some((part) => part === '_none' || part === '_some')) return false;
+
+	const paths: string[][] = [];
+	flattenFilter(paths, filter);
+
+	return paths.length > 0;
 }

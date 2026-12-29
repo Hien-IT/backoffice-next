@@ -54,6 +54,10 @@ function shiftLogicalOperatorsUp(filter: any): any {
 		return {
 			[key]: filter[key].map(shiftLogicalOperatorsUp),
 		};
+	} else if (bypassOperators.includes(key)) {
+		// Backoffice (spec 005, D-270): the operators inside go above the field names, but stay inside: one related item
+		// has to match them all
+		return { [key]: shiftLogicalOperatorsUp(filter[key]) };
 	} else if (key.startsWith('_')) {
 		return filter;
 	} else {

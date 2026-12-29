@@ -817,6 +817,24 @@ describe('#parseFilter', () => {
 		});
 	});
 
+	// D-270: DR leaves the operators inside where they are, below the field names, and the query builder skips them there
+	it.each(['_some', '_none'])('moves logical operators above the field keys inside %s, not above it', (quantifier) => {
+		const filter = { a: { lines: { [quantifier]: { b: { c: { _eq: 1 }, d: { _gte: 2, _lte: 3 } } } } } };
+
+		const expected = {
+			a: {
+				lines: {
+					[quantifier]: {
+						_and: [{ b: { c: { _eq: 1 } } }, { _and: [{ b: { d: { _gte: 2 } } }, { b: { d: { _lte: 3 } } }] }],
+					},
+				},
+			},
+		};
+
+		expect(parseFilter(filter as any, null)).toStrictEqual(expected);
+		expect(parseFilter(expected as any, null)).toStrictEqual(expected);
+	});
+
 	// DR 12 PR 28521: 600 levels over 100 conditions took 3 s, each level shifted the whole result again
 	it('stays fast on a deep field path above many conditions', () => {
 		let filter: any = { _or: Array.from({ length: 100 }, () => ({ x: { _eq: 1 } })) };

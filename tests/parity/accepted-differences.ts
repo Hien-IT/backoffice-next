@@ -1256,4 +1256,11 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'Two refreshes of a session at once give one new session on MySQL and MariaDB too; Directus makes two there. src/auth/refresh.test.ts.',
 	},
+	{
+		id: 'D-270',
+		feature: '005',
+		kind: 'doc',
+		reason:
+			'_some and _none with several conditions match the items where one related item meets them, also in a permission rule; Directus skips them, so every row matches. src/items/filter-quantifiers.test.ts.',
+	},
 ];

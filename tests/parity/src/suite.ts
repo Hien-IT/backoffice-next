@@ -71,7 +71,7 @@ export const FULL_FILES = [
 	'src/{server,startup,observability,schema,auth,permissions}/**/*.test.ts',
 	'src/{db-unchanged,readonly-account,redis-down}.test.ts',
 	// Feature 005: /items and export on the main pair.
-	'src/items/{crud,export,json-path,collection-toggles,uuid-v7,field-compare,hidden-fields}.test.ts',
+	'src/items/{crud,export,json-path,collection-toggles,uuid-v7,field-compare,hidden-fields,filter-quantifiers}.test.ts',
 	// Feature 006: data model routes, DDL compared in sequence on the shared DB, cross use (research R5, R6).
 	'src/schema-management/**/*.test.ts',
 	// Feature 007: files, folders, assets, import, TUS on both storage locations (research R8).
