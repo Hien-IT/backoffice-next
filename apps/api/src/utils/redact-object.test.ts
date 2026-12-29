@@ -386,3 +386,19 @@ describe('regex escape special characters (issue #24641)', () => {
 		);
 	});
 });
+
+// Backoffice (D-265): with a level of key paths for each place in the document this took 2 GB and several seconds
+test('a large body with many different keys', () => {
+	const rows = Object.fromEntries(Array.from({ length: 20_000 }, (_, i) => [`row${i}`, { id: i, token: 'x' }]));
+	const keys = ['password', 'token', 'credentials'].flatMap((key) => [
+		['**', 'body', '**', key],
+		['**', 'payload', '**', key],
+	]);
+
+	const before = process.memoryUsage().heapUsed;
+	const result: any = redactObject({ $trigger: { body: rows }, $last: { body: rows } }, { keys }, getRedactedString);
+
+	expect(process.memoryUsage().heapUsed - before).toBeLessThan(150_000_000);
+	expect(result.$trigger.body.row0).toEqual({ id: 0, token: getRedactedString() });
+	expect(result.$last.body.row19999).toEqual({ id: 19_999, token: getRedactedString() });
+});

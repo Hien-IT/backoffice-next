@@ -150,7 +150,7 @@ describe('FlowManager', () => {
 
 	// Backoffice (D-256): DR 11 runs the flow for a caller without a login.
 	describe('a manual flow needs a login', () => {
-		const nobody = { user: null, role: null, roles: [], admin: true, app: false, ip: null };
+		const nobody = { user: null, role: null, roles: [], admin: false, app: false, ip: null };
 
 		const trigger = async (accountability: any) => {
 			const { FlowsService } = await import('./services/flows.service.js');
@@ -175,12 +175,26 @@ describe('FlowManager', () => {
 			await expect(trigger(accountability)).rejects.toMatchObject({ code: 'FORBIDDEN' });
 		});
 
-		test.each([
-			{ ...nobody, user: 'u' },
-			{ ...nobody, role: 'r' },
-		])('%o: runs', async (accountability) => {
-			await expect(trigger(accountability)).resolves.toBeDefined();
+		// As admin: the read access of the others is checked after this. The last one is signed in by an `authenticate` hook
+		test.each([{ user: 'u' }, { role: 'r' }, {}])('%o as admin: runs', async (caller) => {
+			await expect(trigger({ ...nobody, admin: true, ...caller })).resolves.toBeDefined();
 		});
+	});
+
+	// Backoffice (D-264): a blocking flow writes in the transaction of the item it runs for.
+	test('only the steps that write items leave the storage to the commit', async () => {
+		const { hasToWait } = await import('./utils/after-commit.js');
+		const database = { isTransaction: true };
+		const waits = vi.fn((_options, { database }) => hasToWait(database));
+		const manager = getFlowManager();
+
+		for (const type of ['item-create', 'item-update', 'item-delete', 'item-read', 'my-operation']) {
+			manager.addOperation(type, waits as any);
+			const operation = { type, options: {}, resolve: null, reject: null };
+			await (manager as any).executeOperation(operation, {}, { database });
+		}
+
+		expect(waits.mock.results.map(({ value }) => value)).toEqual([true, true, true, false, false]);
 	});
 
 	test('loadedCount: 0 before initialize, the active flows after load, waits for a pending reload, 0 after unload (spec 040, R10)', async () => {

@@ -108,7 +108,7 @@ function services(ctx: ApplyContext) {
 		password_policy: new BackofficePasswordPoliciesService(o),
 		translation: new TranslationsService(o),
 		preset: new PresetsService(o),
-		// Not FlowsService/OperationsService: they reload the flows after every write, before the commit (research R5).
+		// Not FlowsService/OperationsService: they ask for a reload of the flows after every write (research R5).
 		flow: new ItemsService('directus_flows', o),
 		operation: new ItemsService('directus_operations', o),
 		dashboard: new DashboardsService(o),

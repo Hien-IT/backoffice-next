@@ -199,6 +199,31 @@ describe('updateMany', () => {
 		expect(await db('directus_sessions').where({ user: id })).toEqual([]);
 	});
 
+	test('an e-mail a flow sends back unchanged keeps the sessions, another one ends them (D-264)', async () => {
+		await service().createOne({ email: 'keeper@example.com', role: ADMIN_ROLE });
+		const id = String(await service().createOne({ email: 'same@example.com' }));
+		const sessions = async () => (await db('directus_sessions').where({ user: id })).length;
+		await db('directus_sessions').insert({ token: 't1', user: id, expires: new Date() });
+
+		await service().updateOne(id, { first_name: 'A', email: 'same@example.com' }, { sameEmailKeepsSessions: true });
+		expect(await sessions()).toBe(1);
+
+		await service().updateOne(id, { email: 'other@example.com' }, { sameEmailKeepsSessions: true });
+		expect(await sessions()).toBe(0);
+
+		// No e-mail before and after, as with an SSO user
+		await db('directus_users').where({ id }).update({ email: null });
+		await db('directus_sessions').insert({ token: 't3', user: id, expires: new Date() });
+		await service().updateOne(id, { email: null }, { sameEmailKeepsSessions: true });
+		expect(await sessions()).toBe(1);
+		await db('directus_sessions').delete();
+
+		// PATCH /users and an SSO login, as in DR (spec 003, FR-073)
+		await db('directus_sessions').insert({ token: 't2', user: id, expires: new Date() });
+		await service().updateOne(id, { email: 'other@example.com' });
+		expect(await sessions()).toBe(0);
+	});
+
 	test('rejects tfa_secret and an email for several users; a provider change clears auth_data', async () => {
 		const id = await service().createOne({ email: 't@example.com', auth_data: '{"refreshToken":"x"}' });
 
@@ -218,8 +243,12 @@ describe('updateMany', () => {
 		schema = await getDatabaseSchema(db, createInspector(db));
 
 		const id = await userWithSessions();
-		const lock = () => db('directus_users').update({ bo_locked_until: new Date(Date.now() + 60_000) }).where({ id });
-		const lockedUntil = async () => (await db('directus_users').select('bo_locked_until').where({ id }).first()).bo_locked_until;
+		const lock = () =>
+			db('directus_users')
+				.update({ bo_locked_until: new Date(Date.now() + 60_000) })
+				.where({ id });
+		const lockedUntil = async () =>
+			(await db('directus_users').select('bo_locked_until').where({ id }).first()).bo_locked_until;
 
 		await lock();
 		await service().updateOne(id, { first_name: 'Still locked' });
@@ -291,9 +320,9 @@ describe('inviteUser and acceptInvite', () => {
 		await service().createOne({ email: 'known@example.com', status: 'active' });
 
 		for (const email of ['known@example.com', 'unknown@example.com']) {
-			await expect(
-				service(createDefaultAccountability()).inviteUser(email, OTHER_ROLE, null),
-			).rejects.toMatchObject({ code: 'FORBIDDEN' });
+			await expect(service(createDefaultAccountability()).inviteUser(email, OTHER_ROLE, null)).rejects.toMatchObject({
+				code: 'FORBIDDEN',
+			});
 		}
 	});
 

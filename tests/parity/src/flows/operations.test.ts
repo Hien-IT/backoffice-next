@@ -276,6 +276,91 @@ describe('items', () => {
 		});
 	});
 
+	test('D-263: a singleton has no key to give: updated and deleted at both apps', async () => {
+		const single = await createUserCollection(
+			uniqueName('flows_single').replace(/-/g, '_'),
+			[{ field: 'title', type: 'string' }],
+			{ meta: { singleton: true } },
+		);
+		const step = (type: string, payload?: object) =>
+			flow([{ key: 'run', type, options: { collection: single, payload, permissions: '$full' } }]);
+		const update = await step('item-update', { title: 'by a flow' });
+		const remove = await step('item-delete');
+
+		const answers = await scenario(urls(), async (ctx) => {
+			await appRequest('directus', 'PATCH', `/items/${single}`, { title: 'before' });
+			const trigger = async (id: string) =>
+				((await call(ctx, { method: 'POST', path: `/flows/trigger/${id}` })).json as any).run?.length;
+			const titles = async () => (await hostDb()(single).select('title')).map((row: any) => row.title);
+
+			return {
+				updated: await trigger(update),
+				after: await titles(),
+				deleted: await trigger(remove),
+				left: await titles(),
+			};
+		});
+
+		const same = { updated: 1, after: ['by a flow'], deleted: 1, left: [] };
+		expect(answers).toEqual({ directus: same, backoffice: same });
+	});
+
+	test('D-264: what a flow writes at both apps alike: a whole translation, the content of a version, an unchanged e-mail', async () => {
+		const own = await createUserCollection(
+			uniqueName('flows_version').replace(/-/g, '_'),
+			[{ field: 'title', type: 'string' }],
+			{ meta: { versioning: true } },
+		);
+		const step = (collection: string, payload: object) =>
+			flow([
+				{
+					key: 'run',
+					type: 'item-update',
+					options: { collection, key: '{{ $trigger.body.id }}', payload, permissions: '$full' },
+				},
+			]);
+		const translate = await step('directus_translations', {
+			key: '{{ $trigger.body.key }}',
+			language: 'en-US',
+			value: 'new',
+		});
+		const draft = await step('directus_versions', { delta: { title: 'draft' } });
+		const sync = await step('directus_users', { first_name: 'Synced', email: '{{ $trigger.body.email }}' });
+
+		const answers = await scenario(urls(), async (ctx) => {
+			const trigger = async (id: string, body: Record<string, unknown>) =>
+				((await call(ctx, { method: 'POST', path: `/flows/trigger/${id}`, body })).json as any).run;
+			const send = async (path: string, body: Record<string, unknown>) =>
+				(await appRequest('directus', 'POST', path, body)).data;
+
+			const key = uniqueName('flows.translation');
+			const translation = await send('/translations', { key, language: 'en-US', value: 'old' });
+			await trigger(translate, { id: translation.id, key });
+
+			const item = await send(`/items/${own}`, { title: 'main' });
+			const { id: version } = await send('/versions', { collection: own, item: String(item.id), key: 'v1' });
+			await trigger(draft, { id: version });
+
+			const user = await createUser('directus', 'flows-sync-user');
+			const token = `flows-sync-${ctx.app}`.padEnd(64, 'x');
+			await hostDb()('directus_sessions').insert({ token, user: user.id, expires: new Date(Date.now() + 600_000) });
+			await trigger(sync, { id: user.id, email: user.email });
+
+			const out = {
+				translation: (await appRequest('directus', 'GET', `/translations/${translation.id}`)).data.value,
+				version: (await appRequest('directus', 'GET', `/versions/${version}`)).data.delta.title,
+				user: (await hostDb()('directus_users').select('first_name').where({ id: user.id }).first()).first_name,
+				sessions: (await hostDb()('directus_sessions').where({ user: user.id })).length,
+			};
+
+			await appRequest('directus', 'DELETE', `/translations/${translation.id}`);
+			return out;
+		});
+
+		const same = { translation: 'new', version: 'draft', user: 'Synced', sessions: 1 };
+		expect(answers).toEqual({ directus: same, backoffice: same });
+	});
+
 	test('D-264: a user and a file written by a flow go through UsersService and FilesService at Backoffice', async () => {
 		const secret = await flow([
 			{

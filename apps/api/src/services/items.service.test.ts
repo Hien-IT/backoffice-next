@@ -1,4 +1,5 @@
 // Ported from DR: api/src/services/items.test.ts
+import { ForbiddenError } from '@backoffice/errors';
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import { UserIntegrityCheckFlag } from '@backoffice/types';
 import knex, { type Knex } from 'knex';
@@ -207,6 +208,19 @@ describe('Integration Tests', () => {
 
 				expect(validateUserCountIntegrity).toHaveBeenCalled();
 			});
+
+			it('runs onUpdated in its transaction; the error of it ends the update before any event (Backoffice, D-260)', async () => {
+				const onUpdated = vi.fn().mockRejectedValue(new ForbiddenError());
+				const bypassEmitAction = vi.fn();
+
+				await expect(service.updateMany([1], {}, { onUpdated, bypassEmitAction })).rejects.toThrow(ForbiddenError);
+				expect(onUpdated.mock.calls[0]![0].isTransaction).toBe(true);
+				expect(bypassEmitAction).not.toHaveBeenCalled();
+
+				onUpdated.mockResolvedValue(undefined);
+				await service.updateMany([1], {}, { onUpdated, bypassEmitAction });
+				expect(bypassEmitAction).toHaveBeenCalledOnce();
+			});
 		});
 
 		describe('updateMany revisions (Backoffice, D-268)', () => {
@@ -223,9 +237,17 @@ describe('Integration Tests', () => {
 
 			for (const collection of Object.values(bulkSchema.collections)) collection.accountability = 'all';
 
-			async function revisionsOf(collection: string, keys: (string | number)[], rows: any[]) {
+			/** `rows`: what the read of all keys answers; `one`: the read of a single key none of them has. */
+			async function revisionsOf(
+				collection: string,
+				keys: (string | number)[],
+				rows: any,
+				one = (_key: any): any[] => [],
+			) {
 				vi.spyOn(ActivityService.prototype, 'createMany').mockResolvedValueOnce(keys.map((_, index) => index));
-				vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValueOnce(rows);
+				vi.spyOn(ItemsService.prototype, 'readMany')
+					.mockResolvedValueOnce(rows)
+					.mockImplementation(async ([key]) => one(key));
 				const created = vi.spyOn(RevisionsService.prototype, 'createMany').mockResolvedValueOnce([]);
 				tracker.on.update(collection).response(keys.length);
 
@@ -266,6 +288,41 @@ describe('Integration Tests', () => {
 				expect(await revisionsOf('numbers', ['01'], [{ id: 1, title: 't1' }])).toEqual([
 					['01', { id: 1, title: 't1' }],
 				]);
+			});
+
+			it('asks the database for a key it spells differently', async () => {
+				const rows = [1, 2].map((id) => ({ id, title: `t${id}` }));
+
+				expect(await revisionsOf('numbers', ['1', ' 2'], rows, (key) => [rows[Number(key) - 1]])).toEqual([
+					[' 2', rows[1]],
+					['1', rows[0]],
+				]);
+			});
+
+			it('pairs by a primary key that is a relation, which the revision leaves out like the other relations', async () => {
+				const relation = { collection: 'numbers', field: 'id', related_collection: 'uuids', schema: null, meta: null };
+				bulkSchema.relations.push(relation as any);
+
+				const rows = [2, 1].map((id) => ({ id, title: `t${id}` }));
+
+				expect(await revisionsOf('numbers', [1, 2], rows)).toEqual([
+					[1, { title: 't1' }],
+					[2, { title: 't2' }],
+				]);
+
+				expect(ItemsService.prototype.readMany).toHaveBeenCalledWith([1, 2], { fields: ['title', 'id'] });
+				bulkSchema.relations.pop();
+			});
+
+			it('saves the update when a filter hook on items.read answers no list, as DR 11 does', async () => {
+				for (const answer of [null, { data: [] }]) {
+					expect(await revisionsOf('numbers', [1, 2], answer, () => answer as any)).toEqual([
+						[1, null],
+						[2, null],
+					]);
+
+					expect(await revisionsOf('numbers', [1], answer)).toEqual([[1, null]]);
+				}
 			});
 		});
 

@@ -231,6 +231,8 @@ export class UsersService extends ItemsService {
 		data: Partial<Item>,
 		opts: MutationOptions = {},
 	): Promise<PrimaryKey[]> {
+		let newEmail = data['email'] !== undefined;
+
 		try {
 			if (data['email']) {
 				if (keys.length > 1) {
@@ -243,6 +245,11 @@ export class UsersService extends ItemsService {
 
 				this.validateEmail(data['email']);
 				await this.checkUniqueEmails([data['email']], keys[0]);
+			}
+
+			if (newEmail && opts.sameEmailKeepsSessions) {
+				const rows = await this.knex.select('email').from('directus_users').whereIn('id', keys);
+				newEmail = rows.some(({ email }) => email !== data['email']);
 			}
 
 			if (data['password']) {
@@ -320,7 +327,7 @@ export class UsersService extends ItemsService {
 
 		if (data['status'] !== undefined && data['status'] !== 'active') {
 			await this.clearUserSessions(keys);
-		} else if (data['password'] !== undefined || data['email'] !== undefined) {
+		} else if (data['password'] !== undefined || newEmail) {
 			await this.clearUserSessions(keys, this.accountability?.session);
 		}
 

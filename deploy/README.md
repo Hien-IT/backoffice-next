@@ -563,8 +563,9 @@ en-US/vi-VN.
   (`spatial_ref_sys,sysdiagrams,backoffice_migrations`; tùy chọn).
 - **Không áp file snapshot cũ bằng Directus:** file `schema snapshot` lấy trước khi có một cột `bo_*` của
   `directus_collections` thiếu cột đó, và Directus 11.17.4 (`schema apply`, `POST /schema/apply`) đọc sự khác nhau này
-  thành "xóa collection": các collection có trong file bị xóa cùng dữ liệu. Backoffice chỉ sửa thuộc tính (D-267, spec
-  006). Lấy lại snapshot sau khi `bootstrap` chạy, hoặc áp file cũ bằng Backoffice.
+  thành "xóa collection": các collection có trong file bị xóa cùng dữ liệu; các cột `bo_*` khác mà file không có cũng bị
+  xóa, và Backoffice không đăng nhập được nữa. Backoffice chỉ sửa thuộc tính và giữ các cột `bo_*` (D-267, spec 006).
+  Lấy lại snapshot sau khi `bootstrap` chạy, hoặc áp file cũ bằng Backoffice.
 - **Nâng Directus lên bản sau 11.17.4:** trước khi ghim bản mới,
   `grep -rn "bo_\|backoffice_" directus/api/src/database/migrations` phải rỗng (tên cột hay bảng trùng sẽ làm migration
   của một bên lỗi).

@@ -46,6 +46,7 @@ beforeEach(async () => {
 		t.uuid('id').primary();
 		t.string('collection');
 		t.string('item');
+		t.uuid('user_created');
 		t.string('password');
 		t.dateTime('date_start');
 		t.dateTime('date_end');
@@ -154,25 +155,24 @@ describe('writes (spec FR-040)', () => {
 		expect(validateAccess).toHaveBeenCalledTimes(2);
 	});
 
-	test('updateMany needs the share action on the new item and keeps the author (D-260)', async () => {
+	test('updateMany has the new item checked for the share action, before and after the write (D-260)', async () => {
 		const update = vi.spyOn(ItemsService.prototype, 'updateMany').mockResolvedValue(['s1']);
 		const accountability = { user: 'u1', role: null, admin: false } as any;
-		await db('directus_shares').insert({ id: 's1', collection: 'posts', item: '1' });
-		// ItemsService throws it after the permission checks.
-		const deferred = () => update.mock.lastCall![2]!.preMutationError;
+		const id = '2b1c3d4e-0000-4000-8000-000000000001';
+		await db('directus_shares').insert({ id, collection: 'posts', item: '1' });
 
-		await service(accountability).updateMany(['s1'], { item: '2' });
-		expect(deferred()).toBeUndefined();
-		expect(validateAccess).toHaveBeenCalledWith(
+		vi.mocked(validateAccess).mockRejectedValueOnce(new ForbiddenError());
+		await service(accountability).updateMany([id], { item: '2' }, { emitEvents: false });
+		const { onUpdated, ...options } = update.mock.lastCall![2]!;
+		expect(options).toEqual({ emitEvents: false, preMutationError: expect.any(ForbiddenError) });
+
+		await db('directus_shares').update({ item: '2' });
+		await onUpdated!(db);
+		expect(validateAccess).toHaveBeenCalledTimes(2);
+		expect(validateAccess).toHaveBeenLastCalledWith(
 			{ accountability, action: 'share', collection: 'posts', primaryKeys: ['2'] },
 			{ schema, knex: db },
 		);
-
-		vi.mocked(validateAccess).mockRejectedValueOnce(new ForbiddenError());
-		await service(accountability).updateMany(['s1'], { item: '3' });
-		expect(deferred()).toBeInstanceOf(ForbiddenError);
-		await service(accountability).updateMany(['s1'], { user_created: 'admin' });
-		expect(deferred()).toMatchObject({ code: 'INVALID_PAYLOAD' });
 	});
 
 	test('updateMany and deleteMany clear the permissions cache after writing', async () => {

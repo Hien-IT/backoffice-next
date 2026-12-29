@@ -36,7 +36,7 @@ Thanh bên phải của flow có mục log: mỗi lần chạy ghi dữ liệu v
 
 > [!NOTE]
 > Bước cập nhật hoặc xóa dữ liệu mà không có ID nào và không có truy vấn thì không làm gì. Để áp dụng cho mọi bản ghi,
-> đặt truy vấn `{ "limit": -1 }`.
+> đặt truy vấn `{ "limit": -1 }`. Collection singleton chỉ có một bản ghi nên không cần ID.
 
 > [!WARNING]
 > Flow kích hoạt bằng sự kiện chạy với mọi thay đổi khớp điều kiện, kể cả thay đổi do import hay do flow khác.

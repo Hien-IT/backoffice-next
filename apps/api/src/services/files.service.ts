@@ -7,6 +7,7 @@ import url from 'url';
 import { useEnv } from '@backoffice/env';
 import {
 	ContentTooLargeError,
+	ForbiddenError,
 	InternalServerError,
 	InvalidPayloadError,
 	ServiceUnavailableError,
@@ -33,11 +34,13 @@ import { useLogger } from '../logger/index.js';
 import { validateAccess } from '../permissions/modules/validate-access/validate-access.js';
 import { getAxios } from '../request/index.js';
 import { getStorage } from '../storage/index.js';
+import { afterCommit, hasToWait } from '../utils/after-commit.js';
 import { transaction } from '../utils/transaction.js';
 import {
 	assertStorageLocation,
 	assertStoragePath,
 	assertUniqueFilename,
+	storageLocations,
 	toStoragePath,
 } from './files/lib/assert-storage-target.js';
 import { extractMetadata } from './files/lib/extract-metadata.js';
@@ -82,7 +85,9 @@ export class FilesService extends ItemsService<File> {
 			...clone(data),
 		};
 
-		// Backoffice (D-258): also the path of an existing row, which a nested write can set without this service.
+		// Backoffice (D-258): also the path of an existing row, which may be older than this check. A name such as `/` is
+		// none, and the default name takes its place.
+		if (payload.filename_disk) payload.filename_disk = toStoragePath(payload.filename_disk);
 		assertStorageLocation(payload.storage);
 		if (payload.filename_disk) assertStoragePath(payload.filename_disk, payload.storage);
 
@@ -100,13 +105,25 @@ export class FilesService extends ItemsService<File> {
 		// Is this file a replacement? if the file data already exists and we have a primary key
 		const isReplacement = existingFile !== null && primaryKey !== undefined;
 
+		const fileExtension =
+			path.extname(payload.filename_download ?? '') || (payload.type && '.' + extension(payload.type)) || '';
+
 		// If this is a new file upload, we need to generate a new primary key and DB record
 		if (isReplacement === false || primaryKey === undefined) {
-			primaryKey = await this.createOne(payload, { emitEvents: false });
-		}
+			const createOptions: MutationOptions = { emitEvents: false };
 
-		const fileExtension =
-			path.extname(payload.filename_download!) || (payload.type && '.' + extension(payload.type)) || '';
+			// Backoffice (D-258): the name made below of a key the client chose, another row may have it
+			if (payload.id && !payload.filename_disk) {
+				try {
+					await assertUniqueFilename(this.knex, payload.id + fileExtension);
+				} catch (err: any) {
+					// Defer the error to be thrown until after permission checks
+					createOptions.preMutationError = err;
+				}
+			}
+
+			primaryKey = await this.createOne(payload, createOptions);
+		}
 
 		const filenameDisk = primaryKey + (fileExtension || '');
 
@@ -276,14 +293,11 @@ export class FilesService extends ItemsService<File> {
 			});
 		}
 
-		let filename: string;
-		let mimeType: string;
-
 		try {
 			const parsedURL = url.parse(fileResponse.request.res.responseUrl);
-			filename = decodeURI(path.basename(parsedURL.pathname as string));
+			const filename = decodeURI(path.basename(parsedURL.pathname as string));
 
-			mimeType = fileResponse.headers['content-type']?.split(';')[0]?.trim() || 'application/octet-stream';
+			const mimeType = fileResponse.headers['content-type']?.split(';')[0]?.trim() || 'application/octet-stream';
 
 			// Check against global MIME type allow list from env
 			const globalAllowedPatterns = toArray(env['FILES_MIME_TYPE_ALLOW_LIST'] as string | string[]);
@@ -307,20 +321,20 @@ export class FilesService extends ItemsService<File> {
 					});
 				}
 			}
+
+			const payload = {
+				filename_download: filename,
+				type: mimeType,
+				title: formatTitle(filename),
+				...(body || {}),
+			};
+
+			return await this.uploadOne(decompressResponse(fileResponse.data, fileResponse.headers), payload, payload.id);
 		} catch (error) {
 			// Nothing reads the body of a refused import, and it holds its connection open (DR 12 #28076)
 			fileResponse.data.destroy();
 			throw error;
 		}
-
-		const payload = {
-			filename_download: filename,
-			type: mimeType,
-			title: formatTitle(filename),
-			...(body || {}),
-		};
-
-		return await this.uploadOne(decompressResponse(fileResponse.data, fileResponse.headers), payload, payload.id);
 	}
 
 	/**
@@ -337,7 +351,10 @@ export class FilesService extends ItemsService<File> {
 			if (data.storage !== undefined) assertStorageLocation(data.storage);
 
 			if (data.filename_disk) {
-				assertStoragePath(data.filename_disk, data.storage);
+				// Without a storage the row is refused, unless a preset of the caller's permission names one
+				const locations = data.storage === undefined ? storageLocations() : [data.storage];
+
+				for (const location of locations) assertStoragePath(data.filename_disk, location);
 				await assertUniqueFilename(this.knex, data.filename_disk);
 			}
 		} catch (err: any) {
@@ -377,6 +394,8 @@ export class FilesService extends ItemsService<File> {
 			}
 
 			try {
+				await this.assertNoUploadInProgress(keys);
+
 				if (data.storage !== undefined) {
 					assertStorageLocation(data.storage);
 					assertStoragePath(data.filename_disk, data.storage);
@@ -402,7 +421,9 @@ export class FilesService extends ItemsService<File> {
 					await filesItemService.updateMany([key], data, opts);
 
 					// if filename is present and was updated rename files it was changed
-					if (data.filename_disk) {
+					await this.changeStorage(async () => {
+						if (!data.filename_disk) return;
+
 						const storage = await getStorage();
 						const file = updatedFiles.get(key);
 
@@ -440,10 +461,13 @@ export class FilesService extends ItemsService<File> {
 								}
 							}
 
+							// Backoffice (D-258): DR deletes the new content too when its name starts like the old one
+							if (filePath === updatedFilePath) continue;
+
 							// always delete generated assets
 							await disk.delete(filePath);
 						}
-					}
+					});
 				});
 			}
 
@@ -459,6 +483,7 @@ export class FilesService extends ItemsService<File> {
 			// Backoffice (D-258): the rows point at their old paths in the new location, no file is moved
 			try {
 				assertStorageLocation(data.storage);
+				await this.assertNoUploadInProgress(keys);
 
 				const files = await sudoFilesItemsService.readMany(keys, { fields: ['filename_disk'], limit: -1 });
 				for (const file of files) if (file.filename_disk) assertStoragePath(file.filename_disk, data.storage);
@@ -488,17 +513,47 @@ export class FilesService extends ItemsService<File> {
 
 		await super.deleteMany(keys, opts);
 
-		for (const file of files) {
-			const disk = storage.location(file['storage']);
-			const filePrefix = path.parse(file['filename_disk']).name;
+		await this.changeStorage(async () => {
+			let failure: unknown;
 
-			// Delete file + thumbnails
-			for await (const filepath of disk.list(filePrefix)) {
-				await disk.delete(filepath);
+			for (const file of files) {
+				// Backoffice: DR stops at the first row without an object or with an unknown location, and the objects of the
+				// rows after it stay
+				if (!file['filename_disk']) continue;
+
+				try {
+					const disk = storage.location(file['storage']);
+					const filePrefix = path.parse(file['filename_disk']).name;
+
+					// Delete file + thumbnails
+					for await (const filepath of disk.list(filePrefix)) {
+						await disk.delete(filepath);
+					}
+				} catch (error) {
+					failure ??= error;
+				}
 			}
-		}
+
+			if (failure) throw failure;
+		});
 
 		return keys;
+	}
+
+	/**
+	 * Backoffice (D-264, spec 009): the storage has no rollback. For a step of a blocking flow and for a version that is
+	 * only read, the rows may still go back, so the storage waits for the commit; an error of it is only logged then.
+	 */
+	private changeStorage(work: () => Promise<void>): Promise<void> {
+		return hasToWait(this.knex) ? afterCommit(this.knex, work) : work();
+	}
+
+	/** Backoffice (D-258): readByQuery leaves out a row whose TUS upload is not finished, so the checks would miss it. */
+	private async assertNoUploadInProgress(keys: PrimaryKey[]): Promise<void> {
+		if (RESUMABLE_UPLOADS.ENABLED !== true) return;
+
+		const row = await this.knex.select('id').from('directus_files').whereIn('id', keys).whereNotNull('tus_id').first();
+		if (row) throw new ForbiddenError();
 	}
 
 	override async readByQuery(query: Query, opts?: QueryOptions | undefined) {

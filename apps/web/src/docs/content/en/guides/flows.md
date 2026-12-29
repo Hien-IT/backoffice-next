@@ -35,7 +35,7 @@ The right sidebar of a flow has a logs section: each run records the input and o
 > log.
 
 > [!NOTE] An update or delete data step without any ID and without a query does nothing. To act on every item, set the
-> query `{ "limit": -1 }`.
+> query `{ "limit": -1 }`. A singleton collection has one item, so it needs no ID.
 
 > [!WARNING] A flow triggered by an event runs for every change that matches its conditions, including changes made by
 > an import or by another flow.

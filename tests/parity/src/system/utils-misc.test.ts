@@ -326,6 +326,108 @@ describe('POST /utils/revert/:revision', () => {
 			backoffice: { status: 204, title: 'one', kept: true, mask: false, deleted: 403 },
 		});
 	});
+
+	it('D-266: who may update one field reverts it; Directus writes the whole snapshot and refuses', async () => {
+		const NOTES = await createUserCollection(
+			`parity_revert_n_${run}`,
+			[
+				{ field: 'title', type: 'string' },
+				{ field: 'body', type: 'string' },
+				// Not in `*`, so a comparison with an item read by `*` would take it for changed
+				{ field: 'internal', type: 'string', meta: { hidden: true } },
+			],
+			{ meta: { accountability: 'all' } },
+		);
+
+		const permission = (collection: string, action: string, fields = ['*']) =>
+			({ collection, action, fields, permissions: {} }) as never;
+
+		const editor = await createUser('directus', 'revert-title');
+		const policy = await createPolicy('directus', 'revert-title', {
+			permissions: [
+				permission(NOTES, 'read'),
+				permission(NOTES, 'update', ['title']),
+				permission('directus_revisions', 'read'),
+			],
+		});
+		await attachPolicy('directus', policy, { user: editor.id });
+
+		const transcripts = await scenario(urls(), async (ctx) => {
+			const body = { title: 'one', body: 'same', internal: 'same' };
+			const { id } = (await appRequest('directus', 'POST', `/items/${NOTES}`, body)).data;
+			await appRequest('directus', 'PATCH', `/items/${NOTES}/${id}`, { title: 'two' });
+
+			const revisions = () =>
+				hostDb()('directus_revisions')
+					.where({ collection: NOTES, item: String(id) })
+					.orderBy('id');
+			const path = `/utils/revert/${(await revisions())[0].id}`;
+			const revert = async () => (await call(ctx, { method: 'POST', path, headers: bearer(editor) })).status;
+
+			const status = await revert();
+			// Nothing differs any more, so nothing is written
+			const again = await revert();
+			const { title } = await hostDb()(NOTES).where({ id }).first();
+			return { status, again, title, revisions: (await revisions()).length };
+		});
+
+		expect(transcripts).toEqual({
+			directus: { status: 403, again: 403, title: 'two', revisions: 2 },
+			backoffice: { status: 204, again: 204, title: 'one', revisions: 3 },
+		});
+	});
+
+	it('a content version and a translation come back like at Directus (their services refuse a whole row, D-266)', async () => {
+		const POSTS = await createUserCollection(`parity_revert_v_${run}`, [{ field: 'title', type: 'string' }], {
+			meta: { accountability: 'all', versioning: true },
+		});
+
+		const transcripts = await scenario(urls(), async (ctx) => {
+			const send = async (method: string, path: string, body?: unknown) =>
+				(await appRequest('directus', method, path, body))?.data;
+
+			const { id: item } = await send('POST', `/items/${POSTS}`, { title: 'main' });
+			const { id: version } = await send('POST', '/versions', {
+				collection: POSTS,
+				item: String(item),
+				key: 'v1',
+				name: 'One',
+			});
+			await send('POST', `/versions/${version}/save`, { title: 'draft' });
+			await send('PATCH', `/versions/${version}`, { name: 'Two' });
+			await send('PATCH', `/versions/${version}`, { name: 'Three' });
+
+			const key = `parity.revert.${run}.${ctx.app}`;
+			const translation = await send('POST', '/translations', { key, language: 'en-US', value: 'one' });
+			await send('PATCH', `/translations/${translation.id}`, { key: `${key}.new` });
+			await send('PATCH', `/translations/${translation.id}`, { language: 'vi-VN' });
+
+			const revert = async (collection: string, id: string, index: number) => {
+				const rows = await hostDb()('directus_revisions').where({ collection, item: id }).orderBy('id').select('id');
+				const path = `/utils/revert/${rows[index].id}`;
+				return (await call(ctx, { method: 'POST', path, headers: await admin() })).status;
+			};
+
+			const out = {
+				// Of `Two`, after the create and the save: it holds the content of the version
+				version: await revert('directus_versions', version, 2),
+				name: (await hostDb()('directus_versions').where({ id: version }).first()).name,
+				translation: await revert('directus_translations', translation.id, 0),
+				row: await hostDb()('directus_translations').where({ id: translation.id }).select('key', 'language').first(),
+			};
+
+			await send('DELETE', `/translations/${translation.id}`);
+			out.row.key = out.row.key.replace(ctx.app, '<app>');
+			return out;
+		});
+
+		expect(transcripts.backoffice).toEqual(transcripts.directus);
+
+		expect(transcripts.directus).toMatchObject({
+			...{ version: 204, name: 'Two', translation: 204 },
+			row: { key: `parity.revert.${run}.<app>`, language: 'en-US' },
+		});
+	});
 });
 
 describe('POST /utils/cache/clear', () => {

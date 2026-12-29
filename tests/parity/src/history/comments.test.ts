@@ -260,14 +260,21 @@ describe('D-261: what an update or a delete of comments may do at Backoffice', (
 				author: await patch({ user_created: reader.id }),
 			};
 
+			// Sent back unchanged they are no change, also when the caller cannot read the item (any more).
+			const row = await hostDb()('directus_comments').select('user_created').where({ id }).first();
+			const target = { collection: 'directus_policies', item: randomUUID() };
+			await hostDb()('directus_comments').where({ id }).update(target);
+			const unchanged = await patch({ comment: 'edited', ...target, user_created: row.user_created });
+			const { comment } = await hostDb()('directus_comments').select('comment').where({ id }).first();
+
 			await appRequest('directus', 'DELETE', `/comments/${id}`);
-			return out;
+			return { ...out, unchanged, comment };
 		});
 
 		expect(answers).toEqual({
 			// Without a body: the caller cannot read the comment of someone else.
-			directus: { unreadable: 204, author: 204 },
-			backoffice: { unreadable: 403, author: 400 },
+			directus: { unreadable: 204, author: 204, unchanged: 204, comment: 'edited' },
+			backoffice: { unreadable: 403, author: 400, unchanged: 204, comment: 'edited' },
 		});
 	});
 });

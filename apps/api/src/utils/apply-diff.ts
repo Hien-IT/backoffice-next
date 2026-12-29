@@ -26,7 +26,7 @@ import { RelationsService } from '../services/relations.service.js';
 import type { Collection } from '../types/index.js';
 import { transaction } from '../utils/transaction.js';
 import { getSchema } from '../schema/get-database-schema.js';
-import { diffKind } from './diff-kind.js';
+import { assertNoTableToFolder, diffKind, dropsBackofficeColumn } from './diff-kind.js';
 
 type CollectionDelta = {
 	collection: string;
@@ -40,6 +40,11 @@ export async function applyDiff(
 	snapshotDiff: SnapshotDiff,
 	options?: { database?: Knex; schema?: SchemaOverview },
 ): Promise<void> {
+	assertNoTableToFolder(snapshotDiff);
+
+	// Backoffice (D-267): a diff that DR made of an older file has them
+	snapshotDiff.fields = snapshotDiff.fields.filter((field) => !dropsBackofficeColumn(field));
+
 	const database = options?.database ?? getDatabase();
 	const helpers = getHelpers(database);
 	const schema = options?.schema ?? (await getSchema({ database, bypassCache: true }));

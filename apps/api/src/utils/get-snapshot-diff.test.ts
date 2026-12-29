@@ -819,6 +819,49 @@ describe('getSnapshotDiff', () => {
 			expect(getSnapshotDiff(current, after).fields).toHaveLength(1);
 		});
 
+		// Backoffice (D-267): the change itself is refused when it is applied; its fields must not be offered without it.
+		test('should leave out the fields and relations of a table that is a folder in the snapshot', () => {
+			const posts = { collection: 'posts', meta: {} };
+			const relation = { collection: 'posts', field: 'author', related_collection: 'users', meta: null, schema: null };
+
+			const current = createMockSnapshot({
+				collections: [{ ...posts, schema: { name: 'posts' } }],
+				fields: [{ collection: 'posts', field: 'id', type: 'integer', meta: null, schema: null }],
+				relations: [relation],
+			});
+
+			const diff = getSnapshotDiff(current, createMockSnapshot({ collections: [{ ...posts, schema: null }] }));
+			expect(diff.collections.map(({ collection }) => collection)).toEqual(['posts']);
+			expect([diff.fields, diff.relations]).toEqual([[], []]);
+
+			// The other way round the new fields have no table to go to
+			const back = getSnapshotDiff(createMockSnapshot({ collections: [{ ...posts, schema: null }] }), current);
+			expect(back.collections.map(({ collection }) => collection)).toEqual(['posts']);
+			expect([back.fields, back.relations]).toEqual([[], []]);
+		});
+
+		// Backoffice (D-267): a file from before the Backoffice migrations; without the columns no login works any more.
+		test('should not delete the columns of the Backoffice migrations', () => {
+			const field = (collection: string, field: string) => ({
+				collection,
+				field,
+				type: 'string',
+				meta: null,
+				schema: { name: field },
+			});
+
+			const current = createMockSnapshot({
+				fields: [
+					field('directus_users', 'bo_locked_until'),
+					field('directus_users', 'nickname'),
+					field('posts', 'bo_x'),
+				],
+			});
+
+			const { fields } = getSnapshotDiff(current, createMockSnapshot());
+			expect(fields.map(({ field }) => field)).toEqual(['nickname', 'bo_x']);
+		});
+
 		test('should handle deletion of multiple collections with their fields and relations', () => {
 			const current = createMockSnapshot({
 				collections: [

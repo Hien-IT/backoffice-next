@@ -127,6 +127,18 @@ describe('accountability all', () => {
 		});
 	});
 
+	test('D-265: a body near the size limit with very many keys is logged at both apps', async () => {
+		const body = Object.fromEntries(Array.from({ length: 20_000 }, (_, i) => [`row_${i}`, { id: i, token: 't' }]));
+
+		const transcripts = await scenario(urls(), async (ctx) => {
+			const { row_0, row_19999 } = revisionData((await run(ctx, all, {}, body)).rows).data.$trigger.body;
+			return [row_0, row_19999];
+		});
+
+		const rows = (token: string) => [0, 19_999].map((id) => ({ id, token }));
+		expect(transcripts).toEqual({ directus: rows('t'), backoffice: rows('--redacted--') });
+	});
+
 	test('a public trigger logs no user', async () => {
 		const transcripts = await scenario(urls(), async (ctx) => (await run(ctx, all, {}, {})).log);
 

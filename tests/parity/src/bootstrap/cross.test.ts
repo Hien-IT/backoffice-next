@@ -5,13 +5,17 @@
 // it found them (custom migrations rolled back, test collection removed, services back on the default MIGRATIONS_PATH).
 import { createInspector } from '@backoffice/schema';
 import type { Knex } from 'knex';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { bootstrapCrossPort } from '../config.js';
 import { getDbsToTest } from '../get-dbs-to-test.js';
 import { profileUrls } from '../profiles.js';
 import { type CliResult, cli, cliRun, composeOk, profileEnv, serviceLogs } from './cli.js';
 import { type BootstrapApp, bootstrapDb } from './dump.js';
 import { normalizeLogs } from './normalize.js';
+
+// A recreated container is healthy after about 10 s. In four CI runs the first one took 98 to 128 s, more than the default
+// 30 s of a test (in the last run the health checks of all containers also stopped for 72 to 121 s at another moment).
+vi.setConfig({ testTimeout: 240_000, hookTimeout: 240_000 });
 
 const pair = profileUrls('bootstrap');
 const vendor = getDbsToTest()[0]!;

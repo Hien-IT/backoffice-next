@@ -12,7 +12,7 @@ vi.mock('../../services/items.service.js', () => {
 	return { ItemsService };
 });
 
-const getSchema = vi.fn().mockResolvedValue({});
+const getSchema = vi.fn().mockResolvedValue({ collections: {} });
 
 vi.mock('../../utils/get-service.js', { spy: true });
 vi.mock('../../database/index.js', () => ({ default: vi.fn(), getDatabaseClient: vi.fn() }));
@@ -45,7 +45,7 @@ describe('Operations / Item Delete', () => {
 
 		expect(ItemsService).toHaveBeenCalledWith(
 			testCollection,
-			expect.objectContaining({ schema: {}, accountability: expected, knex: undefined }),
+			expect.objectContaining({ schema: { collections: {} }, accountability: expected, knex: undefined }),
 		);
 	});
 
@@ -71,6 +71,17 @@ describe('Operations / Item Delete', () => {
 		expect(ItemsService.prototype.deleteMany).not.toHaveBeenCalled();
 	});
 
+	test('a singleton has one item and no key to give (Backoffice, D-263)', async () => {
+		getSchema.mockResolvedValueOnce({ collections: { [testCollection]: { singleton: true } } });
+
+		await config.handler(
+			{ collection: testCollection } as any,
+			{ accountability: testAccountability, getSchema } as any,
+		);
+
+		expect(vi.mocked(ItemsService).prototype.deleteByQuery).toHaveBeenCalledWith({}, expect.anything());
+	});
+
 	test('the key 0 is a key (Backoffice, D-263)', async () => {
 		await config.handler(
 			{ collection: testCollection, key: 0 } as any,
@@ -89,7 +100,7 @@ describe('Operations / Item Delete', () => {
 
 		expect(getService).toHaveBeenCalledWith(
 			'directus_files',
-			expect.objectContaining({ schema: {}, accountability: testAccountability }),
+			expect.objectContaining({ schema: { collections: {} }, accountability: testAccountability }),
 			{ allowGenericSystemCollections: true },
 		);
 	});

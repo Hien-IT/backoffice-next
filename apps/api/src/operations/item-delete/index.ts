@@ -44,8 +44,9 @@ export default defineOperationApi<Options>({
 		let result: PrimaryKey | PrimaryKey[] | null;
 
 		if (!hasKey) {
-			// Backoffice (D-263, DR 12 PR 27759): DR 11 deletes every item when neither a key nor a query names one
-			if (isEmpty(queryObject)) return null;
+			// Backoffice (D-263, DR 12 PR 27759): DR 11 deletes every item when neither a key nor a query names one. A
+			// singleton has one item, and no key to give.
+			if (isEmpty(queryObject) && !schema.collections[collection]?.singleton) return null;
 
 			const sanitizedQueryObject = await sanitizeQuery(queryObject, schema, customAccountability);
 			result = await itemsService.deleteByQuery(sanitizedQueryObject, { emitEvents: !!emitEvents });

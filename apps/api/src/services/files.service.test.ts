@@ -3,12 +3,14 @@ import { PassThrough, Readable } from 'node:stream';
 import { useEnv } from '@backoffice/env';
 import { ForbiddenError, InternalServerError, InvalidPayloadError, ServiceUnavailableError } from '@backoffice/errors';
 import { Driver, StorageManager } from '@backoffice/storage';
+import type { MutationOptions } from '@backoffice/types';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, test, vi } from 'vitest';
 import { getAxios } from '../request/index.js';
 import { getStorage } from '../storage/index.js';
 import { resetEnvMock } from '../test-utils/env.js';
 import { createMockKnex, resetKnexMocks } from '../test-utils/knex.js';
 import { createMockDriver, createMockStorage } from '../test-utils/storage.js';
+import { writeProvisionally } from '../utils/after-commit.js';
 import { FilesService, ItemsService } from './index.js';
 
 vi.mock('./items.service.js', async () => {
@@ -119,6 +121,21 @@ describe('Service / Files', () => {
 			);
 		});
 
+		test('without a storage the path is checked for every location: a preset may name one (D-258)', async () => {
+			mockEnvOverrides['STORAGE_LOCATIONS'] = 'local,ext';
+			mockEnvOverrides['EXTENSIONS_LOCATION'] = 'ext';
+			const opts: MutationOptions = {};
+			tracker.on.select('directus_files').response([]);
+
+			await service.createOne({ type: 'text/plain', filename_disk: 'extensions/a/index.js' }, opts);
+			expect(opts.preMutationError).toBeInstanceOf(ForbiddenError);
+
+			await service.createOne({ type: 'text/plain', filename_disk: 'photos/a.jpg' }, {});
+			expect(ItemsService.prototype.createOne).toHaveBeenLastCalledWith(expect.anything(), {});
+
+			delete mockEnvOverrides['EXTENSIONS_LOCATION'];
+		});
+
 		test('creates a file entry when "type" is provided', async () => {
 			await service.createOne({
 				title: 'Test File',
@@ -196,6 +213,45 @@ describe('Service / Files', () => {
 
 			expect(mockDriver.write).not.toHaveBeenCalled();
 			expect(ItemsService.prototype.createOne).not.toHaveBeenCalled();
+		});
+
+		test('the name made of an id the client chose is checked like a sent name (D-258)', async () => {
+			tracker.on.select('select "folder"').response([]);
+			tracker.on.select('select "filename_disk"').response([{ filename_disk: 'a1.jpg' }]);
+
+			vi.mocked(ItemsService.prototype.createOne).mockImplementation(async (_data, opts) => {
+				throw opts!.preMutationError;
+			});
+
+			const upload = service.uploadOne(
+				Readable.from('x'),
+				{ id: 'a1', storage: 'local', filename_download: 'b.jpg', type: 'image/jpeg' } as any,
+				'a1',
+			);
+
+			await expect(upload).rejects.toBeInstanceOf(ForbiddenError);
+			expect(mockDriver.write).not.toHaveBeenCalled();
+		});
+
+		test('a file without a download name is for createOne to refuse, not a TypeError here', async () => {
+			const file = { storage: 'local', filename_download: null, type: 'text/plain' };
+			await expect(service.uploadOne(Readable.from('x'), file as any)).resolves.toBeDefined();
+			expect(ItemsService.prototype.createOne).toHaveBeenCalled();
+		});
+
+		test('a name that is no name gives way to the default name before the checks (D-258)', async () => {
+			tracker.on.select('select "folder"').response([]);
+			tracker.on.select('select "filename_disk"').response([]);
+
+			for (const filename_disk of ['/', '.', '..', '\\']) {
+				const file = { id: 'a1', storage: 'local', filename_disk, filename_download: 'b.jpg', type: 'image/jpeg' };
+				await service.uploadOne(Readable.from('x'), file as any, 'a1');
+				expect(
+					tracker.history.select.flatMap(({ bindings }) => bindings),
+					filename_disk,
+				).toContain('a1.jpg');
+				tracker.resetHistory();
+			}
 		});
 
 		test.each(['EROFS', 'EACCES', 'EPERM'])('returns 500 for %s filesystem error', async (code: any) => {
@@ -489,6 +545,28 @@ describe('Service / Files', () => {
 			);
 		});
 
+		describe('with TUS (D-258)', () => {
+			beforeEach(() => void (mockEnvOverrides['TUS_ENABLED'] = true));
+			afterEach(() => void delete mockEnvOverrides['TUS_ENABLED']);
+
+			test.each([{ filename_disk: 'b.jpg' }, { storage: 'local' }])(
+				'the file of an unfinished upload stays where it is: %j; a key without a row is no error',
+				async (data) => {
+					vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValue([]);
+					tracker.on.select('"tus_id" is not null').responseOnce([{ id: 1 }]);
+					tracker.on.select('directus_files').response([]);
+
+					await service.updateMany([1], { ...data });
+					const deferred = vi.mocked(ItemsService.prototype.updateMany).mock.lastCall![2]!;
+					expect(deferred.preMutationError).toBeInstanceOf(ForbiddenError);
+
+					await service.updateMany([1], { ...data });
+					const next = vi.mocked(ItemsService.prototype.updateMany).mock.lastCall![2]!;
+					expect(next.preMutationError).toBeUndefined();
+				},
+			);
+		});
+
 		test('should throw deferred InvalidPayloadError when filename_disk is present in bulk update', async () => {
 			vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValue([
 				{ id: 1, storage: 'local', filename_disk: 'old-file.jpg' },
@@ -691,6 +769,24 @@ describe('Service / Files', () => {
 			expect(mockDriver.delete).toHaveBeenCalledWith('old-file-thumbnail-large.jpg');
 		});
 
+		// `list` also finds the new name when it starts like the old one: after the move, or when `uploadOne` in a
+		// blocking flow has stored the new content before this runs
+		test.each([true, false])('the object with the new name stays, there before: %s (D-258)', async (exists) => {
+			tracker.on.select('directus_files').response([]);
+			vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValue([
+				{ id: 1, storage: 'local', filename_disk: 'a.jpg' },
+			]);
+			vi.spyOn(ItemsService.prototype, 'updateMany').mockResolvedValue([1]);
+			vi.mocked(mockDriver.exists).mockResolvedValue(exists);
+			vi.mocked(mockDriver.list).mockImplementation(async function* () {
+				yield* ['a.jpg', 'a__small.jpg', 'a.png'];
+			});
+
+			await service.updateMany([1], { filename_disk: 'a.png' });
+
+			expect(vi.mocked(mockDriver.delete).mock.calls).toEqual([['a__small.jpg']]);
+		});
+
 		test('should handle files in subdirectories', async () => {
 			tracker.on.select('select "filename_disk" from "directus_files" where "filename_disk" = ?').response([]);
 
@@ -784,6 +880,47 @@ describe('Service / Files', () => {
 			expect(mockDriver.delete).toHaveBeenCalledWith('test-file-thumbnail-large.jpg');
 		});
 
+		// Backoffice (D-264): a step of a blocking flow; the row comes back when the write that started the flow is refused
+		test('for a blocking flow the objects go after the commit', async () => {
+			let commit = () => {};
+			const executionPromise = new Promise<void>((resolve) => (commit = resolve));
+			const knex = { isTransaction: true, executionPromise } as any;
+			vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValue([
+				{ id: 1, storage: 'local', filename_disk: 'a.jpg' },
+			]);
+			vi.mocked(mockDriver.list).mockImplementation(async function* () {
+				yield 'a.jpg';
+			});
+
+			const files = new FilesService({ knex, schema: { collections: {}, relations: [] } });
+			await writeProvisionally(() => files.deleteMany([1]));
+			expect(mockDriver.delete).not.toHaveBeenCalled();
+
+			commit();
+			await vi.waitFor(() => expect(mockDriver.delete).toHaveBeenCalledWith('a.jpg'));
+
+			// Any other transaction, as the one of a batch: at once and awaited, as in DR, so an error is answered
+			const batch = { isTransaction: true, executionPromise: new Promise(() => {}) } as any;
+			vi.mocked(mockDriver.delete).mockClear();
+			await new FilesService({ knex: batch, schema: { collections: {}, relations: [] } }).deleteMany([1]);
+			expect(mockDriver.delete).toHaveBeenCalledWith('a.jpg');
+		});
+
+		test('a row without an object or with a failing storage does not keep the other objects', async () => {
+			vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValue([
+				{ id: 1, storage: 'local', filename_disk: null },
+				{ id: 2, storage: 'local', filename_disk: 'broken.jpg' },
+				{ id: 3, storage: 'local', filename_disk: 'c.jpg' },
+			]);
+			vi.mocked(mockDriver.list).mockImplementation(async function* (prefix) {
+				if (prefix === 'broken') throw new Error('storage down');
+				yield `${prefix}.jpg`;
+			});
+
+			await expect(service.deleteMany([1, 2, 3])).rejects.toThrow('storage down');
+			expect(vi.mocked(mockDriver.delete).mock.calls).toEqual([['c.jpg']]);
+		});
+
 		test('should delete multiple files from storage', async () => {
 			vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValue([
 				{ id: 1, storage: 'local', filename_disk: 'file1.jpg' },
@@ -845,6 +982,19 @@ describe('Service / Files', () => {
 
 			await expect(service.importOne('https://example.com/file.pdf', {})).rejects.toBeInstanceOf(InvalidPayloadError);
 			expect(uploadOneSpy).not.toHaveBeenCalled();
+		});
+
+		test('closes the download when the upload is refused', async () => {
+			const data = new PassThrough();
+			mockAxiosGet.mockResolvedValue({
+				headers: { 'content-type': 'image/jpeg' },
+				data,
+				request: { res: { responseUrl: 'https://example.com/photo.jpg' } },
+			});
+			uploadOneSpy.mockRejectedValue(new ForbiddenError());
+
+			await expect(service.importOne('https://example.com/photo.jpg', {})).rejects.toBeInstanceOf(ForbiddenError);
+			expect(data.destroyed).toBe(true);
 		});
 
 		test('succeeds when MIME type is permitted by the global allow list', async () => {

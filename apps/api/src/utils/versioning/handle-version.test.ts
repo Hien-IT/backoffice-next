@@ -3,6 +3,7 @@
 import { ForbiddenError } from '@backoffice/errors';
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { hasToWait } from '../after-commit.js';
 import { handleVersion } from './handle-version.js';
 
 const getVersionSave = vi.fn();
@@ -23,10 +24,19 @@ vi.mock('../../services/items.service.js', () => ({
 	}),
 }));
 
+// knex rolls back when the handler throws
+const trx = { isTransaction: true } as any;
 const rollback = vi.fn();
-vi.mock('../transaction.js', () => ({
-	transaction: vi.fn(async (_knex: unknown, handler: (trx: unknown) => Promise<unknown>) => handler({ rollback })),
-}));
+const transaction = vi.hoisted(() => vi.fn());
+vi.mock('../transaction.js', () => ({ transaction }));
+
+const runInTransaction = (handler: (trx: unknown) => Promise<unknown>) =>
+	handler(trx).catch((error) => {
+		rollback();
+		throw error;
+	});
+
+transaction.mockImplementation((_knex, handler) => runInTransaction(handler));
 
 const schema = new SchemaBuilder()
 	.collection('posts', (c) => {
@@ -76,6 +86,7 @@ describe('applied delta', () => {
 
 	test('applies the raw delta as admin without events or tracking, reads as the caller, then rolls back', async () => {
 		getVersionSave.mockResolvedValueOnce({ delta: { title: 'b', _user: 'u1', _date: 'd' } });
+		updateOne.mockImplementationOnce(async () => expect(hasToWait(trx)).toBe(true));
 		readByQuery.mockResolvedValueOnce([{ id: 1, title: 'b' }]);
 
 		await expect(handleVersion(self, 1, { version: 'draft' })).resolves.toEqual({ id: 1, title: 'b' });
@@ -93,6 +104,20 @@ describe('applied delta', () => {
 		);
 		expect(instances[1]!.options.accountability).toBe(accountability);
 		expect(rollback).toHaveBeenCalledTimes(1);
+	});
+
+	// A blocking flow, whose item DR takes back with the delta
+	test('in a transaction of the caller only the delta is taken back', async () => {
+		getVersionSave.mockResolvedValueOnce({ delta: { title: 'b' } });
+		readByQuery.mockResolvedValueOnce([{ id: 1, title: 'b' }]);
+		const outer = { isTransaction: true, transaction: vi.fn(runInTransaction) };
+
+		await expect(handleVersion({ ...self, knex: outer }, 1, { version: 'draft' })).resolves.toMatchObject({
+			title: 'b',
+		});
+		expect(outer.transaction).toHaveBeenCalledOnce();
+		expect(rollback).toHaveBeenCalledOnce();
+		expect(transaction).not.toHaveBeenCalled();
 	});
 
 	test('ids of rows created only to read the version become null', async () => {

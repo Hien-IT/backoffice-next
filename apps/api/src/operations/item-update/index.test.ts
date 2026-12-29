@@ -24,7 +24,7 @@ const testPayload = {};
 const testId = '00000000-0000-0000-0000-000000000000';
 const testAccountability = { user: testId, role: testId };
 
-const getSchema = vi.fn().mockResolvedValue({});
+const getSchema = vi.fn().mockResolvedValue({ collections: {} });
 
 describe('Operations / Item Update', () => {
 	afterEach(() => {
@@ -45,7 +45,7 @@ describe('Operations / Item Update', () => {
 
 		expect(vi.mocked(ItemsService)).toHaveBeenCalledWith(
 			testCollection,
-			expect.objectContaining({ schema: {}, accountability: expected, knex: undefined }),
+			expect.objectContaining({ schema: { collections: {} }, accountability: expected, knex: undefined }),
 		);
 	});
 
@@ -83,6 +83,17 @@ describe('Operations / Item Update', () => {
 		expect(vi.mocked(ItemsService).prototype.updateMany).not.toHaveBeenCalled();
 	});
 
+	test('a singleton has one item and no key to give (Backoffice, D-263)', async () => {
+		getSchema.mockResolvedValueOnce({ collections: { [testCollection]: { singleton: true } } });
+
+		await config.handler(
+			{ collection: testCollection, payload: testPayload } as any,
+			{ accountability: testAccountability, getSchema } as any,
+		);
+
+		expect(vi.mocked(ItemsService).prototype.updateByQuery).toHaveBeenCalledWith({}, testPayload, expect.anything());
+	});
+
 	test('the key 0 is a key (Backoffice, D-263)', async () => {
 		await config.handler(
 			{ collection: testCollection, payload: testPayload, key: 0 } as any,
@@ -101,7 +112,7 @@ describe('Operations / Item Update', () => {
 
 		expect(getService).toHaveBeenCalledWith(
 			'directus_users',
-			expect.objectContaining({ schema: {}, accountability: testAccountability }),
+			expect.objectContaining({ schema: { collections: {} }, accountability: testAccountability }),
 			{ allowGenericSystemCollections: true },
 		);
 	});

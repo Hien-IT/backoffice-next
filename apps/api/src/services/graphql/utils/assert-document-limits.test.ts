@@ -32,6 +32,16 @@ test('fields are counted with the fragments expanded, in linear time', () => {
 	expect(messages(getIntrospectionQuery())).toEqual([]);
 });
 
+test('a query too deep for the stack is refused, not a 500', () => {
+	const levels = 100; // of one fragment, which the parser takes; 100 fragments spread each other
+	const fragment = (i: number) => `fragment D${i} on A { ${'a { '.repeat(levels)}...D${i + 1}${' }'.repeat(levels)} }`;
+	const deep = Array.from({ length: 100 }, (_, i) => fragment(i)).join('\n');
+
+	expect(messages(`query { a { ...D0 } } ${deep}\nfragment D100 on A { id }`)).toEqual([
+		'The query is nested too deeply.',
+	]);
+});
+
 test('without a limit in the environment nothing is refused for its size', () => {
 	vi.mocked(useEnv).mockReturnValue({});
 	expect(messages(`query { a { ...F0 } } ${bomb(200)}`)).toEqual([]);

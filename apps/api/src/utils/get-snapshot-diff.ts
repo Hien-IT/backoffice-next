@@ -2,7 +2,7 @@
 import type { Snapshot, SnapshotDiff, SnapshotSystemField } from '@backoffice/types';
 import { DiffKind } from '@backoffice/types';
 import deepDiff from 'deep-diff';
-import { diffKind } from './diff-kind.js';
+import { changesTo, diffKind, dropsBackofficeColumn, withoutAbsentMeta } from './diff-kind.js';
 import { sanitizeCollection, sanitizeField, sanitizeRelation, sanitizeSystemField } from './sanitize-schema.js';
 
 export function getSnapshotDiff(current: Snapshot, after: Snapshot): SnapshotDiff {
@@ -17,7 +17,7 @@ export function getSnapshotDiff(current: Snapshot, after: Snapshot): SnapshotDif
 
 				return {
 					collection: currentCollection.collection,
-					diff: deepDiff.diff(sanitizeCollection(currentCollection), afterCollectionSanitized),
+					diff: withoutAbsentMeta(deepDiff.diff(sanitizeCollection(currentCollection), afterCollectionSanitized)),
 				};
 			}),
 			...after.collections
@@ -177,13 +177,17 @@ export function getSnapshotDiff(current: Snapshot, after: Snapshot): SnapshotDif
 		.filter((collection) => diffKind(collection.diff) === DiffKind.DELETE)
 		.map(({ collection }) => collection);
 
-	diffedSnapshot.fields = diffedSnapshot.fields.filter(
-		(field) => deletedCollections.includes(field.collection) === false,
-	);
+	// Backoffice (D-267): nor those of a table that is a folder in the snapshot, nor the new ones of a folder that is a table
+	// there. applyDiff refuses that change of the collection, but Environment Sync offers each field, the primary key too.
+	const changes = new Map(diffedSnapshot.collections.map(({ collection, diff }) => [collection, changesTo(diff)]));
 
-	diffedSnapshot.relations = diffedSnapshot.relations.filter(
-		(relation) => deletedCollections.includes(relation.collection) === false,
-	);
+	const stays = (entry: SnapshotDiff['fields'][number] | SnapshotDiff['relations'][number]) =>
+		deletedCollections.includes(entry.collection) === false &&
+		changes.get(entry.collection) !== 'folder' &&
+		!(changes.get(entry.collection) === 'table' && diffKind(entry.diff) === DiffKind.NEW);
+
+	diffedSnapshot.fields = diffedSnapshot.fields.filter((field) => stays(field) && !dropsBackofficeColumn(field));
+	diffedSnapshot.relations = diffedSnapshot.relations.filter(stays);
 
 	return diffedSnapshot;
 }

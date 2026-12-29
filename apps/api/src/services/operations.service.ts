@@ -1,6 +1,7 @@
 // Ported from DR: api/src/services/operations.ts
 import type { AbstractServiceOptions, Item, MutationOptions, OperationRaw, PrimaryKey } from '@backoffice/types';
 import { getFlowManager } from '../flows.js';
+import { afterCommit } from '../utils/after-commit.js';
 import { ItemsService } from './items.service.js';
 
 export class OperationsService extends ItemsService<OperationRaw> {
@@ -11,8 +12,7 @@ export class OperationsService extends ItemsService<OperationRaw> {
 	override async createOne(data: Partial<Item>, opts?: MutationOptions): Promise<PrimaryKey> {
 		const result = await super.createOne(data, opts);
 
-		const flowManager = getFlowManager();
-		await flowManager.reload();
+		await afterCommit(this.knex, () => getFlowManager().reload());
 
 		return result;
 	}
@@ -20,8 +20,7 @@ export class OperationsService extends ItemsService<OperationRaw> {
 	override async updateMany(keys: PrimaryKey[], data: Partial<Item>, opts?: MutationOptions): Promise<PrimaryKey[]> {
 		const result = await super.updateMany(keys, data, opts);
 
-		const flowManager = getFlowManager();
-		await flowManager.reload();
+		await afterCommit(this.knex, () => getFlowManager().reload());
 
 		return result;
 	}
@@ -29,8 +28,7 @@ export class OperationsService extends ItemsService<OperationRaw> {
 	override async deleteMany(keys: PrimaryKey[], opts?: MutationOptions): Promise<PrimaryKey[]> {
 		const result = await super.deleteMany(keys, opts);
 
-		const flowManager = getFlowManager();
-		await flowManager.reload();
+		await afterCommit(this.knex, () => getFlowManager().reload());
 
 		return result;
 	}

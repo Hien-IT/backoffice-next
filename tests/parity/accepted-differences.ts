@@ -1180,7 +1180,7 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		feature: '007',
 		kind: 'doc',
 		reason:
-			'The result of a transformation may have as many pixels as ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION squared, 400 above it; Directus limits the source only. src/files/assets.test.ts.',
+			'The result of a transformation may have as many pixels as ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION squared and sides of 65500, 400 above it (what a crop takes off counts only when sharp has to keep it); Directus limits the source only. A photo with an EXIF orientation is turned before such a crop, so its bytes differ a little. src/files/assets.test.ts.',
 	},
 	{
 		id: 'D-260',
@@ -1240,7 +1240,7 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		feature: '006',
 		kind: 'doc',
 		reason:
-			'A diff that adds or removes one property of a collection, field or relation is an update; Directus drops or creates the collection. src/schema-management/schema.test.ts.',
+			'A diff that adds or removes one property of a collection, field or relation is an update, one that makes a folder of a table is 400, and the `bo_*` columns an older file does not have stay; Directus drops or creates the collection and drops the columns. src/schema-management/schema.test.ts.',
 	},
 	{
 		id: 'D-268',

@@ -423,22 +423,32 @@ describe('updates and deletes as scenarios', () => {
 
 		const answers = await scenario(urls(), async (ctx) => {
 			const id = await share();
-			const patch = async (body: Record<string, unknown>) =>
-				(await call(ctx, { method: 'PATCH', path: `/shares/${id}`, headers: bearer(sharer), body })).status;
+			const foreign = await share({ collection: PRIVATE, item: String(hidden) });
+
+			const patch = async (body: Record<string, unknown>, key = id) =>
+				(await call(ctx, { method: 'PATCH', path: `/shares/${key}`, headers: bearer(sharer), body })).status;
 
 			const out = {
+				// The Directus app always sends the item, here one the caller cannot share any more.
+				unchanged: await patch(
+					{ name: 'renamed', collection: PRIVATE, item: String(hidden), user_created: sharer.id },
+					foreign,
+				),
+				renamed: (await hostDb()('directus_shares').select('name').where({ id: foreign }).first()).name,
 				sameCollection: await patch({ item: String(otherItem) }),
 				otherCollection: await patch({ collection: PRIVATE, item: String(hidden) }),
 				author: await patch({ user_created: reader.id }),
 				row: await hostDb()('directus_shares').select('collection', 'item', 'user_created').where({ id }).first(),
 			};
 
-			await hostDb()('directus_shares').where({ id }).delete();
+			await hostDb()('directus_shares').whereIn('id', [id, foreign]).delete();
 			return out;
 		});
 
 		expect(answers).toEqual({
 			directus: {
+				unchanged: 200,
+				renamed: 'renamed',
 				sameCollection: 200,
 				otherCollection: 200,
 				// Without a body: the caller cannot read the share of someone else any more.
@@ -446,12 +456,49 @@ describe('updates and deletes as scenarios', () => {
 				row: { collection: PRIVATE, item: String(hidden), user_created: reader.id },
 			},
 			backoffice: {
+				unchanged: 200,
+				renamed: 'renamed',
 				sameCollection: 200,
 				otherCollection: 403,
 				author: 400,
 				row: { collection: POSTS, item: String(otherItem), user_created: sharer.id },
 			},
 		});
+	});
+
+	it('D-260: two updates at once cannot each move half of the share to an item the caller cannot share', async () => {
+		const HALF = await createUserCollection(`parity_sh_half_${run}`, [{ field: 'title', type: 'string' }]);
+		for (const title of ['shared', 'not shared']) await appRequest('directus', 'POST', `/items/${HALF}`, { title });
+
+		const half = await createPolicy('directus', 'sh-half', {
+			permissions: [
+				{ collection: 'directus_shares', action: 'update', fields: ['*'], permissions: {} },
+				{ collection: HALF, action: 'share', fields: ['*'], permissions: { id: { _eq: item } } },
+			],
+		});
+		await attachPolicy('directus', half, { user: sharer.id });
+
+		const id = await share();
+		const url = new URL(`/shares/${id}`, urls().backoffice);
+		const patch = async (body: Record<string, unknown>) => {
+			const headers = { ...bearer(sharer), 'content-type': 'application/json' };
+			return (await fetch(url, { method: 'PATCH', headers, body: JSON.stringify(body) })).status;
+		};
+
+		expect(await patch({ collection: HALF, item: String(otherItem) })).toBe(403);
+
+		for (let round = 0; round < 20; round++) {
+			await hostDb()('directus_shares')
+				.where({ id })
+				.update({ collection: POSTS, item: String(item) });
+			const statuses = await Promise.all([patch({ collection: HALF }), patch({ item: String(otherItem) })]);
+			const row = await hostDb()('directus_shares').select('collection', 'item').where({ id }).first();
+
+			expect(row, `round ${round}: ${statuses.join(', ')}`).not.toEqual({ collection: HALF, item: String(otherItem) });
+			expect(statuses.filter((status) => status >= 500)).toEqual([]);
+		}
+
+		await hostDb()('directus_shares').where({ id }).delete();
 	});
 });
 

@@ -1,5 +1,6 @@
 // Backoffice: no test in DR. OperationsService reloads the flows after every write (spec FR-002).
 import { SchemaBuilder } from '@backoffice/schema-builder';
+import type { Knex } from 'knex';
 import { afterEach, expect, test, vi } from 'vitest';
 import { ItemsService } from './items.service.js';
 import { OperationsService } from './operations.service.js';
@@ -12,7 +13,7 @@ vi.mock('./items.service.js', async () => {
 	return mockItemsService();
 });
 
-const service = () => new OperationsService({ schema: new SchemaBuilder().build() });
+const service = (knex = {}) => new OperationsService({ knex: knex as Knex, schema: new SchemaBuilder().build() });
 
 afterEach(() => {
 	vi.clearAllMocks();
@@ -29,6 +30,16 @@ test('createOne, updateMany and deleteMany each reload the flows once after the 
 	vi.mocked(ItemsService.prototype.deleteMany).mockResolvedValueOnce(['o1']);
 	await expect(service().deleteMany(['o1'])).resolves.toEqual(['o1']);
 	expect(reload).toHaveBeenCalledTimes(3);
+});
+
+test('in the transaction of a blocking flow the reload waits for the commit (D-264)', async () => {
+	let commit = () => {};
+	const executionPromise = new Promise<void>((resolve) => (commit = resolve));
+	await service({ isTransaction: true, executionPromise }).createOne({ key: 'a' });
+	expect(reload).not.toHaveBeenCalled();
+
+	commit();
+	await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
 });
 
 test('a failed write does not reload', async () => {

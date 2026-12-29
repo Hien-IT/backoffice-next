@@ -1,6 +1,6 @@
 // Ported from DR: api/src/operations/item-update/index.ts
 import { defineOperationApi } from '../define-operation-api.js';
-import type { Accountability, Item, PrimaryKey } from '@backoffice/types';
+import type { Accountability, Item, MutationOptions, PrimaryKey } from '@backoffice/types';
 import { optionToObject, toArray } from '@backoffice/utils';
 import { isEmpty } from 'lodash-es';
 import { getAccountabilityForRole } from '../../utils/get-accountability-for-role.js';
@@ -51,23 +51,27 @@ export default defineOperationApi<Options>({
 			return null;
 		}
 
+		const opts: MutationOptions = { emitEvents: !!emitEvents };
+		if (collection === 'directus_users') opts.sameEmailKeepsSessions = true;
+
 		let result: PrimaryKey | PrimaryKey[] | null;
 
 		if (Array.isArray(payloadObject)) {
-			result = await itemsService.updateBatch(payloadObject, { emitEvents: !!emitEvents });
+			result = await itemsService.updateBatch(payloadObject, opts);
 		} else if (!hasKey) {
-			// Backoffice (D-263, DR 12 PR 27759): DR 11 updates every item when neither a key nor a query names one
-			if (isEmpty(queryObject)) return null;
+			// Backoffice (D-263, DR 12 PR 27759): DR 11 updates every item when neither a key nor a query names one. A
+			// singleton has one item, and no key to give.
+			if (isEmpty(queryObject) && !schema.collections[collection]?.singleton) return null;
 
 			const sanitizedQueryObject = await sanitizeQuery(queryObject, schema, customAccountability);
-			result = await itemsService.updateByQuery(sanitizedQueryObject, payloadObject, { emitEvents: !!emitEvents });
+			result = await itemsService.updateByQuery(sanitizedQueryObject, payloadObject, opts);
 		} else {
 			const keys = toArray(key!);
 
 			if (keys.length === 1) {
-				result = await itemsService.updateOne(keys[0]!, payloadObject, { emitEvents: !!emitEvents });
+				result = await itemsService.updateOne(keys[0]!, payloadObject, opts);
 			} else {
-				result = await itemsService.updateMany(keys, payloadObject, { emitEvents: !!emitEvents });
+				result = await itemsService.updateMany(keys, payloadObject, opts);
 			}
 		}
 

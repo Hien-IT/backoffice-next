@@ -2,6 +2,7 @@
 import { EventEmitter } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { Readable } from 'node:stream';
+import { buffer } from 'node:stream/consumers';
 import { useEnv } from '@backoffice/env';
 import { ForbiddenError, InvalidPayloadError } from '@backoffice/errors';
 import type { Driver, StorageManager } from '@backoffice/storage';
@@ -12,6 +13,7 @@ import contentDisposition from 'content-disposition';
 import type { Knex } from 'knex';
 import knex from 'knex';
 import { createTracker, MockClient, Tracker } from 'knex-mock-client';
+import sharp from 'sharp';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, type MockedFunction, test, vi } from 'vitest';
 import { validateItemAccess } from '../permissions/modules/validate-access/lib/validate-item-access.js';
 import { getStorage } from '../storage/index.js';
@@ -152,25 +154,47 @@ describe('AssetsService', () => {
 			vi.mocked(useEnv).mockReturnValue({});
 		});
 
-		it('refuses a transform whose result has more pixels than the largest source, before it reads (D-259)', async () => {
-			loadedEnv['ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION'] = 6000;
+		it('limits the result by the size the file has, not the one on its row (D-259)', async () => {
+			// At most 100 x 100 pixels
+			const env = { ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION: 100, ASSETS_TRANSFORM_MAX_CONCURRENT: 25 };
+			Object.assign(loadedEnv, env);
+			vi.mocked(useEnv).mockReturnValue(env);
 			service = new AssetsService({ knex: db, schema: { collections: {}, relations: [] } });
-			vi.mocked(FilesService.prototype.readOne).mockResolvedValue({ ...mockFile, type: 'image/jpeg' } as any);
 
-			for (const transformationParams of [
-				{ width: 60000 },
-				{ transforms: [['extend', { left: 40000 }]] },
-				{ width: 100, height: 9000, transforms: [['extend', { top: 40000 }]] },
-			]) {
+			// 60 x 20 on the screen
+			const photo = await sharp({ create: { width: 20, height: 60, channels: 3, background: '#fff' } })
+				.withMetadata({ orientation: 6 })
+				.jpeg()
+				.toBuffer();
+
+			vi.mocked(FilesService.prototype.readOne).mockResolvedValue({
+				...mockFile,
+				...{ type: 'image/jpeg', filename_disk: 'photo.jpg', width: 10, height: 10 },
+				...{ focal_point_x: null, focal_point_y: null },
+			} as any);
+
+			const written: Buffer[] = [];
+			mockDriver.write = vi.fn(async (_path: string, stream: Readable) => void written.push(await buffer(stream)));
+			mockDriver.delete = vi.fn();
+			vi.mocked(mockDriver.read!).mockImplementation(async () => Readable.from([photo]));
+
+			const transform = (transformationParams: object) => {
 				vi.mocked(mockDriver.exists!).mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+				return service.getAsset(mockFileId, { transformationParams });
+			};
 
-				await expect(
-					service.getAsset(mockFileId, { transformationParams: transformationParams as any }),
-				).rejects.toMatchObject({ code: 'ILLEGAL_ASSET_TRANSFORMATION' });
+			// Before the crop it is 270 x 90
+			await transform({ width: 90, height: 90 });
+			expect(await sharp(written.pop()).metadata()).toMatchObject({ width: 90, height: 90 });
+
+			for (const params of [{ height: 90 }, { transforms: [['extend', { left: 500 }]] }]) {
+				await expect(transform(params)).rejects.toMatchObject({ code: 'ILLEGAL_ASSET_TRANSFORMATION' });
 			}
 
-			expect(mockDriver.read).not.toHaveBeenCalled();
-			delete loadedEnv['ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION'];
+			expect(mockDriver.write).toHaveBeenCalledOnce();
+
+			for (const name of Object.keys(env)) delete loadedEnv[name];
+			vi.mocked(useEnv).mockReturnValue({});
 		});
 
 		describe('field filtering for non-admin users', () => {

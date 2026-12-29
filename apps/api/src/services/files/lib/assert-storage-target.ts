@@ -8,9 +8,12 @@ import { normalizePath, toArray } from '@backoffice/utils';
 import type { Knex } from 'knex';
 import { getExtensionsPath } from '../../../extensions/lib/get-extensions-path.js';
 
-/** The path inside its storage location: relative, without `..`. */
+/**
+ * The path inside its storage location: relative, without `.` and `..`. The backslashes go first: DR turns them last, so
+ * `.\photo.jpg` stays `./photo.jpg`, another name than `photo.jpg` for the same file.
+ */
 export function toStoragePath(filepath: string): string {
-	return normalizePath(path.relative(path.sep, path.resolve(path.sep, filepath)));
+	return path.posix.relative('/', path.posix.resolve('/', normalizePath(filepath)));
 }
 
 /** Refuses a storage location that `STORAGE_LOCATIONS` does not have. */
@@ -24,36 +27,46 @@ export function assertStorageLocation(storage: unknown): void {
 export function assertStoragePath(filepath: string, storage = storageLocations()[0]!): void {
 	const env = useEnv();
 	const target = toStoragePath(filepath);
+	const extensionsLocation = String(env['EXTENSIONS_LOCATION'] ?? '').trim();
+	const extensionsPath = toStoragePath(String(env['EXTENSIONS_PATH'] ?? ''));
 
-	if (storage === String(env['EXTENSIONS_LOCATION'] ?? '').trim()) {
-		const extensions = toStoragePath(String(env['EXTENSIONS_PATH'] ?? ''));
-
-		if (extensions && isInside(target, extensions)) throw new ForbiddenError();
+	// An extension is a folder, so where the extensions are the location itself a name without a folder does no harm
+	if (storage === extensionsLocation && (extensionsPath ? isInside(target, extensionsPath) : target.includes('/'))) {
+		throw new ForbiddenError();
 	}
 
-	const prefix = `STORAGE_${storage.toUpperCase()}`;
+	const root = localRoot(storage);
+	if (!root) return;
 
-	if (env[`${prefix}_DRIVER`] !== 'local') return;
-
-	const root = path.resolve(String(env[`${prefix}_ROOT`] ?? ''));
+	const extensionsRoot = localRoot(extensionsLocation);
+	const extensions = [getExtensionsPath(), extensionsRoot && path.join(extensionsRoot, extensionsPath)];
 
 	const reserved = [
-		getExtensionsPath(),
+		...extensions,
 		env['TEMP_PATH'],
 		env['MIGRATIONS_PATH'],
 		env['EMAIL_TEMPLATES_PATH'],
 		env['CONFIG_PATH'],
 		'node_modules',
+		'dist',
+		'cli.js',
+		'package.json',
 		...(env['DB_FILENAME'] ? ['', '-journal', '-wal', '-shm'].map((suffix) => env['DB_FILENAME'] + suffix) : []),
 	];
 
+	// shortcut: compares the configured paths and follows no symlink the admin made between them
 	for (const entry of reserved) {
 		if (typeof entry !== 'string' || !entry) continue;
 
+		const folder = path.resolve(entry);
+
 		// A storage root that the admin put inside such a folder (uploads under TEMP_PATH) stays usable
-		if (isInside(path.join(root, target), path.resolve(entry)) && !isInside(root, path.resolve(entry))) {
-			throw new ForbiddenError();
-		}
+		if (isInside(path.join(root, target), folder) && !isInside(root, folder)) throw new ForbiddenError();
+
+		// but an extension is a folder with a package.json in the extensions folder
+		if (!extensions.includes(entry)) continue;
+		if (root === folder && target.includes('/')) throw new ForbiddenError();
+		if (path.dirname(root) === folder && target === 'package.json') throw new ForbiddenError();
 	}
 }
 
@@ -68,8 +81,16 @@ export async function assertUniqueFilename(knex: Knex, filename: string, exclude
 	if (await query.first()) throw new ForbiddenError();
 }
 
-function storageLocations(): string[] {
+export function storageLocations(): string[] {
 	return toArray(useEnv()['STORAGE_LOCATIONS'] as string).map((location) => location.trim());
+}
+
+/** The folder of a location with the `local` driver. */
+function localRoot(storage: string): string | undefined {
+	const env = useEnv();
+	const prefix = `STORAGE_${storage.toUpperCase()}`;
+
+	return env[`${prefix}_DRIVER`] === 'local' ? path.resolve(String(env[`${prefix}_ROOT`] ?? '')) : undefined;
 }
 
 function isInside(filepath: string, folder: string): boolean {

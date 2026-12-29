@@ -1,4 +1,5 @@
 // Ported from DR: packages/types/src/items.ts
+import type { Knex } from 'knex';
 import type { BackofficeError } from './error.js';
 import type { EventContext } from './events.js';
 import type { PermissionsAction } from './permissions.js';
@@ -103,11 +104,22 @@ export type MutationOptions = {
 	bypassPasswordMinAge?: boolean | undefined;
 
 	/**
+	 * Backoffice (spec 009, D-264): set by the Update Data operation of a flow, so an e-mail sent back unchanged ends no
+	 * session: a flow that syncs the users sends it at every run. `PATCH /users` and the SSO logins end them, as DR does.
+	 */
+	sameEmailKeepsSessions?: boolean | undefined;
+
+	/**
 	 * Backoffice (spec 005, D-229): read the keys of `updateByQuery`/`deleteByQuery` without the caller's read permission,
 	 * like DR 11. Set by the cascades whose filter the server builds (role delete, nested o2m, field, collection and
 	 * extension cleanup); a query sent by the client is read with the caller's read permission.
 	 */
 	bypassKeysReadCheck?: boolean | undefined;
+
+	/**
+	 * Backoffice (D-260 of spec 010, D-261 of spec 008): runs in the transaction of `updateMany` once the rows are written.
+	 */
+	onUpdated?: ((knex: Knex) => Promise<void>) | undefined;
 
 	bypassAutoIncrementSequenceReset?: boolean;
 

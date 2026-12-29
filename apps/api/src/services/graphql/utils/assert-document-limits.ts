@@ -58,18 +58,24 @@ export function assertDocumentLimits(document: DocumentNode, operationName?: str
 
 	const fields = counter(document, (field, countSet) => 1 + (field.selectionSet ? countSet(field.selectionSet) : 0));
 
-	if (fields(operation.selectionSet) > limit) {
-		errors.push(new GraphQLError(`The query selects more than ${limit} fields with its fragments expanded.`));
-	}
+	try {
+		if (fields(operation.selectionSet) > limit) {
+			errors.push(new GraphQLError(`The query selects more than ${limit} fields with its fragments expanded.`));
+		}
 
-	if (operation.operation === 'mutation') {
-		for (const name of SINGLE_USE_MUTATIONS) {
-			const uses = counter(document, (field) => (field.name.value === name ? 1 : 0));
+		if (operation.operation === 'mutation') {
+			for (const name of SINGLE_USE_MUTATIONS) {
+				const uses = counter(document, (field) => (field.name.value === name ? 1 : 0));
 
-			if (uses(operation.selectionSet) > 1) {
-				errors.push(new GraphQLError(`"${name}" can only be used once in a request.`));
+				if (uses(operation.selectionSet) > 1) {
+					errors.push(new GraphQLError(`"${name}" can only be used once in a request.`));
+				}
 			}
 		}
+	} catch (error) {
+		// About 1,500 levels, only possible with fragments that spread each other: too deep for the stack
+		if (!(error instanceof RangeError)) throw error;
+		errors.push(new GraphQLError('The query is nested too deeply.'));
 	}
 
 	if (errors.length > 0) throw new GraphQLValidationError({ errors });

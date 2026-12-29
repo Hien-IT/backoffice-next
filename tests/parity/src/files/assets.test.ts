@@ -1,6 +1,7 @@
 // Feature 007, US1 and US2 (spec FR-030 to FR-041, contracts/assets.md): GET and HEAD /assets/:pk at both apps on
 // the same file row, so ETag, Last-Modified and the bytes compare directly (parity()). The transformation part
 // (T036) adds query validation, presets and limits; the byte matrix is transform-matrix.test.ts.
+import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setSettings, urls } from '../auth/fixtures.js';
 import { getStorages } from '../config.js';
@@ -193,6 +194,31 @@ describe('transformation query (US2 scenarios 3 to 7, FR-030)', () => {
 			code: 'ILLEGAL_ASSET_TRANSFORMATION',
 			invalidTransformations: ['width', 'height'],
 		});
+	});
+
+	it('D-259: a crop counts what is left of the enlarged image, also for a turned photo: 200 at both apps', async () => {
+		const headers = await admin();
+		const image = sharp({ create: { width: 930, height: 200, channels: 3, background: '#8af' } });
+
+		for (const [name, type, data] of [
+			['logo.png', 'image/png', await image.png().toBuffer()],
+			['turned.jpg', 'image/jpeg', await image.withMetadata({ orientation: 6 }).jpeg().toBuffer()],
+		] as const) {
+			const made: Buffer[] = [];
+
+			for (const app of ['directus', 'backoffice'] as const) {
+				// A copy per app: the second one would serve the image the first one stored
+				const own = await uploadAt(urls().directus, 'local', name, data, type);
+				const res = await fetch(new URL(`/assets/${own}?width=4000&height=4000`, urls()[app]), { headers });
+
+				expect(res.status, `${name} at ${app}`).toBe(200);
+				made.push(Buffer.from(await res.arrayBuffer()));
+				expect(await sharp(made.at(-1)).metadata()).toMatchObject({ width: 4000, height: 4000 });
+			}
+
+			// One colour, so also the photo, which Backoffice turns before the resize, is the same to the byte
+			expect(made[0]!.equals(made[1]!), name).toBe(true);
+		}
 	});
 
 	it('format=auto follows Accept and adds it to Vary; a PDF or SVG is served untouched', async () => {

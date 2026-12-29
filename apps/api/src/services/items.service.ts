@@ -20,7 +20,7 @@ import { UserIntegrityCheckFlag } from '@backoffice/types';
 import { getRelationsForCollection } from '@backoffice/utils';
 import type Keyv from 'keyv';
 import type { Knex } from 'knex';
-import { assign, clone, cloneDeep, difference, omit, pick, without } from 'lodash-es';
+import { assign, clone, cloneDeep, difference, omit, pick, union, without } from 'lodash-es';
 import { HISTORY_TABLE, withoutHashColumn } from '../auth/password-policy/history.js';
 import { getCache } from '../cache.js';
 import { translateDatabaseError } from '../database/errors/translate.js';
@@ -824,6 +824,9 @@ export class ItemsService<Item extends AnyItem = AnyItem, Collection extends str
 				}
 			}
 
+			// Backoffice (D-260, D-261)
+			await opts.onUpdated?.(trx);
+
 			const childrenRevisions = [...revisionsM2O, ...revisionsA2O];
 
 			let userIntegrityCheckFlags =
@@ -891,16 +894,32 @@ export class ItemsService<Item extends AnyItem = AnyItem, Collection extends str
 					const relationalFields = getRelationsForCollection(this.schema, this.collection);
 					const snapshotFields = difference(fields, relationalFields);
 
-					const snapshots = await itemsService.readMany(keys, {
-						fields: snapshotFields.length > 0 ? snapshotFields : ['*'],
-					});
-
 					// Backoffice (D-268, DR 12 PR 27407): paired by key. `keys` is sorted as text (1, 10, 2) and the rows come in
 					// the order of the database, so by index a bulk update stored the data of one item in the revision of another.
-					// A uuid is compared without case: MSSQL answers it in upper case.
+					// The primary key may be a relation itself, then it is read for the pairing only.
+					const readSnapshots = async (keys: PrimaryKey[]): Promise<AnyItem[]> => {
+						const rows = await itemsService.readMany(keys, {
+							fields: snapshotFields.length > 0 ? union(snapshotFields, [primaryKeyField]) : ['*'],
+						});
+
+						// A filter hook may answer anything
+						return Array.isArray(rows) ? rows : [];
+					};
+
+					const snapshots = await readSnapshots(keys);
+
+					// A uuid is compared without case: MSSQL answers it in upper case
 					const isUuid = this.schema.collections[this.collection]!.fields[primaryKeyField]!.type === 'uuid';
 					const pairingKey = (key: unknown) => (isUuid ? String(key).toLowerCase() : String(key));
-					const snapshotsByKey = new Map(snapshots.map((row: AnyItem) => [pairingKey(row[primaryKeyField]), row]));
+					const snapshotsByKey = new Map(snapshots.map((row) => [pairingKey(row[primaryKeyField]), row]));
+
+					// Only the database knows that `01` is 1, or that `ABC` is `abc` under some collations
+					for (const key of keys) {
+						if (snapshotsByKey.has(pairingKey(key))) continue;
+
+						const [row] = keys.length === 1 ? snapshots : await readSnapshots([key]);
+						if (row) snapshotsByKey.set(pairingKey(key), row);
+					}
 
 					const revisionsService = new RevisionsService({
 						knex: trx,
@@ -910,13 +929,16 @@ export class ItemsService<Item extends AnyItem = AnyItem, Collection extends str
 					const revisions = (
 						await Promise.all(
 							activity.map(async (activity, index) => {
-								const snapshot = keys.length === 1 ? snapshots[0] : snapshotsByKey.get(pairingKey(keys[index]));
+								const snapshot = snapshotsByKey.get(pairingKey(keys[index]));
+								const isRelation = snapshotFields.length > 0 && relationalFields.includes(primaryKeyField);
 
 								return {
 									activity: activity,
 									collection: this.collection,
 									item: keys[index],
-									data: snapshot ? await payloadService.prepareDelta(snapshot) : null,
+									data: snapshot
+										? await payloadService.prepareDelta(isRelation ? omit(snapshot, primaryKeyField) : snapshot)
+										: null,
 									delta: await payloadService.prepareDelta(payloadWithTypeCasting),
 								};
 							}),

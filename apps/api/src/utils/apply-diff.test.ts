@@ -336,6 +336,54 @@ describe('applyDiff', () => {
 			expect(updateOneSpy.mock.calls.map(([collection]) => collection)).toEqual(['parent']);
 			expect(createOneSpy.mock.calls.map(([payload]) => payload.collection)).toEqual(['child']);
 		});
+
+		// Backoffice (D-267): DR 11 drops the table with its items in the first case.
+		it.each([
+			{ kind: DiffKind.DELETE, path: ['schema'], lhs: { name: 'posts' } },
+			{ kind: DiffKind.NEW, path: ['schema'], rhs: { name: 'posts' } },
+		])('A table that is a folder on the other side ($kind) is refused before anything is written', async (change) => {
+			const deleteOneSpy = vi.spyOn(CollectionsService.prototype, 'deleteOne').mockResolvedValue('posts');
+			const updateOneSpy = vi.spyOn(CollectionsService.prototype, 'updateOne').mockResolvedValue('posts');
+			const deleteFieldSpy = vi.spyOn(FieldsService.prototype, 'deleteField').mockResolvedValue();
+			const posts = {
+				collection: 'posts',
+				diff: [{ kind: DiffKind.EDIT, path: ['meta', 'icon'], lhs: 'a', rhs: 'b' }, change],
+			};
+			const title = { collection: 'posts', field: 'title', diff: [{ kind: DiffKind.DELETE, lhs: {} }] };
+
+			await expect(
+				applyDiff(
+					{ version: 1, directus: '0.0.0', collections: [], fields: [], relations: [] } as unknown as Snapshot,
+					{ collections: [posts], fields: [title], systemFields: [], relations: [] } as unknown as SnapshotDiff,
+					{ database: db, schema: snapshotApplyTestSchema },
+				),
+			).rejects.toMatchObject({ code: 'INVALID_PAYLOAD' });
+
+			for (const spy of [deleteOneSpy, updateOneSpy, deleteFieldSpy]) expect(spy).not.toHaveBeenCalled();
+		});
+
+		// Backoffice (D-267): a diff that DR made of a file older than the Backoffice migrations.
+		it('Keeps the columns of the Backoffice migrations', async () => {
+			const deleteFieldSpy = vi.spyOn(FieldsService.prototype, 'deleteField').mockResolvedValue();
+			const deleted = (field: string) => ({
+				collection: 'directus_users',
+				field,
+				diff: [{ kind: DiffKind.DELETE, lhs: { schema: { name: field } } }],
+			});
+
+			await applyDiff(
+				{ version: 1, directus: '0.0.0', collections: [], fields: [], relations: [] } as unknown as Snapshot,
+				{
+					collections: [],
+					fields: [deleted('bo_locked_until'), deleted('nickname')],
+					systemFields: [],
+					relations: [],
+				} as unknown as SnapshotDiff,
+				{ database: db, schema: snapshotApplyTestSchema },
+			);
+
+			expect(deleteFieldSpy.mock.calls.map(([, field]) => field)).toEqual(['nickname']);
+		});
 	});
 
 	describe('Fields', () => {

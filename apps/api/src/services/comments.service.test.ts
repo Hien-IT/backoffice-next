@@ -4,6 +4,7 @@ import { ForbiddenError } from '@backoffice/errors';
 import { SchemaBuilder } from '@backoffice/schema-builder';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { validateAccess } from '../permissions/modules/validate-access/validate-access.js';
+import { prepareTargetCheck } from '../permissions/utils/prepare-target-check.js';
 import { CommentsService } from './comments.service.js';
 import { ItemsService } from './items.service.js';
 import { NotificationsService } from './notifications.service.js';
@@ -13,6 +14,7 @@ const { warn } = vi.hoisted(() => ({ warn: vi.fn() }));
 vi.mock('../logger/index.js', () => ({ useLogger: () => ({ warn, trace: vi.fn(), error: vi.fn() }) }));
 vi.mock('@backoffice/env', () => ({ useEnv: () => ({ PUBLIC_URL: 'http://example.com' }) }));
 vi.mock('../permissions/modules/validate-access/validate-access.js', () => ({ validateAccess: vi.fn() }));
+vi.mock('../permissions/utils/prepare-target-check.js', () => ({ prepareTargetCheck: vi.fn() }));
 vi.mock('../permissions/lib/fetch-roles-tree.js', () => ({ fetchRolesTree: vi.fn(async () => ['r1']) }));
 
 vi.mock('../permissions/modules/fetch-global-access/fetch-global-access.js', () => ({
@@ -54,6 +56,14 @@ afterEach(() => {
 	vi.clearAllMocks();
 });
 
+test('its services share its connection: a flow may write a comment in a transaction (D-264)', () => {
+	const knex = { isTransaction: true } as any;
+	new CommentsService({ knex, schema, accountability });
+
+	expect(NotificationsService).toHaveBeenCalledWith({ knex, schema });
+	expect(UsersService).toHaveBeenCalledWith({ knex, schema });
+});
+
 describe('createOne checks', () => {
 	test('no user is Forbidden, before the payload checks', async () => {
 		const anonymous = new CommentsService({ schema, accountability: { ...accountability, user: null } });
@@ -93,32 +103,35 @@ describe('createOne checks', () => {
 	});
 
 	test('update and delete without a user are Forbidden, also several rows at once (D-261)', async () => {
-		const anonymous = new CommentsService({ schema, accountability: null });
+		const anonymous = new CommentsService({ schema, accountability: { ...accountability, user: null } });
 
 		await expect(anonymous.updateMany(['c1', 'c2'], { comment: 'x' })).rejects.toBeInstanceOf(ForbiddenError);
 		await expect(anonymous.deleteMany(['c1', 'c2'])).rejects.toBeInstanceOf(ForbiddenError);
 		expect(ItemsService.prototype.updateMany).not.toHaveBeenCalled();
 		expect(ItemsService.prototype.deleteMany).not.toHaveBeenCalled();
+
+		// Code of an extension is no visitor: as in DR 11
+		for (const caller of [null, { ...accountability, user: null, admin: true }]) {
+			const server = new CommentsService({ schema, accountability: caller });
+			await server.updateMany(['c1', 'c2'], { comment: 'x' });
+			await server.deleteMany(['c1', 'c2']);
+		}
+
+		expect(ItemsService.prototype.updateMany).toHaveBeenCalledTimes(2);
+		expect(ItemsService.prototype.deleteMany).toHaveBeenCalledTimes(2);
 	});
 
-	test('an update needs read access to the new item and keeps the author (D-261)', async () => {
-		// ItemsService throws it after the permission checks.
-		const deferred = () => vi.mocked(ItemsService.prototype.updateMany).mock.lastCall![2]!.preMutationError;
+	test('an update has the new item checked for read access (D-261)', async () => {
+		const checks = { preMutationError: new ForbiddenError(), onUpdated: vi.fn() };
+		vi.mocked(prepareTargetCheck).mockResolvedValueOnce(checks);
+		const data = { collection: 'posts', item: '2' };
+		await service().updateMany(['c1'], data, { emitEvents: false });
 
-		await service().updateMany(['c1'], { comment: 'x' });
-		expect(validateAccess).not.toHaveBeenCalled();
-		expect(deferred()).toBeUndefined();
-
-		vi.mocked(validateAccess).mockRejectedValueOnce(new ForbiddenError());
-		await service().updateMany(['c1'], { collection: 'posts', item: '2' });
-		expect(deferred()).toBeInstanceOf(ForbiddenError);
-		expect(validateAccess).toHaveBeenCalledWith(
-			expect.objectContaining({ action: 'read', collection: 'posts', primaryKeys: ['2'] }),
-			expect.anything(),
+		expect(prepareTargetCheck).toHaveBeenCalledWith(
+			{ accountability, action: 'read', table: 'directus_comments', keys: ['c1'], data },
+			expect.objectContaining({ schema }),
 		);
-
-		await service().updateMany(['c1'], { user_created: READER } as any);
-		expect(deferred()).toMatchObject({ code: 'INVALID_PAYLOAD' });
+		expect(ItemsService.prototype.updateMany).toHaveBeenCalledWith(['c1'], data, { emitEvents: false, ...checks });
 	});
 });
 

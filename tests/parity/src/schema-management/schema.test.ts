@@ -5,6 +5,7 @@
 import { dump, load as loadYaml } from 'js-yaml';
 import knex, { type Knex } from 'knex';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { urls } from '../auth/fixtures.js';
 import { knexConfig } from '../config.js';
 import { type AppName, adminToken, appRequest, directusRequest } from '../directus-api.js';
 import { getDbsToTest } from '../get-dbs-to-test.js';
@@ -272,25 +273,70 @@ describe.skipIf(vendor === 'cockroachdb')('diff and apply (FR-041 to FR-043)', (
 	});
 
 	// As with a file taken before the Backoffice migration that added the bo_show_* columns to directus_collections.
-	it('D-267: a file whose collection lacks one meta property: Directus drops the collection, Backoffice keeps it', async () => {
-		const kept: Partial<Record<AppName, boolean>> = {};
+	it.each(['note', 'bo_show_search'])(
+		'D-267: a file whose collection lacks meta.%s: Directus drops the collection, Backoffice keeps it',
+		async (property) => {
+			const kept: Partial<Record<AppName, boolean>> = {};
+
+			for (const app of ['directus', 'backoffice'] as const) {
+				await startingModel();
+
+				try {
+					const snapshot = (await appRequest(app, 'GET', '/schema/snapshot')).data;
+					delete snapshot.collections.find((c: any) => c.collection === A).meta[property];
+
+					// Backoffice answers 204: a property that is not in the file is no change
+					const diff = (await appRequest(app, 'POST', '/schema/diff', snapshot))?.data;
+					expect(Boolean(diff), app).toBe(app === 'directus');
+
+					if (diff) await appRequest(app, 'POST', '/schema/apply', diff);
+					kept[app] = await db.schema.hasTable(A);
+				} finally {
+					await cleanupTables('directus', TABLES);
+				}
+			}
+
+			expect(kept).toEqual({ directus: false, backoffice: true });
+		},
+	);
+
+	it('D-267: a file from before the Backoffice migrations deletes their columns at Directus only', async () => {
+		const deleted: Partial<Record<AppName, boolean>> = {};
+
+		for (const app of ['directus', 'backoffice'] as const) {
+			const snapshot = (await appRequest(app, 'GET', '/schema/snapshot')).data;
+			const ours = (f: any) => f.collection.startsWith('directus_') && f.field.startsWith('bo_');
+			expect(snapshot.fields.filter(ours).length, app).toBeGreaterThan(0);
+			snapshot.fields = snapshot.fields.filter((f: any) => !ours(f));
+
+			// Not applied: at Directus that would break the login of Backoffice for every other test.
+			const diff = (await appRequest(app, 'POST', '/schema/diff', snapshot))?.data?.diff;
+			deleted[app] = Boolean(diff?.fields.some((f: any) => ours(f) && f.diff[0].kind === 'D'));
+		}
+
+		expect(deleted).toEqual({ directus: true, backoffice: false });
+	});
+
+	it('D-267: a table that is a folder in the file: Directus drops it with its items, Backoffice refuses the file', async () => {
+		const answers: Record<string, unknown> = {};
 
 		for (const app of ['directus', 'backoffice'] as const) {
 			await startingModel();
 
 			try {
 				const snapshot = (await appRequest(app, 'GET', '/schema/snapshot')).data;
-				delete snapshot.collections.find((c: any) => c.collection === A).meta.bo_show_search;
+				delete snapshot.collections.find((c: any) => c.collection === A).schema;
+				for (const key of ['fields', 'relations']) snapshot[key] = snapshot[key].filter((r: any) => r.collection !== A);
 
 				const diff = (await appRequest(app, 'POST', '/schema/diff', snapshot)).data;
-				await appRequest(app, 'POST', '/schema/apply', diff);
-				kept[app] = await db.schema.hasTable(A);
+				const res = await capture(urls()[app], asAdmin({ method: 'POST', path: '/schema/apply', body: diff }));
+				answers[app] = { status: res.status, table: await db.schema.hasTable(A) };
 			} finally {
 				await cleanupTables('directus', TABLES);
 			}
 		}
 
-		expect(kept).toEqual({ directus: false, backoffice: true });
+		expect(answers).toEqual({ directus: { status: 204, table: false }, backoffice: { status: 400, table: true } });
 	});
 
 	it('hash and diff errors: every detailed reason of validateApplyDiff, force', async () => {

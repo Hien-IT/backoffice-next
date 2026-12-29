@@ -1,8 +1,10 @@
 // Ported from DR: api/src/utils/versioning/handle-version.ts
 import { ForbiddenError } from '@backoffice/errors';
-import type { Accountability, Item, PrimaryKey, Query, QueryOptions } from '@backoffice/types';
+import type { Accountability, Item, MutationOptions, PrimaryKey, Query, QueryOptions } from '@backoffice/types';
 import { deepMapWithSchema } from '@backoffice/utils';
+import type { Knex } from 'knex';
 import type { ItemsService as ItemsServiceType } from '../../services/index.js';
+import { writeProvisionally } from '../after-commit.js';
 import { transaction } from '../transaction.js';
 import { splitRecursive } from './split-recursive.js';
 
@@ -45,7 +47,9 @@ export async function handleVersion(self: ItemsServiceType, key: PrimaryKey, que
 
 	const { delta } = version;
 
-	await transaction(self.knex, async (trx) => {
+	const undo = new Error('The delta of a version is applied for reading only');
+
+	const readWithDelta = async (trx: Knex.Transaction) => {
 		const itemsServiceAdmin = new ItemsService<Item>(self.collection, {
 			schema: self.schema,
 			accountability: {
@@ -57,7 +61,7 @@ export async function handleVersion(self: ItemsServiceType, key: PrimaryKey, que
 		if (delta) {
 			const { rawDelta, defaultOverwrites } = splitRecursive(delta);
 
-			await itemsServiceAdmin.updateOne(key, rawDelta, {
+			const deltaOptions: MutationOptions = {
 				emitEvents: false,
 				autoPurgeCache: false,
 				skipTracking: true,
@@ -67,7 +71,10 @@ export async function handleVersion(self: ItemsServiceType, key: PrimaryKey, que
 
 					createdIDs[collection]!.push(pk);
 				},
-			});
+			};
+
+			// Backoffice (D-264, spec 009): DR deletes the stored file when the delta that is only read drops a file
+			await writeProvisionally(() => itemsServiceAdmin.updateOne(key, rawDelta, deltaOptions));
 		}
 
 		const itemsServiceUser = new ItemsService<Item>(self.collection, {
@@ -78,8 +85,17 @@ export async function handleVersion(self: ItemsServiceType, key: PrimaryKey, que
 
 		result = (await itemsServiceUser.readByQuery(queryWithKey, opts))[0];
 
-		await trx.rollback();
-	});
+		throw undo;
+	};
+
+	// Backoffice: nested in a transaction of the caller. DR rolls that one back, and a blocking flow that reads a version
+	// loses the item it runs for.
+	// shortcut: on Oracle knex commits the outer transaction after a nested one, a SAVEPOINT of our own when it matters
+	await (self.knex.isTransaction ? self.knex.transaction(readWithDelta) : transaction(self.knex, readWithDelta)).catch(
+		(error) => {
+			if (error !== undo) throw error;
+		},
+	);
 
 	if (!result) {
 		throw new ForbiddenError();

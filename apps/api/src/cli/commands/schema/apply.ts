@@ -10,7 +10,7 @@ import { load as loadYaml } from 'js-yaml';
 import getDatabase, { isInstalled, validateDatabaseConnection } from '../../../database/index.js';
 import { useLogger } from '../../../logger/index.js';
 import { applySnapshot } from '../../../utils/apply-snapshot.js';
-import { diffKind } from '../../../utils/diff-kind.js';
+import { assertNoTableToFolder, diffKind } from '../../../utils/diff-kind.js';
 import { getSnapshotDiff } from '../../../utils/get-snapshot-diff.js';
 import { getSnapshot } from '../../../utils/get-snapshot.js';
 
@@ -69,6 +69,9 @@ export async function apply(
 		if (options?.ignoreRules) {
 			snapshotDiff = filterSnapshotDiff(snapshotDiff, options.ignoreRules.split(','));
 		}
+
+		// Backoffice (D-267): the dry run says it too, applyDiff would refuse it after the prompt
+		assertNoTableToFolder(snapshotDiff);
 
 		if (
 			snapshotDiff.collections.length === 0 &&

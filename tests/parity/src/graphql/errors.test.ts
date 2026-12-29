@@ -103,6 +103,19 @@ describe('D-255: limits of a document at Backoffice (Directus limits only its to
 			expect((backoffice.json as any).errors[0].extensions.code).toBe('GRAPHQL_VALIDATION');
 		}
 	});
+
+	it('a query nested 1,550 levels deep through its fragments is a 400', async () => {
+		const levels = 50;
+		const fragments = Array.from(
+			{ length: 31 },
+			(_, i) => `fragment d${i} on ${m.articles} { ${'a{'.repeat(levels)}...d${i + 1}${'}'.repeat(levels)} }`,
+		);
+		const document = `{ ${m.articles} { ...d0 } } ${fragments.join(' ')} fragment d31 on ${m.articles} { id }`;
+
+		for (const app of ['directus', 'backoffice'] as const) {
+			expect((await gql(app, 'items', document, { token: admin })).status, app).toBe(400);
+		}
+	});
 });
 
 describe('resolver errors (US5.2, FR-051)', () => {

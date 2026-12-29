@@ -1,5 +1,6 @@
 // Ported from DR: api/src/services/assets.ts
 import type { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import path from 'path';
 import { useEnv } from '@backoffice/env';
 import {
@@ -31,9 +32,9 @@ import getDatabase from '../database/index.js';
 import { useLogger } from '../logger/index.js';
 import { validateItemAccess } from '../permissions/modules/validate-access/lib/validate-item-access.js';
 import { getStorage } from '../storage/index.js';
-import { getLargestImageSize } from '../utils/get-largest-image-size.js';
 import { getMilliseconds } from '../utils/get-milliseconds.js';
 import { isValidUuid } from '../utils/is-valid-uuid.js';
+import { limitImageSize } from '../utils/limit-image-size.js';
 import * as TransformationUtils from '../utils/transformations.js';
 import { NameDeduper } from './assets/name-deduper.js';
 import { getSharpInstance } from './files/lib/get-sharp-instance.js';
@@ -123,8 +124,7 @@ export class AssetsService {
 					unread.add(assetStream);
 					assetStream.once('close', () => unread.delete(assetStream));
 
-					const fileExtension =
-						path.extname(file.filename_download) || (file.type && '.' + extension(file.type)) || '';
+					const fileExtension = path.extname(file.filename_download) || (file.type && '.' + extension(file.type)) || '';
 
 					const dedupedFileName = deduper.add(filename_download, { group: folder, fallback: file.id + fileExtension });
 
@@ -370,14 +370,6 @@ export class AssetsService {
 				throw new IllegalAssetTransformationError({ invalidTransformations: ['width', 'height'] });
 			}
 
-			// Backoffice (D-259): the result may have as many pixels as the largest source, also halfway the transforms
-			if (
-				getLargestImageSize({ width, height }, transforms) >
-				Number(env['ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION']) ** 2
-			) {
-				throw new IllegalAssetTransformationError({ invalidTransformations: ['width', 'height'] });
-			}
-
 			const { queue, process } = sharp.counters();
 
 			if (queue + process > (env['ASSETS_TRANSFORM_MAX_CONCURRENT'] as number)) {
@@ -411,12 +403,15 @@ export class AssetsService {
 
 			readStream.on('error', (e: Error) => {
 				logger.error(e, `Couldn't transform file ${file.id}`);
-				// Fail the transform: after an unpipe the write below never settled and the request hung (DR 12 #28076)
-				transformer.destroy(e);
 			});
 
 			try {
-				await storage.location(file.storage).write(assetFilename, readStream.pipe(transformer), type);
+				// Backoffice (D-259): sharp holds the whole file before it starts, so the size the file really has costs no second
+				// read. An error of the read stream fails the transform; in DR the request hangs (DR 12 #28076).
+				const [source] = await Promise.all([transformer.metadata(), pipeline(readStream, transformer)]);
+				await limitImageSize(transformer, source, Number(env['ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION']) ** 2);
+
+				await storage.location(file.storage).write(assetFilename, transformer, type);
 			} catch (error) {
 				// Nothing reads either stream any more, and the read stream holds a storage connection
 				readStream.destroy();

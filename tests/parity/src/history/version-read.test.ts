@@ -3,10 +3,14 @@
 // `main`, a list (the parameter is ignored), a singleton, a missing version and a user who cannot read versions.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeHostDb, hostDb } from '../auth/db-effects.js';
+import { urls } from '../auth/fixtures.js';
+import { scenario } from '../auth/scenario.js';
 import { appRequest } from '../directus-api.js';
+import { fixture, multipart } from '../files/helpers.js';
+import { listObjects } from '../files/storage-capture.js';
 import { cleanup, createField, createUser, createUserCollection, type TestUser } from '../permissions/fixtures.js';
 import type { Captured } from '../parity.js';
-import { admin, historyCollection, same } from './helpers.js';
+import { admin, call, historyCollection, idsOf, same } from './helpers.js';
 
 const run = Math.random().toString(16).slice(2, 10);
 const POSTS = `parity_vr_posts_${run}`;
@@ -126,5 +130,57 @@ describe('?version= at both apps', () => {
 		await same({ path: `/items/${SINGLE}?version=draft`, headers });
 		await same({ path: `/items/${POSTS}/${item}?version=nope`, headers });
 		await same({ path: `/items/${POSTS}/${item}?version=draft`, headers: { authorization: `Bearer ${reader.token}` } });
+	});
+});
+
+describe('a draft that drops a file (D-264 of spec 009)', () => {
+	it('reading the item with it keeps the stored file at Backoffice, Directus deletes the object', async () => {
+		const ALBUMS = await historyCollection(`parity_vr_albums_${run}`, { versioning: true });
+		const album = `parity_vr_album_${run}`;
+		await createField('directus_files', { field: album, type: 'uuid' });
+		await createField(ALBUMS, { field: 'files', type: 'alias', meta: { special: ['o2m'] } });
+		await appRequest('directus', 'POST', '/relations', {
+			collection: 'directus_files',
+			field: album,
+			related_collection: ALBUMS,
+			meta: { one_field: 'files', one_deselect_action: 'delete' },
+			schema: { on_delete: 'SET NULL' },
+		});
+
+		try {
+			const answers = await scenario(urls(), async (ctx) => {
+				const send = async (path: string, body: Record<string, unknown>) =>
+					(await appRequest('directus', 'POST', path, body)).data;
+
+				const { body, headers } = multipart([
+					{ name: 'storage', value: 'local' },
+					{ name: 'file', data: fixture('image-8bit.png'), filename: 'album.png', contentType: 'image/png' },
+				]);
+				const upload = { method: 'POST', path: '/files', headers: { ...(await admin()), ...headers }, body };
+				const [file] = idsOf(await call(ctx, upload));
+
+				const { id } = await send(`/items/${ALBUMS}`, { title: 'album', files: [file] });
+				const version = await send('/versions', { key: 'draft', name: null, collection: ALBUMS, item: id });
+				await send(`/versions/${version.id}/save`, { files: { create: [], update: [], delete: [file] } });
+
+				const read = await call(ctx, { path: `/items/${ALBUMS}/${id}?version=draft`, headers: await admin() });
+
+				const out = {
+					read: read.status,
+					rows: (await hostDb()('directus_files').where({ id: file })).length,
+					objects: (await listObjects('local', file!)).length,
+				};
+
+				await appRequest('directus', 'DELETE', `/files/${file}`);
+				return out;
+			});
+
+			expect(answers).toEqual({
+				directus: { read: 200, rows: 1, objects: 0 },
+				backoffice: { read: 200, rows: 1, objects: 1 },
+			});
+		} finally {
+			await appRequest('directus', 'DELETE', `/fields/directus_files/${album}`);
+		}
 	});
 });

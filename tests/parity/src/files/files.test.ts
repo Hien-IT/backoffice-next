@@ -436,7 +436,71 @@ describe('delete and rename (FR-014, FR-016, R-13)', () => {
 	});
 });
 
+describe('PATCH /files with an array', () => {
+	it('one file takes the name another one gives up: both keep their content', async () => {
+		const transcripts = await scenario(urls(), async (ctx) => {
+			const name = `batch-${run}-${ctx.app}`;
+			const send = async (text: string) => {
+				const file = { name: 'file', data: Buffer.from(text), filename: 'a.txt', contentType: 'text/plain' };
+				const parts = [
+					{ name: 'storage', value: 'local' },
+					{ name: 'filename_disk', value: `${name}-${text}.txt` },
+					file,
+				];
+				const [id] = idsOf(await upload(ctx, parts));
+				created.push(id!);
+				return id!;
+			};
+
+			const [first, second] = [await send('first'), await send('second')];
+			const body = [
+				{ id: first, filename_disk: `${name}-old.txt` },
+				{ id: second, filename_disk: `${name}-first.txt` },
+			];
+			const { status } = await call(ctx, { method: 'PATCH', path: '/files', headers: await admin(), body });
+
+			const read = async (id: string) =>
+				(await fetch(new URL(`/assets/${id}`, urls()[ctx.app]), { headers: await admin() })).text();
+			return { status, first: await read(first), second: await read(second) };
+		});
+
+		const kept = { status: 200, first: 'first', second: 'second' };
+		expect(transcripts).toEqual({ directus: kept, backoffice: kept });
+	});
+});
+
 describe('D-258: where a file may be stored at Backoffice', () => {
+	it('the path of another file: a backslash is no way around the check', async () => {
+		const part = (data: Buffer) => ({ name: 'file', data, filename: 'photo.jpg', contentType: 'image/jpeg' });
+		const local = { name: 'storage', value: 'local' };
+
+		const answers = await scenario(urls(), async (ctx) => {
+			const victim = idsOf(await upload(ctx, [local, part(photo)]))[0]!;
+			created.push(victim);
+
+			const take = async (filename_disk: string) => {
+				const res = await upload(ctx, [
+					local,
+					{ name: 'filename_disk', value: filename_disk },
+					part(Buffer.from('evil')),
+				]);
+				created.push(...idsOf(res));
+				return res.status;
+			};
+
+			const plain = await take(`${victim}.jpg`);
+			const backslash = await take(`.\\${victim}.jpg`);
+			const res = await fetch(new URL(`/assets/${victim}`, urls()[ctx.app]), { headers: await admin() });
+
+			return { plain, backslash, kept: photo.equals(Buffer.from(await res.arrayBuffer())) };
+		});
+
+		expect(answers).toEqual({
+			directus: { plain: 403, backslash: 200, kept: false },
+			backoffice: { plain: 403, backslash: 403, kept: true },
+		});
+	});
+
 	// EXTENSIONS_LOCATION is s3 in the parity environment, EXTENSIONS_PATH its default ./extensions.
 	it.runIf(getStorages().includes('s3'))('an unknown storage location, a path in the extensions folder', async () => {
 		const answers = await scenario(urls(), async (ctx) => {

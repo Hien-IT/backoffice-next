@@ -7,7 +7,7 @@ import { useLogger } from '../logger/index.js';
 import { fetchRolesTree } from '../permissions/lib/fetch-roles-tree.js';
 import { fetchGlobalAccess } from '../permissions/modules/fetch-global-access/fetch-global-access.js';
 import { validateAccess } from '../permissions/modules/validate-access/validate-access.js';
-import { validateTargetAccess } from '../permissions/utils/validate-target-access.js';
+import { prepareTargetCheck } from '../permissions/utils/prepare-target-check.js';
 import { isValidUuid } from '../utils/is-valid-uuid.js';
 import { Url } from '../utils/url.js';
 import { userName } from '../utils/user-name.js';
@@ -24,8 +24,10 @@ export class CommentsService extends ItemsService {
 
 	constructor(options: AbstractServiceOptions) {
 		super('directus_comments', options);
-		this.notificationsService = new NotificationsService({ schema: this.schema });
-		this.usersService = new UsersService({ schema: this.schema });
+		// Backoffice: on the connection of the caller. A flow may write a comment in a transaction (D-264), and SQLite has no
+		// second connection.
+		this.notificationsService = new NotificationsService({ knex: this.knex, schema: this.schema });
+		this.usersService = new UsersService({ knex: this.knex, schema: this.schema });
 	}
 
 	override async createOne(data: Partial<Comment>, opts?: MutationOptions): Promise<PrimaryKey> {
@@ -93,7 +95,7 @@ export class CommentsService extends ItemsService {
 			accountability.admin = userGlobalAccess.admin;
 			accountability.app = userGlobalAccess.app;
 
-			const usersService = new UsersService({ schema: this.schema, accountability });
+			const usersService = new UsersService({ knex: this.knex, schema: this.schema, accountability });
 
 			try {
 				await validateAccess(
@@ -179,29 +181,27 @@ ${comment}
 		return super.deleteOne(key, opts);
 	}
 
-	// Backoffice (D-261): DR 11 has the two checks above only, which the writes by keys or by a query pass by
-	override async updateMany(
-		keys: PrimaryKey[],
-		data: Partial<Comment>,
-		opts: MutationOptions = {},
-	): Promise<PrimaryKey[]> {
-		if (!this.accountability?.user) throw new ForbiddenError();
+	/**
+	 * Backoffice (D-261): DR 11 has the two checks above only, which the writes by keys or by a query pass by. Server code,
+	 * without an accountability or as admin, may use these as in DR 11.
+	 */
+	private assertCaller(): void {
+		if (this.accountability && !this.accountability.admin && !this.accountability.user) throw new ForbiddenError();
+	}
 
-		try {
-			await validateTargetAccess(
-				{ accountability: this.accountability, action: 'read', table: 'directus_comments', keys, data },
-				{ schema: this.schema, knex: this.knex },
-			);
-		} catch (err: any) {
-			// Defer the error to be thrown until after permission checks
-			opts.preMutationError = err;
-		}
+	override async updateMany(keys: PrimaryKey[], data: Partial<Comment>, opts?: MutationOptions): Promise<PrimaryKey[]> {
+		this.assertCaller();
 
-		return super.updateMany(keys, data, opts);
+		const checks = await prepareTargetCheck(
+			{ accountability: this.accountability, action: 'read', table: 'directus_comments', keys, data },
+			{ schema: this.schema, knex: this.knex },
+		);
+
+		return super.updateMany(keys, data, { ...opts, ...checks });
 	}
 
 	override async deleteMany(keys: PrimaryKey[], opts?: MutationOptions): Promise<PrimaryKey[]> {
-		if (!this.accountability?.user) throw new ForbiddenError();
+		this.assertCaller();
 
 		return super.deleteMany(keys, opts);
 	}

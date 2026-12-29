@@ -57,7 +57,8 @@ Chuỗi ba bước như Directus:
    Đã có → stream với `range`. Chưa có: thiếu width/height hoặc > `ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION` → `400
    IllegalAssetTransformation`; `sharp.counters().queue + process > ASSETS_TRANSFORM_MAX_CONCURRENT` → `503 "Server
    too busy"`; `transformer.timeout({seconds: clamp(round(ms(ASSETS_TRANSFORM_TIMEOUT)/1000), 1, 3600)})`; `rotate()`
-   trừ khi có bước `rotate`; áp từng bước `transformer[method](...args)`, lỗi "Expected…" → `400`; pipe vào storage với
+   trừ khi có bước `rotate`; áp từng bước `transformer[method](...args)`, lỗi "Expected…" → `400`; đọc file vào sharp,
+   kết quả vượt giới hạn của D-259 (`utils/limit-image-size.ts`) → `400 IllegalAssetTransformation`; pipe vào storage với
    `ContentType` gốc; lỗi → xóa object dở; timeout → `503 "Transformation timed out"`.
 5. Đọc storage với `version = floor(modified_on/1000)`.
 
@@ -77,7 +78,7 @@ Lỗi stream → `500` JSON. Bộ đối chiếu so danh sách entry (đường 
 | `ASSETS_CACHE_TTL` | `30d` | `Cache-Control` |
 | `ASSETS_CACHE_REVALIDATE` | `false` | `304` |
 | `ASSETS_TRANSFORM_MAX_CONCURRENT` | `25` | hàng đợi sharp, theo process |
-| `ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION` | `6000` | `limitInputPixels = n²`, kích thước đích |
+| `ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION` | `6000` | `limitInputPixels = n²`, cạnh ảnh gốc, số điểm ảnh của kết quả (`n²`, D-259) |
 | `ASSETS_TRANSFORM_MAX_OPERATIONS` | `5` | số bước `transforms` |
 | `ASSETS_TRANSFORM_TIMEOUT` | `7500ms` | timeout sharp |
 | `ASSETS_INVALID_IMAGE_SENSITIVITY_LEVEL` | `warning` | `failOn` |

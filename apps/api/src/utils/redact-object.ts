@@ -8,7 +8,28 @@ type Values = Record<string, any>;
 type Replacement = (key?: string) => string;
 
 /** The key paths open at one depth; `below` keeps what each key met there leads to (null: its value is redacted). */
-type Level = { paths: Keys; below: Map<string, Level | null> };
+type Level = { paths: Keys; below: Map<string, Level | null>; named: Set<string>; levelOf: LevelFactory };
+type LevelFactory = (paths: Keys) => Level;
+
+/** Stands for every key that no path names: they all lead to the same. */
+const OTHER_KEY = '\u0000other';
+
+/**
+ * One level per set of paths, and one entry in it for all the keys no path names. With a level for each place in the
+ * document a webhook body of 1 MB with many keys took 3 GB.
+ */
+function levelFactory(keys: Keys): LevelFactory {
+	const levels = new Map<string, Level>();
+	const named = new Set(keys.flat());
+
+	const levelOf: LevelFactory = (paths) => {
+		const id = paths.join('|');
+		if (!levels.has(id)) levels.set(id, { paths, below: new Map(), named, levelOf });
+		return levels.get(id)!;
+	};
+
+	return levelOf;
+}
 
 /**
  * Redact values in an object.
@@ -30,7 +51,7 @@ export function redactObject(
 ): UnknownObject {
 	const clone = JSON.parse(JSON.stringify(input, getReplacer(replacement, redact.values)));
 
-	if (redact.keys) redactKeys(clone, { paths: redact.keys, below: new Map() }, replacement());
+	if (redact.keys) redactKeys(clone, levelFactory(redact.keys)(redact.keys), replacement());
 
 	return clone;
 }
@@ -49,16 +70,18 @@ function redactKeys(value: unknown, level: Level, text: string): void {
 	if (!isObject(value)) return;
 
 	for (const key of Object.keys(value)) {
-		let below = level.below.get(key);
+		// The keys `*` and `**` of a document match an escaped star of a path, see follow()
+		const name = level.named.has(key) || key === '*' || key === '**' ? key : OTHER_KEY;
+		let below = level.below.get(name);
 
 		if (below === undefined) {
 			const paths = uniqBy(
-				level.paths.flatMap((path) => follow(path, key)),
+				level.paths.flatMap((path) => follow(path, name)),
 				String,
 			);
 
-			below = paths.some((path) => path.length === 0) ? null : { paths, below: new Map() };
-			level.below.set(key, below);
+			below = paths.some((path) => path.length === 0) ? null : level.levelOf(paths);
+			level.below.set(name, below);
 		}
 
 		if (below === null) value[key] = text;

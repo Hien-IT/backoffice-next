@@ -31,6 +31,7 @@ import { RevisionsService } from './services/revisions.service.js';
 import type { EventHandler } from './types/index.js';
 import { operations } from './operations/index.js';
 import { getSchema } from './schema/get-database-schema.js';
+import { writeProvisionally } from './utils/after-commit.js';
 import { constructFlowTree } from './utils/construct-flow-tree.js';
 import { getService } from './utils/get-service.js';
 import { redactObject } from './utils/redact-object.js';
@@ -52,6 +53,8 @@ type TriggerHandler = {
 	id: string;
 	events: EventHandler[];
 };
+
+const WRITE_OPERATIONS = ['item-create', 'item-update', 'item-delete'];
 
 const TRIGGER_KEY = '$trigger';
 const ACCOUNTABILITY_KEY = '$accountability';
@@ -339,8 +342,9 @@ class FlowManager {
 					const accountability = context?.['accountability'] as Accountability | undefined;
 
 					// Backoffice (D-256, spec 009): a request without a login carries the default accountability, never
-					// undefined, so DR's `!accountability` alone let it through.
-					if (!accountability || (!accountability.user && !accountability.role)) {
+					// undefined, so DR's `!accountability` alone let it through. An `authenticate` hook may sign in an admin
+					// without a user.
+					if (!accountability || (!accountability.user && !accountability.role && !accountability.admin)) {
 						logger.warn(`Manual flows are only triggerable when authenticated`);
 						throw new ForbiddenError();
 					}
@@ -563,16 +567,20 @@ class FlowManager {
 		try {
 			options = applyOptionsData(options, optionData);
 
-			let result = await handler(options, {
-				services,
-				env: useEnv(),
-				database: getDatabase(),
-				logger,
-				getSchema,
-				data: keyedData,
-				accountability: null,
-				...context,
-			});
+			const run = async () =>
+				handler(options, {
+					services,
+					env: useEnv(),
+					database: getDatabase(),
+					logger,
+					getSchema,
+					data: keyedData,
+					accountability: null,
+					...context,
+				});
+
+			// Backoffice (D-264): a blocking flow writes in the transaction of the item it runs for, which can still be refused
+			let result = await (WRITE_OPERATIONS.includes(operation.type) ? writeProvisionally(run) : run());
 
 			// Validate that the operations result is serializable and thus catching the error inside the flow execution
 			JSON.stringify(result ?? null);

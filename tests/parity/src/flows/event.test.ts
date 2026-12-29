@@ -1,6 +1,7 @@
 // Feature 009 (T025; spec US3, FR-010, FR-022, FR-023): event flows run at the app that receives the request, with
 // the same event names, payload and meta as Directus. Each case runs as a scenario (Directus, then Backoffice) and
 // compares what each app did: the response, the rows the flow wrote, and the run log rows of that app only.
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { urls } from '../auth/fixtures.js';
 import { assertSameTranscripts, type ScenarioContext, scenario } from '../auth/scenario.js';
@@ -10,7 +11,7 @@ import { cleanup, createUser, createUserCollection, uniqueName } from '../permis
 import { cleanupFlows, runRows, seedFlow, settled, until } from './helpers.js';
 
 const seeded: string[] = [];
-const collections: Record<'blocked' | 'changed' | 'rollback' | 'action' | 'log', string> = {} as any;
+const collections: Record<'blocked' | 'changed' | 'rollback' | 'refused' | 'action' | 'log', string> = {} as any;
 const flows: Record<string, string> = {};
 
 const admin = async () => ({
@@ -46,7 +47,7 @@ async function runSteps(activity: number) {
 }
 
 beforeAll(async () => {
-	for (const name of ['blocked', 'changed', 'rollback', 'action', 'log'] as const) {
+	for (const name of ['blocked', 'changed', 'rollback', 'refused', 'action', 'log'] as const) {
 		collections[name] = await createUserCollection(
 			uniqueName(`flows_ev_${name}`).replace(/-/g, '_'),
 			name === 'log' ? [{ field: 'note', type: 'string' }] : [{ field: 'title', type: 'string' }],
@@ -93,6 +94,31 @@ beforeAll(async () => {
 				resolve: 'stop',
 			},
 			{ key: 'stop', type: 'throw-error', options: { code: 'STOP', status: '400', message: 'stop' } },
+		],
+	});
+
+	// The second row has the key of the first one
+	const refused = { id: '{{ $trigger.payload.title }}', note: 'refused {{ $trigger.payload.title }}' };
+
+	await flow('refused', {
+		trigger: 'event',
+		options: { type: 'filter', ...scope('items.create', collections.refused) },
+		operations: [
+			{
+				key: 'write',
+				type: 'item-create',
+				options: { collection: collections.log, payload: [refused, refused], permissions: '$full' },
+				reject: 'instead',
+			},
+			{
+				key: 'instead',
+				type: 'item-create',
+				options: {
+					collection: collections.log,
+					payload: { note: 'instead {{ $trigger.payload.title }}' },
+					permissions: '$full',
+				},
+			},
 		],
 	});
 
@@ -204,6 +230,23 @@ describe('filter flows run inside the request', () => {
 
 		assertSameTranscripts(transcripts, 'rollback');
 		expect(transcripts.directus).toMatchObject({ logRows: 0, runRows: 0 });
+	});
+
+	test('a refused step keeps what it wrote before the refusal, and the reject path goes on in the same transaction', async () => {
+		const transcripts = await scenario(urls(), async (ctx) => {
+			const title = randomUUID();
+			const { snapshot } = await send(ctx, 'POST', `/items/${collections.refused}`, { title });
+			const [refused, instead] = [await logRows(`refused ${title}`), await logRows(`instead ${title}`)];
+			return { status: snapshot.status, refused, instead };
+		});
+
+		// Postgres takes no more statements in a transaction after an error
+		const same =
+			process.env['TEST_DB'] === 'postgres'
+				? { status: 500, refused: 0, instead: 0 }
+				: { status: 200, refused: 1, instead: 1 };
+
+		expect(transcripts).toEqual({ directus: same, backoffice: same });
 	});
 });
 
