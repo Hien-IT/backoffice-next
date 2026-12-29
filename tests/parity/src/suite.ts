@@ -39,6 +39,8 @@ export const REDUCED_FILES = [
 	'src/items/field-compare.test.ts',
 	// Spec 005 D-209: hidden fields of user collections left out of wildcard reads on every vendor (boolean column).
 	'src/items/hidden-fields.test.ts',
+	// Spec 005 D-270: several conditions under _some and _none, also in a permission rule, on every vendor.
+	'src/items/filter-quantifiers.test.ts',
 	// Feature 006: the HTTP contract of /collections, /fields, /relations (DDL differs per vendor, research R5).
 	'src/schema-management/crud.test.ts',
 	'src/schema-management/relations.test.ts',

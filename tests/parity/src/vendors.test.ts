@@ -126,6 +126,8 @@ test('PARITY_SUITE selects the files', () => {
 	expect(REDUCED_FILES).toContain('src/items/collection-toggles.test.ts');
 	// Spec 028: the field compare suite runs on every vendor (plain column comparison).
 	expect(REDUCED_FILES).toContain('src/items/field-compare.test.ts');
+	// Spec 005 D-270: several conditions under _some and _none on every vendor.
+	expect(REDUCED_FILES).toContain('src/items/filter-quantifiers.test.ts');
 	// Spec 027: the UUID v7 suite runs on every vendor (sort order per vendor, research R5).
 	expect(REDUCED_FILES).toContain('src/items/uuid-v7.test.ts');
 	expect(REDUCED_FILES).toContain('src/items/crud.test.ts');
