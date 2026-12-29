@@ -28,6 +28,11 @@ When asked to write the Spec Kit commands for a feature ("hướng dẫn viết 
 - Every block follows section 2 as it reads then, and the file has every command of the section 2 flow, the optional ones too (`/speckit.checklist`, `/speckit.converge`).
 - Before answering, run `SPECIFY_FEATURE_DIRECTORY=specs/<NNN-name> .specify/scripts/bash/check-prerequisites.sh --json --paths-only` and check each block against section 2; say which Spec Kit version the guide was checked against.
 - Take the next feature number, D code and Q recipe from the repo (`specs/`, the difference tables, `design-system/docs/component-specs.md`), not from the notes in section 6.
+- When working through a Spec Kit flow, end each step by suggesting the next command (owner, 2026-12-30): read
+  `SPECKIT-GUIDE.md` section 2 for the order and `docs/speckit/<NNN>-*.md` of the feature for its block, check in
+  `specs/<NNN-name>/` which steps are done, then give the block from that file ready to paste, not a bare command name.
+  Name what must happen first (D code or Q recipe approval, CI green), and where the spec has moved on from the block
+  (clarify answers), give the block with those places corrected. Suggest only; run it when the user says so.
 
 ## Active Technologies
 - TypeScript 5.9.3 (strict flags of @directus/tsconfig 4.0.0), Node.js 22 LTS, ESM, pnpm 10.27, Nx 23; API: NestJS 12 (Express 5) + Knex 3.1, ioredis, pino, prom-client; Web: Vue 3.5 + Pinia + Vue Router (Reka UI + Tailwind CSS 4 from feature 012); tests: Vitest 3.2.4, Playwright, autocannon (001-platform-foundation)
