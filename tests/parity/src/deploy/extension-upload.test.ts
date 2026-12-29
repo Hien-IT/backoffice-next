@@ -73,6 +73,8 @@ describe('an uploaded package on every replica', () => {
 	it('a replica restarted afterwards syncs it from the shared storage', async () => {
 		compose('restart', 'backoffice-api');
 		for (const url of replicas()) await waitFor(`${url}/server/health`, 180_000);
+		// With every replica down the lb has an empty pool, until it asks Docker DNS again (5 s; 502 in CI run 52588221844).
+		await waitFor(`${boLbUrl}/server/ping`, 30_000);
 
 		await everyReplica('/parity-upload-endpoint', 200, 60_000);
 	}, 300_000);
