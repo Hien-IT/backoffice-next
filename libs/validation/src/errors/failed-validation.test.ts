@@ -75,3 +75,15 @@ describe('Substring', () => {
 		expect(message).toMatchSnapshot();
 	});
 });
+
+// Backoffice (spec 044, contracts/validation.md §2): from DR 12 PR 28350, the text of icontains stays.
+test.each([
+	['ieq', { valid: 'vn' }, `Value has to be "vn" (case-insensitive).`],
+	['nieq', { invalid: 'vn' }, `Value can't be "vn" (case-insensitive).`],
+	['nicontains', { substring: 'test' }, `Value can't contain "test" (case-insensitive).`],
+	['icontains', { substring: 'test' }, `Value has to contain "test".`],
+] as const)('Constructs message for "%s" (spec 044)', (type, extra, message) => {
+	expect(messageConstructor({ field, type, path, ...extra })).toBe(
+		`Validation failed for field "test_field". ${message}`,
+	);
+});

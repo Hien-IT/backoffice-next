@@ -1,7 +1,7 @@
 # Contract: API REST, GraphQL, permission (D-250, D-250.2, D-250.3)
 
-Không path, header hay dạng response mới. Cột Directus là số đo ngày 2026-12-30 trên SQLite (research R11); lượt 1 xác
-nhận trên Postgres và MySQL. Ô có [Inference] chưa đo.
+Không path, header hay dạng response mới. Cột Directus là số đo ngày 2026-12-30 trên Postgres, MySQL và SQLite (research
+R11).
 
 ## 1. Filter (`GET`, `SEARCH /items/:collection`, `?export=`, `POST /utils/export/:collection`, aggregate, `deep`)
 
@@ -17,14 +17,14 @@ Dữ liệu mẫu: `code` kiểu `string` có `ABC`, `abc`, `Abd`, null; `name` 
 | `code` `_nieq` null | 200: item khác null | 400 |
 | `code` `_nicontains` null | 200: item khác null không chứa chữ `null` | 400 |
 | `code` `_ieq` `true` hoặc `5` | 200: so như chữ `true`, `5` (FR-006) | 400 |
-| `code` `_ieq` chuỗi rỗng | 400 `You can't filter for an empty string in "_ieq". Use "_empty" or "_nempty" instead` | 400, cùng câu [Inference] |
-| `code` `_ieq` danh sách | 400 `The filter value for "_ieq" has to be a string, number, or boolean` | 400, cùng câu [Inference] |
+| `code` `_ieq` chuỗi rỗng | 400 `You can't filter for an empty string in "_ieq". Use "_empty" or "_nempty" instead` | 400, cùng câu |
+| `code` `_ieq` danh sách | 400 `The filter value for "_ieq" has to be a string, number, or boolean` | 400, cùng câu |
 | `total` `_ieq` `5` | 400 `"integer" field type does not contain the "_ieq" filter operator` | 400, cùng câu |
-| field `conceal` `_ieq` | 400 `Field with "conceal" special does not allow the "_ieq" filter operator` | 400, câu của kiểu `string` [Inference] |
+| field `conceal` `_ieq` | 400 `Field with "conceal" special does not allow the "_ieq" filter operator` | 400, câu của kiểu `string` |
 | `json(meta, a.b, text)` `_ieq` `x` | 200 ở Postgres, SQLite; 400 ở vendor khác (023) | 403 (D-184) |
 | `json(meta, a.b, number)` `_ieq` `5` | 400, câu lỗi mang `"float"` | 403 (D-184) |
 | `code` `_ieq` `$FIELD(name)` | 200: so với chuỗi nguyên văn `$FIELD(name)` | 400 |
-| user không có quyền đọc `code` | 403 `FORBIDDEN` như `_eq` | 403 [Inference] |
+| user không có quyền đọc `code` | 403 `FORBIDDEN` như `_eq` | 403, cùng câu |
 
 Kiểu nhận ba toán tử: `string`, `text`, `csv`, `binary`. Kiểu khác không đổi. Field quan hệ theo kiểu của cột khóa; cột có
 kiểu không nhận ra trả 400.
@@ -51,6 +51,7 @@ kiểu không nhận ra trả 400.
 ```ts
 export const INSENSITIVE_OPERATORS = ['_ieq', '_nieq', '_nicontains'] as const;
 export type InsensitiveOperator = (typeof INSENSITIVE_OPERATORS)[number];
+export function isInsensitiveOperator(operator: string | undefined): operator is InsensitiveOperator;
 export function filterText(value: unknown): string;                    // Date → ISO, còn lại String(value)
 export function matchesInsensitive(operator: InsensitiveOperator, rule: unknown, value: unknown): boolean; // validation.md
 ```
@@ -75,8 +76,9 @@ input string_filter_operators { ... _ieq: String  _nieq: String  _nicontains: St
 input id_filter_operators     { ... _ieq: ID      _nieq: ID      _nicontains: ID }
 ```
 
-- Kết quả bằng REST với cùng điều kiện. Khóa chính kiểu chuỗi lọc được; khóa uuid hoặc số trả `INVALID_QUERY`.
-- Biến không truyền thì điều kiện bị bỏ qua, như các toán tử khác.
+- Kết quả bằng REST với cùng điều kiện. Khóa chính kiểu chuỗi lọc được (dùng `string_filter_operators`). Khóa uuid trả
+  `INVALID_QUERY`. Khóa số dùng `number_filter_operators`, không có ba field, nên trả 400 `GRAPHQL_VALIDATION` như Directus.
+- Biến không truyền: `INVALID_QUERY`, câu `The filter value for "_ieq" has to be a string, number, or boolean`, như `_eq`.
 - Directus 11.17.4: 400 `GRAPHQL_VALIDATION`, `Field "_ieq" is not defined by type "string_filter_operators"`.
 - Introspection và SDL: chỉ khác ba field đó trong hai kiểu input (D-250.3). Câu lỗi của một toán tử gõ sai chỉ có thể
   khác ở phần gợi ý "Did you mean"; mã lỗi và phần còn lại giữ nguyên.

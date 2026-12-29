@@ -91,3 +91,23 @@ describe('validateGeometry', async () => {
 		expect(() => validateGeometry(value, 'test')).toThrowError('"test" has to be a valid GeoJSON object');
 	});
 });
+
+// Backoffice (spec 044, FR-008): the value rules of the other one-value operators.
+describe.each(['_ieq', '_nieq', '_nicontains'])('filter value of %s', async (operator) => {
+	const { validateQuery } = await import('./validate-query.js');
+	const check = (value: unknown) => () => validateQuery({ filter: { code: { [operator]: value } } } as any);
+
+	test.each(['a', 5, true, null])('should allow %s', (value) => {
+		expect(check(value)).not.toThrowError();
+	});
+
+	test('should refuse an empty string', () => {
+		expect(check('')).toThrowError(
+			`You can't filter for an empty string in "${operator}". Use "_empty" or "_nempty" instead`,
+		);
+	});
+
+	test.each([[['a']], [{ a: 'b' }]])('should refuse %o', (value) => {
+		expect(check(value)).toThrowError(`The filter value for "${operator}" has to be a string, number, or boolean`);
+	});
+});

@@ -50,15 +50,29 @@ describe('joiValidationErrorItemToErrorExtensions', () => {
 		});
 	});
 
+	// Backoffice (spec 044, D-250.5)
+	test('maps the case-insensitive operators; icontains stays contains', () => {
+		const map = (type: string, context: Record<string, unknown>) =>
+			joiValidationErrorItemToErrorExtensions(item(type, context));
+
+		expect(map('string.ieq', { valid: 'VN' })).toEqual({ field: 'field', path: [], type: 'ieq', valid: 'VN' });
+		expect(map('string.nieq', { invalid: 'VN' })).toEqual({ field: 'field', path: [], type: 'nieq', invalid: 'VN' });
+		expect(map('string.nicontains', { substring: 'x' })).toEqual({
+			field: 'field',
+			path: [],
+			type: 'nicontains',
+			substring: 'x',
+		});
+		expect(map('string.icontains', { substring: 'x' })).toMatchObject({ type: 'contains', substring: 'x' });
+	});
+
 	test('maps named patterns with a substring', () => {
 		expect(
 			joiValidationErrorItemToErrorExtensions(item('string.pattern.name', { name: 'starts_with', regex: /^abc.*/ })),
 		).toMatchObject({ type: 'starts_with', substring: 'abc' });
 
 		expect(
-			joiValidationErrorItemToErrorExtensions(
-				item('string.pattern.invert.name', { name: 'ends_with', regex: /abc$/ }),
-			),
+			joiValidationErrorItemToErrorExtensions(item('string.pattern.invert.name', { name: 'ends_with', regex: /abc$/ })),
 		).toMatchObject({ type: 'ends_with', substring: 'abc' });
 
 		expect(

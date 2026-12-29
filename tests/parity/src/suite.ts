@@ -41,6 +41,8 @@ export const REDUCED_FILES = [
 	'src/items/hidden-fields.test.ts',
 	// Spec 005 D-270: several conditions under _some and _none, also in a permission rule, on every vendor.
 	'src/items/filter-quantifiers.test.ts',
+	// Spec 044: _ieq, _nieq, _nicontains; LOWER and the collation differ per vendor (D-250).
+	'src/items/insensitive-operators.test.ts',
 	// Feature 006: the HTTP contract of /collections, /fields, /relations (DDL differs per vendor, research R5).
 	'src/schema-management/crud.test.ts',
 	'src/schema-management/relations.test.ts',
@@ -73,7 +75,7 @@ export const FULL_FILES = [
 	'src/{server,startup,observability,schema,auth,permissions}/**/*.test.ts',
 	'src/{db-unchanged,readonly-account,redis-down}.test.ts',
 	// Feature 005: /items and export on the main pair.
-	'src/items/{crud,export,json-path,collection-toggles,uuid-v7,field-compare,hidden-fields,filter-quantifiers}.test.ts',
+	'src/items/{crud,export,json-path,collection-toggles,uuid-v7,field-compare,hidden-fields,filter-quantifiers,insensitive-operators}.test.ts',
 	// Feature 006: data model routes, DDL compared in sequence on the shared DB, cross use (research R5, R6).
 	'src/schema-management/**/*.test.ts',
 	// Feature 007: files, folders, assets, import, TUS on both storage locations (research R8).

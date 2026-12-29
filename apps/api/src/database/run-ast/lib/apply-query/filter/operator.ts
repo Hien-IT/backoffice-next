@@ -1,7 +1,7 @@
 // Ported from DR: api/src/database/run-ast/lib/apply-query/filter/operator.ts
 import { InvalidQueryError } from '@backoffice/errors';
 import type { FieldFunction, SchemaOverview } from '@backoffice/types';
-import { getOutputTypeForFunction } from '@backoffice/utils';
+import { filterText, getOutputTypeForFunction } from '@backoffice/utils';
 import type { Knex } from 'knex';
 import { parseJsonFunction, splitWildcard } from '../../../../helpers/fn/json/parse-function.js';
 import type { FnHelperOptions } from '../../../../helpers/fn/types.js';
@@ -175,7 +175,9 @@ function applyWhere(
 	if (
 		(operator === '_null' && compareValue !== false) ||
 		(operator === '_nnull' && compareValue === false) ||
-		(operator === '_eq' && compareValue === null)
+		(operator === '_eq' && compareValue === null) ||
+		// Backoffice (spec 044, D-250): from DR 12 PR 28350, also `_nieq` below
+		(operator === '_ieq' && compareValue === null)
 	) {
 		dbQuery[logical].whereNull(selectionRaw);
 		return;
@@ -184,7 +186,8 @@ function applyWhere(
 	if (
 		(operator === '_nnull' && compareValue !== false) ||
 		(operator === '_null' && compareValue === false) ||
-		(operator === '_neq' && compareValue === null)
+		(operator === '_neq' && compareValue === null) ||
+		(operator === '_nieq' && compareValue === null)
 	) {
 		dbQuery[logical].whereNotNull(selectionRaw);
 		return;
@@ -224,12 +227,14 @@ function applyWhere(
 		dbQuery[logical].whereNot(selectionRaw, compareValue);
 	}
 
+	// Backoffice (spec 044, D-250, research R3, R4): the database folds the case of both sides, so a value always matches
+	// itself (SQLite folds ASCII only, toLowerCase() every letter), and a number or boolean is compared as text.
 	if (operator === '_ieq') {
-		dbQuery[logical].whereRaw(`LOWER(??) = ?`, [selectionRaw, `${compareValue.toLowerCase()}`]);
+		dbQuery[logical].whereRaw(`LOWER(??) = LOWER(?)`, [selectionRaw, filterText(compareValue)]);
 	}
 
 	if (operator === '_nieq') {
-		dbQuery[logical].whereRaw(`LOWER(??) <> ?`, [selectionRaw, `${compareValue.toLowerCase()}`]);
+		dbQuery[logical].whereRaw(`LOWER(??) <> LOWER(?)`, [selectionRaw, filterText(compareValue)]);
 	}
 
 	if (operator === '_contains') {
@@ -245,7 +250,7 @@ function applyWhere(
 	}
 
 	if (operator === '_nicontains') {
-		dbQuery[logical].whereRaw(`LOWER(??) NOT LIKE ?`, [selectionRaw, `%${compareValue.toLowerCase()}%`]);
+		dbQuery[logical].whereRaw(`LOWER(??) NOT LIKE LOWER(?)`, [selectionRaw, `%${filterText(compareValue)}%`]);
 	}
 
 	if (operator === '_starts_with') {

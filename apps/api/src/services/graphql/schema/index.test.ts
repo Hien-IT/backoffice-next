@@ -153,6 +153,25 @@ describe('generateSchema', () => {
 		expect(sdl).not.toContain('input field_ref');
 	});
 
+	// Backoffice (spec 044, D-250.3): three more operators for strings and ids, in both scopes.
+	test.each(['items', 'system'] as const)('%s: _ieq, _nieq, _nicontains on strings and ids only', async (scope) => {
+		const s = (await generateSchema(gql({ scope }))) as GraphQLSchema;
+		const added = ['_ieq', '_nicontains', '_nieq'];
+
+		const operators = Object.values(s.getTypeMap())
+			.filter((type): type is GraphQLInputObjectType => type instanceof GraphQLInputObjectType)
+			.map((type) => {
+				const fields = Object.values(type.getFields()).filter((field) => added.includes(field.name));
+				return [type.name, fields.map((field) => `${field.name}: ${field.type}`).sort()] as const;
+			})
+			.filter(([, fields]) => fields.length > 0);
+
+		expect(Object.fromEntries(operators)).toEqual({
+			id_filter_operators: added.map((name) => `${name}: ID`),
+			string_filter_operators: added.map((name) => `${name}: String`),
+		});
+	});
+
 	test('a cached schema is returned without generating again', async () => {
 		await generateSchema(gql());
 		await generateSchema(gql());

@@ -29,9 +29,9 @@ Mong đợi: mọi item có email đó, không phân biệt hoa thường. Bản
    lại.
 2. Settings > Data Model → một field chuỗi → Validation: thêm rule bằng, không phân biệt hoa thường. Lưu item sai luật →
    thông báo đầu form nêu tên field và câu lỗi; mở item đó trong drawer của một field quan hệ thì lỗi hiện tại field.
-   Lưu item đúng luật khác hoa thường → lưu được. 3. Settings > Access Policies → quyền đọc của một collection → Use
-   custom → tab rule: không có ba mục. Quyền export: có. 4. Tạo permission bằng API với `_ieq` trong `permissions` → 400
-   `INVALID_PAYLOAD`.
+   Lưu item đúng luật khác hoa thường → lưu được.
+3. Settings > Access Policies → quyền đọc của một collection → Use custom → tab rule: không có ba mục. Quyền export: có.
+4. Tạo permission bằng API với `_ieq` trong `permissions` → 400 `INVALID_PAYLOAD`.
 
 ## 3. Chạy test
 
@@ -58,11 +58,7 @@ TEST_DB=postgres pnpm nx run parity-tests:parity -- src/items/insensitive-operat
 Đổi `postgres` thành `mysql`, `sqlite3` để chạy vendor khác. Trên máy Apple Silicon chạy `unset DOCKER_DEFAULT_PLATFORM`
 trước `env-up`. E2E: `content-filter-insensitive.spec.ts` ở ba cấu hình ([contracts/tests.md](./contracts/tests.md)).
 
-## 4. Phần còn phải đo
+## 4. Số đo
 
-- Bảng của [research.md](./research.md) R11 trên Postgres và MySQL.
-- `_ieq`, `_nieq`, `_nicontains` trên bảng 10 triệu dòng của `benchmark items`, có và không có index tìm kiếm của 030
-  (R10).
-- Bước Condition của flow ở Directus.
-- Lượt 2: mở bookmark và condition có ba toán tử trên app Directus.
-- Kết quả khác spec thì dừng, ghi vào research và báo chủ dự án.
+Đã đo đủ: Directus trên ba vendor (T002), 10 triệu dòng (T003), app Directus (T040). Kết quả ở
+[research.md](./research.md) R1, R10, R11.

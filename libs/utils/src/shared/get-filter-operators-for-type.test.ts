@@ -88,6 +88,7 @@ describe('', () => {
 			'contains',
 			'ncontains',
 			'icontains',
+			'nicontains',
 			'starts_with',
 			'nstarts_with',
 			'istarts_with',
@@ -98,6 +99,8 @@ describe('', () => {
 			'niends_with',
 			'eq',
 			'neq',
+			'ieq',
+			'nieq',
 			'empty',
 			'nempty',
 			'null',
@@ -140,5 +143,33 @@ describe('', () => {
 			'nin',
 			'regex',
 		]);
+	});
+
+	// Backoffice (spec 044, FR-009): the case-insensitive operators of the text types, in validation too.
+	it.each(['binary', 'string', 'text', 'csv'] as const)('%s has ieq, nieq and nicontains', (type) => {
+		const operators = getFilterOperatorsForType(type);
+		expect(operators).toStrictEqual(getFilterOperatorsForType('binary'));
+		expect(getFilterOperatorsForType(type, { includeValidation: true })).toStrictEqual([...operators, 'regex']);
+	});
+
+	it.each([
+		'hash',
+		'uuid',
+		'json',
+		'boolean',
+		'bigInteger',
+		'integer',
+		'decimal',
+		'float',
+		'dateTime',
+		'date',
+		'time',
+		'timestamp',
+		'geometry',
+		'alias',
+		'unknown',
+	] as const)('%s has none of the case-insensitive operators', (type) => {
+		const operators = getFilterOperatorsForType(type, { includeValidation: true });
+		expect(operators.filter((operator) => ['ieq', 'nieq', 'nicontains'].includes(operator))).toEqual([]);
 	});
 });

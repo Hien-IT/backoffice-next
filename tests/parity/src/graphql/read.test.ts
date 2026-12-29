@@ -521,3 +521,145 @@ describe('spec 028 D-205: field compare filters (Backoffice only)', () => {
 		expect((system.json as any).data.__type).toBeNull();
 	});
 });
+
+// Spec 044 (US4, D-250.3, SC-006): _ieq, _nieq and _nicontains exist in the Backoffice inputs only, so these documents
+// go to Backoffice and are checked against the REST filter with the same operators at Backoffice.
+describe('spec 044 D-250.3: case-insensitive operators (Backoffice only)', () => {
+	const COUNTRIES = `gql_ins_countries_${run}`;
+	const CITIES = `gql_ins_cities_${run}`;
+	const TAGS = `gql_ins_tags_${run}`;
+
+	beforeAll(async () => {
+		const collection = (name: string, fields: Record<string, unknown>[]) =>
+			appRequest('directus', 'POST', '/collections', { collection: name, schema: {}, meta: { hidden: true }, fields });
+
+		await collection(COUNTRIES, [
+			{ field: 'iso', type: 'string', meta: {}, schema: { is_primary_key: true } },
+			{ field: 'label', type: 'string' },
+		]);
+		await collection(TAGS, [
+			{ field: 'id', type: 'uuid', meta: { special: ['uuid'] }, schema: { is_primary_key: true } },
+			{ field: 'label', type: 'string' },
+		]);
+		await collection(CITIES, [
+			{ field: 'id', type: 'integer', meta: {}, schema: { is_primary_key: true, has_auto_increment: true } },
+			{ field: 'code', type: 'string' },
+			{ field: 'meta', type: 'json', meta: { special: ['cast-json'] } },
+			{ field: 'country', type: 'string', meta: { special: ['m2o'] } },
+		]);
+		await appRequest('directus', 'POST', '/relations', {
+			collection: CITIES,
+			field: 'country',
+			related_collection: COUNTRIES,
+		});
+
+		await appRequest('directus', 'POST', `/items/${COUNTRIES}`, [
+			{ iso: 'Vn', label: 'Vietnam' },
+			{ iso: 'us', label: 'USA' },
+		]);
+		await appRequest('directus', 'POST', `/items/${TAGS}`, { label: 'x' });
+		await appRequest('directus', 'POST', `/items/${CITIES}`, [
+			{ code: 'HAN', country: 'Vn', meta: { sku: 'X1' } },
+			{ code: 'han', country: 'us', meta: { sku: 'x2' } },
+			{ code: 'SGN', country: 'Vn', meta: null },
+			{ code: null, country: null, meta: null },
+		]);
+	}, 300_000);
+
+	afterAll(async () => {
+		for (const name of [CITIES, TAGS, COUNTRIES]) await appRequest('directus', 'DELETE', `/collections/${name}`);
+	}, 300_000);
+
+	const read = (collection: string, filter: string, key = 'id') =>
+		gql('backoffice', 'items', `{ ${collection}(filter: ${filter}, sort: ["${key}"]) { ${key} } }`, { token: admin });
+
+	const rest = async (collection: string, filter: unknown, key = 'id') => {
+		const captured = await capture(appUrl('backoffice'), {
+			path: `/items/${collection}?sort=${key}&fields=${key}&filter=${encodeURIComponent(JSON.stringify(filter))}`,
+			headers: { authorization: `Bearer ${admin}`, 'cache-control': 'no-store' },
+		});
+		expect(captured.status, captured.text).toBe(200);
+		return (captured.json as any).data.map((row: Record<string, unknown>) => String(row[key]));
+	};
+
+	it('strings, null, _or, through m2o, a string key, a json path, aggregate: the ids of the REST filter', async () => {
+		const cases: [string, string, unknown, string?][] = [
+			[CITIES, '{ code: { _ieq: "hAn" } }', { code: { _ieq: 'hAn' } }],
+			[CITIES, '{ code: { _nieq: "hAn" } }', { code: { _nieq: 'hAn' } }],
+			[CITIES, '{ code: { _nicontains: "G" } }', { code: { _nicontains: 'G' } }],
+			[CITIES, '{ code: { _ieq: null } }', { code: { _ieq: null } }],
+			[
+				CITIES,
+				'{ _or: [{ code: { _ieq: "sgn" } }, { country: { label: { _ieq: "usa" } } }] }',
+				{ _or: [{ code: { _ieq: 'sgn' } }, { country: { label: { _ieq: 'usa' } } }] },
+			],
+			[COUNTRIES, '{ iso: { _ieq: "VN" } }', { iso: { _ieq: 'VN' } }, 'iso'],
+			[COUNTRIES, '{ iso: { _nicontains: "V" } }', { iso: { _nicontains: 'V' } }, 'iso'],
+		];
+
+		if (JSON_PATHS) {
+			cases.push([
+				CITIES,
+				'{ meta_json: { path: "sku", text: { _ieq: "x1" } } }',
+				{ 'json(meta, sku, text)': { _ieq: 'x1' } },
+			]);
+		}
+
+		for (const [collection, filter, same, key = 'id'] of cases) {
+			const result = await read(collection, filter, key);
+			expect((result.json as any).errors, filter).toBeUndefined();
+			const got = (result.json as any).data[collection].map((row: Record<string, unknown>) => String(row[key]));
+			expect(got.length, filter).toBeGreaterThan(0);
+			expect(got, filter).toEqual(await rest(collection, same, key));
+		}
+
+		const aggregated = await gql(
+			'backoffice',
+			'items',
+			`{ ${CITIES}_aggregated(filter: { code: { _ieq: "han" } }) { count { id } } }`,
+			{ token: admin },
+		);
+		expect(Number((aggregated.json as any).data[`${CITIES}_aggregated`][0].count.id)).toBe(2);
+	});
+
+	it('a uuid key: INVALID_QUERY as in REST; a number key: refused as at Directus; a variable left out', async () => {
+		const uuid = await read(TAGS, '{ id: { _ieq: "1" } }');
+		expect((uuid.json as any).errors[0]).toMatchObject({
+			message: 'Invalid query. "uuid" field type does not contain the "_ieq" filter operator.',
+			extensions: { code: 'INVALID_QUERY' },
+		});
+
+		// A number key has the input of numbers, without the operators at both apps.
+		await sameGql('items', `{ ${CITIES}(filter: { id: { _ieq: 1 } }) { id } }`, { token: admin });
+		expect(((await read(CITIES, '{ id: { _ieq: 1 } }')).json as any).errors[0].extensions.code).toBe(
+			'GRAPHQL_VALIDATION',
+		);
+
+		const optional = await gql(
+			'backoffice',
+			'items',
+			`query ($code: String) { ${CITIES}(filter: { code: { _ieq: $code } }) { id } }`,
+			{ token: admin },
+		);
+		// As every one-value operator at both apps: the condition is not left out.
+		expect((optional.json as any).errors[0]).toMatchObject({
+			message: 'Invalid query. The filter value for "_ieq" has to be a string, number, or boolean.',
+			extensions: { code: 'INVALID_QUERY' },
+		});
+	});
+
+	it('/graphql/system has them too; Directus answers GRAPHQL_VALIDATION in both scopes', async () => {
+		const email = '{ users(filter: { email: { _ieq: "ADMIN@Example.com" } }) { email } }';
+		const system = await gql('backoffice', 'system', email, { token: admin });
+		expect((system.json as any).data.users).toEqual([{ email: 'admin@example.com' }]);
+
+		for (const [scope, document] of [
+			['system', email],
+			['items', `{ ${CITIES}(filter: { code: { _ieq: "han" } }) { id } }`],
+		] as const) {
+			const refused = await gql('directus', scope, document, { token: admin });
+			expect(refused.status).toBe(400);
+			expect((refused.json as any).errors[0].extensions.code).toBe('GRAPHQL_VALIDATION');
+		}
+	});
+});

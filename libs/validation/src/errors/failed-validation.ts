@@ -45,6 +45,9 @@ export const messageConstructor = (extensions: FailedValidationErrorExtensions):
 			case 'eq':
 				message += ` Value has to be "${extensions.valid}".`;
 				break;
+			case 'ieq': // Backoffice (spec 044, D-250.5): from DR 12 PR 28350, also `nieq`, `nicontains` below
+				message += ` Value has to be "${extensions.valid}" (case-insensitive).`;
+				break;
 			case 'lt':
 				message += ` Value has to be less than "${extensions.valid}".`;
 				break;
@@ -71,6 +74,9 @@ export const messageConstructor = (extensions: FailedValidationErrorExtensions):
 			case 'neq':
 				message += ` Value can't be "${extensions.invalid}".`;
 				break;
+			case 'nieq':
+				message += ` Value can't be "${extensions.invalid}" (case-insensitive).`;
+				break;
 			case 'nin':
 				message += ` Value can't be one of ${toArray(extensions.invalid)
 					.map((val) => `"${val}"`)
@@ -88,6 +94,9 @@ export const messageConstructor = (extensions: FailedValidationErrorExtensions):
 				break;
 			case 'ncontains':
 				message += ` Value can't contain "${extensions.substring}".`;
+				break;
+			case 'nicontains':
+				message += ` Value can't contain "${extensions.substring}" (case-insensitive).`;
 				break;
 		}
 	}

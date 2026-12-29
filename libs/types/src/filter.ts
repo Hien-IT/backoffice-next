@@ -2,6 +2,10 @@
 export type FilterOperator =
 	| 'eq'
 	| 'neq'
+	// Backoffice (spec 044, D-250): from DR 12 PR 28350
+	| 'ieq'
+	| 'nieq'
+	| 'nicontains'
 	| 'lt'
 	| 'lte'
 	| 'gt'
@@ -47,6 +51,10 @@ export type FieldFilter = {
 export type FieldFilterOperator = {
 	_eq?: string | number | boolean | null;
 	_neq?: string | number | boolean | null;
+	// Backoffice (spec 044, D-250): from DR 12 PR 28350
+	_ieq?: string | number | boolean | null;
+	_nieq?: string | number | boolean | null;
+	_nicontains?: string | number | boolean | null;
 	_lt?: string | number;
 	_lte?: string | number;
 	_gt?: string | number;

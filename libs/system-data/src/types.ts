@@ -123,6 +123,10 @@ export type FieldFilter = {
 export type FieldFilterOperator = {
 	_eq?: string | number | boolean;
 	_neq?: string | number | boolean;
+	// Backoffice (spec 044, D-250): from DR 12 PR 28350
+	_ieq?: string | number | boolean;
+	_nieq?: string | number | boolean;
+	_nicontains?: string | number | boolean;
 	_lt?: string | number;
 	_lte?: string | number;
 	_gt?: string | number;

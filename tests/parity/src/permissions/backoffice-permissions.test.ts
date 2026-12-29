@@ -381,6 +381,46 @@ describe('Use custom at Backoffice (FR-015, FR-016, FR-017)', () => {
 	});
 });
 
+// Spec 044 (FR-017, FR-018b): the import and export rules may use the case-insensitive operators.
+describe('_ieq in the import and export rules at Backoffice (spec 044)', () => {
+	beforeAll(async () => {
+		await revokeAll();
+		await grant(readerPolicy, 'export', { permissions: { status: { _ieq: 'PUBLISHED' } } });
+		await grant(readerPolicy, 'import', { permissions: { status: { _ieq: 'DRAFT' } } });
+	});
+
+	afterAll(() => revokeAll());
+
+	it('export: only the rows that fit; import: one row outside the rule refuses the file', async () => {
+		const csv = await at('backoffice', {
+			path: `/items/${A}?export=csv&fields=title,status&limit=-1`,
+			headers: auth(readerJwt),
+		});
+		expect(csv.status, csv.text).toBe(200);
+		const lines = csv.text.trim().split('\n').slice(1);
+		expect(lines).toContain('"alpha","published"');
+		expect(lines.every((line) => line.endsWith(',"published"'))).toBe(true);
+
+		const send = (text: string) => {
+			const { body, headers } = csvFile(text);
+			return at('backoffice', {
+				method: 'POST',
+				path: `/utils/import/${A}`,
+				headers: { ...headers, ...auth(readerJwt) },
+				body,
+			});
+		};
+
+		const before = await titles();
+		expect((await send('title,status\nfits,draft\nno,published\n')).status).toBe(403);
+		expect(await titles()).toEqual(before);
+
+		const fits = await send('title,status\nany case,Draft\n');
+		expect(fits.status, fits.text).toBe(200);
+		expect(await titles()).toContain('any case');
+	});
+});
+
 // FR-011 (revised 2026-10-28): each policy's filter goes with its own fields and formats, as the read rules of DR do.
 describe('Use custom on two policies at Backoffice (FR-011)', () => {
 	beforeAll(async () => {

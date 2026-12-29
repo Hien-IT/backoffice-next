@@ -80,3 +80,22 @@ describe('Operations / Condition', () => {
 		}
 	});
 });
+
+// Backoffice (spec 044, FR-018b): DR 11 ignores these operators, so the step always took the resolve branch.
+test.each([
+	[{ _ieq: 'VN' }, 'vn', 'us', `Value has to be "VN" (case-insensitive).`],
+	[{ _nieq: 'VN' }, 'us', 'vn', `Value can't be "VN" (case-insensitive).`],
+	[{ _nicontains: 'V' }, 'us', 'vn', `Value can't contain "V" (case-insensitive).`],
+])('Condition with %o', (rule, passes, fails, message) => {
+	const run = (code: string) => config.handler({ filter: { code: rule } as any }, { data: { code } } as any);
+
+	expect(run(passes)).toBe(null);
+
+	try {
+		run(fails);
+		expect.unreachable();
+	} catch (err: any) {
+		expect(err).toHaveLength(1);
+		expect(err[0]!.message).toBe(`Validation failed for field "code". ${message}`);
+	}
+});

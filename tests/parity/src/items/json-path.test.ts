@@ -184,6 +184,16 @@ const CASES: [string, Record<string, unknown>, string[]][] = [
 		{ _and: [{ 'json(transaction_data, Amount, number)': { _gte: 6000 } }, { status: { _eq: 'published' } }] },
 		['p1'],
 	],
+	// Spec 044 (FR-010): the case-insensitive operators on a text path.
+	['text _ieq', { 'json(transaction_data, Currency, text)': { _ieq: 'vnd' } }, ['p1']],
+	[
+		'text _nieq: a missing or non-text value never matches',
+		{ 'json(transaction_data, Amount)': { _nieq: 'ABC' } },
+		['p3'],
+	],
+	['text _nicontains', { 'json(transaction_data, Amount)': { _nicontains: 'B' } }, ['p3']],
+	['[*] _ieq', { 'json(transaction_data, items[*].sku, text)': { _ieq: 'a' } }, ['p1']],
+	['[*] _nieq: an element with another text', { 'json(labels, [*], text)': { _nieq: 'X' } }, ['p1']],
 	['path text is only data', { "json(transaction_data, a'b;--, text)": { _eq: 'x' } }, []],
 ];
 
@@ -216,6 +226,9 @@ describe.skipIf(!SUPPORTED)(`json path filters on ${vendor}`, () => {
 		for (const filter of [
 			{ 'json(transaction_data, Amount, money)': { _eq: 1 } },
 			{ 'json(transaction_data, Amount, number)': { _contains: '6' } },
+			// Spec 044: the case-insensitive operators belong to text paths only.
+			{ 'json(transaction_data, Amount, number)': { _ieq: '6000' } },
+			{ 'json(transaction_data, flag, boolean)': { _nicontains: 'true' } },
 			{ 'json(transaction_data, items[, text)': { _eq: 'A' } },
 			{ 'json(transaction_data, a[*].b[*], text)': { _eq: 'A' } },
 		]) {
@@ -350,5 +363,12 @@ describe.skipIf(SUPPORTED)(`json path filters are refused on ${vendor} (FR-008)`
 		expect((result.backoffice.json as any).errors[0].message).toMatch(
 			/Filtering by a JSON path is not supported on \w+/,
 		);
+	});
+	it('the same for _ieq (spec 044)', async () => {
+		const result = await jsonPath(
+			`/items/${PAYMENTS}?filter=${json({ 'json(transaction_data, Currency, text)': { _ieq: 'vnd' } })}`,
+		);
+
+		expect(result.backoffice.status).toBe(400);
 	});
 });

@@ -11,7 +11,7 @@ import type {
 	Query,
 	QueryOptions,
 } from '@backoffice/types';
-import { parseJSON } from '@backoffice/utils';
+import { type InsensitiveOperator, isInsensitiveOperator, parseJSON } from '@backoffice/utils';
 import { uniq } from 'lodash-es';
 import { clearSystemCache } from '../cache.js';
 import { fetchPermissions } from '../permissions/lib/fetch-permissions.js';
@@ -44,6 +44,7 @@ export class PermissionsService extends ItemsService {
 
 	override async createOne(data: Partial<Item>, opts?: MutationOptions) {
 		assertNoBackofficeFilter(data);
+		assertNoInsensitiveRowFilter(data);
 
 		const res = await super.createOne(data, opts);
 
@@ -70,6 +71,7 @@ export class PermissionsService extends ItemsService {
 
 	override async updateMany(keys: PrimaryKey[], data: Partial<Item>, opts?: MutationOptions) {
 		assertNoBackofficeFilter(data);
+		assertNoInsensitiveRowFilter(data);
 
 		const res = await super.updateMany(keys, data, opts);
 
@@ -220,4 +222,29 @@ export function assertNoBackofficeFilter(data: Partial<Item>) {
 			throw new InvalidPayloadError({ reason: 'Permission filters cannot compare two fields ($FIELD(...))' });
 		}
 	}
+}
+
+/**
+ * Backoffice (spec 044, D-250.2): a row filter with `_ieq`, `_nieq` or `_nicontains` is refused, as DR 11 answers 400 to
+ * every request of a policy that has one. The validation may use them (DR ignores them there), and so may the import and
+ * export rules of BackofficePermissionsService, which DR never reads.
+ */
+function assertNoInsensitiveRowFilter(data: Partial<Item>) {
+	const filter = data['permissions'];
+	const operator = findInsensitiveOperator(typeof filter === 'string' ? parseJSON(filter) : filter);
+
+	if (operator) {
+		throw new InvalidPayloadError({ reason: `Permission filters cannot use the "${operator}" operator` });
+	}
+}
+
+function findInsensitiveOperator(filter: unknown): InsensitiveOperator | undefined {
+	if (typeof filter !== 'object' || filter === null) return undefined;
+
+	for (const [key, value] of Object.entries(filter)) {
+		const operator = isInsensitiveOperator(key) ? key : findInsensitiveOperator(value);
+		if (operator) return operator;
+	}
+
+	return undefined;
 }

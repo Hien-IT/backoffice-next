@@ -118,7 +118,7 @@ test('PARITY_SUITE selects the files', () => {
 	expect(suiteFiles('blackbox')).toEqual(BLACKBOX_FILES);
 	expect(suiteFiles('cache')).toEqual(CACHE_FILES);
 	expect(FULL_FILES).toContain(
-		'src/items/{crud,export,json-path,collection-toggles,uuid-v7,field-compare,hidden-fields,filter-quantifiers}.test.ts',
+		'src/items/{crud,export,json-path,collection-toggles,uuid-v7,field-compare,hidden-fields,filter-quantifiers,insensitive-operators}.test.ts',
 	);
 	// Spec 023: the json path filter suite runs on every vendor (vendor gate outside Postgres and SQLite).
 	expect(REDUCED_FILES).toContain('src/items/json-path.test.ts');
@@ -128,6 +128,8 @@ test('PARITY_SUITE selects the files', () => {
 	expect(REDUCED_FILES).toContain('src/items/field-compare.test.ts');
 	// Spec 005 D-270: several conditions under _some and _none on every vendor.
 	expect(REDUCED_FILES).toContain('src/items/filter-quantifiers.test.ts');
+	// Spec 044: the case-insensitive operators on every vendor (LOWER, collation).
+	expect(REDUCED_FILES).toContain('src/items/insensitive-operators.test.ts');
 	// Spec 027: the UUID v7 suite runs on every vendor (sort order per vendor, research R5).
 	expect(REDUCED_FILES).toContain('src/items/uuid-v7.test.ts');
 	expect(REDUCED_FILES).toContain('src/items/crud.test.ts');

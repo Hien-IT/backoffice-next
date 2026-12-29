@@ -121,6 +121,14 @@ export const JSON_PATH_TYPE = 'json_path_filter_operators';
 /** Spec 028 D-205: the GraphQL input types of a field compare filter (Backoffice only). */
 export const FIELD_COMPARE_TYPES = ['field_compare_operators', 'field_ref'];
 
+/**
+ * Spec 044 D-250.3: the input fields Backoffice adds to the two input types below, which both apps have. `_nieq` in a
+ * GraphQL response or SDL tells that it holds them.
+ */
+const INSENSITIVE_INPUTS = ['id_filter_operators', 'string_filter_operators'];
+const INSENSITIVE_FIELDS = ['_ieq', '_nieq', '_nicontains'];
+export const INSENSITIVE_MARK = '_nieq';
+
 /** A Backoffice-only GraphQL input type name (D-186, D-205). */
 export function isBackofficeInputType(name: unknown): boolean {
 	return name === JSON_PATH_TYPE || FIELD_COMPARE_TYPES.includes(String(name));
@@ -137,7 +145,7 @@ export const BACKOFFICE_TABLE =
  * Spec 022 D-181: an introspection result without the backoffice_migrations types and the root fields named after it
  * (Directus has them in /graphql for the admin, Backoffice in neither scope, like directus_migrations).
  * Spec 023 D-186: also without the json_path_filter_operators type and the `<f>_json` input fields of that type, which
- * only Backoffice has.
+ * only Backoffice has. Spec 044 D-250.3: and without the case-insensitive operators of strings and ids.
  */
 export function withoutBackofficeIntrospection(body: unknown): unknown {
 	if (!isObject(body) || !isObject(body['data']) || !isObject(body['data']['__schema'])) return body;
@@ -155,7 +163,13 @@ export function withoutBackofficeIntrospection(body: unknown): unknown {
 			let kept = type;
 			if (Array.isArray(type['fields'])) kept = { ...kept, fields: type['fields'].filter((field) => !named(field)) };
 			if (Array.isArray(type['inputFields'])) {
-				kept = { ...kept, inputFields: type['inputFields'].filter((field) => !jsonPathInput(field)) };
+				const added = INSENSITIVE_INPUTS.includes(String(type['name'])) ? INSENSITIVE_FIELDS : [];
+				kept = {
+					...kept,
+					inputFields: type['inputFields'].filter(
+						(field) => !jsonPathInput(field) && !(isObject(field) && added.includes(String(field['name']))),
+					),
+				};
 			}
 			return kept;
 		});
@@ -290,8 +304,8 @@ export function normalizeText(text: string): string {
  * Spec 023 D-186: also without `input json_path_filter_operators` and the `<f>_json: json_path_filter_operators` lines.
  */
 export function withoutBackofficeSdl(sdl: string): string {
-	if (!BACKOFFICE_TABLE.test(sdl) && !sdl.includes(JSON_PATH_TYPE) && !sdl.includes('field_compare_operators'))
-		return sdl;
+	const marks = [JSON_PATH_TYPE, 'field_compare_operators', INSENSITIVE_MARK];
+	if (!BACKOFFICE_TABLE.test(sdl) && !marks.some((mark) => sdl.includes(mark))) return sdl;
 
 	const trailing = /\n*$/.exec(sdl)![0];
 
@@ -310,6 +324,10 @@ export function withoutBackofficeSdl(sdl: string): string {
 			// Spec 028 D-205: the two inputs and the `<f>_field` lines.
 			.replace(/^input (?:field_compare_operators|field_ref) \{\n[\s\S]*?^\}(?:\n\n|\n|$)/gm, '')
 			.replace(/^ {2}\w+_field: field_compare_operators\n/gm, '')
+			// Spec 044 D-250.3: three lines inside the inputs of strings and ids.
+			.replace(/^input (?:id|string)_filter_operators \{\n[\s\S]*?^\}/gm, (input) =>
+				input.replace(/^ {2}_(?:ieq|nieq|nicontains): \w+\n/gm, ''),
+			)
 			.replace(/\n+$/, '') + trailing
 	);
 }

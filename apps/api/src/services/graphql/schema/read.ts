@@ -73,6 +73,13 @@ export async function getReadableTypes(
 			_neq: {
 				type: GraphQLID,
 			},
+			// Backoffice (spec 044, D-250.3): from DR 12 PR 28350, also _nicontains below
+			_ieq: {
+				type: GraphQLID,
+			},
+			_nieq: {
+				type: GraphQLID,
+			},
 			_contains: {
 				type: GraphQLID,
 			},
@@ -80,6 +87,9 @@ export async function getReadableTypes(
 				type: GraphQLID,
 			},
 			_ncontains: {
+				type: GraphQLID,
+			},
+			_nicontains: {
 				type: GraphQLID,
 			},
 			_starts_with: {
@@ -136,6 +146,13 @@ export async function getReadableTypes(
 			_neq: {
 				type: GraphQLString,
 			},
+			// Backoffice (spec 044, D-250.3): from DR 12 PR 28350, also _nicontains below
+			_ieq: {
+				type: GraphQLString,
+			},
+			_nieq: {
+				type: GraphQLString,
+			},
 			_contains: {
 				type: GraphQLString,
 			},
@@ -143,6 +160,9 @@ export async function getReadableTypes(
 				type: GraphQLString,
 			},
 			_ncontains: {
+				type: GraphQLString,
+			},
+			_nicontains: {
 				type: GraphQLString,
 			},
 			_starts_with: {

@@ -21,6 +21,7 @@ export function getFilterOperatorsForType(
 				'contains',
 				'ncontains',
 				'icontains',
+				'nicontains', // Backoffice (spec 044, D-250): from DR 12 PR 28350
 				'starts_with',
 				'nstarts_with',
 				'istarts_with',
@@ -31,6 +32,8 @@ export function getFilterOperatorsForType(
 				'niends_with',
 				'eq',
 				'neq',
+				'ieq', // Backoffice (spec 044, D-250): from DR 12 PR 28350
+				'nieq',
 				'empty',
 				'nempty',
 				'null',

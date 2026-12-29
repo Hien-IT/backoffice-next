@@ -1,9 +1,11 @@
 // Ported from DR: packages/utils/shared/generate-joi.test.ts
-import type { FieldFilter } from '@backoffice/types';
+import { readFileSync } from 'node:fs';
+import type { FieldFilter, Filter } from '@backoffice/types';
 import { escapeRegExp } from 'lodash-es';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 import type { JoiOptions, StringSchema } from './generate-joi.js';
 import { generateJoi, Joi } from './generate-joi.js';
+import { validatePayload } from './validate-payload.js';
 
 describe(`generateJoi`, () => {
 	const date = new Date(1632431505992);
@@ -864,5 +866,51 @@ describe(`generateJoi`, () => {
 			.describe();
 
 		expect(generateJoi(mockFieldFilter).describe()).toStrictEqual(mockSchema);
+	});
+});
+
+// Backoffice (spec 044, D-250.5): the case-insensitive operators through validatePayload, the way the API uses them.
+describe('case-insensitive operators (spec 044)', () => {
+	const cases = JSON.parse(
+		readFileSync(new URL('../../../../tests/fixtures/insensitive-rules/cases.json', import.meta.url), 'utf8'),
+	) as { name: string; operator: string; rule: unknown; value?: unknown; absent?: true; passes: boolean }[];
+
+	const check = (filter: unknown, payload: Record<string, unknown>, requireAll = false) =>
+		validatePayload(filter as Filter, payload, { requireAll }).flatMap((error) => error.details);
+
+	test.each(cases)('$operator: $name', ({ operator, rule, value, absent, passes }) => {
+		const payload = absent ? {} : { code: value };
+		expect(check({ code: { [operator]: rule } }, payload).length).toBe(passes ? 0 : 1);
+		// requireAll: a value that is not in the payload fails.
+		const required = check({ code: { [operator]: rule } }, payload, true);
+		expect(required.map((detail) => detail.type)).toEqual(
+			absent ? ['any.required'] : passes ? [] : [expect.any(String)],
+		);
+	});
+
+	test.each([
+		['_ieq', 'VN', 'us', 'string.ieq', { valid: 'VN' }],
+		['_nieq', 'VN', 'vn', 'string.nieq', { invalid: 'VN' }],
+		['_nicontains', 'TEST', 'a test', 'string.nicontains', { substring: 'TEST' }],
+		// A null rule fails like `_eq` null and `_neq` null.
+		['_ieq', null, 'us', 'any.only', { valids: [null] }],
+		['_nieq', null, null, 'any.invalid', { invalids: [null] }],
+	])('%s %s with %s fails with %s', (operator, rule, value, type, context) => {
+		const [detail] = check({ code: { [operator]: rule } }, { code: value });
+		expect(detail).toMatchObject({ type, path: ['code'], context });
+		expect(detail!.message).toContain('"code"');
+	});
+
+	test('through a relation, _and and _or', () => {
+		const filter = { author: { name: { _ieq: 'ANN' } } };
+		expect(check(filter, { author: { name: 'ann' } })).toEqual([]);
+		expect(check(filter, { author: { name: 'bob' } })).toMatchObject([
+			{ type: 'string.ieq', path: ['author', 'name'] },
+		]);
+
+		const both = [{ code: { _nieq: 'x' } }, { code: { _nicontains: 'y' } }];
+		expect(check({ _and: both }, { code: 'XY' })).toMatchObject([{ type: 'string.nicontains' }]);
+		expect(check({ _or: both }, { code: 'XY' })).toEqual([]);
+		expect(check({ _or: [{ code: { _ieq: 'a' } }, { code: { _ieq: 'b' } }] }, { code: 'c' })).toHaveLength(2);
 	});
 });

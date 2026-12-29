@@ -3,6 +3,7 @@ import type { FieldFilter } from '@backoffice/types';
 import type { AnySchema, StringSchema as BaseStringSchema, DateSchema, NumberSchema } from 'joi';
 import BaseJoi from 'joi';
 import { escapeRegExp, merge } from 'lodash-es';
+import { isInsensitiveOperator, matchesInsensitive } from './insensitive.js';
 
 export interface StringSchema extends BaseStringSchema {
 	contains(substring: string): this;
@@ -82,6 +83,17 @@ export const Joi: typeof BaseJoi = BaseJoi.extend({
 	},
 });
 
+// Backoffice (spec 044, D-250.5): the errors of the case-insensitive operators, the codes of DR 12 PR 28350.
+const INSENSITIVE_ERRORS = {
+	_ieq: { code: 'string.ieq', context: 'valid', message: '{{#label}} must be case insensitive [{{#valid}}]' },
+	_nieq: { code: 'string.nieq', context: 'invalid', message: "{{#label}} can't be case insensitive [{{#invalid}}]" },
+	_nicontains: {
+		code: 'string.nicontains',
+		context: 'substring',
+		message: "{{#label}} can't contain case insensitive [{{#substring}}]",
+	},
+};
+
 export type JoiOptions = {
 	requireAll?: boolean;
 };
@@ -128,7 +140,8 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 		const getNumberSchema = () => (schema[key] ?? Joi.number()) as NumberSchema;
 		const getDateSchema = () => (schema[key] ?? Joi.date()) as DateSchema;
 
-		if (operator === '_eq') {
+		// Backoffice (spec 044): a null rule of `_ieq`, `_nieq` is the null rule of `_eq`, `_neq`
+		if (operator === '_eq' || (operator === '_ieq' && compareValue === null)) {
 			let typecastedValue: string | number;
 
 			if (typeof compareValue === 'number') {
@@ -144,7 +157,7 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 			}
 		}
 
-		if (operator === '_neq') {
+		if (operator === '_neq' || (operator === '_nieq' && compareValue === null)) {
 			let typecastedValue: string | number;
 
 			if (typeof compareValue === 'number') {
@@ -158,6 +171,17 @@ export function generateJoi(filter: FieldFilter | null, options?: JoiOptions): A
 			} else {
 				schema[key] = getAnySchema().not(compareValue, typecastedValue);
 			}
+		}
+
+		// Backoffice (spec 044, research R7): not the Joi string rules of DR 12, which also change the other operators
+		if (isInsensitiveOperator(operator) && !schema[key]) {
+			const { code, context, message } = INSENSITIVE_ERRORS[operator];
+
+			schema[key] = Joi.any()
+				.custom((value, helpers) =>
+					matchesInsensitive(operator, compareValue, value) ? value : helpers.error(code, { [context]: compareValue }),
+				)
+				.messages({ [code]: message });
 		}
 
 		if (operator === '_contains') {

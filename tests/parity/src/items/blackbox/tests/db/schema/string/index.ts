@@ -5,7 +5,11 @@ import type { GeneratedFilter } from '..';
 import type { FilterEmptyValidator, FilterValidator } from '../../query/filter';
 
 export const type = 'string';
-export const filterOperatorList = getFilterOperatorsForType(type);
+// Backoffice (spec 044, D-250): the blackbox suite runs the same cases at DR 11.17.4, which refuses the three
+// case-insensitive operators; tests/parity/src/items/insensitive-operators.test.ts covers them.
+export const filterOperatorList = getFilterOperatorsForType(type).filter(
+	(operator) => !['ieq', 'nieq', 'nicontains'].includes(operator),
+);
 
 export const generateFilterForDataType = (filter: ClientFilterOperator, possibleValues: any): GeneratedFilter[] => {
 	if (!filterOperatorList.includes(filter)) {

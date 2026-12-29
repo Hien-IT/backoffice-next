@@ -35,8 +35,11 @@ theo đường dẫn json kiểu chữ dùng danh sách của `string` nên có 
 | DB | Kết quả |
 |----|---------|
 | Postgres | `lower(bytea)` không tồn tại. Cột `bytea` được đọc thành kiểu `unknown`, không có `_icontains` hay ba toán tử, nên request nhận 400 và không tới DB |
-| MySQL | `LOWER` không đổi gì trên cột nhị phân: `_ieq` `aBc` khớp `abc`, không khớp `ABC`; item `ABC` không khớp `_ieq` `ABC` |
-| SQLite | như cột chuỗi |
+| MySQL | cột đọc thành kiểu `binary`. `LOWER` không đổi gì trên cột nhị phân: `_ieq` `aBc` khớp `abc`, không khớp `ABC`; item `ABC` không khớp `_ieq` `ABC` |
+| SQLite | cột đọc thành kiểu `binary`; như cột chuỗi |
+
+Kết quả T002 (qua API, cột tạo bằng SQL, hai app như nhau): `_icontains` `abc` trên item `ABC` trả 400 ở Postgres
+(`"unknown" field type...`), không có item nào ở MySQL, và có item đó ở SQLite. Khớp bảng trên.
 
 MySQL với `binary` là ngoại lệ của FR-003, ghi thành giới hạn. **Alternatives considered**: `CONVERT(cột USING utf8mb4)`
 cho riêng MySQL: thêm một nhánh theo vendor cho kiểu mà form Data Model không tạo được; không làm.
@@ -82,7 +85,9 @@ trị không khớp chính nó. Đo `_ieq` với `Đà Nẵng`:
 | Postgres 16 | `Đà Nẵng`, `ĐÀ NẴNG`, `đà nẵng` | như cột trái |
 | MySQL 8.4 | ba giá trị trên và `Da Nang` | như cột trái |
 
-MySQL trả thêm `Da Nang` vì collation mặc định bỏ qua dấu; `_eq` ở cột đó cũng vậy (đo: `_eq` `abc` khớp cả `ABC`).
+MySQL trả thêm `Da Nang` vì collation mặc định (`utf8mb4_0900_ai_ci`) bỏ qua dấu; `_eq` ở cột đó cũng vậy (đo: `_eq` `abc` khớp cả `ABC`).
+MySQL của bộ đối chiếu dùng `utf8mb4_unicode_ci`: ba dạng của `Đà Nẵng` khớp nhau, `Da Nang` thì không, vì collation đó
+phân biệt `Đ` với `D` (đo ở lượt 1; `_eq` cho cùng kết quả).
 [Inference] Postgres với locale `C` có cùng lỗi như SQLite khi đổi ở JavaScript, vì `lower()` ở locale đó chỉ đổi ASCII.
 
 **Ký tự `%`, `_`, `\`** (đo): `_ieq` `a%c` chỉ khớp `a%c`. `_nicontains` `a%c` loại cả `abc`, vì `%` là ký tự đại diện,
@@ -241,20 +246,35 @@ Câu chữ và vị trí: chủ thiết kế duyệt ngày 2026-12-30, contracts
 | `_nieq` | 938 ms (quét bảng) | không đo |
 | `_eq` với index thường, để so | 0,3 ms | không đo |
 
-Đo thêm trên Postgres 13.16 (ảnh của bộ đối chiếu), 200 nghìn dòng, cùng loại index: `_ieq` quét cả bảng (50 ms), còn
-`LIKE '%...%'` dùng index (1,6 ms).
+Đo thêm trên Postgres 13.16, 14.25 và 15.20, 200 nghìn dòng, cùng loại index: ở 13, `_ieq` quét cả bảng (50 ms), còn `LIKE
+'%...%'` dùng index (1,6 ms); ở 14 và 15, `_ieq` dùng index, `_nieq` và `_nicontains` quét cả bảng.
+
+**Kết quả T003** (2026-12-30): Postgres 16.16, 10 triệu dòng, bảng `bench_articles` dựng bằng câu `INSERT` và các index của
+`seed-items.ts` trong một container riêng, không dựng cả env benchmark vì chỉ cần DB. Cột `title` (`article <số>`), chạy ba
+lần, một tiến trình đọc:
+
+| Điều kiện trên `title` | 100 dòng đầu theo `id`, không index trigram | có index trigram | đếm cả bảng, không / có index |
+|------------------------|---------------------------------------------|------------------|-------------------------------|
+| `_ieq` một giá trị | 3,0 đến 3,2 s | 0,23 đến 0,25 s | 2,4 s / 0,23 s |
+| `_nieq` | 1,6 đến 2,4 ms | 1,4 đến 1,6 ms | 2,7 s / 2,6 s |
+| `_nicontains` | 1,6 đến 1,7 ms | 1,5 ms | 2,8 s / 2,7 s |
+| `_eq` với index thường, để so | 2,3 ms | không đo | không đo |
+
+Hai toán tử phủ định lấy 100 dòng đầu nhanh vì gần như dòng nào cũng khớp; đếm số item (`meta=filter_count`) thì quét cả
+bảng. [Inference] `_ieq` có index vẫn mất 0,23 s vì mọi giá trị của cột có chung phần đầu
+(`article`), nên index phải đọc nhiều mục; cột có giá trị khác hẳn nhau thì nhanh hơn (3,7 ms ở bảng 2 triệu dòng).
 
 **Kết luận**: index tìm kiếm của 030 (chỉ có ở Postgres) giúp `_ieq` từ Postgres 14 trở lên, không giúp ở Postgres 13,
-và không giúp `_nieq`, `_nicontains` ở bản nào. Bản 14 và 15 là [Inference]: chỉ đo 13 và 16. MySQL và SQLite không có
-index này. Khối lệnh specify đoán ngược ("chỉ giúp `_icontains` và `_nicontains`").
+và không giúp `_nieq`, `_nicontains` ở bản nào (đo 13 đến 16). MySQL và SQLite không có index này. Khối lệnh specify
+đoán ngược ("chỉ giúp `_icontains` và `_nicontains`").
 
-**Decision**: chỉ ghi giới hạn, không thêm dòng benchmark: Directus không có gì để so (SC-009). Lượt 1 đo lại trên bảng
-10 triệu dòng của `benchmark items` và ghi số vào trang hướng dẫn. Request không dùng ba toán tử không có thêm bước nào.
+**Decision**: chỉ ghi giới hạn, không thêm dòng benchmark: Directus không có gì để so (SC-009). Số của T003
+vào trang hướng dẫn ở lượt 2. Request không dùng ba toán tử không có thêm bước nào.
 
 ## R11. Đo Directus 11.17.4
 
-Đo trên SQLite. Phép từ chối nằm ở API, trước khi tới DB, nên [Inference] Postgres và MySQL trả như nhau; lượt 1 xác
-nhận.
+Đo lần đầu trên SQLite, rồi đo lại ngày 2026-12-30 trên Postgres, MySQL và SQLite của bộ đối chiếu (T002): ba vendor trả
+như nhau, trừ cột nhị phân (R1).
 
 | Request | Directus 11.17.4 |
 |---------|------------------|
@@ -262,14 +282,25 @@ nhận.
 | `_ieq` null trên `string` | 400 như trên |
 | `_ieq` trên `integer` | 400, câu lỗi mang `"integer"` |
 | `/graphql`, `/graphql/system` | 400 `GRAPHQL_VALIDATION` |
-| Lưu bookmark có `_ieq` | 200; mở bookmark thì app gửi filter đó và nhận 400 [Inference, lượt 2 đo trên app Directus] |
+| Lưu bookmark có `_ieq` | 200; mở bookmark: xem T040 |
 | Lưu permission có `_ieq` trong rule lọc item | 200; user của policy đọc thì 400 `INVALID_QUERY` |
-| `POST /items` trái validation `_ieq` | 200, giá trị được ghi |
+| `POST /items` trái validation `_ieq` của field, trái validation `_nicontains` của permission | 200, giá trị được ghi |
+| `_ieq` với chuỗi rỗng, với danh sách | 400 `INVALID_QUERY`, cùng câu với Backoffice |
+| `_ieq` trên field `conceal` | 400, câu của kiểu `string` |
+| `_ieq` trên field không có quyền đọc | 403 `FORBIDDEN`, cùng câu với `_eq` |
+| Bước Condition của flow (webhook) với rule sai của `_ieq`, `_nieq`, `_nicontains` | đi nhánh đúng; rule sai của `_eq` đi nhánh sai |
+| `POST /users/register` với email trái bộ lọc `_nicontains` | 204, tạo user |
 
-**Còn lại cho lượt 1**: chạy lại bảng này trên Postgres và MySQL trong bộ đối chiếu; đo bước Condition của flow ở
-Directus; đo cả ba toán tử trên 10 triệu dòng (R10); đo cột `binary` qua API.
+**Kết quả T040** (2026-12-30, app Directus 11.17.4, env parity Postgres):
 
-**Còn lại cho lượt 2**, trên app Directus: mở bookmark có ba toán tử, và condition của field có ba toán tử.
+| Trên app Directus | Kết quả |
+|-------------------|---------|
+| Mở bookmark có `_ieq` | request danh sách và request đếm trả 400 `INVALID_QUERY`; trang hiện Unexpected Error với câu lỗi và nút Reset Page Preferences |
+| Dòng lọc của bookmark đó | hiện `_ieq` thay cho nhãn, không có ô giá trị |
+| Condition ẩn field khi `country` `_ieq` `VN`, hoặc `_nicontains` `V` | field luôn ẩn: item mới, `VN` và `us` như nhau |
+| Condition ẩn field khi `country` `_eq` `VN` (đối chứng) | chỉ ẩn ở item `VN` |
+
+Khớp D-250.1, D-250.4, D-250.5.
 
 Kết quả khác spec thì dừng và báo chủ dự án.
 
@@ -340,3 +371,5 @@ Chỗ chép ghi comment `Backoffice (spec 044, D-250): from DR 12 PR 28350`.
 | US5, FR-018a, SC-010 (analyze) | form báo lỗi tại field trước khi gửi | theo từng chỗ như validation tùy chỉnh hiện nay | R8, đọc code |
 | D-250.1, D-250.5, FR-018b (analyze) | thiếu đăng ký; panel nhận lỗi của D-250 | đăng ký trả 403; panel nhận lỗi GraphQL | đọc code |
 | FR-024, Edge Cases (đánh giá checklist) | index của 030 giúp `_ieq` | chỉ từ Postgres 14 | R10, đo trên 13 và 16 |
+| US4, FR-015 (lượt 1) | khóa số qua GraphQL trả `INVALID_QUERY` | `GRAPHQL_VALIDATION`, như Directus | đo ở T027; chủ dự án chọn sửa spec |
+| US4 kịch bản 5 (lượt 1) | biến GraphQL không truyền thì bỏ qua điều kiện | `INVALID_QUERY`, như `_eq` ở cả hai app | đo ở T027; chủ dự án chọn sửa spec |

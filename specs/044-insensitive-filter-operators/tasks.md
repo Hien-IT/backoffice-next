@@ -56,16 +56,16 @@ US3 và US5 có phần API ở lượt 1 và phần web ở lượt 2, nên mỗ
 
 **Purpose**: tài liệu ở `main`, và số đo còn lại có trước khi viết code.
 
-- [ ] T001 `git add specs/044-insensitive-filter-operators docs/speckit/044-insensitive-filter-operators.md` (chỉ hai
+- [X] T001 `git add specs/044-insensitive-filter-operators docs/speckit/044-insensitive-filter-operators.md` (chỉ hai
       đường dẫn này), commit `docs(044): spec, plan, tasks and checklists for case-insensitive filter operators`; push cùng
       bản sửa test parity khi `main` không có run đang chạy, rồi chờ run đó xanh trước khi viết code (chủ dự án,
       2026-12-30). Không ghi `[skip ci]`: run này kiểm bản sửa test.
-- [ ] T002 Đo Directus 11.17.4 trên env parity Postgres, MySQL và SQLite bằng script tạm (không commit): mọi dòng của bảng
+- [X] T002 Đo Directus 11.17.4 trên env parity Postgres, MySQL và SQLite bằng script tạm (không commit): mọi dòng của bảng
       ở `S/research.md` R11; thêm bước Condition của flow có `_ieq` (flow webhook, đọc nhánh đã chạy), và một cột nhị phân
       tạo bằng SQL rồi lọc qua API. Ghi "Kết quả T002" theo vendor vào `S/research.md` R1, R11; cập nhật cột Directus của
       D-250, D-250.2, D-250.3, D-250.5 trong `S/spec.md` (bỏ nhãn [Inference] của phần đã đo) và ô [Inference] ở
       `S/contracts/api.md`, `S/contracts/validation.md`. Khác spec thì dừng.
-- [ ] T003 Đo thời gian trên bảng 10 triệu dòng: tắt env parity (cùng cổng), `pnpm nx run benchmark:env-up`, seed bằng
+- [X] T003 Đo thời gian trên bảng 10 triệu dòng: tắt env parity (cùng cổng), `pnpm nx run benchmark:env-up`, seed bằng
       `tests/benchmark/src/seed-items.ts`, rồi `explain analyze` cho `_ieq`, `_nieq`, `_nicontains` trên một cột chuỗi
       của `bench_articles`, không có và có index trigram như 030 tạo (GIN `gin_trgm_ops` trên `lower(cột)`); ghi phiên
       bản Postgres. Ghi "Kết quả T003" vào `S/research.md` R10. Trái với kết luận của R10 (index giúp `_ieq` từ Postgres
@@ -83,23 +83,23 @@ mà chưa có T017 thì giá trị không phải chuỗi trả 500, và chưa c�
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T004 [P] Tạo `tests/fixtures/insensitive-rules/cases.json`: mỗi ca có `name`, `operator`, `rule`, `value`,
+- [X] T004 [P] Tạo `tests/fixtures/insensitive-rules/cases.json`: mỗi ca có `name`, `operator`, `rule`, `value`,
       `passes`; phủ mọi ô của bảng ở `S/contracts/validation.md` §1 với rule là chữ, chữ có dấu, chuỗi rỗng, số,
       boolean, null. Ca `value` không có trong payload ghi bằng khóa `absent: true`. Có ca rule `_nicontains` chứa `%`,
       `_`, `\`: so nguyên văn, khác bộ lọc trong DB.
-- [ ] T005 [P] Sửa `libu/get-filter-operators-for-type.test.ts`: `string`, `text`, `csv`, `binary` có `nicontains` ngay
+- [X] T005 [P] Sửa `libu/get-filter-operators-for-type.test.ts`: `string`, `text`, `csv`, `binary` có `nicontains` ngay
       sau `icontains`, `ieq` và `nieq` ngay sau `neq`, có và không có `includeValidation`; mọi kiểu khác giữ danh sách cũ.
-- [ ] T006 [P] Tạo `libu/insensitive.test.ts`: chạy hết bảng ca T004 với `matchesInsensitive`; `filterText` với `Date` (chuỗi
+- [X] T006 [P] Tạo `libu/insensitive.test.ts`: chạy hết bảng ca T004 với `matchesInsensitive`; `filterText` với `Date` (chuỗi
       ISO), `5`, `1.0`, `true`, null, chuỗi.
 
 ### Implementation
 
-- [ ] T007 [P] Thêm ba toán tử vào `FilterOperator` và `FieldFilterOperator` của `libs/types/src/filter.ts`, và vào
+- [X] T007 [P] Thêm ba toán tử vào `FilterOperator` và `FieldFilterOperator` của `libs/types/src/filter.ts`, và vào
       `FieldFilterOperator` của `libs/system-data/src/types.ts` (chép, R14).
-- [ ] T008 Sửa `libu/get-filter-operators-for-type.ts` (chép, R1). T005 xanh.
-- [ ] T009 Tạo `libu/insensitive.ts` theo `S/contracts/api.md` §2 (`INSENSITIVE_OPERATORS`, `InsensitiveOperator`,
+- [X] T008 Sửa `libu/get-filter-operators-for-type.ts` (chép, R1). T005 xanh.
+- [X] T009 Tạo `libu/insensitive.ts` theo `S/contracts/api.md` §2 (`INSENSITIVE_OPERATORS`, `InsensitiveOperator`,
       `filterText`, `matchesInsensitive`) và xuất ở `libu/index.ts`. T006 xanh.
-- [ ] T010 [P] Bỏ `ieq`, `nieq`, `nicontains` khỏi `filterOperatorList` của
+- [X] T010 [P] Bỏ `ieq`, `nieq`, `nicontains` khỏi `filterOperatorList` của
       `parity/items/blackbox/tests/db/schema/string/index.ts` (dùng lại cho `text`, `csv`, `hash`): bộ blackbox lấy danh
       sách từ `@backoffice/utils` và chạy cùng ca với Directus 11.17.4, nơi ba toán tử trả 400; không bỏ thì nó ném
       `Unimplemented filter operator`. Ghi comment `Backoffice (spec 044, D-250)`.
@@ -115,12 +115,12 @@ vendor.
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T011 [P] [US1] Thêm vào `aq/filter/operator.test.ts` (client SQLite và Postgres): SQL và binding của ba toán tử theo
+- [X] T011 [P] [US1] Thêm vào `aq/filter/operator.test.ts` (client SQLite và Postgres): SQL và binding của ba toán tử theo
       bảng "Câu lệnh" ở `S/contracts/api.md` §1; rule null, `5`, `true`, `Date`; `%`, `_`, `\`, dấu nháy, `;` chỉ nằm
       trong binding; field quan hệ dùng đúng alias; `json(meta, a.b, text)` và `[*]`. Ca cũ của `_icontains` không đổi.
-- [ ] T012 [P] [US1] Thêm vào `aq/filter/validate-operator.test.ts`: bốn kiểu chuỗi nhận; `integer`, `uuid`, `dateTime`,
+- [X] T012 [P] [US1] Thêm vào `aq/filter/validate-operator.test.ts`: bốn kiểu chuỗi nhận; `integer`, `uuid`, `dateTime`,
       `boolean`, `json`, `hash`, `geometry`, `unknown` ném lỗi với câu cũ; field `conceal` ném câu của `conceal`.
-- [ ] T013 [US1] Tạo `parity/items/insensitive-operators.test.ts` theo mẫu `parity/items/field-compare.test.ts`,
+- [X] T013 [US1] Tạo `parity/items/insensitive-operators.test.ts` theo mẫu `parity/items/field-compare.test.ts`,
       collection `parity_insensitive_<run>` với field `string`, `text`, `csv`, `integer`, `uuid`, `json`, và m2o tới một
       collection có khóa chuỗi. Dữ liệu có hoa thường, chữ có dấu, rỗng, null, `1`, `true`, `TRUE`, `5`, `5abc`. Ca: mọi
       dòng lọc của `S/contracts/api.md` §1; `SEARCH`; `?export=csv`; `/utils/export`; `meta.filter_count`; aggregate;
@@ -129,20 +129,20 @@ vendor.
       Request không dùng ba toán tử và toán tử lạ (`_foo`) so bằng `assertParity` (FR-014). Mọi request gửi
       `Cache-Control: no-store` (hai app dùng chung response cache). `/utils/export` nằm ngoài phạm vi mục D-250 nên so
       riêng từng app.
-- [ ] T014 [US1] Đưa file của T013 vào `REDUCED_FILES` và glob `items` của `FULL_FILES` trong `parity/suite.ts`, và vào các
+- [X] T014 [US1] Đưa file của T013 vào `REDUCED_FILES` và glob `items` của `FULL_FILES` trong `parity/suite.ts`, và vào các
       `expect` tương ứng của `parity/vendors.test.ts`.
-- [ ] T015 [P] [US1] Thêm vào `parity/items/json-path.test.ts`: ba toán tử trên đường dẫn kiểu chữ, có và không có `[*]`;
+- [X] T015 [P] [US1] Thêm vào `parity/items/json-path.test.ts`: ba toán tử trên đường dẫn kiểu chữ, có và không có `[*]`;
       đường dẫn kiểu số và boolean trả 400; vendor ngoài Postgres, SQLite trả 400.
-- [ ] T016 [US1] Thêm vào `tests/parity/accepted-differences.ts`: D-250 `http` (`GET` và `SEARCH
+- [X] T016 [US1] Thêm vào `tests/parity/accepted-differences.ts`: D-250 `http` (`GET` và `SEARCH
       /items/parity_insensitive_*`, khi Directus trả 400 `INVALID_QUERY`), D-250.1 `doc`.
 
 ### Implementation for User Story 1
 
-- [ ] T017 [US1] Sửa `applyWhere` trong `aq/filter/operator.ts` (R3, R4): `_ieq` null, `_nieq` null vào hai nhánh null có
+- [X] T017 [US1] Sửa `applyWhere` trong `aq/filter/operator.ts` (R3, R4): `_ieq` null, `_nieq` null vào hai nhánh null có
       sẵn; ba toán tử dùng `LOWER` cả hai phía và `filterText`. Không đổi nhánh nào khác. T011 xanh.
-- [ ] T018 [US1] Thêm `_ieq`, `_nieq`, `_nicontains` vào danh sách `case` của `api/utils/validate-query.ts` và ca chuỗi
+- [X] T018 [US1] Thêm `_ieq`, `_nieq`, `_nicontains` vào danh sách `case` của `api/utils/validate-query.ts` và ca chuỗi
       rỗng, danh sách, object vào `api/utils/validate-query.test.ts` (FR-008).
-- [ ] T019 [US1] Chạy T013, T015 trên Postgres, rồi MySQL, rồi SQLite. Sửa code hoặc kỳ vọng theo số đo của T002; kết quả
+- [X] T019 [US1] Chạy T013, T015 trên Postgres, rồi MySQL, rồi SQLite. Sửa code hoặc kỳ vọng theo số đo của T002; kết quả
       khác spec thì dừng.
 
 **Checkpoint**: US1 dùng được độc lập qua REST trên ba vendor.
@@ -156,13 +156,13 @@ quyền import, export được nhận.
 
 ### Tests for User Story 3, phần API (MANDATORY) ⚠️
 
-- [ ] T020 [P] [US3] Thêm vào `api/services/permissions.service.test.ts`: `permissions` có ba toán tử (object, chuỗi JSON,
+- [X] T020 [P] [US3] Thêm vào `api/services/permissions.service.test.ts`: `permissions` có ba toán tử (object, chuỗi JSON,
       lồng `_and`, `_or`, `_some`, qua quan hệ) ném `InvalidPayloadError` với câu ở `S/contracts/api.md` §3 ở `createOne`,
       `updateMany`, và không ghi gì; `validation` có ba toán tử được nhận; `updateMany` không gửi `permissions` trên dòng
       đã có `_ieq` được nhận.
-- [ ] T021 [P] [US3] Thêm vào `api/services/backoffice-permissions.service.test.ts`: `permissions`, `validation` có ba toán
+- [X] T021 [P] [US3] Thêm vào `api/services/backoffice-permissions.service.test.ts`: `permissions`, `validation` có ba toán
       tử được nhận; path json và `$FIELD` vẫn bị từ chối.
-- [ ] T022 [US3] Thêm vào `parity/items/insensitive-operators.test.ts`: ba toán tử trên từng kiểu không nhận và trên
+- [X] T022 [US3] Thêm vào `parity/items/insensitive-operators.test.ts`: ba toán tử trên từng kiểu không nhận và trên
       field `conceal`; user không có quyền đọc field nhận cùng lỗi như `_eq`; user có điều kiện dòng chỉ thấy item của
       mình; `POST`, `PATCH /permissions`, ghi lồng qua `/policies`, và `create_permissions_item` của `/graphql/system`
       với rule lọc item bị từ chối ở Backoffice và được lưu ở Directus; sửa phần khác của một permission đã có `_ieq`
@@ -172,9 +172,9 @@ quyền import, export được nhận.
 
 ### Implementation for User Story 3, phần API
 
-- [ ] T023 [US3] Thêm `assertNoInsensitiveRowFilter` vào `api/services/permissions.service.ts` và gọi ở `createOne`,
+- [X] T023 [US3] Thêm `assertNoInsensitiveRowFilter` vào `api/services/permissions.service.ts` và gọi ở `createOne`,
       `updateMany` của `PermissionsService` (R5). Không sửa `assertNoBackofficeFilter`. T020, T021 xanh.
-- [ ] T024 [US3] Thêm D-250.2 `doc` vào `tests/parity/accepted-differences.ts`; chạy T022 trên Postgres.
+- [X] T024 [US3] Thêm D-250.2 `doc` vào `tests/parity/accepted-differences.ts`; chạy T022 trên Postgres.
 
 **Checkpoint**: US1 và phần API của US3 xanh.
 
@@ -186,21 +186,21 @@ quyền import, export được nhận.
 
 ### Tests for User Story 4 (MANDATORY) ⚠️
 
-- [ ] T025 [P] [US4] Thêm vào `api/services/graphql/schema/index.test.ts`: `string_filter_operators` có ba field `String`,
+- [X] T025 [P] [US4] Thêm vào `api/services/graphql/schema/index.test.ts`: `string_filter_operators` có ba field `String`,
       `id_filter_operators` có ba field `ID`, ở items và system; các kiểu input lọc khác không đổi.
-- [ ] T026 [P] [US4] Thêm vào `parity/normalizers.test.ts`: introspection và SDL bỏ đúng ba field trong hai kiểu đó; field
+- [X] T026 [P] [US4] Thêm vào `parity/normalizers.test.ts`: introspection và SDL bỏ đúng ba field trong hai kiểu đó; field
       cùng tên ở kiểu khác còn nguyên; SDL không có kiểu Backoffice nào khác vẫn được xử lý.
-- [ ] T027 [US4] Thêm khối "spec 044 D-250.3" vào `parity/graphql/read.test.ts`: tập id bằng REST cho ba toán tử (field
-      chuỗi, null, qua m2o, aggregate); khóa chuỗi; khóa uuid và số trả `INVALID_QUERY`; biến không truyền; `<f>_json`
+- [X] T027 [US4] Thêm khối "spec 044 D-250.3" vào `parity/graphql/read.test.ts`: tập id bằng REST cho ba toán tử (field
+      chuỗi, null, qua m2o, aggregate); khóa chuỗi; khóa uuid trả `INVALID_QUERY`, khóa số trả `GRAPHQL_VALIDATION`; biến không truyền; `<f>_json`
       với `text: { _ieq }`; `users(filter: { email: { _ieq } })` ở `/graphql/system`; Directus trả `GRAPHQL_VALIDATION`.
 
 ### Implementation for User Story 4
 
-- [ ] T028 [US4] Thêm ba field vào `id_filter_operators` và `string_filter_operators` trong
+- [X] T028 [US4] Thêm ba field vào `id_filter_operators` và `string_filter_operators` trong
       `api/services/graphql/schema/read.ts` (chép, R6). T025 xanh.
-- [ ] T029 [US4] Sửa `withoutBackofficeIntrospection`, `withoutBackofficeSdl` (cả điều kiện thoát sớm) trong
+- [X] T029 [US4] Sửa `withoutBackofficeIntrospection`, `withoutBackofficeSdl` (cả điều kiện thoát sớm) trong
       `parity/normalizers.ts` và điều kiện bỏ so ETag trong `parity/parity.ts` (R6). T026 xanh.
-- [ ] T030 [US4] Thêm D-250.3, D-250.4 `doc` vào `tests/parity/accepted-differences.ts`; chạy `parity/graphql/*.test.ts`
+- [X] T030 [US4] Thêm D-250.3, D-250.4 `doc` vào `tests/parity/accepted-differences.ts`; chạy `parity/graphql/*.test.ts`
       trên Postgres.
 
 **Checkpoint**: REST và GraphQL cho cùng kết quả (SC-006).
@@ -214,15 +214,15 @@ khi đăng ký.
 
 ### Tests for User Story 5, phần API (MANDATORY) ⚠️
 
-- [ ] T031 [P] [US5] Thêm vào `libu/generate-joi.test.ts`: bảng ca T004 qua `validatePayload`; mã lỗi `string.ieq`,
+- [X] T031 [P] [US5] Thêm vào `libu/generate-joi.test.ts`: bảng ca T004 qua `validatePayload`; mã lỗi `string.ieq`,
       `string.nieq`, `string.nicontains` và dữ liệu kèm; rule null cho lỗi như `_eq`, `_neq`; `requireAll`; lồng qua quan
       hệ, `_and`, `_or`. Mọi ca cũ giữ nguyên, không sửa.
-- [ ] T032 [P] [US5] Thêm vào `libv/utils/joi-to-error-extensions.test.ts` và `libv/errors/failed-validation.test.ts`: ba
+- [X] T032 [P] [US5] Thêm vào `libv/utils/joi-to-error-extensions.test.ts` và `libv/errors/failed-validation.test.ts`: ba
       loại lỗi, dữ liệu kèm và ba câu ở `S/contracts/validation.md` §2; `_icontains` vẫn là `contains` với câu cũ.
-- [ ] T033 [P] [US5] Thêm vào `api/permissions/modules/backoffice-permissions/import-access.test.ts` và
+- [X] T033 [P] [US5] Thêm vào `api/permissions/modules/backoffice-permissions/import-access.test.ts` và
       `api/operations/condition/index.test.ts`: rule `_ieq`, `_nieq`, `_nicontains` khớp và không khớp; bộ lọc email khi
       đăng ký có `_nicontains` trong `api/services/users.service.test.ts`.
-- [ ] T034 [US5] Thêm vào `parity/items/insensitive-operators.test.ts`: `POST`, `PATCH` item đúng và trái validation của
+- [X] T034 [US5] Thêm vào `parity/items/insensitive-operators.test.ts`: `POST`, `PATCH` item đúng và trái validation của
       field và của permission (Directus 200, Backoffice 400 với loại lỗi); bước Condition của flow ở từng app theo T002.
       Thêm vào `parity/permissions/backoffice-permissions.test.ts`: quyền import và export có rule `_ieq`, dòng trái
       rule làm cả file bị từ chối, export chỉ có dòng khớp. Thêm vào `parity/permissions/invite-register.test.ts`: `POST
@@ -231,11 +231,11 @@ khi đăng ký.
 
 ### Implementation for User Story 5, phần API
 
-- [ ] T035 [US5] Thêm nhánh ba toán tử vào `libu/generate-joi.ts` (tự viết, R7): rule null dùng nhánh `_eq`, `_neq`; còn
+- [X] T035 [US5] Thêm nhánh ba toán tử vào `libu/generate-joi.ts` (tự viết, R7): rule null dùng nhánh `_eq`, `_neq`; còn
       lại `Joi.any().custom` gọi `matchesInsensitive`. Không đổi `getStringSchema` hay nhánh nào khác. T031 xanh.
-- [ ] T036 [US5] Thêm ba nhánh vào `libv/utils/joi-to-error-extensions.ts` (sau nhánh `contains`) và ba câu vào
+- [X] T036 [US5] Thêm ba nhánh vào `libv/utils/joi-to-error-extensions.ts` (sau nhánh `contains`) và ba câu vào
       `libv/errors/failed-validation.ts` (sửa, R14). T032, T033 xanh.
-- [ ] T037 [US5] Thêm D-250.5 `http` (`POST` và `PATCH /items/parity_insensitive_*`, khi Backoffice trả
+- [X] T037 [US5] Thêm D-250.5 `http` (`POST` và `PATCH /items/parity_insensitive_*`, khi Backoffice trả
       `FAILED_VALIDATION`) vào `tests/parity/accepted-differences.ts`; chạy T034 trên Postgres, MySQL, SQLite.
 
 **Checkpoint**: mọi hành vi API của spec đã có test xanh.

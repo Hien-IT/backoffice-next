@@ -8,7 +8,7 @@ import { closeHostDb, hostDb } from '../auth/db-effects.js';
 import { setSettings, urls } from '../auth/fixtures.js';
 import { assertSameTranscripts, scenario, send } from '../auth/scenario.js';
 import { sharedSecret } from '../auth/tokens.js';
-import { appRequest } from '../directus-api.js';
+import { appRequest, appUrl } from '../directus-api.js';
 import { logs } from '../docker.js';
 import { attachPolicy, cleanup, createPolicy, createRoleTree, createUser, uniqueName } from './fixtures.js';
 import { startFlow } from './flow.js';
@@ -292,6 +292,44 @@ describe('POST /users/register (US5.5 to US5.7, FR-063)', () => {
 			'filter',
 			user,
 		));
+
+	// Spec 044 (D-250.5): Directus ignores the case-insensitive operators, so its filter takes every address.
+	it('the filter with _ieq and _nicontains: Backoffice checks it, Directus registers every address', async () => {
+		const prefix = uniqueName('parity-invite-ins');
+		const boss = (app: string) => `${prefix}-${app}-boss@example.com`;
+		const restore = await setSettings({
+			public_registration: true,
+			public_registration_verify_email: false,
+			public_registration_role: null,
+			public_registration_email_filter: {
+				_or: [
+					...(['directus', 'backoffice'] as const).map((app) => ({ email: { _ieq: boss(app).toUpperCase() } })),
+					{ email: { _nicontains: prefix.toUpperCase() } },
+				],
+			},
+		});
+
+		try {
+			for (const app of ['directus', 'backoffice'] as const) {
+				const register = async (email: string) => {
+					const res = await fetch(new URL('/users/register', appUrl(app)), {
+						method: 'POST',
+						headers: { 'content-type': 'application/json', ...nextIp() },
+						body: JSON.stringify({ email, password: 'parity-password-3' }),
+					});
+					const users = await hostDb()('directus_users').where({ email }).count({ n: '*' }).first();
+					return [res.status, Number(users!['n'])];
+				};
+
+				expect(await register(boss(app)), app).toEqual([204, 1]);
+				expect(await register(`${prefix}-${app}-other@example.com`), app).toEqual(
+					app === 'directus' ? [204, 1] : [403, 0],
+				);
+			}
+		} finally {
+			await restore();
+		}
+	});
 
 	it('Joi errors and a verification_url outside the allow list: 400', async () => {
 		await registerFlow({ public_registration: true }, 'joi', (name) => ({ email: `${name}@example.com` }));

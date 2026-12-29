@@ -39,9 +39,9 @@ Loại lỗi và câu của các toán tử có sẵn không đổi, kể cả `
 | Trường hợp | Backoffice | Directus 11.17.4 |
 |------------|------------|------------------|
 | `POST`, `PATCH /items` trái validation có ba toán tử | 400 `FAILED_VALIDATION` | 200, giá trị được ghi (đo) |
-| Condition của field có ba toán tử, trên app | áp dụng khi khớp | [Inference] luôn áp dụng |
-| Bước Condition của flow | đi đúng nhánh | [Inference] luôn đi nhánh đúng |
-| `POST /users/register` với email trái bộ lọc | 403 `FORBIDDEN`, như với các toán tử khác | [Inference] nhận, tạo user |
+| Condition của field có ba toán tử, trên app | áp dụng khi khớp | luôn áp dụng (đo) |
+| Bước Condition của flow | đi đúng nhánh | luôn đi nhánh đúng (đo) |
+| `POST /users/register` với email trái bộ lọc | 403 `FORBIDDEN`, như với các toán tử khác | 204, tạo user (đo) |
 | Import có rule của quyền import | dòng trái rule làm cả file bị từ chối 403, như `_eq` | không có quyền import riêng |
 
 **So với bộ lọc trong DB**, cùng một điều kiện khác nhau ở bốn chỗ: item null qua `_nieq`, `_nicontains` ở đây nhưng

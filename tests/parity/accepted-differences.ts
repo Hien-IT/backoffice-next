@@ -1284,4 +1284,54 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'On S3 a file whose name has characters outside ASCII can be renamed; Directus answers 500. src/files/files.test.ts.',
 	},
+	{
+		id: 'D-250',
+		feature: '044',
+		kind: 'http',
+		// Only the collections of src/items/insensitive-operators.test.ts, and only where Directus refused the request.
+		endpoints: ['GET /items/parity_insensitive_*', 'SEARCH /items/parity_insensitive_*'],
+		location: { any: true },
+		when: { directusStatus: 400, directusCode: 'INVALID_QUERY' },
+		reason:
+			'_ieq, _nieq and _nicontains filter text fields without case at Backoffice; Directus answers 400, the field type does not contain the operator (spec 044 T002, Postgres, MySQL, SQLite).',
+	},
+	{
+		id: 'D-250.1',
+		feature: '044',
+		kind: 'doc',
+		reason:
+			'A bookmark, panel or interface option with one of the three operators is saved in the shared tables (200 at Directus too); the Directus app opening it sends the same filter and gets the D-250 answer (D-250.3 for a panel).',
+	},
+	{
+		id: 'D-250.2',
+		feature: '044',
+		kind: 'doc',
+		reason:
+			'A permission whose row filter uses one of the three operators is refused at Backoffice (400 INVALID_PAYLOAD), saved at Directus, where every read of the policy then fails; the D-185 http entry (same endpoints and code) accepts the response difference. The validation of a permission and the import and export rules (Backoffice only) may use them.',
+	},
+	{
+		id: 'D-250.3',
+		feature: '044',
+		kind: 'doc',
+		reason:
+			'GraphQL: string_filter_operators and id_filter_operators have _ieq, _nieq and _nicontains at Backoffice only; introspection, SDL and server_specs_graphql are compared without those three fields (withoutBackofficeIntrospection, withoutBackofficeSdl in src/normalizers.ts) and with no ETag compare (src/parity.ts). The "Did you mean" text of a mistyped operator may name them.',
+	},
+	{
+		id: 'D-250.4',
+		feature: '044',
+		kind: 'doc',
+		reason:
+			'The web filter lists the three operators for text fields, but not in the row filter tab of the read, create, update and delete permissions; the Directus app does not have them.',
+	},
+	{
+		id: 'D-250.5',
+		feature: '044',
+		kind: 'http',
+		// Only the collections of src/items/insensitive-operators.test.ts, and only where Backoffice refused the value.
+		endpoints: ['POST /items/parity_insensitive_*', 'PATCH /items/parity_insensitive_*'],
+		location: { any: true },
+		when: { backofficeCode: 'FAILED_VALIDATION' },
+		reason:
+			'Rules checked outside the database (validation of a field or permission, field conditions, the Condition step of a flow, the registration e-mail filter): Backoffice checks the three operators, Directus ignores them and writes the value (spec 044 T002).',
+	},
 ];

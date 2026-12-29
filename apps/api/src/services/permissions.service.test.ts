@@ -181,6 +181,42 @@ describe('PermissionsService', () => {
 		expect(id).toBeDefined();
 	});
 
+	// Backoffice (spec 044, D-250.2)
+	test.each([
+		['_ieq', { title: { _ieq: 'a' } }],
+		['_nieq', JSON.stringify({ _or: [{ title: { _nnull: true } }, { author: { name: { _nieq: 'a' } } }] })],
+		['_nicontains', { _and: [{ tags: { _some: { name: { _nicontains: 'a' } } } }] }],
+		['_ieq', { title: { _ieq: null } }],
+	])('%s in the row filter is refused on create and update, nothing is written', async (operator, permissions) => {
+		const message = `Permission filters cannot use the "${operator}" operator`;
+		const row = { collection: 'directus_users', action: 'read', policy: OTHER_POLICY };
+
+		await expect(service().createOne({ ...row, permissions })).rejects.toMatchObject({
+			code: 'INVALID_PAYLOAD',
+			message: expect.stringContaining(message),
+		});
+		await expect(service().createMany([{ ...row, permissions }])).rejects.toThrow(message);
+		expect(await db('directus_permissions')).toEqual([]);
+
+		const id = await service().createOne(row);
+		await expect(service().updateOne(id, { permissions, fields: ['id'] })).rejects.toThrow(message);
+		expect(await db('directus_permissions').where({ id }).first()).toMatchObject({ permissions: null, fields: null });
+	});
+
+	test('the validation may use the operators; a row filter DR saved with one does not block other changes', async () => {
+		const row = { collection: 'directus_users', action: 'create', policy: OTHER_POLICY };
+		const validation = { _and: [{ title: { _ieq: 'a' } }, { title: { _nicontains: 'b' } }] };
+		const id = await service().createOne({ ...row, validation });
+		expect(await service().readOne(id)).toMatchObject({ validation });
+
+		const permissions = { title: { _ieq: 'a' } };
+		await db('directus_permissions')
+			.where({ id })
+			.update({ permissions: JSON.stringify(permissions) });
+		await service().updateOne(id, { fields: ['id'] });
+		expect(await service().readOne(id)).toMatchObject({ permissions, fields: ['id'] });
+	});
+
 	test('filters without a json path are saved as before', async () => {
 		const id = await service().createOne({
 			collection: 'directus_users',

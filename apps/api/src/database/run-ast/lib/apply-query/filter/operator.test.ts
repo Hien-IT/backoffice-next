@@ -392,3 +392,71 @@ describe('$FIELD(b) compares two fields of the same collection', () => {
 		expect(() => applyOperator(db, queryBuilder, orders, field, '_eq', value)).toThrow(message);
 	});
 });
+
+// Backoffice (spec 044, contracts/api.md §1): _ieq, _nieq, _nicontains fold the case of both sides in the database.
+describe('case-insensitive operators (spec 044)', () => {
+	const products = new SchemaBuilder()
+		.collection('products', (c) => {
+			c.field('id').id();
+			c.field('code').string();
+			c.field('body').text();
+			c.field('meta').json();
+		})
+		.build();
+
+	const run = (client: any, key: string, operator: string, value: unknown) => {
+		const db = knex.default({ client });
+		const query = db.queryBuilder();
+		applyOperator(db, query, products, key, operator, value, 'and', 'products');
+		const { sql, bindings } = query.toSQL();
+		return { sql, bindings };
+	};
+
+	const DATE = new Date('2026-12-30T01:02:03.000Z');
+
+	test.each([
+		['_ieq', 'aBc', 'LOWER("products"."code") = LOWER(?)', ['aBc']],
+		['_nieq', 'aBc', 'LOWER("products"."code") <> LOWER(?)', ['aBc']],
+		['_nicontains', 'C', 'LOWER("products"."code") NOT LIKE LOWER(?)', ['%C%']],
+		// null is "no value" for the first two, the text "null" for the last one, as `_icontains` has no null form.
+		['_ieq', null, '"products"."code" is null', []],
+		['_nieq', null, '"products"."code" is not null', []],
+		['_nicontains', null, 'LOWER("products"."code") NOT LIKE LOWER(?)', ['%null%']],
+		// parseFilter turns "true" and "5" into a boolean and a number: compared as text (FR-006).
+		['_ieq', true, 'LOWER("products"."code") = LOWER(?)', ['true']],
+		['_nieq', 5, 'LOWER("products"."code") <> LOWER(?)', ['5']],
+		['_nicontains', false, 'LOWER("products"."code") NOT LIKE LOWER(?)', ['%false%']],
+		['_ieq', DATE, 'LOWER("products"."code") = LOWER(?)', ['2026-12-30T01:02:03.000Z']],
+		// A value only ever travels as a binding (FR-007).
+		['_ieq', `a%_\\'"; drop table x --`, 'LOWER("products"."code") = LOWER(?)', [`a%_\\'"; drop table x --`]],
+		['_nicontains', `%_\\';`, 'LOWER("products"."code") NOT LIKE LOWER(?)', [`%%_\\';%`]],
+		['_ieq', '$FIELD(body)', 'LOWER("products"."code") = LOWER(?)', ['$FIELD(body)']],
+	])('%s %s', (operator, value, condition, bindings) => {
+		for (const client of [Client_SQLite3, Client_PG]) {
+			expect(run(client, 'products.code', operator, value)).toEqual({ sql: `select * where ${condition}`, bindings });
+		}
+	});
+
+	test('no value adds no condition; the alias of a related collection is used', () => {
+		expect(run(Client_PG, 'products.code', '_ieq', undefined).sql).toBe('select *');
+		expect(run(Client_PG, 'abcde.code', '_nieq', 'x').sql).toBe('select * where LOWER("abcde"."code") <> LOWER(?)');
+	});
+
+	test('a json path of type text, with and without [*]', () => {
+		const plain = run(Client_SQLite3, 'products.json(meta, a.b, text)', '_ieq', 'X');
+		expect(plain.sql).toMatch(/^select \* where LOWER\(CASE WHEN .* END\) = LOWER\(\?\)$/);
+		expect(plain.bindings.at(-1)).toBe('X');
+
+		const wildcard = run(Client_SQLite3, 'products.json(meta, items[*].sku, text)', '_nicontains', 'X');
+		expect(wildcard.sql).toMatch(/^select \* where exists \(select 1 from json_each\(.* NOT LIKE LOWER\(\?\)\)$/);
+		expect(wildcard.bindings.at(-1)).toBe('%X%');
+	});
+
+	test('_icontains and _ncontains keep the DR SQL', () => {
+		expect(run(Client_PG, 'products.code', '_icontains', 'C')).toEqual({
+			sql: 'select * where LOWER("products"."code") LIKE ?',
+			bindings: ['%c%'],
+		});
+		expect(run(Client_PG, 'products.code', '_ncontains', 'C').sql).toBe('select * where not "products"."code" like ?');
+	});
+});

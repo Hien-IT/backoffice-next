@@ -178,3 +178,15 @@ describe('BackofficePermissionsService refuses $FIELD in filters', () => {
 		).rejects.toMatchObject({ code: 'INVALID_PAYLOAD' });
 	});
 });
+
+// Backoffice (spec 044, FR-017): the rules of import and export are checked by Backoffice only, so both filters may use
+// the case-insensitive operators that directus_permissions refuses in its row filter (D-250.2).
+test.each(['permissions', 'validation'])('%s may use _ieq, _nieq and _nicontains (spec 044)', async (key) => {
+	const filter = { _and: [{ title: { _ieq: 'a' } }, { title: { _nieq: 'b' } }, { title: { _nicontains: 'c' } }] };
+
+	const id = await service().createOne({ ...ROW, [key]: filter });
+	expect(await service().readOne(id)).toMatchObject({ [key]: filter });
+
+	await service().updateOne(id, { [key]: { title: { _ieq: 'd' } } });
+	expect(await service().readOne(id)).toMatchObject({ [key]: { title: { _ieq: 'd' } } });
+});

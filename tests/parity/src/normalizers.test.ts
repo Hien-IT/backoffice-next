@@ -643,3 +643,46 @@ test('/collections without backoffice_permissions', () => {
 		}),
 	).toEqual({ data: [{ collection: 'articles' }] });
 });
+
+// Spec 044 (D-250.3): both apps have the two input types, so only the three fields are left out, and only there.
+describe('introspection and SDL without the case-insensitive operators', () => {
+	const inputFields = (...names: string[]) => names.map((name) => ({ name, type: { name: 'String' } }));
+
+	test('introspection', () => {
+		const types = (added: string[]) => [
+			{ name: 'id_filter_operators', inputFields: inputFields('_eq', ...added, '_in') },
+			{ name: 'string_filter_operators', inputFields: inputFields('_eq', ...added) },
+			{ name: 'other_input', inputFields: inputFields('_ieq', '_nieq', '_nicontains') },
+			{ name: 'articles', fields: inputFields('_nieq') },
+		];
+		const body = (added: string[]) => ({ data: { __schema: { types: types(added) } } });
+
+		expect(withoutBackofficeIntrospection(body(['_ieq', '_nieq', '_nicontains']))).toEqual(body([]));
+		expect(withoutBackofficeIntrospection(body([]))).toEqual(body([]));
+	});
+
+	test('SDL', () => {
+		const sdl = (added: string[]) =>
+			[
+				'input id_filter_operators {',
+				'  _eq: ID',
+				...added.map((name) => `  ${name}: ID`),
+				'  _in: [ID]',
+				'}',
+				'',
+				'input string_filter_operators {',
+				'  _eq: String',
+				'  _icontains: String',
+				...added.map((name) => `  ${name}: String`),
+				'}',
+				'',
+				'input other_input {',
+				'  _nieq: String',
+				'}',
+				'',
+			].join('\n');
+
+		expect(withoutBackofficeSdl(sdl(['_ieq', '_nieq', '_nicontains']))).toBe(sdl([]));
+		expect(withoutBackofficeSdl(sdl([]))).toBe(sdl([]));
+	});
+});

@@ -7,6 +7,7 @@ import type { AcceptedDifference, Matcher } from '../accepted-differences.js';
 import { getDbsToTest } from './get-dbs-to-test.js';
 import {
 	BACKOFFICE_TABLE,
+	INSENSITIVE_MARK,
 	JSON_PATH_TYPE,
 	normalizeBody,
 	normalizeHeader,
@@ -207,7 +208,11 @@ export function compare(endpoint: string, directus: Captured, backoffice: Captur
 	const backofficeCollections =
 		[directus, backoffice].some(
 			(c) =>
-				BACKOFFICE_TABLE.test(c.text) || c.text.includes(JSON_PATH_TYPE) || c.text.includes('field_compare_operators'),
+				BACKOFFICE_TABLE.test(c.text) ||
+				c.text.includes(JSON_PATH_TYPE) ||
+				c.text.includes('field_compare_operators') ||
+				// Spec 044 D-250.3: three more fields in the inputs of strings and ids.
+				c.text.includes(INSENSITIVE_MARK),
 		) ||
 		(/^\/server\/specs\/graphql(\/system)?$/.test(path) && directus.text === '' && backoffice.text === '');
 

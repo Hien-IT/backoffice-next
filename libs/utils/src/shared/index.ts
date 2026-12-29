@@ -23,6 +23,7 @@ export * from './get-functions-for-type.js';
 export * from './get-output-type-for-function.js';
 export * from './get-with-arrays.js';
 export * from './inject-function-results.js';
+export * from './insensitive.js';
 export * from './is-detailed-update-syntax.js';
 export * from './is-dynamic-variable.js';
 export * from './parse-filter-function-path.js';

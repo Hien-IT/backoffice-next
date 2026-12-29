@@ -97,3 +97,15 @@ test('several policies: each row fits one rule whole; a format of one policy nev
 		),
 	).toBeUndefined();
 });
+
+// Spec 044 (FR-018b): the case-insensitive operators in the filter of an import rule.
+test.each([
+	[{ status: { _ieq: 'DRAFT' } }, 'draft', 'published'],
+	[{ status: { _nieq: 'DRAFT' } }, 'published', 'Draft'],
+	[{ status: { _nicontains: 'RAF' } }, 'published', 'draft'],
+])('the row guard with %o', (filter, fits, refused) => {
+	const guard = importRowGuard(access({ filter }), 'articles', 'text/csv')!;
+
+	expect(() => guard({ status: fits })).not.toThrow();
+	expect(() => guard({ status: refused })).toThrow(forbidden);
+});

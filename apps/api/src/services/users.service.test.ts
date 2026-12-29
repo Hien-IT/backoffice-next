@@ -367,3 +367,23 @@ describe('inviteUser and acceptInvite', () => {
 		expect(user.password).toMatch(/^\$argon2/);
 	});
 });
+
+// Backoffice (spec 044, FR-018b): DR 11 ignores the case-insensitive operators here and registers every address.
+test('registerUser: the email filter with _ieq and _nicontains', async () => {
+	await db('directus_settings').insert({
+		public_registration: true,
+		public_registration_verify_email: false,
+		public_registration_email_filter: JSON.stringify({
+			_or: [{ email: { _ieq: 'BOSS@example.com' } }, { email: { _nicontains: 'BLOCKED' } }],
+		}),
+	});
+
+	await service().registerUser({ email: 'boss@example.com', password: 'pw' });
+	await service().registerUser({ email: 'ann@example.com', password: 'pw' });
+	await expect(service().registerUser({ email: 'x-blocked@example.com', password: 'pw' })).rejects.toMatchObject({
+		code: 'FORBIDDEN',
+	});
+
+	const emails = (await db('directus_users').select('email')).map((row) => row.email).sort();
+	expect(emails).toEqual(['ann@example.com', 'boss@example.com']);
+});

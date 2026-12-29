@@ -3,8 +3,9 @@
 **Feature Branch**: `044-insensitive-filter-operators` (làm trên `main` như 012–043, không tạo branch; script `.specify`
 cần `SPECIFY_FEATURE_DIRECTORY=specs/044-insensitive-filter-operators`)
 **Created**: 2026-12-29
-**Status**: Draft (specify 2026-12-29; clarify 2026-12-30, bảy câu; plan 2026-12-30: research R1–R14, bốn contract,
-quickstart; checklist api-compat, ux 2026-12-30; D-250..D-250.5 duyệt 2026-12-30)
+**Status**: Lượt 1 (API) viết xong 2026-12-30, lượt 2 (web, tài liệu) chưa làm. Specify 2026-12-29; clarify 2026-12-30, bảy
+câu; plan 2026-12-30: research R1–R14, bốn contract, quickstart; checklist api-compat, ux 2026-12-30; D-250..D-250.5 duyệt
+2026-12-30
 **Input**: User description: "Feature 044: ba toán tử filter không phân biệt hoa thường _ieq (bằng), _nieq (khác),
 _nicontains (không chứa). Bối cảnh: filter của Directus 11.17.4 và Backoffice có cặp _contains, _ncontains, _icontains và
 các cặp _istarts_with, _nistarts_with, _iends_with, _niends_with, nhưng không có bằng, khác và không chứa ở dạng không
@@ -143,12 +144,12 @@ SDL với Directus.
 1. **Given** field chuỗi, **When** gửi query với `_ieq`, `_nieq` hoặc `_nicontains`, **Then** tập item bằng REST với cùng
    điều kiện.
 2. **Given** khóa chính kiểu chuỗi, **When** lọc khóa chính bằng ba toán tử, **Then** tập item bằng REST.
-3. **Given** khóa chính kiểu uuid hoặc số, **When** lọc bằng ba toán tử, **Then** lỗi `INVALID_QUERY` như REST, vì kiểu đó
-   không có ba toán tử.
+3. **Given** khóa chính kiểu uuid, **When** lọc bằng ba toán tử, **Then** lỗi `INVALID_QUERY` như REST, vì kiểu đó không có
+   ba toán tử. Khóa chính kiểu số: lỗi `GRAPHQL_VALIDATION`, như Directus, vì kiểu input của số không có ba field.
 4. **Given** introspection và SDL của `/graphql` và `/graphql/system`, **When** so với Directus, **Then** ngoài ba field
    mới trong hai kiểu input lọc, phần còn lại giống hệt.
-5. **Given** biến GraphQL của điều kiện không được truyền, **When** gửi query, **Then** điều kiện đó bị bỏ qua như các toán
-   tử khác hiện nay.
+5. **Given** biến GraphQL của điều kiện không được truyền, **When** gửi query, **Then** lỗi `INVALID_QUERY`, như các toán tử
+   một giá trị khác ở cả hai app (đo 2026-12-30).
 
 ---
 
@@ -207,12 +208,15 @@ API; so bộ kiểm ở web với bộ kiểm ở API trên cùng một bảng c
   khác null.
 - **Collation của cột**: nếu cột đã không phân biệt hoa thường (mặc định của MySQL, MSSQL), `_eq` đã cho kết quả của
   `_ieq`; ba toán tử vẫn đúng. Cột không phân biệt dấu thì ba toán tử cũng không phân biệt dấu: trên MySQL 8.4 với
-  collation mặc định, `_ieq` `Đà Nẵng` khớp cả `Da Nang` (đo 2026-12-30).
+  collation mặc định (`utf8mb4_0900_ai_ci`), `_ieq` `Đà Nẵng` khớp cả `Da Nang`; với `utf8mb4_unicode_ci` thì không, vì
+  collation đó phân biệt `Đ` với `D` (đo 2026-12-30).
 - **Field `binary`** (đo 2026-12-30): trên Postgres cột nhị phân không được đọc thành kiểu `binary` nên không có
   `_icontains` lẫn ba toán tử mới, request nhận 400. Trên MySQL phép đổi hoa thường không có tác dụng với cột nhị phân:
   so sánh vẫn phân biệt hoa thường, và giá trị có chữ hoa không khớp chính nó. Trên SQLite thì như cột chuỗi.
 - **Field `text` trên Oracle**: phép so bằng trên cột chữ dài bị DB từ chối, như `_eq` hiện nay ở cả hai app (đo ở 028).
   Ba toán tử không sửa giới hạn này.
+- **Field `uuid` tạo không có special `uuid`** (qua API): trên MySQL và SQLite cả hai app đọc cột đó thành kiểu `string`, nên
+  nó có `_icontains` như hiện nay và có ba toán tử mới. Có special `uuid` thì là kiểu `uuid` và trả 400 (đo 2026-12-30).
 - **Field kiểu hàm** (`year(...)`, `count(...)`): kết quả là số, nên 400 như kiểu số.
 - **Field quan hệ**: [Inference] lọc thẳng trên field nhiều-một theo kiểu của cột khóa, và lọc thẳng trên field
   một-nhiều theo kiểu khóa chính của collection liên quan, như mọi toán tử hiện nay: khóa chuỗi thì nhận, khóa số và
@@ -225,9 +229,9 @@ API; so bộ kiểm ở web với bộ kiểm ở API trên cùng một bảng c
   giá trị đều qua, ở cả hai app (đo 2026-12-29). Sau feature này Backoffice kiểm đúng ba toán tử ở mọi chỗ đó (FR-018,
   FR-018b); Directus vẫn bỏ qua (D-250.5).
 - **Cùng rule, hai app khác kết quả**: giá trị trái validation có ba toán tử bị Backoffice từ chối nhưng ghi được qua
-  Directus. [Inference] Condition có ba toán tử luôn được áp dụng ở Directus app (ví dụ field luôn bị ẩn), vì không có
-  lỗi nghĩa là condition khớp; bộ lọc email khi đăng ký có ba toán tử cho mọi email qua ở Directus. Trang tài liệu triển
-  khai song song (`deploy/README.md`) nêu ba điều này.
+  Directus. Condition có ba toán tử luôn được áp dụng ở Directus app (ví dụ field luôn bị ẩn; đo 2026-12-30), vì
+  không có lỗi nghĩa là condition khớp. Bộ lọc email khi đăng ký có ba toán tử cho mọi email qua ở Directus (đo 2026-12-30).
+  Trang tài liệu triển khai song song (`deploy/README.md`) nêu ba điều này.
 - **Hoa thường của chữ ngoài ASCII khi kiểm ngoài DB**: đổi được với mọi ký tự, không theo vendor. Trên SQLite, `ĐÀ NẴNG` có
   thể qua validation `_ieq` `Đà Nẵng` mà filter `_ieq` cùng giá trị không trả item đó.
 - **Bộ lọc trong DB và rule kiểm ngoài DB khác nhau ở bốn chỗ**, cùng một điều kiện: (a) item null không khớp `_nieq`,
@@ -304,8 +308,9 @@ API; so bộ kiểm ở web với bộ kiểm ở API trên cùng một bảng c
 **GraphQL**
 
 - **FR-015**: `/graphql` và `/graphql/system` PHẢI có ba field `_ieq`, `_nieq`, `_nicontains` trong kiểu input lọc của field
-  chuỗi và của field id (clarify 2026-12-30 câu 5), cho cùng tập item với REST. Field id kiểu uuid hoặc số trả lỗi
-  `INVALID_QUERY` như REST.
+  chuỗi và của field id (clarify 2026-12-30 câu 5), cho cùng tập item với REST. Khóa uuid trả lỗi `INVALID_QUERY`
+  như REST. Khóa số dùng kiểu input của số, không có ba field, nên trả `GRAPHQL_VALIDATION` như Directus (đo và chủ dự án
+  chọn 2026-12-30).
 - **FR-016**: Ngoài ba field mới trong hai kiểu input đó, introspection và SDL PHẢI giống Directus. Phần gợi ý tên trong
   câu lỗi GraphQL theo ngoại lệ của FR-014.
 
@@ -356,11 +361,11 @@ API; so bộ kiểm ở web với bộ kiểm ở API trên cùng một bảng c
   có ba toán tử; chữ `null` gõ vào ô giá trị được hiểu là không có giá trị; ba giới hạn: (a) ba toán tử không dùng được
   index thường của cột nên chậm trên collection lớn, index tìm kiếm của 030 (chỉ có ở Postgres) giúp `_ieq` từ Postgres
   14 trở lên, không giúp ở Postgres 13, và không giúp `_nieq`, `_nicontains` ở bản nào (đo 2026-12-30 trên Postgres 13
-  và 16; 14, 15 là [Inference]; lượt 1 đo trên 10 triệu dòng); (b) quy tắc hoa thường của chữ có dấu theo từng loại DB,
-  và việc DB có collation bỏ qua dấu coi `Da Nang` bằng `Đà Nẵng`, theo số đo; (c) không dùng được ba toán tử trong rule
-  lọc item của permission, và dùng được ở validation, condition, quyền import, export. Chữ "Directus" không xuất hiện ở
-  trang hướng dẫn (quy tắc của 033). `deploy/README.md` nêu ảnh hưởng tới Directus chạy song song (D-250.1, D-250.5, và
-  flow theo lịch).
+  đến 16; trên 10 triệu dòng, `_ieq` mất khoảng 3 giây khi không có index đó và 0,23 giây khi có); (b) quy tắc hoa
+  thường của chữ có dấu theo từng loại DB, và việc DB có collation bỏ qua dấu coi `Da Nang` bằng `Đà Nẵng`, theo số đo;
+  (c) không dùng được ba toán tử trong rule lọc item của permission, và dùng được ở validation, condition, quyền import,
+  export. Chữ "Directus" không xuất hiện ở trang hướng dẫn (quy tắc của 033). `deploy/README.md` nêu ảnh hưởng tới
+  Directus chạy song song (D-250.1, D-250.5, và flow theo lịch).
 - **FR-025**: Đo và ghi vào research, rồi sửa spec theo số đo. Lượt 1 PHẢI đo: câu trả lời của Directus 11.17.4 với ba
   toán tử ở REST, `SEARCH`, GraphQL, lưu bookmark, validation, bước Condition của flow và rule lọc item của permission
   trên Postgres, SQLite, MySQL; kết quả với chữ có dấu tiếng Việt và với cột `binary` ở từng vendor đó; thời gian của cả
@@ -416,12 +421,12 @@ duyệt ngày 2026-12-30.
 
 | Mã | Hạng mục | Directus 11.17.4 | App mới | Lý do | Loại (đổi thương hiệu / ngoài phạm vi / khác) | Gỡ ở |
 |----|----------|------------------|---------|-------|-----------------------------------------------|-------|
-| D-250 | Request có `_ieq`, `_nieq`, `_nicontains` trong filter (REST, `SEARCH`, export, aggregate, mọi endpoint dùng chung bộ lọc) | Từ chối: 400 `INVALID_QUERY`, "string" field type does not contain the "_ieq" filter operator (đo 2026-12-30 trên SQLite; lượt 1 đo Postgres, MySQL) | Lọc không phân biệt hoa thường ở field chuỗi; kiểu khác vẫn 400 như Directus | Yêu cầu chủ dự án 2026-12-29; hành vi tương đương Directus 12 (PR 28350) | khác (`http`, chỉ cho collection của bài test; duyệt 2026-12-30) | — |
-| D-250.1 | Bookmark, preset và filter khác lưu ở bảng dùng chung có ba toán tử (tùy chọn của panel Insights và của interface quan hệ, filter ghi trong flow) | Lưu được; app gửi filter đó và nhận lỗi của D-250 (panel Insights gửi qua GraphQL nên nhận lỗi của D-250.3): bookmark, panel hay danh sách chọn item đó không dùng được ở Directus app [Inference, đọc code; mở bookmark trên app đo ở lượt 2]. Lưu bookmark: 200 (đo 2026-12-30) | Lọc đúng | Preset dùng chung (Nguyên tắc II); cùng tình huống với D-184.1, D-203.1; chủ dự án chấp nhận ngày 2026-12-30 | khác (`doc`, duyệt 2026-12-30) | — |
+| D-250 | Request có `_ieq`, `_nieq`, `_nicontains` trong filter (REST, `SEARCH`, export, aggregate, mọi endpoint dùng chung bộ lọc) | Từ chối: 400 `INVALID_QUERY`, "string" field type does not contain the "_ieq" filter operator (đo 2026-12-30 trên Postgres, MySQL, SQLite) | Lọc không phân biệt hoa thường ở field chuỗi; kiểu khác vẫn 400 như Directus | Yêu cầu chủ dự án 2026-12-29; hành vi tương đương Directus 12 (PR 28350) | khác (`http`, chỉ cho collection của bài test; duyệt 2026-12-30) | — |
+| D-250.1 | Bookmark, preset và filter khác lưu ở bảng dùng chung có ba toán tử (tùy chọn của panel Insights và của interface quan hệ, filter ghi trong flow) | Lưu được; app gửi filter đó và nhận lỗi của D-250 (panel Insights gửi qua GraphQL nên nhận lỗi của D-250.3): bookmark, panel hay danh sách chọn item đó không dùng được ở Directus app. Đo 2026-12-30: lưu bookmark 200; mở bookmark trên app thì request trả 400, trang báo lỗi kèm nút Reset Page Preferences. Panel và danh sách chọn item là [Inference] | Lọc đúng | Preset dùng chung (Nguyên tắc II); cùng tình huống với D-184.1, D-203.1; chủ dự án chấp nhận ngày 2026-12-30 | khác (`doc`, duyệt 2026-12-30) | — |
 | D-250.2 | Lưu permission có ba toán tử trong điều kiện dòng (rule lọc item) ở `/permissions` | Lưu được (200); request đọc của user thuộc policy đó trả 400 `INVALID_QUERY` (đo 2026-12-30) | 400 `INVALID_PAYLOAD` khi lưu (REST, GraphQL); validation của permission lưu được ở cả hai app | Như D-185, D-204: tránh một rule làm hỏng mọi request của policy ở Directus | khác (`doc`: mục `http` của D-185 cùng endpoint và mã đã nhận khác biệt này, như D-204; duyệt 2026-12-30) | — |
 | D-250.3 | GraphQL: `string_filter_operators` và `id_filter_operators` | Không có ba field: 400 `GRAPHQL_VALIDATION` (đo 2026-12-30) | Thêm `_ieq`, `_nieq`, `_nicontains`; bộ đối chiếu bỏ đúng ba field này khi so introspection và SDL. Gợi ý "Did you mean" khi gõ sai tên toán tử có thể kể tên ba toán tử mới | Cùng khả năng với REST | khác (`doc`, duyệt 2026-12-30) | — |
-| D-250.4 | Danh sách toán tử của bộ lọc trên giao diện | Không có ba mục; dòng lọc có ba toán tử hiện tên khóa thô [Inference] | Thêm ba mục ở mọi bộ lọc, trừ tab rule lọc item của quyền đọc, tạo, sửa, xóa | Người dùng lọc email, mã, tên mà không cần gõ đúng hoa thường; chủ dự án chọn mọi chỗ ngày 2026-12-30 | khác (`doc`, duyệt 2026-12-30) | — |
-| D-250.5 | Rule có ba toán tử được kiểm ngoài DB: validation của field và của permission, condition của field, bước Condition của flow, bộ lọc email khi đăng ký | Bỏ qua ba toán tử: giá trị trái luật vẫn ghi được, `POST /items` trả 200 (đo 2026-12-30). [Inference] Condition của field luôn được áp dụng, bước Condition của flow luôn đi nhánh đúng, đăng ký nhận mọi email | Kiểm đúng; ghi trái luật trả 400 `FAILED_VALIDATION` với loại lỗi `ieq`, `nieq`, `nicontains`; đăng ký với email trái bộ lọc trả 403, như với các toán tử khác | Chủ dự án chọn 2026-12-30, chấp nhận dữ liệu trái luật vẫn vào được qua Directus | khác (`http`, chỉ cho collection của bài test; duyệt 2026-12-30) | — |
+| D-250.4 | Danh sách toán tử của bộ lọc trên giao diện | Không có ba mục; dòng lọc có ba toán tử hiện tên khóa thô `_ieq` và không có ô giá trị (đo 2026-12-30) | Thêm ba mục ở mọi bộ lọc, trừ tab rule lọc item của quyền đọc, tạo, sửa, xóa | Người dùng lọc email, mã, tên mà không cần gõ đúng hoa thường; chủ dự án chọn mọi chỗ ngày 2026-12-30 | khác (`doc`, duyệt 2026-12-30) | — |
+| D-250.5 | Rule có ba toán tử được kiểm ngoài DB: validation của field và của permission, condition của field, bước Condition của flow, bộ lọc email khi đăng ký | Bỏ qua ba toán tử: giá trị trái luật vẫn ghi được, `POST /items` trả 200; bước Condition của flow luôn đi nhánh đúng; đăng ký nhận mọi email; condition của field luôn được áp dụng (đo 2026-12-30) | Kiểm đúng; ghi trái luật trả 400 `FAILED_VALIDATION` với loại lỗi `ieq`, `nieq`, `nicontains`; đăng ký với email trái bộ lọc trả 403, như với các toán tử khác | Chủ dự án chọn 2026-12-30, chấp nhận dữ liệu trái luật vẫn vào được qua Directus | khác (`http`, chỉ cho collection của bài test; duyệt 2026-12-30) | — |
 
 **Cần xác nhận**: không còn câu nào cho chủ dự án (bảy câu chốt ngày 2026-12-29 và 2026-12-30, xem "Clarifications").
 D-250..D-250.5 đã duyệt ngày 2026-12-30.
@@ -475,6 +480,12 @@ form, vị trí của ba mục, gạch đầu dòng thêm vào recipe Q-7. Nội
 
 - SC-005 nêu rõ bộ kiểm được tính; FR-023 thêm mọi bộ lọc và rule lưu được; FR-024 và Edge Cases thêm phiên bản Postgres.
 - Edge Cases: chỗ khác nhau thứ tư giữa bộ lọc và rule (`%`, `_`, `\`). D-250.1: nhãn [Inference] cho phần chưa đo.
+
+### Sửa khi làm lượt 1 (2026-12-30, chủ dự án: sửa spec theo số đo)
+
+- US4, FR-015: lọc khóa chính kiểu số qua GraphQL trả `GRAPHQL_VALIDATION`, không phải `INVALID_QUERY`. Câu trả lời của câu 5
+  ở trên giữ nguyên chữ lúc hỏi.
+- US4 kịch bản 5: biến không truyền trả `INVALID_QUERY` như `_eq`, không phải bỏ qua điều kiện.
 
 ## Success Criteria *(mandatory)*
 

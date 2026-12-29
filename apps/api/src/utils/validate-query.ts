@@ -101,6 +101,9 @@ function validateFilter(filter: Filter) {
 					break;
 				case '_eq':
 				case '_neq':
+				case '_ieq': // Backoffice (spec 044, D-250): from DR 12 PR 28350, also the next two
+				case '_nieq':
+				case '_nicontains':
 				case '_contains':
 				case '_ncontains':
 				case '_starts_with':
