@@ -588,7 +588,11 @@ async function backofficeFlowsUi(p: Page, ids: { all: string; log: string; trigg
 	await p.waitForLoadState('networkidle');
 	titles.push(await h1());
 	const panels = await p.evaluate(readPanels, read);
+	// The number of logs loads when the panel opens.
+	const counted = p.waitForResponse((r) => r.url().includes('/revisions'));
 	await openSidebar(p);
+	await counted;
+	await p.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve))));
 	const sections = (await p.locator('#sidebar h3').allTextContents())
 		.map((t) => t.replace(/expand_more|[a-z_]+(?=[A-Z])/g, '').trim())
 		.map(SECTIONS);
