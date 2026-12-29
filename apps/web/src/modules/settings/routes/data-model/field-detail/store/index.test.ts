@@ -558,6 +558,14 @@ describe('type change of an existing field (spec 041)', () => {
 		expect(store.pendingTypeChange).toMatchObject({ lengthTo: 500, loss: null, group: null });
 	});
 
+	it('a length typed before GET /fields/:collection/:field answers is still a change', async () => {
+		const store = useFieldDetailStore();
+		const opened = store.startEditing('articles', 'code');
+		store.update({ field: { schema: { max_length: '100' as never } } });
+		await opened;
+		expect(store.pendingTypeChange).toMatchObject({ lengthFrom: 255, lengthTo: 100, loss: 'truncate' });
+	});
+
 	it('save sends the payload of typeChangePayload, then reads the fields and the indexes again', async () => {
 		const store = await edit({ field: { type: 'integer', meta: { note: 'n' } } });
 		await store.save();

@@ -141,19 +141,18 @@ export const useFieldDetailStore = defineStore('fieldDetailStore', {
 					);
 					const fetchedFieldMeta = response?.meta;
 
-					this.$patch({
-						field: {
-							meta: {
-								...(fetchedFieldMeta?.note ? { note: fetchedFieldMeta.note } : {}),
-								...(fetchedFieldMeta?.options ? { options: fetchedFieldMeta.options } : {}),
-								...(fetchedFieldMeta?.display_options ? { display_options: fetchedFieldMeta.display_options } : {}),
-								...(fetchedFieldMeta?.validation_message
-									? { validation_message: fetchedFieldMeta.validation_message }
-									: {}),
-							},
-						},
-					});
-					this.originalField = cloneDeep(this.field);
+					const meta = {
+						...(fetchedFieldMeta?.note ? { note: fetchedFieldMeta.note } : {}),
+						...(fetchedFieldMeta?.options ? { options: fetchedFieldMeta.options } : {}),
+						...(fetchedFieldMeta?.display_options ? { display_options: fetchedFieldMeta.display_options } : {}),
+						...(fetchedFieldMeta?.validation_message
+							? { validation_message: fetchedFieldMeta.validation_message }
+							: {}),
+					};
+
+					// Backoffice (spec 041): only the raw meta goes to the original; a copy of `field` here would hold what the
+					// admin typed before the answer, and that change would not be saved.
+					this.$patch({ field: { meta }, originalField: { meta: cloneDeep(meta) } });
 				} finally {
 					this.loading = false;
 				}
