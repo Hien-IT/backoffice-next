@@ -276,7 +276,7 @@ catalog:
   '@rollup/plugin-node-resolve': 16.0.3
   chokidar: 5.0.0
   node-machine-id: 1.1.12
-  tar: 8.0.5 # security patch: Directus pins 7.5.8; 8.0.0 fixes the symlink GHSAs of 2026-12 (no fix in 7.x), same extract() options
+  tar: 8.1.12 # security patch: Directus pins 7.5.8; 8.0.0 fixes the symlink GHSAs of 2026-12 (no fix in 7.x), 8.1.6 those of 2026-12-29, same extract() options
   glob-to-regexp: 0.4.1
   '@types/glob-to-regexp': 0.4.4
   '@directus/composables': 11.4.1
