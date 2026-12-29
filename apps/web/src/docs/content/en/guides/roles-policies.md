@@ -28,9 +28,13 @@ users. A user can also be given policies directly.
 The **Import** and **Export** columns of the permissions table only exist in Backoffice: see
 [Import and Export Permissions](/docs/guides/import-export-permissions).
 
-The **Public** policy applies to users who are not signed in. Its page shows a warning above the form. A save that adds
-or changes a permission on a system collection asks first: the dialog lists the collections and actions, and warns when
-a read has no filter.
+The **App Access** flag lets users read only the project settings the app needs, such as the name, logo, color and
+default language; asking for another setting through the API returns `403`. To let a policy read more, click the
+**Read** cell in the `backoffice_settings` row of the permissions table and choose **All Access** or **Use Custom**.
+
+The **Public** role applies to users who are not signed in. The page of every policy attached to this role shows a
+warning above the form. A save that adds or changes a permission on a system collection, on the page of the policy or of
+the Public role, asks first: the dialog lists the collections and actions, and warns when a read has no filter.
 
 > [!NOTE] The last admin policy cannot be deleted; Backoffice always keeps at least one admin.
 

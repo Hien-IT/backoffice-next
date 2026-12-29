@@ -14,7 +14,8 @@ Flows to Inactive** (block icon) in the page header. Each button shows only when
 
 1. Click the **+** button and set a name and an icon.
 2. Choose the trigger type: event, schedule (a cron expression), webhook, manual, or called from another flow; fill in
-   the options of that type (for example the collection and the event type).
+   the options of that type (for example the collection and the event type). A manual flow runs only for a signed-in
+   caller; to let people who are not signed in start a flow, choose webhook: anyone with the URL can call it.
 3. Save to open the flow's canvas.
 
 ## Adding steps
@@ -27,9 +28,19 @@ Flows to Inactive** (block icon) in the page header. Each button shows only when
 
 ![Canvas of the Low Stock Alert flow: triggered when a product is updated, the Check Stock step, then the Write Log step](./images/flows-1.png)
 
+A step that creates, updates or deletes data in a system collection, such as users, follows the same rules as the API: a
+password must meet the [password policy](/docs/guides/users#password-policies) and an email address must be valid. When
+a step is refused, the flow takes the failure path.
+
 ## Viewing logs
 
-The right sidebar of a flow has a logs section: each run records the input and output data of every step.
+The right sidebar of a flow has a logs section: each run records the input and output data of every step. The log masks
+common secrets: `password`, `token` and `credentials` in the payload and the body, the `Authorization` and `Cookie`
+headers, and the `access_token` parameter.
+
+> [!WARNING] A secret with another name, such as `api_key`, is stored in the log as it is. So are the headers and the
+> body you type in the **Webhook / Request URL** step. Put secrets in environment variables and read them through
+> `$env`: the log masks the values of these variables.
 
 > [!NOTE] The send email operation runs all its steps but sends no mail: Backoffice writes the content to the server
 > log.

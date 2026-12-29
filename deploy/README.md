@@ -20,6 +20,7 @@ Docker Hub. Muốn push thì đăng nhập (`docker login`) rồi đặt `INPUT_
 (D-134).
 
 Mục lục: [Thay image Directus bằng Backoffice](#thay-image-directus-bằng-backoffice) ·
+[Cập nhật lên image 2026-12-29](#cập-nhật-lên-image-2026-12-29-d-254d-272) ·
 [CSP của app quản trị](#csp-của-app-quản-trị) · [Máy dev](#máy-dev-deploycompose) ·
 [Env Directus bắt buộc](#env-directus-bắt-buộc-khi-chạy-nhiều-instance) · [Tắt máy an toàn](#tắt-máy-an-toàn) ·
 [Chạy cạnh Directus: hai domain](#chạy-cạnh-directus-hai-domain) · [Kubernetes](#kubernetes-deployhelmbackoffice) ·
@@ -54,6 +55,32 @@ Giới hạn (FR-024):
   [Extensions](#extensions-spec-020).
 - `SERVE_APP=true` chỉ gây một dòng cảnh báo: app quản trị chạy ở image web. Các biến `PM2_*` không có tác dụng (không
   phải biến của Directus, chỉ PM2 trong image Directus đọc): muốn thêm tiến trình thì tăng số replica.
+
+## Cập nhật lên image 2026-12-29 (D-254..D-272)
+
+Image build từ commit `5b231227` (2026-12-29) hoặc mới hơn siết một số luật của API. Đợt này không có migration hay biến
+môi trường mới, và Directus chạy cạnh không phải đổi gì. Trước khi cập nhật, xem các điểm sau, vì flow, tích hợp hoặc
+quyền đang dùng có thể chạy khác:
+
+- **Flow chạy tay** (`/flows/trigger/<id>`) trả `403` khi người gọi chưa đăng nhập (D-256). Trang công khai đang gọi
+  flow chạy tay thì đổi trigger sang webhook.
+- **Bước `item-update`, `item-delete`** không có khóa và không có `query` thì không làm gì (D-263). Flow cần sửa hoặc
+  xóa mọi item thì đặt `query` là `{ "limit": -1 }`.
+- **Bước ghi dữ liệu trên collection hệ thống** theo luật của API (D-264). Ví dụ flow tạo user với mật khẩu không đạt
+  password policy hoặc email không hợp lệ thì đi theo nhánh lỗi.
+- **Quyền và filter có `_some`, `_none`** với từ hai điều kiện áp đủ mọi điều kiện (D-270). User có thể thấy và sửa được
+  ít item hơn trước: kiểm lại các policy dùng hai toán tử này.
+- **`GET /settings`**: user không phải admin chỉ đọc được các field app cần, hỏi field khác trả `403` (D-262). Tích hợp
+  cần field khác thì thêm quyền Read trên `directus_settings`. Policy có app access tạo trước bản này vẫn giữ dòng đọc
+  mọi field của `directus_settings`; sửa hoặc xóa dòng đó nếu không muốn.
+- **`/utils/hash/generate`, `/utils/hash/verify`** cần đăng nhập (D-254).
+- **GraphQL**: số field sau khi mở hết các fragment tối đa bằng `GRAPHQL_QUERY_TOKEN_LIMIT`; đăng nhập và các mutation
+  mở cho người chưa đăng nhập mỗi tên một lần trong một request (D-255). Vượt thì trả `400`.
+- **`/assets`**: ảnh kết quả có quá `ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION` bình phương điểm ảnh trả `400` (D-259). Ảnh
+  của file có tên tự đặt trên storage được tạo lại dưới tên mới (D-272); ảnh tên cũ ở lại tới khi file được xóa, đổi tên
+  hoặc thay nội dung. Xóa file đó qua Directus để lại ảnh do Backoffice tạo, chỉ tốn chỗ.
+
+Các thay đổi nhỏ hơn: bảng "Khác biệt so với Directus" trong `specs/*/spec.md`, tìm theo mã D.
 
 ## CSP của app quản trị
 

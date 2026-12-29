@@ -28,9 +28,13 @@ cũng có thể được gắn chính sách trực tiếp.
 Hai cột **Import** và **Export** của bảng quyền chỉ có ở Backoffice: xem
 [Quyền import, export theo chính sách](/docs/guides/import-export-permissions).
 
-Chính sách **Công khai** áp dụng cho người dùng chưa đăng nhập. Trang của nó có cảnh báo ở đầu form. Khi lưu một quyền mới
-hoặc đã sửa trên collection hệ thống, Backoffice hỏi lại trước: hộp xác nhận liệt kê các collection và thao tác, và cảnh
-báo khi có quyền đọc không bộ lọc.
+Cờ **Truy cập ứng dụng** chỉ cho đọc những cài đặt dự án mà app cần, như tên, logo, màu và ngôn ngữ mặc định; hỏi cài
+đặt khác qua API thì nhận lỗi `403`. Để một chính sách đọc được nhiều hơn, bấm ô **Đọc** ở dòng `backoffice_settings`
+của bảng quyền rồi chọn **Toàn quyền** hoặc **Chọn lọc**.
+
+Vai trò **Công khai** áp dụng cho người dùng chưa đăng nhập. Trang của mỗi chính sách gắn với vai trò này có cảnh báo ở
+đầu form. Khi lưu một quyền mới hoặc đã sửa trên collection hệ thống, ở trang của chính sách hay của vai trò Công khai,
+Backoffice hỏi lại trước: hộp xác nhận liệt kê các collection và thao tác, và cảnh báo khi có quyền đọc không bộ lọc.
 
 > [!NOTE]
 > Không xóa được chính sách admin cuối cùng; Backoffice luôn giữ ít nhất một admin.

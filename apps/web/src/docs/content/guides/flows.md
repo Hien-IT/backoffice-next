@@ -14,7 +14,8 @@ flow đã chọn** (biểu tượng cấm) ở đầu trang. Mỗi nút chỉ hi
 
 1. Bấm nút **+**, đặt tên và icon.
 2. Chọn kiểu kích hoạt: sự kiện, lịch (biểu thức cron), webhook, chạy tay, hoặc gọi từ flow khác; điền tùy chọn của
-   kiểu đó (ví dụ collection và loại sự kiện).
+   kiểu đó (ví dụ collection và loại sự kiện). Flow chạy tay chỉ chạy khi người gọi đã đăng nhập; để người chưa đăng
+   nhập kích hoạt được, chọn webhook: ai có URL đều gọi được.
 3. Lưu để mở canvas của flow.
 
 ## Thêm bước
@@ -27,9 +28,19 @@ flow đã chọn** (biểu tượng cấm) ở đầu trang. Mỗi nút chỉ hi
 
 ![Canvas của flow Cảnh báo hàng sắp hết: kích hoạt khi sửa sản phẩm, bước Kiểm tra tồn kho, rồi bước Ghi log](./images/flows-1.png)
 
+Bước tạo, cập nhật hoặc xóa dữ liệu trên collection hệ thống, ví dụ người dùng, theo cùng luật với API: mật khẩu phải
+đạt [password policy](/docs/guides/users#password-policy), email phải hợp lệ. Bước bị từ chối thì flow đi theo nhánh
+lỗi.
+
 ## Xem log
 
-Thanh bên phải của flow có mục log: mỗi lần chạy ghi dữ liệu vào, ra của từng bước.
+Thanh bên phải của flow có mục log: mỗi lần chạy ghi dữ liệu vào, ra của từng bước. Log che các bí mật thường
+gặp: `password`, `token`, `credentials` trong payload và body, header `Authorization`, `Cookie` và tham số
+`access_token`.
+
+> [!WARNING]
+> Bí mật mang tên khác, ví dụ `api_key`, được lưu nguyên trong log. Header và nội dung bạn gõ ở bước
+> **Webhook / Gọi URL** cũng vậy. Đặt bí mật vào biến môi trường rồi lấy qua `$env`: log che giá trị của các biến này.
 
 > [!NOTE]
 > Operation gửi email chạy đủ các bước nhưng không gửi thư: Backoffice ghi nội dung vào log của máy chủ.

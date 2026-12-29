@@ -510,7 +510,7 @@ export const configTables: Record<string, ConfigTable[]> = {
 				),
 				v(
 					'IMPORT_IP_DENY_LIST',
-					'Các địa chỉ IP mà API không được gọi tới khi import file từ URL và khi đồng bộ môi trường. Danh sách cách nhau bằng dấu phẩy.',
+					'Các địa chỉ IP mà API không được gọi tới khi import file từ URL, khi đồng bộ môi trường, khi flow gọi một URL và khi extension trong sandbox gửi request. Danh sách cách nhau bằng dấu phẩy.',
 					'`0.0.0.0` chặn mọi địa chỉ của chính máy chủ. Thêm dải mạng nội bộ nếu không muốn admin gọi được vào đó.',
 				),
 			],

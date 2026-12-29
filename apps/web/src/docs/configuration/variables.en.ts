@@ -626,7 +626,7 @@ export const configTablesEn: Record<string, ConfigTable[]> = {
 				),
 				v(
 					'IMPORT_IP_DENY_LIST',
-					'IP addresses the API must not call when importing a file from a URL and during environment sync. Comma-separated list.',
+					'IP addresses the API must not call when importing a file from a URL, during environment sync, when a flow requests a URL and when a sandboxed extension sends a request. Comma-separated list.',
 					'`0.0.0.0` blocks every address of the server itself. Add internal network ranges if admins must not reach them.',
 				),
 			],
