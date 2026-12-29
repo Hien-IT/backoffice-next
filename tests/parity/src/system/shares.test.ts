@@ -17,7 +17,18 @@ import {
 	createUserCollection,
 	type TestUser,
 } from '../permissions/fixtures.js';
-import { admin, call, comparable, jwtPayload, same, snap, systemEffects, verifyHashAt, warnLines } from './helpers.js';
+import {
+	admin,
+	call,
+	comparable,
+	jwtPayload,
+	same,
+	snap,
+	systemEffects,
+	verifyHashAt,
+	warnLines,
+	warnLinesAfter,
+} from './helpers.js';
 
 const run = Math.random().toString(16).slice(2, 10);
 const POSTS = `parity_sh_${run}`;
@@ -348,7 +359,7 @@ describe('POST /shares/invite (FR-044, D-36)', () => {
 			},
 			{ sequential: true },
 		);
-		expect(warnLines('backoffice-api', 'share invitation') - before).toBe(2);
+		expect((await warnLinesAfter('backoffice-api', 'share invitation', before + 2)) - before).toBe(2);
 
 		await same({ method: 'POST', path: '/shares/invite', body: { share: id, emails: ['a@example.com'] } });
 		await same({

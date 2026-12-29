@@ -9,7 +9,7 @@ import { assertSameTranscripts, scenario } from '../auth/scenario.js';
 import { appRequest } from '../directus-api.js';
 import { cleanupFlows, runRows, seedFlow, settled, until } from '../flows/helpers.js';
 import { attachPolicy, cleanup, createPolicy, createUser, type TestUser } from '../permissions/fixtures.js';
-import { admin, call, comparable, same, snap, systemEffects, warnLines } from './helpers.js';
+import { admin, call, comparable, same, snap, systemEffects, warnLines, warnLinesAfter } from './helpers.js';
 
 const MAIL_WARNING = 'mail sending is out of scope; notification';
 const full = process.env['PARITY_SUITE'] !== 'reduced';
@@ -115,7 +115,8 @@ describe('writes as scenarios', () => {
 				body: { status: 'archived' },
 			});
 			const deleted = await call(ctx, { method: 'DELETE', path: '/notifications', headers: await admin(), body: keys });
-			if (ctx.app === 'backoffice') warnings = warnLines('backoffice-api', MAIL_WARNING) - before;
+			if (ctx.app === 'backoffice')
+				warnings = (await warnLinesAfter('backoffice-api', MAIL_WARNING, before + 2)) - before;
 
 			return {
 				created: result.map((res) => snap(res, '/notifications', strings)),

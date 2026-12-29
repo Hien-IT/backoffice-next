@@ -136,6 +136,20 @@ export function warnLines(service: string, needle: string): number {
 		.filter((line) => line.includes(needle)).length;
 }
 
+/**
+ * warnLines() after a step that should bring the log to `expected` lines. Docker writes a line a moment after the
+ * response (CI run 52562732490 read 0 of 2), so this waits for them for up to 5 s. Too few lines still fail the test,
+ * and the last read, a moment later, also sees a line too many (`expected` may be the count before the step).
+ */
+export async function warnLinesAfter(service: string, needle: string, expected: number): Promise<number> {
+	const wait = () => new Promise((resolve) => setTimeout(resolve, 250));
+	const end = Date.now() + 5_000;
+
+	while (warnLines(service, needle) < expected && Date.now() < end) await wait();
+	await wait();
+	return warnLines(service, needle);
+}
+
 let setup: Knex | undefined;
 
 /** The own Postgres of the setup pair (profile `setup`, research R11). */

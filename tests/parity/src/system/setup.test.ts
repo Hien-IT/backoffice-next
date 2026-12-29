@@ -7,7 +7,7 @@ import { registryPort } from '../config.js';
 import { getDbsToTest } from '../get-dbs-to-test.js';
 import { capture } from '../parity.js';
 import { profileUrls } from '../profiles.js';
-import { closeSetupDb, comparable, setupDb, warnLines } from './helpers.js';
+import { closeSetupDb, comparable, setupDb, warnLines, warnLinesAfter } from './helpers.js';
 
 type App = 'directus' | 'backoffice';
 
@@ -133,7 +133,9 @@ describe.skipIf(!enabled)('POST /server/setup on the setup pair (own Postgres)',
 		expect((transcripts.directus as any).res.status).toBe(204);
 		expect((transcripts.directus as any).logins).toEqual([200, 200]);
 		expect(reports).toEqual({ directus: 1, backoffice: 0 });
-		expect(warnLines('backoffice-api-setup', 'owner report is out of scope')).toBe(warnings + 1);
+		expect(await warnLinesAfter('backoffice-api-setup', 'owner report is out of scope', warnings + 1)).toBe(
+			warnings + 1,
+		);
 	});
 
 	it('a second setup is refused (403) at both apps', async () => {

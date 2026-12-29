@@ -24,6 +24,7 @@ import {
 	sameGql,
 	seedGraphqlModel,
 	warnLines,
+	warnLinesAfter,
 } from './helpers.js';
 
 const run = Math.random().toString(16).slice(2, 8);
@@ -271,7 +272,8 @@ describe('authentication (US3.2, FR-032)', () => {
 			expect([reset.status, invite.status]).toEqual([200, 200]);
 			expect(data(reset)).toEqual({ auth_password_request: true });
 			expect(data(invite)).toEqual({ users_invite: true });
-			expect(warnLines('backoffice-api', needle) - before).toBe(app === 'backoffice' ? 2 : 0);
+			const added = app === 'backoffice' ? 2 : 0;
+			expect((await warnLinesAfter('backoffice-api', needle, before + added)) - before).toBe(added);
 		}
 
 		await hostDb()('directus_users').where('email', 'like', `gql-inv-%-${run}@example.com`).delete();

@@ -19,7 +19,7 @@ import {
 	uniqueName,
 } from '../permissions/fixtures.js';
 
-export { comparable, warnLines } from '../system/helpers.js';
+export { comparable, warnLines, warnLinesAfter } from '../system/helpers.js';
 
 export type Scope = 'items' | 'system';
 

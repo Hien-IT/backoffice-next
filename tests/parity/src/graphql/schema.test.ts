@@ -34,6 +34,7 @@ import {
 	sdlByField,
 	seedGraphqlModel,
 	warnLines,
+	warnLinesAfter,
 } from './helpers.js';
 
 const suite = process.env['PARITY_SUITE'] ?? 'full';
@@ -215,7 +216,7 @@ describe('names GraphQL cannot use (US4.6, FR-046)', () => {
 			await createUserCollection(bad, [{ field: 'name', type: 'string' }]);
 			await sameGql('items', INTROSPECTION, { token: admin });
 
-			expect(warnLines('backoffice-api', warning)).toBeGreaterThan(before);
+			expect(await warnLinesAfter('backoffice-api', warning, before + 1)).toBeGreaterThan(before);
 		},
 	);
 

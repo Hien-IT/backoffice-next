@@ -10,7 +10,7 @@ import { registryPort } from '../config.js';
 import { type AppName, appRequest } from '../directus-api.js';
 import { capture } from '../parity.js';
 import { attachPolicy, cleanup, createPolicy, createUser, type TestUser } from '../permissions/fixtures.js';
-import { admin, call, comparable, same, snap, warnLines } from './helpers.js';
+import { admin, call, comparable, same, snap, warnLines, warnLinesAfter } from './helpers.js';
 
 const OWNER_FIELDS = ['project_owner', 'project_usage', 'org_name', 'product_updates', 'project_status'];
 
@@ -195,7 +195,7 @@ describe('POST /settings/owner (FR-012, D-38)', () => {
 		assertSameTranscripts(transcripts, 'POST /settings/owner');
 		expect(transcripts.backoffice.row).toMatchObject({ project_owner: 'owner@example.com', project_status: null });
 		expect(reports).toEqual({ directus: 1, backoffice: 0 });
-		expect(warnLines('backoffice-api', 'owner report is out of scope')).toBe(warnings + 1);
+		expect(await warnLinesAfter('backoffice-api', 'owner report is out of scope', warnings + 1)).toBe(warnings + 1);
 	});
 
 	it('a user without update permission on directus_settings: same error', async () => {
