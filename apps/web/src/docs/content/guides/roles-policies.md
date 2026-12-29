@@ -28,6 +28,9 @@ cũng có thể được gắn chính sách trực tiếp.
 Hai cột **Import** và **Export** của bảng quyền chỉ có ở Backoffice: xem
 [Quyền import, export theo chính sách](/docs/guides/import-export-permissions).
 
+Bộ lọc dòng của quyền đọc, cập nhật và xóa không nhận ba phép so sánh
+[không phân biệt hoa thường](/docs/guides/content#loc-khong-phan-biet-hoa-thuong); lưu qua API thì bị từ chối.
+
 Cờ **Truy cập ứng dụng** chỉ cho đọc những cài đặt dự án mà app cần, như tên, logo, màu và ngôn ngữ mặc định; hỏi cài
 đặt khác qua API thì nhận lỗi `403`. Để một chính sách đọc được nhiều hơn, bấm ô **Đọc** ở dòng `backoffice_settings`
 của bảng quyền rồi chọn **Toàn quyền** hoặc **Chọn lọc**.

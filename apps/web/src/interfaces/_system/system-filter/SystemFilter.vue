@@ -54,6 +54,8 @@ interface Props {
 	includeJsonPath?: boolean;
 	/** Backoffice (spec 028, D-206): the value control offers a field of the same type group (Content page only). */
 	includeFieldCompare?: boolean;
+	/** Backoffice (spec 044, D-250.2): leave the case-insensitive operators out (row filter of a permission). */
+	excludeInsensitive?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -71,6 +73,7 @@ const props = withDefaults(defineProps<Props>(), {
 	rawFieldNames: false,
 	includeJsonPath: false,
 	includeFieldCompare: false,
+	excludeInsensitive: false,
 });
 
 const emit = defineEmits<{ input: [value: Filter | null] }>();
@@ -256,6 +259,7 @@ const POPOVER =
 				:variable-input-enabled="rawEditorEnabled"
 				:include-json-path="includeJsonPath"
 				:include-field-compare="includeFieldCompare"
+				:exclude-insensitive="excludeInsensitive"
 				@remove-node="removeNode($event)"
 				@change="emitValue"
 			/>

@@ -31,3 +31,17 @@ describe('joiValidationErrorItemToErrorExtensions', () => {
 		expect(() => joiValidationErrorItemToErrorExtensions({ path: ['a'], type: 'any.unknown' })).toThrow();
 	});
 });
+
+// Backoffice (spec 044): the errors of the case-insensitive operators, as libs/validation maps them.
+test.each([
+	['string.ieq', { valid: 'VN' }, { type: 'ieq', valid: 'VN' }],
+	['string.nieq', { invalid: 'VN' }, { type: 'nieq', invalid: 'VN' }],
+	['string.nicontains', { substring: 'x' }, { type: 'nicontains', substring: 'x' }],
+	['string.icontains', { substring: 'x' }, { type: 'contains', substring: 'x' }],
+])('maps %s', (type, context, expected) => {
+	expect(joiValidationErrorItemToErrorExtensions({ path: ['field'], type, context })).toEqual({
+		field: 'field',
+		path: [],
+		...expected,
+	});
+});

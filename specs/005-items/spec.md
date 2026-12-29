@@ -382,7 +382,7 @@ chạy proxy trỏ mọi route về Directus.
   và `PATCH /:collection/:pk` → `404 ROUTE_NOT_FOUND` với `path`; các route khác không có nhánh riêng.
 - **FR-004**: Query và payload trên `/items` PHẢI hỗ trợ đủ như FR-040 của 004 (engine dùng chung, không port lại):
   `fields` (wildcard, lồng m2o, o2m, m2m, m2a, alias, hàm; từ 2026-11-03 wildcard bỏ field ẩn của collection người dùng trừ field quan hệ và field hệ thống, D-209), `filter` (mọi toán tử, `_some`, `_none`, hàm ngày giờ, qua
-  quan hệ, biến động), `search`, `sort`, `limit`, `offset`, `page`, `meta`, `aggregate`, `groupBy`, `deep`, `alias`,
+  quan hệ, biến động; 044: thêm `_ieq`, `_nieq`, `_nicontains` ở field chuỗi, D-250), `search`, `sort`, `limit`, `offset`, `page`, `meta`, `aggregate`, `groupBy`, `deep`, `alias`,
   `backlink`, `export` (FR-020); ghi lồng mọi loại quan hệ; special field. Query `version`, `versionRaw` giữ D-09.6 tới
   008: Directus chỉ dùng `version` khác `main` ở `readOne` (`GET /:collection/:pk`) và `readSingleton`
   (`GET /<singleton>`), trả item theo bản lưu hoặc `403 FORBIDDEN` khi không có bản đó (`utils/versioning/handle-version.ts`);

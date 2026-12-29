@@ -170,3 +170,17 @@ describe('the chip of a $FIELD value', () => {
 		expect((wrapper.get('input').element as HTMLInputElement).value).toBe('$FIELD(id)');
 	});
 });
+
+// Spec 044 (contracts/web.md §3): the text input of `_icontains`, also when the field has choices (status).
+test.each(['_ieq', '_nieq', '_nicontains'])('%s has a text input and no field picker', async (operator) => {
+	for (const field of ['title', 'status']) {
+		const s = setup({ [field]: { [operator]: 'Abc' } });
+		const input = s.wrapper.find<HTMLInputElement>('input[type="text"]');
+
+		expect(input.element.value, field).toBe('Abc');
+		expect(s.wrapper.findAll('button'), field).toHaveLength(0);
+
+		await input.setValue('def');
+		expect(s.last()).toEqual({ [field]: { [operator]: 'def' } });
+	}
+});

@@ -321,7 +321,7 @@ Làm theo thứ tự. Mỗi dòng là một lần `/speckit.specify`.
 | 041 | Đổi kiểu dữ liệu và độ dài của field đã có trên giao diện Data Model (danh sách cặp kiểu theo vendor, tự tạo lại index); chỉ Backoffice (lượt 1 parity và lượt 2 web xong 2026-12-15, CI 49481380837; còn ảnh docs:shots, kiểm tay, converge) | 006, 016, 030, 032, 033 | FE |
 | 042 | Custom API: endpoint do admin định nghĩa bằng SQL có tham số (GET, POST, PATCH dưới `/api`, nhiều bước trong một transaction, bảng backoffice_endpoints, có trong Environment Sync); chỉ Backoffice (ba lượt implement 2026-12-19: be70b264 API đọc, 4ed1b4c6 API ghi và sync, lượt 3 web và docs; recipe Q-60) | 003, 004, 016, 020, 021, 022, 032, 033, 037 | BE, FE |
 | 043 | Ba layout riêng của Backoffice cho Content: Tree, Timeline, Spreadsheet (không đổi API, DB; preset dùng chung với Directus); chỉ Backoffice (ba lượt viết xong: Tree 2026-12-23, Timeline và Spreadsheet 2026-12-24) | 013, 014, 018, 020, 022, 025, 030, 033 | FE |
-| 044 | Ba toán tử filter không phân biệt hoa thường `_ieq`, `_nieq`, `_nicontains` (/items, /graphql, bộ lọc của Content; không DDL); theo Directus 12 (soạn 2026-12-29, chủ dự án chọn làm, chưa chạy specify; D-250) | 004, 005, 011, 014, 023, 028, 033 | BE, FE |
+| 044 | Ba toán tử filter không phân biệt hoa thường `_ieq`, `_nieq`, `_nicontains` (/items, /graphql, mọi bộ lọc của app, validation và condition; không DDL); theo Directus 12 (hai lượt viết xong 2026-12-30; D-250..D-250.5) | 004, 005, 011, 014, 023, 028, 033 | BE, FE |
 | 045 | Danh sách Flows: nhân bản flow, ô tìm kiếm, tên flow dịch được bằng `$t:` (chỉ web, không DDL, không đổi API); theo Directus 12 (soạn 2026-12-29, chủ dự án chọn làm, chưa chạy specify; D-251, recipe Q-66) | 017, 033 | FE |
 | 046 | Hành động mặc định của nút Save ở trang item (cột `directus_settings.bo_default_save_action`, migration riêng của Backoffice); theo Directus 12 (soạn 2026-12-29, chủ dự án chọn làm, chưa chạy specify; chủ dự án chốt cùng ngày: cài đặt cho cả dự án; D-252, recipe Q-67) | 014, 016, 021, 022, 032, 033 | BE, FE |
 
@@ -371,7 +371,7 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
   D-245 (biến Insights tách theo dashboard, spec 018, chủ dự án 2026-12-24) và D-246 (claim `enforce_tfa` theo mọi
   policy của user, spec 003, chủ dự án 2026-12-29); mã D kế tiếp là D-247, recipe kế tiếp Q-66.
 - **Feature 044–046** soạn ngày 2026-12-29 từ lần rà Directus 12.0.0–12.8.0 cùng ngày: chủ dự án chọn ba trong năm đề
-  xuất (số 1, 4, 5) và tự chạy lệnh; chưa chạy lệnh nào. Ba feature độc lập (API filter và web; chỉ web; migration và
+  xuất (số 1, 4, 5) và tự chạy lệnh; 044 viết xong hai lượt 2026-12-30, 045 và 046 chưa chạy lệnh nào. Ba feature độc lập (API filter và web; chỉ web; migration và
   web), làm theo thứ tự nào cũng được. Hành vi đọc từ PR của Directus 12 (28350; 28206 và 27472; 27993), viết lại,
   không chép code vì Directus 12 dùng giấy phép khác. Mã D: 044 = D-250, 045 = D-251, 046 = D-252 (D-246 là mã cuối
   trong repo ngày 2026-12-29; D-247, D-248, D-249 do một session khác giữ cho các bản vá bảo mật chưa vào repo). Recipe:

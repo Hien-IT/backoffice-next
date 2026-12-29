@@ -45,6 +45,8 @@ const fields = computed<DeepPartial<Field>[]>(() => [
 			options: {
 				collectionName: props.permission.collection,
 				rawFieldNames: true,
+				// Spec 044 (D-250.2): the API refuses the case-insensitive operators here, not in the import and export rules.
+				excludeInsensitive: !['import', 'export'].includes(props.permission.action),
 			},
 		},
 	},

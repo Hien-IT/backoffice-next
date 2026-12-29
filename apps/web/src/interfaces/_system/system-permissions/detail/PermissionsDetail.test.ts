@@ -6,7 +6,7 @@
 import type { Permission } from '@directus/types';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { replaceQueue } from '../../../../api/sdk.ts';
 import BoCheckboxTree from '../../../../components/BoCheckboxTree.vue';
 import BoTabs from '../../../../components/BoTabs.vue';
@@ -318,5 +318,44 @@ describe('import and export (backoffice_permissions)', () => {
 		saveButton().click();
 		await flushPromises();
 		expect(wrapper.emitted('input')).toEqual([[{ ...EXPORT, id: 7, fields: ['*'], options: { formats: ['csv'] } }]]);
+	});
+});
+
+// Spec 044 (D-250.2, FR-020): the API refuses the case-insensitive operators in the row filter of the DR actions only.
+describe('case-insensitive operators in the rule tabs (spec 044)', () => {
+	const open = async (action: string, backoffice = false) =>
+		render({
+			backoffice,
+			permissionKey: '+',
+			edits: {
+				policy: 'p1',
+				collection: 'bo_std',
+				action,
+				fields: null,
+				permissions: null,
+				validation: null,
+				presets: null,
+			},
+		});
+
+	const excluded = async (wrapper: Awaited<ReturnType<typeof render>>) => {
+		await vi.waitFor(() => expect(wrapper.findComponent({ name: 'SystemFilter' }).exists()).toBe(true));
+		return wrapper.findComponent({ name: 'SystemFilter' }).props('excludeInsensitive');
+	};
+
+	test.each([
+		['read', false, true],
+		['update', false, true],
+		['delete', false, true],
+		['import', true, false],
+		['export', true, false],
+	] as const)('%s: the item rule tab', async (action, backoffice, expected) => {
+		expect(await excluded(await open(action, backoffice))).toBe(expected);
+	});
+
+	test('create: the validation tab offers them (create has no item rule)', async () => {
+		const wrapper = await open('create');
+		wrapper.findComponent(BoTabs).vm.$emit('update:modelValue', 'validation');
+		expect(await excluded(wrapper)).toBe(false);
 	});
 });

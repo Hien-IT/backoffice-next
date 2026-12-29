@@ -100,6 +100,13 @@ export default {
 	field_compare_with: 'So với {field}',
 	field_compare_value: 'Nhập giá trị',
 	field_compare_missing: 'Không có field {field}',
+	// Spec 044 (contracts/web.md §5, approved 2026-12-30): joined to operators.* and validationError.* on load.
+	operator_ieq: 'Bằng (không phân biệt hoa thường)',
+	operator_nieq: 'Không bằng (không phân biệt hoa thường)',
+	operator_nicontains: 'Không chứa (không phân biệt hoa thường)',
+	validation_error_ieq: 'Dữ liệu phải là {valid} (không phân biệt hoa thường)',
+	validation_error_nieq: 'Dữ liệu không thể là {invalid} (không phân biệt hoa thường)',
+	validation_error_nicontains: 'Dữ liệu không thể chứa {substring} (không phân biệt hoa thường)',
 	// Spec 025 (D-189.3): the import and export columns of the permission matrix, the Formats tab of their drawer and
 	// the hint of a cell whose bo_show_* toggle is off.
 	import: 'Import',

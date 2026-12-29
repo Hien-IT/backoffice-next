@@ -21,6 +21,8 @@ Admin đặt quyền. Admin luôn import và export được.
 
 - Mỗi chính sách giữ bộ lọc, trường và định dạng của riêng nó. Một dòng import hợp lệ khi khớp trọn một quy tắc; một
   file import có dòng nằm ngoài bộ lọc hay có cột ngoài các trường được phép bị từ chối cả file.
+- Bộ lọc dòng ở hai quyền này dùng được cả ba phép so sánh
+  [không phân biệt hoa thường](/docs/guides/content#loc-khong-phan-biet-hoa-thuong).
 - Export chỉ trả các dòng và trường người đó vừa được đọc vừa được export.
 - Nếu admin đã [tắt Import hay Export của collection](/docs/guides/collection-toggles) thì không ai làm được, dù có
   quyền.

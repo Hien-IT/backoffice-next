@@ -426,6 +426,19 @@ pool và không sửa Deployment Directus.
 (D-184); ở domain Backoffice mọi request tới BE (spec 026). Bookmark có json path lưu trong `directus_presets` dùng
 chung; Directus app mở bookmark đó cũng nhận 403 (D-184.1).
 
+**Ba toán tử lọc không phân biệt hoa thường (spec 044).** Chỉ Backoffice có `_ieq`, `_nieq`, `_nicontains`. Khi Directus
+11.17.4 chạy cùng DB:
+
+- Bộ lọc đã lưu (bookmark, preset, panel Insights, tùy chọn của interface) có một trong ba toán tử: Directus app gửi bộ
+  lọc đó và nhận 400 (D-250, D-250.1). Muốn dùng ở cả hai app thì chọn toán tử khác.
+- Validation của field và của permission, condition của field, bước Condition của flow và bộ lọc email khi đăng ký:
+  Backoffice kiểm đúng, Directus bỏ qua ba toán tử (D-250.5). Giá trị trái luật vẫn ghi được qua Directus, bước Condition
+  luôn đi nhánh đúng, đăng ký qua Directus nhận mọi email. Luật cần có hiệu lực ở cả hai app thì không dùng ba toán tử.
+- Flow theo lịch: mỗi lượt chỉ một trong hai app chạy. Flow có bước đọc item dùng ba toán tử sẽ lỗi khi Directus nhận lượt
+  đó, và bước Condition có ba toán tử cho kết quả khác nhau tùy app nhận lượt.
+- Rule lọc item của permission: Backoffice từ chối khi lưu (D-250.2), vì Directus trả 400 cho mọi request đọc của policy
+  có rule như vậy.
+
 **Cài đặt tìm kiếm, Import, Export của collection chặn cả API (spec 024).** Tắt `bo_show_search`, `bo_show_import` hay
 `bo_show_export` (Settings > Data Model, card "Content: Search, Import, Export") thì API Backoffice trả 403 `FORBIDDEN`
 (câu của lỗi quyền collection) cho tìm kiếm, import, export trên collection đó, với mọi người gọi kể cả admin (D-188).

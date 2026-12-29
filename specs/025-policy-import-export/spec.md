@@ -283,7 +283,7 @@ schema.
 - **FR-016**: Import Use custom PHẢI hỗ trợ: bộ lọc dòng (mỗi dòng trong file phải thỏa), giới hạn field (cột được có
   trong file), định dạng được phép (tập con của `csv`, `json`). Một dòng vi phạm bộ lọc, hoặc file có cột ngoài giới
   hạn, thì cả file bị từ chối với 403 `FORBIDDEN`, không ghi item nào (import chạy trong một transaction như hiện nay;
-  clarify 2026-10-28, câu 1).
+  clarify 2026-10-28, câu 1). (044: bộ lọc dòng của import và export nhận cả `_ieq`, `_nieq`, `_nicontains`.)
 - **FR-017**: Không chọn định dạng nào trong Use custom nghĩa là mọi định dạng hệ thống hỗ trợ. Bản đầu `options` chỉ
   có định dạng file; cấu hình khác (số dòng tối đa, kích thước file...) không thuộc spec này và thêm sau theo FR-003
   (clarify 2026-10-28, câu 3).

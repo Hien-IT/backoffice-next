@@ -628,7 +628,7 @@ Directus app qua proxy (`tests/directus-app-e2e`) và app mới, so body ghi.
   Clarifications): cây `_and`/`_or` lồng, thêm điều kiện theo field (cây field `FieldList` chép `v-field-list`: nạp lười
   khi mở nút quan hệ, không giới hạn độ sâu, gồm collection hệ thống qua quan hệ như `directus_users`, hàm theo kiểu
   field `year`, `month`, `week`, `day`, `weekday`, `hour`, `minute`, `second`, `count`, loại `alias` không quan hệ và
-  `presentation`, chỉ field user đọc được), toán tử theo kiểu field (`operators.*`, danh sách theo `get-filter-operators-for-type`), ô giá trị theo kiểu (chuỗi,
+  `presentation`, chỉ field user đọc được), toán tử theo kiểu field (`operators.*`, danh sách theo `get-filter-operators-for-type`; 044: field chuỗi có thêm `ieq`, `nieq`, `nicontains` ở mọi bộ lọc, D-250.4), ô giá trị theo kiểu (chuỗi,
   số, ngày với `$NOW(...)`, boolean, chọn từ `choices`, quan hệ chọn item), biến `$CURRENT_USER`, `$CURRENT_ROLE`,
   `$CURRENT_POLICIES`, `$NOW` (menu), kéo đổi thứ tự điều kiện, xóa, chuyển `_and`↔`_or`; JSON phát ra trùng dạng
   Directus (SC-004). Cùng component dùng cho `DrawerCollection` (FR-029).

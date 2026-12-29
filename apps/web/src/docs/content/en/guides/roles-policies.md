@@ -28,6 +28,9 @@ users. A user can also be given policies directly.
 The **Import** and **Export** columns of the permissions table only exist in Backoffice: see
 [Import and Export Permissions](/docs/guides/import-export-permissions).
 
+The row filter of read, update and delete permissions does not accept the three
+[case-insensitive operators](/docs/guides/content#filtering-without-case); the API refuses to save them.
+
 The **App Access** flag lets users read only the project settings the app needs, such as the name, logo, color and
 default language; asking for another setting through the API returns `403`. To let a policy read more, click the
 **Read** cell in the `backoffice_settings` row of the permissions table and choose **All Access** or **Use Custom**.

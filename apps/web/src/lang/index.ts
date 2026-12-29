@@ -13,12 +13,28 @@ export const MISSING_KEY_WARNING = '[i18n] missing key:';
 
 const warnedKeys = new Set<string>();
 
+/**
+ * Backoffice (spec 044, research R9): the labels and error texts of the case-insensitive operators are flat overlay
+ * keys (the overlay is merged shallowly, a nested key would drop its neighbours); this joins them to `operators.*` and
+ * `validationError.*`, where the filter and the form read them.
+ */
+export function withInsensitiveLabels(messages: Record<string, any>): Record<string, any> {
+	const labels = (prefix: string) =>
+		Object.fromEntries(['ieq', 'nieq', 'nicontains'].map((name) => [name, messages[`${prefix}_${name}`]]));
+
+	return {
+		...messages,
+		operators: { ...messages['operators'], ...labels('operator') },
+		validationError: { ...messages['validationError'], ...labels('validation_error') },
+	};
+}
+
 export const i18n = createI18n({
 	legacy: false,
 	locale: FALLBACK_LANGUAGE,
 	fallbackLocale: FALLBACK_LANGUAGE,
 	messages: {
-		[FALLBACK_LANGUAGE]: { ...enUSBase, ...enUSOverlay },
+		[FALLBACK_LANGUAGE]: withInsensitiveLabels({ ...enUSBase, ...enUSOverlay }),
 	} as NonNullable<I18nOptions['messages']>,
 	// Backoffice: DR sets silentTranslationWarn (legacy mode only); falling back to en-US stays silent, a key
 	// missing from en-US as well warns once. vue-i18n calls `missing` for several locales of the chain per lookup.

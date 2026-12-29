@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import enUS from './overlay/en-US.ts';
 import viVN from './overlay/vi-VN.ts';
+import { withInsensitiveLabels } from './index.ts';
 import viVNCorrections from './corrections/vi-VN.ts';
 import viVNSupplement from './supplement/vi-VN.ts';
 import enUSBase from './translations/en-US.json';
@@ -128,5 +129,31 @@ test('040: the status_* strings and settings_status exist in both overlays and n
 		const keys = Object.keys(overlay).filter((key) => key.startsWith('status_') || key === 'settings_status');
 		expect(keys).toHaveLength(65);
 		for (const key of keys) expect(overlay[key]).not.toMatch(/directus/i);
+	}
+});
+
+// Spec 044 (contracts/web.md §5.1, §5.2, approved 2026-12-30): flat overlay keys, joined to the nested ones on load.
+test('044: withInsensitiveLabels adds the three operators to both languages and keeps the other keys', () => {
+	for (const [base, overlay, label, error] of [
+		[enUSBase, enUS, 'Equals (insensitive)', 'Value has to be {valid} (case-insensitive)'],
+		[viVNBase, viVN, 'Bằng (không phân biệt hoa thường)', 'Dữ liệu phải là {valid} (không phân biệt hoa thường)'],
+	] as [Record<string, any>, Record<string, string>, string, string][]) {
+		const messages = withInsensitiveLabels({ ...base, ...overlay });
+
+		expect(messages['operators']).toEqual({
+			...base['operators'],
+			ieq: label,
+			nieq: overlay['operator_nieq'],
+			nicontains: overlay['operator_nicontains'],
+		});
+		expect(messages['validationError']).toEqual({
+			...base['validationError'],
+			ieq: error,
+			nieq: overlay['validation_error_nieq'],
+			nicontains: overlay['validation_error_nicontains'],
+		});
+		expect(base['operators']).not.toHaveProperty('ieq');
+		expect(messages['validation_error_nieq']).toContain('{invalid}');
+		expect(messages['validation_error_nicontains']).toContain('{substring}');
 	}
 });

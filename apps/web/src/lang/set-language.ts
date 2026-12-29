@@ -6,7 +6,7 @@ import { useFieldsStore } from '../stores/fields.ts';
 import { useTranslationsStore } from '../stores/translations.ts';
 import { loadDateFNSLocale } from '../utils/get-date-fns-locale.ts';
 import availableLanguages from './available-languages.json';
-import { FALLBACK_LANGUAGE, i18n, type Language, loadedLanguages } from './index.ts';
+import { FALLBACK_LANGUAGE, i18n, type Language, loadedLanguages, withInsensitiveLabels } from './index.ts';
 
 type Messages = Record<string, unknown>;
 
@@ -47,7 +47,7 @@ export async function setLanguage(lang: string): Promise<boolean> {
 			try {
 				const [translations, overlay, supplement, corrections] = await bundled[effective]!();
 				i18n.global.mergeLocaleMessage(effective, supplement);
-				i18n.global.mergeLocaleMessage(effective, { ...translations, ...overlay });
+				i18n.global.mergeLocaleMessage(effective, withInsensitiveLabels({ ...translations, ...overlay }));
 				i18n.global.mergeLocaleMessage(effective, corrections);
 				loadedLanguages.push(effective);
 			} catch (err: any) {

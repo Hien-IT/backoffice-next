@@ -198,7 +198,8 @@ nhận path json.
   tính 1) như `json()` hiện có (sửa khi checklist 2026-10-27).
 - **FR-003**: Toán tử theo kiểu: Text dùng các toán tử của field chuỗi, Number dùng các toán tử của field số, Boolean dùng
   các toán tử của field boolean (theo bảng toán tử của Directus cho từng kiểu). Toán tử không thuộc kiểu: 400. Key
-  field json **không có** hàm vẫn chỉ có `_null`/`_nnull` như Directus (sửa khi checklist 2026-10-27).
+  field json **không có** hàm vẫn chỉ có `_null`/`_nnull` như Directus (sửa khi checklist 2026-10-27). (044: Text có thêm
+  `_ieq`, `_nieq`, `_nicontains`.)
 - **FR-004**: Kiểu đã chọn là kiểu của giá trị JSON, so khớp nghiêm: Number chỉ khớp số JSON (chuỗi `"6000"` không khớp
   Number, chỉ khớp Text `"6000"`), Boolean chỉ khớp `true`/`false` JSON, Text chỉ khớp chuỗi JSON. Dòng không có path,
   có giá trị JSON khác kiểu đã chọn, hoặc field null PHẢI là không khớp (trừ `_null`), và KHÔNG ĐƯỢC làm lỗi cả request.

@@ -127,3 +127,28 @@ test('Custom validation with $NOW dynamic variable does not throw', () => {
 
 	expect(result.length).toEqual(0);
 });
+
+// Backoffice (spec 044, FR-018a): custom validation with the case-insensitive operators, null values left to the API.
+test('custom validation with _ieq, _nieq and _nicontains', () => {
+	const code = {
+		field: 'code',
+		collection: 'articles',
+		type: 'string',
+		name: 'Code',
+		meta: {
+			validation: {
+				_and: [{ code: { _ieq: 'VN' } }, { _or: [{ code: { _nieq: 'US' } }, { code: { _nicontains: 'U' } }] }],
+			},
+		},
+		schema: null,
+	} as unknown as Field;
+
+	expect(validateItem({ code: 'vn' }, [code], true, true)).toEqual([]);
+	expect(validateItem({ code: null }, [code], true, true)).toEqual([]);
+	expect(validateItem({ code: 'us' }, [code], true, true)).toMatchObject([
+		{ field: 'code', type: 'ieq', valid: 'VN' },
+		{ field: 'code', type: 'nieq', invalid: 'US' },
+		{ field: 'code', type: 'nicontains', substring: 'U' },
+	]);
+	expect(validateItem({ code: 'us' }, [code], true)).toEqual([]);
+});

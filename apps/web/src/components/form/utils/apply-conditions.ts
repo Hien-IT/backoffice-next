@@ -1,8 +1,8 @@
 // Ported from DR: app/src/utils/apply-conditions.ts
 // Backoffice: `version` is the content version name holder; 013 has no versions screen, so callers pass null (FR-013).
 import type { ContentVersion, Field } from '@directus/types';
-import { validatePayload } from '@directus/utils';
 import { isArray, mergeWith } from 'lodash-es';
+import { validatePayload } from '../../../utils/validate-payload.ts';
 import { parseFilter } from './parse-filter.ts';
 
 export function applyConditions(

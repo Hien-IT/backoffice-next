@@ -3,7 +3,7 @@
 **Feature Branch**: `044-insensitive-filter-operators` (làm trên `main` như 012–043, không tạo branch; script `.specify`
 cần `SPECIFY_FEATURE_DIRECTORY=specs/044-insensitive-filter-operators`)
 **Created**: 2026-12-29
-**Status**: Lượt 1 (API) viết xong 2026-12-30, lượt 2 (web, tài liệu) chưa làm. Specify 2026-12-29; clarify 2026-12-30, bảy
+**Status**: Lượt 1 (API, f50fb952) và lượt 2 (web, tài liệu) viết xong 2026-12-30. Specify 2026-12-29; clarify 2026-12-30, bảy
 câu; plan 2026-12-30: research R1–R14, bốn contract, quickstart; checklist api-compat, ux 2026-12-30; D-250..D-250.5 duyệt
 2026-12-30
 **Input**: User description: "Feature 044: ba toán tử filter không phân biệt hoa thường _ieq (bằng), _nieq (khác),
@@ -218,9 +218,9 @@ API; so bộ kiểm ở web với bộ kiểm ở API trên cùng một bảng c
 - **Field `uuid` tạo không có special `uuid`** (qua API): trên MySQL và SQLite cả hai app đọc cột đó thành kiểu `string`, nên
   nó có `_icontains` như hiện nay và có ba toán tử mới. Có special `uuid` thì là kiểu `uuid` và trả 400 (đo 2026-12-30).
 - **Field kiểu hàm** (`year(...)`, `count(...)`): kết quả là số, nên 400 như kiểu số.
-- **Field quan hệ**: [Inference] lọc thẳng trên field nhiều-một theo kiểu của cột khóa, và lọc thẳng trên field
-  một-nhiều theo kiểu khóa chính của collection liên quan, như mọi toán tử hiện nay: khóa chuỗi thì nhận, khóa số và
-  uuid thì 400. Cột có kiểu mà app không nhận ra thì 400.
+- **Field quan hệ**: lọc thẳng trên field nhiều-một theo kiểu của cột khóa: khóa chuỗi thì nhận, khóa số thì 400 (đo
+  2026-12-30). [Inference] Lọc thẳng trên field một-nhiều theo kiểu khóa chính của collection liên quan, như mọi toán tử
+  hiện nay. Cột có kiểu mà app không nhận ra thì 400.
 - **Filter theo đường dẫn json** (023) kiểu chữ: nhận ba toán tử (FR-010). Với `[*]`, `_nieq` nghĩa là "có một phần tử khác
   giá trị", không phải "mọi phần tử đều khác", như `_neq` của 023.
 - **`$FIELD(b)`** (028) với ba toán tử: là chuỗi thường, như ở mọi toán tử ngoài sáu toán tử so sánh của 028.

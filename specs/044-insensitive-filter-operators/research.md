@@ -271,6 +271,9 @@ và không giúp `_nieq`, `_nicontains` ở bản nào (đo 13 đến 16). MySQL
 **Decision**: chỉ ghi giới hạn, không thêm dòng benchmark: Directus không có gì để so (SC-009). Số của T003
 vào trang hướng dẫn ở lượt 2. Request không dùng ba toán tử không có thêm bước nào.
 
+**SC-009** (sau lượt 1, `benchmark-items` run 52604743290 trên f50fb952): cả 14 dòng `ok`; không dòng nào có p95 hay CPU tệ
+hơn Directus quá 10%.
+
 ## R11. Đo Directus 11.17.4
 
 Đo lần đầu trên SQLite, rồi đo lại ngày 2026-12-30 trên Postgres, MySQL và SQLite của bộ đối chiếu (T002): ba vendor trả
@@ -301,6 +304,9 @@ như nhau, trừ cột nhị phân (R1).
 | Condition ẩn field khi `country` `_eq` `VN` (đối chứng) | chỉ ẩn ở item `VN` |
 
 Khớp D-250.1, D-250.4, D-250.5.
+
+**SC-001**: đo bằng Playwright trên app thật (không phải người dùng): lọc email ở trang Users từ lúc đăng nhập tới lúc thấy
+kết quả mất 3,4 giây; lọc bằng bàn phím ở trang Content mất 2,9 giây.
 
 Kết quả khác spec thì dừng và báo chủ dự án.
 

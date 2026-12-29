@@ -1417,6 +1417,10 @@ Built: `components/SearchInput.vue`, `components/FieldList.vue`,
   `field_compare_with`) that opens the same menu; a field that no longer exists shows its key in `text-error-500` with
   `aria-invalid` and the `field_compare_missing` title. The value is stored as `$FIELD(<key>)`; typed by hand it is read
   the same way; without the prop (item drawer, policies, flows, insights) it stays a plain value in the input.
+- Case-insensitive operators (spec 044, D-250.4; owner as design owner 2026-12-30): string fields also list `ieq`, `nieq`
+  and `nicontains`, each next to its case-sensitive or insensitive relative, with the text input of `icontains` as the
+  value control. Every filter has them but the item rule tab of the read, create, update and delete permissions
+  (`excludeInsensitive`), whose rules the API refuses.
 
 ### Page header controls (Q-8; bookmark, version menu, save split button, notices)
 

@@ -1,10 +1,13 @@
 // Ported from DR: app/src/utils/extract-field-from-function.test.ts
 // Backoffice: DR has no test for system-filter/utils.ts; the cases below follow the code of that file.
+import type { Type } from '@directus/types';
+import { getFilterOperatorsForType } from '@directus/utils';
 import { describe, expect, test } from 'vitest';
 import {
 	extractFieldFromFunction,
 	fieldHasFunction,
 	fieldToFilter,
+	filterOperatorsForType,
 	getComparator,
 	getField,
 	getNodeName,
@@ -82,4 +85,34 @@ describe('json path keys', () => {
 		expect(getField(filter)).toBe('author.json(meta, a.b[0], number)');
 		expect(getComparator(filter)).toBe('_gt');
 	});
+});
+
+// Backoffice (spec 044, D-250.4, contracts/web.md §5.3): each new operator right after the one it is closest to.
+describe('filterOperatorsForType', () => {
+	test.each(['string', 'text', 'csv', 'binary'] as Type[])('%s: the DR list with ieq, nieq and nicontains', (type) => {
+		const operators = filterOperatorsForType(type);
+
+		expect(operators).toHaveLength(22);
+		expect(operators.slice(0, 5)).toEqual(['contains', 'ncontains', 'icontains', 'nicontains', 'starts_with']);
+		expect(operators.slice(12, 17)).toEqual(['eq', 'neq', 'ieq', 'nieq', 'empty']);
+		expect(operators.filter((name) => !['ieq', 'nieq', 'nicontains'].includes(name))).toEqual(
+			getFilterOperatorsForType(type),
+		);
+		expect(filterOperatorsForType(type, { includeValidation: true })).toEqual([...operators, 'regex']);
+	});
+
+	test.each(['string', 'text'] as Type[])('%s with excludeInsensitive: the DR list', (type) => {
+		for (const includeValidation of [false, true]) {
+			expect(filterOperatorsForType(type, { includeValidation, excludeInsensitive: true })).toEqual(
+				getFilterOperatorsForType(type, { includeValidation }),
+			);
+		}
+	});
+
+	test.each(['integer', 'dateTime', 'boolean', 'uuid', 'json', 'hash', 'geometry', 'unknown'] as Type[])(
+		'%s: the DR list',
+		(type) => {
+			expect(filterOperatorsForType(type)).toEqual(getFilterOperatorsForType(type));
+		},
+	);
 });

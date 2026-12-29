@@ -28,6 +28,31 @@ collection và các trường mà vai trò của bạn được đọc.
 Hai kiểu lọc chỉ có ở Backoffice được mô tả ở trang riêng: [lọc theo đường dẫn trong field JSON](/docs/guides/json-path-filter)
 và [so sánh hai field](/docs/guides/field-compare-filter).
 
+## Lọc không phân biệt hoa thường
+
+Trường chữ (kiểu Chuỗi, Đoạn văn bản, CSV) có thêm ba phép so sánh bỏ qua chữ hoa, chữ thường. Chúng có ở mọi bộ lọc của
+app, và ở đường dẫn trong trường JSON khi chọn kiểu Chữ.
+
+| Phép so sánh | Ví dụ với giá trị `aBc` | Qua API |
+|--------------|-------------------------|---------|
+| **Bằng (không phân biệt hoa thường)** | thấy `ABC` và `abc` | `_ieq` |
+| **Không bằng (không phân biệt hoa thường)** | bỏ `ABC` và `abc`, giữ `abd` | `_nieq` |
+| **Không chứa (không phân biệt hoa thường)** | bỏ `xABCx`, giữ `abd` | `_nicontains` |
+
+Bản ghi có trường trống (null) không khớp phép nào trong ba phép trên. Số và `true`, `false` gõ vào ô giá trị được so như
+chữ. Gõ `null` thì được hiểu là không có giá trị: phép bằng tìm các bản ghi trống, phép không bằng tìm các bản ghi có giá
+trị.
+
+- **Collection lớn**: ba phép này không dùng được index thường của trường nên database phải đọc cả bảng. Trên PostgreSQL
+  từ bản 14, một [index trigram](/docs/guides/collection-indexes) trên trường giúp phép bằng: đo với 10 triệu bản ghi,
+  khoảng 3 giây khi không có index và 0,23 giây khi có. Index đó không giúp phép không bằng và phép không chứa.
+- **Chữ có dấu** theo quy tắc của database. PostgreSQL coi `Đà Nẵng`, `ĐÀ NẴNG` và `đà nẵng` là như nhau. MySQL với
+  collation mặc định của bản 8 còn bỏ qua dấu, nên `Da Nang` cũng khớp. SQLite chỉ đổi hoa thường cho chữ không dấu, nên
+  `Đà Nẵng` không khớp `ĐÀ NẴNG`.
+- **Quyền**: không dùng được trong bộ lọc dòng của quyền đọc, cập nhật và xóa. Dùng được trong phần Kiểm tra dữ liệu và
+  Điều kiện của [trường](/docs/guides/data-model#them-va-sua-truong), phần Xác Thực Trường của quyền, và
+  [quyền import, export](/docs/guides/import-export-permissions).
+
 ## Ba bố cục của Backoffice
 
 Ngoài năm bố cục trên, danh sách bản ghi của module Nội dung còn có **Cây**, **Dòng thời gian** và **Bảng tính**. Chọn

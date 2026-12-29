@@ -9,7 +9,8 @@ export type ValidationErrorItem = { path: (string | number)[]; type: string; con
 export interface FailedValidationErrorExtensions {
 	field: string;
 	path: (string | number)[];
-	type: ClientFilterOperator | 'required' | 'email';
+	// Backoffice (spec 044): the npm type does not know the three operators of the Backoffice API.
+	type: ClientFilterOperator | 'ieq' | 'nieq' | 'nicontains' | 'required' | 'email';
 	valid?: number | string | (number | string)[];
 	invalid?: number | string | (number | string)[];
 	substring?: string;
@@ -97,6 +98,22 @@ export const joiValidationErrorItemToErrorExtensions = (
 	// ncontains
 	if (joiType.endsWith('ncontains')) {
 		extensions.type = 'ncontains';
+		extensions.substring = validationErrorItem.context?.['substring'];
+	}
+
+	// Backoffice (spec 044): after `contains`, which `string.nicontains` ends with too
+	if (joiType === 'string.ieq') {
+		extensions.type = 'ieq';
+		extensions.valid = validationErrorItem.context?.['valid'];
+	}
+
+	if (joiType === 'string.nieq') {
+		extensions.type = 'nieq';
+		extensions.invalid = validationErrorItem.context?.['invalid'];
+	}
+
+	if (joiType === 'string.nicontains') {
+		extensions.type = 'nicontains';
 		extensions.substring = validationErrorItem.context?.['substring'];
 	}
 

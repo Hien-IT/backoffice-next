@@ -2,6 +2,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { createI18n } from 'vue-i18n';
 import {
+	errorMatchesValidationRule,
 	formatValidationRule,
 	hasNestedGroups,
 	parseValidationStructure,
@@ -191,4 +192,28 @@ test('hasNestedGroups returns true for single item that contains nested groups',
 	};
 
 	expect(hasNestedGroups(validation)).toBe(true);
+});
+
+// Backoffice (spec 044): the parameters of the case-insensitive operators, as DR 12 PR 28350.
+test.each([
+	['ieq', { valid: '"vn"' }],
+	['nieq', { invalid: '"vn"' }],
+	['nicontains', { substring: '"vn"' }],
+])('formatValidationRule passes the value of %s', async (operator, params) => {
+	const { i18n } = await import('../../../lang/index.ts');
+	vi.spyOn(i18n.global, 'te').mockReturnValue(true);
+	const t = vi.fn((key: string) => key);
+
+	expect(formatValidationRule({ type: 'rule', field: 'code', operator, value: 'vn' }, t)).toBe(
+		`validationError.${operator}`,
+	);
+	expect(t).toHaveBeenCalledWith(`validationError.${operator}`, params);
+});
+
+test('a rule of the three operators inside an "or" group is found for its error', () => {
+	const validation = { _or: [{ code: { _ieq: 'vn' } }, { code: { _nicontains: 'x' } }] };
+
+	expect(errorMatchesValidationRule({ field: 'code', type: 'ieq', valid: 'vn' }, validation)).toBe(true);
+	expect(errorMatchesValidationRule({ field: 'code', type: 'nicontains', substring: 'x' }, validation)).toBe(true);
+	expect(errorMatchesValidationRule({ field: 'code', type: 'nieq', invalid: 'vn' }, validation)).toBe(false);
 });

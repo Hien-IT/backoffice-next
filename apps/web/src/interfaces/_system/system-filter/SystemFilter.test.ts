@@ -460,3 +460,81 @@ describe('JSON path (spec 023)', () => {
 		expect(treeItem('JSON path (Tags)')).toBeUndefined();
 	});
 });
+
+// Spec 044 (contracts/web.md): _ieq, _nieq and _nicontains in the operator menu of text fields.
+describe('case-insensitive operators (spec 044)', () => {
+	const LABELS = ["Doesn't contain (insensitive)", 'Equals (insensitive)', "Doesn't equal (insensitive)"];
+
+	async function menu(s: Setup, index = 0) {
+		const trigger = s.wrapper.findAll('.comparator')[index]!.element as HTMLElement;
+		trigger.focus();
+		await key(trigger, 'Enter');
+		const items = [...document.body.querySelectorAll('[role="menuitem"]')];
+		const result = { texts: items.map(visibleText), checked: items.filter((el) => el.textContent?.includes('check')) };
+		await key(document.activeElement!, 'Escape');
+		return result;
+	}
+
+	test('a text field offers them next to their relatives, a number field does not', async () => {
+		const s = setup({ _and: [{ title: { _contains: 'a' } }, { sort: { _eq: 1 } }] });
+
+		const { texts } = await menu(s);
+		expect(texts.slice(2, 4)).toEqual(['Contains (insensitive)', LABELS[0]]);
+		const equals = texts.indexOf('Equals');
+		expect(texts.slice(equals, equals + 4)).toEqual(['Equals', "Doesn't equal", LABELS[1], LABELS[2]]);
+
+		expect((await menu(s, 1)).texts.filter((text) => text.includes('insensitive'))).toEqual([]);
+	});
+
+	test('a json path of type text offers them', async () => {
+		const s = setup({ _and: [{ 'json(tags, a, text)': { _eq: 'x' } }] }, { collectionName: 'bo_std' });
+		expect((await menu(s)).texts).toEqual(expect.arrayContaining(LABELS));
+	});
+
+	test('changing to one of them keeps one value, the first of a list, and starts empty after "is null"', async () => {
+		const s = setup({ _and: [{ title: { _eq: 'Abc' } }] });
+		await operator(s, 0, LABELS[1]!);
+		expect(s.last()).toEqual({ _and: [{ title: { _ieq: 'Abc' } }] });
+		await operator(s, 0, LABELS[0]!);
+		expect(s.last()).toEqual({ _and: [{ title: { _nicontains: 'Abc' } }] });
+
+		const list = setup({ _and: [{ title: { _in: ['x', 'y'] } }] });
+		await operator(list, 0, LABELS[2]!);
+		expect(list.last()).toEqual({ _and: [{ title: { _nieq: 'x' } }] });
+
+		const isNull = setup({ _and: [{ title: { _null: true } }] });
+		await operator(isNull, 0, LABELS[1]!);
+		expect(isNull.last()).toEqual({ _and: [{ title: { _ieq: null } }] });
+	});
+
+	test('a saved rule shows its label and value and is not changed by opening', async () => {
+		const s = setup({ _and: [{ title: { _nieq: 'Abc' } }, { _or: [{ status: { _ieq: 'DRAFT' } }] }] });
+
+		expect(s.wrapper.findAll('.comparator').map((el) => el.text())).toEqual([LABELS[2], LABELS[1]]);
+		expect(s.wrapper.findAll<HTMLInputElement>('input[type="text"]').map((el) => el.element.value)).toEqual([
+			'Abc',
+			'DRAFT',
+		]);
+		expect(s.wrapper.emitted('input')).toBeUndefined();
+		expect((await menu(s)).checked.map(visibleText)).toEqual([LABELS[2]]);
+	});
+
+	// D-250.2: the row filter of read, create, update and delete permissions, which the API refuses with them.
+	test('excludeInsensitive: not offered, also in a nested group; a saved rule keeps its label, nothing is checked', async () => {
+		const s = setup(
+			{ _and: [{ title: { _ieq: 'a' } }, { _or: [{ title: { _eq: 'b' } }] }] },
+			{ excludeInsensitive: true },
+		);
+
+		expect(s.wrapper.findAll('.comparator')[0]!.text()).toBe(LABELS[1]);
+
+		for (const index of [0, 1]) {
+			const { texts, checked } = await menu(s, index);
+			expect(texts).toContain('Contains (insensitive)');
+			for (const label of LABELS) expect(texts).not.toContain(label);
+			expect(checked).toHaveLength(index);
+		}
+
+		expect(s.wrapper.emitted('input')).toBeUndefined();
+	});
+});

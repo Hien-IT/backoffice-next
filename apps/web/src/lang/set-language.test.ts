@@ -36,6 +36,11 @@ test('loads vi-VN on demand with the overlay, then sets the locale and html[lang
 	// corrections/vi-VN.ts replaces a wrong generated string and keeps its neighbours.
 	expect(t('fields.directus_users.title')).toBe('Chức danh');
 	expect(t('fields.directus_users.email')).toBe('Địa chỉ email');
+	// Spec 044: the overlay labels of the case-insensitive operators join the generated ones.
+	expect(t('operators.nicontains')).toBe('Không chứa (không phân biệt hoa thường)');
+	expect(t('operators.icontains')).toBe('Chứa (không phân biệt hoa thường)');
+	expect(t('validationError.nieq')).toContain('(không phân biệt hoa thường)');
+	expect(i18n.global.t('operators.nieq', {}, { locale: 'en-US' })).toBe("Doesn't equal (insensitive)");
 	expect(getDateFNSLocale()?.code).toBe('vi');
 
 	expect(request).toHaveBeenCalledWith({

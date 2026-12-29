@@ -1,5 +1,6 @@
 // Ported from DR: app/src/interfaces/_system/system-filter/utils.ts; Ported from DR: app/src/utils/extract-field-from-function.ts
-import type { FieldFunction, Filter } from '@directus/types';
+import type { FieldFunction, Filter, Type } from '@directus/types';
+import { getFilterOperatorsForType } from '@directus/utils';
 import { get, isPlainObject } from 'lodash-es';
 
 export function getNodeName(node: Filter): string {
@@ -65,4 +66,22 @@ export function extractFieldFromFunction(fieldKey: string): { fn: FieldFunction 
 	}
 
 	return { fn: functionName ?? null, field: fieldKey };
+}
+
+/**
+ * Backoffice (spec 044, D-250.4): the operators of a type, with the case-insensitive ones of the Backoffice API next to
+ * their relatives for text types. `excludeInsensitive`: the row filter of a permission, which the API refuses with them.
+ */
+export function filterOperatorsForType(
+	type: Type,
+	{ includeValidation = false, excludeInsensitive = false } = {},
+): string[] {
+	const operators: string[] = getFilterOperatorsForType(type, { includeValidation });
+	if (excludeInsensitive || !operators.includes('icontains')) return operators;
+
+	return operators.flatMap((operator) => {
+		if (operator === 'icontains') return [operator, 'nicontains'];
+		if (operator === 'neq') return [operator, 'ieq', 'nieq'];
+		return operator;
+	});
 }

@@ -105,6 +105,13 @@ export default {
 	field_compare_with: 'Compared with {field}',
 	field_compare_value: 'Enter a value',
 	field_compare_missing: 'Field {field} not found',
+	// Spec 044 (contracts/web.md §5, approved 2026-12-30): joined to operators.* and validationError.* on load.
+	operator_ieq: 'Equals (insensitive)',
+	operator_nieq: "Doesn't equal (insensitive)",
+	operator_nicontains: "Doesn't contain (insensitive)",
+	validation_error_ieq: 'Value has to be {valid} (case-insensitive)',
+	validation_error_nieq: "Value can't be {invalid} (case-insensitive)",
+	validation_error_nicontains: "Value can't contain {substring} (case-insensitive)",
 	// Spec 025 (D-189.3): the import and export columns of the permission matrix, the Formats tab of their drawer and
 	// the hint of a cell whose bo_show_* toggle is off.
 	import: 'Import',

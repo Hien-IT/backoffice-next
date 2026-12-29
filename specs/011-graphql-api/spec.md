@@ -425,7 +425,8 @@ benchmark query GraphQL đọc nhiều.
   `_istarts_with`, `_nstarts_with`, `_nistarts_with`, `_ends_with`, `_iends_with`, `_nends_with`, `_niends_with`,
   `_between`, `_nbetween`, `_empty`, `_nempty`, `_intersects`, `_nintersects`, `_intersects_bbox`,
   `_nintersects_bbox`, `_regex`), `_and`, `_or`, lọc qua quan hệ, `<name>_quantifier_filter` với `_some`, `_none`,
-  và filter hàm ngày giờ, đúng tên và kiểu như Directus.
+  và filter hàm ngày giờ, đúng tên và kiểu như Directus. (044: `string_filter_operators` và `id_filter_operators` có thêm
+  `_ieq`, `_nieq`, `_nicontains`, chỉ ở Backoffice, D-250.3.)
 - **FR-013**: Selection set, alias, fragment, inline fragment trên union, `__typename`, variables và `operationName`
   PHẢI được đổi thành `Query` của engine như `parse-query.ts`, `parse-args.ts`, `replace-fragments`,
   `replace-funcs`, `filter-replace-m2a`, `dedupe-resolvers`, để một request GraphQL sinh cùng truy vấn DB và cùng dữ

@@ -429,7 +429,7 @@ với cùng thao tác trên Directus app.
 8. **Given** drawer chi tiết `<policy> -> <collection> -> <action>`, **When** mở, **Then** `GET
    /policies/:id?deep[users] [_limit]=0` gộp giá trị form, `GET /permissions/:id` khi permission có trên server gộp sửa
    đang xếp; tab dọc có chấm khi có giá trị: `item_permissions` (read/update/delete/share: `system-filter` trên
-   `permissions`, nhãn `rule`, notice `permissions_for_policy`), `field_permissions` (create/read/update:
+   `permissions`, 044: không có ba toán tử không phân biệt hoa thường, D-250.2, nhãn `rule`, notice `permissions_for_policy`), `field_permissions` (create/read/update:
    `BoCheckboxTree` field qua `useFieldTree`, nút `all`/`none`, notice `fields_for_policy`; chọn hết → danh sách rõ,
    không chọn → `fields null`), `field_validation` (create/update: `system-filter` `includeValidation`, không quan hệ,
    notice `validation_for_policy`), `field_presets` (create/update: ô JSON `input-code`, notice `presets_for_policy`,

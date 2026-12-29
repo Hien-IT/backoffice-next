@@ -23,6 +23,9 @@ database; each field is a column, together with how it is entered (interface) an
 3. Drag fields to change their order on the form; choose half or full width.
 4. Click a field to edit it; the field's menu has a delete command. Deleting a field also deletes its column and data.
 
+The **Validation** and **Conditions** of a field can also use the three
+[case-insensitive operators](/docs/guides/content#filtering-without-case).
+
 ![products collection page: the fields id, status, name, sku, price, stock, min_stock and specs, with the Indexes card and the settings cards](./images/data-model-2.png)
 
 Below the field list are the collection's settings cards: display, translations, archive, sort, and two cards that only

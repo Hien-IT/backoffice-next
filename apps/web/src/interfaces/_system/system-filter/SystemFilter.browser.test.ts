@@ -220,3 +220,52 @@ test('field compare: picker → menu → chip with the keyboard; no serious axe 
 	);
 	await vi.waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Value'));
 }, 30_000);
+
+// Spec 044 (FR-022): the new entries of the operator menu with the keyboard only, then a typed value; axe on the rule
+// with its text input, light and dark.
+test('case-insensitive operators: menu → value with the keyboard; no serious axe violation, light and dark', async () => {
+	const { default: axe } = await import('axe-core');
+
+	mount(Harness, {
+		global: {
+			plugins: [i18n, createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: {} }] })],
+		},
+		attachTo: document.body,
+	});
+
+	document.querySelector<HTMLElement>('.comparator')!.focus();
+	await userEvent.keyboard('{Enter}');
+	await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull());
+	// Typeahead of the menu, then two entries down: Equals, Doesn't equal, Equals (insensitive).
+	await userEvent.keyboard('Equals');
+	await vi.waitFor(() => expect(document.activeElement?.textContent).toContain('Equals'));
+	await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+	await vi.waitFor(() => expect(document.activeElement?.textContent).toContain('Equals (insensitive)'));
+	await userEvent.keyboard('{Enter}');
+
+	await vi.waitFor(() =>
+		expect(document.querySelector('.json')!.textContent).toBe(
+			JSON.stringify({ _and: [{ title: { _ieq: 'Content' } }, { status: { _eq: 'draft' } }] }),
+		),
+	);
+	await vi.waitFor(() => expect(document.activeElement?.textContent).toContain('Equals (insensitive)'));
+
+	await userEvent.tab();
+	await vi.waitFor(() => expect(document.activeElement?.tagName).toBe('INPUT'));
+	await userEvent.clear(document.activeElement as HTMLElement);
+	await userEvent.keyboard('CONTENT');
+	await vi.waitFor(() => expect(document.querySelector('.json')!.textContent).toContain('"_ieq":"CONTENT"'));
+
+	for (const scheme of ['light', 'dark']) {
+		document.documentElement.classList.toggle('dark', scheme === 'dark');
+		const results = await axe.run(document.body, {
+			runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+		});
+		const serious = results.violations
+			.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+			.flatMap((v) => v.nodes.map((n) => `${scheme} ${v.id}: ${n.target.join(' ')}`));
+		expect(serious).toEqual([]);
+	}
+
+	document.documentElement.classList.remove('dark');
+});

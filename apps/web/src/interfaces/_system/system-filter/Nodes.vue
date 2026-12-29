@@ -20,7 +20,7 @@ import type {
 	LogicalFilterOR,
 	Type,
 } from '@directus/types';
-import { getFilterOperatorsForType, getOutputTypeForFunction, toArray } from '@directus/utils';
+import { getOutputTypeForFunction, toArray } from '@directus/utils';
 import { get } from 'lodash-es';
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
 import { computed, nextTick, onUnmounted, ref, toRefs } from 'vue';
@@ -44,6 +44,7 @@ import {
 	extractFieldFromFunction,
 	fieldHasFunction,
 	fieldToFilter,
+	filterOperatorsForType,
 	getComparator,
 	getField,
 	getNodeName,
@@ -81,6 +82,8 @@ interface Props {
 	includeJsonPath?: boolean;
 	/** Backoffice (spec 028, D-206): the value control offers a field of the same type group (`$FIELD(b)`). */
 	includeFieldCompare?: boolean;
+	/** Backoffice (spec 044, D-250.2): leave the case-insensitive operators out (row filter of a permission). */
+	excludeInsensitive?: boolean;
 }
 
 // Backoffice: a multi-word name (vue/multi-word-component-names); the template refers to itself by it.
@@ -96,6 +99,7 @@ const props = withDefaults(defineProps<Props>(), {
 	rawFieldNames: false,
 	includeJsonPath: false,
 	includeFieldCompare: false,
+	excludeInsensitive: false,
 });
 
 const emit = defineEmits<{
@@ -357,7 +361,10 @@ function getCompareOptions(name: string) {
 		}
 	}
 
-	return getFilterOperatorsForType(type, { includeValidation: props.includeValidation }).map((type) => ({
+	return filterOperatorsForType(type, {
+		includeValidation: props.includeValidation,
+		excludeInsensitive: props.excludeInsensitive,
+	}).map((type) => ({
 		text: t(`operators.${type}`),
 		value: `_${type}`,
 	}));
@@ -646,6 +653,7 @@ const POPOVER =
 							:variable-input-enabled="variableInputEnabled"
 							:include-json-path="includeJsonPath"
 							:include-field-compare="includeFieldCompare"
+							:exclude-insensitive="excludeInsensitive"
 							@change="$emit('change')"
 							@remove-node="$emit('remove-node', [`${index}.${filterInfo[index]!.name}`, ...$event])"
 							@update:filter="replaceNode(index, { [filterInfo[index]!.name]: $event } as Filter)"

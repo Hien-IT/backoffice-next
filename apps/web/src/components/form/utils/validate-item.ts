@@ -2,9 +2,9 @@
 // Backoffice: `new FailedValidationError(...).extensions` of @directus/validation is the mapped extensions object, so
 // the mapping is called directly (joi-to-error-extensions.ts).
 import type { ContentVersion, Field, LogicalFilterAND } from '@directus/types';
-import { validatePayload } from '@directus/utils';
 import { cloneDeep, flatten, isEmpty, isNil } from 'lodash-es';
 import { useRelationsStore } from '../../../stores/relations.ts';
+import { validatePayload } from '../../../utils/validate-payload.ts';
 import { applyConditions } from './apply-conditions.ts';
 import {
 	type FailedValidationErrorExtensions,

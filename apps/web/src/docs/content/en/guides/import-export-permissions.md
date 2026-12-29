@@ -22,6 +22,8 @@ Admins set the permissions. Admins can always import and export.
 
 - Each policy keeps its own filter, fields and formats. An import row is valid when it fully matches one rule; an import
   file with a row outside the filter or a column outside the allowed fields is refused as a whole.
+- The row filter of these two permissions can also use the three
+  [case-insensitive operators](/docs/guides/content#filtering-without-case).
 - An export only returns the rows and fields the person may both read and export.
 - If an admin has [turned off Import or Export for the collection](/docs/guides/collection-toggles), nobody can do it,
   even with the permission.

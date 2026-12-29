@@ -22,6 +22,9 @@ liệu; mỗi trường là một cột, kèm cách nhập (interface) và cách
 3. Kéo các trường để đổi thứ tự trên form; chọn độ rộng nửa hay cả dòng.
 4. Bấm một trường để sửa; menu của trường có lệnh xóa. Xóa trường xóa luôn cột và dữ liệu của nó.
 
+Phần **Kiểm tra dữ liệu** và **Điều kiện** của trường dùng được cả ba phép so sánh
+[không phân biệt hoa thường](/docs/guides/content#loc-khong-phan-biet-hoa-thuong).
+
 ![Trang collection products: các trường id, status, name, sku, price, stock, min_stock và specs, cùng thẻ Index và các thẻ cài đặt](./images/data-model-2.png)
 
 Bên dưới danh sách trường là các thẻ cài đặt của collection: hiển thị, bản dịch, lưu trữ, sắp xếp, và hai thẻ chỉ có ở

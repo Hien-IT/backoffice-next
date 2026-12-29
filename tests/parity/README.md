@@ -242,6 +242,15 @@ pnpm nx run parity-tests:env-down --vendor=postgres
   không dựng được env. GraphQL `<f>_field: field_compare_operators` với
   `field_ref { field }` (D-205) ở `src/graphql/read.test.ts`, normalizer bỏ hai type và các field `*_field` khỏi
   introspection/SDL; D-206 là phần web.
+- `src/items/insensitive-operators.test.ts` (spec 044, bộ `full` và `reduced` trên mọi vendor): `_ieq`, `_nieq`,
+  `_nicontains` qua `/items`, `SEARCH`, export, aggregate, m2o, `_some`, `_none`, `deep`, và các chỗ bị từ chối. Directus
+  trả 400 `INVALID_QUERY` (D-250, `http` theo collection `parity_insensitive_*`); Backoffice kiểm theo tập item mong đợi.
+  Chữ có dấu theo vendor: MySQL của env dùng `utf8mb4_unicode_ci`, phân biệt `Đ` với `D`; vendor nightly chỉ kiểm mỗi giá
+  trị tìm lại được chính nó. Rule kiểm ngoài DB (validation, bước Condition): Directus bỏ qua (D-250.5, `http` cho `POST`,
+  `PATCH` khi Backoffice trả `FAILED_VALIDATION`). Rule lọc item của permission: entry `http` D-185 nhận (D-250.2). GraphQL
+  (D-250.3) ở `src/graphql/read.test.ts`, normalizer bỏ đúng ba field trong `id_filter_operators` và
+  `string_filter_operators`. Đường dẫn json ở `json-path.test.ts`, quyền import, export ở
+  `permissions/backoffice-permissions.test.ts`, đăng ký ở `permissions/invite-register.test.ts`.
 - `src/items/collection-toggles.test.ts` (spec 024, bộ `full` và `reduced` trên mọi vendor): `bo_show_search`,
   `bo_show_import`, `bo_show_export` tắt chặn API Backoffice. Request đọc (`GET`/`SEARCH /items`, `PATCH`/`DELETE` theo
   query không khớp dòng nào) gửi tới hai app, khác biệt chấp nhận là D-188 (`http`, collection `parity_toggles_*`,

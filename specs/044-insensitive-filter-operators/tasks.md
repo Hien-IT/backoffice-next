@@ -259,10 +259,11 @@ khi đăng ký.
 
 ## Phase 8: Cổng lượt 2
 
-- [ ] T039 Cổng lượt 2: CI của lượt 1 xanh. Bốn câu ở `S/contracts/web.md` §5 đã được chủ thiết kế trả lời ngày
+- [X] T039 Cổng lượt 2: CI của lượt 1 xanh. Bốn câu ở `S/contracts/web.md` §5 đã được chủ thiết kế trả lời ngày
       2026-12-30; đọc lại mục đó và xác nhận không có câu trả lời nào đổi sau ngày đó. Có đổi thì sửa T041, T044, T046,
       T047, T061 trước khi làm.
-- [ ] T040 Đo trên app Directus 11.17.4 (env parity Postgres): mở một bookmark có `_ieq`, và mở form item có condition dùng
+      Chủ dự án cho bắt đầu lượt 2 trong lúc CI của lượt 1 còn chạy (2026-12-30); hai lượt vẫn là hai commit.
+- [X] T040 Đo trên app Directus 11.17.4 (env parity Postgres): mở một bookmark có `_ieq`, và mở form item có condition dùng
       `_ieq` với giá trị khớp và không khớp. Ghi "Kết quả T040" vào `S/research.md` R11 và cột Directus của D-250.1,
       D-250.4, D-250.5 trong `S/spec.md`. Khác spec thì dừng.
 
@@ -274,32 +275,34 @@ khi đăng ký.
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T041 [P] [US2] Thêm vào `sf/utils.test.ts`: `filterOperatorsForType` cho bốn kiểu chuỗi (vị trí theo phương án A ở
+- [X] T041 [P] [US2] Thêm vào `sf/utils.test.ts`: `filterOperatorsForType` cho bốn kiểu chuỗi (vị trí theo phương án A ở
       `S/contracts/web.md` §5.3), kiểu khác giữ nguyên danh sách của gói npm, `includeValidation` còn `regex`,
       `excludeInsensitive` bỏ ba mục.
-- [ ] T042 [P] [US2] Thêm vào `sf/SystemFilter.test.ts` và `sf/SystemFilter.browser.test.ts`: danh sách của field chuỗi,
+- [X] T042 [P] [US2] Thêm vào `sf/SystemFilter.test.ts` và `sf/SystemFilter.browser.test.ts`: danh sách của field chuỗi,
       đường dẫn json kiểu chữ, field số; dòng có sẵn ba toán tử hiện nhãn và không tự đổi; chọn mục mới bằng bàn phím;
       axe ở chế độ sáng và tối. Đổi toán tử của một dòng sang ba toán tử: giá trị theo bảng ở `S/contracts/web.md` §3.
-- [ ] T043 [P] [US2] Thêm vào `sf/InputGroup.test.ts`: ba toán tử dùng ô chữ, kể cả khi field có danh sách lựa chọn;
+- [X] T043 [P] [US2] Thêm vào `sf/InputGroup.test.ts`: ba toán tử dùng ô chữ, kể cả khi field có danh sách lựa chọn;
       không có nút so với field khác.
-- [ ] T044 [P] [US2] Thêm vào `web/lang/overlay.test.ts` và `web/lang/set-language.test.ts`: `operators.*` và
+- [X] T044 [P] [US2] Thêm vào `web/lang/overlay.test.ts` và `web/lang/set-language.test.ts`: `operators.*` và
       `validationError.*` của ba toán tử có ở en-US và vi-VN; các khóa cũ cùng nhánh còn nguyên.
-- [ ] T045 [US2] Tạo `e2e/content-filter-insensitive.spec.ts` (bước 1, 2 ở `S/contracts/tests.md`): trang Content bằng chuột và
+- [X] T045 [US2] Tạo `e2e/content-filter-insensitive.spec.ts` (bước 1, 2 ở `S/contracts/tests.md`): trang Content bằng chuột và
       bàn phím, bookmark lưu và mở lại; trang Users lọc email khác hoa thường. `proxy-directus` mong 400 và thông báo lỗi
       trên trang, rồi xóa được dòng lọc.
 
 ### Implementation for User Story 2
 
-- [ ] T046 [US2] Thêm sáu khóa vào `web/lang/overlay/en-US.ts`, `web/lang/overlay/vi-VN.ts` đúng câu chữ ở
+- [X] T046 [US2] Thêm sáu khóa vào `web/lang/overlay/en-US.ts`, `web/lang/overlay/vi-VN.ts` đúng câu chữ ở
       `S/contracts/web.md` §5.1, §5.2; thêm `withInsensitiveLabels` và gọi ở `web/lang/index.ts`,
       `web/lang/set-language.ts` (R9). T044 xanh.
-- [ ] T047 [US2] Thêm `filterOperatorsForType` vào `sf/utils.ts` và dùng trong `getCompareOptions` của `sf/Nodes.vue` (R2). T041
+- [X] T047 [US2] Thêm `filterOperatorsForType` vào `sf/utils.ts` và dùng trong `getCompareOptions` của `sf/Nodes.vue` (R2). T041
       xanh.
-- [ ] T048 [US2] Thêm ba toán tử vào danh sách ô chữ của `sf/InputGroup.vue` (chép, R14). T042, T043 xanh.
-- [ ] T049 [US2] Kiểm bằng tay hoặc test có sẵn mỗi chỗ ở bảng `S/contracts/web.md` §1 (Export, form preset, Files,
+- [X] T048 [US2] Thêm ba toán tử vào danh sách ô chữ của `sf/InputGroup.vue` (chép, R14). T042, T043 xanh.
+- [X] T049 [US2] Kiểm bằng tay hoặc test có sẵn mỗi chỗ ở bảng `S/contracts/web.md` §1 (Export, form preset, Files,
       Activity, panel Insights, tùy chọn interface quan hệ, bộ lọc email khi đăng ký): có ba mục, kết quả đúng. Chạy
       T045 ở `proxy-api`. Với panel Insights, tùy chọn interface và form preset: lưu, tải lại, mở lại thì field, toán tử
       và giá trị còn nguyên (FR-023).
+      Kiểm bằng script Playwright tạm trên API SQLite: Files, Activity, Export, form preset, bộ lọc email khi đăng ký, tùy
+      chọn của interface quan hệ, panel List của Insights; bốn chỗ sau lưu, tải lại, mở lại còn nguyên.
 
 **Checkpoint**: người dùng lọc được ở mọi bộ lọc.
 
@@ -311,15 +314,15 @@ khi đăng ký.
 
 ### Tests for User Story 3, phần web (MANDATORY) ⚠️
 
-- [ ] T050 [P] [US3] Thêm vào `web/interfaces/_system/system-permissions/detail/PermissionsDetail.test.ts`: tab rule của `read`,
+- [X] T050 [P] [US3] Thêm vào `web/interfaces/_system/system-permissions/detail/PermissionsDetail.test.ts`: tab rule của `read`,
       `create`, `update`, `delete` không có ba mục; của `import`, `export` có; tab validation có.
-- [ ] T051 [P] [US3] Thêm vào `sf/SystemFilter.test.ts`: `excludeInsensitive` có tác dụng cả trong nhóm lồng nhau; dòng có sẵn
+- [X] T051 [P] [US3] Thêm vào `sf/SystemFilter.test.ts`: `excludeInsensitive` có tác dụng cả trong nhóm lồng nhau; dòng có sẵn
       `_ieq` hiện nhãn, danh sách không có mục nào được đánh dấu.
-- [ ] T052 [US3] Thêm bước 4 vào `e2e/content-filter-insensitive.spec.ts`.
+- [X] T052 [US3] Thêm bước 4 vào `e2e/content-filter-insensitive.spec.ts`.
 
 ### Implementation for User Story 3, phần web
 
-- [ ] T053 [US3] Thêm prop `excludeInsensitive` vào `sf/SystemFilter.vue` và `sf/Nodes.vue` (truyền xuống bản lồng nhau); bật
+- [X] T053 [US3] Thêm prop `excludeInsensitive` vào `sf/SystemFilter.vue` và `sf/Nodes.vue` (truyền xuống bản lồng nhau); bật
       trong `web/interfaces/_system/system-permissions/detail/PermissionsTab.vue` theo `permission.action`. T050, T051
       xanh.
 
@@ -332,44 +335,49 @@ khi đăng ký.
 
 ### Tests for User Story 5, phần web (MANDATORY) ⚠️
 
-- [ ] T054 [P] [US5] Tạo `web/utils/validate-payload.test.ts`: bảng ca T004, kể cả rule null của cả ba toán tử; `_and`,
+- [X] T054 [P] [US5] Tạo `web/utils/validate-payload.test.ts`: bảng ca T004, kể cả rule null của cả ba toán tử; `_and`,
       `_or`; lồng qua quan hệ; `requireAll`; điều kiện khác cho cùng kết quả với `validatePayload` của
       `@directus/utils`.
-- [ ] T055 [P] [US5] Thêm ca ba toán tử vào `fu/validate-item.test.ts`, `fu/apply-conditions.test.ts`,
+- [X] T055 [P] [US5] Thêm ca ba toán tử vào `fu/validate-item.test.ts`, `fu/apply-conditions.test.ts`,
       `fu/joi-to-error-extensions.test.ts`, `fu/format-validation-structure.test.ts` (kể cả luật trong nhóm "và", "hoặc").
-- [ ] T056 [US5] Thêm bước 3 vào `e2e/content-filter-insensitive.spec.ts`: đặt validation `_ieq` và condition `_ieq` ở
+- [X] T056 [US5] Thêm bước 3 vào `e2e/content-filter-insensitive.spec.ts`: đặt validation `_ieq` và condition `_ieq` ở
       Data Model; trang item lưu giá trị trái luật thì thông báo đầu form nêu tên field và câu lỗi; drawer item báo tại
       field trước khi gửi; field ẩn, hiện theo trạng thái; `proxy-directus` ghi hành vi của Directus (item được lưu).
 
 ### Implementation for User Story 5, phần web
 
-- [ ] T057 [US5] Tạo `web/utils/validate-payload.ts` (R8): `_ieq`, `_nieq` null đổi thành `_eq`, `_neq` null rồi giao
+- [X] T057 [US5] Tạo `web/utils/validate-payload.ts` (R8): `_ieq`, `_nieq` null đổi thành `_eq`, `_neq` null rồi giao
       cho gói npm, `_nicontains` null tự kiểm; chép `matchesInsensitive` từ `libu/insensitive.ts` và ghi nguồn. T054
       xanh.
-- [ ] T058 [US5] Đổi import `validatePayload` trong `fu/validate-item.ts`, `fu/apply-conditions.ts`; thêm ba nhánh vào
+- [X] T058 [US5] Đổi import `validatePayload` trong `fu/validate-item.ts`, `fu/apply-conditions.ts`; thêm ba nhánh vào
       `fu/joi-to-error-extensions.ts` và ba toán tử vào `fu/format-validation-structure.ts` (sửa, R14). T055 xanh.
 
 **Checkpoint**: mọi story xong; file E2E xanh ở `proxy-api`.
 
 ## Phase 12: Polish và đóng lượt 2
 
-- [ ] T059 [P] Tài liệu trong app theo R13 và FR-024: mục mới ở `web/docs/content/guides/content.md`; một câu ở
+- [X] T059 [P] Tài liệu trong app theo R13 và FR-024: mục mới ở `web/docs/content/guides/content.md`; một câu ở
       `data-model.md`, `roles-policies.md`, `import-export-permissions.md`; cùng nội dung ở
       `web/docs/content/en/guides/`. Tên mục khớp nhãn đã duyệt; số đo lấy từ T002, T003; không có chữ "Directus". Xem lại
       ảnh của ba trang lọc: ảnh nào có danh sách toán tử thì chụp lại bằng `docs:shots`. `content.test.ts` xanh.
-- [ ] T060 [P] Thêm đoạn "Ba toán tử lọc không phân biệt hoa thường (spec 044)" vào `deploy/README.md`, cạnh đoạn của 023: bộ
+- [X] T060 [P] Thêm đoạn "Ba toán tử lọc không phân biệt hoa thường (spec 044)" vào `deploy/README.md`, cạnh đoạn của 023: bộ
       lọc đã lưu, validation, condition, bước Condition, đăng ký và flow theo lịch khi Directus chạy cùng DB.
-- [ ] T061 [P] Thêm gạch đầu dòng đã duyệt vào recipe Q-7 của `design-system/docs/component-specs.md`.
-- [ ] T062 [P] Thêm mô tả file mới và D-250.x vào `tests/parity/README.md`, cạnh phần của 023 và 028.
-- [ ] T063 Rà spec và tài liệu cũ (BẮT BUỘC): tìm chỗ liệt kê toán tử lọc, bộ lọc và bộ kiểm validation trong `specs/`,
+- [X] T061 [P] Thêm gạch đầu dòng đã duyệt vào recipe Q-7 của `design-system/docs/component-specs.md`.
+- [X] T062 [P] Thêm mô tả file mới và D-250.x vào `tests/parity/README.md`, cạnh phần của 023 và 028.
+- [X] T063 Rà spec và tài liệu cũ (BẮT BUỘC): tìm chỗ liệt kê toán tử lọc, bộ lọc và bộ kiểm validation trong `specs/`,
       `docs/speckit/`, `SPECKIT-GUIDE.md`, `deploy/README.md`, `design-system/docs/`, `apps/web/src/docs`. Thêm ghi chú
       "(044: ...)" ít nhất ở `specs/011-graphql-api/spec.md` FR-012, `specs/014-content-module/spec.md` (danh sách toán tử
       theo kiểu), `specs/023-json-path-filter/spec.md` FR-003, `specs/005-items/spec.md` (kiểm toán tử),
       `specs/025-policy-import-export/spec.md` (rule của quyền import, export); chỗ nào không cần thì ghi kết quả rà ở đây.
-- [ ] T064 Cập nhật `CLAUDE.md` (Active Technologies, Recent Changes) và `SPECKIT-GUIDE.md` (dòng 044 ở mục 5, ghi chú ở mục
+      Kết quả rà: thêm ghi chú ở 005 FR-004, 011 FR-012, 013 FR-018, 014 (bộ lọc), 016 US4 (drawer quyền), 023 FR-003, 025
+      FR-016. Không cần sửa: 004 FR-063 và 009 (dùng bộ kiểm chung, không liệt kê toán tử), 028 (`$FIELD` chỉ ở sáu toán tử
+      so sánh), 030 (chỉ nói tìm kiếm; trang hướng dẫn của 044 dẫn tới index).
+- [X] T064 Cập nhật `CLAUDE.md` (Active Technologies, Recent Changes) và `SPECKIT-GUIDE.md` (dòng 044 ở mục 5, ghi chú ở mục
       6); chỉ stage phần của 044.
-- [ ] T065 Chạy `S/quickstart.md` §1, §2 bằng tay trên app thật; bấm giờ SC-001 bằng chuột và bằng bàn phím (dưới 30 giây).
+- [X] T065 Chạy `S/quickstart.md` §1, §2 bằng tay trên app thật; bấm giờ SC-001 bằng chuột và bằng bàn phím (dưới 30 giây).
       Ghi kết quả vào `S/research.md`.
+      Chạy bằng Playwright trên app thật, không phải người bấm giờ: lọc email ở trang Users 3,4 giây kể cả đăng nhập; lọc bằng
+      bàn phím ở trang Content 2,9 giây.
 - [ ] T066 Đóng lượt 2 và feature:
       1. Unit và browser test của `web`; `lint`, `typecheck`, `build`, `check-bundle`; ba lệnh kiểm của T038.
       2. `e2e/content-filter-insensitive.spec.ts` ở `proxy-api`, `cors`, `proxy-directus`; các file E2E của 023, 028, 016

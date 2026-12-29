@@ -361,7 +361,8 @@ Field cấu hình ở Directus và giá trị Directus đã ghi hiện đúng �
 - **FR-018**: Lỗi validation: thông báo tổng hợp `validation_errors_notice` liệt kê `tên field: thông điệp`, bấm thì cuộn
   tới field, có biến thể "(hidden)" và "(Hidden in {group})"; thông điệp theo `validationError.<type>`,
   `RECORD_NOT_UNIQUE` → `validationError.unique`; `validation_message` thay thông điệp gốc khi có (gốc ở tooltip);
-  validation phía client như `validate-item.ts` (bắt buộc, `meta.validation`, mảng quan hệ rỗng coi là null). Lỗi lồng
+  validation phía client như `validate-item.ts` (bắt buộc, `meta.validation`, mảng quan hệ rỗng coi là null; 044: kiểm cả
+  `_ieq`, `_nieq`, `_nicontains`, cũng như condition của field). Lỗi lồng
   chỉ có ở `translations` như Directus; drawer item kiểm hợp lệ phía client trước khi gom thay đổi.
 - **FR-019**: Form hỗ trợ `autofocus` (field hiện đầu tiên không chỉ đọc), `direction` (rtl; chỉ truyền ở chỗ Directus
   truyền: nhóm, translations, `dir` của input, `directionality` của TinyMCE), chế độ batch như `useBatch` (mọi field

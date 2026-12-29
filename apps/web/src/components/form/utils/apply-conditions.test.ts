@@ -16,7 +16,14 @@ function field(conditions: Record<string, any>[] | null, meta: Record<string, an
 		type: 'string',
 		name: 'Title',
 		schema: null,
-		meta: { hidden: false, readonly: false, required: false, options: { choices: [1, 2, 3], keep: true }, conditions, ...meta },
+		meta: {
+			hidden: false,
+			readonly: false,
+			required: false,
+			options: { choices: [1, 2, 3], keep: true },
+			conditions,
+			...meta,
+		},
 	} as unknown as Field;
 }
 
@@ -44,7 +51,12 @@ describe('applyConditions', () => {
 			]),
 		);
 
-		expect(result.meta).toMatchObject({ hidden: true, readonly: true, required: true, clear_hidden_value_on_save: true });
+		expect(result.meta).toMatchObject({
+			hidden: true,
+			readonly: true,
+			required: true,
+			clear_hidden_value_on_save: true,
+		});
 	});
 
 	test('the last matching rule wins', () => {
@@ -84,4 +96,17 @@ describe('applyConditions', () => {
 		expect(applyConditions({}, field(conditions)).meta?.hidden).toBe(true);
 		expect(applyConditions({}, field(conditions), { name: 'draft' }).meta?.hidden).toBe(false);
 	});
+});
+
+// Backoffice (spec 044, D-250.5): the npm package ignores these operators, so such a condition always applied.
+test.each([
+	[{ _ieq: 'DRAFT' }, 'draft', 'published'],
+	[{ _nieq: 'DRAFT' }, 'published', 'Draft'],
+	[{ _nicontains: 'RAF' }, null, 'draft'],
+])('a condition with %j', (rule, matches, differs) => {
+	const conditions = [{ name: 'a', rule: { _and: [{ status: rule }] }, hidden: true }];
+
+	expect(applyConditions({ status: matches }, field(conditions)).meta?.hidden).toBe(true);
+	expect(applyConditions({ status: differs }, field(conditions)).meta?.hidden).toBe(false);
+	expect(applyConditions({}, field(conditions)).meta?.hidden).toBe(false);
 });
