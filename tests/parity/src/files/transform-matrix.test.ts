@@ -241,13 +241,22 @@ describe('limits and races (FR-037, R-17)', () => {
 		const id = await upload('local', fixture('photo.jpg'), 'race.jpg', 'image/jpeg');
 		const query = 'width=333&height=222&fit=cover';
 
-		const [a, b] = await Promise.all(
-			(['directus', 'backoffice'] as const).map((app) => generate(app, 'local', id, query)),
+		// The second app may stream the object the first is still writing, with the size it had a moment ago as its
+		// Content-Length: the client then ends with a parse error (accepted risk R-17). Only the final state is compared.
+		const answers = await Promise.all(
+			(['directus', 'backoffice'] as const).map((app) =>
+				generate(app, 'local', id, query).catch((error: Error) => {
+					if (!error.message.startsWith('Parse Error')) throw error;
+					return null;
+				}),
+			),
 		);
 		const settled = await generate('directus', 'local', id, query);
 
-		expect(a!.status).toBe(200);
-		expect(b!.status).toBe(200);
+		const statuses = answers.flatMap((answer) => (answer ? [answer.status] : []));
+		expect(statuses.length).toBeGreaterThan(0);
+		expect(new Set(statuses)).toEqual(new Set([200]));
+		expect(settled.status).toBe(200);
 		expect(settled.derived).toHaveLength(1);
 		// Whichever request wrote last, the object holds the full image both apps compute.
 		expect(settled.sha).toBe((await compareApps('local', id, query)).directus.sha);
