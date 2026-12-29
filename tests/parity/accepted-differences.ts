@@ -1263,4 +1263,11 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'_some and _none with several conditions match the items where one related item meets them, also in a permission rule; Directus skips them, so every row matches. src/items/filter-quantifiers.test.ts.',
 	},
+	{
+		id: 'D-271',
+		feature: '007',
+		kind: 'doc',
+		reason:
+			'A rename, a delete and a replacement of a file delete its own object and the images made of it only; Directus deletes every object whose name starts the same, files of others too. A replacement puts the new content in place before it deletes anything, so two at once lose no content. src/files/files.test.ts.',
+	},
 ];

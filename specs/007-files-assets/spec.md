@@ -268,22 +268,26 @@ MinIO.
   không có `title` thì lấy từ tên file qua `formatTitle`; đọc lại bị `Forbidden` sau khi tạo trả `204` không body.
 - Upload bị ngắt giữa chừng hoặc lỗi storage: dòng `directus_files` và object dở dang bị dọn như `cleanUp` của Directus;
   lỗi quyền ghi (`EROFS`, `EACCES`, `EPERM`) `500`, lỗi khác `503`.
-- Xóa file dùng tiền tố tên (`list(<tên không đuôi>)`): mọi object có tên bắt đầu bằng tiền tố đó bị xóa, kể cả object
-  không phải file phát sinh khi `filename_disk` được đặt tay ngắn (`photo.jpg` xóa cả `photography.png`; driver local so
-  tiền tố không phân biệt hoa thường và đệ quy thư mục con). `filename_disk` có thư mục con (`a/b.jpg`): object gốc không
-  bị xóa (mồ côi), object ở gốc bắt đầu bằng `b` bị xóa; thay file chỉ liệt kê theo `id` nên file phát sinh `b__*` ở gốc
-  còn lại và được phục vụ tiếp. Làm như Directus (rủi ro R-13).
+- Xóa file: Directus dùng tiền tố tên (`list(<tên không đuôi>)`): mọi object có tên bắt đầu bằng tiền tố đó bị xóa, kể
+  cả object không phải file phát sinh khi `filename_disk` được đặt tay ngắn (`photo.jpg` xóa cả `photography.png`; driver
+  local so tiền tố không phân biệt hoa thường và đệ quy thư mục con). `filename_disk` có thư mục con (`a/b.jpg`): object
+  gốc không bị xóa (mồ côi), object ở gốc bắt đầu bằng `b` bị xóa; thay file chỉ liệt kê theo `id` nên file phát sinh
+  `b__*` ở gốc còn lại và được phục vụ tiếp (R-13). App mới từ 2026-12-29 (D-271): chỉ xóa object của chính file và file
+  phát sinh của nó, `photography.png` ở lại, `a/b.jpg` và `b__*` bị xóa.
 - Import từ URL không đặt timeout và không giới hạn kích thước: URL trả chậm hoặc file rất lớn giữ request và ghi storage
   tới khi phía kia đóng, như Directus (rủi ro R-14).
-- Thay file (multipart, import) sửa dòng trước khi xóa object cũ và chuyển tên tạm: trong khoảng đó app kia trả `403`
-  (object chưa có) hoặc file cũ; lỗi sau bước xóa làm dòng trỏ tới object không tồn tại, không rollback (R-15).
+- Thay file (multipart, import): Directus sửa dòng trước khi xóa object cũ và chuyển tên tạm: trong khoảng đó app kia trả
+  `403` (object chưa có) hoặc file cũ; lỗi sau bước xóa làm dòng trỏ tới object không tồn tại, không rollback (R-15). App
+  mới từ 2026-12-29 (D-271) chuyển tên tạm đè lên object cũ trước, xóa file phát sinh sau: đọc giữa chừng được nội dung
+  cũ hoặc mới, và lỗi giữa chừng không làm mất cả hai.
 - Response cache dùng chung (005) áp cho mọi `GET` kể cả `GET /files` (lưu qua `respond`); `GET /assets` tra cache nhưng
   không bao giờ lưu (stream, không qua `respond`); `HEAD` không tra. Mặc định `CACHE_AUTO_PURGE=false` nên `GET /files`
   ở app kia có thể trả bản cũ tới hết TTL sau khi upload; bật `CACHE_AUTO_PURGE` thì một upload multipart xóa toàn bộ
   data cache ba lần (`createOne`, `updateOne`, sudo `updateOne`). Như Directus.
 - Thay file bằng TUS (`replace_id`): chỉ `filename_download`, `filesize`, `type` và metadata trích được chép sang dòng
   đích (không chép `title`, `folder`...); `filename_disk` của đích giữ đuôi cũ dù `type` đổi (khác `uploadOne`); object
-  cũ xóa theo tiền tố khóa chính rồi `move`; dòng tạm xóa qua `ItemsService` (không đụng storage). Như Directus.
+  mới đè lên object cũ (`move`), rồi file phát sinh của file cũ bị xóa (D-271; Directus: xóa theo tiền tố khóa chính rồi
+  mới `move`); dòng tạm xóa qua `ItemsService` (không đụng storage). Còn lại như Directus.
 - TUS: `modified_on` của dòng dở cập nhật ở mỗi chunk nên hết hạn tính từ chunk cuối; `PUBLIC_URL` mặc định `/` cho
   `Location` là `//files/tus/<id>` (dùng chung `.env` nên hai app giống nhau); `metadata.id` trỏ tới file không tồn tại
   với admin tạo dòng mới mang id client gửi (đo ở task).
@@ -368,28 +372,37 @@ MinIO.
   không có thì `'.' + mime.extension(type)`, không có `type` thì rỗng (mime không ánh xạ được đuôi cho ra `<id>.false`
   theo cách viết của Directus: tái tạo, đo T020 trên Directus 11.17.4); ghi object; `filesize` theo storage; trích metadata; `uploaded_on`;
   dọn khi lỗi (`cleanUp` chỉ dọn file hiện tại; dọn thất bại vì thiếu quyền xóa chỉ ghi log).
-- **FR-012**: Thay file (`PATCH /files/:id` multipart, import có `id`, TUS với `replace_id`) PHẢI xóa mọi object theo
-  tiền tố id (file gốc cũ và file phát sinh) rồi đưa file mới vào `filename_disk`, theo đúng thứ tự bước của Directus
-  cho từng đường (multipart, import: ghi tên tạm → sửa dòng → xóa theo tiền tố → chuyển tên tạm; TUS: data-model §8).
+- **FR-012**: Thay file (`PATCH /files/:id` multipart, import có `id`, TUS với `replace_id`) PHẢI đưa file mới vào
+  `filename_disk`, đè lên file gốc cũ, rồi xóa file phát sinh của file cũ (sửa 2026-12-29, D-271). Các bước: multipart,
+  import: ghi tên tạm → sửa dòng → chuyển tên tạm → xóa; TUS: data-model §8. Hai lần thay cùng lúc, hoặc lỗi ở một bước,
+  KHÔNG ĐƯỢC làm mất cả nội dung cũ lẫn mới. Directus xóa mọi object theo tiền tố id trước khi chuyển tên (R-13, R-15).
 - **FR-013**: `POST /files` JSON PHẢI yêu cầu `type`, chuẩn hóa `filename_disk` chống path traversal (`relative(sep,
   resolve(sep, p))`: `../x` thành `x`, `a/b.jpg` giữ nguyên thư mục con) và báo trùng như `FilesService.createOne`:
   `403 FORBIDDEN` (message chung), ném sau kiểm quyền và filter hook trong cùng lời gọi (`preMutationError`, Directus gọi
   là "deferred" để không lộ tên đã tồn tại), không insert; không có unique constraint trong DB nên hai request đồng thời
   cùng tên có thể cùng qua, như Directus.
-- **FR-014**: Xóa file (một, nhiều, theo `keys`, theo `query`) PHẢI xóa dòng rồi xóa mọi object theo tiền tố
-  `parse(filename_disk).name` (chỉ tên, không thư mục, không đuôi) như `deleteMany` (R-13). Tiền tố mỗi đường khác nhau
-  như Directus: xóa dùng tên không thư mục; thay file (multipart, import) dùng khóa chính `id`; TUS thay file dùng khóa
-  chính của file đích; đổi `filename_disk` dùng `thư mục/tên`.
+- **FR-014** (sửa 2026-12-29, D-271): Xóa file (một, nhiều, theo `keys`, theo `query`) PHẢI xóa dòng rồi xóa object của
+  chính file, kể cả trong thư mục con, và file phát sinh của nó (`parse(filename_disk).name` + `__<sha1>` + đuôi, ở gốc).
+  KHÔNG ĐƯỢC xóa object của file khác, hay thư mục hoặc symlink trùng tên. Bốn đường (xóa, thay file, TUS thay file, đổi
+  `filename_disk`) dùng chung `services/files/lib/file-objects.ts`; object một request khác vừa xóa không phải là lỗi.
+  Các file cùng tên gốc (`a.jpg`, `a.png`, `x/a.jpg`) dùng chung tên file phát sinh, nên file phát sinh của nhau cũng bị
+  xóa và được sinh lại khi xem. Giới hạn đã biết: (1) file được đặt tay tên đúng dạng file phát sinh của file khác
+  (`<tên>__<40 ký tự hex>` + đuôi) bị coi là file phát sinh đó; (2) thay bằng loại file khác khi tên mới đã có sẵn một
+  object, hoặc hai lần thay cùng lúc bằng hai loại khác nhau, để lại một object thừa mà việc xóa file không dọn (Directus
+  dọn vì xóa theo tiền tố). Directus xóa mọi object theo tiền tố, mỗi đường một khác (R-13): xóa dùng
+  tên không thư mục, không đuôi; thay file (multipart, import) dùng khóa chính `id`; TUS thay file dùng khóa chính của
+  file đích; đổi `filename_disk` dùng `thư mục/tên`.
 - **FR-015**: Khi `TUS_ENABLED`, mọi đường đọc qua `FilesService.readByQuery` PHẢI ẩn file đang tải dở (`tus_id` khác
   `null`): `GET /files`, `GET /files/:pk` (`403`), `GET /assets/:pk` (`AssetsService` đọc bằng `FilesService` sudo nên
   `403`, không stream object dở); file đích của thay file bằng TUS vẫn trả object cũ tới khi `move`; `deleteMany` cũng
   không thấy dòng dở nên xóa dòng mà không xóa object (tái tạo; đo T040: `204`, dòng mất, object dở còn). Đọc lồng qua `/items` không qua
   `FilesService.readByQuery` nên không ẩn, như Directus.
-- **FR-016**: Đổi `filename_disk` PHẢI làm như `updateMany`: sửa dòng trước (transaction riêng mỗi key), rồi liệt kê
-  object theo tiền tố `thư mục/tên` cũ; đích chưa có → `move` object gốc; đích đã có → dòng trỏ sang object đích (chỉ
-  đổi DB), object gốc giữ lại trừ khi `FILES_DELETE_ORIGINAL_ON_MOVE=true`; mọi object khác cùng tiền tố (file phát sinh
-  ở gốc khi file không thư mục) bị xóa; đổi cho nhiều file một lúc trả `400`. Thao tác storage không rollback khi
-  transaction lỗi, như Directus.
+- **FR-016**: Đổi `filename_disk` PHẢI làm như `updateMany`: sửa dòng trước (transaction riêng mỗi key), rồi tìm object
+  của tên cũ (FR-014); đích chưa có → `move` object gốc; đích đã có → dòng trỏ sang object đích (chỉ đổi DB), object gốc
+  giữ lại trừ khi `FILES_DELETE_ORIGINAL_ON_MOVE=true`; sau đó file phát sinh của tên cũ bị xóa, object của file khác giữ
+  nguyên. Khi object gốc đã chuyển, lỗi xóa file phát sinh chỉ ghi log (D-271; Directus xóa mọi object cùng tiền tố `thư
+  mục/tên` cũ, và một lần xóa lỗi làm dòng về tên cũ còn object ở tên mới). Đổi cho nhiều file một lúc trả `400`. Thao tác
+  storage không rollback khi transaction lỗi, như Directus.
 - **FR-017**: `directus_files`, `directus_folders` PHẢI dùng dịch vụ riêng ở mọi đường ghi (route riêng, ghi lồng qua
   `/items`, quan hệ từ collection khác như `directus_users.avatar`), tức là gỡ hai collection này khỏi danh sách đi qua
   `ItemsService` chung (thu hẹp D-31).
@@ -590,6 +603,7 @@ Khác biệt mới (lúc đóng feature không có; D-236 thêm sau theo yêu c�
 | D-248 | `IMPORT_IP_DENY_LIST` (import từ URL, operation Request, `request` của extension sandbox, Environment Sync) | `0.0.0.0` trong danh sách chặn địa chỉ của các card mạng, nhưng không chặn chính `0.0.0.0` và `::` (cùng trỏ về máy chủ). Địa chỉ IPv4 viết dạng IPv6 `::a.b.c.d`, `64:ff9b::/96`, `2002::/16` không bị luật IPv4 chặn | `0.0.0.0` trong danh sách chặn thêm `0.0.0.0/8` và `::`; luật IPv4 áp cho cả ba dạng IPv6 đó. `ip_access` của policy không đổi | Chủ dự án 2026-12-29 ("sửa Mức 1: Directus không thấy gì trước"); Directus 12 đã sửa (PR 27606, 27698), viết lại sau khi đọc diff | đổi của chủ dự án | — |
 | D-258 | Nơi lưu của file (`storage`, `filename_disk`) khi tải lên, tạo, sửa và ở TUS | `storage` không kiểm tra. `filename_disk` chỉ kiểm trùng ở `/files`, không ở TUS; TUS dùng cả `replace_id` do client gửi trong metadata: người chỉ được sửa file của mình vẫn ghi đè được file của người khác. File ghi được vào thư mục extensions, nơi API chạy mã | `storage` không có trong `STORAGE_LOCATIONS`: `400`. `filename_disk` của file khác, hoặc nằm trong thư mục extensions, `TEMP_PATH`, migrations, mẫu email, cấu hình, `node_modules`, `dist`, `cli.js`, `package.json`, file SQLite: `403`; tên được đưa về một dạng trước khi so (`.\\a.jpg` là `a.jpg`). Storage mà gốc chính là thư mục extensions chỉ nhận tên không có thư mục. Đổi `filename_disk` hay `storage` của file đang tải dở bằng TUS: `403`. Đổi tên không xóa object mang tên mới khi dọn ảnh phái sinh của tên cũ. TUS kiểm như `/files` (một upload dở giữ tên của nó tới khi được dọn), bỏ `replace_id` của client và không thay file đang ở storage khác. Giới hạn đã biết: so theo đường dẫn cấu hình, không theo symlink, và không nhận ra hai storage S3 cùng bucket có gốc lồng nhau | Chủ dự án 2026-12-29 ("sửa 1,2,3,4,6,9,10,11,13,14,15,16,17,18,20,21"); Directus 12 đã sửa (PR 27803, 28077), viết lại sau khi đọc diff | đổi của chủ dự án | — |
 | D-259 | Kích thước ảnh kết quả của `/assets` | Chỉ giới hạn ảnh gốc: `width=60000` hay `extend` lớn có thể dùng hết bộ nhớ của API | Kết quả có tối đa `ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION` bình phương điểm ảnh (mặc định 36 triệu), mỗi cạnh tối đa 65.500 (giới hạn của JPEG); vượt thì `400 ILLEGAL_ASSET_TRANSFORMATION`. Tính từ kích thước và chiều EXIF của chính file (không tin số trên dòng file) và từ các bước như sharp đã đọc; phần `trim` để lại được đo trước trên chính file. Phần ảnh phóng to mà `cover` hay `extract` cắt bỏ không tính, trừ khi sharp phải giữ cả ảnh trong bộ nhớ: `flip`, `rotate` sau khi đổi cỡ, cắt theo `entropy`, `attention` (đo 2026-12-29: 240 triệu điểm ảnh tốn 930 MB). Ảnh có chiều EXIF gặp trường hợp đó thì được xoay trước khi đổi cỡ, nên byte khác Directus một chút (đo: lệch trung bình tối đa 0,22 trên 255). Giới hạn đã biết: `clahe`, `median` với cửa sổ lớn và đầu ra `raw` tốn hơn nhiều một ảnh thường cùng cỡ | Chủ dự án 2026-12-29 ("sửa 1,2,3,4,6,9,10,11,13,14,15,16,17,18,20,21"); Directus 12 đã sửa (PR 27995, 28111, 28559), viết lại sau khi đọc diff | đổi của chủ dự án | — |
+| D-271 | Object bị xóa trên storage khi đổi `filename_disk`, xóa file, thay nội dung file (cả TUS) | Xóa mọi object có tên bắt đầu bằng tên file, hoặc bằng khóa của file khi thay nội dung, kể cả trong thư mục có tên như vậy. Người chỉ được sửa file của mình đổi tên nó thành `a`, rồi đổi tiếp hoặc xóa, thì file của người khác bắt đầu bằng `a` mất trên storage, chỉ còn dòng trong database (đo 2026-12-29). Thay nội dung: xóa nội dung cũ rồi mới đưa nội dung mới vào, nên cùng một lần thay gửi hai lần cùng lúc làm mất cả hai (đo 2026-12-29, file tên mặc định: 20 trên 20 lần ở local, 3 và 6 trên 20 lần ở S3). File nằm trong thư mục con: object của chính nó ở lại. Với `STORAGE_S3_ROOT`: đổi tên xóa luôn chính file đó (đo 2026-12-29, driver S3 trả đường dẫn có `/` ở đầu) | Chỉ xóa object của chính file đó và các ảnh `/assets` tạo từ nó (`<tên>__<sha1>`), kể cả khi file nằm trong thư mục con; giới hạn ở FR-014. Nội dung mới đè lên nội dung cũ trước, ảnh cũ xóa sau (đo: 0 trên 80 lần mất file). Đổi tên đúng cả khi có `STORAGE_S3_ROOT`, và lỗi xóa ảnh không tách dòng khỏi object. Thay nội dung file có tên tự đặt cũng xóa ảnh tạo từ nội dung cũ (Directus vẫn trả ảnh cũ). **Directus chạy cạnh Backoffice không đổi**: nó vẫn xóa theo phần đầu của tên | Chủ dự án 2026-12-29 ("Sửa luôn"); thay R-13, R-15 | đổi của chủ dự án | — |
 
 **Rủi ro chấp nhận (tái tạo từ Directus)**: như quy tắc của 004 đến 006. Bằng chứng tối thiểu cho mỗi R-xx trước khi
 đóng feature (tiền lệ R-11, R-12): tên ca test đối chiếu tái tạo, request gửi, kết quả đo trên Directus 11.17.4 thật
@@ -597,9 +611,9 @@ Khác biệt mới (lúc đóng feature không có; D-236 thêm sau theo yêu c�
 
 | Mã | Hành vi của Directus | Bằng chứng | Hệ quả |
 |----|----------------------|------------|--------|
-| R-13 | Xóa, thay file, đổi tên xóa object theo tiền tố với tiền tố khác nhau mỗi đường (xóa: tên không thư mục không đuôi; thay file: khóa chính; đổi tên: `thư mục/tên`); driver local so không phân biệt hoa thường và đệ quy | `services/files.ts:483-486` (`deleteMany`), `:207` (`uploadOne`), `:419-426` (`updateMany`); `storage-driver-local/src/index.ts:98-113` | Với `filename_disk` mặc định (uuid) không ảnh hưởng; đặt tay tên ngắn xóa cả object khác (`photo.jpg` xóa `photography.png`); tên có thư mục con để lại object gốc mồ côi và file phát sinh cũ. Tái tạo (FR-012, FR-014, FR-016); đo 2026-10-13 (T020, `files.test.ts` "R-13: deleting a file with a short filename_disk..."): xóa file `filename_disk` `<prefix>.jpg` xóa luôn `<prefix>graphy.jpg` của file khác ở cả hai app |
+| R-13 | Xóa, thay file, đổi tên xóa object theo tiền tố với tiền tố khác nhau mỗi đường (xóa: tên không thư mục không đuôi; thay file: khóa chính; đổi tên: `thư mục/tên`); driver local so không phân biệt hoa thường và đệ quy | `services/files.ts:483-486` (`deleteMany`), `:207` (`uploadOne`), `:419-426` (`updateMany`); `storage-driver-local/src/index.ts:98-113` | Với `filename_disk` mặc định (uuid) không ảnh hưởng; đặt tay tên ngắn xóa cả object khác (`photo.jpg` xóa `photography.png`); tên có thư mục con để lại object gốc mồ côi và file phát sinh cũ. Tái tạo (FR-012, FR-014, FR-016); đo 2026-10-13 (T020, `files.test.ts` "R-13: deleting a file with a short filename_disk..."): xóa file `filename_disk` `<prefix>.jpg` xóa luôn `<prefix>graphy.jpg` của file khác ở cả hai app. Thay bởi D-271 ở app mới (chủ dự án, 2026-12-29) |
 | R-14 | Import từ URL không đặt timeout và không giới hạn kích thước (kiểm `truncated` chỉ có với busboy; axios `maxContentLength: -1`, `timeout: 0`, stream bỏ qua kiểm) | `services/files.ts:183`, `request/index.ts:17`; axios `defaults` | URL trả chậm hoặc file rất lớn giữ request và ghi storage tới khi phía kia đóng; giải nén cũng không giới hạn. Tái tạo (FR-060); đo T043 (`import.test.ts`): file 50 MB import được ở cả hai app, dòng và object giống nhau; không đo treo |
-| R-15 | Thay file (multipart, import) sửa dòng (`filename_disk`, `type`) trong transaction riêng trước khi xóa object cũ theo tiền tố và chuyển tên tạm; lỗi sau đó chỉ xóa file tạm, không rollback dòng | `services/files.ts:204-216` | Lỗi storage giữa chừng để lại dòng trỏ tới object không tồn tại và nội dung cũ đã mất; khoảng giữa các bước app kia trả `403` hoặc file cũ. Tái tạo (FR-012); đo 2026-10-13 (T020, `files.test.ts` "PATCH /files/:pk multipart replaces the object..."): thay jpeg bằng png giữ `<id>.jpg` với type `image/png`, object cũ và file phát sinh bị xóa, dòng, object, activity giống nhau ở hai app; lỗi storage giữa chừng không dựng được trong môi trường đối chiếu (suy luận từ code) |
+| R-15 | Thay file (multipart, import) sửa dòng (`filename_disk`, `type`) trong transaction riêng trước khi xóa object cũ theo tiền tố và chuyển tên tạm; lỗi sau đó chỉ xóa file tạm, không rollback dòng | `services/files.ts:204-216` | Lỗi storage giữa chừng để lại dòng trỏ tới object không tồn tại và nội dung cũ đã mất; khoảng giữa các bước app kia trả `403` hoặc file cũ. Tái tạo (FR-012); đo 2026-10-13 (T020, `files.test.ts` "PATCH /files/:pk multipart replaces the object..."): thay jpeg bằng png giữ `<id>.jpg` với type `image/png`, object cũ và file phát sinh bị xóa, dòng, object, activity giống nhau ở hai app; lỗi storage giữa chừng không dựng được trong môi trường đối chiếu (suy luận từ code). Thay bởi D-271 ở app mới (chủ dự án, 2026-12-29) |
 | R-16 | `GET /assets` với `transforms=[]` (mảng rỗng) đi qua trước mọi kiểm `storage_asset_transform`, nên tham số tự do vẫn được áp ở chế độ `presets`, `none` và `key` lạ không bị chặn ở `all` | `controllers/assets.ts:230-235`; đo 2026-10-13 (T036, `assets.test.ts` "storage_asset_transform=none"): `?width=12&transforms=[]` trả `200` ở chế độ `none` trên Directus 11.17.4 và app mới, `?width=12` trả `400` | Giới hạn transform của settings bị vượt bằng một tham số thêm. Tái tạo (FR-030) |
 | R-17 | Sinh file phát sinh không khóa: kiểm `exists` rồi ghi thẳng vào tên đích (driver local không ghi tạm); sinh lỗi xóa object đích | `services/assets.ts:311, 379, 382`; `storage-driver-local/src/index.ts:81-86`; đo 2026-10-13 (T036): cùng URL gửi đồng thời tới hai app trên `local`, một bên trả `200` với 0 byte; ngay sau `503` timeout của một app, object rỗng còn trong chốc lát và app kia trả `200` 0 byte | Trên `local` request đồng thời có thể stream file dở với `Content-Length` sai hoặc bị xóa khi đang đọc; trên S3 hai app cùng sinh, bản sau thắng. Tái tạo (FR-036); bộ đối chiếu gửi request có transform lần lượt (`parity({ sequential: true })`), ca song song chỉ so trạng thái cuối (`transform-matrix.test.ts` "R-17") |
 | R-18 | TUS trên S3: phần dư của `PATCH` nhỏ hơn part bị bỏ (không ghi part dở), offset trả về không gồm phần dư; hoàn tất đòi đúng `ceil(size / chunkSize)` part | `storage-driver-s3/src/index.ts:448-488, 366-393, 411-413` | Client gửi chunk không bằng `TUS_CHUNK_SIZE` phải gửi lại phần dư; chunk cuối lớn hơn 5 MiB nhưng nhỏ hơn `chunkSize` có thể làm số part lệch và hoàn tất `500` (suy luận). Tái tạo (FR-052); đo 2026-10-13 (T040, `tus.test.ts` "S3 parts (R-18)"): `PATCH` 3 MiB vào upload 20 MiB trên MinIO trả `204` với `Upload-Offset: 0` ở cả hai app |

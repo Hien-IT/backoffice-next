@@ -44,9 +44,10 @@ Settings 0–1 File × 4 (`project_logo`, `public_background`, `public_foregroun
 | `tus_data` | json | TUS: `{metadata, size, offset, creation_date, ...}` của `@tus/utils` `Upload`; `metadata.replace_id` khi thay file | `null` khi xong |
 
 Vòng đời upload multipart (`uploadOne`): `createOne` (dòng, `emitEvents:false`) → ghi object → `filesize` → metadata
-→ `uploaded_on` → `updateOne` sudo → `files.upload`. Thay file: ghi `temp_<filename_disk>` → `updateOne` → xóa mọi
-object theo tiền tố `id` → `move(temp, filename_disk)`. Lỗi giữa chừng: xóa dòng (file mới) hoặc file tạm (thay file).
-Xóa: `super.deleteMany` → `list(<tên không đuôi>)` → xóa từng object (R-13).
+→ `uploaded_on` → `updateOne` sudo → `files.upload`. Thay file: ghi `temp_<filename_disk>` → `updateOne` →
+`move(temp, filename_disk)` đè lên object cũ → xóa file phát sinh của file cũ (D-271). Lỗi giữa chừng: xóa dòng (file mới) hoặc file tạm (thay file).
+Xóa: `super.deleteMany` → object của chính file, nếu có, rồi file phát sinh của nó (D-271; Directus:
+`list(<tên không đuôi>)`, xóa từng object).
 
 Dòng `directus_activity`, `directus_revisions`: như ItemsService với `accountability`; `updateOne` sudo sau upload
 không `accountability` nên không có revision riêng cho bước metadata (như Directus; bộ đối chiếu so số dòng).
@@ -83,7 +84,7 @@ connectionTimeout (5000), socketTimeout (120000), maxSockets (500), keepAlive (t
 Tên: `basename(filename_disk, ext) + '__' + objectHash(transforms) + (toFormat cuối ? '.' + format : ext)`;
 `transforms` là mảng bước đã dựng bởi `resolvePreset` (`toFormat`, `resize`, `extract`) nối với `transforms` của query,
 không phải query thô. Cùng location với file gốc. `Content-Type` theo đuôi khi đổi định dạng. Bị xóa khi thay file, đổi
-`filename_disk`, xóa file (tiền tố). Không có dòng DB; không cache ngoài storage.
+`filename_disk`, xóa file (D-271). Không có dòng DB; không cache ngoài storage.
 
 Điều kiện sinh: `type` thuộc jpeg, png, webp, tiff, avif và có bước transform; width, height của ảnh ≤
 `ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION`; hàng đợi sharp ≤ `ASSETS_TRANSFORM_MAX_CONCURRENT` (theo process); timeout
@@ -107,7 +108,8 @@ Preset hệ thống: `system-{small,medium,large}-{cover,contain}` = 64, 300, 80
   mặc định, `filename_disk = <id><ext>`, `type`, `title` mặc định; `createChunkedUpload` (local: file rỗng; S3:
   `CreateMultipartUpload`, `upload-id` trong `tus_data.metadata`).
 - Ghi chunk: `writeChunk` theo offset (local `r+`; S3 part ≥ 5 MiB theo `TUS_CHUNK_SIZE`, tối đa 10.000 part), cập nhật
-  `tus_data.offset`; đủ → `finishChunkedUpload`, thay file (`replace_id`): xóa tiền tố cũ, `move`.
+  `tus_data.offset`; đủ → `finishChunkedUpload`, thay file (`replace_id`): `move` đè lên object cũ, rồi xóa
+  file phát sinh của file cũ (D-271).
 - Hoàn tất (`onUploadFinish`): trích metadata, `tus_id`, `tus_data` = `null`; thay file: chỉ copy `filename_download`,
   `filesize`, `type` và metadata sang dòng đích (không `title`, `folder`...), `filename_disk` đích giữ đuôi cũ, xóa dòng
   tạm qua `ItemsService` (không đụng storage); `files.upload`; header `Directus-File-Id`. Mỗi chunk: `updateOne` sudo

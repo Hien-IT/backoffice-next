@@ -51,10 +51,11 @@ kiểm allow list và `filterMimeType` (`400`) → `uploadOne(decompressResponse
 
 - `createOne`: thiếu `type` → `400`; `filename_disk` chuẩn hóa `relative(sep, resolve(sep, p))`; trùng → `Forbidden`
   deferred.
-- `updateMany`: một key và `filename_disk` đổi → transaction: `list(<dir>/<name>)`; đích chưa có → `move`; đã có →
-  trỏ lại, xóa gốc khi `FILES_DELETE_ORIGINAL_ON_MOVE`; luôn xóa file phát sinh. Nhiều key đổi `filename_disk` →
-  `400`.
-- `deleteMany`: đọc `id, storage, filename_disk` sudo → `super.deleteMany` → `list(parse(filename_disk).name)` → xóa.
+- `updateMany`: một key và `filename_disk` đổi → transaction: `hasObject(<tên cũ>)` (D-271); đích chưa có → `move`; đã
+  có → trỏ lại, xóa gốc khi `FILES_DELETE_ORIGINAL_ON_MOVE`; rồi luôn xóa file phát sinh (`listImages(<tên cũ>)`; lỗi ở
+  bước này chỉ ghi log khi object gốc đã có ở chỗ mới). Nhiều key đổi `filename_disk` → `400`.
+- `deleteMany`: đọc `id, storage, filename_disk` sudo → `super.deleteMany` → `hasObject`, `listImages` → xóa (D-271:
+  object của chính file và file phát sinh của nó, không phải mọi object cùng tiền tố).
 - `readByQuery`: `TUS_ENABLED` → thêm filter `tus_id: {_null: true}`.
 - Ghi lồng từ collection khác và `directus_users.avatar` đi qua `FilesService` (gỡ khỏi
   `COLLECTIONS_WITHOUT_SERVICE_YET`, FR-017).

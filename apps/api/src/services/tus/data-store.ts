@@ -10,6 +10,7 @@ import { extension } from 'mime-types';
 import getDatabase from '../../database/index.js';
 import { useLogger } from '../../logger/index.js';
 import { assertStoragePath, assertUniqueFilename, toStoragePath } from '../files/lib/assert-storage-target.js';
+import { deleteObject, listImages } from '../files/lib/file-objects.js';
 import { ItemsService } from '../items.service.js';
 
 export type TusDataStoreConfig = {
@@ -217,18 +218,18 @@ export class TusDataStore extends DataStore {
 
 				const isReplacement = Boolean(fileData.tus_data?.['metadata']?.['replace_id']);
 
-				// If the file is a replacement, delete the old files, and upgrade the temp file
+				// If the file is a replacement, upgrade the temp file, and delete the old files
 				if (isReplacement === true) {
 					const replaceId = fileData.tus_data!['metadata']!['replace_id'] as string;
 					const replaceData = await sudoFilesItemsService.readOne(replaceId, { fields: ['filename_disk'] });
 
-					// delete the previously saved file and thumbnails to ensure they're generated fresh
-					for await (const partPath of this.storageDriver.list(replaceId)) {
-						await this.storageDriver.delete(partPath);
-					}
-
-					// Upgrade the temp file to the final filename
+					// Upgrade the temp file to the final filename, first as in FilesService.uploadOne (D-271)
 					await this.storageDriver.move(filePath, replaceData.filename_disk);
+
+					// delete the thumbnails to ensure they're generated fresh
+					for (const image of await listImages(this.storageDriver, replaceData.filename_disk)) {
+						await deleteObject(this.storageDriver, image);
+					}
 				}
 			}
 

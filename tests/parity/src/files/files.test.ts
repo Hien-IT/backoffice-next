@@ -2,6 +2,7 @@
 // rename, delete and read of /files at both apps, on each storage location of PARITY_STORAGES. Write flows run the
 // same steps at each app (scenario()) and compare the responses, the directus_files rows, the activity and revision
 // counts and the objects left on the shared storage; reads that change nothing go to both apps at once (parity()).
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeHostDb, hostDb } from '../auth/db-effects.js';
 import { urls } from '../auth/fixtures.js';
@@ -302,7 +303,7 @@ describe('POST /files JSON and errors (US1 scenario 5)', () => {
 	}, 120_000);
 });
 
-describe('delete and rename (FR-014, FR-016, R-13)', () => {
+describe('delete and rename (FR-014, FR-016, D-271)', () => {
 	it('DELETE one, an array, keys and a query: rows and objects go away', async () => {
 		const transcripts = await scenario(urls(), async (ctx) => {
 			const ids: string[] = [];
@@ -345,40 +346,91 @@ describe('delete and rename (FR-014, FR-016, R-13)', () => {
 		expect(transcripts.directus.statuses).toEqual([204, 204, 204, 204]);
 	});
 
-	it('R-13: deleting a file with a short filename_disk also deletes other objects with that prefix', async () => {
+	it.each(getStorages())('D-271, %s: the files of others whose name starts the same', async (storage) => {
 		const transcripts = await scenario(urls(), async (ctx) => {
-			const prefix = `r13${run}${ctx.app.slice(0, 1)}`;
 			const headers = await admin();
-			const ids: string[] = [];
+			// In every base name, since Directus deletes what starts with the one of the deleted file, and other tests use
+			// the storage too. A name is taken in every location.
+			const short = `p${run}${storage[0]}${ctx.app[0]}`;
 
-			for (const [name, disk] of [
-				['short', `${prefix}.jpg`],
-				['longer', `${prefix}graphy.jpg`],
-			] as const) {
-				const res = await upload(ctx, [
-					{ name: 'file', data: photo, filename: `${name}.jpg`, contentType: 'image/jpeg' },
-				]);
+			const content = (data: Buffer = Buffer.from('text'), filename = 'a.txt', contentType = 'text/plain') => ({
+				name: 'file',
+				data,
+				filename,
+				contentType,
+			});
 
-				const id = idsOf(res)[0]!;
-				ids.push(id);
-				await call(ctx, { method: 'PATCH', path: `/files/${id}`, headers, body: { filename_disk: disk } });
-			}
+			const send = async (filename_disk: string, file = content(), id?: string) => {
+				const fields = { storage, filename_disk, ...(id && { id }) };
+				const parts = Object.entries(fields).map(([name, value]) => ({ name, value }));
+				const [key] = idsOf(await upload(ctx, [...parts, file]));
+				if (!key) throw new Error(`${ctx.app}: ${filename_disk} was not stored`);
+				created.push(key);
+				return key;
+			};
 
-			created.push(ids[1]!);
-			const before = await listObjects('local', prefix);
-			const deleted = await call(ctx, { method: 'DELETE', path: `/files/${ids[0]}`, headers });
-			const after = await listObjects('local', prefix);
-			const replace = (keys: string[]) => keys.map((key) => key.replace(prefix, '<prefix>'));
+			const statuses: number[] = [];
+			const act = async (method: string, id: string, body?: Record<string, unknown>) =>
+				statuses.push((await call(ctx, { method, path: `/files/${id}`, headers, ...(body && { body }) })).status);
+			const replace = (id: string, file: ReturnType<typeof content>) => upload(ctx, [file], `/files/${id}`, 'PATCH');
+			const objects = async (prefix: string) =>
+				(await listObjects(storage, prefix)).map((key) => key.replaceAll(prefix, '').replace(/__\w{40}/, '__<sha1>'));
 
-			return { before: replace(before), deleted: deleted.status, after: replace(after) };
+			// The file of the caller takes the short name, then another one or it is deleted
+			const others = [`${short}-photo.txt`, `${short}-album/${short}-photo.txt`];
+			for (const name of others) await send(name);
+			const own = await send(`own-${short}.txt`);
+			await act('PATCH', own, { filename_disk: short });
+			await act('PATCH', own, { filename_disk: `own-${short}.txt` });
+			const renamed = { own: await objects(`own-${short}`), others: await objects(short) };
+
+			// Directus has none of them left
+			for (const name of renamed.others.length ? [] : others) await send(`${name}2`);
+			await act('PATCH', own, { filename_disk: short });
+			await act('DELETE', own);
+			const deleted = await objects(short);
+
+			// The client may choose the id
+			const id = randomUUID();
+			await send(`${id}-copy.txt`);
+			await send(`${id}.txt`, content(), id);
+			await replace(id, content(Buffer.from('new')));
+			const replaced = await objects(id);
+
+			// A race at Directus: it deletes the old content before the new one is in place
+			await Promise.all([1, 2].map(() => replace(id, content(Buffer.from('twice')))));
+			const twice = (await call(ctx, { path: `/assets/${id}`, headers })).status;
+
+			const image = await send(`image-${short}.jpg`, content(photo, 'a.jpg', 'image/jpeg'));
+			const resize = () => call(ctx, { path: `/assets/${image}?width=20`, headers });
+			await resize();
+			await replace(image, content(photo, 'a.jpg', 'image/jpeg'));
+			const images = { afterReplace: await objects(`image-${short}`), afterDelete: [] as string[] };
+			await resize();
+			await act('DELETE', image);
+			images.afterDelete = await objects(`image-${short}`);
+
+			await act('DELETE', await send(`folder-${short}/${short}.txt`));
+			const inFolder = await objects(`folder-${short}`);
+
+			for (const prefix of [`folder-${short}`, short]) await deleteObjects(storage, await listObjects(storage, prefix));
+			return { statuses, renamed, deleted, replaced, images, inFolder, ...(ctx.app === 'backoffice' && { twice }) };
 		});
 
-		assertSameTranscripts(transcripts, 'R-13 prefix delete');
-		// Directus deletes `<prefix>graphy.jpg` too: the object of another file (rapporteur evidence for R-13).
-		expect(transcripts.directus).toEqual({
-			before: ['<prefix>.jpg', '<prefix>graphy.jpg'],
-			deleted: 204,
-			after: [],
+		const statuses = [200, 200, 200, 204, 204, 204];
+
+		expect(transcripts).toEqual({
+			directus: {
+				...{ statuses, renamed: { own: ['.txt'], others: [] }, deleted: [], replaced: ['.txt'] },
+				images: { afterReplace: ['.jpg', '__<sha1>.jpg'], afterDelete: [] },
+				inFolder: [`/p${run}${storage[0]}d.txt`],
+			},
+			backoffice: {
+				...{ statuses, renamed: { own: ['.txt'], others: ['-album/-photo.txt', '-photo.txt'] } },
+				...{ deleted: ['-album/-photo.txt', '-photo.txt'], replaced: ['-copy.txt', '.txt'], twice: 200 },
+				images: { afterReplace: ['.jpg'], afterDelete: [] },
+				inFolder: [],
+			},
 		});
 	});
 

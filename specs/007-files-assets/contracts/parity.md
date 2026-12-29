@@ -20,7 +20,7 @@ Mẫu theo contracts/parity.md của 006. Mọi test mới chạy với cả hai
 | File | Suite | Nội dung |
 |------|-------|----------|
 | `storage-capture.ts` | — | `listObjects(location, prefix)`: `local` đọc qua `docker exec`/volume, `s3` qua `@backoffice/storage-driver-s3` `list`; `readObject`; `deleteDerived(prefix)`; `fileRows(ids)` bỏ `id`, ngày giờ, `uploaded_by`; `folderRows` |
-| `files.test.ts` | `reduced`, `full` | US1, US3: multipart (field trước/sau file, nhiều file, ép kiểu), JSON, `PATCH` thay file (đuôi đổi, file phát sinh bị xóa), đổi `filename_disk` (đích chưa có, đã có, `FILES_DELETE_ORIGINAL_ON_MOVE`), xóa một/nhiều/`keys`/`query` (R-13 đo), quyền một phần, `OPTIONS`, `HEAD`, `SEARCH`, lỗi `400`, `413` |
+| `files.test.ts` | `reduced`, `full` | US1, US3: multipart (field trước/sau file, nhiều file, ép kiểu), JSON, `PATCH` thay file (đuôi đổi, file phát sinh bị xóa), đổi `filename_disk` (đích chưa có, đã có, `FILES_DELETE_ORIGINAL_ON_MOVE`), xóa một/nhiều/`keys`/`query`, file có tên bắt đầu giống nhau (D-271), quyền một phần, `OPTIONS`, `HEAD`, `SEARCH`, lỗi `400`, `413` |
 | `folders.test.ts` | `reduced`, `full` | CRUD, xóa folder có file (FK `SET NULL`), có folder con (lỗi DB) |
 | `import.test.ts` | `full` | US5: fixtures (nén, chuyển hướng), `filterMimeType`, IP bị chặn (`127.0.0.1`, `169.254.169.254`, tên miền trỏ nội bộ), R-14 ghi nhận (không đo treo); D-236: cặp `assets-limit` giữ mặc định tắt (REST, GraphQL, `/server/info`), các cặp khác bật |
 | `assets.test.ts` | `reduced`, `full` | US2 phần HTTP: query, chế độ `storage_asset_transform`, preset, `format=auto`, header, `Range`, `416`, `HEAD`, `download`, `:filename`, file công khai, `403`; profile `assets-limit`: `503` busy, timeout, `304` |

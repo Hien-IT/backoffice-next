@@ -49,6 +49,9 @@ vi.mock('../storage/index.js');
 vi.mock('./files/lib/extract-metadata.js');
 vi.mock('../request/index.js');
 
+/** What the assets service puts after the name of a file for an image it makes of it. */
+const GENERATED = `__${'a1'.repeat(20)}`;
+
 describe('Service / Files', () => {
 	const { db, tracker, mockSchemaBuilder } = createMockKnex();
 
@@ -231,6 +234,23 @@ describe('Service / Files', () => {
 
 			await expect(upload).rejects.toBeInstanceOf(ForbiddenError);
 			expect(mockDriver.write).not.toHaveBeenCalled();
+		});
+
+		// DR 11 deletes all that starts with the id, which the client may choose, and before the new content is in place: the
+		// same request sent twice at once, or an error in between, left no content at all
+		test('a replacement takes the place of the old content, then only the images made of that go (D-271)', async () => {
+			const row = { filename_disk: 'photo.jpg', filename_download: 'a.jpg', storage: 'local', type: 'image/jpeg' };
+			tracker.on.select('select "folder", "filename_download"').response([row]);
+			vi.spyOn(service, 'updateOne').mockResolvedValue('abc');
+			vi.mocked(mockDriver.list).mockImplementation(async function* () {
+				yield* ['photo.jpg', 'photo.png', 'photos.jpg', 'abc-copy.jpg', `photo${GENERATED}.jpg`];
+			});
+
+			await service.uploadOne(Readable.from('x'), { type: 'image/jpeg' } as any, 'abc');
+
+			expect(mockDriver.move).toHaveBeenCalledExactlyOnceWith('temp_abc.jpg', 'photo.jpg');
+			expect(mockDriver.move).toHaveBeenCalledBefore(vi.mocked(mockDriver.delete));
+			expect(vi.mocked(mockDriver.delete).mock.calls).toEqual([[`photo${GENERATED}.jpg`]]);
 		});
 
 		test('a file without a download name is for createOne to refuse, not a TypeError here', async () => {
@@ -756,8 +776,8 @@ describe('Service / Files', () => {
 
 			vi.mocked(mockDriver.list).mockImplementation(async function* () {
 				yield 'old-file.jpg';
-				yield 'old-file-thumbnail-small.jpg';
-				yield 'old-file-thumbnail-large.jpg';
+				yield `old-file${GENERATED}.jpg`;
+				yield `old-file${GENERATED}.webp`;
 			});
 
 			await service.updateMany([1], {
@@ -765,26 +785,73 @@ describe('Service / Files', () => {
 			});
 
 			expect(mockDriver.move).toHaveBeenCalledWith('old-file.jpg', 'new-file.jpg');
-			expect(mockDriver.delete).toHaveBeenCalledWith('old-file-thumbnail-small.jpg');
-			expect(mockDriver.delete).toHaveBeenCalledWith('old-file-thumbnail-large.jpg');
+			expect(mockDriver.delete).toHaveBeenCalledWith(`old-file${GENERATED}.jpg`);
+			expect(mockDriver.delete).toHaveBeenCalledWith(`old-file${GENERATED}.webp`);
 		});
 
-		// `list` also finds the new name when it starts like the old one: after the move, or when `uploadOne` in a
-		// blocking flow has stored the new content before this runs
-		test.each([true, false])('the object with the new name stays, there before: %s (D-258)', async (exists) => {
-			tracker.on.select('directus_files').response([]);
-			vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValue([
-				{ id: 1, storage: 'local', filename_disk: 'a.jpg' },
-			]);
-			vi.spyOn(ItemsService.prototype, 'updateMany').mockResolvedValue([1]);
-			vi.mocked(mockDriver.exists).mockResolvedValue(exists);
-			vi.mocked(mockDriver.list).mockImplementation(async function* () {
-				yield* ['a.jpg', 'a__small.jpg', 'a.png'];
+		describe('the objects of a file (D-271)', () => {
+			const file = (filename_disk: string, listed: string[]) => {
+				tracker.on.select('directus_files').response([]);
+				vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValue([{ id: 1, storage: 'local', filename_disk }]);
+				vi.spyOn(ItemsService.prototype, 'updateMany').mockResolvedValue([1]);
+				vi.mocked(mockDriver.list).mockImplementation(async function* () {
+					yield* listed;
+				});
+			};
+
+			// DR 11 deletes all of them: who may update an own file only renamed it to `a` and then to anything
+			test.each([
+				['a', ['a', 'abc.jpg', 'a.jpg', 'album/b.jpg', `a${GENERATED}.jpg`], `a${GENERATED}.jpg`],
+				// Left by an upload through TUS at DR. `a.jpg` is the file of somebody else.
+				['.\\a.jpg', ['.\\a.jpg', `.\\a${GENERATED}.jpg`], `.\\a${GENERATED}.jpg`],
+			])('%s: the files of others whose name starts the same stay', async (name, listed, image) => {
+				file(name, listed);
+
+				await service.updateMany([1], { filename_disk: 'z' });
+				expect(mockDriver.move).toHaveBeenCalledExactlyOnceWith(name, 'z');
+				expect(vi.mocked(mockDriver.delete).mock.calls).toEqual([[image]]);
+
+				vi.mocked(mockDriver.delete).mockClear();
+				await service.deleteMany([1]);
+				expect(vi.mocked(mockDriver.delete).mock.calls).toEqual([[name], [image]]);
 			});
 
-			await service.updateMany([1], { filename_disk: 'a.png' });
+			test('a row with the name of a folder: the folder neither moves nor goes', async () => {
+				file('album', ['album/b.jpg']);
+				await service.updateMany([1], { filename_disk: 'z' });
+				await service.deleteMany([1]);
+				expect(mockDriver.move).not.toHaveBeenCalled();
+				expect(mockDriver.delete).not.toHaveBeenCalled();
+			});
 
-			expect(vi.mocked(mockDriver.delete).mock.calls).toEqual([['a__small.jpg']]);
+			// DR 11 fails after the move: the row gets its old name back, the object keeps the new one
+			test('a generated asset that cannot be deleted does not undo the rename', async () => {
+				file('x/a.jpg', ['x/a.jpg', `a${GENERATED}.jpg`]);
+				vi.mocked(mockDriver.delete).mockRejectedValue(new Error('503'));
+
+				await expect(service.updateMany([1], { filename_disk: 'x/z.jpg' })).resolves.toEqual([1]);
+				expect(mockDriver.move).toHaveBeenCalledExactlyOnceWith('x/a.jpg', 'x/z.jpg');
+
+				// Nothing has moved: a storage that is gone, such as a volume that is not mounted
+				vi.mocked(mockDriver.list).mockImplementation(() => {
+					throw Object.assign(new Error(), { code: 'ENOENT' });
+				});
+
+				await expect(service.updateMany([1], { filename_disk: 'x/z.jpg' })).rejects.toThrow();
+			});
+
+			// After the move, or when `uploadOne` in a blocking flow has stored the new content before this runs
+			test.each([true, false])(
+				'the new name is the one of a generated asset, there before: %s (D-258)',
+				async (exists) => {
+					const [webp, renamed] = [`a${GENERATED}.webp`, `a${GENERATED}.jpg`];
+					file('a.jpg', ['a.jpg', webp, renamed]);
+					vi.mocked(mockDriver.exists).mockResolvedValue(exists);
+
+					await service.updateMany([1], { filename_disk: renamed });
+					expect(vi.mocked(mockDriver.delete).mock.calls).toEqual([[webp]]);
+				},
+			);
 		});
 
 		test('should handle files in subdirectories', async () => {
@@ -798,7 +865,7 @@ describe('Service / Files', () => {
 
 			vi.mocked(mockDriver.list).mockImplementation(async function* () {
 				yield 'folder/old-file.jpg';
-				yield 'old-file-thumbnail.jpg';
+				yield `old-file${GENERATED}.jpg`;
 			});
 
 			await service.updateMany([1], {
@@ -806,7 +873,7 @@ describe('Service / Files', () => {
 			});
 
 			expect(mockDriver.move).toHaveBeenCalledWith('folder/old-file.jpg', 'folder/new-file.jpg');
-			expect(mockDriver.delete).toHaveBeenCalledWith('old-file-thumbnail.jpg');
+			expect(mockDriver.delete).toHaveBeenCalledWith(`old-file${GENERATED}.jpg`);
 		});
 
 		test('should update without file operations when filename_disk is not in data', async () => {
@@ -868,16 +935,16 @@ describe('Service / Files', () => {
 
 			vi.mocked(mockDriver.list).mockImplementation(async function* () {
 				yield 'test-file.jpg';
-				yield 'test-file-thumbnail-small.jpg';
-				yield 'test-file-thumbnail-large.jpg';
+				yield `test-file${GENERATED}.jpg`;
+				yield `test-file${GENERATED}.webp`;
 			});
 
 			await service.deleteMany([1], { emitEvents: false });
 
 			expect(ItemsService.prototype.deleteMany).toHaveBeenCalledWith([1], { emitEvents: false });
 			expect(mockDriver.delete).toHaveBeenCalledWith('test-file.jpg');
-			expect(mockDriver.delete).toHaveBeenCalledWith('test-file-thumbnail-small.jpg');
-			expect(mockDriver.delete).toHaveBeenCalledWith('test-file-thumbnail-large.jpg');
+			expect(mockDriver.delete).toHaveBeenCalledWith(`test-file${GENERATED}.jpg`);
+			expect(mockDriver.delete).toHaveBeenCalledWith(`test-file${GENERATED}.webp`);
 		});
 
 		// Backoffice (D-264): a step of a blocking flow; the row comes back when the write that started the flow is refused
@@ -913,8 +980,8 @@ describe('Service / Files', () => {
 				{ id: 3, storage: 'local', filename_disk: 'c.jpg' },
 			]);
 			vi.mocked(mockDriver.list).mockImplementation(async function* (prefix) {
-				if (prefix === 'broken') throw new Error('storage down');
-				yield `${prefix}.jpg`;
+				if (prefix?.startsWith('broken')) throw new Error('storage down');
+				yield prefix!;
 			});
 
 			await expect(service.deleteMany([1, 2, 3])).rejects.toThrow('storage down');

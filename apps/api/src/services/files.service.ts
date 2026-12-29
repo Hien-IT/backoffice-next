@@ -22,7 +22,7 @@ import type {
 	Query,
 	QueryOptions,
 } from '@backoffice/types';
-import { normalizePath, toArray, toBoolean } from '@backoffice/utils';
+import { toArray, toBoolean } from '@backoffice/utils';
 import type { AxiosResponse } from 'axios';
 import encodeURL from 'encodeurl';
 import { clone, cloneDeep } from 'lodash-es';
@@ -44,6 +44,7 @@ import {
 	toStoragePath,
 } from './files/lib/assert-storage-target.js';
 import { extractMetadata } from './files/lib/extract-metadata.js';
+import { deleteObject, hasObject, listImages } from './files/lib/file-objects.js';
 import { ItemsService } from './items.service.js';
 
 const env = useEnv();
@@ -195,18 +196,17 @@ export class FilesService extends ItemsService<File> {
 			}
 		}
 
-		// If the file is a replacement, we need to update the DB record with the new payload, delete the old files, and upgrade the temp file
+		// If the file is a replacement, we need to update the DB record with the new payload, upgrade the temp file, and delete the old files
 		if (isReplacement === true) {
 			try {
 				await this.updateOne(primaryKey, payload, { emitEvents: false });
 
-				// delete the previously saved file and thumbnails to ensure they're generated fresh
-				for await (const filepath of disk.list(String(primaryKey))) {
-					await disk.delete(filepath);
-				}
-
-				// Upgrade the temp file to the final filename
+				// Upgrade the temp file to the final filename. Backoffice (D-271): DR deletes the old file before that, so an
+				// error in between, or the same replacement sent twice at once, leaves no content at all
 				await disk.move(tempFilenameDisk, payload.filename_disk);
+
+				// delete the thumbnails to ensure they're generated fresh
+				for (const image of await listImages(disk, payload.filename_disk)) await deleteObject(disk, image);
 			} catch (err: any) {
 				await cleanUp();
 				throw err;
@@ -436,36 +436,36 @@ export class FilesService extends ItemsService<File> {
 
 						const disk = storage.location(file['storage']);
 
-						const { name: filePrefix, dir: fileDir } = path.parse(existingFilePath);
 						const updatedFilePath = toStoragePath(data.filename_disk);
 
 						const remoteFileExists = await disk.exists(data.filename_disk);
 
-						const filePrefixPath = fileDir ? normalizePath(path.join(fileDir, filePrefix)) : filePrefix;
+						const exists = await hasObject(disk, file.filename_disk);
 
-						for await (const filePath of disk.list(filePrefixPath)) {
-							/**
-							 * If the remote file exists, repoint the primary asset to it (i.e. db update only).
-							 * If the remote file does not exist, move the primary asset to location.
-							 *
-							 * NOTE
-							 * - On repoint the original asset will be deleted if `FILES_DELETE_ORIGINAL_ON_MOVE` is true.
-							 * - Any associated generated assets are deleted.
-							 */
-							if (filePath === existingFilePath) {
-								if (!remoteFileExists) {
-									await disk.move(filePath, updatedFilePath);
-									continue;
-								} else if (toBoolean(env['FILES_DELETE_ORIGINAL_ON_MOVE']) === false) {
-									continue;
-								}
+						/**
+						 * If the remote file exists, repoint the primary asset to it (i.e. db update only).
+						 * If the remote file does not exist, move the primary asset to location.
+						 *
+						 * NOTE
+						 * - On repoint the original asset will be deleted if `FILES_DELETE_ORIGINAL_ON_MOVE` is true.
+						 * - Any associated generated assets are deleted.
+						 */
+						if (exists && !remoteFileExists) {
+							await disk.move(file.filename_disk, updatedFilePath);
+						} else if (exists && toBoolean(env['FILES_DELETE_ORIGINAL_ON_MOVE']) === true) {
+							await deleteObject(disk, file.filename_disk);
+						}
+
+						try {
+							for (const image of await listImages(disk, file.filename_disk)) {
+								// Backoffice (D-258): the new name may be the one of a generated asset
+								if (toStoragePath(image) !== updatedFilePath) await deleteObject(disk, image);
 							}
-
-							// Backoffice (D-258): DR deletes the new content too when its name starts like the old one
-							if (filePath === updatedFilePath) continue;
-
-							// always delete generated assets
-							await disk.delete(filePath);
+						} catch (err: any) {
+							// Backoffice (D-271): DR fails here, which gives the row its old name back while the file has moved
+							if (!exists) throw err;
+							logger.warn(`Couldn't delete the generated assets of file ${file.filename_disk}`);
+							logger.warn(err);
 						}
 					});
 				});
@@ -523,12 +523,10 @@ export class FilesService extends ItemsService<File> {
 
 				try {
 					const disk = storage.location(file['storage']);
-					const filePrefix = path.parse(file['filename_disk']).name;
 
 					// Delete file + thumbnails
-					for await (const filepath of disk.list(filePrefix)) {
-						await disk.delete(filepath);
-					}
+					if (await hasObject(disk, file['filename_disk'])) await deleteObject(disk, file['filename_disk']);
+					for (const image of await listImages(disk, file['filename_disk'])) await deleteObject(disk, image);
 				} catch (error) {
 					failure ??= error;
 				}

@@ -1,5 +1,6 @@
 // Backoffice: directus/api/src/services/tus/data-store.ts has no unit test (feature 007, T016): the create
 // validation, the uploaded_by filter and the expiration rule of spec FR-051, FR-052, US4.
+import { Readable } from 'node:stream';
 import type { TusDriver } from '@backoffice/storage';
 import { ERRORS, Upload } from '@tus/utils';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -37,6 +38,9 @@ const driver = {
 	deleteChunkedUpload: vi.fn(),
 	writeChunk: vi.fn(),
 	finishChunkedUpload: vi.fn(),
+	list: vi.fn(),
+	delete: vi.fn(),
+	move: vi.fn(),
 } as unknown as TusDriver;
 
 function store(accountability: Record<string, unknown> | undefined = { user: 'user-1', admin: false }) {
@@ -182,6 +186,26 @@ describe('create: metadata of the client that names another file', () => {
 		await expect(store().create(upload({ filename_download: 'a.jpg', id: 'abc' }))).rejects.toBe(ERRORS.UNKNOWN_ERROR);
 		expect(items.deleteOne).toHaveBeenCalledWith('11111111-1111-1111-1111-111111111111', { emitEvents: false });
 	});
+});
+
+// DR deletes all that starts with the id of the file, which the client may have chosen, and that before the move: an
+// error in between leaves no content at all
+test('a finished replacement takes the place of the old content, then only the images made of that go (D-271)', async () => {
+	// With the backslash another file than `dir/photo.jpg` on local storage
+	const [name, image] = ['dir\\photo.jpg', `dir\\photo__${'a1'.repeat(20)}.jpg`];
+	const tus_data = { metadata: { replace_id: 'abc' }, size: 10 };
+	items.readByQuery.mockResolvedValue([{ id: 'new', filename_disk: 'new.jpg', filesize: 10, tus_data }]);
+	items.readOne.mockResolvedValue({ filename_disk: name });
+	vi.mocked(driver.writeChunk).mockResolvedValue(10);
+	vi.mocked(driver.list).mockImplementation(async function* () {
+		yield* [name, 'dir\\photo.png', 'dir\\photos.jpg', image];
+	});
+
+	await expect(store().write(Readable.from('x'), 'tus-1', 0)).resolves.toBe(10);
+
+	expect(driver.move).toHaveBeenCalledExactlyOnceWith('new.jpg', name);
+	expect(driver.move).toHaveBeenCalledBefore(vi.mocked(driver.delete));
+	expect(vi.mocked(driver.delete).mock.calls).toEqual([[image]]);
 });
 
 describe('getUpload', () => {
