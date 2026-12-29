@@ -332,8 +332,14 @@ export class AssetsService {
 		if (type && transforms.length > 0 && SUPPORTED_IMAGE_TRANSFORM_FORMATS.includes(type)) {
 			const maybeNewFormat = TransformationUtils.maybeExtractFormat(transforms);
 
+			// Backoffice (D-272): letters and digits only, like the formats sharp knows
+			if (maybeNewFormat && !/^\w+$/.test(maybeNewFormat)) {
+				throw new InvalidQueryError({ reason: `"${maybeNewFormat}" is not an image format` });
+			}
+
+			// Backoffice (D-272): DR takes `filename_disk` without its extension, the same for a file with its default name
 			const assetFilename =
-				path.basename(file.filename_disk, path.extname(file.filename_disk)) +
+				file.id +
 				getAssetSuffix(transforms) +
 				(maybeNewFormat ? `.${maybeNewFormat}` : path.extname(file.filename_disk));
 

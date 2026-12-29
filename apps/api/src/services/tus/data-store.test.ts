@@ -151,8 +151,11 @@ describe('create: metadata of the client that names another file', () => {
 		await store().create(upload({ filename_download: 'a.jpg', filename_disk: '../x/a.jpg' }));
 		expect(driver.createChunkedUpload).toHaveBeenCalledWith('x/a.jpg', expect.anything());
 
-		const extension = upload({ filename_download: 'a.jpg', filename_disk: 'extensions/evil/index.js' });
-		await expect(store().create(extension)).rejects.toMatchObject({ status_code: 403 });
+		// The second one is a name for images made of files (D-272)
+		for (const filename_disk of ['extensions/evil/index.js', `a__${'a1'.repeat(20)}.jpg`]) {
+			const refused = store().create(upload({ filename_download: 'a.jpg', filename_disk }));
+			await expect(refused, filename_disk).rejects.toMatchObject({ status_code: 403 });
+		}
 
 		nameTaken = true;
 		const taken = upload({ filename_download: 'a.jpg', filename_disk: 'taken.jpg' });

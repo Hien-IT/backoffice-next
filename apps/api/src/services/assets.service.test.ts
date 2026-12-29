@@ -197,6 +197,28 @@ describe('AssetsService', () => {
 			vi.mocked(useEnv).mockReturnValue({});
 		});
 
+		it('names a generated image after the id of the file and its format (D-272)', async () => {
+			service = new AssetsService({ knex: db, schema: { collections: {}, relations: [] } });
+			const file = { ...mockFile, type: 'image/jpeg', filename_disk: 'x/other.png' };
+			vi.mocked(FilesService.prototype.readOne).mockResolvedValue(file as any);
+
+			await service.getAsset(mockFileId, { transformationParams: { width: 10 } });
+
+			const name = expect.stringMatching(new RegExp(`^${mockFileId}__[0-9a-f]{40}\\.png$`));
+			expect(mockDriver.exists).toHaveBeenLastCalledWith(name);
+			expect(mockDriver.read).toHaveBeenCalledWith(name, expect.anything());
+
+			// Letters and digits only
+			const params = { transforms: [['toFormat', 'a/b']] } as any;
+			vi.mocked(mockDriver.read!).mockClear();
+
+			await expect(service.getAsset(mockFileId, { transformationParams: params })).rejects.toMatchObject({
+				code: 'INVALID_QUERY',
+			});
+
+			expect(mockDriver.read).not.toHaveBeenCalled();
+		});
+
 		describe('field filtering for non-admin users', () => {
 			it('should filter out fields that the user does not have permission to see', async () => {
 				const accountability: Accountability = {

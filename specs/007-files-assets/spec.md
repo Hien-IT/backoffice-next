@@ -118,8 +118,8 @@ kia khi file đã có và kiểm không có object mới được ghi.
 **Acceptance Scenarios**:
 
 1. **Given** ảnh jpeg và `?width=200&height=200&fit=cover&quality=80`, **When** gọi ở mỗi app, **Then** object phát
-   sinh tên `<tên filename_disk không đuôi>__<hash>.<đuôi>` giống hệt tên Directus đặt (cùng `getAssetSuffix`,
-   `maybeExtractFormat`), và ảnh trả về trùng từng byte (Assumptions về phiên bản thư viện ảnh).
+   sinh tên `<id>__<hash>.<đuôi>` (D-272), giống hệt tên Directus đặt khi file mang tên mặc định (cùng
+   `getAssetSuffix`, `maybeExtractFormat`), và ảnh trả về trùng từng byte (Assumptions về phiên bản thư viện ảnh).
 2. **Given** file phát sinh do Directus tạo, **When** app mới nhận cùng URL, **Then** app mới đọc file đó, không ghi
    object mới; và ngược lại.
 3. **Given** `?format=auto` với `Accept` có `image/avif`, chỉ `image/webp`, hoặc không có, **When** gọi, **Then** định
@@ -374,20 +374,22 @@ MinIO.
   dọn khi lỗi (`cleanUp` chỉ dọn file hiện tại; dọn thất bại vì thiếu quyền xóa chỉ ghi log).
 - **FR-012**: Thay file (`PATCH /files/:id` multipart, import có `id`, TUS với `replace_id`) PHẢI đưa file mới vào
   `filename_disk`, đè lên file gốc cũ, rồi xóa file phát sinh của file cũ (sửa 2026-12-29, D-271). Các bước: multipart,
-  import: ghi tên tạm → sửa dòng → chuyển tên tạm → xóa; TUS: data-model §8. Hai lần thay cùng lúc, hoặc lỗi ở một bước,
-  KHÔNG ĐƯỢC làm mất cả nội dung cũ lẫn mới. Directus xóa mọi object theo tiền tố id trước khi chuyển tên (R-13, R-15).
+  import: ghi tên tạm (mỗi lần thay một tên riêng) → sửa dòng → chuyển tên tạm → xóa; TUS: data-model §8. Hai lần thay
+  cùng lúc, hoặc lỗi ở một bước, KHÔNG ĐƯỢC làm mất cả nội dung cũ lẫn mới, hay trộn hai nội dung. Directus xóa mọi object theo tiền tố id trước khi chuyển tên (R-13, R-15).
 - **FR-013**: `POST /files` JSON PHẢI yêu cầu `type`, chuẩn hóa `filename_disk` chống path traversal (`relative(sep,
   resolve(sep, p))`: `../x` thành `x`, `a/b.jpg` giữ nguyên thư mục con) và báo trùng như `FilesService.createOne`:
   `403 FORBIDDEN` (message chung), ném sau kiểm quyền và filter hook trong cùng lời gọi (`preMutationError`, Directus gọi
   là "deferred" để không lộ tên đã tồn tại), không insert; không có unique constraint trong DB nên hai request đồng thời
-  cùng tên có thể cùng qua, như Directus.
+  cùng tên có thể cùng qua, như Directus. Tên có dạng tên file phát sinh (FR-035), kể cả làm tên thư mục đầu tiên, cũng
+  `403` như vậy, ở đây, khi đổi tên và ở TUS; file đã mang tên đó từ trước thì giữ được (D-272).
 - **FR-014** (sửa 2026-12-29, D-271): Xóa file (một, nhiều, theo `keys`, theo `query`) PHẢI xóa dòng rồi xóa object của
-  chính file, kể cả trong thư mục con, và file phát sinh của nó (`parse(filename_disk).name` + `__<sha1>` + đuôi, ở gốc).
+  chính file, kể cả trong thư mục con, và file phát sinh của nó ở gốc: `<id>__<sha1>` + đuôi, và `<tên không đuôi của
+  filename_disk>__<sha1>` + đuôi do Directus tạo cho file có tên tự đặt (D-272).
   KHÔNG ĐƯỢC xóa object của file khác, hay thư mục hoặc symlink trùng tên. Bốn đường (xóa, thay file, TUS thay file, đổi
   `filename_disk`) dùng chung `services/files/lib/file-objects.ts`; object một request khác vừa xóa không phải là lỗi.
-  Các file cùng tên gốc (`a.jpg`, `a.png`, `x/a.jpg`) dùng chung tên file phát sinh, nên file phát sinh của nhau cũng bị
-  xóa và được sinh lại khi xem. Giới hạn đã biết: (1) file được đặt tay tên đúng dạng file phát sinh của file khác
-  (`<tên>__<40 ký tự hex>` + đuôi) bị coi là file phát sinh đó; (2) thay bằng loại file khác khi tên mới đã có sẵn một
+  Với file phát sinh do Directus tạo, các file cùng tên gốc (`a.jpg`, `a.png`, `x/a.jpg`) dùng chung tên, nên file phát
+  sinh của nhau cũng bị xóa và được sinh lại khi xem. Giới hạn đã biết: (1) file mang tên đúng dạng file phát sinh của file khác (đặt từ
+  trước D-272 hoặc ở Directus) bị coi là file phát sinh đó; (2) thay bằng loại file khác khi tên mới đã có sẵn một
   object, hoặc hai lần thay cùng lúc bằng hai loại khác nhau, để lại một object thừa mà việc xóa file không dọn (Directus
   dọn vì xóa theo tiền tố). Directus xóa mọi object theo tiền tố, mỗi đường một khác (R-13): xóa dùng
   tên không thư mục, không đuôi; thay file (multipart, import) dùng khóa chính `id`; TUS thay file dùng khóa chính của
@@ -440,9 +442,10 @@ MinIO.
   thành png khi không chỉ định), chỉ áp cho jpeg, png, webp, tiff, avif; file loại khác trả nguyên bản. Focal point:
   giá trị trong query hoặc preset thắng khi khác rỗng và khác `0` (`0` là falsy nên rơi về giá trị trên file), X và Y
   xét riêng; chỉ cắt theo focal khi `fit` là `cover` hoặc vắng, có đủ `width`, `height` và cả hai tọa độ khác `null`.
-- **FR-035**: Tên file phát sinh PHẢI là `basename(filename_disk không đuôi) + "__" + objectHash(chuỗi bước) + đuôi`
+- **FR-035** (sửa 2026-12-29, D-272): Tên file phát sinh PHẢI là `<id của file> + "__" + objectHash(chuỗi bước) + đuôi`
   (đuôi theo `toFormat` cuối cùng, không có thì đuôi gốc), ghi ở gốc của location (không thư mục con dù `filename_disk`
-  có thư mục), giống từng ký tự với tên Directus đặt cho cùng file và cùng tham số, để hai app dùng chung file đã sinh.
+  có thư mục). Directus dùng `basename(filename_disk không đuôi)` thay cho id: với file mang tên mặc định (`<id>` + đuôi)
+  hai tên giống từng ký tự, nên hai app dùng chung file đã sinh; file có tên tự đặt thì mỗi app sinh file của mình.
   Đầu vào hash là mảng bước đã dựng theo thứ tự của `resolvePreset`: `transforms` của query hoặc preset, rồi
   `['toFormat', format, {quality}]`, rồi `['resize', {...}]` và `['extract', region]` (region tính từ `width`, `height`
   trên dòng file và focal point), nên phụ thuộc `Accept` khi `format=auto`, kích thước và focal point đã lưu; không gồm
@@ -603,7 +606,9 @@ Khác biệt mới (lúc đóng feature không có; D-236 thêm sau theo yêu c�
 | D-248 | `IMPORT_IP_DENY_LIST` (import từ URL, operation Request, `request` của extension sandbox, Environment Sync) | `0.0.0.0` trong danh sách chặn địa chỉ của các card mạng, nhưng không chặn chính `0.0.0.0` và `::` (cùng trỏ về máy chủ). Địa chỉ IPv4 viết dạng IPv6 `::a.b.c.d`, `64:ff9b::/96`, `2002::/16` không bị luật IPv4 chặn | `0.0.0.0` trong danh sách chặn thêm `0.0.0.0/8` và `::`; luật IPv4 áp cho cả ba dạng IPv6 đó. `ip_access` của policy không đổi | Chủ dự án 2026-12-29 ("sửa Mức 1: Directus không thấy gì trước"); Directus 12 đã sửa (PR 27606, 27698), viết lại sau khi đọc diff | đổi của chủ dự án | — |
 | D-258 | Nơi lưu của file (`storage`, `filename_disk`) khi tải lên, tạo, sửa và ở TUS | `storage` không kiểm tra. `filename_disk` chỉ kiểm trùng ở `/files`, không ở TUS; TUS dùng cả `replace_id` do client gửi trong metadata: người chỉ được sửa file của mình vẫn ghi đè được file của người khác. File ghi được vào thư mục extensions, nơi API chạy mã | `storage` không có trong `STORAGE_LOCATIONS`: `400`. `filename_disk` của file khác, hoặc nằm trong thư mục extensions, `TEMP_PATH`, migrations, mẫu email, cấu hình, `node_modules`, `dist`, `cli.js`, `package.json`, file SQLite: `403`; tên được đưa về một dạng trước khi so (`.\\a.jpg` là `a.jpg`). Storage mà gốc chính là thư mục extensions chỉ nhận tên không có thư mục. Đổi `filename_disk` hay `storage` của file đang tải dở bằng TUS: `403`. Đổi tên không xóa object mang tên mới khi dọn ảnh phái sinh của tên cũ. TUS kiểm như `/files` (một upload dở giữ tên của nó tới khi được dọn), bỏ `replace_id` của client và không thay file đang ở storage khác. Giới hạn đã biết: so theo đường dẫn cấu hình, không theo symlink, và không nhận ra hai storage S3 cùng bucket có gốc lồng nhau | Chủ dự án 2026-12-29 ("sửa 1,2,3,4,6,9,10,11,13,14,15,16,17,18,20,21"); Directus 12 đã sửa (PR 27803, 28077), viết lại sau khi đọc diff | đổi của chủ dự án | — |
 | D-259 | Kích thước ảnh kết quả của `/assets` | Chỉ giới hạn ảnh gốc: `width=60000` hay `extend` lớn có thể dùng hết bộ nhớ của API | Kết quả có tối đa `ASSETS_TRANSFORM_IMAGE_MAX_DIMENSION` bình phương điểm ảnh (mặc định 36 triệu), mỗi cạnh tối đa 65.500 (giới hạn của JPEG); vượt thì `400 ILLEGAL_ASSET_TRANSFORMATION`. Tính từ kích thước và chiều EXIF của chính file (không tin số trên dòng file) và từ các bước như sharp đã đọc; phần `trim` để lại được đo trước trên chính file. Phần ảnh phóng to mà `cover` hay `extract` cắt bỏ không tính, trừ khi sharp phải giữ cả ảnh trong bộ nhớ: `flip`, `rotate` sau khi đổi cỡ, cắt theo `entropy`, `attention` (đo 2026-12-29: 240 triệu điểm ảnh tốn 930 MB). Ảnh có chiều EXIF gặp trường hợp đó thì được xoay trước khi đổi cỡ, nên byte khác Directus một chút (đo: lệch trung bình tối đa 0,22 trên 255). Giới hạn đã biết: `clahe`, `median` với cửa sổ lớn và đầu ra `raw` tốn hơn nhiều một ảnh thường cùng cỡ | Chủ dự án 2026-12-29 ("sửa 1,2,3,4,6,9,10,11,13,14,15,16,17,18,20,21"); Directus 12 đã sửa (PR 27995, 28111, 28559), viết lại sau khi đọc diff | đổi của chủ dự án | — |
-| D-271 | Object bị xóa trên storage khi đổi `filename_disk`, xóa file, thay nội dung file (cả TUS) | Xóa mọi object có tên bắt đầu bằng tên file, hoặc bằng khóa của file khi thay nội dung, kể cả trong thư mục có tên như vậy. Người chỉ được sửa file của mình đổi tên nó thành `a`, rồi đổi tiếp hoặc xóa, thì file của người khác bắt đầu bằng `a` mất trên storage, chỉ còn dòng trong database (đo 2026-12-29). Thay nội dung: xóa nội dung cũ rồi mới đưa nội dung mới vào, nên cùng một lần thay gửi hai lần cùng lúc làm mất cả hai (đo 2026-12-29, file tên mặc định: 20 trên 20 lần ở local, 3 và 6 trên 20 lần ở S3). File nằm trong thư mục con: object của chính nó ở lại. Với `STORAGE_S3_ROOT`: đổi tên xóa luôn chính file đó (đo 2026-12-29, driver S3 trả đường dẫn có `/` ở đầu) | Chỉ xóa object của chính file đó và các ảnh `/assets` tạo từ nó (`<tên>__<sha1>`), kể cả khi file nằm trong thư mục con; giới hạn ở FR-014. Nội dung mới đè lên nội dung cũ trước, ảnh cũ xóa sau (đo: 0 trên 80 lần mất file). Đổi tên đúng cả khi có `STORAGE_S3_ROOT`, và lỗi xóa ảnh không tách dòng khỏi object. Thay nội dung file có tên tự đặt cũng xóa ảnh tạo từ nội dung cũ (Directus vẫn trả ảnh cũ). **Directus chạy cạnh Backoffice không đổi**: nó vẫn xóa theo phần đầu của tên | Chủ dự án 2026-12-29 ("Sửa luôn"); thay R-13, R-15 | đổi của chủ dự án | — |
+| D-271 | Object bị xóa trên storage khi đổi `filename_disk`, xóa file, thay nội dung file (cả TUS) | Xóa mọi object có tên bắt đầu bằng tên file, hoặc bằng khóa của file khi thay nội dung, kể cả trong thư mục có tên như vậy. Người chỉ được sửa file của mình đổi tên nó thành `a`, rồi đổi tiếp hoặc xóa, thì file của người khác bắt đầu bằng `a` mất trên storage, chỉ còn dòng trong database (đo 2026-12-29). Thay nội dung: xóa nội dung cũ rồi mới đưa nội dung mới vào, nên cùng một lần thay gửi hai lần cùng lúc làm mất cả hai (đo 2026-12-29, file tên mặc định: 20 trên 20 lần ở local, 3 và 6 trên 20 lần ở S3). File nằm trong thư mục con: object của chính nó ở lại. Với `STORAGE_S3_ROOT`: đổi tên xóa luôn chính file đó (đo 2026-12-29, driver S3 trả đường dẫn có `/` ở đầu) | Chỉ xóa object của chính file đó và các ảnh `/assets` tạo từ nó (`<tên>__<sha1>`), kể cả khi file nằm trong thư mục con; giới hạn ở FR-014. Nội dung mới đè lên nội dung cũ trước, ảnh cũ xóa sau (đo: 0 trên 80 lần mất file). Mỗi lần thay ghi vào một tên tạm riêng, nên hai nội dung gửi cùng lúc không trộn vào nhau (đo: 0 trên 30). Đổi tên đúng cả khi có `STORAGE_S3_ROOT`, và lỗi xóa ảnh không tách dòng khỏi object. Thay nội dung file có tên tự đặt cũng xóa ảnh tạo từ nội dung cũ (Directus vẫn trả ảnh cũ). **Directus chạy cạnh Backoffice không đổi**: nó vẫn xóa theo phần đầu của tên | Chủ dự án 2026-12-29 ("Sửa luôn"); thay R-13, R-15 | đổi của chủ dự án | — |
+| D-272 | Tên ảnh `/assets` tạo từ một file | Theo tên file trên storage, bỏ đuôi | Theo id của file (FR-035). File mang tên mặc định: tên ảnh không đổi, vẫn dùng chung với Directus. File có tên tự đặt: mỗi app tạo ảnh riêng. Định dạng chỉ gồm chữ và số, khác thì `400 INVALID_QUERY`. `filename_disk` có dạng tên ảnh: `403` khi tạo, đổi tên và ở TUS, file đã mang tên đó thì giữ được. Xóa, đổi tên, thay file dọn ảnh theo cả hai cách đặt tên. Giới hạn đã biết: xóa file có tên tự đặt qua Directus để lại ảnh do app mới tạo | Chủ dự án 2026-12-29 ("Sửa luôn") | đổi của chủ dự án | — |
+| D-273 | Đổi tên trên S3 một file có ký tự ngoài ASCII trong tên | `500`: driver S3 gửi tên gốc không mã hóa trong lệnh copy (đo 2026-12-29: `tiếng việt.txt`) | Đổi được: driver mã hóa tên gốc | Chủ dự án 2026-12-29 | đổi của chủ dự án | — |
 
 **Rủi ro chấp nhận (tái tạo từ Directus)**: như quy tắc của 004 đến 006. Bằng chứng tối thiểu cho mỗi R-xx trước khi
 đóng feature (tiền lệ R-11, R-12): tên ca test đối chiếu tái tạo, request gửi, kết quả đo trên Directus 11.17.4 thật

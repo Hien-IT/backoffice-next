@@ -4,6 +4,7 @@
 // object: S3 has `./a.jpg` next to `a.jpg`.
 import path from 'node:path';
 import type { Driver } from '@backoffice/storage';
+import type { File } from '@backoffice/types';
 import { toStoragePath } from './assert-storage-target.js';
 
 /**
@@ -23,19 +24,24 @@ export async function hasObject(disk: Driver, filename: string): Promise<boolean
 }
 
 /**
- * The images the assets service made of the file: its name and the SHA-1 of the steps, all in the root folder.
+ * The images made of the file: the SHA-1 of the steps after the id of the file, or after its name on disk at DR (and here
+ * until D-272), all in the root folder.
  *
- * shortcut: a file somebody gave the name of such an image counts as one, telling them apart takes a query per file
+ * shortcut: a file that got the name of such an image at DR counts as one, telling them apart takes a query per file
  */
-export async function listImages(disk: Driver, filename: string): Promise<string[]> {
-	const prefix = `${path.posix.parse(filename).name}__`;
-	const listedPrefix = toStoragePath(prefix);
+export async function listImages(disk: Driver, file: Pick<File, 'id' | 'filename_disk'>): Promise<string[]> {
 	const images: string[] = [];
 
-	for await (const listed of disk.list(prefix)) {
-		const listedPath = toStoragePath(listed);
-		const suffix = listedPath.startsWith(listedPrefix) ? listedPath.slice(listedPrefix.length) : '';
-		if (/^[0-9a-f]{40}(\.[^./]*)?$/.test(suffix)) images.push(prefix + suffix);
+	// One name for a file that has its default name
+	for (const name of new Set([String(file.id), path.posix.parse(file.filename_disk).name])) {
+		const prefix = `${name}__`;
+		const listedPrefix = toStoragePath(prefix);
+
+		for await (const listed of disk.list(prefix)) {
+			const listedPath = toStoragePath(listed);
+			const suffix = listedPath.startsWith(listedPrefix) ? listedPath.slice(listedPrefix.length) : '';
+			if (/^[0-9a-f]{40}(\.[^./]*)?$/.test(suffix)) images.push(prefix + suffix);
+		}
 	}
 
 	return images;

@@ -44,7 +44,7 @@ Settings 0–1 File × 4 (`project_logo`, `public_background`, `public_foregroun
 | `tus_data` | json | TUS: `{metadata, size, offset, creation_date, ...}` của `@tus/utils` `Upload`; `metadata.replace_id` khi thay file | `null` khi xong |
 
 Vòng đời upload multipart (`uploadOne`): `createOne` (dòng, `emitEvents:false`) → ghi object → `filesize` → metadata
-→ `uploaded_on` → `updateOne` sudo → `files.upload`. Thay file: ghi `temp_<filename_disk>` → `updateOne` →
+→ `uploaded_on` → `updateOne` sudo → `files.upload`. Thay file: ghi `temp_<uuid>_<id><đuôi>` → `updateOne` →
 `move(temp, filename_disk)` đè lên object cũ → xóa file phát sinh của file cũ (D-271). Lỗi giữa chừng: xóa dòng (file mới) hoặc file tạm (thay file).
 Xóa: `super.deleteMany` → object của chính file, nếu có, rồi file phát sinh của nó (D-271; Directus:
 `list(<tên không đuôi>)`, xóa từng object).
@@ -81,7 +81,8 @@ connectionTimeout (5000), socketTimeout (120000), maxSockets (500), keepAlive (t
 
 ## 6. File phát sinh
 
-Tên: `basename(filename_disk, ext) + '__' + objectHash(transforms) + (toFormat cuối ? '.' + format : ext)`;
+Tên: `<id của file> + '__' + objectHash(transforms) + (toFormat cuối ? '.' + format : ext)` (D-272; Directus:
+`basename(filename_disk, ext)` thay cho id, trùng nhau khi file mang tên mặc định);
 `transforms` là mảng bước đã dựng bởi `resolvePreset` (`toFormat`, `resize`, `extract`) nối với `transforms` của query,
 không phải query thô. Cùng location với file gốc. `Content-Type` theo đuôi khi đổi định dạng. Bị xóa khi thay file, đổi
 `filename_disk`, xóa file (D-271). Không có dòng DB; không cache ngoài storage.

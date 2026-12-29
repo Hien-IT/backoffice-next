@@ -200,7 +200,8 @@ export class DriverS3 implements TusDriver {
 		const params: CopyObjectCommandInput = {
 			Key: this.fullPath(dest),
 			Bucket: this.config.bucket,
-			CopySource: `/${this.config.bucket}/${this.fullPath(src)}`,
+			// Backoffice (D-273): S3 expects this one encoded, or a name such as `tiếng việt.txt` cannot be copied
+			CopySource: `/${this.config.bucket}/${this.fullPath(src).split('/').map(encodeURIComponent).join('/')}`,
 		};
 
 		if (this.config.serverSideEncryption) {

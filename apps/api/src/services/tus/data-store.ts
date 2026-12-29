@@ -9,7 +9,12 @@ import { omit } from 'lodash-es';
 import { extension } from 'mime-types';
 import getDatabase from '../../database/index.js';
 import { useLogger } from '../../logger/index.js';
-import { assertStoragePath, assertUniqueFilename, toStoragePath } from '../files/lib/assert-storage-target.js';
+import {
+	assertNoImageName,
+	assertStoragePath,
+	assertUniqueFilename,
+	toStoragePath,
+} from '../files/lib/assert-storage-target.js';
 import { deleteObject, listImages } from '../files/lib/file-objects.js';
 import { ItemsService } from '../items.service.js';
 
@@ -121,6 +126,7 @@ export class TusDataStore extends DataStore {
 			if (upload.metadata['filename_disk']) {
 				upload.metadata['filename_disk'] = toStoragePath(upload.metadata['filename_disk']);
 				assertStoragePath(upload.metadata['filename_disk'], this.location);
+				assertNoImageName(upload.metadata['filename_disk']);
 				await assertUniqueFilename(knex, upload.metadata['filename_disk']);
 			}
 		} catch (err: any) {
@@ -227,9 +233,8 @@ export class TusDataStore extends DataStore {
 					await this.storageDriver.move(filePath, replaceData.filename_disk);
 
 					// delete the thumbnails to ensure they're generated fresh
-					for (const image of await listImages(this.storageDriver, replaceData.filename_disk)) {
-						await deleteObject(this.storageDriver, image);
-					}
+					const images = await listImages(this.storageDriver, { ...replaceData, id: replaceId });
+					for (const image of images) await deleteObject(this.storageDriver, image);
 				}
 			}
 

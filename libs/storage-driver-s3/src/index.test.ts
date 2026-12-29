@@ -473,13 +473,29 @@ describe('#move', () => {
 });
 
 describe('#copy', () => {
+	// The paths of the sample are random
+	const encodePath = (filepath: string) => filepath.split('/').map(encodeURIComponent).join('/');
+
+	// Backoffice (D-273)
+	test('Encodes the source, not the destination', async () => {
+		vi.mocked(driver['fullPath']).mockReturnValue('dir/tiếng việt.txt');
+
+		await driver.copy(sample.path.src, sample.path.dest);
+
+		expect(CopyObjectCommand).toHaveBeenCalledWith({
+			Key: 'dir/tiếng việt.txt',
+			Bucket: sample.config.bucket,
+			CopySource: `/${sample.config.bucket}/dir/ti%E1%BA%BFng%20vi%E1%BB%87t.txt`,
+		});
+	});
+
 	test('Constructs params object based on config', async () => {
 		await driver.copy(sample.path.src, sample.path.dest);
 
 		expect(CopyObjectCommand).toHaveBeenCalledWith({
 			Key: sample.path.destFull,
 			Bucket: sample.config.bucket,
-			CopySource: `/${sample.config.bucket}/${sample.path.srcFull}`,
+			CopySource: `/${sample.config.bucket}/${encodePath(sample.path.srcFull)}`,
 		});
 	});
 
@@ -491,7 +507,7 @@ describe('#copy', () => {
 		expect(CopyObjectCommand).toHaveBeenCalledWith({
 			Key: sample.path.destFull,
 			Bucket: sample.config.bucket,
-			CopySource: `/${sample.config.bucket}/${sample.path.srcFull}`,
+			CopySource: `/${sample.config.bucket}/${encodePath(sample.path.srcFull)}`,
 			ServerSideEncryption: sample.config.serverSideEncryption,
 		});
 	});
@@ -507,7 +523,7 @@ describe('#copy', () => {
 			expect(CopyObjectCommand).toHaveBeenCalledWith({
 				Key: sample.path.destFull,
 				Bucket: sample.config.bucket,
-				CopySource: `/${sample.config.bucket}/${sample.path.srcFull}`,
+				CopySource: `/${sample.config.bucket}/${encodePath(sample.path.srcFull)}`,
 				ServerSideEncryption: sse,
 				SSEKMSKeyId: sample.config.serverSideEncryptionKmsKeyId,
 			});
@@ -525,7 +541,7 @@ describe('#copy', () => {
 			expect(CopyObjectCommand).toHaveBeenCalledWith({
 				Key: sample.path.destFull,
 				Bucket: sample.config.bucket,
-				CopySource: `/${sample.config.bucket}/${sample.path.srcFull}`,
+				CopySource: `/${sample.config.bucket}/${encodePath(sample.path.srcFull)}`,
 				ServerSideEncryption: sse,
 				SSEKMSKeyId: undefined,
 			});
@@ -540,7 +556,7 @@ describe('#copy', () => {
 		expect(CopyObjectCommand).toHaveBeenCalledWith({
 			Key: sample.path.destFull,
 			Bucket: sample.config.bucket,
-			CopySource: `/${sample.config.bucket}/${sample.path.srcFull}`,
+			CopySource: `/${sample.config.bucket}/${encodePath(sample.path.srcFull)}`,
 			ACL: sample.config.acl,
 		});
 	});

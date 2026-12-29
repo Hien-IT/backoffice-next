@@ -1270,4 +1270,18 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'A rename, a delete and a replacement of a file delete its own object and the images made of it only; Directus deletes every object whose name starts the same, files of others too. A replacement puts the new content in place before it deletes anything, so two at once lose no content. src/files/files.test.ts.',
 	},
+	{
+		id: 'D-272',
+		feature: '007',
+		kind: 'doc',
+		reason:
+			'A generated image is named after the id of its file, not after filename_disk, which may not look like the name of one (403). src/files/cross-use.test.ts.',
+	},
+	{
+		id: 'D-273',
+		feature: '007',
+		kind: 'doc',
+		reason:
+			'On S3 a file whose name has characters outside ASCII can be renamed; Directus answers 500. src/files/files.test.ts.',
+	},
 ];

@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { deleteObject, hasObject, listImages } from './file-objects.js';
 
 const hash = 'a1'.repeat(20);
+const id = 'c0de';
 let root: string;
 let local: DriverLocal;
 
@@ -18,6 +19,8 @@ beforeAll(async () => {
 	const objects = [
 		...['a.jpg', `a__${hash}.jpg`, `a__${hash}.webp`, `a__${hash}`, `a__${hash}.`],
 		...['..jpg', `.__${hash}.jpg`, `..__${hash}.jpg`],
+		// Made after the id of the file
+		`${id}__${hash}.avif`,
 		// Of others
 		...['a.png', 'ab.jpg', 'a.jpg.txt', 'a__notes.txt', `a__${hash}.tar.gz`, `a__${hash}0.jpg`, `ab__${hash}.jpg`],
 		...['album/a.jpg', 'album/a.jpg.txt', `album/a__${hash}.jpg`, 'album/album.jpg', 'album/b.jpg'],
@@ -68,8 +71,10 @@ describe.each<[string, () => Driver]>([
 		['album/...jpg', [`..__${hash}.jpg`]],
 		['album/album.jpg', []],
 		['/', []],
-	])('listImages %s', async (filename, expected) => {
-		expect((await listImages(disk(), filename)).sort()).toEqual(expected);
+		[`${id}.jpg`, []],
+	])('listImages %s', async (filename_disk, expected) => {
+		const found = await listImages(disk(), { id, filename_disk });
+		expect(found.sort()).toEqual([...expected, `${id}__${hash}.avif`].sort());
 	});
 });
 
@@ -79,7 +84,9 @@ test.each([
 	['s3', () => fake(() => ['./album.jpg', `./album__${hash}.jpg`])],
 ])('%s: a name with a backslash never becomes the name of another file', async (_, disk) => {
 	expect(await hasObject(disk(), '.\\album.jpg')).toBe(true);
-	expect(await listImages(disk(), '.\\album.jpg')).toEqual([`.\\album__${hash}.jpg`]);
+
+	const images = await listImages(disk(), { id: 'none', filename_disk: '.\\album.jpg' });
+	expect(images).toEqual([`.\\album__${hash}.jpg`]);
 });
 
 test('an error of the storage is no missing object, nor is a storage that is gone', async () => {
@@ -89,9 +96,11 @@ test('an error of the storage is no missing object, nor is a storage that is gon
 
 	const gone = new DriverLocal({ root: `${root}/gone` });
 
-	await expect(hasObject(failing, 'album/a.jpg')).rejects.toThrow('503');
-	await expect(listImages(failing, 'album/a.jpg')).rejects.toThrow('503');
-	await expect(listImages(gone, 'album/a.jpg')).rejects.toThrow('ENOENT');
+	const file = { id, filename_disk: 'album/a.jpg' };
+
+	await expect(hasObject(failing, file.filename_disk)).rejects.toThrow('503');
+	await expect(listImages(failing, file)).rejects.toThrow('503');
+	await expect(listImages(gone, file)).rejects.toThrow('ENOENT');
 });
 
 test('deleteObject: another request may be first, any other error counts', async () => {

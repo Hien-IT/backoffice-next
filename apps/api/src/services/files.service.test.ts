@@ -112,6 +112,7 @@ describe('Service / Files', () => {
 		test.each([
 			['an unknown storage location', { storage: 'nowhere' }, InvalidPayloadError],
 			['a path in the extensions folder', { filename_disk: 'x/../extensions/evil/index.js' }, ForbiddenError],
+			['the name of an image made of a file (D-272)', { filename_disk: `./a${GENERATED}.jpg` }, ForbiddenError],
 		])('defers the error of %s', async (_, data, error) => {
 			mockEnvOverrides['STORAGE_LOCAL_ROOT'] = '.';
 
@@ -246,11 +247,17 @@ describe('Service / Files', () => {
 				yield* ['photo.jpg', 'photo.png', 'photos.jpg', 'abc-copy.jpg', `photo${GENERATED}.jpg`];
 			});
 
-			await service.uploadOne(Readable.from('x'), { type: 'image/jpeg' } as any, 'abc');
+			const replace = () => service.uploadOne(Readable.from('x'), { type: 'image/jpeg' } as any, 'abc');
+			await replace();
 
-			expect(mockDriver.move).toHaveBeenCalledExactlyOnceWith('temp_abc.jpg', 'photo.jpg');
+			const temporary = vi.mocked(mockDriver.write).mock.lastCall![0];
+			expect(mockDriver.move).toHaveBeenCalledExactlyOnceWith(temporary, 'photo.jpg');
 			expect(mockDriver.move).toHaveBeenCalledBefore(vi.mocked(mockDriver.delete));
 			expect(vi.mocked(mockDriver.delete).mock.calls).toEqual([[`photo${GENERATED}.jpg`]]);
+
+			// Two at the same time do not share it
+			await replace();
+			expect(vi.mocked(mockDriver.write).mock.lastCall![0]).not.toBe(temporary);
 		});
 
 		test('a file without a download name is for createOne to refuse, not a TypeError here', async () => {
@@ -550,6 +557,7 @@ describe('Service / Files', () => {
 			['an unknown storage location', 'a.jpg', { storage: 'nowhere' }, InvalidPayloadError],
 			['a new path in the extensions folder', 'a.jpg', { filename_disk: 'extensions/a.js' }, ForbiddenError],
 			['a location where the present path is in it', 'extensions/a.js', { storage: 'local' }, ForbiddenError],
+			['the name of an image made of a file (D-272)', 'a.jpg', { filename_disk: `b${GENERATED}.jpg` }, ForbiddenError],
 		])('defers the error of %s', async (_, filename_disk, data, error) => {
 			mockEnvOverrides['STORAGE_LOCAL_ROOT'] = '.';
 			vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValue([{ id: 1, storage: 'local', filename_disk }]);
@@ -563,6 +571,16 @@ describe('Service / Files', () => {
 				data,
 				expect.objectContaining({ preMutationError: expect.any(error) }),
 			);
+		});
+
+		test('a file that has the name of an image since before D-272 keeps it', async () => {
+			const row = { id: 1, storage: 'local', filename_disk: `b${GENERATED}.jpg` };
+			vi.spyOn(ItemsService.prototype, 'readMany').mockResolvedValue([row]);
+			tracker.on.select('directus_files').response([]);
+
+			await service.updateMany([1], { filename_disk: row.filename_disk, title: 'x' });
+			const { preMutationError } = vi.mocked(ItemsService.prototype.updateMany).mock.lastCall![2]!;
+			expect(preMutationError).toBeUndefined();
 		});
 
 		describe('with TUS (D-258)', () => {
@@ -802,6 +820,7 @@ describe('Service / Files', () => {
 			// DR 11 deletes all of them: who may update an own file only renamed it to `a` and then to anything
 			test.each([
 				['a', ['a', 'abc.jpg', 'a.jpg', 'album/b.jpg', `a${GENERATED}.jpg`], `a${GENERATED}.jpg`],
+				['a', ['a', `1${GENERATED}.jpg`], `1${GENERATED}.jpg`],
 				// Left by an upload through TUS at DR. `a.jpg` is the file of somebody else.
 				['.\\a.jpg', ['.\\a.jpg', `.\\a${GENERATED}.jpg`], `.\\a${GENERATED}.jpg`],
 			])('%s: the files of others whose name starts the same stay', async (name, listed, image) => {
@@ -839,19 +858,6 @@ describe('Service / Files', () => {
 
 				await expect(service.updateMany([1], { filename_disk: 'x/z.jpg' })).rejects.toThrow();
 			});
-
-			// After the move, or when `uploadOne` in a blocking flow has stored the new content before this runs
-			test.each([true, false])(
-				'the new name is the one of a generated asset, there before: %s (D-258)',
-				async (exists) => {
-					const [webp, renamed] = [`a${GENERATED}.webp`, `a${GENERATED}.jpg`];
-					file('a.jpg', ['a.jpg', webp, renamed]);
-					vi.mocked(mockDriver.exists).mockResolvedValue(exists);
-
-					await service.updateMany([1], { filename_disk: renamed });
-					expect(vi.mocked(mockDriver.delete).mock.calls).toEqual([[webp]]);
-				},
-			);
 		});
 
 		test('should handle files in subdirectories', async () => {

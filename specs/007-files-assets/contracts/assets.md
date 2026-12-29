@@ -50,7 +50,7 @@ Chuỗi ba bước như Directus:
 4. Tên file phát sinh (FR-035):
    ```ts
    const assetFilename =
-     path.basename(file.filename_disk, path.extname(file.filename_disk)) +
+     file.id +                                          // D-272; Directus: tên filename_disk không đuôi
      getAssetSuffix(transforms) +                       // '' hoặc `__${objectHash(transforms)}`
      (maybeNewFormat ? `.${maybeNewFormat}` : path.extname(file.filename_disk)); // toFormat cuối
    ```

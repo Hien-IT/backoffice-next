@@ -70,6 +70,11 @@ export function assertStoragePath(filepath: string, storage = storageLocations()
 	}
 }
 
+/** Backoffice (D-272): refuses the names the assets service gives to the images it makes of files, for a folder too. */
+export function assertNoImageName(filename: string): void {
+	if (/^[^/]*__[0-9a-f]{40}(\.[^./]*)?(\/|$)/.test(filename)) throw new ForbiddenError();
+}
+
 /** Refuses a `filename_disk` that another file has. */
 export async function assertUniqueFilename(knex: Knex, filename: string, excludeId?: PrimaryKey): Promise<void> {
 	const query = knex.select('filename_disk').from('directus_files').where({ filename_disk: filename });

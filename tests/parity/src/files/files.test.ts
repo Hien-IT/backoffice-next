@@ -398,17 +398,22 @@ describe('delete and rename (FR-014, FR-016, D-271)', () => {
 			const replaced = await objects(id);
 
 			// A race at Directus: it deletes the old content before the new one is in place
-			await Promise.all([1, 2].map(() => replace(id, content(Buffer.from('twice')))));
-			const twice = (await call(ctx, { path: `/assets/${id}`, headers })).status;
+			const contents = ['a', 'b'].map((letter) => letter.repeat(500_000));
+			const answers = await Promise.all(contents.map((text) => replace(id, content(Buffer.from(text)))));
+			const left = await call(ctx, { path: `/assets/${id}`, headers });
+			const twice = { statuses: answers.map(({ status }) => status), whole: contents.includes(left.text) };
 
 			const image = await send(`image-${short}.jpg`, content(photo, 'a.jpg', 'image/jpeg'));
 			const resize = () => call(ctx, { path: `/assets/${image}?width=20`, headers });
+			// Backoffice names them after the id of the file (D-272)
+			const withImages = async () => [...(await objects(`image-${short}`)), ...(await objects(image))];
 			await resize();
+			const images = { made: await withImages(), afterReplace: [] as string[], afterDelete: [] as string[] };
 			await replace(image, content(photo, 'a.jpg', 'image/jpeg'));
-			const images = { afterReplace: await objects(`image-${short}`), afterDelete: [] as string[] };
+			images.afterReplace = await withImages();
 			await resize();
 			await act('DELETE', image);
-			images.afterDelete = await objects(`image-${short}`);
+			images.afterDelete = await withImages();
 
 			await act('DELETE', await send(`folder-${short}/${short}.txt`));
 			const inFolder = await objects(`folder-${short}`);
@@ -418,17 +423,19 @@ describe('delete and rename (FR-014, FR-016, D-271)', () => {
 		});
 
 		const statuses = [200, 200, 200, 204, 204, 204];
+		const made = ['.jpg', '__<sha1>.jpg'];
 
 		expect(transcripts).toEqual({
 			directus: {
 				...{ statuses, renamed: { own: ['.txt'], others: [] }, deleted: [], replaced: ['.txt'] },
-				images: { afterReplace: ['.jpg', '__<sha1>.jpg'], afterDelete: [] },
+				images: { made, afterReplace: made, afterDelete: [] },
 				inFolder: [`/p${run}${storage[0]}d.txt`],
 			},
 			backoffice: {
 				...{ statuses, renamed: { own: ['.txt'], others: ['-album/-photo.txt', '-photo.txt'] } },
-				...{ deleted: ['-album/-photo.txt', '-photo.txt'], replaced: ['-copy.txt', '.txt'], twice: 200 },
-				images: { afterReplace: ['.jpg'], afterDelete: [] },
+				...{ deleted: ['-album/-photo.txt', '-photo.txt'], replaced: ['-copy.txt', '.txt'] },
+				twice: { statuses: [200, 200], whole: true },
+				images: { made, afterReplace: ['.jpg'], afterDelete: [] },
 				inFolder: [],
 			},
 		});
@@ -485,6 +492,28 @@ describe('delete and rename (FR-014, FR-016, D-271)', () => {
 		});
 
 		assertSameTranscripts(transcripts, 'rename filename_disk');
+	});
+});
+
+describe.runIf(getStorages().includes('s3'))('D-273: characters outside ASCII in a name on S3', () => {
+	it('Backoffice renames such a file', async () => {
+		const statuses = await scenario(urls(), async (ctx) => {
+			const headers = await admin();
+			const file = { name: 'file', data: photo, filename: 'a.jpg', contentType: 'image/jpeg' };
+			const id = idsOf(await upload(ctx, [{ name: 'storage', value: 's3' }, file]))[0]!;
+			created.push(id);
+
+			const out: number[] = [];
+
+			for (const filename_disk of [`tiếng việt ${id}.jpg`, `plain ${id}.jpg`]) {
+				const body = { filename_disk };
+				out.push((await call(ctx, { method: 'PATCH', path: `/files/${id}`, headers, body })).status);
+			}
+
+			return [...out, (await call(ctx, { path: `/assets/${id}`, headers })).status];
+		});
+
+		expect(statuses).toEqual({ directus: [200, 500, 200], backoffice: [200, 200, 200] });
 	});
 });
 

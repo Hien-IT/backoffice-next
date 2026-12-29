@@ -1,4 +1,5 @@
 // Ported from DR: api/src/services/files.ts
+import { randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import { PassThrough as PassThroughStream, Transform as TransformStream } from 'node:stream';
 import zlib from 'node:zlib';
@@ -37,6 +38,7 @@ import { getStorage } from '../storage/index.js';
 import { afterCommit, hasToWait } from '../utils/after-commit.js';
 import { transaction } from '../utils/transaction.js';
 import {
+	assertNoImageName,
 	assertStorageLocation,
 	assertStoragePath,
 	assertUniqueFilename,
@@ -136,8 +138,8 @@ export class FilesService extends ItemsService<File> {
 			payload.filename_disk = filenameDisk;
 		}
 
-		// Temp filename is used for replacements
-		const tempFilenameDisk = 'temp_' + filenameDisk;
+		// Temp filename is used for replacements. Backoffice (D-271): two at the same time do not share it
+		const tempFilenameDisk = `temp_${randomUUID()}_${filenameDisk}`;
 
 		if (!payload.type) {
 			payload.type = 'application/octet-stream';
@@ -206,7 +208,8 @@ export class FilesService extends ItemsService<File> {
 				await disk.move(tempFilenameDisk, payload.filename_disk);
 
 				// delete the thumbnails to ensure they're generated fresh
-				for (const image of await listImages(disk, payload.filename_disk)) await deleteObject(disk, image);
+				const images = await listImages(disk, { id: primaryKey as string, filename_disk: payload.filename_disk });
+				for (const image of images) await deleteObject(disk, image);
 			} catch (err: any) {
 				await cleanUp();
 				throw err;
@@ -355,6 +358,7 @@ export class FilesService extends ItemsService<File> {
 				const locations = data.storage === undefined ? storageLocations() : [data.storage];
 
 				for (const location of locations) assertStoragePath(data.filename_disk, location);
+				assertNoImageName(data.filename_disk);
 				await assertUniqueFilename(this.knex, data.filename_disk);
 			}
 		} catch (err: any) {
@@ -403,6 +407,9 @@ export class FilesService extends ItemsService<File> {
 
 				// The file is moved inside the location it is in now, also when the row gets another one
 				assertStoragePath(data.filename_disk, changedFiles[0]?.storage);
+				// A file that has such a name since before the check may keep it
+				const isNewName = toStoragePath(changedFiles[0]?.filename_disk ?? '') !== data.filename_disk;
+				if (isNewName) assertNoImageName(data.filename_disk);
 				await assertUniqueFilename(this.knex, data.filename_disk, keys[0]);
 			} catch (err: any) {
 				// Defer the error to be thrown until after permission checks
@@ -457,10 +464,7 @@ export class FilesService extends ItemsService<File> {
 						}
 
 						try {
-							for (const image of await listImages(disk, file.filename_disk)) {
-								// Backoffice (D-258): the new name may be the one of a generated asset
-								if (toStoragePath(image) !== updatedFilePath) await deleteObject(disk, image);
-							}
+							for (const image of await listImages(disk, file)) await deleteObject(disk, image);
 						} catch (err: any) {
 							// Backoffice (D-271): DR fails here, which gives the row its old name back while the file has moved
 							if (!exists) throw err;
@@ -526,7 +530,7 @@ export class FilesService extends ItemsService<File> {
 
 					// Delete file + thumbnails
 					if (await hasObject(disk, file['filename_disk'])) await deleteObject(disk, file['filename_disk']);
-					for (const image of await listImages(disk, file['filename_disk'])) await deleteObject(disk, image);
+					for (const image of await listImages(disk, file)) await deleteObject(disk, image);
 				} catch (error) {
 					failure ??= error;
 				}

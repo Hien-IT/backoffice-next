@@ -1,7 +1,7 @@
 // Backoffice (D-258, spec 007)
 import { useEnv } from '@backoffice/env';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { assertStorageLocation, assertStoragePath, toStoragePath } from './assert-storage-target.js';
+import { assertNoImageName, assertStorageLocation, assertStoragePath, toStoragePath } from './assert-storage-target.js';
 
 vi.mock('@backoffice/env', () => ({ useEnv: vi.fn() }));
 
@@ -46,6 +46,20 @@ test('assertStorageLocation takes the configured names only', () => {
 
 	for (const storage of ['LOCAL', 'nope', '', null, ['local']]) {
 		expect(() => assertStorageLocation(storage)).toThrow(/doesn't exist/);
+	}
+});
+
+test('assertNoImageName: what the assets service writes to the root folder (D-272)', () => {
+	const sha1 = 'a1'.repeat(20);
+
+	const names = [`a__${sha1}.jpg`, `a__${sha1}`, `a__${sha1}.`, `__${sha1}.jpg`, `a.b__c__${sha1}.webp`];
+
+	for (const name of [...names, `a__${sha1}.jpg/x.jpg`]) {
+		expect(() => assertNoImageName(name), name).toThrow(expect.objectContaining({ code: 'FORBIDDEN' }));
+	}
+
+	for (const name of ['a.jpg', `a_${sha1}.jpg`, `a__${sha1}0.jpg`, `a__${sha1}.tar.gz`, `x/a__${sha1}.jpg`]) {
+		expect(() => assertNoImageName(name), name).not.toThrow();
 	}
 });
 
