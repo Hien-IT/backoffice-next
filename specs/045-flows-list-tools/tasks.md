@@ -308,7 +308,7 @@ không sửa.
       ở mục 6); chỉ stage phần của 045.
 - [X] T053 Chạy `S/quickstart.md` §2 trên app thật, ở 1280 px và 360 px; bấm giờ SC-001 (dưới 30 giây). Ghi cách đo và
       kết quả vào `S/research.md`.
-- [ ] T054 Đóng lượt 2 và feature:
+- [X] T054 Đóng lượt 2 và feature (lượt 1 `4b1a4a6d`, CI 52733262526; lượt 2 `ec6682e5`, CI 52784138904; cả hai xanh):
       1. Unit và browser test của `web`; `lint`, `typecheck`, `build`, `check-bundle`; ba lệnh kiểm của T031.
       2. `e2e/settings-flows-overview.spec.ts` ở ba cấu hình; `e2e/settings-flows-cross-use.spec.ts`,
          `e2e/responsive.spec.ts`, `e2e/a11y.spec.ts`, `e2e/content-filter-*.spec.ts`, `e2e/docs.spec.ts` ở
