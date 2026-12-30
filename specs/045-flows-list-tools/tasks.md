@@ -205,7 +205,7 @@ trường qua API.
 
 ## Phase 7: Đóng lượt 1
 
-- [ ] T031 Đóng lượt 1:
+- [X] T031 Đóng lượt 1:
       1. Unit và browser test của `web`; `lint`, `typecheck`, `build`, `check-bundle` (so với mốc T002); `pnpm
          check-port-headers`, `check-dr-comments`, `guard-directus`.
       2. Chạy lại, không sửa: `e2e/payload/flows.spec.ts`, `e2e/payload/flows-baselines.spec.ts`,
@@ -224,7 +224,7 @@ trường qua API.
 
 ## Phase 8: Cổng lượt 2
 
-- [ ] T032 CI của lượt 1 xanh. Đọc lại `S/contracts/web.md` §7: câu trả lời nào của Q-66 đổi sau 2026-12-30 thì sửa
+- [X] T032 CI của lượt 1 xanh. Đọc lại `S/contracts/web.md` §7: câu trả lời nào của Q-66 đổi sau 2026-12-30 thì sửa
       T045, T047 trước khi làm.
 
 ## Phase 9: User Story 2 - Tìm và lọc flow trong danh sách dài (Priority: P1, lượt 2)
@@ -235,49 +235,49 @@ trường qua API.
 
 ### Tests for User Story 2 (MANDATORY) ⚠️
 
-- [ ] T033 [P] [US2] Tạo `tests/fixtures/flow-filter/cases.json`: danh sách flow mẫu (null, rỗng, chữ có dấu, hoa
+- [X] T033 [P] [US2] Tạo `tests/fixtures/flow-filter/cases.json`: danh sách flow mẫu (null, rỗng, chữ có dấu, hoa
       thường, `%`, `_`, `\`, xuống dòng) và bảng ca `{ filter, expected }`, ít nhất một ca cho mỗi toán tử của mỗi kiểu
       chuẩn (`string`, `text`, `timestamp`, `uuid`), có và không có null, tám hàm ngày giờ, nhóm lồng nhau. `expected`
       lấy từ API Backoffice trên Postgres, không gõ tay. Không đưa vào ca mà API trả lỗi. Unit (T036) và E2E (T040)
       cùng đọc file này.
-- [ ] T034 [P] [US2] Chuyển ca `fold` từ `web/docs/search.test.ts` sang `web/utils/fold.test.ts`; sửa import ở
+- [X] T034 [P] [US2] Chuyển ca `fold` từ `web/docs/search.test.ts` sang `web/utils/fold.test.ts`; sửa import ở
       `web/docs/search.test.ts`, `web/modules/docs/components/DocsNavigation.test.ts`.
-- [ ] T035 [P] [US2] Tạo `flows/search-flows.test.ts` theo `S/contracts/tests.md`.
-- [ ] T036 [US2] Tạo `web/utils/filter-items.test.ts`: chạy hết `cases.json` ở múi giờ khác UTC; các quy tắc và ba
+- [X] T035 [P] [US2] Tạo `flows/search-flows.test.ts` theo `S/contracts/tests.md`.
+- [X] T036 [US2] Tạo `web/utils/filter-items.test.ts`: chạy hết `cases.json` ở múi giờ khác UTC; các quy tắc và ba
       chỗ cố ý khác API ở research R5; kiểu số, boolean, `date`, `dateTime`, `time` của cột admin thêm; mọi toán tử
       `filterOperatorsForType` trả cho các kiểu của R6 đều có trong bảng; toán tử lạ ném lỗi; 200 flow với bốn điều
       kiện dưới 200 ms (SC-005).
-- [ ] T037 [P] [US2] Thêm vào `sf/SystemFilter.test.ts`, `sf/InputGroup.test.ts` và test của
+- [X] T037 [P] [US2] Thêm vào `sf/SystemFilter.test.ts`, `sf/InputGroup.test.ts` và test của
       `web/components/SearchInput.vue`: `fieldFilter` áp dụng ở cấp ngoài và trong nhóm; `fieldChoices` cho ô chọn và
       toán tử mặc định `eq`; không truyền hai prop thì danh sách field, toán tử và ô giá trị như trước (FR-023).
-- [ ] T038 [US2] Thêm vào `flows/flows.test.ts` khối "spec 045 US2" theo dòng "tìm kiếm và bộ lọc" của
+- [X] T038 [US2] Thêm vào `flows/flows.test.ts` khối "spec 045 US2" theo dòng "tìm kiếm và bộ lọc" của
       `S/contracts/tests.md`, gồm: không request nào khi mở trang, tìm, lọc; field quan hệ và `options` không có trong
       danh sách; ô giá trị của Status, Trigger, accountability; nhân bản một flow trong lúc lọc "đang bật" thì từ khóa
       và bộ lọc giữ nguyên, lời báo vẫn nêu tên; `role="status"`.
-- [ ] T039 [P] [US2] Thêm vào `flows/flows-tools.browser.test.ts`: chọn Trigger và một giá trị bằng bàn phím; axe ở
+- [X] T039 [P] [US2] Thêm vào `flows/flows-tools.browser.test.ts`: chọn Trigger và một giá trị bằng bàn phím; axe ở
       sáng và tối cho bảng có từ khóa, "No Results", bộ lọc đang mở; ghi lại thời gian từ lúc gõ tới lúc bảng đổi với
       200 flow.
-- [ ] T040 [US2] Thêm E2E bước 2, 3 vào `e2e/settings-flows-overview.spec.ts`: tạo flow mẫu của `cases.json` qua API,
+- [X] T040 [US2] Thêm E2E bước 2, 3 vào `e2e/settings-flows-overview.spec.ts`: tạo flow mẫu của `cases.json` qua API,
       rồi đặt `date_created` bằng `PATCH` (API ghi đè giá trị này lúc tạo); chỉ xét các flow đó. Ba ca, trong đó một ca
       `_ieq`, đặt bằng giao diện và so các dòng trên bảng với `expected`. Mọi ca còn lại so `GET /flows?filter=` của
       API đang chạy với `expected`, để giữ file ca đúng. Ở `proxy-directus` bỏ phần gọi API của `_ieq`, `_nieq`,
       `_nicontains`: Directus 11.17.4 trả 400 (D-250).
-- [ ] T041 [P] [US2] Thêm trạng thái có từ khóa và bộ lọc đang mở của `/settings/flows` vào `e2e/responsive.spec.ts`
+- [X] T041 [P] [US2] Thêm trạng thái có từ khóa và bộ lọc đang mở của `/settings/flows` vào `e2e/responsive.spec.ts`
       (360 px).
 
 ### Implementation for User Story 2
 
-- [ ] T042 [US2] Tạo `web/utils/fold.ts`; `web/docs/search.ts` và `web/modules/docs/components/DocsNavigation.vue` lấy
+- [X] T042 [US2] Tạo `web/utils/fold.ts`; `web/docs/search.ts` và `web/modules/docs/components/DocsNavigation.vue` lấy
       `fold` từ đó. T034 xanh.
-- [ ] T043 [P] [US2] Tạo `flows/search-flows.ts` (research R4). T035 xanh.
-- [ ] T044 [P] [US2] Tạo `web/utils/filter-items.ts` theo bảng quy tắc ở research R5. T036 xanh.
-- [ ] T045 [US2] Thêm hai prop tùy chọn `fieldFilter`, `fieldChoices` vào `web/components/SearchInput.vue`,
+- [X] T043 [P] [US2] Tạo `flows/search-flows.ts` (research R4). T035 xanh.
+- [X] T044 [P] [US2] Tạo `web/utils/filter-items.ts` theo bảng quy tắc ở research R5. T036 xanh.
+- [X] T045 [US2] Thêm hai prop tùy chọn `fieldFilter`, `fieldChoices` vào `web/components/SearchInput.vue`,
       `sf/SystemFilter.vue`, `sf/Nodes.vue` (cả `Nodes` trong nhóm), `sf/InputGroup.vue` (research R6,
       `S/contracts/web.md` §2). Không sửa cách truyền `includeRelations`, `relationalFieldSelectable`. T037 xanh, test
       cũ của `sf/` không sửa.
-- [ ] T046 [P] [US2] Thêm `flows_shown` vào `web/lang/overlay/{en-US,vi-VN}.ts` và `search_flow` vào
+- [X] T046 [P] [US2] Thêm `flows_shown` vào `web/lang/overlay/{en-US,vi-VN}.ts` và `search_flow` vào
       `web/lang/supplement/vi-VN.ts` đúng chữ ở `S/contracts/web.md` §6. `web/lang/overlay.test.ts` xanh.
-- [ ] T047 [US2] Sửa `flows/FlowsOverviewRoute.vue` theo `S/contracts/web.md` §1, §2: `SearchInput` ở hàng nút (Q-66
+- [X] T047 [US2] Sửa `flows/FlowsOverviewRoute.vue` theo `S/contracts/web.md` §1, §2: `SearchInput` ở hàng nút (Q-66
       câu 1), dòng = tên hiển thị → bộ lọc → từ khóa → sắp xếp, hai trạng thái rỗng (Q-66 câu 2), bỏ chọn, nút hàng
       loạt chỉ tính dòng đang hiện, `role="status"`, state không lưu. T038 đến T041 xanh.
 
@@ -286,23 +286,27 @@ không sửa.
 
 ## Phase 10: Polish và đóng lượt 2
 
-- [ ] T048 [P] Thêm ba mục (nhân bản, tìm kiếm và bộ lọc, tên theo ngôn ngữ) vào `web/docs/content/guides/flows.md` và
+- [X] T048 [P] Thêm ba mục (nhân bản, tìm kiếm và bộ lọc, tên theo ngôn ngữ) vào `web/docs/content/guides/flows.md` và
       `web/docs/content/en/guides/flows.md`. Tên nút khớp chuỗi thật ở từng ngôn ngữ; nêu bản sao đang tắt, webhook có
       URL mới, log không được chép, từ khóa và bộ lọc không được nhớ. Không có chữ "Directus". `content.test.ts` và
       `check-brand` xanh.
-- [ ] T049 Thêm ảnh `flows-2` (danh sách với từ khóa và bộ lọc) vào `e2e/docs-shots/flows.shots.ts`; sửa
+- [X] T049 Thêm ảnh `flows-2` (danh sách với từ khóa và bộ lọc) vào `e2e/docs-shots/flows.shots.ts`; sửa
       `e2e/docs-shots/seed.ts` nếu cần thêm flow mẫu; chụp hai ngôn ngữ bằng `docs:shots`, dùng ở hai trang của T048
       kèm chữ thay thế. Mở ảnh xem lại; `flows-1` không đổi.
-- [ ] T050 [P] Thêm phần còn lại của recipe Q-66 (ô tìm kiếm và bộ lọc, "No Results") vào
+- [X] T050 [P] Thêm phần còn lại của recipe Q-66 (ô tìm kiếm và bộ lọc, "No Results") vào
       `design-system/docs/component-specs.md`. Không chạy `prettier --write` trên file Markdown.
-- [ ] T051 Rà spec và tài liệu cũ (BẮT BUỘC): tìm chỗ nói về trang Flows, menu dòng, ô tên flow, bộ lọc có sẵn và ô tìm
+- [X] T051 Rà spec và tài liệu cũ (BẮT BUỘC): tìm chỗ nói về trang Flows, menu dòng, ô tên flow, bộ lọc có sẵn và ô tìm
       trang tài liệu trong `specs/`, `docs/speckit/`, `SPECKIT-GUIDE.md`, `deploy/README.md`, `tests/parity/README.md`,
       `design-system/docs/`, `apps/web/src/docs`. Thêm ghi chú "(045: ...)" ít nhất ở `specs/017-flows-editor/spec.md`
       (US1 kịch bản 6, FR-010, FR-012, FR-013, dòng D-231) và `specs/033-docs-page` (nơi đặt hàm bỏ dấu, nếu có nêu).
       Chỗ nào không cần thì ghi kết quả rà ở đây.
-- [ ] T052 Cập nhật `CLAUDE.md` (Active Technologies, Recent Changes) và `SPECKIT-GUIDE.md` (dòng 045 ở mục 5, ghi chú
+      Kết quả rà 2026-12-30: sửa `specs/017-flows-editor/spec.md` (US1 kịch bản 6, FR-010, FR-012, FR-013, D-231) và recipe Q-33.
+      `specs/033-docs-page` không nêu nơi đặt hàm bỏ dấu. Câu về bộ lọc ở `specs/014-content-module` (FR-041), 023, 028, 044
+      vẫn đúng: hai prop mới chỉ trang Flows truyền. `specs/012`, `016` chỉ nêu đường dẫn `/settings/flows`.
+      `deploy/README.md`, `tests/parity/README.md`, `docs/speckit/` không có gì phải sửa.
+- [X] T052 Cập nhật `CLAUDE.md` (Active Technologies, Recent Changes) và `SPECKIT-GUIDE.md` (dòng 045 ở mục 5, ghi chú
       ở mục 6); chỉ stage phần của 045.
-- [ ] T053 Chạy `S/quickstart.md` §2 trên app thật, ở 1280 px và 360 px; bấm giờ SC-001 (dưới 30 giây). Ghi cách đo và
+- [X] T053 Chạy `S/quickstart.md` §2 trên app thật, ở 1280 px và 360 px; bấm giờ SC-001 (dưới 30 giây). Ghi cách đo và
       kết quả vào `S/research.md`.
 - [ ] T054 Đóng lượt 2 và feature:
       1. Unit và browser test của `web`; `lint`, `typecheck`, `build`, `check-bundle`; ba lệnh kiểm của T031.

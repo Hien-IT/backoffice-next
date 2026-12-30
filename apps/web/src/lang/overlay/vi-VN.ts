@@ -555,6 +555,7 @@ export default {
 	duplicate_flow: 'Nhân bản flow',
 	duplicate_flow_note: 'Bản sao ở trạng thái tắt. Trigger webhook có URL mới.',
 	duplicate_flow_success: 'Đã tạo flow "{flow}". Flow này đang tắt.',
+	flows_shown: 'Không có flow nào | Có 1 flow | Có {count} flow',
 	// D-233 (DR 12 PR 28366): the calendar layout option that colors the events.
 	calendar_color_field: 'Trường màu',
 	// Spec 041 (D-234, recipe Q-59): the type change of an existing field in Data Model.

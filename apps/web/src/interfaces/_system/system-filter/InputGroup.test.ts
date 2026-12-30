@@ -184,3 +184,25 @@ test.each(['_ieq', '_nieq', '_nicontains'])('%s has a text input and no field pi
 		expect(s.last()).toEqual({ [field]: { [operator]: 'def' } });
 	}
 });
+
+// Spec 045 (D-251): the choices a page gives come before those of the field; fixture bo_content.status declares its own.
+describe('fieldChoices', () => {
+	const values = async (props: Record<string, unknown>, field: FieldFilter = { status: { _eq: 'draft' } }) => {
+		const { wrapper, open } = setup(field, props);
+		const items = await open(wrapper.find('button'));
+		const texts = items.map((el) => el.textContent!.trim());
+		wrapper.unmount();
+		document.body.innerHTML = '';
+		return { shown: wrapper.text(), texts };
+	};
+
+	test('the given list replaces the one of the field, for that field only', async () => {
+		const own = await values({});
+		expect(own.texts).toContain('Published');
+
+		const given = await values({ fieldChoices: { status: [{ text: 'Not ready', value: 'draft' }] } });
+		expect(given.texts).toEqual(['Not ready']);
+
+		expect(await values({ fieldChoices: { title: [{ text: 'A', value: 'a' }] } })).toEqual(own);
+	});
+});

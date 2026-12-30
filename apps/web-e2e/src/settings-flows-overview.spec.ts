@@ -4,10 +4,13 @@
 // a save error keeps the drawer open. Every flow a test creates is named `${DATA_PREFIX}-overview-<n>` and deleted
 // after the file. The flow page is the 012 frame until wave 2, so after "Finish Setup" only the URL is checked (O1).
 // Spec 045 (US1, US3, US4): a copy of bo_all_ops compared with it through the API, a refused copy, a `$t:<key>` name in
-// both languages, and a key chosen in the drawer.
+// both languages, and a key chosen in the drawer. Spec 045 US2: keyword and filter on the page; the cases of
+// tests/fixtures/flow-filter/cases.json are the ones of filter-items.test.ts and are sent here to the API that runs.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { AdminApi } from './helpers/api.js';
-import { ADMIN, CONTENT_URL, DATA_PREFIX } from './helpers/config.js';
+import { ADMIN, CONTENT_URL, DATA_PREFIX, e2eConfig } from './helpers/config.js';
 import { Fixtures } from './helpers/fixtures.js';
 import { createTempFlow, deleteTempFlows, flowId, flowRow, FLOWS, tempFlowName } from './helpers/flows.js';
 import { moduleNavigation } from './helpers/layout.js';
@@ -338,6 +341,141 @@ test('the name in the drawer: a translation key is chosen and stored as `$t:<key
 		await api.call('DELETE', `/flows/${id}`);
 		await api.call('DELETE', `/translations/${string.id}`);
 	}
+});
+
+/* ---------------------------------------------------------------- spec 045 US2: keyword and filter */
+
+test.describe('keyword and filter (045 US2)', () => {
+	type Case = { filter: Record<string, unknown>; expected: string[] };
+	const { flows, cases } = JSON.parse(
+		readFileSync(join(import.meta.dirname, '../../../tests/fixtures/flow-filter/cases.json'), 'utf8'),
+	) as { flows: { id: string; name: string; date_created: string }[]; cases: Case[] };
+	const ids = flows.map(({ id }) => id);
+	const names = flows.map(({ name }) => name);
+
+	const drop = () =>
+		api
+			.call('DELETE', '/flows', { data: { query: { filter: { id: { _in: ids } }, limit: -1 } } })
+			.catch(() => undefined);
+
+	test.beforeAll(async () => {
+		await drop();
+		for (const { date_created, ...flow } of flows) {
+			await api.call('POST', '/flows', { data: flow });
+			// The API sets the date of a new flow itself.
+			await api.call('PATCH', `/flows/${flow.id}`, { data: { date_created } });
+		}
+		await api.call('POST', '/utils/cache/clear');
+	});
+
+	test.afterAll(drop);
+
+	/** The flows of the cases in the table, in the order of the file; the other flows of the environment do not count. */
+	const shown = async (page: Page) => {
+		const cells = await page.locator('main tbody tr td:nth-child(4)').allInnerTexts();
+		return names.filter((name) => cells.some((cell) => cell.trim() === name));
+	};
+	const main = (page: Page) => page.getByRole('main');
+	const expectedOf = (filter: unknown) =>
+		cases.find((entry) => JSON.stringify(entry.filter) === JSON.stringify(filter))!.expected;
+
+	test('the API answers every case as recorded (SC-011)', async () => {
+		const wrong: unknown[] = [];
+		// Directus 11.17.4 does not know the operators of spec 044 (D-250).
+		const sent = cases.filter(
+			({ filter }) => e2eConfig !== 'proxy-directus' || !/"_(ieq|nieq|nicontains)"/.test(JSON.stringify(filter)),
+		);
+		expect(sent.length).toBeGreaterThan(200);
+		const queue = [...sent];
+
+		const worker = async () => {
+			for (let entry = queue.shift(); entry; entry = queue.shift()) {
+				const filter = encodeURIComponent(JSON.stringify({ _and: [{ id: { _in: ids } }, entry.filter] }));
+				const rows = await api.call<{ name: string }[]>('GET', `/flows?limit=-1&fields=name&filter=${filter}`);
+				const found = names.filter((name) => rows.some((row) => row.name === name));
+				if (found.join() !== entry.expected.join()) wrong.push({ ...entry, found });
+			}
+		};
+
+		await Promise.all(Array.from({ length: 6 }, worker));
+		expect(wrong).toEqual([]);
+	});
+
+	test('the keyword finds without diacritics; "No Results" clears; the page sends no request for flows', async ({
+		page,
+	}) => {
+		await openFlows(page);
+		await expect.poll(() => shown(page)).toEqual(names);
+		const sent: string[] = [];
+		page.on('request', (request) => {
+			if (/\/(flows|operations)\b/.test(new URL(request.url()).pathname) && request.resourceType() === 'fetch')
+				sent.push(request.url());
+		});
+
+		await main(page).getByRole('button', { name: 'Search', exact: true }).click();
+		const box = main(page).getByRole('searchbox', { name: 'Search Flow...' });
+		await box.fill('bao CAO');
+		await expect.poll(() => shown(page)).toEqual(['Báo cáo tuần']);
+		await box.fill('alert low');
+		await expect.poll(() => shown(page)).toEqual(['low stock ALERT', 'Low stock alert']);
+
+		await box.fill('no flow has this text');
+		await expect(main(page).getByRole('heading', { name: 'No Results' })).toBeVisible();
+		await main(page).getByRole('button', { name: 'Clear Filters' }).click();
+		await expect.poll(() => shown(page)).toEqual(names);
+		await expect(box).toHaveValue('');
+
+		await box.fill('alert');
+		await expect.poll(() => shown(page)).toEqual(['low stock ALERT', 'Low stock alert']);
+		expect(sent).toEqual([]);
+		// Nothing is kept (FR-019).
+		await page.reload();
+		await expect.poll(() => shown(page)).toEqual(names);
+	});
+
+	test('the filter: choices of Status and Trigger, "Equals (insensitive)" on the name, an empty description', async ({
+		page,
+	}) => {
+		const add = async (field: string) => {
+			await page.getByRole('button', { name: 'Add Filter' }).click();
+			await page.getByRole('treeitem', { name: field, exact: true }).click();
+		};
+		const choose = async (value: string) => {
+			await page.getByRole('button', { name: 'Select...' }).click();
+			await page.getByRole('menuitem', { name: value, exact: true }).click();
+		};
+		const operator = async (name: string) => {
+			await page.locator('.comparator').click();
+			await page.getByRole('menuitem', { name, exact: true }).click();
+		};
+		const open = async () => {
+			await page.goto('/admin/settings/flows');
+			await expect.poll(() => shown(page)).toEqual(names);
+			await main(page).getByRole('button', { name: 'Filter', exact: true }).click();
+		};
+
+		await openFlows(page);
+		await open();
+		await add('Status');
+		// A rule without a value does not empty the table.
+		expect(await shown(page)).toEqual(names);
+		await choose('Active');
+		await add('Trigger');
+		await choose('Webhook');
+		const both = { _and: [{ status: { _eq: 'active' } }, { trigger: { _eq: 'webhook' } }] };
+		await expect.poll(() => shown(page)).toEqual(expectedOf(both));
+
+		await open();
+		await add('Name');
+		await operator('Equals (insensitive)');
+		await page.getByRole('textbox', { name: 'Value' }).fill('low stock alert');
+		await expect.poll(() => shown(page)).toEqual(expectedOf({ name: { _ieq: 'low stock alert' } }));
+
+		await open();
+		await add('Description');
+		await operator('Is empty');
+		await expect.poll(() => shown(page)).toEqual(expectedOf({ description: { _empty: true } }));
+	});
 });
 
 test('a save error keeps the drawer open with its values (FR-012, CHK001)', async ({ page }) => {

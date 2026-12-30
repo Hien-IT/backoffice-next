@@ -1403,6 +1403,7 @@ export default {
 	duplicate_dashboard: 'Nhân bản dashboard',
 	duplicate_policy: 'Nhân bản policy',
 	search_dashboard: 'Tìm dashboard...',
+	search_flow: 'Tìm flow...',
 	percent: 'Phần trăm',
 	show_password: 'Hiện mật khẩu',
 	hide_password: 'Ẩn mật khẩu',

@@ -1340,7 +1340,7 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		feature: '045',
 		kind: 'doc',
 		reason:
-			'The row menu of the Flows page has "Duplicate Flow": one POST /flows with the operations and their links, inactive; Directus 11.17.4 has no copy of a flow (the search box and the filter of the list follow in the second wave of 045). apps/web-e2e/src/settings-flows-overview.spec.ts, settings-flows-cross-use.spec.ts (6).',
+			'The row menu of the Flows page has "Duplicate Flow": one POST /flows with the operations and their links, inactive; and the list has a keyword box and a filter that run on the page; Directus 11.17.4 has none of the three. apps/web-e2e/src/settings-flows-overview.spec.ts, settings-flows-cross-use.spec.ts (6).',
 	},
 	{
 		id: 'D-251.1',

@@ -20,7 +20,7 @@ import {
 } from '../../../utils/field-compare.ts';
 import { jsonFilterType, parseJsonPathKey } from '../../../utils/json-path.ts';
 import InputComponent from './InputComponent.vue';
-import { fieldToFilter, getComparator, getField, splitFieldPath } from './utils.ts';
+import { fieldToFilter, getComparator, getField, splitFieldPath, type FieldChoices } from './utils.ts';
 
 // Workaround because you cannot cast directly to union types inside
 // the template block without running into eslint/prettier issues
@@ -33,6 +33,8 @@ const props = defineProps<{
 	rawFieldNames?: boolean;
 	/** Backoffice (spec 028, D-206): the value control offers a field of the same type group (`$FIELD(b)`). */
 	includeFieldCompare?: boolean;
+	/** Backoffice (spec 045, D-251): choices of fields that declare none (Flows page). */
+	fieldChoices?: FieldChoices | undefined;
 }>();
 
 const emit = defineEmits<{
@@ -87,8 +89,12 @@ const comparator = computed(() => {
 	return getComparator(props.field);
 });
 
+const declaredChoices = computed(
+	() => props.fieldChoices?.[fieldPath.value] ?? fieldInfo.value?.meta?.options?.['choices'],
+);
+
 const interfaceType = computed(() => {
-	if (fieldInfo.value?.meta?.options?.['choices']) return 'select';
+	if (declaredChoices.value) return 'select';
 
 	const types: Record<string, string> = {
 		bigInteger: 'input',
@@ -148,7 +154,7 @@ const value = computed<unknown | unknown[]>({
 	},
 });
 
-const choices = computed(() => fieldInfo.value?.meta?.options?.['choices'] ?? []);
+const choices = computed(() => declaredChoices.value ?? []);
 
 // Backoffice (spec 028, D-206): with `includeFieldCompare`, the six comparison operators take a field of the same
 // collection and type group as their value (`$FIELD(b)`), picked from a menu; the value shows as a chip with the name

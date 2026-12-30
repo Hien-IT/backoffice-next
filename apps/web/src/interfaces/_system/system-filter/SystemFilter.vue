@@ -5,7 +5,7 @@
 // "And / Or group" on top, as the DR v-menu + v-field-list `#prepend`. Values, operators and the emitted JSON
 // follow DR (SC-004). Spec 023 (D-187): with `includeJsonPath` (Content page, item drawer) the "JSON path" entry of a
 // json field turns the popover into JsonPathForm; Apply adds `json(field, path, type)` with the operators of the type.
-import type { ClientFilterOperator, FieldFunction, Filter, Type } from '@directus/types';
+import type { ClientFilterOperator, Field, FieldFunction, Filter, Type } from '@directus/types';
 import {
 	getFilterOperatorsForType,
 	getOutputTypeForFunction,
@@ -29,7 +29,7 @@ import {
 } from '../../../utils/json-path.ts';
 import JsonPathForm from './JsonPathForm.vue';
 import Nodes from './Nodes.vue';
-import { fieldToFilter, getNodeName } from './utils.ts';
+import { fieldToFilter, getNodeName, type FieldChoices } from './utils.ts';
 
 interface Props {
 	value?: Record<string, any> | string | null | undefined;
@@ -56,6 +56,10 @@ interface Props {
 	includeFieldCompare?: boolean;
 	/** Backoffice (spec 044, D-250.2): leave the case-insensitive operators out (row filter of a permission). */
 	excludeInsensitive?: boolean;
+	/** Backoffice (spec 045, D-251): only these fields can be chosen (Flows page). */
+	fieldFilter?: ((field: Field) => boolean) | undefined;
+	/** Backoffice (spec 045, D-251): choices of fields that declare none (Flows page). */
+	fieldChoices?: FieldChoices | undefined;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -74,6 +78,8 @@ const props = withDefaults(defineProps<Props>(), {
 	includeJsonPath: false,
 	includeFieldCompare: false,
 	excludeInsensitive: false,
+	fieldFilter: undefined,
+	fieldChoices: undefined,
 });
 
 const emit = defineEmits<{ input: [value: Filter | null] }>();
@@ -183,8 +189,8 @@ function addNode(key: string) {
 
 		const filterOperators = getFilterOperatorsForType(type, { includeValidation: props.includeValidation });
 
-		const operator =
-			isVersion || (field?.meta?.options?.['choices'] && filterOperators.includes('eq')) ? 'eq' : filterOperators[0];
+		const choices = props.fieldChoices?.[key] ?? field?.meta?.options?.['choices'];
+		const operator = isVersion || (choices && filterOperators.includes('eq')) ? 'eq' : filterOperators[0];
 
 		const booleanOperators: ClientFilterOperator[] = ['empty', 'nempty', 'null', 'nnull'];
 		const initialValue = operator && booleanOperators.includes(operator) ? true : null;
@@ -260,6 +266,8 @@ const POPOVER =
 				:include-json-path="includeJsonPath"
 				:include-field-compare="includeFieldCompare"
 				:exclude-insensitive="excludeInsensitive"
+				:field-filter="fieldFilter"
+				:field-choices="fieldChoices"
 				@remove-node="removeNode($event)"
 				@change="emitValue"
 			/>
@@ -303,6 +311,7 @@ const POPOVER =
 						:relational-field-selectable="relationalFieldSelectable"
 						:allow-select-all="false"
 						:raw-field-names="rawFieldNames"
+						:field-filter="fieldFilter"
 						@add="onFieldListAdd($event[0]!)"
 					>
 						<template #prepend>

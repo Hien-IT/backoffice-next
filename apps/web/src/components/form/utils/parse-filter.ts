@@ -3,7 +3,8 @@ import type { Accountability, Filter } from '@directus/types';
 import { parseFilter as parseFilterShared } from '@directus/utils';
 import { useUserStore } from '../../../stores/user.ts';
 
-export function parseFilter(filter: Filter | null): Filter {
+/** Backoffice (spec 045, D-251): `skipCoercion` keeps the typed text `null`, `true` and `false` as text. */
+export function parseFilter(filter: Filter | null, skipCoercion = false): Filter {
 	const { currentUser } = useUserStore();
 
 	if (!currentUser) return filter ?? {};
@@ -17,10 +18,15 @@ export function parseFilter(filter: Filter | null): Filter {
 	} as Accountability;
 
 	return (
-		parseFilterShared(filter, accountability, {
-			$CURRENT_ROLE: currentUser.role ?? undefined,
-			$CURRENT_ROLES: currentUser.roles,
-			$CURRENT_USER: currentUser,
-		} as any) ?? {}
+		parseFilterShared(
+			filter,
+			accountability,
+			{
+				$CURRENT_ROLE: currentUser.role ?? undefined,
+				$CURRENT_ROLES: currentUser.roles,
+				$CURRENT_USER: currentUser,
+			} as any,
+			skipCoercion,
+		) ?? {}
 	);
 }

@@ -144,6 +144,18 @@ test('the opened parts of a page stay on the screen', async ({ page }) => {
 	await page.getByRole('main').getByRole('button', { name: 'Delete', exact: false }).first().tap();
 	await inside('delete dialog');
 
+	// Spec 045: the keyword and the filter of the Flows page.
+	await open(page, '/settings/flows');
+	await page.getByRole('main').getByRole('button', { name: 'Search', exact: true }).tap();
+	await page.getByRole('searchbox', { name: 'Search Flow...' }).fill('bo');
+	await expectFits(page, 'flows search');
+	await expect(page.getByRole('main').getByRole('button', { name: 'Create Flow' })).toBeInViewport({ ratio: 1 });
+	await page.getByRole('main').getByRole('button', { name: 'Filter', exact: true }).tap();
+	await page.getByRole('button', { name: 'Add Filter' }).tap();
+	await page.getByRole('treeitem', { name: 'Trigger', exact: true }).tap();
+	await inside('flows filter');
+	await page.keyboard.press('Escape');
+
 	await open(page, `/settings/policies/${policy}`);
 	await page.locator('[data-permissions-matrix] tbody td button').first().tap();
 	await inside('permission menu');

@@ -12,6 +12,7 @@
 // `includeJsonPath`, opens JsonPathForm from its chip to change the path or the type; field paths split at the dots
 // outside parentheses (splitFieldPath), as a json path has its own.
 import type {
+	Field,
 	FieldFilter,
 	FieldFilterOperator,
 	FieldFunction,
@@ -49,6 +50,7 @@ import {
 	getField,
 	getNodeName,
 	splitFieldPath,
+	type FieldChoices,
 } from './utils.ts';
 
 type FilterInfo = {
@@ -84,6 +86,10 @@ interface Props {
 	includeFieldCompare?: boolean;
 	/** Backoffice (spec 044, D-250.2): leave the case-insensitive operators out (row filter of a permission). */
 	excludeInsensitive?: boolean;
+	/** Backoffice (spec 045, D-251): only these fields can be chosen (Flows page). */
+	fieldFilter?: ((field: Field) => boolean) | undefined;
+	/** Backoffice (spec 045, D-251): choices of fields that declare none (Flows page). */
+	fieldChoices?: FieldChoices | undefined;
 }
 
 // Backoffice: a multi-word name (vue/multi-word-component-names); the template refers to itself by it.
@@ -100,6 +106,8 @@ const props = withDefaults(defineProps<Props>(), {
 	includeJsonPath: false,
 	includeFieldCompare: false,
 	excludeInsensitive: false,
+	fieldFilter: undefined,
+	fieldChoices: undefined,
 });
 
 const emit = defineEmits<{
@@ -538,6 +546,7 @@ const POPOVER =
 											:relational-field-selectable="relationalFieldSelectable"
 											:allow-select-all="false"
 											:raw-field-names="rawFieldNames"
+											:field-filter="fieldFilter"
 											@add="updateField(index, $event[0]!)"
 										/>
 									</PopoverContent>
@@ -560,6 +569,7 @@ const POPOVER =
 								:variable-input-enabled="variableInputEnabled"
 								:raw-field-names="rawFieldNames"
 								:include-field-compare="includeFieldCompare"
+								:field-choices="fieldChoices"
 								@update:field="replaceNode(index, $event)"
 							/>
 							<span class="ms-auto inline-flex items-center">
@@ -654,6 +664,8 @@ const POPOVER =
 							:include-json-path="includeJsonPath"
 							:include-field-compare="includeFieldCompare"
 							:exclude-insensitive="excludeInsensitive"
+							:field-filter="fieldFilter"
+							:field-choices="fieldChoices"
 							@change="$emit('change')"
 							@remove-node="$emit('remove-node', [`${index}.${filterInfo[index]!.name}`, ...$event])"
 							@update:filter="replaceNode(index, { [filterInfo[index]!.name]: $event } as Filter)"

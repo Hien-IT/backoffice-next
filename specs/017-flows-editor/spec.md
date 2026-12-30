@@ -116,7 +116,8 @@ cùng giá trị; so dòng `directus_flows` với cùng thao tác trên Directus
    "Set Flow to Active" (`check`) gửi `PATCH /flows/:id {status}` ngay rồi nạp lại; "Edit Flow" mở drawer
    `updating_flow` với giá trị từ store (lưu bằng `PATCH /flows/:id` cả body, đóng drawer, không điều hướng); "Delete
    Flow" (danger) mở hộp `flow_delete_confirm {flow}` với Cancel và Delete (danger, loading; Esc hủy) gửi
-   `DELETE /flows/:id` rồi nạp lại. Không có mục nhân bản flow (như Directus).
+   `DELETE /flows/:id` rồi nạp lại. Không có mục nhân bản flow (như Directus). (045: có mục "Duplicate Flow" giữa "Edit
+   Flow" và "Delete Flow", D-251.)
 7. **Given** flow mới tạo ở app mới, **When** mở trên Directus app, **Then** dòng xuất hiện trong bảng, drawer sửa và
    trigger hiện cùng giá trị; và ngược lại.
 
@@ -453,14 +454,15 @@ dùng chéo của SC-002.
 
 - **FR-010**: Màn `/settings/flows` PHẢI dựng bảng như kịch bản US1-1 từ store, không gọi API khi vào route (như
   `overview.vue`; store nạp ở đăng nhập và sau mỗi ghi), sắp xếp client bằng `sortBy` theo cột, mặc định `{by: 'name', desc: false}`; không có mục
-  panel chi tiết (Directus chỉ có navigation); `PrivateView fill` (D-99) để chỉ thân bảng cuộn.
+  panel chi tiết (Directus chỉ có navigation); `PrivateView fill` (D-99) để chỉ thân bảng cuộn. (045: tên hiện theo ngôn ngữ
+  khi là `$t:<khóa>`; bảng sắp theo tên hiển thị; có ô tìm kiếm và bộ lọc chạy trên store, vẫn không gọi API, D-251, D-251.1.)
 - **FR-011**: Nút "+" PHẢI khóa khi `useCollectionPermissions('directus_flows').createAllowed === false` với tooltip
   `not_allowed`, không thì tooltip `create_flow`; trạng thái rỗng như kịch bản US1-2.
 - **FR-012**: Drawer flow PHẢI là port của `flow-drawer.vue`: props `primaryKey` (`+` mặc định), `startTab`; hai tab
   dọc (`BoTabs orientation vertical` trong cột trái của drawer, 016 Q-22; cột rộng 160 px, D-194), tab 2 khóa khi tên
   rỗng; field và mặc định
   như kịch bản US1-3; `BoFancySelect` năm trigger và `BoForm` options với `primary-key="+"`; quy tắc reset options như
-  kịch bản US1-4; nút theo tab: Next (`arrow_forward`, flow mới ở tab 1), Save (`check`, flow có sẵn), Finish Setup
+  kịch bản US1-4 (045: ô tên là ô khóa dịch `FlowNameInput`, body lưu không đổi, D-251.2); nút theo tab: Next (`arrow_forward`, flow mới ở tab 1), Save (`check`, flow có sẵn), Finish Setup
   (`check`, flow mới ở tab 2); `@apply` của drawer theo cùng logic; lưu như kịch bản US1-5 và US1-6; emit `done(id)`
   và `cancel`. Option fields của năm trigger PHẢI đúng `triggers.ts`:
   - `event`: `type` (`select-radio` `filter` "Filter (Blocking)" / `action` "Action (Non-Blocking)"); khi `action`:
@@ -483,7 +485,7 @@ dùng chéo của SC-002.
     (`system-input-translated-string`, placeholder `$t:run_flow_confirm`, ẩn khi không xác nhận), `fields`
     (`system-inline-fields`, ẩn khi không xác nhận); không có `return`; overview mô tả + Collections.
   Lưu lỗi (`POST`/`PATCH`): như `flow-drawer.vue:148-151`, hộp lỗi, drawer còn mở, giá trị giữ, nút hết loading.
-- **FR-013**: Menu dòng PHẢI như kịch bản US1-6 (ba mục, không nhân bản); đổi trạng thái gửi `PATCH /flows/:id
+- **FR-013**: Menu dòng PHẢI như kịch bản US1-6 (ba mục, không nhân bản; 045: bốn mục, có "Duplicate Flow", D-251); đổi trạng thái gửi `PATCH /flows/:id
   {status}` ngay rồi `hydrate()`; lỗi → hộp lỗi, store không đổi (badge giữ giá trị cũ), như `overview.vue:132-140`.
 - **FR-014**: Hộp xóa PHẢI như kịch bản US1-6; sau xóa `hydrate()`; lỗi ở bảng → hộp lỗi, dòng còn (như
   `overview.vue:116-128`); từ trang flow thì về danh sách kể cả khi lỗi
@@ -751,7 +753,7 @@ dụng cho mọi màn của 017, không lặp. Gỡ ở 017: D-92 (016), D-72 (p
 |----|----------|------------------|---------|-------|-----------------------------------------------|------|
 | D-194 | Bề ngang cột tab dọc của drawer flow (từ 1024 px) | Tab dọc trong sidebar của `v-drawer`, rộng 198 px, nội dung ở phần còn lại của drawer | Cột 160 px thay cho 224 px của `BoTabs` dọc; drawer vẫn 640 px từ `xl`, nên năm thẻ trigger và form Flow Setup rộng thêm 64 px (mô tả dài nhất của trigger, Manual, không còn bị cắt); dưới 1024 px tab ngang như cũ | Owner yêu cầu (2026-10-29) | khác | — |
 | D-106 | Form options của operation `mail` trong drawer operation | Chỉ các field của `operations/mail/index.ts` | Thêm `BoNotice` info ở đầu form: Backoffice không gửi email, operation chỉ ghi log và trả thành công (D-34); field và giá trị ghi giữ nguyên | Nguyên tắc X (không gửi email); người dùng cần biết trước khi cấu hình; owner chọn B (Clarifications 2026-10-17) | khác | — |
-| D-231 | Chọn nhiều flow ở `/settings/flows` | Bảng không có cột chọn; trạng thái chỉ đổi từng flow qua menu dòng (`PATCH /flows/<id>`) | Cột chọn nhiều dòng; khi chọn có flow đổi được thì hiện nút header "Set Flows to Active" (`check`) và/hoặc "Set Flows to Inactive" (`block`), tắt khi không có quyền update `directus_flows` hoặc đang gửi; một `PATCH /flows` `{keys, data: {status}}` chỉ với các flow đổi trạng thái, rồi `GET /flows`; menu dòng giữ `PATCH /flows/<id>` `{status}` như Directus 11 (payload so với app Directus); không xoá nhiều, không thư mục | Như Directus 12 (#28321), owner duyệt 2026-12-12 | khác | — |
+| D-231 | Chọn nhiều flow ở `/settings/flows` | Bảng không có cột chọn; trạng thái chỉ đổi từng flow qua menu dòng (`PATCH /flows/<id>`) | Cột chọn nhiều dòng; khi chọn có flow đổi được thì hiện nút header "Set Flows to Active" (`check`) và/hoặc "Set Flows to Inactive" (`block`), tắt khi không có quyền update `directus_flows` hoặc đang gửi; một `PATCH /flows` `{keys, data: {status}}` chỉ với các flow đổi trạng thái, rồi `GET /flows`; menu dòng giữ `PATCH /flows/<id>` `{status}` như Directus 11 (payload so với app Directus); không xoá nhiều, không thư mục. (045: hai nút chỉ tính các dòng đang hiện; từ khóa hoặc bộ lọc đổi thì bỏ chọn) | Như Directus 12 (#28321), owner duyệt 2026-12-12 | khác | — |
 
 **Cần xác nhận** (tên chưa chắc có ảnh hưởng luồng hay không, đang giữ nguyên; tech lead xác nhận khi duyệt bảng khác
 biệt, SC-010):

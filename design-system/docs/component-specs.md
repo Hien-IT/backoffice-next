@@ -1925,6 +1925,11 @@ is in `layout-patterns.md` §13. Tokens and the `FOCUS`, `ICON_BTN` helpers as i
 
 ### Flow list tools (Q-66; spec 045, D-251; Directus 12 PR 28206, 27472), duyệt 2026-12-30
 
+- Header: `SearchInput` (Q-7) with the filter button before the batch and "+" buttons, placeholder `search_flow`, also
+  when there is no flow. The filter runs on the page: `fieldFilter` keeps the plain fields of `directus_flows`,
+  `fieldChoices` gives Status, Trigger and accountability a select.
+- No match: the Content blank state (`search`, `no_results`, `no_results_copy`, Button `clear_filters`), apart from
+  `no_flows`. An sr-only `role="status"` reads `flows_shown`. Matches are not highlighted: the search ignores diacritics.
 - Row menu: `duplicate_flow` (`content_copy`) between `edit_flow` and `delete_flow`, disabled without the create permission of
   flows and operations.
 - Duplicate dialog: BoDialog `duplicate_flow` with the description `duplicate_flow_note`, one Input (label `flow_name`,

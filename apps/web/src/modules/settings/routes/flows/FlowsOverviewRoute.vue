@@ -5,9 +5,9 @@
 // the formatted-value display (same two labels), VMenu is BoMenu on a named `more_vert` button, VDialog is BoDialog,
 // VInfo is BoInfo, the header button is BoButton. No breadcrumb (D-101). api goes through the SDK; errors open the error
 // dialog (D-66). The list reads the flows store only: opening the page sends no request, as in DR (CHK021).
-import type { FlowRaw } from '@directus/types';
+import type { Field, Filter, FlowRaw, Type } from '@directus/types';
 import { sortBy } from 'lodash-es';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterView, useRouter } from 'vue-router';
 import { requestEndpoint, sdk } from '../../../../api/sdk.ts';
@@ -18,13 +18,19 @@ import BoInfo from '../../../../components/BoInfo.vue';
 import BoInput from '../../../../components/BoInput.vue';
 import BoMenu from '../../../../components/BoMenu.vue';
 import BoTable, { type BoTableColumn, type BoTableSort } from '../../../../components/BoTable.vue';
+import SearchInput from '../../../../components/SearchInput.vue';
 import { useCollectionPermissions } from '../../../../composables/use-permissions/index.ts';
 import { notify, showUnexpectedError } from '../../../../composables/use-notices.ts';
 import PrivateView from '../../../../layout/PrivateView.vue';
+import { useFieldsStore } from '../../../../stores/fields.ts';
 import { useFlowsStore } from '../../../../stores/flows.ts';
+import { useRelationsStore } from '../../../../stores/relations.ts';
+import { filterItems } from '../../../../utils/filter-items.ts';
 import { flowName } from '../../../../utils/flow-name.ts';
 import SettingsNavigation from '../../components/SettingsNavigation.vue';
 import FlowDrawer from './FlowDrawer.vue';
+import { searchFlows } from './search-flows.ts';
+import { getTriggers } from './triggers.ts';
 import { useDuplicate } from './use-duplicate.ts';
 
 const { t } = useI18n();
@@ -50,12 +56,71 @@ const internalSort = ref<BoTableSort>({ by: 'name', desc: false });
 const flowsStore = useFlowsStore();
 
 // Backoffice (spec 045, D-251.1): from DR 12 PR 27472, the rows carry the name the user reads, so it is also what the
-// list sorts by. Writes use the id only; the stored name stays in the store.
+// list searches, filters and sorts by. Writes use the id only; the stored name stays in the store.
+const namedFlows = computed(() => flowsStore.flows.map((flow) => ({ ...flow, name: flowName(flow.name) })));
+
 const flows = computed<FlowRaw[]>(() => {
 	const by = (internalSort.value.by ?? 'name') as keyof FlowRaw;
-	const namedFlows = flowsStore.flows.map((flow) => ({ ...flow, name: flowName(flow.name) }));
-	const sortedFlows = sortBy(namedFlows, (flow) => flow[by]);
+	const sortedFlows = sortBy(searchFlows(filteredFlows.value, search.value), (flow) => flow[by]);
 	return internalSort.value.desc ? sortedFlows.reverse() : sortedFlows;
+});
+
+// Backoffice (spec 045, D-251, recipe Q-66; the idea is from DR 12 PR 28206): keyword and filter run on the flows of the
+// store, so they send no request, and are kept nowhere: the page opens with every flow.
+const search = ref<string | null>(null);
+const filter = ref<Filter | null>(null);
+const fieldsStore = useFieldsStore();
+const relationsStore = useRelationsStore();
+
+const filteredFlows = computed(() =>
+	filterItems(namedFlows.value, filter.value, (field) => fieldsStore.getField('directus_flows', field)?.type),
+);
+
+// The fields with one value the store has: no relations, no trigger options (json).
+const FILTER_TYPES: Type[] = [
+	'string',
+	'text',
+	'integer',
+	'bigInteger',
+	'float',
+	'decimal',
+	'boolean',
+	'date',
+	'dateTime',
+	'time',
+	'timestamp',
+	'uuid',
+];
+
+const fieldFilter = ({ collection, field, type }: Field) =>
+	collection === 'directus_flows' &&
+	FILTER_TYPES.includes(type) &&
+	relationsStore.getRelationsForField(collection, field).length === 0;
+
+// The names of the flow drawer; `/fields` declares no choices for these three.
+const { triggers } = getTriggers();
+const fieldChoices = computed(() => ({
+	status: [
+		{ text: t('active'), value: 'active' },
+		{ text: t('inactive'), value: 'inactive' },
+	],
+	trigger: triggers.map(({ id }) => ({ text: t(`triggers.${id}.name`), value: id })),
+	accountability: [
+		{ text: t('flow_tracking_all'), value: 'all' },
+		{ text: t('flow_tracking_activity'), value: 'activity' },
+	],
+}));
+
+function clearFilters() {
+	search.value = null;
+	filter.value = null;
+}
+
+const shownStatus = computed(() => {
+	if (!search.value?.trim() && !filter.value) return '';
+	return flows.value.length === 0
+		? t('no_results')
+		: t('flows_shown', { count: flows.value.length }, flows.value.length);
 });
 
 function updateSort(sort: BoTableSort | null) {
@@ -96,6 +161,13 @@ const selectedFlows = computed(() => flowsStore.flows.filter(({ id }) => selecte
 const canActivateSelected = computed(() => selectedFlows.value.some(({ status }) => status !== 'active'));
 const canDeactivateSelected = computed(() => selectedFlows.value.some(({ status }) => status === 'active'));
 const updatingStatus = ref(false);
+
+// Spec 045 (FR-017): only shown rows are selected. Another keyword or filter starts the selection again; a flow that
+// leaves the list after a write leaves the selection.
+watch([search, filter], () => (selectedKeys.value = []));
+watch(flows, (shown) => {
+	selectedKeys.value = selectedKeys.value.filter((key) => shown.some(({ id }) => id === key));
+});
 
 async function setFlowsStatus(keys: string[], status: 'active' | 'inactive', byId = false) {
 	// Only the flows whose status changes
@@ -197,6 +269,14 @@ const FOCUS =
 		</template>
 
 		<template #actions>
+			<SearchInput
+				v-model="search"
+				v-model:filter="filter"
+				collection="directus_flows"
+				:placeholder="$t('search_flow')"
+				:field-filter="fieldFilter"
+				:field-choices="fieldChoices"
+			/>
 			<BoButton
 				v-if="canActivateSelected"
 				variant="secondary"
@@ -224,11 +304,21 @@ const FOCUS =
 			/>
 		</template>
 
-		<BoInfo v-if="flows.length === 0" icon="bolt" :title="$t('no_flows')">
+		<p class="sr-only" role="status">{{ shownStatus }}</p>
+
+		<BoInfo v-if="flowsStore.flows.length === 0" icon="bolt" :title="$t('no_flows')">
 			{{ $t('no_flows_copy') }}
 
 			<template v-if="createAllowed" #append>
 				<BoButton @click="editFlow = '+'">{{ $t('create_flow') }}</BoButton>
+			</template>
+		</BoInfo>
+
+		<BoInfo v-else-if="flows.length === 0" icon="search" :title="$t('no_results')">
+			{{ $t('no_results_copy') }}
+
+			<template #append>
+				<BoButton @click="clearFilters">{{ $t('clear_filters') }}</BoButton>
 			</template>
 		</BoInfo>
 

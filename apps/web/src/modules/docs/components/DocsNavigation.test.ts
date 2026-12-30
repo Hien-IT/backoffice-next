@@ -2,9 +2,9 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
-import { fold } from '../../../docs/search.ts';
 import type { DocsNav } from '../../../docs/types.ts';
 import { i18n } from '../../../lang/index.ts';
+import { fold } from '../../../utils/fold.ts';
 import DocsNavigation from './DocsNavigation.vue';
 
 // A small table of contents with a titled group, the same for both languages.

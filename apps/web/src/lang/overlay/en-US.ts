@@ -568,6 +568,7 @@ export default {
 	duplicate_flow: 'Duplicate Flow',
 	duplicate_flow_note: 'The copy starts inactive. A webhook trigger gets a new URL.',
 	duplicate_flow_success: 'Flow "{flow}" created. It is inactive.',
+	flows_shown: 'No flows shown | One flow shown | {count} flows shown',
 	// D-233 (DR 12 PR 28366): the calendar layout option that colors the events.
 	calendar_color_field: 'Color Field',
 	// Spec 041 (D-234, recipe Q-59): the type change of an existing field in Data Model.

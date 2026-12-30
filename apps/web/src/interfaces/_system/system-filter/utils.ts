@@ -3,6 +3,9 @@ import type { FieldFunction, Filter, Type } from '@directus/types';
 import { getFilterOperatorsForType } from '@directus/utils';
 import { get, isPlainObject } from 'lodash-es';
 
+/** Backoffice (spec 045, D-251): the values a page offers for a field that declares no `choices`, by field path. */
+export type FieldChoices = Record<string, { text: string; value: string }[]>;
+
 export function getNodeName(node: Filter): string {
 	if (!node) return '';
 	return Object.keys(node)[0]!;

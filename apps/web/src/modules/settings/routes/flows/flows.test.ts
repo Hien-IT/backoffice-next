@@ -12,14 +12,18 @@ import { replaceQueue } from '../../../../api/sdk.ts';
 import BoFancySelect from '../../../../components/BoFancySelect.vue';
 import DrawerItem from '../../../../components/drawers/DrawerItem.vue';
 import BoForm from '../../../../components/form/BoForm.vue';
+import SearchInput from '../../../../components/SearchInput.vue';
 import { resetNotices, useNotices } from '../../../../composables/use-notices.ts';
 import { i18n } from '../../../../lang/index.ts';
+import { useFieldsStore } from '../../../../stores/fields.ts';
 import { useFlowsStore } from '../../../../stores/flows.ts';
 import { usePermissionsStore } from '../../../../stores/permissions.ts';
+import { useRelationsStore } from '../../../../stores/relations.ts';
 import { useTranslationsStore } from '../../../../stores/translations.ts';
 import { useUserStore } from '../../../../stores/user.ts';
 import { assertOnlyKnownRequests, calls, json, mockFixtureApi } from '../../../../test-utils/fetch.ts';
 import { loadSnapshot, type Snapshot } from '../../../../test-utils/fixtures.ts';
+import { FLOW_FIELDS, FLOW_RELATIONS } from '../../../../test-utils/flow-fields.ts';
 import { mountLayout, press } from '../../../../test-utils/layout.ts';
 import FlowDrawer from './FlowDrawer.vue';
 import FlowsOverviewRoute from './FlowsOverviewRoute.vue';
@@ -457,6 +461,282 @@ describe('translated flow names (spec 045 US3)', () => {
 			await chooseMenu(t('set_flow_inactive'));
 			expect(bodies('PATCH', /^\/flows\/[^/]+$/)).toEqual([{ status: 'inactive' }]);
 			expect(useFlowsStore().flows.map((flow) => flow.name)).toContain('$t:fl_report');
+		},
+		SLOW,
+	);
+});
+
+describe('search and filter (spec 045 US2)', () => {
+	const flow = (id: string, name: string, more: Record<string, unknown> = {}) => ({
+		...loadSnapshot().editorFlows![0]!,
+		id,
+		name,
+		description: null,
+		status: 'active',
+		trigger: 'manual',
+		accountability: 'all',
+		options: {},
+		operation: null,
+		operations: [],
+		...more,
+	});
+
+	// The names in the order of the page (by the shown name).
+	const LIST = [
+		flow('f1', '$t:fl_low_stock', { description: 'Gửi cho kho Đà Nẵng', trigger: 'webhook' }),
+		flow('f2', 'Alpha', { status: 'inactive', accountability: null }),
+		flow('f3', 'Báo cáo tuần', { trigger: 'schedule' }),
+		flow('f4', 'Zulu', { description: 'low priority', trigger: null }),
+	];
+	const NAMES = ['Alpha', 'Báo cáo tuần', 'Low stock', 'Zulu'];
+
+	const open = async (answers: Record<string, unknown> = {}, flows = LIST) =>
+		setup(answers, {
+			stores() {
+				const fieldsStore = useFieldsStore();
+				fieldsStore.fields.push(...FLOW_FIELDS.map(fieldsStore.parseField));
+				useRelationsStore().relations.push(...FLOW_RELATIONS);
+				const translations = useTranslationsStore();
+				(translations as unknown as { lang: string }).lang = 'en-US';
+				translations.translations = [{ language: 'en-US', key: 'fl_low_stock', value: 'Low stock' }];
+				useFlowsStore().flows = structuredClone(flows) as never;
+			},
+		});
+
+	type Page = Awaited<ReturnType<typeof open>>['wrapper'];
+	const input = (page: Page) => page.findComponent(SearchInput);
+
+	async function search(page: Page, text: string | null) {
+		input(page).vm.$emit('update:modelValue', text);
+		await flushPromises();
+	}
+
+	async function filter(page: Page, value: unknown) {
+		input(page).vm.$emit('update:filter', value);
+		await flushPromises();
+	}
+
+	const status = () => document.querySelector('main p[role="status"]')!.textContent!.trim();
+	const checkbox = (index: number) => document.querySelectorAll<HTMLElement>('main tbody [role="checkbox"]')[index]!;
+	const selected = () => document.querySelectorAll('main tbody [role="checkbox"][aria-checked="true"]').length;
+
+	test(
+		'the keyword: shown name and description, without diacritics; no request; the count is read out',
+		async () => {
+			const { wrapper } = await open();
+			expect(rowNames()).toEqual(NAMES);
+			expect(input(wrapper).find('input').attributes('placeholder')).toBe(t('search_flow'));
+			expect(status()).toBe('');
+
+			await search(wrapper, 'low');
+			expect(rowNames()).toEqual(['Low stock', 'Zulu']);
+			expect(status()).toBe(t('flows_shown', { count: 2 }, 2));
+
+			await search(wrapper, 'STOCK da nang');
+			expect(rowNames()).toEqual(['Low stock']);
+			await search(wrapper, 'bao cao');
+			expect(rowNames()).toEqual(['Báo cáo tuần']);
+			// The key of a translated name is not what the user reads.
+			await search(wrapper, 'fl_low');
+			expect(rowNames()).toEqual([]);
+
+			await search(wrapper, null);
+			expect(rowNames()).toEqual(NAMES);
+			expect(status()).toBe('');
+			expect(calls(fetch)).toEqual([]);
+		},
+		SLOW,
+	);
+
+	test(
+		'the filter: on the shown name and with the keyword; an unfinished rule changes nothing; no request',
+		async () => {
+			const { wrapper } = await open();
+
+			await filter(wrapper, { _and: [{ name: { _starts_with: 'Low' } }] });
+			expect(rowNames()).toEqual(['Low stock']);
+			await filter(wrapper, { _and: [{ accountability: { _null: true } }] });
+			expect(rowNames()).toEqual(['Alpha']);
+			await filter(wrapper, { _and: [{ trigger: { _neq: 'webhook' } }] });
+			// As at the API: a flow without a trigger matches neither the rule nor its opposite.
+			expect(rowNames()).toEqual(['Alpha', 'Báo cáo tuần']);
+
+			await filter(wrapper, { _and: [{ status: { _eq: 'active' } }] });
+			await search(wrapper, 'low');
+			expect(rowNames()).toEqual(['Low stock', 'Zulu']);
+			await search(wrapper, null);
+
+			await filter(wrapper, { _and: [{ status: { _eq: null } }] });
+			expect(rowNames()).toEqual(NAMES);
+			await filter(wrapper, null);
+			expect(rowNames()).toEqual(NAMES);
+			expect(calls(fetch)).toEqual([]);
+		},
+		SLOW,
+	);
+
+	test(
+		'the fields of the filter have one value, without relations and options; three have a list of values',
+		async () => {
+			const { wrapper } = await open();
+			const { fieldFilter, fieldChoices, collection, includeJsonPath, includeFieldCompare } = input(wrapper).props();
+			expect([collection, includeJsonPath, includeFieldCompare]).toEqual(['directus_flows', false, false]);
+
+			const offered = useFieldsStore().getFieldsForCollection('directus_flows').filter(fieldFilter!);
+			expect(offered.map(({ field }) => field).sort()).toEqual(
+				['accountability', 'color', 'date_created', 'description', 'icon', 'id', 'name', 'status', 'trigger'].sort(),
+			);
+			// A field of another collection never comes in through a relation.
+			expect(fieldFilter!({ ...offered[0]!, collection: 'directus_users' })).toBe(false);
+
+			expect(fieldChoices).toEqual({
+				status: [
+					{ text: t('active'), value: 'active' },
+					{ text: t('inactive'), value: 'inactive' },
+				],
+				trigger: ['event', 'webhook', 'schedule', 'operation', 'manual'].map((id) => ({
+					text: t(`triggers.${id}.name`),
+					value: id,
+				})),
+				accountability: [
+					{ text: t('flow_tracking_all'), value: 'all' },
+					{ text: t('flow_tracking_activity'), value: 'activity' },
+				],
+			});
+		},
+		SLOW,
+	);
+
+	test(
+		'no match: "No Results" with a button that clears both; without any flow the page says "No Flows"',
+		async () => {
+			const { wrapper } = await open();
+			await search(wrapper, 'nothing like this');
+			await filter(wrapper, { _and: [{ status: { _eq: 'active' } }] });
+			expect(document.querySelector('main table')).toBeNull();
+			expect(document.querySelector('main')!.textContent).toContain(t('no_results_copy'));
+			expect(status()).toBe(t('no_results'));
+
+			[...document.querySelectorAll<HTMLElement>('main button')]
+				.find((el) => el.textContent?.trim() === t('clear_filters'))!
+				.click();
+			await flushPromises();
+			expect(rowNames()).toEqual(NAMES);
+			expect(input(wrapper).props()).toMatchObject({ modelValue: null, filter: null });
+			wrapper.unmount();
+
+			const empty = await open({}, []);
+			await search(empty.wrapper, 'low');
+			expect(document.querySelector('main')!.textContent).toContain(t('no_flows_copy'));
+			expect(document.querySelector('main')!.textContent).not.toContain(t('no_results_copy'));
+			expect(input(empty.wrapper).exists()).toBe(true);
+		},
+		SLOW,
+	);
+
+	test(
+		'the selection: a new keyword or filter clears it, sorting keeps it; the batch button writes the shown rows only',
+		async () => {
+			const { wrapper } = await open();
+			const select = async (index: number) => {
+				checkbox(index).click();
+				await flushPromises();
+			};
+
+			await select(1);
+			expect(selected()).toBe(1);
+			await search(wrapper, 'low');
+			expect(selected()).toBe(0);
+			expect(button(t('set_flows_inactive'))).toBeUndefined();
+
+			await select(0);
+			await filter(wrapper, { _and: [{ status: { _eq: 'active' } }] });
+			expect(selected()).toBe(0);
+			await search(wrapper, null);
+
+			await select(0);
+			[...document.querySelectorAll<HTMLElement>('main thead button, main thead th')]
+				.find((el) => el.textContent?.includes(t('status')))!
+				.click();
+			await flushPromises();
+			expect(selected()).toBe(1);
+
+			// The box in the header selects the shown rows, not the inactive flow that is filtered out.
+			await select(0);
+			expect(selected()).toBe(0);
+			document.querySelector<HTMLElement>('main thead [role="checkbox"]')!.click();
+			await flushPromises();
+			expect(selected()).toBe(3);
+			button(t('set_flows_inactive'))!.click();
+			await flushPromises();
+			const [body] = bodies('PATCH', /^\/flows$/);
+			expect(body.data).toEqual({ status: 'inactive' });
+			expect([...body.keys].sort()).toEqual(['f1', 'f3', 'f4']);
+		},
+		SLOW,
+	);
+
+	test(
+		'a selected flow that leaves the filter leaves the selection; keyword and filter stay after a write',
+		async () => {
+			const after = LIST.map((item) => (item.id === 'f3' ? { ...item, status: 'inactive' } : item));
+			const { wrapper } = await open({ 'GET /flows': after, 'PATCH /flows/f3': after[2] });
+			await filter(wrapper, { _and: [{ status: { _eq: 'active' } }] });
+			await search(wrapper, 'a');
+			expect(rowNames()).toEqual(['Báo cáo tuần', 'Low stock']);
+			checkbox(0).click();
+			await flushPromises();
+			expect(button(t('set_flows_inactive'))).toBeDefined();
+
+			await openRowMenu('Báo cáo tuần');
+			await chooseMenu(t('set_flow_inactive'));
+			expect(rowNames()).toEqual(['Low stock']);
+			expect(selected()).toBe(0);
+			expect(button(t('set_flows_active'))).toBeUndefined();
+			expect(button(t('set_flows_inactive'))).toBeUndefined();
+			expect(input(wrapper).props('modelValue')).toBe('a');
+		},
+		SLOW,
+	);
+
+	test(
+		'a copy made while "active" is filtered: keyword and filter stay, the copy is not listed, the notice names it',
+		async () => {
+			const source = loadSnapshot().editorFlows!.find(({ name }) => name === 'bo_webhook')!;
+			const { wrapper } = await setup();
+			const value = { _and: [{ status: { _eq: 'active' } }] };
+			await filter(wrapper, value);
+			await search(wrapper, 'webhook');
+			expect(rowNames()).toEqual([source['name']]);
+
+			await openRowMenu(source['name'] as string);
+			await chooseMenu(t('duplicate_flow'));
+			document.querySelector<HTMLButtonElement>('[role="dialog"] button[type="submit"]')!.click();
+			await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+			await flushPromises();
+
+			expect(rowNames()).toEqual([source['name']]);
+			expect(input(wrapper).props()).toMatchObject({ modelValue: 'webhook', filter: value });
+			expect(useNotices().queue.value.map(({ title }) => title)).toEqual([
+				t('duplicate_flow_success', { flow: `${source['name']} (copy)` }),
+			]);
+			expect(useFlowsStore().flows.some(({ name }) => name === `${source['name']} (copy)`)).toBe(true);
+		},
+		SLOW,
+	);
+
+	test(
+		'nothing is kept: the page opens with every flow after it was left (FR-019)',
+		async () => {
+			const { wrapper, router } = await open();
+			await search(wrapper, 'low');
+			await filter(wrapper, { _and: [{ status: { _eq: 'active' } }] });
+			await router.push('/elsewhere');
+			await router.push('/settings/flows');
+			await flushPromises();
+			expect(rowNames()).toEqual(NAMES);
+			expect(input(wrapper).props()).toMatchObject({ modelValue: null, filter: null });
+			expect(calls(fetch)).toEqual([]);
 		},
 		SLOW,
 	);

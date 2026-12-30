@@ -2,6 +2,7 @@
 // DR 11.17.4 app (fixture set bo_*, admin): /admin/content/bo_content → search bar filter button → the steps
 // written next to each sample, then the `filter` of the `PATCH /presets/<admin preset of bo_content>` body the app
 // sent. The component must read each one and write it back unchanged, and the same steps here must give the same JSON.
+import type { Field } from '@directus/types';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
@@ -10,6 +11,7 @@ import { i18n } from '../../../lang/index.ts';
 import { useFieldsStore } from '../../../stores/fields.ts';
 import { useRelationsStore } from '../../../stores/relations.ts';
 import { loadSnapshot } from '../../../test-utils/fixtures.ts';
+import { FLOW_FIELDS, FLOW_RELATIONS } from '../../../test-utils/flow-fields.ts';
 import config from './index.ts';
 import Nodes from './Nodes.vue';
 import SystemFilter from './SystemFilter.vue';
@@ -536,5 +538,79 @@ describe('case-insensitive operators (spec 044)', () => {
 		}
 
 		expect(s.wrapper.emitted('input')).toBeUndefined();
+	});
+});
+
+describe('fields and choices given by a page (spec 045, D-251)', () => {
+	beforeEach(() => {
+		const fieldsStore = useFieldsStore();
+		fieldsStore.fields.push(...FLOW_FIELDS.map(fieldsStore.parseField));
+		useRelationsStore().relations.push(...FLOW_RELATIONS);
+	});
+
+	const props = {
+		collectionName: 'directus_flows',
+		includeRelations: false,
+		fieldFilter: (field: Field) => ['name', 'status', 'trigger'].includes(field.field),
+		fieldChoices: {
+			status: [
+				{ text: 'Active', value: 'active' },
+				{ text: 'Inactive', value: 'inactive' },
+			],
+		},
+	};
+
+	const offered = () =>
+		[...document.body.querySelectorAll('[role="treeitem"] .truncate')].map((el) => el.textContent!.trim());
+
+	test('only the fields of fieldFilter are offered: to add a rule, to change its field, in a nested group', async () => {
+		const s = setup({ _and: [{ name: { _contains: 'a' } }, { _or: [{ name: { _contains: 'b' } }] }] }, props);
+
+		await openAddFilter(s);
+		expect(offered()).toEqual(['Name', 'Status', 'Trigger']);
+		await key(document.activeElement!, 'Escape');
+
+		for (const button of s.wrapper.findAll('.field-button')) {
+			await button.trigger('click');
+			await flushPromises();
+			expect(offered()).toEqual(['Name', 'Status', 'Trigger']);
+			await key(document.activeElement!, 'Escape');
+		}
+	});
+
+	test('fieldChoices: the rule starts with "Equals" and a list of values, also "Is one of" and in a group', async () => {
+		const s = setup(null, props);
+		await addField(s, 'Status');
+		expect(s.last()).toEqual({ _and: [{ status: { _eq: null } }] });
+
+		const value = () => s.wrapper.findAll('.rule-header button').filter((el) => el.text() === 'Select...');
+		await chooseMenuItem(value()[0]!.element, 'Inactive');
+		await s.sync();
+		expect(s.last()).toEqual({ _and: [{ status: { _eq: 'inactive' } }] });
+		expect(s.wrapper.get('.rule-header').text()).toContain('Inactive');
+
+		await operator(s, 0, 'Is one of');
+		await chooseMenuItem(value()[0]!.element, 'Active');
+		await s.sync();
+		expect(s.last()).toEqual({ _and: [{ status: { _in: ['inactive', 'active'] } }] });
+
+		const nested = setup({ _and: [{ _or: [{ status: { _eq: 'active' } }] }] }, props);
+		expect(nested.wrapper.get('.field .rule-header').text()).toContain('Active');
+	});
+
+	test('a field without choices keeps its text input', async () => {
+		const s = setup(null, props);
+		await addField(s, 'Trigger');
+		expect(s.last()).toEqual({ _and: [{ trigger: { _contains: null } }] });
+		expect(s.wrapper.findAll('input[type="text"]')).toHaveLength(1);
+	});
+
+	test('without the two props: every field, the text input for the status, relations as before (FR-023)', async () => {
+		const s = setup({ _and: [{ status: { _eq: 'active' } }] }, { collectionName: 'directus_flows' });
+		expect(s.wrapper.findAll<HTMLInputElement>('input[type="text"]').map((el) => el.element.value)).toEqual(['active']);
+
+		await openAddFilter(s);
+		expect(offered().length).toBeGreaterThan(10);
+		expect(offered()).toEqual(expect.arrayContaining(['Options', 'Operations', 'User Created']));
 	});
 });

@@ -282,3 +282,20 @@ Chỗ chép ghi `Backoffice (spec 045, D-251): from DR 12 PR <số>`, chỗ khá
 - Unit của `flows/`, `sf/`, `docs/`, `utils/`, `lang/`, `operations/` và các file sẽ sửa: 107 file, 1.282 test, đều xanh.
 - `check-bundle`: chunk vào 290,0 KB (giới hạn 350); canvas flow 12,6 KB (60); danh sách operation 3,6 KB (25).
 - Mở drawer (app thật, chromium, 1280 px): tạo flow thì focus ở khung drawer (`role="dialog"`), sửa flow thì ở tab đầu tiên.
+
+## Kết quả lượt 2 (2026-12-30)
+
+**Bộ lọc (R5)**: hàm thật `utils/filter-items.ts` so với API Backoffice trên Postgres, 3.462 điều kiện API trả lời (mọi toán tử của
+mọi kiểu ở R6, `$NOW` trên `timestamp`, `date`, `dateTime`, hàm ngày giờ, nhóm lồng nhau), ở hai múi giờ của trình duyệt: 0 khác.
+Bảng ca giữ lại 259 điều kiện (`tests/fixtures/flow-filter/cases.json`); Directus 11.17.4 cho cùng kết quả, trừ ba toán tử của
+044 (400).
+
+**Tốc độ (SC-005)**: 200 flow, chromium, từ lúc gõ tới lúc bảng đổi: 14 ms.
+
+**Kiểm trên app thật (T053, quickstart §2)**: bản dev với API Backoffice trên SQLite, chromium, ở 1280 px và 360 px (cảm ứng, nền
+tối), bằng script bấm như người dùng: tám bước đều đúng, không có lỗi trang. SC-001: flow 10 thao tác, từ lúc mở menu dòng tới lúc
+thấy dòng mới: 188 ms (1280 px) và 134 ms (360 px); đây là thời gian của app, chưa tính thời gian người dùng đọc và bấm.
+
+**Test có sẵn không ổn định trên máy này**: `content-filter-field-compare.spec.ts` "the field picker with the keyboard only" (028)
+đỏ xen kẽ trên bản build production với API chạy giả lập amd64: 5/6 lần ở `4b1a4a6d` (chưa có bộ lọc của lượt 2), 3/6 lần ở bản
+này; xanh trên API SQLite chạy trực tiếp (12/12 lần). Không do 045; chưa tìm nguyên nhân.

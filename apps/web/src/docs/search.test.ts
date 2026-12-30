@@ -1,11 +1,12 @@
 // Spec 033, FR-050 revised by the owner 2026-12-21: the search index of the documentation, on the real content of
 // both languages.
 import { describe, expect, test } from 'vitest';
+import { fold } from '../utils/fold.ts';
 import { configTables } from './configuration/variables.ts';
 import { configTablesEn } from './configuration/variables.en.ts';
 import { docsNavs, flatPages } from './nav.ts';
 import { renderDoc } from './render.ts';
-import { apiEntries, configEntries, fold, markdownEntries, searchDocs, type SearchEntry } from './search.ts';
+import { apiEntries, configEntries, markdownEntries, searchDocs, type SearchEntry } from './search.ts';
 import type { DocsApiResource, DocsLang, DocsPage } from './types.ts';
 
 const LANGS: DocsLang[] = ['vi', 'en'];
@@ -34,10 +35,6 @@ const first = (lang: DocsLang, query: string) => {
 };
 
 describe('docs search', () => {
-	test('fold drops case and Vietnamese diacritics', () => {
-		expect(fold('Tải extension LÊN, Đóng gói')).toBe('tai extension len, dong goi');
-	});
-
 	test.each(LANGS)('every Markdown section links to a heading the page renders (%s)', (lang) => {
 		for (const page of flatPages(docsNavs[lang]).filter((item) => item.kind === 'markdown')) {
 			const source = markdown[`./content/${dir(lang)}${page.source}.md`]!;

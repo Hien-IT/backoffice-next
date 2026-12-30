@@ -8,6 +8,15 @@ const EN: Record<string, string> = {
 	// Spec 042 (custom-apis.shots.ts)
 	'Sản phẩm sắp hết hàng': 'Low-stock products',
 	Chạy: 'Run',
+	// Spec 045 (flows.shots.ts)
+	'Báo cáo bán hàng ngày': 'Daily Sales Report',
+	'Báo cáo tồn kho tuần': 'Weekly Stock Report',
+	'Báo cáo công nợ tháng': 'Monthly Debt Report',
+	'Duyệt đơn hàng': 'Approve Order',
+	'Đồng bộ khách hàng': 'Sync Customers',
+	'Gửi email lúc 7 giờ sáng': 'Sent by email at 7 a.m.',
+	'Gửi cho kho vào thứ Hai': 'Sent to the warehouse on Monday',
+	'bao cao': 'report',
 	// Spec 043 (content.shots.ts)
 	Tên: 'Name',
 	'Danh mục': 'Categories',

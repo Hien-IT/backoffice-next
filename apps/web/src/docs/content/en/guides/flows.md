@@ -10,6 +10,19 @@ data, calling a URL or sending a notification.
 To turn several flows on or off at once, select their rows, then click **Set Flows to Active** (check mark) or **Set
 Flows to Inactive** (block icon) in the page header. Each button shows only when a selected flow can change.
 
+## Searching and filtering
+
+- The **Search Flow...** field in the page header looks in the name and the description. The table follows as you type;
+  case and diacritics do not matter. With several words, a flow must have all of them.
+- The **Filter** button in the search field filters by field, for example **Status**, **Trigger**, **Accountability**
+  (activity and logs tracking) and **Date Created**. Rules work as in the filter of the [Content](/docs/guides/content)
+  page. The first three let you pick a value from a list.
+
+![The Flows table with a keyword and a filter by status](./images/flows-2.png)
+
+The buttons that turn several flows on or off act on the visible rows only. The keyword and the filter are not kept: the
+page opens with every flow.
+
 ## Creating a flow
 
 1. Click the **+** button and set a name and an icon.
@@ -17,6 +30,31 @@ Flows to Inactive** (block icon) in the page header. Each button shows only when
    the options of that type (for example the collection and the event type). A manual flow runs only for a signed-in
    caller; to let people who are not signed in start a flow, choose webhook: anyone with the URL can call it.
 3. Save to open the flow's canvas.
+
+## Duplicating a flow
+
+1. Open the menu at the end of the flow's row and choose **Duplicate Flow**.
+2. Change the name if you like, then click **Duplicate**.
+
+The copy has all the steps, options and connections of the original. A few things to know:
+
+- The copy is **inactive**. Check it, then turn it on.
+- The copy of a webhook flow has a **new URL**; whoever calls the old URL still calls the original flow.
+- The logs of the original are not copied.
+- A **Trigger Flow** step in the copy still calls the same flow as in the original.
+
+## Flow names per language
+
+A flow name can be a translation key, so everyone reads the name in their own language, also on the button of a manual
+flow.
+
+1. Open the menu of the flow, choose **Edit Flow**, then click the translate button at the end of the **Name** field.
+2. Choose an existing key, or **New Custom Translation** to create a key with a text for each language.
+3. Save.
+
+The name is stored as `$t:key`. The list, the flow page, the button of a manual flow and its message show the
+translation. The activity log and the [Environment Sync](/docs/guides/environment-sync) page still show the key. The
+translations are under **Settings**, **Translations**.
 
 ## Adding steps
 

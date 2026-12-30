@@ -4,10 +4,11 @@
 // icons (FR-027), the filter in a Reka Popover anchored to the pill instead of the inline expand (no `main-element`
 // width math), the active filter count as a solid primary badge. Menus of the filter are portaled Reka layers
 // (`[data-reka-popper-content-wrapper]`), the equivalent of `.v-menu-content` for the focusout rule.
-import type { Filter } from '@directus/types';
+import type { Field, Filter } from '@directus/types';
 import { isObject } from 'lodash-es';
 import { PopoverAnchor, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui';
 import { computed, defineAsyncComponent, inject, onMounted, type Ref, ref } from 'vue';
+import type { FieldChoices } from '../interfaces/_system/system-filter/utils.ts';
 import BoIcon from './BoIcon.vue';
 
 // Backoffice: lazy, it only shows in the popover; a static import closes a cycle (relational interfaces → DrawerCollection
@@ -29,11 +30,17 @@ const props = withDefaults(
 		includeJsonPath?: boolean;
 		/** Backoffice (spec 028, D-206): the filter value control offers a field of the same type group (Content page). */
 		includeFieldCompare?: boolean;
+		/** Backoffice (spec 045, D-251): only these fields can be chosen in the filter (Flows page). */
+		fieldFilter?: ((field: Field) => boolean) | undefined;
+		/** Backoffice (spec 045, D-251): choices of fields that declare none (Flows page). */
+		fieldChoices?: FieldChoices | undefined;
 	}>(),
 	{
 		showSearch: true,
 		includeJsonPath: false,
 		includeFieldCompare: false,
+		fieldFilter: undefined,
+		fieldChoices: undefined,
 		showFilter: true,
 		collection: undefined,
 		filter: null,
@@ -239,6 +246,8 @@ const collisionBoundary = computed(() => drawerBody?.value ?? null);
 					:collection-name="collection"
 					:include-json-path="includeJsonPath"
 					:include-field-compare="includeFieldCompare"
+					:field-filter="fieldFilter"
+					:field-choices="fieldChoices"
 					@input="emit('update:filter', $event)"
 				/>
 			</PopoverContent>

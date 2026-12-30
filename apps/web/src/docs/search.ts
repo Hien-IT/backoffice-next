@@ -3,6 +3,7 @@
 // each API operation, each configuration variable. The anchors are the ones the page shows: Markdown through the same
 // renderDoc, configuration tables through the same slugger order as DocsRoute. Matching ignores case and Vietnamese
 // diacritics ("tai len" finds "tải lên"); every word of the query must match.
+import { fold } from '../utils/fold.ts';
 import { createSlugger, renderDoc } from './render.ts';
 import type { ConfigTable, DocsApiResource, DocsPage } from './types.ts';
 
@@ -17,9 +18,6 @@ export interface SearchEntry {
 
 /** Shorter queries show the menu, not results. */
 export const MIN_QUERY = 2;
-
-export const fold = (text: string): string =>
-	text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
 
 const entry = (page: DocsPage, title: string, text: string, anchor?: string): SearchEntry => ({
 	page,

@@ -12,7 +12,15 @@ vi.mock('../interfaces/_system/system-filter/SystemFilter.vue', () => ({
 	__esModule: true,
 	default: {
 		name: 'SystemFilter',
-		props: ['value', 'collectionName', 'inline', 'includeJsonPath', 'includeFieldCompare'],
+		props: [
+			'value',
+			'collectionName',
+			'inline',
+			'includeJsonPath',
+			'includeFieldCompare',
+			'fieldFilter',
+			'fieldChoices',
+		],
 		template: '<div class="system-filter" />',
 	},
 }));
@@ -210,6 +218,29 @@ describe('Backoffice', () => {
 			await flushPromises();
 
 			expect(wrapper.findComponent({ name: 'SystemFilter' }).props('includeJsonPath')).toBe(expected);
+			wrapper.unmount();
+		}
+	});
+
+	// Spec 045 (D-251, FR-023): only the Flows page limits the fields and gives choices.
+	it('fieldFilter and fieldChoices go to the filter, none by default', async () => {
+		const own = { fieldFilter: () => true, fieldChoices: { status: [{ text: 'Active', value: 'active' }] } };
+
+		for (const [props, expected] of [
+			[{}, { fieldFilter: undefined, fieldChoices: undefined }],
+			[own, own],
+		] as const) {
+			const wrapper = mount(SearchInput, {
+				props: { modelValue: null, collection: 'directus_flows', ...props },
+				global,
+				attachTo: document.body,
+			});
+
+			await wrapper.find('.search-input').trigger('click');
+			await wrapper.find('.icon-filter').trigger('click');
+			await flushPromises();
+
+			expect(wrapper.findComponent({ name: 'SystemFilter' }).props()).toMatchObject(expected);
 			wrapper.unmount();
 		}
 	});

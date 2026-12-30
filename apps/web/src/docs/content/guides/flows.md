@@ -10,6 +10,19 @@ gửi thông báo.
 Để bật hoặc tắt nhiều flow cùng lúc, đánh dấu các dòng rồi bấm nút **Bật các flow đã chọn** (dấu tích) hoặc **Tắt các
 flow đã chọn** (biểu tượng cấm) ở đầu trang. Mỗi nút chỉ hiện khi trong các dòng đã chọn có flow đổi được.
 
+## Tìm và lọc flow
+
+- Ô **Tìm flow...** ở đầu trang tìm trong tên và mô tả. Gõ tới đâu bảng lọc tới đó; không cần gõ dấu hay chữ hoa. Gõ
+  nhiều từ thì flow phải có đủ các từ.
+- Nút **Bộ lọc** trong ô tìm lọc theo từng field, ví dụ **Status** (trạng thái), **Trigger**, **Accountability** (theo
+  dõi hoạt động và log), **Date Created** (ngày tạo). Cách thêm điều kiện giống bộ lọc của trang
+  [Nội dung](/docs/guides/content). Ba field đầu cho chọn giá trị từ danh sách.
+
+![Bảng Flows với từ khóa và bộ lọc theo trạng thái](./images/flows-2.png)
+
+Nút bật, tắt nhiều flow chỉ áp dụng cho các dòng đang hiện. Từ khóa và bộ lọc không được nhớ: mở lại trang thì bảng hiện đủ
+mọi flow.
+
 ## Tạo flow
 
 1. Bấm nút **+**, đặt tên và icon.
@@ -17,6 +30,30 @@ flow đã chọn** (biểu tượng cấm) ở đầu trang. Mỗi nút chỉ hi
    kiểu đó (ví dụ collection và loại sự kiện). Flow chạy tay chỉ chạy khi người gọi đã đăng nhập; để người chưa đăng
    nhập kích hoạt được, chọn webhook: ai có URL đều gọi được.
 3. Lưu để mở canvas của flow.
+
+## Nhân bản flow
+
+1. Mở menu ở cuối dòng của flow, chọn **Nhân bản flow**.
+2. Sửa tên nếu cần, rồi bấm **Nhân bản**.
+
+Bản sao có đủ các bước, tùy chọn và đường nối của flow gốc. Vài điểm cần biết:
+
+- Bản sao **đang tắt**. Kiểm tra lại rồi hãy bật.
+- Bản sao của flow webhook có **URL mới**; nơi đang gọi URL cũ vẫn gọi flow gốc.
+- Log của flow gốc không được chép.
+- Bước **Gọi flow** trong bản sao vẫn gọi đúng flow mà flow gốc đang gọi.
+
+## Tên flow theo ngôn ngữ
+
+Tên flow có thể là một khóa dịch, để mỗi người thấy tên theo ngôn ngữ của mình, kể cả trên nút chạy tay.
+
+1. Mở menu của flow, chọn **Sửa flow**, rồi bấm nút dịch ở cuối ô **Tên**.
+2. Chọn một khóa có sẵn, hoặc **Bản dịch tùy chỉnh mới** để tạo khóa và nhập chữ cho từng ngôn ngữ.
+3. Lưu.
+
+Tên được lưu dạng `$t:khóa`. Danh sách, trang flow, nút chạy tay và lời báo hiện bản dịch. Log hoạt động và trang
+[Đồng bộ môi trường](/docs/guides/environment-sync) vẫn hiện khóa. Các chuỗi dịch nằm ở **Cài đặt**, mục **Các Bản
+Dịch**.
 
 ## Thêm bước
 

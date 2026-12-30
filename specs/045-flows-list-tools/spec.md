@@ -3,7 +3,7 @@
 **Feature Branch**: `045-flows-list-tools` (làm trên `main` như 012–044, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE_DIRECTORY=specs/045-flows-list-tools`)
 **Created**: 2026-12-30
-**Status**: Lượt 1 (nhân bản, tên dịch được) viết xong 2026-12-30; lượt 2 chưa làm (specify và clarify 2026-12-30, tám câu; plan 2026-12-30: research R1–R13, ba contract,
+**Status**: Hai lượt viết xong 2026-12-30: nhân bản và tên dịch được; tìm kiếm, bộ lọc và tài liệu (specify và clarify 2026-12-30, tám câu; plan 2026-12-30: research R1–R13, ba contract,
 quickstart; D-251 đến D-251.2, Q-66 và hai lượt duyệt 2026-12-30; tasks và analyze 2026-12-30)
 **Input**: User description: "Feature 045: ba cải tiến cho danh sách Flows (Settings > Flows) của app Backoffice: nhân bản
 flow, ô tìm kiếm, tên flow dịch được bằng tiền tố $t:. Bối cảnh: trang /settings/flows (spec 017) là bảng các flow có sắp

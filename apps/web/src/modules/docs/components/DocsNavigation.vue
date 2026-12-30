@@ -12,8 +12,9 @@ import BoIcon from '../../../components/BoIcon.vue';
 import BoInput from '../../../components/BoInput.vue';
 import BoTextOverflow from '../../../components/BoTextOverflow.vue';
 import { locate, normalizePath, pageLink } from '../../../docs/nav.ts';
-import { fold, MIN_QUERY, searchDocs, type SearchEntry } from '../../../docs/search.ts';
+import { MIN_QUERY, searchDocs, type SearchEntry } from '../../../docs/search.ts';
 import type { DocsGroup, DocsLang, DocsPage } from '../../../docs/types.ts';
+import { fold } from '../../../utils/fold.ts';
 import { loadSearchIndex } from '../search-index.ts';
 import { useDocsLang } from '../use-docs-lang.ts';
 
