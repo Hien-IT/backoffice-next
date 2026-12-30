@@ -18,6 +18,9 @@ const [vendor] = getDbsToTest();
 const PG = vendor === 'postgres' || vendor === 'postgres10';
 const SQLITE = vendor === 'sqlite3';
 const MYSQL = vendor === 'mysql' || vendor === 'mysql5' || vendor === 'maria';
+const MSSQL = vendor === 'mssql';
+// The API does not read the catalog of these two: `missing` is null (FR-005).
+const PRESENT = MSSQL || vendor === 'oracle' ? null : false;
 
 const run = Math.random().toString(16).slice(2, 10);
 const C = `parity_idx_${run}`;
@@ -54,7 +57,8 @@ async function settled(name: string, collection = C, timeoutMs = 120_000): Promi
 	for (;;) {
 		const row = (await list(collection)).data.find((r) => r.name === name);
 		if (row && row.status !== 'creating') return row;
-		if (Date.now() - started > timeoutMs) throw new Error(`${name} still ${row?.status ?? 'absent'} after ${timeoutMs} ms`);
+		if (Date.now() - started > timeoutMs)
+			throw new Error(`${name} still ${row?.status ?? 'absent'} after ${timeoutMs} ms`);
 		await new Promise((r) => setTimeout(r, 500));
 	}
 }
@@ -66,7 +70,11 @@ async function indexColumns(name: string): Promise<string[] | undefined> {
 			`SELECT string_agg(a.attname, ',' ORDER BY k.ord) AS columns FROM pg_index x JOIN pg_class i ON i.oid = x.indexrelid JOIN unnest(x.indkey) WITH ORDINALITY AS k(attnum, ord) ON true LEFT JOIN pg_attribute a ON a.attrelid = x.indrelid AND a.attnum = k.attnum WHERE i.relname = ? GROUP BY i.relname`,
 			[name],
 		);
-		return r.rows[0] ? String(r.rows[0].columns ?? '').split(',').filter(Boolean) : undefined;
+		return r.rows[0]
+			? String(r.rows[0].columns ?? '')
+					.split(',')
+					.filter(Boolean)
+			: undefined;
 	}
 
 	if (MYSQL) {
@@ -75,6 +83,14 @@ async function indexColumns(name: string): Promise<string[] | undefined> {
 			[name],
 		);
 		return rows[0] ? String(rows[0].columns).split(',') : undefined;
+	}
+
+	if (MSSQL) {
+		const rows: { name: string }[] = await db.raw(
+			`SELECT c.name FROM sys.indexes i JOIN sys.index_columns k ON k.object_id = i.object_id AND k.index_id = i.index_id JOIN sys.columns c ON c.object_id = k.object_id AND c.column_id = k.column_id WHERE i.name = ? ORDER BY k.key_ordinal`,
+			[name],
+		);
+		return rows.length > 0 ? rows.map((r) => r.name) : undefined;
 	}
 
 	const rows: { name: string }[] = await db.raw(`PRAGMA index_list(??)`, [C]);
@@ -160,7 +176,7 @@ describe('US1: a composite unique index', () => {
 		});
 
 		const row = await settled(UNIQUE);
-		expect(row).toMatchObject({ status: 'ready', error: null, missing: false });
+		expect(row).toMatchObject({ status: 'ready', error: null, missing: PRESENT });
 		expect(await indexColumns(UNIQUE)).toEqual(['provider', 'provider_subject']);
 
 		assertParity(await parity({ path: `/fields/${C}`, headers: auth(), normalize: fieldsByName }));
@@ -184,10 +200,11 @@ describe('US1: a composite unique index', () => {
 		expect(result.directus.status).toBe(400);
 		expect(result.backoffice.status).toBe(400);
 		const errors = (result.backoffice.json as any).errors;
-		expect(errors.map((e: any) => e.extensions)).toEqual([
-			{ code: 'RECORD_NOT_UNIQUE', collection: C, field: 'provider', value: 'zz' },
-			{ code: 'RECORD_NOT_UNIQUE', collection: C, field: 'provider_subject', value: 'zz' },
-		]);
+		// One error per field on Postgres, SQLite and MySQL only (FR-016); MSSQL answers the one error of Directus.
+		const named = MSSQL ? ['provider'] : ['provider', 'provider_subject'];
+		expect(errors.map((e: any) => e.extensions)).toEqual(
+			named.map((field) => ({ code: 'RECORD_NOT_UNIQUE', collection: C, field, value: 'zz' })),
+		);
 		expect((result.directus.json as any).errors).toHaveLength(1);
 
 		const gql = await at(
@@ -210,7 +227,7 @@ describe('US1: a composite unique index', () => {
 		]);
 		const imported = await at('backoffice', { method: 'POST', path: `/utils/import/${C}`, headers, body });
 		expect(imported.status, imported.text).toBe(400);
-		expect((imported.json as any).errors.map((e: any) => e.extensions.field)).toEqual(['provider', 'provider_subject']);
+		expect((imported.json as any).errors.map((e: any) => e.extensions.field)).toEqual(named);
 	});
 
 	it('validation: 400 for empty, alias, unknown, json, nine fields, a duplicate definition; text per vendor', async () => {
@@ -231,9 +248,11 @@ describe('US1: a composite unique index', () => {
 
 		const text = await post({ fields: ['note'] });
 
-		if (MYSQL) {
+		if (MYSQL || MSSQL || vendor === 'oracle') {
 			expect(text.status, text.text).toBe(400);
-			expect((text.json as any).errors[0].message).toMatch(/MySQL/);
+			expect((text.json as any).errors[0].message).toMatch(
+				/of type text cannot be indexed on (MySQL|SQL Server|Oracle)/,
+			);
 		} else {
 			expect(text.status, text.text).toBe(202);
 			expect((await settled(`${C}_note_index`)).status).toBe('ready');
@@ -308,7 +327,9 @@ describe('US2: trigram', () => {
 		expect((await settled(`${C}_name_trgm`)).status).toBe('ready');
 		expect((await db.raw(`SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm'`)).rows).toHaveLength(1);
 
-		const plan = (await db.raw(`EXPLAIN (COSTS OFF) SELECT * FROM ?? WHERE LOWER(??) LIKE ?`, [C, 'name', '%abc%'])).rows
+		const plan = (
+			await db.raw(`EXPLAIN (COSTS OFF) SELECT * FROM ?? WHERE LOWER(??) LIKE ?`, [C, 'name', '%abc%'])
+		).rows
 			.map((r: any) => r['QUERY PLAN'])
 			.join('\n');
 		expect(plan).toContain(`Bitmap Index Scan on ${C}_name_trgm`);
@@ -368,19 +389,22 @@ describe('US4: delete, cascade, missing (D-210.3)', () => {
 		const name = `${C}_provider_provider_subject_index`;
 		expect((await settled(name)).status).toBe('ready');
 
-		await appRequest('directus', 'DELETE', `/fields/${C}/provider_subject`);
+		// MSSQL refuses to drop a column an index uses: the field and the index stay at Directus.
+		const deleted = await at('directus', { method: 'DELETE', path: `/fields/${C}/provider_subject` });
+		expect(deleted.status, deleted.text).toBe(MSSQL ? 500 : 204);
 
 		const row = (await list()).data.find((r) => r.name === name);
-		expect(row).toMatchObject({ status: 'ready', missing: true });
+		expect(row).toMatchObject({ status: 'ready', missing: MSSQL ? null : true });
 		expect((await at('backoffice', { method: 'DELETE', path: `${BASE}/${name}` })).status).toBe(204);
 		expect(await indexColumns(name)).toBeUndefined();
+		if (MSSQL) return;
 
 		await appRequest('directus', 'POST', `/fields/${C}`, { field: 'provider_subject', type: 'string', meta: {} });
 	});
 
 	it('schema/apply removing a field goes through the same cascade', async () => {
 		const res = await at('backoffice', { method: 'POST', path: BASE, body: { fields: ['note'] } });
-		expect(res.status === 202 || res.status === 400, res.text).toBe(true); // MySQL: text refused (FR-001a)
+		expect(res.status === 202 || res.status === 400, res.text).toBe(true); // text refused outside Postgres and SQLite (FR-001a)
 		if (res.status === 202) expect((await settled(`${C}_note_index`)).status).toBe('ready');
 
 		const snapshot = (await bo('GET', '/schema/snapshot')).data;

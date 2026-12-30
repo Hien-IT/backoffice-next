@@ -137,12 +137,20 @@ describe('validate (research R6)', () => {
 		});
 	});
 
-	test('text goes into a btree on Postgres and SQLite, not on MySQL; trigram needs Postgres (FR-001a, FR-002)', async () => {
-		state.client = 'mysql';
-		await expect(service().create('articles', { fields: ['note'] })).rejects.toMatchObject({
+	test.each([
+		['mysql', /note.*text.*MySQL/],
+		['mssql', /note.*text.*SQL Server/],
+		['oracle', /note.*text.*Oracle/],
+	])('text is refused in a btree on %s (FR-001a)', async (client, message) => {
+		state.client = client;
+		await expect(service().create('articles', { fields: ['name', 'note'] })).rejects.toMatchObject({
 			code: 'INVALID_PAYLOAD',
-			message: expect.stringMatching(/note.*text.*MySQL/i),
+			message: expect.stringMatching(message),
 		});
+	});
+
+	test('text goes into a btree on SQLite; trigram needs Postgres (FR-001a, FR-002)', async () => {
+		state.client = 'mysql';
 		await expect(service().create('articles', { fields: ['name'], type: 'trigram' })).rejects.toMatchObject({
 			code: 'INVALID_PAYLOAD',
 			message: expect.stringMatching(/PostgreSQL/),

@@ -23,6 +23,10 @@ const [vendor] = getDbsToTest();
 const PG = vendor === 'postgres' || vendor === 'postgres10';
 const MYSQL = vendor === 'mysql' || vendor === 'mysql5' || vendor === 'maria';
 const SQLITE = vendor === 'sqlite3';
+// Groups 2 and 3 of the pairs. The vendors left out have no measured pairs: the app keeps Type and Length locked there
+// (FR-004).
+const LOSSY = PG || MYSQL;
+const MEASURED = LOSSY || SQLITE;
 
 interface Pair {
 	from: string;
@@ -206,7 +210,7 @@ function carries(from: string, to: string, src: unknown, read: unknown): boolean
 	return read === src;
 }
 
-describe('every pair of the vendor with data the database converts (FR-038, SC-002)', () => {
+describe.skipIf(!MEASURED)('every pair of the vendor with data the database converts (FR-038, SC-002)', () => {
 	it('200 at both apps, the target type and the same data read back; group 1 keeps every value', async () => {
 		const C = `${P}_ok`;
 		const fields = PAIRS.map((p) => ({
@@ -242,7 +246,7 @@ function badValue(from: string): unknown {
 	return from === 'integer' ? 2147483647 : 3000000000;
 }
 
-describe.skipIf(SQLITE)('a row the database cannot convert: refused, type and data kept (FR-029, SC-004)', () => {
+describe.skipIf(!LOSSY)('a row the database cannot convert: refused, type and data kept (FR-029, SC-004)', () => {
 	it('group 2, and string or text sources of group 3: not 2xx at both apps, nothing changed', async () => {
 		const C = `${P}_refused`;
 		const refused = PAIRS.filter(
@@ -326,7 +330,7 @@ const mysqlRefuses = (p: Pair) =>
 	(p.to === 'string' && (p.from === 'text' || p.from === 'json')) ||
 	(p.to === 'float' && (p.from === 'integer' || p.from === 'bigInteger'));
 
-describe.skipIf(SQLITE)('group 3: the data each loss changes without an error (FR-009, FR-020, M11, M12, D1)', () => {
+describe.skipIf(!LOSSY)('group 3: the data each loss changes without an error (FR-009, FR-020, M11, M12, D1)', () => {
 	it('Postgres changes the value as its loss says; MySQL refuses long strings and large floats; same at both apps', async () => {
 		const C = `${P}_loss`;
 		const fields = PAIRS.filter((p) => p.group === 3).map((p) => ({
@@ -384,7 +388,7 @@ describe.skipIf(SQLITE)('group 3: the data each loss changes without an error (F
 	});
 });
 
-describe('requests around the type change (M1, M3, M4, M5, M11; contracts/tests.md)', () => {
+describe.skipIf(!MEASURED)('requests around the type change (M1, M3, M4, M5, M11; contracts/tests.md)', () => {
 	it('no schema, alias, the request of the web, defaults, NOT NULL, lengths, unique and index: same at both apps', async () => {
 		const C = `${P}_misc`;
 		// SQLite has no group 2 or 3: its cases use a pair of its list.
@@ -552,7 +556,7 @@ describe('requests around the type change (M1, M3, M4, M5, M11; contracts/tests.
 	});
 });
 
-describe('a change at one app is read and written at the other (FR-034, SC-007)', () => {
+describe.skipIf(!MEASURED)('a change at one app is read and written at the other (FR-034, SC-007)', () => {
 	// A pair of every list; Postgres and MySQL take string to integer, as the GraphQL case of contracts/tests.md.
 	const [from, to, values, written] = SQLITE
 		? ['integer', 'string', [42, 7], '9']
@@ -596,7 +600,7 @@ describe('a change at one app is read and written at the other (FR-034, SC-007)'
 	});
 });
 
-describe('030 indexes through the requests of the web (Backoffice only; M1, research R6, D2)', () => {
+describe.skipIf(!MEASURED)('030 indexes through the requests of the web (Backoffice only; M1, research R6, D2)', () => {
 	const C = `${P}_idx`;
 	const BASE = `/backoffice/collections/${C}/indexes`;
 	const bo = (method: string, path: string, body?: unknown) => appRequest('backoffice', method, path, body);

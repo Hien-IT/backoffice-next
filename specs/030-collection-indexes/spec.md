@@ -189,8 +189,8 @@ tạo index ghép: giống nhau trừ các mã D-210.x.
 - Index unique ghép trên dữ liệu đang trùng: DB từ chối trong job; dòng chuyển `failed` với thông điệp "không duy
   nhất" nêu field và giá trị trùng (lỗi vendor chuyển như FR-016); index dở dang trên Postgres bị dọn (US3 kịch bản 4);
   admin sửa dữ liệu, xóa dòng `failed`, tạo lại.
-- Cột `text` trên MySQL, `json`/`geometry` trên mọi vendor trong index btree: 400 nêu field và kiểu (FR-001a), không
-  dòng, không job.
+- Cột `text` trên MySQL, MSSQL, Oracle, `json`/`geometry` trên mọi vendor trong index btree: 400 nêu field và kiểu
+  (FR-001a), không dòng, không job. (MSSQL, Oracle sửa 2026-12-30: trước đó 202 rồi `failed`.)
 - Field `string` có độ dài lớn trên MySQL (vượt giới hạn khóa index của engine): lỗi vendor chuyển thành 400 với thông
   điệp của vendor, không dòng.
 - Thứ tự field có ý nghĩa: `(a, b)` và `(b, a)` là hai index khác nhau (tên khác, mục đích khác), cả hai tạo được.
@@ -482,6 +482,10 @@ Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đ
 - Index không vào snapshot, diff, `schema/apply`; không đổi tên; không partial (WHERE), biểu thức tùy ý, hash, BRIN,
   INCLUDE, DESC/NULLS; không gợi ý index tự động; không index trên collection hệ thống (Ngoài phạm vi).
 - MSSQL, Oracle, CockroachDB, MariaDB: btree ghép đi qua cùng helper nhưng chưa đo (nightly thủ công); trigram 400.
+  MSSQL đo 2026-12-30: tạo, xóa index ghép và xóa field, collection ở Backoffice chạy đúng; `missing` luôn `null`
+  (FR-005); ghi trùng trả một lỗi như Directus (FR-016 chỉ gồm Postgres, SQLite, MySQL). MSSQL từ chối bỏ một cột đang
+  có index, nên Directus trả 500 khi xóa field đó, cả với index `is_indexed` của chính Directus: không có dòng mồ côi
+  của D-210.3, và field có index ghép phải xóa ở Backoffice.
 - Không `down`: gỡ tay bằng xóa index trên DB, bảng `backoffice_indexes` và dòng migration trong `backoffice_migrations`
   (Nguyên tắc II); deploy/README ghi.
 - Số đo benchmark `?search=` chỉ ghi nhận, không ngưỡng.

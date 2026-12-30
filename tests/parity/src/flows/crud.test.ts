@@ -226,8 +226,12 @@ describe('writes', () => {
 				body: { id: opId, key: 'copy', name: 'copy', type: 'log', options: {}, position_x: 3, position_y: 3, flow: id },
 			});
 
+			// The id as stored: MSSQL answers uuids in upper case.
+			const op = (created.json as any).data.id as string;
+			expect(op.toLowerCase()).toBe(opId);
+
 			const deleted = await call(ctx, { method: 'DELETE', path: `/operations/${opId}`, headers });
-			return { created: snap(created, '/operations', { op: opId, flow: id }), deleted: deleted.status };
+			return { created: snap(created, '/operations', { op, flow: id }), deleted: deleted.status };
 		});
 
 		assertSameTranscripts(transcripts, 'operations writes');

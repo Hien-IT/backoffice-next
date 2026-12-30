@@ -34,6 +34,12 @@ const BTREE_TYPES = new Set([
 	'hash',
 ]);
 const TRIGRAM_TYPES = new Set(['string', 'text']);
+/** Vendors whose `text` column cannot be an index key (FR-001a). */
+const NO_TEXT_KEY: Record<string, string> = {
+	mysql: 'MySQL (a key length is required)',
+	mssql: 'SQL Server',
+	oracle: 'Oracle',
+};
 const CONCURRENT_CLIENTS = new Set(['postgres', 'cockroachdb', 'mysql', 'oracle', 'mssql']);
 
 export interface IndexBody {
@@ -239,8 +245,8 @@ export class BackofficeIndexesService extends ItemsService {
 					reject(`A trigram index needs a string or text field, "${field}" is ${info!.type}`);
 			} else if (!BTREE_TYPES.has(info!.type)) {
 				reject(`Field "${field}" of type ${info!.type} cannot be indexed`);
-			} else if (info!.type === 'text' && this.client === 'mysql') {
-				reject(`Field "${field}" of type text cannot be indexed on MySQL (a key length is required)`);
+			} else if (info!.type === 'text' && NO_TEXT_KEY[this.client]) {
+				reject(`Field "${field}" of type text cannot be indexed on ${NO_TEXT_KEY[this.client]}`);
 			}
 		}
 

@@ -92,7 +92,7 @@ afterAll(async () => {
 	await closeHostDb();
 }, 120_000);
 
-/** A share of `item` written straight in the database (the same row for each run), its id. */
+/** A share of `item` written straight in the database (the same row for each run), its id as stored (MSSQL: upper case). */
 async function share(data: Record<string, unknown> = {}): Promise<string> {
 	const id = crypto.randomUUID();
 	await hostDb()('directus_shares').insert({
@@ -105,7 +105,7 @@ async function share(data: Record<string, unknown> = {}): Promise<string> {
 		times_used: 0,
 		...data,
 	});
-	return id;
+	return (await hostDb()('directus_shares').select('id').where({ id }).first()).id;
 }
 
 const shareRow = async (id: string) =>

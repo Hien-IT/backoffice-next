@@ -166,12 +166,15 @@ describe('flows that cannot be triggered', () => {
 		}
 	});
 
-	test('a key that is not a uuid is a 404 route; an upper case uuid of a flow matches the route but no flow (403)', async () => {
+	test('a key that is not a uuid is a 404 route; the uuid of a flow in the other case matches the route but no flow (403)', async () => {
 		const notUuid = await same(trigger('not-a-uuid'));
 		expect(notUuid.directus.status).toBe(404);
 		expect((notUuid.directus.json as any).errors[0].extensions.code).toBe('ROUTE_NOT_FOUND');
 
-		expect((await same(trigger(hello.id.toUpperCase()))).directus.status).toBe(403);
+		// MSSQL stores and answers uuids in upper case.
+		const upper = hello.id.toUpperCase();
+		const otherCase = hello.id === upper ? hello.id.toLowerCase() : upper;
+		expect((await same(trigger(otherCase))).directus.status).toBe(403);
 	});
 
 	test('cacheEnabled false: the same Cache-Control header at both apps', async () => {
