@@ -92,7 +92,8 @@ spec:
       containers:
         - name: minio
           image: cgr.dev/chainguard/minio:latest
-          args: [server, /data]
+          # A fixed console port: MinIO picks a random one, which may be taken, and then exits (CI 52834750611).
+          args: [server, /data, --console-address, ':9001']
           env:
             - { name: MINIO_ROOT_USER, valueFrom: { secretKeyRef: { name: backoffice-secret, key: STORAGE_S3_KEY } } }
             - {

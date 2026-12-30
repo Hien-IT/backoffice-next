@@ -44,7 +44,8 @@ services:
   minio:
     # minio/minio and minio/mc are no longer on Docker Hub; Chainguard's MinIO image also ships mc and a shell.
     image: cgr.dev/chainguard/minio:latest
-    command: server /data
+    # A fixed console port: MinIO picks a random one, which may be taken, and then exits (CI 52834750611).
+    command: server /data --console-address ':9001'
     environment:
       MINIO_ROOT_USER: ${STORAGE_S3_KEY}
       MINIO_ROOT_PASSWORD: ${STORAGE_S3_SECRET}
