@@ -267,22 +267,29 @@ test('Timeline: choose the fields, bars and a milestone, another period, the tab
 	const layout = page.locator('[data-layout="bo-timeline"]');
 	await expect(layout).toContainText('Choose the start date field');
 
-	const saved = () => page.waitForResponse((r) => r.url().includes('/presets') && r.request().method() !== 'GET');
+	// By the option in the body: the page saves a choice after a short delay, so the write of the one before may come now.
+	const saved = (option: string) =>
+		page.waitForResponse(
+			(r) =>
+				r.url().includes('/presets') &&
+				r.request().method() !== 'GET' &&
+				(r.request().postData() ?? '').includes(option),
+		);
 
-	for (const [name, option] of [
-		['Start Date Field', 'Start'],
-		['End Date Field', 'End'],
-		['Color Field', 'Color'],
+	for (const [name, option, written] of [
+		['Start Date Field', 'Start', '"startDateField":"start"'],
+		['End Date Field', 'End', '"endDateField":"end"'],
+		['Color Field', 'Color', '"colorField":"color"'],
 	] as const) {
 		await openLayoutOptions(page);
-		const written = saved();
+		const choice = saved(written);
 		await page.getByRole('combobox', { name, exact: true }).click();
 		await page.getByRole('option', { name: option, exact: true }).click();
-		await written;
+		await choice;
 	}
 
 	await openLayoutOptions(page);
-	const template = saved();
+	const template = saved('"template":"{{title}}"');
 	await page.getByRole('textbox', { name: 'Display Template', exact: true }).fill('{{title}}');
 	await template;
 
@@ -296,7 +303,7 @@ test('Timeline: choose the fields, bars and a milestone, another period, the tab
 	await expect(page.getByRole('status').filter({ hasText: 'items have no start date' })).toContainText('3 of 9');
 
 	// The next period is kept in the preset.
-	const next = saved();
+	const next = saved('"viewStart":"');
 	await layout.getByRole('button', { name: 'Next', exact: true }).click();
 	await next;
 	await expect(rows).toHaveText(['Company']);
@@ -307,7 +314,7 @@ test('Timeline: choose the fields, bars and a milestone, another period, the tab
 	await expect(rows).toHaveCount(3);
 
 	// The page saves a preset change after a short delay, so leaving at once would lose it.
-	const table = saved();
+	const table = saved('"view":"table"');
 	await layout.getByRole('button', { name: 'Table', exact: true }).press('Enter');
 	await table;
 	const line = layout.getByRole('row').filter({ hasText: 'Platform' });
