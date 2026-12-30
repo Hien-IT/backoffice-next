@@ -101,7 +101,7 @@ export const joiValidationErrorItemToErrorExtensions = (
 		extensions.substring = validationErrorItem.context?.['substring'];
 	}
 
-	// Backoffice (spec 044): after `contains`, which `string.nicontains` ends with too
+	// Backoffice (spec 044, D-250.5): from DR 12 PR 28350; after `contains`, which `string.nicontains` ends with too
 	if (joiType === 'string.ieq') {
 		extensions.type = 'ieq';
 		extensions.valid = validationErrorItem.context?.['valid'];

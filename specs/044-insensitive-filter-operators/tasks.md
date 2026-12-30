@@ -493,3 +493,17 @@ commit: lượt 1 chỉ commit khi US3 phần API xong, vì trước đó rule l
 - Kiểm test chạy đỏ trước khi viết code.
 - Không sửa test hiện có để cho qua, trừ danh sách kiểu ở T005, danh sách toán tử của blackbox ở T010 và danh sách file ở
   T014.
+
+## Phase 13: Convergence
+
+- [X] T067 Thêm vào `e2e/content-filter-insensitive.spec.ts` ca bookmark có tên: lọc bằng một trong ba toán tử, Create
+      Bookmark, tải lại, mở bookmark từ cây ở sidebar thì field, toán tử, giá trị và danh sách item như lúc lưu; ở
+      `proxy-directus` ghi 400 và lỗi trên trang. Hiện file chỉ kiểm preset của người dùng (`bookmark` null). Theo mẫu của
+      `e2e/content-filter-bookmark.spec.ts`; theo FR-026, US2/AC4, SC-008 (partial)
+- [X] T068 Chạy `parity/items/insensitive-operators.test.ts` và khối 044 của `parity/items/json-path.test.ts`,
+      `parity/graphql/read.test.ts` trên MariaDB, MSSQL, Oracle, CockroachDB, Postgres 10 (từng file với
+      `TEST_DB=<vendor>`, hoặc `nightly.yml` rồi đọc riêng các file này: lượt gần nhất là 2026-12-20, trước 044). Ghi kết
+      quả từng vendor vào `S/research.md` R3; khác spec thì dừng và báo; theo SC-002, plan: Constitution Check V (partial)
+- [X] T069 [P] Ghi comment nguồn `from DR 12 PR 28350` ở hai chỗ còn thiếu: ba toán tử trong danh sách ô chữ của
+      `sf/InputGroup.vue` và ba nhánh của `fu/joi-to-error-extensions.ts`; theo plan: Constitution Check I, research R14
+      (partial)

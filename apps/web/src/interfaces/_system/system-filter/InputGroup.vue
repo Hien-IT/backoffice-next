@@ -401,6 +401,7 @@ const BRACES = 'font-mono text-theme-sm text-gray-500 dark:text-gray-400';
 				].includes(comparator)
 			"
 		>
+			<!-- Backoffice (spec 044, D-250.4): `_ieq`, `_nieq`, `_nicontains` from DR 12 PR 28350. -->
 			<InputComponent
 				is="interface-input"
 				:choices="choices"

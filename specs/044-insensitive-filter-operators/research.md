@@ -94,6 +94,30 @@ phân biệt `Đ` với `D` (đo ở lượt 1; `_eq` cho cùng kết quả).
 như `_icontains` hiện nay. `_nicontains` `a\b` ở Postgres và MySQL loại `abc` mà không loại `a\b`; ở SQLite thì đúng.
 Giữ như `_icontains`, `_ncontains` (FR-003 đã ghi ngoại lệ `\`).
 
+**Các vendor khác** (T068, 2026-12-30): lượt chạy `nightly.yml` 52674488461 trên `ad16bb2c`; CockroachDB và lần chạy lại
+của Oracle đo trong bộ đối chiếu trên máy. Cột "Toán tử" là `items/insensitive-operators.test.ts`, cột "Json path" là
+`items/json-path.test.ts`, cột "GraphQL" là `graphql/read.test.ts`.
+
+| DB | Toán tử | Json path | GraphQL |
+|----|---------|-----------|---------|
+| MariaDB | 48/48 | 400 như 023 | xanh |
+| Postgres 10 | 48/48 | xanh | xanh |
+| CockroachDB 24.3 | 48/48 | 400 như 023 | xanh |
+| MSSQL | 47/48, một ca không đo được | 400 như 023 | xanh |
+| Oracle 21 | 48/48 sau khi sửa spec và test | 400 như 023 | file không chạy được; đo bằng request trực tiếp, đúng |
+
+- **Oracle, field `text` và `csv`**: Directus tạo cả hai thành cột CLOB, và DB từ chối phép so bằng trên CLOB (`ORA-00932`).
+  Đo: `_eq` trả 500 ở cả hai app; `_ieq`, `_nieq` trả 500 ở Backoffice; `_ieq` null, `_nieq` null trả 200; `_nicontains` trả đúng
+  item. FR-003 trước đó chỉ ghi `text`; chủ dự án chọn sửa spec, code giữ nguyên.
+- **Oracle, GraphQL**: bộ dữ liệu chung của các file GraphQL không tạo được ở Directus trên Oracle, đã vậy từ lượt 2026-12-20. Request
+  trực tiếp tới `/graphql` (`_ieq`, `_nieq`, `_nicontains`, `_ieq` null) và `/graphql/system` (`_ieq` trên `email`) trả đúng item. Field
+  boolean là `Int` trong schema GraphQL ở đó, nên test gửi `0` thay cho `false`.
+- **MSSQL, bước Condition của flow**: chưa đo. Directus trả 403 cho flow webhook ở đó, và các test flow webhook khác cũng đỏ như
+  vậy ở lượt 2026-12-20. Rule của bước này kiểm ngoài DB (R7).
+- **MSSQL, rule của quyền import, export**: chưa đo. `permissions/backoffice-permissions.test.ts` dừng ở bước tạo dữ liệu tại
+  Directus (`POST /shares` trả 400). CockroachDB cũng chưa chạy file này; các DB khác trong lượt nightly đều xanh. Rule này
+  cũng kiểm ngoài DB (R7).
+
 **Alternatives considered**: chép nguyên SQL của Directus 12 (trái FR-003 trên SQLite); đăng ký hàm `lower` Unicode cho
 SQLite (đổi cả `_icontains`, trái FR-014); `ILIKE`, `COLLATE NOCASE` (riêng từng vendor).
 
@@ -379,3 +403,4 @@ Chỗ chép ghi comment `Backoffice (spec 044, D-250): from DR 12 PR 28350`.
 | FR-024, Edge Cases (đánh giá checklist) | index của 030 giúp `_ieq` | chỉ từ Postgres 14 | R10, đo trên 13 và 16 |
 | US4, FR-015 (lượt 1) | khóa số qua GraphQL trả `INVALID_QUERY` | `GRAPHQL_VALIDATION`, như Directus | đo ở T027; chủ dự án chọn sửa spec |
 | US4 kịch bản 5 (lượt 1) | biến GraphQL không truyền thì bỏ qua điều kiện | `INVALID_QUERY`, như `_eq` ở cả hai app | đo ở T027; chủ dự án chọn sửa spec |
+| FR-003, Edge Cases (converge) | ngoại lệ trên Oracle: field `text` | field `text` và `csv` | R3, đo ở T068; chủ dự án chọn sửa spec |

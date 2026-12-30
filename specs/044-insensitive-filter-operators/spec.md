@@ -190,7 +190,7 @@ API; so bộ kiểm ở web với bộ kiểm ở API trên cùng một bảng c
   Trên URL và trong JSON, chữ `null` và `NULL` được hiểu là null ở mọi toán tử (đo 2026-12-29), nên áp cùng quy tắc.
   `_nicontains` null hiểu là "không chứa chữ `null`", như `_ncontains` null hiện nay nhưng bỏ qua hoa thường.
 - **Giá trị không phải chuỗi** (số, boolean, thời điểm từ `$NOW`): đổi về chữ rồi so như chuỗi (FR-006). Không trường
-  hợp nào trả 500, trừ field `text` trên Oracle, nơi mọi phép so bằng đều lỗi.
+  hợp nào trả 500, trừ field `text` và `csv` trên Oracle, nơi mọi phép so bằng với giá trị khác null đều lỗi.
 - **Chữ `true`, `false` gõ như văn bản**: API đổi chuỗi `"true"`, `"false"` trong filter thành boolean trước khi so (đo
   2026-12-29, cả Backoffice và Directus). Ba toán tử đổi ngược về chữ, nên `code` `_ieq` `true` khớp `true`, `True`,
   `TRUE` ở mọi vendor. `code` `_eq` `true` giữ như hiện nay: trên SQLite nó khớp item có giá trị `1` (đo 2026-12-29).
@@ -214,8 +214,9 @@ API; so bộ kiểm ở web với bộ kiểm ở API trên cùng một bảng c
 - **Field `binary`** (đo 2026-12-30): trên Postgres cột nhị phân không được đọc thành kiểu `binary` nên không có
   `_icontains` lẫn ba toán tử mới, request nhận 400. Trên MySQL phép đổi hoa thường không có tác dụng với cột nhị phân:
   so sánh vẫn phân biệt hoa thường, và giá trị có chữ hoa không khớp chính nó. Trên SQLite thì như cột chuỗi.
-- **Field `text` trên Oracle**: phép so bằng trên cột chữ dài bị DB từ chối, như `_eq` hiện nay ở cả hai app (đo ở 028).
-  Ba toán tử không sửa giới hạn này.
+- **Field `text` và `csv` trên Oracle**: hai kiểu này nằm ở cột chữ dài (CLOB), nơi DB từ chối phép so bằng, nên `_ieq` và
+  `_nieq` với giá trị khác null trả 500, như `_eq` hiện nay ở cả hai app (`text` đo ở 028; `csv` đo 2026-12-30).
+  `_nicontains` chạy đúng. Ba toán tử không sửa giới hạn này.
 - **Field `uuid` tạo không có special `uuid`** (qua API): trên MySQL và SQLite cả hai app đọc cột đó thành kiểu `string`, nên
   nó có `_icontains` như hiện nay và có ba toán tử mới. Có special `uuid` thì là kiểu `uuid` và trả 400 (đo 2026-12-30).
 - **Field kiểu hàm** (`year(...)`, `count(...)`): kết quả là số, nên 400 như kiểu số.
@@ -274,7 +275,7 @@ API; so bộ kiểm ở web với bộ kiểm ở API trên cùng một bảng c
   qua dấu (mặc định của MySQL) thì ba toán tử cũng bỏ qua dấu (Edge Cases).
 - **FR-003**: Trên mọi vendor, một item có giá trị giống hệt giá trị gửi lên PHẢI khớp `_ieq`, và PHẢI KHÔNG khớp
   `_nieq` hay `_nicontains`, kể cả khi giá trị có ký tự ngoài ASCII. Ba ngoại lệ, chi tiết ở Edge Cases: `_nicontains`
-  với `\`; cột `binary` trên MySQL; field `text` trên Oracle, nơi DB từ chối phép so bằng với mọi giá trị, như `_eq`.
+  với `\`; cột `binary` trên MySQL; field `text` và `csv` trên Oracle, nơi DB từ chối phép so bằng, như `_eq`.
 - **FR-004**: Item có giá trị null KHÔNG khớp `_nieq` và `_nicontains` với giá trị khác null, như `_neq` và `_ncontains`.
 - **FR-005**: `_ieq` null PHẢI cho cùng tập item như `_eq` null; `_nieq` null như `_neq` null. `_nicontains` null PHẢI
   trả các item khác null không chứa chữ `null`, bỏ qua hoa thường.
@@ -487,6 +488,10 @@ form, vị trí của ba mục, gạch đầu dòng thêm vào recipe Q-7. Nội
 - US4, FR-015: lọc khóa chính kiểu số qua GraphQL trả `GRAPHQL_VALIDATION`, không phải `INVALID_QUERY`. Câu trả lời của câu 5
   ở trên giữ nguyên chữ lúc hỏi.
 - US4 kịch bản 5: biến không truyền trả `INVALID_QUERY` như `_eq`, không phải bỏ qua điều kiện.
+
+### Sửa sau `/speckit.converge` (2026-12-30, chủ dự án: sửa spec, code giữ nguyên)
+
+- FR-003, Edge Cases: ngoại lệ của `text` trên Oracle gồm cả `csv`, vì hai kiểu cùng loại cột (T068, research R3).
 
 ## Success Criteria *(mandatory)*
 

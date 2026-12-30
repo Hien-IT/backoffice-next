@@ -198,7 +198,11 @@ const errorOf = (captured: { json: unknown }) => {
 	return { code: error.extensions.code as string, message: error.message as string };
 };
 
-const CASES: [string, Record<string, unknown>, string[]][] = [
+type Case = [string, Record<string, unknown>, string[]];
+
+const CSV_IEQ: Case = ['csv is compared as its text', { tags: { _ieq: 'red,blue' } }, ['upper']];
+
+const CASES: Case[] = [
 	['string _ieq', { code: { _ieq: 'aBc' } }, ['lower', 'upper']],
 	['string _nieq: a null item never matches', { code: { _nieq: 'aBc' } }, allBut('upper', 'lower')],
 	['string _nicontains', { code: { _nicontains: 'B' } }, allBut('upper', 'lower', 'other', 'fiveabc')],
@@ -219,7 +223,8 @@ const CASES: [string, Record<string, unknown>, string[]][] = [
 	['a quote and a semicolon are data', { code: { _ieq: `a'"; drop table x --` } }, []],
 	['$FIELD(...) is a plain text here', { code: { _ieq: '$FIELD(body)' } }, []],
 	['text', { body: { _nicontains: 'LONG' } }, ['other']],
-	['csv is compared as its text', { tags: { _ieq: 'red,blue' } }, ['upper']],
+	// Oracle: see the CLOB test below.
+	...(vendor === 'oracle' ? [] : [CSV_IEQ]),
 	['csv _nicontains', { tags: { _nicontains: 'RED' } }, ['other']],
 	['a many-to-one field with a string key', { country: { _ieq: 'VN' } }, ['upper']],
 	['a many-to-one field with a string key, _nieq', { country: { _nieq: 'VN' } }, ['lower', 'other']],
@@ -229,9 +234,37 @@ const CASES: [string, Record<string, unknown>, string[]][] = [
 ];
 
 describe(`_ieq, _nieq, _nicontains on ${vendor}`, () => {
-	// Oracle stores `text` as CLOB, which no `=` can compare; `_nicontains` works there.
 	it.each(CASES)('%s', async (_name, filter, expected) => {
 		expect(await filtered(filter)).toEqual(expected);
+	});
+
+	// Oracle stores `text` and `csv` as CLOB, which no `=` can compare (FR-003); the _nicontains cases above work there.
+	it.runIf(vendor === 'oracle')('text and csv on Oracle: _ieq and _nieq fail as _eq does at both apps', async () => {
+		for (const [field, value] of [
+			['body', 'other'],
+			['tags', 'red,blue'],
+		] as const) {
+			const path = (operator: string) =>
+				`/items/${MAIN}?fields=name&filter=${json({ [field]: { [operator]: value } })}`;
+
+			for (const [app, operator] of [
+				['directus', '_eq'],
+				['backoffice', '_eq'],
+				['backoffice', '_ieq'],
+				['backoffice', '_nieq'],
+			] as const) {
+				const answer = await at(app, { path: path(operator) });
+				expect(answer.status, `${app} ${field} ${operator}: ${answer.text}`).toBe(500);
+				expect(errorOf(answer).message).toContain('ORA-00932');
+			}
+
+			for (const operator of ['_ieq', '_nieq']) {
+				const nulls = await at('backoffice', {
+					path: `/items/${MAIN}?fields=name&filter=${json({ [field]: { [operator]: null } })}`,
+				});
+				expect(nulls.status, `${field} ${operator} null: ${nulls.text}`).toBe(200);
+			}
+		}
 	});
 
 	it('letters with marks follow the database; every value finds its own item (FR-003, SC-003)', async () => {
@@ -445,6 +478,9 @@ describe('permissions (FR-012, FR-017, D-250.2)', () => {
 			(await appRequest('directus', 'GET', `/permissions?filter=${json({ policy: { _eq: policy } })}&fields=id`)).data
 				.length;
 
+		// Oracle has no boolean column: the GraphQL schema of both apps has Int there.
+		const off = vendor === 'oracle' ? 0 : false;
+
 		const nested: ParityRequest = {
 			method: 'PATCH',
 			path: `/policies/${policy}`,
@@ -459,7 +495,7 @@ describe('permissions (FR-012, FR-017, D-250.2)', () => {
 				variables: {
 					data: {
 						...permission,
-						policy: { id: policy, name: 'ins-nested', enforce_tfa: false, admin_access: false, app_access: false },
+						policy: { id: policy, name: 'ins-nested', enforce_tfa: off, admin_access: off, app_access: off },
 					},
 				},
 			},

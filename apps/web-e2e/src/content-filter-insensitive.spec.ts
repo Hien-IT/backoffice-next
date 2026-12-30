@@ -1,12 +1,13 @@
 // Spec 044 (US2, US3, US5; FR-017 to FR-023, D-250.x): the case-insensitive operators in the filter of the Content and
-// Users pages (mouse and keyboard, bookmark kept), in the validation and a condition of a field, and in the rule tabs of
-// a permission. The collections are made per configuration through the API of the configuration. Behind proxy-directus
-// the API is Directus 11.17.4: the operators are listed the same, a list request answers 400 (D-250) and a value that
-// breaks the validation is saved (D-250.5).
+// Users pages (mouse and keyboard, preset and bookmark kept), in the validation and a condition of a field, and in the
+// rule tabs of a permission. The collections are made per configuration through the API of the configuration. Behind
+// proxy-directus the API is Directus 11.17.4: the operators are listed the same, a list request answers 400 (D-250) and
+// a value that breaks the validation is saved (D-250.5).
 import type { Locator, Page } from '@playwright/test';
 import { AdminApi } from './helpers/api.js';
 import { ADMIN, CONTENT_URL, DATA_PREFIX, e2eConfig } from './helpers/config.js';
-import { openCollection, openItem, waitForTable } from './helpers/content.js';
+import { e2eName, openCollection, openItem, waitForTable } from './helpers/content.js';
+import { moduleNavigation } from './helpers/layout.js';
 import { login, resetLastPage } from './helpers/login.js';
 import { expect, test } from './helpers/requests.js';
 
@@ -130,9 +131,7 @@ async function addRule(page: Page, field: RegExp) {
 	await page.getByRole('treeitem', { name: field }).first().click();
 }
 
-test('Content: equals (insensitive) finds both cases; the bookmark keeps the rule; doesn’t contain', async ({
-	page,
-}) => {
+test('Content: equals (insensitive) finds both cases; a reload keeps the rule; doesn’t contain', async ({ page }) => {
 	await signIn(page);
 	await openCollection(page, CODES);
 	await waitForTable(page);
@@ -183,6 +182,61 @@ test('Content: equals (insensitive) finds both cases; the bookmark keeps the rul
 	await page.getByRole('menuitem', { name: "Doesn't contain (insensitive)", exact: true }).click();
 	await expect(rows(page)).toHaveCount(1);
 	await expect(rows(page).first()).toContainText('KH-xyz');
+});
+
+test('Content: a bookmark keeps the rule; opened from the tree after a reload (US2/AC4, SC-008)', async ({ page }) => {
+	await signIn(page);
+	await openCollection(page, CODES);
+	await waitForTable(page);
+
+	await addRule(page, /Code$/);
+	const popover = page.getByRole('dialog');
+	await operator(popover, 'Contains').click();
+	await page.getByRole('menuitem', { name: "Doesn't equal (insensitive)", exact: true }).click();
+	const filtered = answered(page, `/items/${CODES}`, '_nieq');
+	await popover.getByRole('textbox', { name: 'Value' }).fill('KH-ABC');
+	expect((await filtered).status()).toBe(DIRECTUS ? 400 : 200);
+	await page.keyboard.press('Escape');
+	await expect(popover).toHaveCount(0);
+
+	const name = e2eName('insensitive');
+	await page.getByRole('button', { name: 'Create Bookmark' }).click();
+	await page.getByRole('dialog').getByRole('textbox').first().fill(name);
+	await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(new RegExp(`/content/${CODES}\\?bookmark=\\d+$`));
+
+	// Saved at both APIs (D-250.1). The page's own preset goes, so the rule can come from the bookmark only.
+	await api.call('POST', '/utils/cache/clear');
+	const presets = await api.call<{ id: number; bookmark: string | null; filter: unknown }[]>(
+		'GET',
+		`/presets?filter=${q({ collection: { _eq: CODES } })}&fields=id,bookmark,filter`,
+	);
+	const saved = presets.find((preset) => preset.bookmark === name);
+	expect(saved?.filter).toEqual({ _and: [{ code: { _nieq: 'KH-ABC' } }] });
+	const own = presets.filter((preset) => preset.bookmark === null).map((preset) => preset.id);
+
+	await page.goto(`/admin/content/${ORDERS}`);
+	await expect(page.getByRole('main')).toBeVisible();
+	if (own.length) await api.call('DELETE', '/presets', { data: own });
+	await api.call('POST', '/utils/cache/clear');
+	await page.reload();
+	await moduleNavigation(page);
+	const opened = answered(page, `/items/${CODES}`, '_nieq');
+	await page.getByRole('tree', { name: 'Collections' }).getByRole('link', { name }).click();
+	await expect(page).toHaveURL(new RegExp(`\\?bookmark=${saved!.id}$`));
+	expect((await opened).status()).toBe(DIRECTUS ? 400 : 200);
+
+	if (DIRECTUS) {
+		await expect(page.getByRole('main')).toContainText('INVALID_QUERY');
+	} else {
+		// Neither the two spellings of KH-ABC nor the items without a code.
+		await expect(rows(page)).toHaveCount(1);
+		await expect(rows(page).first()).toContainText('KH-xyz');
+	}
+
+	await page.getByRole('button', { name: 'Filter', exact: true }).click();
+	await expect(operator(popover, "Doesn't equal (insensitive)")).toBeVisible();
+	await expect(popover.getByRole('textbox', { name: 'Value' })).toHaveValue('KH-ABC');
 });
 
 test('Content: with the keyboard only; a number field does not list the operators', async ({ page }) => {
