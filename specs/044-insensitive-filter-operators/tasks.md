@@ -242,7 +242,7 @@ khi đăng ký.
 
 ## Phase 7: Đóng lượt 1
 
-- [ ] T038 Đóng lượt 1:
+- [X] T038 Đóng lượt 1:
       1. Unit của `api`, `@backoffice/utils`, `@backoffice/validation`, `parity-tests`; `lint`, `typecheck`, `build`;
          `pnpm check-port-headers`, `check-dr-comments`, `guard-directus`.
       2. Parity bộ `full` trên Postgres; bộ `reduced` trên MySQL, SQLite; `parity-blackbox` trên Postgres,
@@ -252,6 +252,10 @@ khi đăng ký.
          CI của commit trước xanh; theo dõi CI tới khi xanh.
       5. Chạy workflow `benchmark` với job `benchmark-items` (SC-009). Tệ hơn Directus quá 10% thì dừng và báo.
       6. `graphify update .`.
+
+      Xong 2026-12-30: f50fb952, CI 52604282631 xanh ở lần chạy 2 (lần 1 đỏ `deploy-k8s`: pod Directus của cụm kind không
+      sẵn sàng, chưa rõ nguyên nhân; và một E2E webkit do lỗi có sẵn của 041, sửa ở 932bb2d3); benchmark-items 52604743290:
+      14 dòng đạt.
 
 ---
 
@@ -378,7 +382,7 @@ khi đăng ký.
       Ghi kết quả vào `S/research.md`.
       Chạy bằng Playwright trên app thật, không phải người bấm giờ: lọc email ở trang Users 3,4 giây kể cả đăng nhập; lọc bằng
       bàn phím ở trang Content 2,9 giây.
-- [ ] T066 Đóng lượt 2 và feature:
+- [X] T066 Đóng lượt 2 và feature:
       1. Unit và browser test của `web`; `lint`, `typecheck`, `build`, `check-bundle`; ba lệnh kiểm của T038.
       2. `e2e/content-filter-insensitive.spec.ts` ở `proxy-api`, `cors`, `proxy-directus`; các file E2E của 023, 028, 016
          (permission, data model) ở `proxy-api`.
@@ -386,6 +390,9 @@ khi đăng ký.
       4. Commit `feat(web): case-insensitive filter operators in every filter, validation and conditions (spec 044)` thẳng
          `main` khi CI của commit trước xanh; theo dõi CI tới khi xanh.
       5. `graphify update .`.
+
+      Xong 2026-12-30: 0a92b292. CI 52624994888 đỏ hai job không do 044: `security` (cảnh báo mới của `tar`, 41b69a3a) và
+      ca R-17 của 007 ở parity Postgres (a0ac0bf2). CI 52635226523 trên a0ac0bf2 xanh cả 25 job, có `publish`.
 
 ---
 

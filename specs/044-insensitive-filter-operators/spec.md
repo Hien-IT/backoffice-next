@@ -3,7 +3,8 @@
 **Feature Branch**: `044-insensitive-filter-operators` (làm trên `main` như 012–043, không tạo branch; script `.specify`
 cần `SPECIFY_FEATURE_DIRECTORY=specs/044-insensitive-filter-operators`)
 **Created**: 2026-12-29
-**Status**: Lượt 1 (API, f50fb952) và lượt 2 (web, tài liệu) viết xong 2026-12-30. Specify 2026-12-29; clarify 2026-12-30, bảy
+**Status**: Implemented 2026-12-30 (hai lượt trên `main`: f50fb952 API, 0a92b292 web và tài liệu; CI 52604282631,
+52635226523; benchmark-items 52604743290: 14 dòng đạt). Specify 2026-12-29; clarify 2026-12-30, bảy
 câu; plan 2026-12-30: research R1–R14, bốn contract, quickstart; checklist api-compat, ux 2026-12-30; D-250..D-250.5 duyệt
 2026-12-30
 **Input**: User description: "Feature 044: ba toán tử filter không phân biệt hoa thường _ieq (bằng), _nieq (khác),
