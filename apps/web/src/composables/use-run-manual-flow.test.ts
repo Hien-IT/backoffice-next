@@ -107,6 +107,20 @@ describe('useInjectRunManualFlow', () => {
 		];
 		expect(flows.manualFlows.value.map((flow) => flow.id)).toEqual(['bo-6', 'new-flow']);
 	});
+
+	// Spec 045 (D-251.1, FR-027 rows 5 and 6): the button and the notice read a `$t:<key>` name translated.
+	test('a translated name: in the manual flows of the page and in the notice of the run', async () => {
+		await setup({}, { requireConfirmation: false });
+		useFlowsStore().flows[0]!.name = '$t:no_flows';
+		const flows = withSetup(() =>
+			useFlows({ collection: ref('bo_groups'), primaryKey: ref(1), location: 'item', onRefreshCallback: () => {} }),
+		);
+		expect(flows.manualFlows.value.map((flow) => flow.name)).toEqual(['No Flows']);
+
+		flows.runManualFlow('bo-6');
+		await settled(flows.runningFlows);
+		expect(useNotices().queue.value.map((notice) => notice.title)).toEqual(['Flow "No Flows" triggered successfully']);
+	});
 });
 
 describe('useFlows (default run)', () => {

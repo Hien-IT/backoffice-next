@@ -51,7 +51,7 @@ nên không có test đối chiếu API mới (`contracts/tests.md`, mục "Khô
 - [X] T001 `git add specs/045-flows-list-tools docs/speckit/045-flows-list-tools.md` (chỉ hai đường dẫn này; xem `git
       diff` của file thứ hai trước), commit `docs(045): spec, plan and tasks for the Flows list tools`, push khi `main`
       không có run đang chạy.
-- [ ] T002 Ghi mốc trước khi sửa vào mục "Mốc" mới ở cuối `S/research.md`: kết quả unit của `flows/`, `sf/`,
+- [X] T002 Ghi mốc trước khi sửa vào mục "Mốc" mới ở cuối `S/research.md`: kết quả unit của `flows/`, `sf/`,
       `web/docs/`; kích thước chunk của trang flows mà `apps/web/scripts/check-bundle.mjs` in ra sau `pnpm nx run
       web:build`; phần tử nhận focus khi mở drawer tạo và sửa flow (FR-033). Có test đỏ sẵn thì ghi tên và lý do, không
       sửa ở đây.
@@ -64,17 +64,17 @@ nên không có test đối chiếu API mới (`contracts/tests.md`, mục "Khô
 
 ### Tests (MANDATORY) ⚠️
 
-- [ ] T003 [P] Tạo `web/utils/flow-name.test.ts` theo `S/contracts/tests.md`: năm dòng của bảng `S/contracts/web.md`
+- [X] T003 [P] Tạo `web/utils/flow-name.test.ts` theo `S/contracts/tests.md`: năm dòng của bảng `S/contracts/web.md`
       §3, khóa có `_` và `.`, bản dịch có `{`, `@`, `|`, null và undefined, computed đổi theo khi đổi
       `i18n.global.locale` và khi nạp thêm chuỗi dịch.
 
 ### Implementation
 
-- [ ] T004 Tạo `web/utils/flow-name.ts` (`flowName`, research R7) bằng `translateString` có sẵn. T003 xanh.
-- [ ] T005 [P] Thêm `GET /flows/<id>` (#267, "spec 045") vào danh sách cho phép của `web/test-utils/fetch.ts` và
+- [X] T004 Tạo `web/utils/flow-name.ts` (`flowName`, research R7) bằng `translateString` có sẵn. T003 xanh.
+- [X] T005 [P] Thêm `GET /flows/<id>` (#267, "spec 045") vào danh sách cho phép của `web/test-utils/fetch.ts` và
       `e2e/helpers/allowed-paths.ts`. `mockFixtureApi` phải trả một flow kèm `operations.*` cho đường này; chưa có thì
       thêm nhánh.
-- [ ] T006 [P] Thêm `duplicate_flow`, `duplicate_flow_note`, `duplicate_flow_success` vào `web/lang/overlay/en-US.ts` và
+- [X] T006 [P] Thêm `duplicate_flow`, `duplicate_flow_note`, `duplicate_flow_success` vào `web/lang/overlay/en-US.ts` và
       `web/lang/overlay/vi-VN.ts` đúng chữ ở `S/contracts/web.md` §6. `web/lang/overlay.test.ts` xanh.
 
 **Checkpoint**: unit của `web/utils`, `web/lang` xanh.
@@ -88,29 +88,29 @@ trường qua API.
 
 ### Tests for User Story 1 (MANDATORY) ⚠️
 
-- [ ] T007 [P] [US1] Tạo `flows/use-duplicate.test.ts` theo hai dòng `use-duplicate.test.ts` của
+- [X] T007 [P] [US1] Tạo `flows/use-duplicate.test.ts` theo hai dòng `use-duplicate.test.ts` của
       `S/contracts/tests.md`. Body so với `S/contracts/duplicate.md` §2, lỗi theo §3. Có ca flow 150 thao tác: request
       đọc mang `deep` `_limit: -1`.
-- [ ] T008 [P] [US1] Thêm vào `flows/flows.test.ts` khối "spec 045 US1": menu bốn mục đúng thứ tự (bật hoặc tắt, sửa,
+- [X] T008 [P] [US1] Thêm vào `flows/flows.test.ts` khối "spec 045 US1": menu bốn mục đúng thứ tự (bật hoặc tắt, sửa,
       nhân bản, xóa); mục nhân bản bị tắt khi thiếu quyền tạo ở `directus_flows`, và khi thiếu ở `directus_operations`
       (quyền giả lập); tên điền sẵn với tên thường và với tên `$t:`; nút tắt khi tên rỗng hoặc chỉ có khoảng trắng;
       xong thì đóng hộp thoại, có dòng mới, có lời báo nêu tên (gõ `$t:<khóa>` thì lời báo hiện bản dịch), vẫn ở
       `/settings/flows`; lỗi thì hộp thoại mở và giữ tên; Hủy không gửi request.
-- [ ] T009 [P] [US1] Tạo `flows/flows-tools.browser.test.ts`, phần nhân bản: chỉ dùng bàn phím mở menu, chọn "Duplicate
+- [X] T009 [P] [US1] Tạo `flows/flows-tools.browser.test.ts`, phần nhân bản: chỉ dùng bàn phím mở menu, chọn "Duplicate
       Flow", sửa tên, Enter; ô tên nhận focus khi mở; Esc và Hủy trả focus về nút menu của dòng, kể cả sau khi danh
       sách nạp lại; axe ở sáng và tối khi hộp thoại mở.
-- [ ] T010 [US1] Thêm E2E bước 1 vào `e2e/settings-flows-overview.spec.ts`: so mọi trường và nối của FR-004 giữa
+- [X] T010 [US1] Thêm E2E bước 1 vào `e2e/settings-flows-overview.spec.ts`: so mọi trường và nối của FR-004 giữa
       `bo_all_ops` và bản sao, flow gốc không đổi, bản sao `inactive`, bản sao không có log cũ. Thêm ca bị từ chối: tên
       260 ký tự, API trả `VALUE_TOO_LONG`, hộp thoại vẫn mở, số flow và số thao tác trong hệ thống không đổi (SC-003).
       Tên theo `tempFlowName('overview', ...)` để file tự dọn.
 
 ### Implementation for User Story 1
 
-- [ ] T011 [US1] Tạo `flows/use-duplicate.ts` (`duplicateBody`, `useDuplicate`) theo `S/contracts/duplicate.md` và
+- [X] T011 [US1] Tạo `flows/use-duplicate.ts` (`duplicateBody`, `useDuplicate`) theo `S/contracts/duplicate.md` và
       research R1, R2: đọc lại bằng `GET /flows/<id>`, thao tác con đứng trước cha, UUID v4 qua
       `crypto.getRandomValues`, báo lỗi khi nối trỏ tới thao tác không có trong câu trả lời, một `POST /flows`. T007
       xanh.
-- [ ] T012 [US1] Sửa `flows/FlowsOverviewRoute.vue`: quyền tạo của hai bảng, mục menu (icon `content_copy`, Q-66 câu
+- [X] T012 [US1] Sửa `flows/FlowsOverviewRoute.vue`: quyền tạo của hai bảng, mục menu (icon `content_copy`, Q-66 câu
       3), `BoDialog` nhân bản (Q-66 câu 4, `S/contracts/web.md` §4), `onSuccess` đóng hộp thoại,
       `flowsStore.hydrate()`, `notify` với `flowName(name)`. T008, T009, T010 xanh.
 
@@ -124,31 +124,32 @@ trường qua API.
 
 ### Tests for User Story 3 (MANDATORY) ⚠️
 
-- [ ] T013 [US3] Thêm vào `flows/flows.test.ts` khối "spec 045 US3": ô tên, tooltip, tên nút menu và hộp thoại xóa của
+- [X] T013 [US3] Thêm vào `flows/flows.test.ts` khối "spec 045 US3": ô tên, tooltip, tên nút menu và hộp thoại xóa của
       flow `$t:`; sắp xếp theo tên hiển thị, xuôi và ngược; đổi ngôn ngữ thì bảng đổi; bật, tắt gửi đúng `{ status }`,
       không gửi tên đã dịch (FR-030).
-- [ ] T014 [P] [US3] Thêm vào `flows/flow.test.ts` (và test của drawer thao tác nếu nằm riêng): tiêu đề trang,
+- [X] T014 [P] [US3] Thêm vào `flows/flow.test.ts` (và test của drawer thao tác nếu nằm riêng): tiêu đề trang,
       `aria-label` của canvas, hộp thoại xóa, danh sách của hộp "Copy To", dòng phụ của drawer thao tác với flow `$t:`.
-- [ ] T015 [P] [US3] Thêm vào `web/components/sidebar/FlowSidebarDetail.test.ts` và
+- [X] T015 [P] [US3] Thêm vào `web/components/sidebar/FlowSidebarDetail.test.ts` và
       `web/composables/use-run-manual-flow.test.ts`: chữ của nút flow tay và lời báo sau khi chạy với flow `$t:`.
-- [ ] T016 [P] [US3] Thêm vào `web/interfaces/_system/system-manual-flow-select/SystemManualFlowSelect.test.ts` và
+- [X] T016 [P] [US3] Thêm vào `web/interfaces/_system/system-manual-flow-select/SystemManualFlowSelect.test.ts` và
       `web/operations/registry.test.ts`: chữ của từng mục với flow `$t:`, giá trị vẫn là id; mô tả của flow không bị
       dịch (FR-031).
-- [ ] T017 [US3] Thêm E2E bước 4 vào `e2e/settings-flows-overview.spec.ts`: chuỗi dịch hai ngôn ngữ tạo qua API; danh
+- [X] T017 [US3] Thêm E2E bước 4 vào `e2e/settings-flows-overview.spec.ts`: chuỗi dịch hai ngôn ngữ tạo qua API; danh
       sách, trang flow, nút flow tay ở trang item và lời báo; đổi ngôn ngữ bằng nút D-242 không tải lại trang; không
       chỗ nào có `$t:`. Trả ngôn ngữ của admin về `en-US` và xóa chuỗi dịch trong `finally`.
+      Làm bằng một admin riêng của test, nên ngôn ngữ của admin dùng chung không đổi.
 
 ### Implementation for User Story 3
 
-- [ ] T018 [US3] Sửa `flows/FlowsOverviewRoute.vue`: một computed đổi `name` của từng dòng bằng `flowName`, sắp xếp
+- [X] T018 [US3] Sửa `flows/FlowsOverviewRoute.vue`: một computed đổi `name` của từng dòng bằng `flowName`, sắp xếp
       trên dòng đã đổi (research R7, R9). T013 xanh.
-- [ ] T019 [P] [US3] Gọi `flowName` ở `flows/FlowRoute.vue` (ba chỗ), `flows/OperationDetail.vue`,
+- [X] T019 [P] [US3] Gọi `flowName` ở `flows/FlowRoute.vue` (ba chỗ), `flows/OperationDetail.vue`,
       `flows/components/CopyToDialog.vue`. T014 xanh.
-- [ ] T020 [P] [US3] Đổi `name` trong `manualFlows` của `web/composables/use-run-manual-flow.ts` (từ PR 27472). T015
+- [X] T020 [P] [US3] Đổi `name` trong `manualFlows` của `web/composables/use-run-manual-flow.ts` (từ PR 27472). T015
       xanh.
-- [ ] T021 [P] [US3] Gọi `flowName` ở `web/interfaces/_system/system-manual-flow-select/SystemManualFlowSelect.vue` và
+- [X] T021 [P] [US3] Gọi `flowName` ở `web/interfaces/_system/system-manual-flow-select/SystemManualFlowSelect.vue` và
       `web/operations/trigger/index.ts` (từ PR 27472). T016 xanh.
-- [ ] T022 [US3] Tìm lại trong `apps/web/src` mọi chỗ in tên flow (`flow.name`, `useFlowsStore`, `manualFlows`) và so
+- [X] T022 [US3] Tìm lại trong `apps/web/src` mọi chỗ in tên flow (`flow.name`, `useFlowsStore`, `manualFlows`) và so
       với bảng FR-027. Còn chỗ thiếu thì thêm vào bảng ở `S/spec.md`, sửa và thêm ca test. Ghi kết quả rà vào
       `S/research.md` R7. T017 xanh.
 
@@ -162,19 +163,19 @@ trường qua API.
 
 ### Tests for User Story 4 (MANDATORY) ⚠️
 
-- [ ] T023 [US4] Thêm vào `flows/flows.test.ts` khối "spec 045 US4": gõ tên thường thì body của `POST` và `PATCH` có
+- [X] T023 [US4] Thêm vào `flows/flows.test.ts` khối "spec 045 US4": gõ tên thường thì body của `POST` và `PATCH` có
       cùng trường và thứ tự như trước (FR-033); chọn khóa gửi `$t:<khóa>`; tạo khóa mới giữ các giá trị khác của
       drawer; xóa hết chữ thì nút Next và tab trigger bị khóa; mở sửa flow `$t:` thấy khóa, không thấy tên đã dịch,
       focus không nằm ở nút khóa; ô tìm được bằng tên "Name". Mở trang không gửi request.
-- [ ] T024 [P] [US4] Thêm vào `flows/flows-tools.browser.test.ts`: mở danh sách khóa và chọn bằng bàn phím; axe ở sáng
+- [X] T024 [P] [US4] Thêm vào `flows/flows-tools.browser.test.ts`: mở danh sách khóa và chọn bằng bàn phím; axe ở sáng
       và tối với ô tên ở dạng chữ và dạng khóa.
-- [ ] T025 [US4] Thêm E2E bước 5 vào `e2e/settings-flows-overview.spec.ts`: chọn khóa, lưu, đọc `name` qua API.
+- [X] T025 [US4] Thêm E2E bước 5 vào `e2e/settings-flows-overview.spec.ts`: chọn khóa, lưu, đọc `name` qua API.
 
 ### Implementation for User Story 4
 
-- [ ] T026 [US4] Tạo `flows/components/FlowNameInput.vue` (research R8, `S/contracts/web.md` §5): nhãn có dấu bắt buộc,
+- [X] T026 [US4] Tạo `flows/components/FlowNameInput.vue` (research R8, `S/contracts/web.md` §5): nhãn có dấu bắt buộc,
       nối qua `FORM_FIELD_A11Y`, bên trong là `InputTranslatedString`.
-- [ ] T027 [US4] Thay `BoInput` của tên trong `flows/FlowDrawer.vue` bằng `FlowNameInput`, giữ nửa hàng cạnh Status
+- [X] T027 [US4] Thay `BoInput` của tên trong `flows/FlowDrawer.vue` bằng `FlowNameInput`, giữ nửa hàng cạnh Status
       (Q-66 câu 5) và chỗ nhận focus ghi ở T002. T023, T024, T025 xanh.
 
 **Checkpoint**: US1, US3, US4 xanh cùng nhau.
@@ -187,17 +188,17 @@ trường qua API.
 
 ### Tests for User Story 5 (MANDATORY) ⚠️
 
-- [ ] T028 [US5] Thêm E2E bước 6, 7 vào `e2e/settings-flows-cross-use.spec.ts` (`proxy-api`): bản sao mở ở Directus app
+- [X] T028 [US5] Thêm E2E bước 6, 7 vào `e2e/settings-flows-cross-use.spec.ts` (`proxy-api`): bản sao mở ở Directus app
       đủ thao tác, vị trí, bật rồi chạy bằng trigger tay; bản sao của một flow webhook trả 403 khi còn tắt, chạy được ở
       cả hai API sau khi bật; tên `$t:` hiện nguyên chuỗi ở danh sách, tiêu đề, nút flow tay. Khác `S/research.md` R10
       thì dừng.
 
 ### Implementation for User Story 5
 
-- [ ] T029 [P] [US5] Thêm D-251, D-251.1, D-251.2 (`feature: '045'`, `kind: 'doc'`) vào
+- [X] T029 [P] [US5] Thêm D-251, D-251.1, D-251.2 (`feature: '045'`, `kind: 'doc'`) vào
       `tests/parity/accepted-differences.ts`, cùng commit với code. `tests/parity/src/accepted-differences.test.ts`
       xanh.
-- [ ] T030 [US5] Chạy `e2e/settings-flows-overview.spec.ts` ở `proxy-directus` và `cors`. Chỗ nào chỉ đỏ ở một cấu hình
+- [X] T030 [US5] Chạy `e2e/settings-flows-overview.spec.ts` ở `proxy-directus` và `cors`. Chỗ nào chỉ đỏ ở một cấu hình
       thì tìm nguyên nhân trong code, không bỏ qua ca đó.
 
 **Checkpoint**: ba cấu hình xanh.

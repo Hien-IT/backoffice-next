@@ -3,7 +3,7 @@
 **Feature Branch**: `045-flows-list-tools` (làm trên `main` như 012–044, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE_DIRECTORY=specs/045-flows-list-tools`)
 **Created**: 2026-12-30
-**Status**: Draft (specify và clarify 2026-12-30, tám câu; plan 2026-12-30: research R1–R13, ba contract,
+**Status**: Lượt 1 (nhân bản, tên dịch được) viết xong 2026-12-30; lượt 2 chưa làm (specify và clarify 2026-12-30, tám câu; plan 2026-12-30: research R1–R13, ba contract,
 quickstart; D-251 đến D-251.2, Q-66 và hai lượt duyệt 2026-12-30; tasks và analyze 2026-12-30)
 **Input**: User description: "Feature 045: ba cải tiến cho danh sách Flows (Settings > Flows) của app Backoffice: nhân bản
 flow, ô tìm kiếm, tên flow dịch được bằng tiền tố $t:. Bối cảnh: trang /settings/flows (spec 017) là bảng các flow có sắp
@@ -214,7 +214,8 @@ ghi lại Directus app hiện gì ở danh sách, trang flow và nút flow tay.
 - Khóa có bản tiếng Anh mà không có bản tiếng Việt: hiện như nhãn field trong cùng tình huống (FR-026).
 - Tên có `$t:` ở giữa (`Báo cáo $t:x`): là tên thường, không dịch.
 - Tên chỉ có `$t:` mà không có khóa: vẫn phải hiện một tên nhìn thấy được, không để dòng, tiêu đề hay nút trống.
-- Bản dịch có ký tự đặc biệt (`{`, `@`, `|`): hiện đúng như admin gõ.
+- Bản dịch có ký tự đặc biệt: `@`, `|`, `$` hiện đúng như admin gõ; phần trong ngoặc nhọn (`{total}`) là chỗ điền giá trị nên bị
+  bỏ, như ở nhãn field (đo 2026-12-30).
 - Đổi trạng thái, đổi mô tả hay xóa một flow có tên `$t:`: tên lưu trong DB không bị thay bằng tên đã dịch.
 
 ## Requirements *(mandatory)*
@@ -456,11 +457,17 @@ D-251, D-251.1, D-251.2 đã duyệt ngày 2026-12-30.
 
 - FR-011, FR-027: lời báo nhân bản xong dùng tên hiển thị.
 - FR-033: chỗ nhận focus khi drawer mở giữ như trước, và không bao giờ là nút khóa dịch, vì Enter ở đó xóa khóa. Câu cũ ghi ô
-  tên nhận focus; [Inference, đọc code] hiện nay drawer đặt focus vào tab đầu tiên.
+  tên nhận focus; đo trên app thật thì focus ở khung drawer khi tạo và ở tab đầu tiên khi sửa.
 - FR-021 và edge case flow hơn 100 thao tác: ghi hai giới hạn.
 - SC-003, SC-008, FR-043: sửa câu cho khớp cách ghi một lần, ba kịch bản không vào E2E được, và ảnh mới.
 - `proxy-directus` không so được `_ieq`, `_nieq`, `_nicontains` với API vì Directus 11.17.4 từ chối (D-250); xem
   [contracts/tests.md](./contracts/tests.md).
+
+### Sửa khi làm lượt 1 (2026-12-30)
+
+- Edge case ký tự đặc biệt trong bản dịch: phần trong ngoặc nhọn bị bỏ, như nhãn field (chủ dự án chọn "Như nhãn field"). Câu
+  cũ ghi hiện đúng như admin gõ.
+- FR-027 không thêm nơi nào sau khi rà lại code (research R7).
 
 ## Success Criteria *(mandatory)*
 

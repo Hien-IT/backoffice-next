@@ -1,13 +1,14 @@
 <!-- Ported from DR: app/src/interfaces/_system/system-manual-flow-select/system-manual-flow-select.vue -->
 <script setup lang="ts">
 // Backoffice: VSelect is BoSelect (the flow icon before its name, `showDeselect`); BoSelect has no item color, so the
-// flow color is not shown.
+// flow color is not shown. Backoffice (spec 045, D-251.1): the translated name, from DR 12 PR 27472.
 import type { FlowRaw } from '@directus/types';
 import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 import BoSelect from '../../../components/BoSelect.vue';
 import { FORM_FIELD_A11Y } from '../../../components/form/types.ts';
 import { useFlowsStore } from '../../../stores/flows.ts';
+import { flowName } from '../../../utils/flow-name.ts';
 
 const props = defineProps<{ value: string | null; collectionName: string }>();
 const emit = defineEmits<{ input: [value: string | null] }>();
@@ -29,7 +30,7 @@ const flows = computed(() =>
 		)
 		.map((flow: FlowRaw) => ({
 			value: flow.id,
-			text: `${flow.name}${(flow.description && ': ' + flow.description) || ''}${flow.status === 'inactive' ? ` (${t('inactive')})` : ''}`,
+			text: `${flowName(flow.name)}${(flow.description && ': ' + flow.description) || ''}${flow.status === 'inactive' ? ` (${t('inactive')})` : ''}`,
 			...(flow.icon ? { icon: flow.icon } : {}),
 		})),
 );

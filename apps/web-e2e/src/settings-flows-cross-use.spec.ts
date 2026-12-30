@@ -4,12 +4,13 @@
 // Backoffice app. (3) A flow and 2 operations made in the Directus app open the same in the Backoffice app. (4) Runs
 // from the item page of both apps are in the Logs of both, each run's drawer showing the reason of the other app's
 // run. (5) A flow with the "Another Flow" trigger made in the Backoffice app is a choice of the Trigger Flow operation
-// in the Directus app. Through the API: the confirmation `reason` field of flow (1) (the inline fields editor is
+// in the Directus app. Spec 045: (6) copies made in the Backoffice app open and run in the Directus app; (7) the Directus
+// app shows a `$t:<key>` name as it is stored (D-251.1). Through the API: the confirmation `reason` field of flow (1) (the inline fields editor is
 // covered by settings-flows-overview). Runs at proxy-api only, in chromium at 1280 px (DIRECTUS_APP_SPECS of
 // playwright.config.ts). The flows are named `${DATA_PREFIX}-xflow-<n>` and deleted before and after the file.
 import type { Page } from '@playwright/test';
 import { AdminApi } from './helpers/api.js';
-import { ADMIN, CONTENT_URL, e2eConfig } from './helpers/config.js';
+import { ADMIN, apiUrl, CONTENT_URL, DATA_PREFIX, directusUrl, e2eConfig } from './helpers/config.js';
 import { openItem, openSidebar } from './helpers/content.js';
 import {
 	card,
@@ -30,6 +31,7 @@ import {
 import {
 	addOperation,
 	countArrows,
+	createTempFlow,
 	deleteTempFlows,
 	editFlow,
 	flowId,
@@ -271,4 +273,76 @@ test('(5) a flow with the "Another Flow" trigger made in the Backoffice app is a
 		await chooseInMenu(p, CHILD);
 		await expect(field(drawer, 'Flow').locator('input')).toHaveValue(CHILD);
 	});
+});
+
+// Spec 045 US5 (SC-004, SC-009): the copy is rows like any other for Directus. A copy does not run before it is active.
+test('(6) copies made in the Backoffice app open the same in the Directus app and run at both APIs once active (045)', async ({
+	page,
+	browser,
+}) => {
+	const HOOK = tempFlowName('xflow', 'hook');
+	const hook = await createTempFlow(api, HOOK, { trigger: 'webhook', options: { method: 'GET' } });
+	const log = { name: 'Log', key: 'log', type: 'log', position_x: 19, position_y: 1, options: { message: 'copied' } };
+	await api.call('PATCH', `/flows/${hook}`, { data: { operation: { ...log, flow: hook } } });
+
+	await signIn(page);
+	await page.goto('/admin/settings/flows');
+	for (const name of [BO_FLOW, HOOK]) {
+		await page.getByRole('button', { name: `Options for ${name}`, exact: true }).click();
+		await page.getByRole('menuitem', { name: 'Duplicate Flow' }).click();
+		await page.getByRole('dialog').getByRole('button', { name: 'Duplicate', exact: true }).click();
+		await expect(page.getByRole('row').filter({ hasText: `${name} (copy)` })).toContainText('Inactive');
+	}
+
+	const original = await flowId(api, BO_FLOW);
+	const manual = await flowId(api, `${BO_FLOW} (copy)`);
+	const webhook = await flowId(api, `${HOOK} (copy)`);
+	await onDirectusApp(browser, async (p) => {
+		await openDirectusFlow(p, original);
+		const grid = cells(await readDirectusGrid(p));
+		const arrows = await countDirectusArrows(p);
+		await openDirectusFlow(p, manual);
+		expect(cells(await readDirectusGrid(p))).toEqual(grid);
+		await expect.poll(() => countDirectusArrows(p)).toEqual(arrows);
+	});
+
+	const status = async (base: string) => (await page.request.get(`${base}/flows/trigger/${webhook}`)).status();
+	for (const base of [directusUrl, apiUrl]) expect(await status(base)).toBe(403);
+	await api.call('PATCH', '/flows', { data: { keys: [manual, webhook], data: { status: 'active' } } });
+	for (const base of [directusUrl, apiUrl]) await expect.poll(() => status(base)).toBe(204);
+
+	const run = { collection: 'bo_content', keys: [1], reason: 'copy' };
+	for (const target of [api, new AdminApi(page.request, directusUrl)])
+		await target.call('POST', `/flows/trigger/${manual}`, { data: run });
+	await expect
+		.poll(async () => {
+			const filter = `filter[item][_eq]=${manual}&filter[activity][action][_eq]=run`;
+			return (await api.call<unknown[]>('GET', `/revisions?${filter}&fields=id`)).length;
+		})
+		.toBe(2);
+});
+
+test('(7) the Directus app shows a `$t:<key>` flow name as it is stored (045, D-251.1)', async ({ browser }) => {
+	const key = `${DATA_PREFIX}_xflow_name`.replaceAll('-', '_');
+	const NAME = `$t:${key}`;
+	const string = await api.call<{ id: string }>('POST', '/translations?fields=id', {
+		data: { language: 'en-US', key, value: 'Translated name' },
+	});
+	const id = await createTempFlow(api, NAME, { options: { collections: ['bo_content'], location: 'item' } });
+
+	try {
+		await onDirectusApp(browser, async (p) => {
+			await goto(p, '/settings/flows');
+			await expect(p.locator('.table-row', { hasText: NAME })).toBeVisible();
+			await openDirectusFlow(p, id);
+			await expect(p.locator('header.header-bar .title').first()).toContainText(NAME);
+			await goto(p, '/content/bo_content/1');
+			await openSidebarSection(p, 'Flows');
+			await expect(sidebar(p).getByText(NAME, { exact: true })).toBeVisible();
+			await expect(p.getByText('Translated name')).toHaveCount(0);
+		});
+	} finally {
+		await api.call('DELETE', `/flows/${id}`);
+		await api.call('DELETE', `/translations/${string.id}`);
+	}
 });

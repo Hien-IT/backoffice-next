@@ -1912,8 +1912,8 @@ is in `layout-patterns.md` §13. Tokens and the `FOCUS`, `ICON_BTN` helpers as i
 - List: Data table (Q-2) with columns icon (42 px, flow icon in the flow color inline, default `text-brand-500`), Status
   (Badge: `active` brand light, `inactive` gray light), Name, Description (truncate); header "+" Button (`create_flow`,
   disabled with tooltip `not_allowed`); row menu `more_vert` (BoMenu: `set_flow_inactive` `block` / `set_flow_active`
-  `check`, `edit_flow` `edit`, divider, `delete_flow` `text-error-600`). Empty: the 014 blank state with `bolt`,
-  `no_flows`, `no_flows_copy` and the create Button.
+  `check`, `edit_flow` `edit`, divider, `delete_flow` `text-error-600`; 045: also `duplicate_flow`, see Q-66). Empty: the
+  014 blank state with `bolt`, `no_flows`, `no_flows_copy` and the create Button.
 - Flow drawer: BoDrawer `persistent`, title `creating_new_flow` / `updating_flow`, vertical BoTabs (Q-22) `flow_setup`
   and `trigger_setup` (second disabled without a name). Flow setup grid: Name (half, required mark, autofocus), Status
   (half), Description (full), Icon (half), Color (half), Divider, `flow_tracking` select (full). Trigger setup:
@@ -1922,6 +1922,17 @@ is in `layout-patterns.md` §13. Tokens and the `FOCUS`, `ICON_BTN` helpers as i
 - Copy To dialog: BoDialog `copy_to` with one BoSelect of the other flows; empty → info BoNotice `no_other_flows_copy`;
   Cancel first, confirm primary (disabled without choice).
 - Delete flow dialog: BoDialog `flow_delete_confirm`, Cancel first, danger Button `delete_label`.
+
+### Flow list tools (Q-66; spec 045, D-251; Directus 12 PR 28206, 27472), duyệt 2026-12-30
+
+- Row menu: `duplicate_flow` (`content_copy`) between `edit_flow` and `delete_flow`, disabled without the create permission of
+  flows and operations.
+- Duplicate dialog: BoDialog `duplicate_flow` with the description `duplicate_flow_note`, one Input (label `flow_name`,
+  prefilled `<name> (copy)`, focused), Cancel first, primary Button `duplicate` disabled when the name is empty. On success a
+  toast `duplicate_flow_success`, the page stays.
+- Flow drawer: Name (half, next to Status) is the translated string input: a text input with the `translate` button at its
+  end, or the chosen key as a button that clears it. The key is `brand-600` on `brand-50` (dark `brand-400`); a click on the
+  label does not press it.
 
 ## Tier 3 recipes, 018, duyệt 2026-10-18
 

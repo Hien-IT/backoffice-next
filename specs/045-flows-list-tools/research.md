@@ -173,6 +173,11 @@ khóa), rồi trả lại chuỗi gốc khi kết quả rỗng. Dùng ở:
 
 Không dùng `translate(chuỗi)`: biểu thức `\$t:[a-zA-Z0-9.-]*` không nhận `_`, trong khi ô khóa dịch tạo khóa bằng `snakeCase`.
 
+**Rà lại sau khi sửa (T022, 2026-12-30)**: tìm `.name` của flow, `useFlowsStore`, `manualFlows` trong `apps/web/src`. Đủ tám hàng
+của FR-027, không thêm nơi nào. `FlowSidebarDetail.vue` in tên từ `manualFlows` nên không phải sửa; test của nó giả lập
+composable, ca tên dịch nằm ở `use-run-manual-flow.test.ts` và E2E. Trang Environment Sync, Activity, store flows và shim cho
+extension giữ chuỗi đang lưu (FR-031).
+
 **Khóa không có bản dịch**: hàm trả tên khóa, và `lang/index.ts` ghi một cảnh báo `[i18n] missing key:`. E2E coi cảnh báo đó là
 lỗi, nên ca này chỉ có ở unit test.
 
@@ -183,8 +188,11 @@ lỗi, nên ca này chỉ có ở unit test.
 
 - Ô nhập giữ tên trợ năng "Name", nên các test tìm ô theo tên vẫn chạy.
 - Khi tên là khóa dịch, `InputTranslatedString` hiện một nút mà bấm hay nhấn Enter là xóa khóa, và không nhận `autofocus`.
-  Giữ nguyên như vậy. [Inference] `BoDrawer` đặt focus vào phần tử đầu tiên của thân drawer, ở đây là tab đầu, nên nút khóa
-  không nhận focus lúc mở (FR-033); T002 ghi lại chỗ nhận focus trước khi sửa.
+  Giữ nguyên như vậy. Đo trên app thật: mở drawer để tạo thì focus ở
+  khung drawer, để sửa thì ở tab đầu tiên, trước và sau khi đổi ô tên như nhau; nút khóa không nhận focus lúc mở (FR-033).
+- Bấm vào nhãn "Name" khi tên là khóa dịch không được làm mất tên: nhãn chỉ trỏ tới ô (`for`) khi ô là ô chữ.
+- Chữ của nút khóa trong `InputTranslatedString` là brand-500 trên brand-50, 4,34:1, dưới AA. File đó nằm ngoài phạm vi, nên
+  `FlowNameInput` tô đậm hơn (brand-600) chỉ ở drawer này; các nơi khác dùng ô đó vẫn 4,34:1.
 - Xóa hết chữ thì giá trị là `null` thay cho chuỗi rỗng; hai điều kiện khóa nút và khóa tab đã nhận cả hai.
 - Mở drawer có thêm `GET /translations` (danh sách khóa), đường đã có trong danh sách cho phép (#25). Mở trang Flows vẫn không
   gửi request.
@@ -268,3 +276,9 @@ Chỗ chép ghi `Backoffice (spec 045, D-251): from DR 12 PR <số>`, chỗ khá
 5. FR-009 và edge case mất kết nối: không còn trường hợp flow dở; chỉ còn trường hợp bản sao đã tạo xong mà app không nhận được
    câu trả lời.
 6. D-251.1 ghi số đo ở R10.
+
+## Mốc trước khi sửa (T002, 2026-12-30, 7869f794)
+
+- Unit của `flows/`, `sf/`, `docs/`, `utils/`, `lang/`, `operations/` và các file sẽ sửa: 107 file, 1.282 test, đều xanh.
+- `check-bundle`: chunk vào 290,0 KB (giới hạn 350); canvas flow 12,6 KB (60); danh sách operation 3,6 KB (25).
+- Mở drawer (app thật, chromium, 1280 px): tạo flow thì focus ở khung drawer (`role="dialog"`), sửa flow thì ở tab đầu tiên.

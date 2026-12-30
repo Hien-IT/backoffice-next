@@ -4,12 +4,13 @@
 // tile menu (duplicate, delete, copy to), Save with the nested body, Clear Changes, the unsaved-changes guard, Delete
 // Flow, Ctrl+S; the drawer: generated key, uniqueness error, the options of a type, the D-106 notice of `mail`, the
 // unknown type notice, Done with the default option values.
-import { enableAutoUnmount, flushPromises } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { h } from 'vue';
 import { RouterView, type RouteRecordRaw } from 'vue-router';
 import { replaceQueue } from '../../../../api/sdk.ts';
 import BoFancySelect from '../../../../components/BoFancySelect.vue';
+import BoSelect from '../../../../components/BoSelect.vue';
 import { resetNotices } from '../../../../composables/use-notices.ts';
 import { i18n } from '../../../../lang/index.ts';
 import { useFlowsStore } from '../../../../stores/flows.ts';
@@ -18,6 +19,7 @@ import { useUserStore } from '../../../../stores/user.ts';
 import { assertOnlyKnownRequests, calls, mockFixtureApi } from '../../../../test-utils/fetch.ts';
 import { loadSnapshot } from '../../../../test-utils/fixtures.ts';
 import { mountLayout, press } from '../../../../test-utils/layout.ts';
+import CopyToDialog from './components/CopyToDialog.vue';
 import FlowRoute from './FlowRoute.vue';
 import OperationDetail from './OperationDetail.vue';
 
@@ -31,6 +33,7 @@ const t = (key: string, ...args: unknown[]) => (i18n.global.t as (...a: unknown[
 const SLOW = 15_000;
 
 let fetch: ReturnType<typeof mockFixtureApi>;
+let mountedWrapper: VueWrapper;
 
 beforeEach(async () => {
 	resetNotices();
@@ -51,9 +54,10 @@ const routes: RouteRecordRaw[] = [
 
 const flowId = (name: string) => useFlowsStore().flows.find((flow) => flow.name === name)!.id;
 
-async function setup(name: string, suffix = '') {
+async function setup(name: string, suffix = '', rename: Record<string, string> = {}) {
 	const snapshot = loadSnapshot();
 	const id = snapshot.editorFlows.find((flow) => flow.name === name)!.id;
+	for (const flow of snapshot.editorFlows as { name: string }[]) flow.name = rename[flow.name] ?? flow.name;
 	// The fixture mock stores a PATCH body as is (nested operations included); answer the save without changing the rows.
 	const answers = { [`PATCH /flows/${id}`]: { id } };
 	const mounted = await mountLayout(
@@ -71,6 +75,7 @@ async function setup(name: string, suffix = '') {
 		},
 	);
 
+	mountedWrapper = mounted.wrapper;
 	await flushPromises();
 	await flushPromises();
 	return mounted;
@@ -262,6 +267,52 @@ describe('FlowRoute', () => {
 			await flushPromises();
 			expect(calls(fetch)).toContain(`DELETE /flows/${id}`);
 			expect(router.currentRoute.value.name).toBe('settings-flows-collection');
+		},
+		SLOW,
+	);
+});
+
+// Spec 045 US3 (D-251.1, FR-027 rows 2 to 4): `$t:<key>` names, here with strings of the app, read translated.
+describe('translated flow names (spec 045 US3)', () => {
+	const NAME = '$t:no_flows';
+
+	test(
+		'the title, the canvas label and the delete dialog',
+		async () => {
+			await setup('bo_schedule', '', { bo_schedule: NAME });
+			expect(document.querySelector('main h1')!.textContent).toContain(t('no_flows'));
+			expect(document.querySelector('[data-flow-canvas]')!.getAttribute('aria-label')).toBe(t('no_flows'));
+
+			button(t('delete_flow'))!.click();
+			await flushPromises();
+			const dialog = document.querySelector('[role="dialog"]')!;
+			expect(dialog.textContent).toContain(t('flow_delete_confirm', { flow: t('no_flows') }));
+			expect(document.body.textContent).not.toContain('$t:');
+		},
+		SLOW,
+	);
+
+	test(
+		'the flows of the Copy To dialog',
+		async () => {
+			await setup('bo_orphan', '', { bo_webhook: NAME });
+			const id = flowId(NAME);
+			await edit();
+			await tileMenu('loner', t('copy_to'));
+			const items = mountedWrapper.findComponent(CopyToDialog).findComponent(BoSelect).props('items');
+			expect(items).toContainEqual({ text: t('no_flows'), value: id });
+		},
+		SLOW,
+	);
+
+	test(
+		'the subtitle of the operation drawer',
+		async () => {
+			const mail = loadSnapshot().operations.find((o) => o['key'] === 'mail')!;
+			await setup('bo_all_ops', `/${mail['id']}`, { bo_all_ops: NAME });
+			const drawer = [...document.querySelectorAll('[role="dialog"]')].at(-1)!;
+			expect(drawer.textContent).toContain(t('no_flows'));
+			expect(drawer.textContent).not.toContain('$t:');
 		},
 		SLOW,
 	);

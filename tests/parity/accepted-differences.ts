@@ -1334,4 +1334,26 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'Rules checked outside the database (validation of a field or permission, field conditions, the Condition step of a flow, the registration e-mail filter): Backoffice checks the three operators, Directus ignores them and writes the value (spec 044 T002).',
 	},
+	// Spec 045 (D-251..D-251.2): the Flows page of the Backoffice app. Web only, with routes and values both APIs have.
+	{
+		id: 'D-251',
+		feature: '045',
+		kind: 'doc',
+		reason:
+			'The row menu of the Flows page has "Duplicate Flow": one POST /flows with the operations and their links, inactive; Directus 11.17.4 has no copy of a flow (the search box and the filter of the list follow in the second wave of 045). apps/web-e2e/src/settings-flows-overview.spec.ts, settings-flows-cross-use.spec.ts (6).',
+	},
+	{
+		id: 'D-251.1',
+		feature: '045',
+		kind: 'doc',
+		reason:
+			'A flow name `$t:<key>` in the shared directus_flows reads as the translation of the key in the Backoffice app; the Directus app shows the stored text (measured 2026-12-30, research.md R10 of 045). settings-flows-cross-use.spec.ts (7).',
+	},
+	{
+		id: 'D-251.2',
+		feature: '045',
+		kind: 'doc',
+		reason:
+			'The name in the flow drawer is typed or a translation key chosen or created; Directus 11.17.4 has a plain input. The body of POST and PATCH /flows is the same.',
+	},
 ];

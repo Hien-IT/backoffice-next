@@ -5,6 +5,7 @@
 // owner 2026-10-29, so the 640 px drawer leaves the trigger cards more room), VSelect is BoSelect, VFancySelect is
 // BoFancySelect, VForm is BoForm, the header action buttons are BoButton. api.post/patch go through the SDK
 // (`fields=id`: the SDK joins arrays, research R9). Errors open the error dialog (D-66).
+// Backoffice (spec 045, D-251.2): the name is FlowNameInput, typed or a translation key.
 import type { TriggerType } from '@directus/types';
 import { useMediaQuery } from '@vueuse/core';
 import { computed, reactive, ref, watch } from 'vue';
@@ -21,6 +22,7 @@ import { showUnexpectedError } from '../../../../composables/use-notices.ts';
 import SelectColor from '../../../../interfaces/select-color/SelectColor.vue';
 import SelectIcon from '../../../../interfaces/select-icon/SelectIcon.vue';
 import { useFlowsStore } from '../../../../stores/flows.ts';
+import FlowNameInput from './components/FlowNameInput.vue';
 import { getTriggers } from './triggers.ts';
 
 interface Values {
@@ -273,14 +275,7 @@ const LABEL = 'mb-1.5 block text-sm font-semibold text-gray-800 dark:text-white/
 			>
 				<template #content="{ item }">
 					<div v-if="item.value === 'flow_setup'" class="grid grid-cols-2 gap-x-6 gap-y-5">
-						<div>
-							<label for="flow-drawer-name" :class="LABEL">
-								{{ $t('flow_name') }}
-								<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>
-								<span class="sr-only">({{ $t('required') }})</span>
-							</label>
-							<BoInput id="flow-drawer-name" v-model="values.name" autofocus :placeholder="$t('flow_name')" />
-						</div>
+						<FlowNameInput v-model="values.name" autofocus :label="$t('flow_name')" :placeholder="$t('flow_name')" />
 						<BoSelect
 							v-model="values.status"
 							:label="$t('status')"

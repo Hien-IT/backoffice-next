@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n';
 import { apiFetch } from '../api/sdk.ts';
 import { useFlowsStore } from '../stores/flows.ts';
 import { useNotificationsStore } from '../stores/notifications.ts';
+import { flowName } from '../utils/flow-name.ts';
 import { translate } from '../utils/translate-object-values.ts';
 import { useCollection } from './use-collection.ts';
 import { notify, showUnexpectedError } from './use-notices.ts';
@@ -160,6 +161,8 @@ export function useFlows(options: UseFlowsOptions) {
 			)
 			.map((flow) => ({
 				...flow,
+				// Backoffice (spec 045, D-251.1): from DR 12 PR 27472
+				name: flowName(flow.name),
 				options: flow.options ? translate(flow.options) : null,
 				tooltip: getFlowTooltip(flow),
 				isFlowDisabled: checkFlowDisabled(flow),

@@ -240,6 +240,8 @@ export const ALLOWED_CALLS: AllowedCall[] = [
 	{ id: 264, method: 'GET', path: new RegExp(`^/backoffice/custom-apis/${ID}$`) },
 	{ id: 265, method: 'PATCH', path: new RegExp(`^/backoffice/custom-apis/${ID}$`) },
 	{ id: 266, method: 'DELETE', path: new RegExp(`^/backoffice/custom-apis/${ID}$`) },
+	// Spec 045 (contracts/duplicate.md, D-251): the flow read again when it is duplicated, with all its operations.
+	{ id: 267, method: 'GET', path: new RegExp(`^/flows/${ID}$`) },
 ];
 
 export function isAllowedCall(method: string, path: string): boolean {

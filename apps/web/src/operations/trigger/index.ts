@@ -1,6 +1,8 @@
 // Ported from DR: app/src/operations/trigger/index.ts
+// Backoffice (spec 045, D-251.1): the translated flow names, from DR 12 PR 27472.
 import { defineOperationApp, type OperationField } from '../types.ts';
 import { useFlowsStore } from '../../stores/flows.ts';
+import { flowName } from '../../utils/flow-name.ts';
 
 export default defineOperationApp({
 	id: 'trigger',
@@ -19,7 +21,7 @@ export default defineOperationApp({
 		const flowChoices = flowStore.flows
 			.filter((flow) => flow.trigger === 'operation')
 			.map((flow) => {
-				return { text: flow.name, value: flow.id };
+				return { text: flowName(flow.name), value: flow.id };
 			});
 
 		return [

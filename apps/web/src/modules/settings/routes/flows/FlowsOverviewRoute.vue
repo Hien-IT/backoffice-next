@@ -15,20 +15,24 @@ import BoButton from '../../../../components/BoButton.vue';
 import BoDialog from '../../../../components/BoDialog.vue';
 import BoIcon from '../../../../components/BoIcon.vue';
 import BoInfo from '../../../../components/BoInfo.vue';
+import BoInput from '../../../../components/BoInput.vue';
 import BoMenu from '../../../../components/BoMenu.vue';
 import BoTable, { type BoTableColumn, type BoTableSort } from '../../../../components/BoTable.vue';
 import { useCollectionPermissions } from '../../../../composables/use-permissions/index.ts';
-import { showUnexpectedError } from '../../../../composables/use-notices.ts';
+import { notify, showUnexpectedError } from '../../../../composables/use-notices.ts';
 import PrivateView from '../../../../layout/PrivateView.vue';
 import { useFlowsStore } from '../../../../stores/flows.ts';
+import { flowName } from '../../../../utils/flow-name.ts';
 import SettingsNavigation from '../../components/SettingsNavigation.vue';
 import FlowDrawer from './FlowDrawer.vue';
+import { useDuplicate } from './use-duplicate.ts';
 
 const { t } = useI18n();
 
 const router = useRouter();
 
 const { createAllowed, updateAllowed } = useCollectionPermissions('directus_flows');
+const { createAllowed: createOperationsAllowed } = useCollectionPermissions('directus_operations');
 
 const confirmDelete = ref<FlowRaw | null>(null);
 const deletingFlow = ref(false);
@@ -45,9 +49,12 @@ const internalSort = ref<BoTableSort>({ by: 'name', desc: false });
 
 const flowsStore = useFlowsStore();
 
+// Backoffice (spec 045, D-251.1): from DR 12 PR 27472, the rows carry the name the user reads, so it is also what the
+// list sorts by. Writes use the id only; the stored name stays in the store.
 const flows = computed<FlowRaw[]>(() => {
 	const by = (internalSort.value.by ?? 'name') as keyof FlowRaw;
-	const sortedFlows = sortBy(flowsStore.flows, (flow) => flow[by]);
+	const namedFlows = flowsStore.flows.map((flow) => ({ ...flow, name: flowName(flow.name) }));
+	const sortedFlows = sortBy(namedFlows, (flow) => flow[by]);
 	return internalSort.value.desc ? sortedFlows.reverse() : sortedFlows;
 });
 
@@ -114,6 +121,32 @@ async function setFlowsStatus(keys: string[], status: 'active' | 'inactive', byI
 	}
 }
 
+// Backoffice (spec 045, D-251, recipe Q-66): from DR 12 PR 28206, a copy of a flow from its row menu.
+const duplicateSource = ref<FlowRaw | null>(null);
+const duplicateName = ref('');
+
+const { duplicating, duplicate } = useDuplicate({
+	source: duplicateSource,
+	name: duplicateName,
+	onSuccess: async (name) => {
+		duplicateSource.value = null;
+		await flowsStore.hydrate();
+		notify({ title: t('duplicate_flow_success', { flow: flowName(name) }), type: 'success' });
+	},
+});
+
+function openDuplicate(flow: FlowRaw) {
+	duplicateName.value = `${flow.name} (copy)`;
+	duplicateSource.value = flow;
+}
+
+const duplicateOpen = computed({
+	get: () => !!duplicateSource.value,
+	set: (open: boolean) => {
+		if (!open) duplicateSource.value = null;
+	},
+});
+
 function onFlowDrawerCompletion(id: string) {
 	if (editFlow.value === '+') {
 		router.push({ name: 'settings-flows-item', params: { primaryKey: id } });
@@ -131,6 +164,12 @@ function menuItems(flow: FlowRaw) {
 			onSelect: () => setFlowsStatus([flow.id], flow.status === 'active' ? 'inactive' : 'active', true),
 		},
 		{ text: t('edit_flow'), icon: 'edit', onSelect: () => (editFlow.value = flow.id) },
+		{
+			text: t('duplicate_flow'),
+			icon: 'content_copy',
+			disabled: createAllowed.value !== true || createOperationsAllowed.value !== true,
+			onSelect: () => openDuplicate(flow),
+		},
 		{ text: t('delete_flow'), icon: 'delete', danger: true, onSelect: () => (confirmDelete.value = flow) },
 	];
 }
@@ -251,6 +290,24 @@ const FOCUS =
 				<BoButton variant="secondary" autofocus @click="confirmDelete = null">{{ $t('cancel') }}</BoButton>
 				<BoButton type="submit" form="delete-flow-form" variant="danger" :loading="deletingFlow">
 					{{ $t('delete_label') }}
+				</BoButton>
+			</template>
+		</BoDialog>
+
+		<BoDialog v-model:open="duplicateOpen" :title="$t('duplicate_flow')" :description="$t('duplicate_flow_note')">
+			<form id="duplicate-flow-form" @submit.prevent="duplicate">
+				<BoInput v-model="duplicateName" autofocus :label="$t('flow_name')" />
+			</form>
+
+			<template #actions>
+				<BoButton variant="secondary" @click="duplicateOpen = false">{{ $t('cancel') }}</BoButton>
+				<BoButton
+					type="submit"
+					form="duplicate-flow-form"
+					:disabled="duplicateName.trim() === ''"
+					:loading="duplicating"
+				>
+					{{ $t('duplicate') }}
 				</BoButton>
 			</template>
 		</BoDialog>

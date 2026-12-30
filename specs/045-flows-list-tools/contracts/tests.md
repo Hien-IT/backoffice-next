@@ -4,7 +4,7 @@
 
 | File | Ca |
 |------|----|
-| `utils/flow-name.test.ts` (mới) | năm dòng của bảng web.md §3; khóa có gạch dưới và dấu chấm; bản dịch có `{`, `@`, `\|`; đổi ngôn ngữ thì computed đổi theo |
+| `utils/flow-name.test.ts` (mới) | năm dòng của bảng web.md §3; khóa có gạch dưới và dấu chấm; bản dịch có `@`, `\|`, `$` hiện nguyên và `{...}` bị bỏ; đổi ngôn ngữ thì computed đổi theo |
 | `utils/fold.test.ts` (mới) | ca `fold` chuyển từ `docs/search.test.ts` |
 | `utils/filter-items.test.ts` (mới) | bảng quy tắc R5: từng toán tử với null, chuỗi rỗng, chữ có dấu, `%`, `_`, `\`; số ở dạng chuỗi; ba kiểu ngày giờ; tám hàm ngày giờ theo UTC khi máy ở múi giờ khác; nhóm AND, OR lồng nhau; điều kiện chưa có giá trị bị bỏ qua, kể cả trong OR; uuid viết hoa; chữ `null`; toán tử lạ ném lỗi |
 | cùng file | mọi toán tử `filterOperatorsForType` trả cho các kiểu của R6 đều có trong bảng |

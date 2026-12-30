@@ -564,6 +564,10 @@ export default {
 	// D-231 (DR 12 PR 28321): the header buttons of the Flows page for the selected flows.
 	set_flows_active: 'Set Flows to Active',
 	set_flows_inactive: 'Set Flows to Inactive',
+	// Spec 045 (D-251, recipe Q-66): a copy of a flow from the Flows page.
+	duplicate_flow: 'Duplicate Flow',
+	duplicate_flow_note: 'The copy starts inactive. A webhook trigger gets a new URL.',
+	duplicate_flow_success: 'Flow "{flow}" created. It is inactive.',
 	// D-233 (DR 12 PR 28366): the calendar layout option that colors the events.
 	calendar_color_field: 'Color Field',
 	// Spec 041 (D-234, recipe Q-59): the type change of an existing field in Data Model.

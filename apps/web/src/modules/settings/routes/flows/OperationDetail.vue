@@ -4,6 +4,7 @@
 // is BoInput (`dbSafe` for the key, the uniqueness error linked to the field; no decorative `title` / `vpn_key` icons), VFancySelect is BoFancySelect, VNotice is
 // BoNotice; the operations come from the static registry (no extensions, XI) and are translated here, as the DR
 // extension store does when it registers them. `mail` shows the D-106 notice above its options.
+// Backoffice (spec 045, D-251.1): the subtitle is the translated flow name.
 import type { Field, FlowRaw } from '@directus/types';
 import slugify from '@sindresorhus/slugify';
 import { customAlphabet } from 'nanoid/non-secure';
@@ -17,6 +18,7 @@ import BoDrawer from '../../../../components/drawers/BoDrawer.vue';
 import { getDefaultValuesFromFields } from '../../../../components/form/utils/get-default-values-from-fields.ts';
 import { useDialogRoute } from '../../../../composables/use-dialog-route.ts';
 import { getOperation, getOperations } from '../../../../operations/index.ts';
+import { flowName } from '../../../../utils/flow-name.ts';
 import { translate } from '../../../../utils/translate-object-values.ts';
 import ExtensionOptions from '../data-model/field-detail/shared/ExtensionOptions.vue';
 
@@ -150,7 +152,7 @@ function saveOperation() {
 	<BoDrawer
 		:model-value="isOpen"
 		:title="$t(operationId === '+' ? 'create_operation' : 'edit_operation')"
-		:subtitle="flow.name"
+		:subtitle="flowName(flow.name)"
 		icon="offline_bolt"
 		persistent
 		@cancel="emit('cancel')"

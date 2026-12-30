@@ -552,6 +552,9 @@ export default {
 	// D-231 (DR 12 PR 28321): the header buttons of the Flows page for the selected flows.
 	set_flows_active: 'Bật các flow đã chọn',
 	set_flows_inactive: 'Tắt các flow đã chọn',
+	duplicate_flow: 'Nhân bản flow',
+	duplicate_flow_note: 'Bản sao ở trạng thái tắt. Trigger webhook có URL mới.',
+	duplicate_flow_success: 'Đã tạo flow "{flow}". Flow này đang tắt.',
 	// D-233 (DR 12 PR 28366): the calendar layout option that colors the events.
 	calendar_color_field: 'Trường màu',
 	// Spec 041 (D-234, recipe Q-59): the type change of an existing field in Data Model.

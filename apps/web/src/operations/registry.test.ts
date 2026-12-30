@@ -25,6 +25,13 @@ const plain = (value: unknown) => JSON.parse(JSON.stringify(value ?? null));
 
 beforeEach(() => setActivePinia(createPinia()));
 
+// Spec 045 (D-251.1, FR-027 row 8): a `$t:<key>` name reads translated in the flows of a Trigger Flow operation.
+test('Trigger Flow: the choices have the translated flow name, the value stays the id', () => {
+	useFlowsStore().flows = [{ id: 'f1', name: '$t:no_flows', trigger: 'operation' }] as FlowRaw[];
+	const options = getOperation('trigger')!.options as (values: object) => { meta: { options: { choices: unknown } } }[];
+	expect(options({})[0]!.meta.options.choices).toEqual([{ text: 'No Flows', value: 'f1' }]);
+});
+
 describe('operations registry', () => {
 	test('has the 15 Directus operations, sorted by id', () => {
 		expect(getOperations().map((operation) => operation.id)).toEqual(Object.keys(expected).sort());

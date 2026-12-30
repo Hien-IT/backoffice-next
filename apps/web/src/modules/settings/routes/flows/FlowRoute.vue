@@ -4,7 +4,7 @@
 // PrivateView `fill` with the canvas as the scroll area (D-99), no breadcrumb (D-101), BoButton header actions,
 // VWorkspace is BoWorkspace, VDialog is BoDialog with Keep Editing first (D-76), SettingsNotFound is ContentNotFound of
 // the settings module. Focus after Edit Flow goes to Save, after Save or Clear Changes to Edit Flow (FR-106). The detail
-// panel holds the Logs section (US4).
+// panel holds the Logs section (US4). Backoffice (spec 045, D-251.1): the translated flow name, from DR 12 PR 27472.
 import { computed, nextTick, ref, toRef, unref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterView, useRouter } from 'vue-router';
@@ -15,6 +15,7 @@ import { useEditsGuard } from '../../../../composables/use-edits-guard.ts';
 import { useShortcut } from '../../../../composables/use-shortcut.ts';
 import PrivateView from '../../../../layout/PrivateView.vue';
 import { getOperation } from '../../../../operations/index.ts';
+import { flowName } from '../../../../utils/flow-name.ts';
 import { translate } from '../../../../utils/translate-object-values.ts';
 import ContentNotFound from '../../../content/routes/ContentNotFound.vue';
 import SettingsNavigation from '../../components/SettingsNavigation.vue';
@@ -151,7 +152,7 @@ const copyOpen = computed(() => !!copyPanelId.value);
 	<ContentNotFound v-if="!flow" module="settings" />
 	<PrivateView
 		v-else
-		:title="flow.name"
+		:title="flowName(flow.name)"
 		icon="bolt"
 		back="/settings/flows"
 		:breadcrumb="[{ name: $t('flows'), to: '/settings/flows' }]"
@@ -210,7 +211,7 @@ const copyOpen = computed(() => !!copyPanelId.value);
 			class="relative min-h-full min-w-max p-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400"
 			role="region"
 			tabindex="0"
-			:aria-label="flow.name"
+			:aria-label="flowName(flow.name)"
 			data-flow-canvas
 		>
 			<div class="relative">
@@ -273,7 +274,7 @@ const copyOpen = computed(() => !!copyPanelId.value);
 			</template>
 		</BoDialog>
 
-		<BoDialog v-model:open="confirmDelete" :title="$t('flow_delete_confirm', { flow: flow.name })">
+		<BoDialog v-model:open="confirmDelete" :title="$t('flow_delete_confirm', { flow: flowName(flow.name) })">
 			<template #actions>
 				<BoButton variant="secondary" @click="confirmDelete = false">{{ $t('cancel') }}</BoButton>
 				<BoButton variant="danger" :loading="deleting" @click="deleteFlow">{{ $t('delete_label') }}</BoButton>

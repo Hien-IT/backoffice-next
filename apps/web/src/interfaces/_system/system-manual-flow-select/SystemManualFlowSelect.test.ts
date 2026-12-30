@@ -13,6 +13,23 @@ import SystemManualFlowSelect from './SystemManualFlowSelect.vue';
 const flow = (id: string, options: Record<string, unknown>, extra: Partial<FlowRaw> = {}) =>
 	({ id, name: id, icon: 'bolt', status: 'active', trigger: 'manual', options, ...extra }) as FlowRaw;
 
+// Spec 045 (D-251.1, FR-027 row 7, FR-031): the name is translated, the description is not, the value stays the id.
+test('a translated flow name', () => {
+	const pinia = createPinia();
+	setActivePinia(pinia);
+	useFlowsStore().flows = [
+		flow('a', { collections: ['bo_content'] }, { name: '$t:no_flows', description: '$t:flows', status: 'inactive' }),
+	];
+
+	const wrapper = mount(SystemManualFlowSelect, {
+		props: { value: null, collectionName: 'bo_content' },
+		global: { plugins: [pinia, i18n] },
+	});
+	expect(wrapper.findComponent(BoSelect).props('items')).toEqual([
+		{ value: 'a', text: 'No Flows: $t:flows (Inactive)', icon: 'bolt' },
+	]);
+});
+
 test('the manual flows of the collection, also one added to the store later; not collection-only ones', async () => {
 	const pinia = createPinia();
 	setActivePinia(pinia);

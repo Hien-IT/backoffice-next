@@ -10,14 +10,16 @@ import { h } from 'vue';
 import { RouterView, type RouteRecordRaw } from 'vue-router';
 import { replaceQueue } from '../../../../api/sdk.ts';
 import BoFancySelect from '../../../../components/BoFancySelect.vue';
+import DrawerItem from '../../../../components/drawers/DrawerItem.vue';
 import BoForm from '../../../../components/form/BoForm.vue';
-import { resetNotices } from '../../../../composables/use-notices.ts';
+import { resetNotices, useNotices } from '../../../../composables/use-notices.ts';
 import { i18n } from '../../../../lang/index.ts';
 import { useFlowsStore } from '../../../../stores/flows.ts';
 import { usePermissionsStore } from '../../../../stores/permissions.ts';
+import { useTranslationsStore } from '../../../../stores/translations.ts';
 import { useUserStore } from '../../../../stores/user.ts';
 import { assertOnlyKnownRequests, calls, json, mockFixtureApi } from '../../../../test-utils/fetch.ts';
-import { loadSnapshot } from '../../../../test-utils/fixtures.ts';
+import { loadSnapshot, type Snapshot } from '../../../../test-utils/fixtures.ts';
 import { mountLayout, press } from '../../../../test-utils/layout.ts';
 import FlowDrawer from './FlowDrawer.vue';
 import FlowsOverviewRoute from './FlowsOverviewRoute.vue';
@@ -44,17 +46,28 @@ const routes: RouteRecordRaw[] = [
 	{ path: '/:p(.*)*', component: { render: () => null } },
 ];
 
-async function setup(answers: Record<string, unknown> = {}, { hydrated = true } = {}) {
+async function setup(
+	answers: Record<string, unknown> = {},
+	{
+		hydrated = true,
+		prepare,
+		stores,
+	}: { hydrated?: boolean; prepare?: (snapshot: Snapshot) => void; stores?: () => void } = {},
+) {
+	const snapshot = loadSnapshot();
+	prepare?.(snapshot);
+
 	const mounted = await mountLayout(
 		{ render: () => h(RouterView) },
 		{
 			routes,
 			path: '/settings/flows',
 			async beforeMount() {
-				fetch = mockFixtureApi(loadSnapshot(), { user: 'admin', answers });
+				fetch = mockFixtureApi(snapshot, { user: 'admin', answers });
 				await useUserStore().hydrate();
 				await usePermissionsStore().hydrate();
 				if (hydrated) await useFlowsStore().hydrate();
+				stores?.();
 				fetch.mockClear();
 			},
 		},
@@ -234,6 +247,221 @@ describe('FlowsOverviewRoute', () => {
 	);
 });
 
+/** The strings of Settings > Translations as the store holds them for the language of the user. */
+async function loadStrings(strings: Record<string, string>, language = 'en-US') {
+	const store = useTranslationsStore();
+	(store as unknown as { lang: string }).lang = language;
+	store.translations = Object.entries(strings).map(([key, value]) => ({ language, key, value }));
+	await flushPromises();
+}
+
+const rename = (from: string, to: string) => (snapshot: Snapshot) => {
+	(snapshot.editorFlows.find((flow) => flow.name === from) as { name: string }).name = to;
+};
+
+const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
+const dialogButton = (label: string) =>
+	[...dialog()!.querySelectorAll('button')].find((el) => el.textContent?.trim() === label)!;
+const nameInput = () => dialog()!.querySelector('input')!;
+
+async function type(value: string) {
+	nameInput().value = value;
+	nameInput().dispatchEvent(new Event('input', { bubbles: true }));
+	await flushPromises();
+}
+
+async function submit() {
+	dialogButton(t('duplicate')).click();
+	for (let i = 0; i < 4; i++) await flushPromises();
+}
+
+// Spec 045 US1 (D-251, recipe Q-66): the copy of a flow from the row menu.
+describe('duplicate a flow (spec 045 US1)', () => {
+	test(
+		'the row menu: status, edit, duplicate, delete; the dialog with the name "<name> (copy)"',
+		async () => {
+			await setup();
+			await openRowMenu('bo_webhook');
+			expect([...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent?.trim())).toEqual([
+				expect.stringContaining(t('set_flow_inactive')),
+				expect.stringContaining(t('edit_flow')),
+				expect.stringContaining(t('duplicate_flow')),
+				expect.stringContaining(t('delete_flow')),
+			]);
+
+			await chooseMenu(t('duplicate_flow'));
+			expect(dialog()!.textContent).toContain(t('duplicate_flow'));
+			expect(dialog()!.textContent).toContain(t('duplicate_flow_note'));
+			expect(nameInput().value).toBe('bo_webhook (copy)');
+			expect(document.querySelector(`label[for="${nameInput().id}"]`)?.textContent?.trim()).toBe(t('flow_name'));
+
+			dialogButton(t('cancel')).click();
+			await flushPromises();
+			expect(dialog()).toBeNull();
+			expect(calls(fetch)).toEqual([]);
+		},
+		SLOW,
+	);
+
+	test(
+		'duplicate: read the flow, one POST, the new row inactive, a notice with the name, still on the list',
+		async () => {
+			const { router } = await setup();
+			const id = useFlowsStore().flows.find((flow) => flow.name === 'bo_all_ops')!.id;
+			await openRowMenu('bo_all_ops');
+			await chooseMenu(t('duplicate_flow'));
+			await type('  My copy ');
+			await submit();
+
+			expect(calls(fetch).map((call) => call.split('?')[0])).toEqual([`GET /flows/${id}`, 'POST /flows', 'GET /flows']);
+			const [body] = bodies('POST', /^\/flows$/);
+			expect(body).toMatchObject({ name: 'My copy', status: 'inactive', trigger: 'manual' });
+			expect(body.operations.create).toHaveLength(15);
+			expect(dialog()).toBeNull();
+			expect(rowStatus('My copy')).toBe(t('inactive'));
+			expect(rowStatus('bo_all_ops')).toBe(t('active'));
+			expect(useNotices().queue.value).toMatchObject([{ title: t('duplicate_flow_success', { flow: 'My copy' }) }]);
+			expect(router.currentRoute.value.fullPath).toBe('/settings/flows');
+		},
+		SLOW,
+	);
+
+	test(
+		'an empty name cannot be sent; a refused copy keeps the dialog and the name',
+		async () => {
+			await setup({
+				'POST /flows': () => json({ errors: [{ message: 'Long', extensions: { code: 'VALUE_TOO_LONG' } }] }, 400),
+			});
+			vi.spyOn(console, 'error').mockImplementation(() => undefined);
+			vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+			const before = rowNames();
+			await openRowMenu('bo_webhook');
+			await chooseMenu(t('duplicate_flow'));
+			for (const value of ['', '   ']) {
+				await type(value);
+				expect(dialogButton(t('duplicate')).disabled).toBe(true);
+			}
+
+			await type('Too long');
+			await submit();
+			expect(useNotices().dialogs.value).toMatchObject([{ code: 'VALUE_TOO_LONG' }]);
+			expect(nameInput().value).toBe('Too long');
+			expect(rowNames()).toEqual(before);
+			vi.restoreAllMocks();
+		},
+		SLOW,
+	);
+
+	test(
+		'a translated name: the copy starts from the name on screen, a typed `$t:` name reads translated in the notice',
+		async () => {
+			await setup({}, { prepare: rename('bo_webhook', '$t:fl_low_stock') });
+			await loadStrings({ fl_low_stock: 'Low stock' });
+			await openRowMenu('Low stock');
+			await chooseMenu(t('duplicate_flow'));
+			expect(nameInput().value).toBe('Low stock (copy)');
+
+			await type('$t:fl_low_stock');
+			await submit();
+			expect(bodies('POST', /^\/flows$/)[0].name).toBe('$t:fl_low_stock');
+			expect(useNotices().queue.value.at(-1)!.title).toBe(t('duplicate_flow_success', { flow: 'Low stock' }));
+		},
+		SLOW,
+	);
+
+	test.each([
+		['directus_flows', false],
+		['directus_operations', false],
+		[null, true],
+	])(
+		'the entry needs the create permission of both collections (missing: %s)',
+		async (missing, enabled) => {
+			await setup(
+				{},
+				{
+					stores: () => {
+						(useUserStore().currentUser as { admin_access: boolean }).admin_access = false;
+						const full = { access: 'full', fields: ['*'] };
+						const access = (collection: string) => ({
+							read: full,
+							update: full,
+							...(collection === missing ? {} : { create: full }),
+						});
+						usePermissionsStore().permissions = {
+							directus_flows: access('directus_flows'),
+							directus_operations: access('directus_operations'),
+						} as never;
+					},
+				},
+			);
+			await openRowMenu('bo_webhook');
+			const entry = [...document.querySelectorAll('[role="menuitem"]')].find((el) =>
+				el.textContent?.includes(t('duplicate_flow')),
+			)!;
+			expect(entry.hasAttribute('data-disabled')).toBe(!enabled);
+		},
+		SLOW,
+	);
+});
+
+// Spec 045 US3 (D-251.1): `$t:<key>` names read as their translation on the list; what is written stays the stored name.
+describe('translated flow names (spec 045 US3)', () => {
+	const NAMES = { fl_low_stock: 'aa Low stock', fl_report: 'zz Report' };
+	const prepare = (snapshot: Snapshot) => {
+		rename('bo_webhook', '$t:fl_report')(snapshot);
+		rename('bo_schedule', '$t:fl_low_stock')(snapshot);
+	};
+
+	afterEach(() => {
+		(i18n.global.locale as unknown as { value: string }).value = 'en-US';
+	});
+
+	test(
+		'the name cell, its tooltip, the menu button and the delete dialog; sorted by the shown name both ways',
+		async () => {
+			await setup({}, { prepare });
+			await loadStrings(NAMES);
+
+			expect(rowNames()[0]).toBe('aa Low stock');
+			expect(rowNames().at(-1)).toBe('zz Report');
+			expect(document.querySelector('main [title="zz Report"]')).not.toBeNull();
+			expect(document.querySelector('main')!.innerHTML).not.toContain('$t:');
+
+			await openRowMenu('zz Report');
+			await chooseMenu(t('delete_flow'));
+			expect(dialog()!.textContent).toContain(t('flow_delete_confirm', { flow: 'zz Report' }));
+			dialogButton(t('cancel')).click();
+			await flushPromises();
+
+			const header = [...document.querySelectorAll<HTMLElement>('main thead th')].find((th) =>
+				th.textContent?.includes(t('name')),
+			)!;
+			(header.querySelector('button') ?? header).click();
+			await flushPromises();
+			expect(rowNames()[0]).toBe('zz Report');
+		},
+		SLOW,
+	);
+
+	test(
+		'the names follow the language; a status change sends only the status',
+		async () => {
+			await setup({}, { prepare });
+			await loadStrings(NAMES);
+			await loadStrings({ fl_low_stock: 'Sắp hết hàng', fl_report: 'Báo cáo' }, 'vi-VN');
+			(i18n.global.locale as unknown as { value: string }).value = 'vi-VN';
+			await flushPromises();
+			expect(rowNames()).toEqual(expect.arrayContaining(['Sắp hết hàng', 'Báo cáo']));
+
+			await openRowMenu('Báo cáo');
+			await chooseMenu(t('set_flow_inactive'));
+			expect(bodies('PATCH', /^\/flows\/[^/]+$/)).toEqual([{ status: 'inactive' }]);
+			expect(useFlowsStore().flows.map((flow) => flow.name)).toContain('$t:fl_report');
+		},
+		SLOW,
+	);
+});
+
 describe('FlowDrawer', () => {
 	test(
 		'create: defaults, trigger tab locked without a name, Next, options reset, POST /flows with every value, navigate',
@@ -325,6 +553,129 @@ describe('FlowDrawer', () => {
 		},
 		SLOW,
 	);
+
+	// Spec 045 US4 (D-251.2, FR-032, FR-033): the name is typed as before, or a translation key chosen or created.
+	describe('the name (spec 045 US4)', () => {
+		const withKeys = (snapshot: Snapshot) => rename('bo_webhook', '$t:fl_report')(snapshot);
+		const strings = ['fl_low_stock', 'fl_report'].map((key) => ({ language: 'en-US', key, value: key }));
+		const KEYS = { 'GET /translations': strings };
+		const drawer = () => [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].at(-1)!;
+		/** The control the label "Name" names: the text input, or the button of a chosen key. */
+		const nameControl = () => {
+			const label = [...drawer().querySelectorAll<HTMLElement>('label')].find((el) =>
+				el.textContent?.trim().startsWith(t('flow_name')),
+			)!;
+			return drawer().querySelector<HTMLInputElement | HTMLButtonElement>(`[aria-labelledby="${label.id}"]`)!;
+		};
+		const pick = async (key: string) => {
+			button(t('translations'))!.click();
+			await flushPromises();
+			[...document.querySelectorAll<HTMLElement>('.translation-key > button')]
+				.find((el) => el.textContent?.includes(key))!
+				.click();
+			await flushPromises();
+		};
+
+		test(
+			'a typed name, then none: the same body as before; Next and the trigger tab wait for a name',
+			async () => {
+				const { wrapper } = await setup({ ...KEYS, 'POST /flows': { id: 'f-new' } });
+				button(t('create_flow'))!.click();
+				await flushPromises();
+				const vm = wrapper.findComponent(FlowDrawer).vm as unknown as { values: Record<string, unknown> };
+				const input = nameControl();
+				expect(input.tagName).toBe('INPUT');
+
+				input.value = 'Typed';
+				input.dispatchEvent(new Event('input'));
+				await flushPromises();
+				expect(vm.values['name']).toBe('Typed');
+				expect(button(t('next'))!.disabled).toBe(false);
+
+				input.value = '';
+				input.dispatchEvent(new Event('input'));
+				await flushPromises();
+				expect(button(t('next'))!.disabled).toBe(true);
+				expect(document.querySelector('[role="tab"][data-disabled]')?.textContent).toContain(t('trigger_setup'));
+			},
+			SLOW,
+		);
+
+		test(
+			'a chosen key is stored as `$t:<key>` and the other values stay; the list shows the translation',
+			async () => {
+				const { wrapper } = await setup(KEYS);
+				await loadStrings({ fl_low_stock: 'Low stock' });
+				const flow = useFlowsStore().flows.find((f) => f.name === 'bo_schedule')!;
+				await openRowMenu('bo_schedule');
+				await chooseMenu(t('edit_flow'));
+				const vm = wrapper.findComponent(FlowDrawer).vm as unknown as { values: Record<string, unknown> };
+				vm.values['description'] = 'Kept';
+				await pick('fl_low_stock');
+				expect(nameControl().textContent?.trim()).toBe('fl_low_stock');
+
+				button(t('save'))!.click();
+				await flushPromises();
+				await flushPromises();
+				const [body] = bodies('PATCH', new RegExp(`^/flows/${flow.id}$`));
+				expect(Object.keys(body)).toEqual([
+					'name',
+					'icon',
+					'color',
+					'description',
+					'status',
+					'accountability',
+					'trigger',
+					'options',
+				]);
+				expect(body).toMatchObject({ name: '$t:fl_low_stock', description: 'Kept', trigger: 'schedule' });
+				expect(rowNames()).toContain('Low stock');
+			},
+			SLOW,
+		);
+
+		test(
+			'editing a translated flow shows the key, not the translation, and does not focus the button that clears it',
+			async () => {
+				await setup(KEYS, { prepare: withKeys });
+				await loadStrings({ fl_report: 'Report' });
+				await openRowMenu('Report');
+				await chooseMenu(t('edit_flow'));
+				expect(nameControl().tagName).toBe('BUTTON');
+				expect(nameControl().textContent?.trim()).toBe('fl_report');
+				expect(document.activeElement).not.toBe(nameControl());
+
+				// The button clears the name, so a click on its label must not press it.
+				document.getElementById(nameControl().getAttribute('aria-labelledby')!)!.click();
+				await flushPromises();
+				expect(nameControl().tagName).toBe('BUTTON');
+
+				button(t('save'))!.click();
+				await flushPromises();
+				await flushPromises();
+				expect(bodies('PATCH', /^\/flows\/[^/]+$/)[0].name).toBe('$t:fl_report');
+			},
+			SLOW,
+		);
+
+		test(
+			'a new key made from the field is chosen and the other values stay',
+			async () => {
+				const { wrapper } = await setup({ ...KEYS, 'POST /translations': {} });
+				button(t('create_flow'))!.click();
+				await flushPromises();
+				const flowDrawer = wrapper.findComponent(FlowDrawer);
+				const vm = flowDrawer.vm as unknown as { values: Record<string, unknown> };
+				vm.values['description'] = 'Kept';
+				flowDrawer.findComponent(DrawerItem).vm.$emit('input', { language: 'en-US', key: 'fl_new', value: 'New name' });
+				for (let i = 0; i < 4; i++) await flushPromises();
+
+				expect(bodies('POST', /^\/translations$/)).toEqual([{ language: 'en-US', key: 'fl_new', value: 'New name' }]);
+				expect(vm.values).toMatchObject({ name: '$t:fl_new', description: 'Kept' });
+			},
+			SLOW,
+		);
+	});
 
 	test(
 		'a save error opens the error dialog and keeps the drawer open with its values',
