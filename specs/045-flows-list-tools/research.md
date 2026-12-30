@@ -318,4 +318,6 @@ tới thao tác đã mất mà câu trả lời vẫn đủ.
 sao vẫn được tạo và trang báo tên nó.
 
 **E2E (T057, T058)**: `settings-flows-overview.spec.ts` 18 test xanh ở máy với API Backoffice (1280 và 768 px) và API Directus (1280
-px); `settings-flows-cross-use.spec.ts` 7/7. Cấu hình `cors`, Firefox và WebKit chạy ở CI.
+px); `settings-flows-cross-use.spec.ts` 7/7. CI 52812431734 xanh: cả 18 test ở ba cấu hình (`proxy-api`, `proxy-directus`, `cors`),
+trên Chromium. Firefox và WebKit không chạy file này: `playwright.config.ts` chỉ cho Chromium chạy các spec `settings-*` ngoài nhóm
+chính (016), nên phần của 045 chưa được kiểm trên hai trình duyệt đó.

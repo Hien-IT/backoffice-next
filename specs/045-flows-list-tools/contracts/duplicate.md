@@ -60,7 +60,7 @@ Request 1 hoặc 2 lỗi thì không gửi request sau.
 | `POST` bị từ chối | Như trên; DB không còn gì (transaction) |
 | Không nhận được câu trả lời của `POST` | Như trên; bản sao có thể đã tạo xong, đầy đủ và đang tắt; danh sách cho thấy nó ở lần nạp sau |
 | Bấm hai lần, Enter khi đang chạy | Lần thứ hai không gửi gì |
-| Hủy hoặc Esc khi request 1 chưa trả lời | Không gửi `POST`, không báo gì |
+| Hủy hoặc Esc khi request 1 chưa trả lời | Không gửi `POST`; chỉ có hộp lỗi khi request 1 lỗi |
 | Hủy hoặc Esc khi `POST` đã gửi | Bản sao vẫn được tạo (đầy đủ, đang tắt); danh sách nạp lại và có lời báo; hộp thoại mở cho flow khác trong lúc đó không bị đóng |
 
 ## 4. Giao diện của composable

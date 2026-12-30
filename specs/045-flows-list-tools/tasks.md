@@ -433,12 +433,12 @@ Phase 1, 2, 3: nhân bản flow dùng được trọn vẹn. Đây là điểm d
 - [X] T056 Không ghi gì khi người dùng bấm Hủy hoặc nhấn Esc trong lúc nhân bản chưa gửi `POST /flows`, ở
       `apps/web/src/modules/settings/routes/flows/use-duplicate.ts` và `FlowsOverviewRoute.vue` per US1/AC8 (partial). Hiện bấm Hủy
       khi đang đọc flow gốc thì hộp thoại đóng mà bản sao vẫn được tạo. Unit ở `use-duplicate.test.ts` và `flows.test.ts`.
-- [ ] T057 [P] Thêm vào `apps/web-e2e/src/settings-flows-overview.spec.ts` các kịch bản chưa có E2E, chạy ở ba cấu hình per SC-008
+- [X] T057 [P] Thêm vào `apps/web-e2e/src/settings-flows-overview.spec.ts` các kịch bản chưa có E2E, chạy ở ba cấu hình per SC-008
       (partial): US1/AC6 (tên rỗng, chỉ có khoảng trắng), US1/AC8 (Hủy và Esc: không ghi, focus về nút menu); US2/AC2 (từ khóa
       chỉ khớp mô tả), US2/AC5 (từ khóa, bộ lọc đổi thì bỏ chọn, hai nút hàng loạt biến mất), US2/AC6 (sắp xếp giữ từ khóa),
       US2/AC7 (chọn tất cả khi đang lọc rồi tắt: chỉ các flow đang hiện đổi), US2/AC8 (rời trang rồi quay lại), US2/AC10 (nút bộ
       lọc hiện số 2), US2/AC12 (từ khóa và bộ lọc cùng lúc).
-- [ ] T058 Thêm vào `apps/web-e2e/src/settings-flows-overview.spec.ts` các kịch bản chưa có E2E, chạy ở ba cấu hình per SC-008
+- [X] T058 Thêm vào `apps/web-e2e/src/settings-flows-overview.spec.ts` các kịch bản chưa có E2E, chạy ở ba cấu hình per SC-008
       (partial): US3/AC3 (sắp xếp và tìm theo tên đã dịch), US3/AC5 (nhân bản bằng tiếng Việt: tên điền sẵn là bản dịch kèm
       " (copy)"), US4/AC3 (tạo khóa mới từ ô tên: khóa được chọn, giá trị khác của drawer không mất). Dùng admin riêng của test
       khi đổi ngôn ngữ.
