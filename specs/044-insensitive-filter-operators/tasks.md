@@ -507,3 +507,15 @@ commit: lượt 1 chỉ commit khi US3 phần API xong, vì trước đó rule l
 - [X] T069 [P] Ghi comment nguồn `from DR 12 PR 28350` ở hai chỗ còn thiếu: ba toán tử trong danh sách ô chữ của
       `sf/InputGroup.vue` và ba nhánh của `fu/joi-to-error-extensions.ts`; theo plan: Constitution Check I, research R14
       (partial)
+
+## Phase 14: Convergence
+
+- [X] T070 Chạy khối 044 của `parity/permissions/backoffice-permissions.test.ts` trên CockroachDB (env parity trên máy, vì job
+      nightly của DB này dừng ở bước dựng env) và ghi kết quả vào `S/research.md` R3; khác spec thì dừng và báo; theo plan:
+      Constitution Check V, T068 (partial)
+- [X] T071 Đo hai chỗ còn thiếu trên MSSQL: bước Condition của flow, và rule của quyền import, export có ba toán tử. Test ở đó
+      dừng vì lỗi phía Directus (webhook trả 403, `POST /shares` trả 400), nên gửi request trực tiếp tới Backoffice như T068 đã
+      làm với GraphQL trên Oracle. Ghi vào `S/research.md` R3; chỗ nào Backoffice cũng không chạy được thì ghi lý do; khác spec
+      thì dừng và báo; theo plan: Constitution Check V, T068 (partial)
+      Xong 2026-12-30: đúng spec ở cả hai chỗ. Lỗi 403 và 400 đến từ helper của test (id chữ thường, MSSQL lưu uuid chữ hoa),
+      không phải từ Directus như câu trên ghi (R3).

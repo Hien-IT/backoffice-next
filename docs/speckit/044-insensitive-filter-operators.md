@@ -2,7 +2,7 @@
 
 > Thuộc mục 6 của [SPECKIT-GUIDE.md](../../SPECKIT-GUIDE.md). "Mục N" trong file này là mục N của file đó.
 
-Trạng thái: soạn 2026-12-29; specify đến analyze xong 2026-12-30, xong hai lượt 2026-12-30 (CI 52635226523), còn `/speckit.converge`. Nguồn: rà Directus 12.0.0–12.8.0 ngày 2026-12-29, chủ dự án chọn làm
+Trạng thái: soạn 2026-12-29; specify đến analyze xong 2026-12-30, xong hai lượt 2026-12-30 (CI 52635226523), converge xong cùng ngày (T067 đến T071). Nguồn: rà Directus 12.0.0–12.8.0 ngày 2026-12-29, chủ dự án chọn làm
 (đề xuất số 1 của lần rà đó). Nguồn tham khảo: Directus 12 PR 28350; được đọc và chép code
 của PR này (chủ dự án 2026-12-30, thay quy định "không chép code" lúc soạn; cách làm ở mục "Dùng code của Directus 12"). Mọi điểm ngoài phạm vi ở dưới là đề xuất của Claude; năm câu ở bảng "Câu hỏi chủ
 dự án" cần trả lời trước hoặc trong `/speckit.clarify`. Phần "Ghi chú" là đọc code của repo cùng ngày, chưa chạy thử.
