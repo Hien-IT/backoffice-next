@@ -9,8 +9,8 @@
 | `utils/filter-items.test.ts` (mới) | bảng quy tắc R5: từng toán tử với null, chuỗi rỗng, chữ có dấu, `%`, `_`, `\`; số ở dạng chuỗi; ba kiểu ngày giờ; tám hàm ngày giờ theo UTC khi máy ở múi giờ khác; nhóm AND, OR lồng nhau; điều kiện chưa có giá trị bị bỏ qua, kể cả trong OR; uuid viết hoa; chữ `null`; toán tử lạ ném lỗi |
 | cùng file | mọi toán tử `filterOperatorsForType` trả cho các kiểu của R6 đều có trong bảng |
 | `modules/settings/routes/flows/search-flows.test.ts` (mới) | không phân biệt hoa thường, dấu, `đ`; nhiều từ ở hai cột khác nhau; mô tả null; từ khóa chỉ có khoảng trắng; ký tự `%`, `*`, `(` |
-| `modules/settings/routes/flows/use-duplicate.test.ts` (mới) | `duplicateBody`: trường, thứ tự con trước cha, nối trỏ trong bản sao, `operation`, thao tác rời, flow rỗng, "Trigger Flow" tới flow khác và tới chính nó, cột lạ không được gửi, id là UUID v4; nối tới thao tác thiếu thì ném lỗi; `operation` trỏ tới thao tác mất thì null |
-| cùng file | đúng hai request theo thứ tự; `GET` lỗi thì không `POST`; `POST` lỗi thì hộp lỗi và không gọi `onSuccess`; bấm hai lần chỉ một `POST`; tên được cắt khoảng trắng |
+| `modules/settings/routes/flows/use-duplicate.test.ts` (mới) | `duplicateBody`: trường, thứ tự con trước cha, nối trỏ trong bản sao, `operation`, thao tác rời, flow rỗng, "Trigger Flow" tới flow khác và tới chính nó, cột lạ không được gửi, id là UUID v4; nối tới thao tác thiếu thì ném lỗi; `operation` trỏ tới thao tác mất thì null; câu trả lời thiếu thao tác thì không `POST` |
+| cùng file | đúng hai request theo thứ tự; `GET` lỗi thì không `POST`; `POST` lỗi thì hộp lỗi và không gọi `onSuccess`; bấm hai lần chỉ một `POST`; tên được cắt khoảng trắng; hủy khi đang đọc thì không `POST` |
 | `modules/settings/routes/flows/flows.test.ts` (sửa) | menu bốn mục; mục nhân bản bị tắt khi thiếu một trong hai quyền; tên điền sẵn với tên thường và `$t:`; nút tắt khi tên rỗng; lỗi giữ hộp thoại và tên; lời báo, kể cả khi gõ tên `$t:<khóa>` |
 | cùng file | tìm kiếm và bộ lọc: đúng dòng, không request; hai trạng thái rỗng; nút xóa; bỏ chọn khi từ khóa, bộ lọc đổi; tắt flow đang chọn trong lúc lọc "đang bật" thì nút hàng loạt không tính dòng đó; sắp xếp theo tên hiển thị; mở lại trang thì trống |
 | cùng file | drawer: gõ tên thường gửi body như trước; chọn khóa gửi `$t:<khóa>`; mở sửa flow `$t:` thấy khóa, focus không nằm ở nút khóa |
@@ -43,6 +43,9 @@
 4. Tên `$t:` với chuỗi dịch hai ngôn ngữ, ở danh sách, trang flow, nút flow tay và lời báo; đổi ngôn ngữ bằng nút của D-242 rồi
    trả lại `en-US` khi xong.
 5. Ô tên trong drawer: chọn khóa, lưu, đọc lại `name` qua API.
+8. Kịch bản thêm sau converge (SC-008): tên rỗng, Hủy và Esc, hủy khi đang đọc; tìm theo mô tả, sắp xếp khi có từ khóa, từ khóa
+   cùng bộ lọc, số trên nút, rời trang rồi quay lại; bỏ chọn, chọn tất cả rồi tắt; sắp xếp, tìm và nhân bản theo tên đã dịch;
+   tạo khóa mới từ ô tên.
 
 `src/settings-flows-cross-use.spec.ts` (sửa), chỉ `proxy-api`:
 

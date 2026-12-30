@@ -201,7 +201,6 @@ const { duplicating, duplicate } = useDuplicate({
 	source: duplicateSource,
 	name: duplicateName,
 	onSuccess: async (name) => {
-		duplicateSource.value = null;
 		await flowsStore.hydrate();
 		notify({ title: t('duplicate_flow_success', { flow: flowName(name) }), type: 'success' });
 	},
@@ -209,7 +208,8 @@ const { duplicating, duplicate } = useDuplicate({
 
 function openDuplicate(flow: FlowRaw) {
 	duplicateName.value = `${flow.name} (copy)`;
-	duplicateSource.value = flow;
+	// A new object each time, so a copy cancelled before does not go on in this dialog.
+	duplicateSource.value = { ...flow };
 }
 
 const duplicateOpen = computed({

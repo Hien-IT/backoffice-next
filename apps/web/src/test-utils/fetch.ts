@@ -661,6 +661,16 @@ export function mockFixtureApi(
 		for (const [key, sub] of groups) {
 			const [name, scope] = key.split(':') as [string, string | undefined];
 			const real = alias[name] ?? name;
+
+			// The count of a to-many field, which both APIs answer as `<field>_count`.
+			const counted = /^count\((\w+)\)$/.exec(real)?.[1];
+
+			if (counted) {
+				checkField(collection, counted);
+				out[`${counted}_count`] = (row[counted] ?? []).length;
+				continue;
+			}
+
 			checkField(collection, real);
 			if (!(real in row)) continue;
 

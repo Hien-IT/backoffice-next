@@ -373,6 +373,36 @@ describe('duplicate a flow (spec 045 US1)', () => {
 		SLOW,
 	);
 
+	test(
+		'Cancel while the flow is read: the dialog closes and nothing is written (US1/AC8)',
+		async () => {
+			let give!: () => void;
+			const gate = new Promise<void>((resolve) => (give = resolve));
+			await setup();
+			const answered = globalThis.fetch;
+			vi.stubGlobal('fetch', async (...args: Parameters<typeof globalThis.fetch>) => {
+				await gate;
+				return answered(...args);
+			});
+			await openRowMenu('bo_webhook');
+			await chooseMenu(t('duplicate_flow'));
+			await submit();
+			dialogButton(t('cancel')).click();
+			await flushPromises();
+			expect(dialog()).toBeNull();
+
+			// Opened again for the same flow before the answer comes.
+			await openRowMenu('bo_webhook');
+			await chooseMenu(t('duplicate_flow'));
+			give();
+			for (let i = 0; i < 8; i++) await flushPromises();
+			expect(calls(fetch).filter((call) => call.startsWith('POST'))).toEqual([]);
+			expect(dialog()).not.toBeNull();
+			expect(nameInput().value).toBe('bo_webhook (copy)');
+		},
+		SLOW,
+	);
+
 	test.each([
 		['directus_flows', false],
 		['directus_operations', false],

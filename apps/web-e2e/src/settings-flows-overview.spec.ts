@@ -4,7 +4,7 @@
 // a save error keeps the drawer open. Every flow a test creates is named `${DATA_PREFIX}-overview-<n>` and deleted
 // after the file. The flow page is the 012 frame until wave 2, so after "Finish Setup" only the URL is checked (O1).
 // Spec 045 (US1, US3, US4): a copy of bo_all_ops compared with it through the API, a refused copy, a `$t:<key>` name in
-// both languages, and a key chosen in the drawer. Spec 045 US2: keyword and filter on the page; the cases of
+// both languages, and a key chosen or made in the drawer. Spec 045 US2: keyword and filter on the page; the cases of
 // tests/fixtures/flow-filter/cases.json are the ones of filter-items.test.ts and are sent here to the API that runs.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -248,6 +248,118 @@ test('a refused copy: the API error, the dialog with the name, no flow or operat
 	expect(await counts()).toEqual(before);
 });
 
+test('the duplicate dialog: no copy without a name; Cancel and Escape write nothing, the focus goes back (045 US1/AC6, AC8)', async ({
+	page,
+}) => {
+	const name = tempFlowName('overview', 'cancel');
+	await createTempFlow(api, name);
+	await openFlows(page);
+	const before = await counts();
+	const menu = page.getByRole('button', { name: `Options for ${name}`, exact: true });
+	const submit = page.getByRole('button', { name: 'Duplicate', exact: true });
+	const input = drawer(page).getByRole('textbox', { name: 'Name' });
+	const open = async () => {
+		await menu.press('Enter');
+		await page.getByRole('menuitem', { name: 'Duplicate Flow' }).press('Enter');
+		await expect(input).toBeFocused();
+	};
+
+	await open();
+	for (const empty of ['', '   ']) {
+		await input.fill(empty);
+		await expect(submit).toBeDisabled();
+		await input.press('Enter');
+		await expect(input).toBeVisible();
+	}
+	await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+	await expect(drawer(page)).toHaveCount(0);
+	await expect(menu).toBeFocused();
+
+	await open();
+	await page.keyboard.press('Escape');
+	await expect(drawer(page)).toHaveCount(0);
+	await expect(menu).toBeFocused();
+
+	// Cancel while the flow is still being read.
+	const posts: string[] = [];
+	page.on('request', (request) => {
+		if (request.method() === 'POST' && /\/flows$/.test(new URL(request.url()).pathname)) posts.push(request.url());
+	});
+	let answer!: () => void;
+	const held = new Promise<void>((resolve) => (answer = resolve));
+	const reading = /\/flows\/[0-9a-f-]{36}\?/;
+	await page.route(reading, async (route) => {
+		await held;
+		await route.continue();
+	});
+	await open();
+	const asked = page.waitForRequest(reading);
+	const read = page.waitForResponse(reading);
+	await submit.click();
+	await asked;
+	await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+	await expect(drawer(page)).toHaveCount(0);
+	answer();
+	await (await read).finished();
+	// The page goes on working, so a copy that was still sent would show by now.
+	await open();
+	await page.keyboard.press('Escape');
+	await expect(menu).toBeFocused();
+	expect(posts).toEqual([]);
+	expect(await counts()).toEqual(before);
+});
+
+test('translated names: sorted and found by the shown name; the copy starts from it, in Vietnamese (045 US3/AC3, AC5)', async ({
+	page,
+}) => {
+	const key = `${DATA_PREFIX}_flow_sort`.replaceAll('-', '_');
+	// Only the texts have it, so the keyword finds the first flow by its translation, never by its key.
+	const mark = `mark${Date.now().toString(36)}`;
+	const fixtures = new Fixtures(api);
+	const strings = await api.call<{ id: string }[]>('POST', '/translations?fields=id', {
+		data: [
+			{ language: 'en-US', key, value: `Alpha ${mark}` },
+			{ language: 'vi-VN', key, value: `Ưu tiên ${mark}` },
+		],
+	});
+	const flows = [await createTempFlow(api, `$t:${key}`), await createTempFlow(api, `Middle ${mark}`)];
+	const names = async () =>
+		(await page.locator('main tbody tr td:nth-child(4)').allInnerTexts()).map((name) => name.trim());
+	const find = async () => {
+		await page.goto('/admin/settings/flows');
+		await page.locator('main .search-input .icon-search').click();
+		await page.locator('main .search-input input').fill(mark);
+	};
+
+	try {
+		const user = await fixtures.user('flow-sort', {
+			role: await fixtures.role('flow sort', { admin: true }),
+			language: 'en-US',
+		});
+		await page.goto('/admin/login');
+		await login(page, user);
+		await expect(page).not.toHaveURL(/\/login/);
+
+		await find();
+		await expect.poll(names).toEqual([`Alpha ${mark}`, `Middle ${mark}`]);
+		await page.getByRole('columnheader', { name: 'Name' }).getByRole('button').click();
+		await expect.poll(names).toEqual([`Middle ${mark}`, `Alpha ${mark}`]);
+
+		await api.call('PATCH', `/users/${user.id}`, { data: { language: 'vi-VN' } });
+		await api.call('POST', '/utils/cache/clear');
+		await find();
+		await expect.poll(names).toEqual([`Middle ${mark}`, `Ưu tiên ${mark}`]);
+
+		await page.locator('main tbody tr', { hasText: 'Ưu tiên' }).locator('.ctx-toggle').click();
+		await page.getByRole('menuitem', { name: 'Nhân bản flow' }).click();
+		await expect(drawer(page).getByRole('textbox')).toHaveValue(`Ưu tiên ${mark} (copy)`);
+	} finally {
+		await api.call('DELETE', '/flows', { data: flows });
+		await api.call('DELETE', '/translations', { data: strings.map(({ id }) => id) });
+		await fixtures.cleanup();
+	}
+});
+
 test('a translated name: the list, the flow page, the run button and its notice in both languages (045 US3)', async ({
 	page,
 }) => {
@@ -343,6 +455,43 @@ test('the name in the drawer: a translation key is chosen and stored as `$t:<key
 	}
 });
 
+test('the name in the drawer: a new key made there is chosen and the other values stay (045 US4/AC3)', async ({
+	page,
+}) => {
+	const name = tempFlowName('overview', 'new-key');
+	const key = name.replaceAll('-', '_');
+	const id = await createTempFlow(api, name);
+	const drop = () =>
+		api
+			.call('DELETE', '/translations', { data: { query: { filter: { key: { _eq: key } }, limit: -1 } } })
+			.catch(() => undefined);
+	await drop();
+
+	try {
+		await openFlows(page);
+		await rowMenu(page, name, 'Edit Flow');
+		await drawer(page).getByRole('textbox', { name: 'Description' }).fill('Kept while the key is made');
+		await drawer(page).getByRole('button', { name: 'Translations' }).click();
+		await page.getByRole('button', { name: 'New Custom Translation' }).click();
+
+		// The form starts with the typed name as the text and a key made from it.
+		const form = page.getByRole('dialog').last();
+		await expect(form.locator('[data-field="value"]').getByRole('textbox')).toHaveValue(name);
+		await form.locator('[data-field="key"]').getByRole('textbox').fill(key);
+		await form.getByRole('button', { name: 'Save', exact: true }).click();
+
+		await expect(page.locator('#flow-drawer-name')).toHaveText(key);
+		await expect(drawer(page).getByRole('textbox', { name: 'Description' })).toHaveValue('Kept while the key is made');
+		await page.getByRole('button', { name: 'Save', exact: true }).click();
+		await expect(drawer(page)).toHaveCount(0);
+		await expect(flowRow(page, name)).toBeVisible();
+		expect(await wholeFlow(id)).toMatchObject({ name: `$t:${key}`, description: 'Kept while the key is made' });
+	} finally {
+		await api.call('DELETE', `/flows/${id}`);
+		await drop();
+	}
+});
+
 /* ---------------------------------------------------------------- spec 045 US2: keyword and filter */
 
 test.describe('keyword and filter (045 US2)', () => {
@@ -376,6 +525,14 @@ test.describe('keyword and filter (045 US2)', () => {
 		return names.filter((name) => cells.some((cell) => cell.trim() === name));
 	};
 	const main = (page: Page) => page.getByRole('main');
+	const add = async (page: Page, field: string) => {
+		await page.getByRole('button', { name: 'Add Filter' }).click();
+		await page.getByRole('treeitem', { name: field, exact: true }).click();
+	};
+	const choose = async (page: Page, value: string) => {
+		await page.getByRole('button', { name: 'Select...' }).click();
+		await page.getByRole('menuitem', { name: value, exact: true }).click();
+	};
 	const expectedOf = (filter: unknown) =>
 		cases.find((entry) => JSON.stringify(entry.filter) === JSON.stringify(filter))!.expected;
 
@@ -436,14 +593,6 @@ test.describe('keyword and filter (045 US2)', () => {
 	test('the filter: choices of Status and Trigger, "Equals (insensitive)" on the name, an empty description', async ({
 		page,
 	}) => {
-		const add = async (field: string) => {
-			await page.getByRole('button', { name: 'Add Filter' }).click();
-			await page.getByRole('treeitem', { name: field, exact: true }).click();
-		};
-		const choose = async (value: string) => {
-			await page.getByRole('button', { name: 'Select...' }).click();
-			await page.getByRole('menuitem', { name: value, exact: true }).click();
-		};
 		const operator = async (name: string) => {
 			await page.locator('.comparator').click();
 			await page.getByRole('menuitem', { name, exact: true }).click();
@@ -456,25 +605,123 @@ test.describe('keyword and filter (045 US2)', () => {
 
 		await openFlows(page);
 		await open();
-		await add('Status');
+		await add(page, 'Status');
 		// A rule without a value does not empty the table.
 		expect(await shown(page)).toEqual(names);
-		await choose('Active');
-		await add('Trigger');
-		await choose('Webhook');
+		await choose(page, 'Active');
+		await add(page, 'Trigger');
+		await choose(page, 'Webhook');
 		const both = { _and: [{ status: { _eq: 'active' } }, { trigger: { _eq: 'webhook' } }] };
 		await expect.poll(() => shown(page)).toEqual(expectedOf(both));
 
 		await open();
-		await add('Name');
+		await add(page, 'Name');
 		await operator('Equals (insensitive)');
 		await page.getByRole('textbox', { name: 'Value' }).fill('low stock alert');
 		await expect.poll(() => shown(page)).toEqual(expectedOf({ name: { _ieq: 'low stock alert' } }));
 
 		await open();
-		await add('Description');
+		await add(page, 'Description');
 		await operator('Is empty');
 		await expect.poll(() => shown(page)).toEqual(expectedOf({ description: { _empty: true } }));
+	});
+
+	test('keyword and filter together: the description, the number on the button, the sort, a page left and opened again', async ({
+		page,
+	}) => {
+		await openFlows(page);
+		await expect.poll(() => shown(page)).toEqual(names);
+		const filter = main(page).getByRole('button', { name: 'Filter', exact: true });
+		const box = main(page).getByRole('searchbox', { name: 'Search Flow...' });
+		await main(page).getByRole('button', { name: 'Search', exact: true }).click();
+
+		// AC2: only the description of the first flow has these words.
+		await box.fill('ton kho');
+		await expect.poll(() => shown(page)).toEqual(['Báo cáo tuần']);
+
+		// AC6: the sort works on the rows shown and keeps the keyword.
+		await box.fill('alert');
+		const rows = async () =>
+			(await page.locator('main tbody tr td:nth-child(4)').allInnerTexts())
+				.map((name) => name.trim())
+				.filter((name) => names.includes(name));
+		await expect.poll(rows).toEqual(['Low stock alert', 'low stock ALERT']);
+		await main(page).getByRole('columnheader', { name: 'Name' }).getByRole('button').click();
+		await expect.poll(rows).toEqual(['low stock ALERT', 'Low stock alert']);
+		await expect(box).toHaveValue('alert');
+
+		// AC12, AC10: both must match; the closed filter shows its two rules.
+		await filter.click();
+		await add(page, 'Status');
+		await choose(page, 'Inactive');
+		await expect.poll(rows).toEqual(['low stock ALERT']);
+		await add(page, 'Trigger');
+		await choose(page, 'Event Hook');
+		await expect.poll(rows).toEqual(['low stock ALERT']);
+		await page.keyboard.press('Escape');
+		await expect(filter).toContainText('2');
+
+		// AC8: another page and back, without a reload.
+		await (await moduleNavigation(page)).getByRole('link', { name: 'Translations', exact: true }).click();
+		await expect(page).toHaveURL(/\/settings\/translations$/);
+		await (await moduleNavigation(page)).getByRole('link', { name: 'Flows', exact: true }).click();
+		await expect(page).toHaveURL(/\/settings\/flows$/);
+		await expect.poll(() => shown(page)).toEqual(names);
+		await expect(page.locator('main .search-input input')).toHaveValue('');
+		await expect(page.locator('main .search-input .icon-filter')).not.toContainText(/\d/);
+	});
+
+	test('the selection: another keyword or filter clears it; "select all" and the batch button take the shown rows only', async ({
+		page,
+	}) => {
+		const buttons = page.getByRole('button', { name: /^Set Flows to/ });
+		const checked = main(page).locator('tbody [role="checkbox"][aria-checked="true"]');
+		const select = (name: string) =>
+			page
+				.locator('main tbody tr', { has: page.getByText(name, { exact: true }) })
+				.getByRole('checkbox')
+				.click();
+		const statuses = async () =>
+			Object.fromEntries(
+				(await api.call<{ name: string; status: string }[]>('GET', '/flows?fields=name,status&limit=-1&sort=name')).map(
+					({ name, status }) => [name, status],
+				),
+			);
+		await openFlows(page);
+		await expect.poll(() => shown(page)).toEqual(names);
+
+		// AC5
+		await main(page).getByRole('button', { name: 'Search', exact: true }).click();
+		const box = main(page).getByRole('searchbox', { name: 'Search Flow...' });
+		for (const name of ['Low stock alert', 'low stock ALERT', '100%_done']) await select(name);
+		await expect(checked).toHaveCount(3);
+		await expect(buttons).toHaveCount(2);
+		await box.fill('alert');
+		await expect(checked).toHaveCount(0);
+		await expect(buttons).toHaveCount(0);
+
+		await select('Low stock alert');
+		await expect(buttons).toHaveCount(1);
+		await main(page).getByRole('button', { name: 'Filter', exact: true }).click();
+		await add(page, 'Status');
+		await expect(checked).toHaveCount(0);
+		await expect(buttons).toHaveCount(0);
+		await page.keyboard.press('Escape');
+
+		// AC7: two flows are shown, one of them active; every other flow keeps its status.
+		const before = await statuses();
+		expect(before['Low stock alert']).toBe('active');
+		await main(page).locator('thead').getByRole('checkbox').click();
+		await expect(checked).toHaveCount(2);
+
+		try {
+			await page.getByRole('button', { name: 'Set Flows to Inactive' }).click();
+			await expect.poll(async () => (await statuses())['Low stock alert']).toBe('inactive');
+			expect(await statuses()).toEqual({ ...before, 'Low stock alert': 'inactive' });
+		} finally {
+			const { id } = flows.find(({ name }) => name === 'Low stock alert')!;
+			await api.call('PATCH', `/flows/${id}`, { data: { status: 'active' } });
+		}
 	});
 });
 

@@ -299,3 +299,23 @@ thấy dòng mới: 188 ms (1280 px) và 134 ms (360 px); đây là thời gian 
 **Test có sẵn không ổn định trên máy này**: `content-filter-field-compare.spec.ts` "the field picker with the keyboard only" (028)
 đỏ xen kẽ trên bản build production với API chạy giả lập amd64: 5/6 lần ở `4b1a4a6d` (chưa có bộ lọc của lượt 2), 3/6 lần ở bản
 này; xanh trên API SQLite chạy trực tiếp (12/12 lần). Không do 045; chưa tìm nguyên nhân.
+
+## Phase 11: sau `/speckit.converge` (2026-12-31)
+
+**Đọc đủ thao tác (T055)**. Đo ở hai API trên Postgres với `QUERY_LIMIT_MAX=5`, `GET /flows/<id>` có `deep.operations._limit=-1`:
+
+| Flow có | Directus 11.17.4: đọc được, `operations_count` | Backoffice |
+|---------|-----------------------------------------------|------------|
+| 8 thao tác | 5, `"8"` | 5, `"8"` |
+| 5 thao tác | 5, `"5"` | 5, `"5"` |
+| 0 thao tác | 0, `"0"` | 0, `"0"` |
+
+`_limit: -1` thành giá trị của `QUERY_LIMIT_MAX`, còn `count(operations)` là tổng thật. **Quyết định**: thêm `count(operations)` vào
+request đọc và so với số thao tác nhận được; khác nhau thì báo lỗi, không ghi. Không so `flow.operation` với danh sách: nó có thể trỏ
+tới thao tác đã mất mà câu trả lời vẫn đủ.
+
+**Hủy khi đang nhân bản (T056)**. Kiểm lại hộp thoại sau khi đọc xong, trước khi ghi. Khi `POST` đã gửi thì không rút lại được, nên bản
+sao vẫn được tạo và trang báo tên nó.
+
+**E2E (T057, T058)**: `settings-flows-overview.spec.ts` 18 test xanh ở máy với API Backoffice (1280 và 768 px) và API Directus (1280
+px); `settings-flows-cross-use.spec.ts` 7/7. Cấu hình `cors`, Firefox và WebKit chạy ở CI.

@@ -59,6 +59,12 @@ const flow = (extra: Row = {}): FlowRaw =>
 		...extra,
 	}) as unknown as FlowRaw;
 
+/** The flow as `GET /flows/<id>` answers it; Postgres gives a count as text. */
+const answer = (extra: Row = {}, count?: number) => {
+	const row = flow(extra);
+	return { ...row, operations_count: String(count ?? row.operations.length) };
+};
+
 const created = (body: Record<string, any>): Row[] => body['operations'].create;
 const byKey = (body: Record<string, any>, id: string) => created(body).find((o) => o['key'] === `key_${id}`)!;
 
@@ -153,7 +159,10 @@ describe('useDuplicate', () => {
 
 	test('reads the flow with every operation, then one POST with the trimmed name', async () => {
 		const operations = Array.from({ length: 150 }, (_, i) => operation(`o${i}`));
-		const fetch = mockApi({ 'GET /flows/flow-1': flow({ operations, operation: 'o0' }), 'POST /flows': { id: 'new' } });
+		const fetch = mockApi({
+			'GET /flows/flow-1': answer({ operations, operation: 'o0' }),
+			'POST /flows': { id: 'new' },
+		});
 		const onSuccess = vi.fn();
 		const { duplicate, duplicating } = useDuplicate({ source: ref({ id: 'flow-1' }), name: ref('  Copy '), onSuccess });
 
@@ -163,7 +172,7 @@ describe('useDuplicate', () => {
 
 		// Without `deep` both APIs answer 100 operations (research R2).
 		expect(calls(fetch)).toEqual([
-			'GET /flows/flow-1?fields=*,operations.*&deep={"operations":{"_limit":-1}}',
+			'GET /flows/flow-1?fields=*,operations.*,count(operations)&deep={"operations":{"_limit":-1}}',
 			'POST /flows?fields=id',
 		]);
 		expect(bodies(fetch)[0]).toMatchObject({ name: 'Copy', status: 'inactive' });
@@ -184,9 +193,85 @@ describe('useDuplicate', () => {
 		expect(onSuccess).not.toHaveBeenCalled();
 	});
 
+	// `QUERY_LIMIT_MAX` cuts the operations also with `_limit: -1`, at both APIs (research, Phase 11).
+	test.each([
+		['the first operation and a parent', [operation('b', { resolve: 'd' }), operation('d')]],
+		['an operation without links', flow().operations.slice(0, 4)],
+		['the target of a link', flow().operations.slice(0, 1)],
+		['every operation', []],
+	])('the answer lacks %s: the error dialog, no POST', async (_name, operations) => {
+		const fetch = mockApi({ 'GET /flows/flow-1': answer({ operations }, 5), 'POST /flows': { id: 'new' } });
+		const onSuccess = vi.fn();
+		await useDuplicate({ source: ref({ id: 'flow-1' }), name: ref('Copy'), onSuccess }).duplicate();
+
+		expect(calls(fetch)).toHaveLength(1);
+		expect(useNotices().dialogs.value).toHaveLength(1);
+		expect(onSuccess).not.toHaveBeenCalled();
+	});
+
+	test('a whole answer is copied, also with a first operation that is gone or without operations', async () => {
+		for (const extra of [{ operation: 'gone' }, { operations: [], operation: null }]) {
+			const fetch = mockApi({ 'GET /flows/flow-1': answer(extra), 'POST /flows': { id: 'new' } });
+			await useDuplicate({ source: ref({ id: 'flow-1' }), name: ref('Copy'), onSuccess: vi.fn() }).duplicate();
+			expect(bodies(fetch)).toMatchObject([{ operation: null }]);
+		}
+	});
+
+	// US1/AC8: the dialog is closed (the page sets the source to null), also when it is opened again for the same flow.
+	test.each([
+		['closed', null],
+		['closed and opened again', { id: 'flow-1' }],
+	])('the dialog is %s while the flow is read: nothing is written', async (_name, next) => {
+		let give!: (response: Response) => void;
+		const fetch = mockApi({
+			'GET /flows/flow-1': () => new Promise<Response>((resolve) => (give = resolve)),
+			'POST /flows': { id: 'new' },
+		});
+		const source = ref<{ id: string } | null>({ id: 'flow-1' });
+		const onSuccess = vi.fn();
+		const { duplicate, duplicating } = useDuplicate({ source, name: ref('Copy'), onSuccess });
+		const run = duplicate();
+		await vi.waitFor(() => expect(give).toBeDefined());
+		source.value = next;
+		give(json({ data: answer() }));
+		await run;
+
+		expect(calls(fetch)).toHaveLength(1);
+		expect(onSuccess).not.toHaveBeenCalled();
+		expect(useNotices().dialogs.value).toEqual([]);
+		expect(duplicating.value).toBe(false);
+	});
+
+	test('after the copy its dialog is closed, not one opened for another flow while it was written', async () => {
+		let give!: () => void;
+		mockApi({
+			'GET /flows/flow-1': answer(),
+			'POST /flows': () => new Promise<Response>((resolve) => (give = () => resolve(json({ data: { id: 'new' } })))),
+		});
+		const source = ref<{ id: string } | null>({ id: 'flow-1' });
+		const onSuccess = vi.fn();
+		const { duplicate } = useDuplicate({ source, name: ref('Copy'), onSuccess });
+
+		for (const [opened, left] of [
+			[null, null],
+			[{ id: 'flow-2' }, { id: 'flow-2' }],
+		]) {
+			source.value = { id: 'flow-1' };
+			give = undefined as never;
+			const run = duplicate();
+			await vi.waitFor(() => expect(give).toBeDefined());
+			if (opened) source.value = opened;
+			give();
+			await run;
+			expect(source.value).toEqual(left);
+		}
+
+		expect(onSuccess).toHaveBeenCalledTimes(2);
+	});
+
 	test('the API refuses the copy: the error dialog, no other request, ready to try again', async () => {
 		const fetch = mockApi({
-			'GET /flows/flow-1': flow(),
+			'GET /flows/flow-1': answer(),
 			'POST /flows': () => json({ errors: [{ message: 'Long', extensions: { code: 'VALUE_TOO_LONG' } }] }, 400),
 		});
 		const onSuccess = vi.fn();
@@ -200,7 +285,7 @@ describe('useDuplicate', () => {
 	});
 
 	test('a second press while it runs, an empty name or no flow sends nothing', async () => {
-		const fetch = mockApi({ 'GET /flows/flow-1': flow(), 'POST /flows': { id: 'new' } });
+		const fetch = mockApi({ 'GET /flows/flow-1': answer(), 'POST /flows': { id: 'new' } });
 		const options = { source: ref({ id: 'flow-1' }), name: ref('Copy'), onSuccess: vi.fn() };
 		const { duplicate } = useDuplicate(options);
 		await Promise.all([duplicate(), duplicate()]);

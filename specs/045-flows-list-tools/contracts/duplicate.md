@@ -8,7 +8,7 @@ Theo thứ tự, khi người dùng xác nhận:
 
 | # | Request | Ghi chú |
 |---|---------|---------|
-| 1 | `GET /flows/<id>?fields=*,operations.*&deep={"operations":{"_limit":-1}}` | Đường mới trong hai danh sách cho phép của test (#267); route có sẵn ở cả hai API |
+| 1 | `GET /flows/<id>?fields=*,operations.*,count(operations)&deep={"operations":{"_limit":-1}}` | Đường mới trong hai danh sách cho phép của test (#267); route có sẵn ở cả hai API. `operations_count` là tổng thật, kể cả khi danh sách bị cắt |
 | 2 | `POST /flows?fields=id` | Một transaction |
 | 3 | `GET /flows?fields=*,operations.*` | `flowsStore.hydrate()` có sẵn |
 
@@ -56,10 +56,12 @@ Request 1 hoặc 2 lỗi thì không gửi request sau.
 | Trường hợp | Hành vi |
 |------------|---------|
 | Request 1 lỗi (flow đã bị xóa: 403) | Hộp lỗi của app với mã lỗi; hộp thoại nhân bản vẫn mở, giữ tên |
-| `resolve` hay `reject` trỏ tới thao tác không có trong câu trả lời | Như trên, mã `UNKNOWN`; không gửi `POST` |
+| Số thao tác nhận được khác `operations_count` (`QUERY_LIMIT_MAX` cắt cả khi `_limit` là -1), hoặc `resolve` hay `reject` trỏ tới thao tác không có trong câu trả lời | Như trên, mã `UNKNOWN`; không gửi `POST` |
 | `POST` bị từ chối | Như trên; DB không còn gì (transaction) |
 | Không nhận được câu trả lời của `POST` | Như trên; bản sao có thể đã tạo xong, đầy đủ và đang tắt; danh sách cho thấy nó ở lần nạp sau |
 | Bấm hai lần, Enter khi đang chạy | Lần thứ hai không gửi gì |
+| Hủy hoặc Esc khi request 1 chưa trả lời | Không gửi `POST`, không báo gì |
+| Hủy hoặc Esc khi `POST` đã gửi | Bản sao vẫn được tạo (đầy đủ, đang tắt); danh sách nạp lại và có lời báo; hộp thoại mở cho flow khác trong lúc đó không bị đóng |
 
 ## 4. Giao diện của composable
 
@@ -72,5 +74,5 @@ export function useDuplicate(options: {
 }): { duplicating: Ref<boolean>; duplicate: () => Promise<void> };
 ```
 
-`onSuccess` ở trang danh sách: đóng hộp thoại, `flowsStore.hydrate()`, `notify` với `duplicate_flow_success` và
+Ghi xong thì `duplicate` đặt `source` về null, tức là đóng hộp thoại. `onSuccess` ở trang danh sách: `flowsStore.hydrate()`, `notify` với `duplicate_flow_success` và
 `flowName(name)`, để tên `$t:<khóa>` người dùng gõ cũng hiện bản dịch (FR-011).

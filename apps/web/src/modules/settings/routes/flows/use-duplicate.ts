@@ -49,7 +49,7 @@ export function duplicateBody(flow: FlowRaw, name: string): Record<string, unkno
 		if (!id) return null;
 
 		const target = operations.get(id);
-		// The database has a foreign key here, so the answer was cut (QUERY_LIMIT_MAX): better no copy than a part of it.
+		// Better no copy than one with a link that leads nowhere.
 		if (!target) throw new Error(`Operation "${id}" is missing in the flow that was read`);
 
 		add(target);
@@ -58,6 +58,7 @@ export function duplicateBody(flow: FlowRaw, name: string): Record<string, unkno
 }
 
 export interface UseDuplicateOptions {
+	/** The flow the dialog is open for; null: closed. */
 	source: Ref<{ id: string } | null>;
 	name: Ref<string>;
 	onSuccess: (name: string) => void | Promise<void>;
@@ -69,24 +70,35 @@ export function useDuplicate({ source, name, onSuccess }: UseDuplicateOptions) {
 	return { duplicating, duplicate };
 
 	async function duplicate() {
+		const asked = source.value;
 		const newName = name.value.trim();
 
-		if (!source.value || !newName || duplicating.value) return;
+		if (!asked || !newName || duplicating.value) return;
 
 		duplicating.value = true;
 
 		try {
-			const flow = await sdk.request<FlowRaw>(
-				requestEndpoint(`/flows/${source.value.id}`, {
+			const flow = await sdk.request<FlowRaw & { operations_count: number | string }>(
+				requestEndpoint(`/flows/${asked.id}`, {
 					// Both APIs give only 100 operations of a flow by default
-					params: { fields: ['*', 'operations.*'], deep: { operations: { _limit: -1 } } },
+					params: { fields: ['*', 'operations.*', 'count(operations)'], deep: { operations: { _limit: -1 } } },
 				}),
 			);
+
+			// Cancel or Escape while the flow was read: nothing is written.
+			if (source.value !== asked) return;
+
+			// `QUERY_LIMIT_MAX` cuts the list also with `_limit: -1`: better no copy than a part of the flow.
+			if (Number(flow.operations_count) !== flow.operations.length) {
+				throw new Error(`Only ${flow.operations.length} of ${flow.operations_count} operations were read`);
+			}
 
 			await sdk.request(
 				requestEndpoint('/flows', { method: 'POST', body: duplicateBody(flow, newName), params: { fields: ['id'] } }),
 			);
 
+			// Not a dialog that was opened for another copy meanwhile.
+			if (source.value === asked) source.value = null;
 			await onSuccess(newName);
 		} catch (error) {
 			showUnexpectedError(error);
