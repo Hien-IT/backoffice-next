@@ -4,6 +4,7 @@
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { directusRequest } from '../directus-api.js';
+import { storedUuid } from '../get-dbs-to-test.js';
 import { assertParity, type Captured, parity } from '../parity.js';
 import { profileUrls } from '../profiles.js';
 import { parseSuite } from '../suite.js';
@@ -93,7 +94,7 @@ describe.runIf(suite === 'full' && profileUrls('sso'))('OpenID provider (profile
 		expect(backoffice.callback).toMatchObject({ status: 302, headers: { location: '/' } });
 		expect(backoffice.callback.headers['set-cookie']).toMatch(/directus_session_token=<jwt>/);
 		expect(backoffice.callback.headers['set-cookie']).toMatch(/openid\.oidc=<empty>; Path=\/; Expires=<past>/);
-		expect(backoffice.user).toMatchObject({ provider: 'oidc', role: DEFAULT_ROLE, first_name: 'Pat' });
+		expect(backoffice.user).toMatchObject({ provider: 'oidc', role: storedUuid(DEFAULT_ROLE), first_name: 'Pat' });
 	});
 
 	it('with redirect: session cookie and 302 to the redirect', async () => {
@@ -121,7 +122,7 @@ describe.runIf(suite === 'full' && profileUrls('sso'))('OpenID provider (profile
 
 		assertSameTranscripts(transcripts, 'oidc role mapping');
 		const backoffice = transcripts.backoffice as any;
-		expect(backoffice.user.role).toBe(MAPPED_ROLE);
+		expect(backoffice.user.role).toBe(storedUuid(MAPPED_ROLE));
 		expect(backoffice.callback.headers.location).toMatch(/\/admin\/tfa-setup\?redirect=%2Fadmin&provider=oidc$/);
 	});
 

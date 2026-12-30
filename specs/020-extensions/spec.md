@@ -799,6 +799,9 @@ cho các mục dưới.
   Marketplace), nên extension build cho Directus 10 nạp nếu module chạy được, như Directus 11.17.4.
 - Gói mới của `apps/api`, `apps/web` đi qua job `security` (`pnpm audit --prod`); workspace fixture là devDependency
   private, ngoài `--prod`; advisory phải bỏ qua (nếu có) ghi `auditConfig` kèm lý do.
+- MSSQL (đo 2026-12-31): `PATCH /extensions/:pk` lúc extension đang nạp lại chờ tới 15 giây hoặc trả 500 ở Directus, vì
+  transaction giữ dòng mà lần nạp lại đang đọc. Backoffice chờ nạp xong trước khi mở transaction nên trả lời ngay; câu
+  trả lời không đổi.
 
 ## Success Criteria *(mandatory)*
 

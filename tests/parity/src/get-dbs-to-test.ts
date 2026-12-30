@@ -25,3 +25,6 @@ export function getDbsToTest(testDb = process.env['TEST_DB']): Vendor[] {
 
 	return vendors;
 }
+
+/** A uuid as the database answers it: MSSQL in upper case, whatever case it was written in. */
+export const storedUuid = (id: string) => (getDbsToTest()[0] === 'mssql' ? id.toUpperCase() : id);

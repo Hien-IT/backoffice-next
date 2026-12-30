@@ -10,7 +10,7 @@ import { fixture, multipart } from '../files/helpers.js';
 import { listObjects } from '../files/storage-capture.js';
 import { cleanup, createField, createUser, createUserCollection, type TestUser } from '../permissions/fixtures.js';
 import type { Captured } from '../parity.js';
-import { admin, call, historyCollection, idsOf, same } from './helpers.js';
+import { admin, call, historyCollection, idsOf, same, VERSION_READS } from './helpers.js';
 
 const run = Math.random().toString(16).slice(2, 10);
 const POSTS = `parity_vr_posts_${run}`;
@@ -97,7 +97,9 @@ function sortLinks(captured: Captured): Captured {
 }
 
 describe('?version= at both apps', () => {
-	it('the delta applied: plain, nested m2o created for the read, o2m changed and created', async () => {
+	const itReads = it.skipIf(!VERSION_READS);
+
+	itReads('the delta applied: plain, nested m2o created for the read, o2m changed and created', async () => {
 		const headers = await admin();
 		const deep = json({ links: { _sort: ['url'] } });
 
@@ -127,13 +129,13 @@ describe('?version= at both apps', () => {
 
 		await same({ path: `/items/${POSTS}/${item}?version=main`, headers });
 		await same({ path: `/items/${POSTS}?version=draft&filter=${json({ id: { _eq: item } })}`, headers });
-		await same({ path: `/items/${SINGLE}?version=draft`, headers });
+		if (VERSION_READS) await same({ path: `/items/${SINGLE}?version=draft`, headers });
 		await same({ path: `/items/${POSTS}/${item}?version=nope`, headers });
 		await same({ path: `/items/${POSTS}/${item}?version=draft`, headers: { authorization: `Bearer ${reader.token}` } });
 	});
 });
 
-describe('a draft that drops a file (D-264 of spec 009)', () => {
+describe.skipIf(!VERSION_READS)('a draft that drops a file (D-264 of spec 009)', () => {
 	it('reading the item with it keeps the stored file at Backoffice, Directus deletes the object', async () => {
 		const ALBUMS = await historyCollection(`parity_vr_albums_${run}`, { versioning: true });
 		const album = `parity_vr_album_${run}`;

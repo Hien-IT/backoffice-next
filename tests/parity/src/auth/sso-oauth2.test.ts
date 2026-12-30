@@ -4,6 +4,7 @@
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { directusRequest } from '../directus-api.js';
+import { storedUuid } from '../get-dbs-to-test.js';
 import { assertParity, type Captured, parity, type ParityRequest } from '../parity.js';
 import { profileUrls } from '../profiles.js';
 import { parseSuite } from '../suite.js';
@@ -128,7 +129,7 @@ describe.runIf(suite === 'full' && profileUrls('sso'))('OAuth2 providers (profil
 			expect(first.callback.status).toBe(302);
 			expect(first.callback.headers['set-cookie']).toMatch(/oauth2\.oauthmock=<empty>; Path=\/; Expires=<past>/);
 			expect(first.callback.headers['set-cookie']).toMatch(/directus_refresh_token=<token64>/);
-			expect(first.user).toMatchObject({ provider: 'oauthmock', role: DEFAULT_ROLE });
+			expect(first.user).toMatchObject({ provider: 'oauthmock', role: storedUuid(DEFAULT_ROLE) });
 		});
 
 		it('a bad state cookie: 401', async () => {

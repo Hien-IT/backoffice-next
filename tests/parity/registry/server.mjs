@@ -96,7 +96,8 @@ export function createRegistryServer() {
 		if (url.pathname === '/version') return send(res, 200, { version: REGISTRY_VERSION });
 		if (url.pathname === '/extensions') return send(res, 200, listExtensions(list, url.searchParams, accounts));
 
-		const extension = /^\/extensions\/([^/]+)$/.exec(url.pathname);
+		// In lower case: MSSQL answers the stored id of an extension in upper case, and a reinstall asks for that.
+		const extension = /^\/extensions\/([^/]+)$/.exec(url.pathname.toLowerCase());
 		if (extension)
 			return describe[extension[1]] ? send(res, 200, describe[extension[1]]) : send(res, 404, { error: 'not found' });
 

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeHostDb } from '../auth/db-effects.js';
 import { appRequest } from '../directus-api.js';
 import { cleanup, createUser, type TestUser } from '../permissions/fixtures.js';
-import { admin, historyCollection, same } from './helpers.js';
+import { admin, historyCollection, same, VERSION_READS } from './helpers.js';
 
 const run = Math.random().toString(16).slice(2, 10);
 const POSTS = `parity_e2e_posts_${run}`;
@@ -142,7 +142,7 @@ describe('version menu (US2)', () => {
 		const list = await same({ path: `/versions?filter=${filter}&sort=-date_created&fields=*`, headers });
 		const version = (list.directus.json as any).data[0].id;
 
-		await same({ path: `/items/${POSTS}/${item}?version=draft`, headers });
+		if (VERSION_READS) await same({ path: `/items/${POSTS}/${item}?version=draft`, headers });
 		await same({ path: `/versions/${version}/compare`, headers });
 		await same({
 			path: `/revisions?filter=${json({ _and: [{ collection: { _eq: POSTS } }, { item: { _eq: item } }, { version: { _eq: version } }] })}&aggregate[count]=id`,

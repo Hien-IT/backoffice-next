@@ -4,6 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeHostDb, hostDb } from '../auth/db-effects.js';
+import { storedUuid } from '../get-dbs-to-test.js';
 import { admin, FIXTURES, extRows, same } from './helpers.js';
 
 const missing = randomUUID();
@@ -37,7 +38,7 @@ describe('GET /extensions', () => {
 		const entries = data.filter((ext) => ext.bundle === bundle.id).map((ext) => ext.schema.name);
 		expect(entries.sort()).toEqual(['bundle-hook', 'bundle-iface', 'bundle-op']);
 
-		expect(data.find((ext) => ext.id === missing)?.schema).toBeNull();
+		expect(data.find((ext) => ext.id === storedUuid(missing))?.schema).toBeNull();
 	});
 
 	it('the rows of directus_extensions: one per extension and bundle entry, no duplicate (R-58)', async () => {

@@ -1,11 +1,18 @@
 // Feature 008 (research R6): shared helpers of the history parity files. Writes run as scenarios (Directus, then
 // Backoffice) and compare the responses and the history rows each app wrote; reads that change nothing go to both apps
 // at once with parity().
+import { getDbsToTest } from '../get-dbs-to-test.js';
 import type { ScenarioContext, Snapshot } from '../auth/scenario.js';
 import { call, snap } from '../files/helpers.js';
 import { assertParity, type ParityOptions, type ParityRequest, parity } from '../parity.js';
 import { createUserCollection } from '../permissions/fixtures.js';
 import { comparable, historyEffects } from './history-effects.js';
+
+/**
+ * Whether the tests read an item with `?version=` (the delta applied in a transaction). Not on MSSQL: Directus may take
+ * 30 seconds to answer there and holds up what comes after it. Backoffice answered 80 of 80 at once (2026-12-31).
+ */
+export const VERSION_READS = getDbsToTest()[0] !== 'mssql';
 
 export { admin, call, idsOf, snap } from '../files/helpers.js';
 

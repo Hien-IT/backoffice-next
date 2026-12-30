@@ -5,6 +5,7 @@
 // downloaded: 503 with the same reason at both, the row written before the download is left (as Directus).
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHostDb, hostDb } from '../auth/db-effects.js';
+import { storedUuid } from '../get-dbs-to-test.js';
 import { admin, loadedEverywhere, mc, nodes, waitAll } from './helpers.js';
 
 const SANDBOXED = {
@@ -72,7 +73,7 @@ describe('install through the fake registry, at each app', () => {
 		expect(seen['backoffice'], JSON.stringify(seen)).toEqual(seen['directus']);
 		expect(seen['directus']).toMatchObject({
 			install: 204,
-			row: { id: SANDBOXED.extension, folder: SANDBOXED.version, source: 'registry', bundle: null },
+			row: { id: storedUuid(SANDBOXED.extension), folder: SANDBOXED.version, source: 'registry', bundle: null },
 			uninstall: 204,
 			left: undefined,
 			after: [],
@@ -96,7 +97,7 @@ describe('install through the fake registry, at each app', () => {
 		expect(seen['directus']).toEqual({
 			status: 503,
 			error: { service: 'marketplace', reason: 'Could not download the extension', code: 'SERVICE_UNAVAILABLE' },
-			row: { id: NOT_SANDBOXED.extension, source: 'registry' },
+			row: { id: storedUuid(NOT_SANDBOXED.extension), source: 'registry' },
 		});
 	});
 });

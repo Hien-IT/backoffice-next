@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeHostDb, hostDb } from '../auth/db-effects.js';
+import { storedUuid } from '../get-dbs-to-test.js';
 import { attachPolicy, cleanup, createPolicy, createUser } from '../permissions/fixtures.js';
 import { admin, extRows, mc, nodes, waitAll } from './helpers.js';
 
@@ -119,8 +120,11 @@ async function appBundle(url: string): Promise<string> {
 }
 
 describe('upload an npm-pack tarball', () => {
+	// The folder is named after the id as it was made; MSSQL answers the id in upper case.
 	let endpointId: string;
+	let endpointFolder: string;
 	let bundleId: string;
+	let bundleFolder: string;
 
 	it('D-212: the route is Backoffice only; GET answers the size limit', async () => {
 		expect((await call(directus().url, 'GET', '/backoffice/extensions/upload')).status).toBe(404);
@@ -141,7 +145,8 @@ describe('upload an npm-pack tarball', () => {
 			schema: { type: 'endpoint', name: 'parity-upload-endpoint' },
 		});
 		endpointId = res.json.data.id;
-		expect(res.json.data.meta.folder).toBe(endpointId);
+		endpointFolder = res.json.data.meta.folder;
+		expect(storedUuid(endpointFolder)).toBe(endpointId);
 
 		await onBackofficeOnly('/parity-upload-endpoint', 200);
 		expect(await (await fetch(`${backoffice().url}/parity-upload-endpoint`)).json()).toEqual({
@@ -150,9 +155,9 @@ describe('upload an npm-pack tarball', () => {
 		});
 
 		expect((await extRows()).filter((row) => row.id === endpointId)).toEqual([
-			{ id: endpointId, enabled: true, folder: endpointId, source: 'upload', bundle: null },
+			{ id: endpointId, enabled: true, folder: endpointFolder, source: 'upload', bundle: null },
 		]);
-		expect(stored(endpointId)).toEqual(expect.arrayContaining(['package.json', 'dist/index.js']));
+		expect(stored(endpointFolder)).toEqual(expect.arrayContaining(['package.json', 'dist/index.js']));
 	});
 
 	it('D-212.1, D-212.2: GET /extensions lists the row with its schema at Backoffice, schema null at Directus', async () => {
@@ -187,6 +192,7 @@ describe('upload an npm-pack tarball', () => {
 		expect(res.status, JSON.stringify(res.json)).toBe(200);
 		expect(res.json.data.schema).toMatchObject({ type: 'bundle', name: 'parity-upload-bundle' });
 		bundleId = res.json.data.id;
+		bundleFolder = res.json.data.meta.folder;
 
 		const entries = (await extRows())
 			.filter((row) => row.bundle === bundleId)
@@ -203,9 +209,9 @@ describe('upload an npm-pack tarball', () => {
 		expect(await appBundle(directus().url)).not.toContain('Upload Bundle Interface');
 
 		// Directus drops the entries of a bundle whose schema is null.
-		expect((await extensionsOf(directus().url)).filter((row) => row.id === bundleId || row.bundle === bundleId)).toEqual(
-			[expect.objectContaining({ id: bundleId, schema: null })],
-		);
+		expect(
+			(await extensionsOf(directus().url)).filter((row) => row.id === bundleId || row.bundle === bundleId),
+		).toEqual([expect.objectContaining({ id: bundleId, schema: null })]);
 	}, 120_000);
 
 	it('rejected packages: the reason, no row, no folder (FR-002, FR-004, FR-006, FR-007)', async () => {
@@ -273,7 +279,9 @@ describe('upload an npm-pack tarball', () => {
 		const entry = (await extRows()).find((row) => row.bundle === bundleId)!;
 		const entryUninstall = await call(backoffice().url, 'DELETE', `/extensions/registry/uninstall/${entry.id}`);
 		expect(entryUninstall.status).toBe(400);
-		expect(entryUninstall.json.errors[0].extensions.reason).toBe('Cannot uninstall sub extensions of bundles separately');
+		expect(entryUninstall.json.errors[0].extensions.reason).toBe(
+			'Cannot uninstall sub extensions of bundles separately',
+		);
 
 		for (const id of [endpointId, bundleId]) {
 			expect((await call(backoffice().url, 'DELETE', `/extensions/registry/uninstall/${id}`)).status).toBe(204);
@@ -281,11 +289,11 @@ describe('upload an npm-pack tarball', () => {
 		}
 
 		await onBackofficeOnly('/parity-upload-endpoint', 404);
-		expect((await extRows()).filter((row) => [endpointId, bundleId].includes(row.id) || row.bundle === bundleId)).toEqual(
-			[],
-		);
-		expect(stored(endpointId)).toEqual([]);
-		expect(stored(bundleId)).toEqual([]);
+		expect(
+			(await extRows()).filter((row) => [endpointId, bundleId].includes(row.id) || row.bundle === bundleId),
+		).toEqual([]);
+		expect(stored(endpointFolder)).toEqual([]);
+		expect(stored(bundleFolder)).toEqual([]);
 
 		for (const url of [directus().url, backoffice().url]) {
 			expect((await extensionsOf(url)).some((row) => row.meta.source === 'upload')).toBe(false);

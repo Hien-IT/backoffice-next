@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeHostDb, hostDb } from '../auth/db-effects.js';
 import { type AppName, appUrl } from '../directus-api.js';
+import { getDbsToTest } from '../get-dbs-to-test.js';
 import { type Captured, capture, type ParityRequest } from '../parity.js';
 import { admin, type ExtensionRow, extRows, same } from './helpers.js';
 
@@ -14,6 +15,7 @@ afterAll(async () => {
 });
 
 const APPS: AppName[] = ['directus', 'backoffice'];
+const MSSQL = getDbsToTest()[0] === 'mssql';
 
 const rowOf = async (folder: string, bundle: string | null = null) =>
 	(await extRows()).find((row) => row.folder === folder && row.bundle === bundle)!;
@@ -38,6 +40,10 @@ async function scenario(steps: ParityRequest[], watched: string[]) {
 
 	for (const app of APPS) {
 		for (const step of steps) {
+			// MSSQL: a PATCH at Directus during the reload of the one before takes 15 seconds or fails, as the two wait for
+			// each other. GET /extensions answers once the reload has ended. Backoffice waits by itself.
+			if (MSSQL && app === 'directus') await capture(appUrl(app), { path: '/extensions', headers: await admin() });
+
 			const captured = await capture(appUrl(app), { ...step, headers: { ...(await admin()), ...step.headers } });
 			out[app].push({ response: shape(captured), rows: pick(await extRows(), watched) });
 		}
@@ -60,7 +66,8 @@ describe('PATCH /extensions/:pk', () => {
 		const steps = await scenario([patch(row.id, false), patch(row.id, true)], [row.id]);
 		expect(steps[0]).toMatchObject({ rows: [{ enabled: false }] });
 		expect(steps[1]).toMatchObject({ rows: [{ enabled: true }] });
-	});
+		// Directus still needs up to 15 seconds for one of them on MSSQL when a reload starts at the same moment.
+	}, 90_000);
 
 	it('a bundle and its entries: the bundle toggles its entries, an entry of a partial bundle toggles alone', async () => {
 		const bundle = await rowOf('parity-bundle-tools');

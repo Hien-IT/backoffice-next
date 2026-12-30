@@ -18,11 +18,13 @@ const FIXTURE = fileURLToPath(
 );
 
 let id: string | undefined;
+// The folder is named after the id as it was made; MSSQL answers the id in upper case.
+let folder: string | undefined;
 
 afterAll(async () => {
 	if (id) {
 		await fetch(`${BACKOFFICE}/extensions/registry/uninstall/${id}`, { method: 'DELETE', headers: await admin() });
-		mc(`mc rm --recursive --force local/directus/extensions-ext/.upload/${id} || true`);
+		mc(`mc rm --recursive --force local/directus/extensions-ext/.upload/${folder} || true`);
 	}
 	await closeHostDb();
 }, 120_000);
@@ -36,9 +38,10 @@ describe.runIf(full)('Directus restarted next to an uploaded package (D-212.1)',
 			headers: await admin(),
 			body: form,
 		});
-		const body = (await res.json()) as { data: { id: string } };
+		const body = (await res.json()) as { data: { id: string; meta: { folder: string } } };
 		expect(res.status, JSON.stringify(body)).toBe(200);
-		id = body.data.id as string;
+		({ id } = body.data);
+		({ folder } = body.data.meta);
 
 		await waitAll(async () => {
 			const endpoint = await fetch(`${BACKOFFICE}/parity-upload-endpoint`);
@@ -56,14 +59,14 @@ describe.runIf(full)('Directus restarted next to an uploaded package (D-212.1)',
 		}, 120_000);
 
 		const log = containerLog('directus-extensions', since);
-		expect(log).not.toContain(id);
+		expect(log.toLowerCase()).not.toContain(folder);
 		expect(log).not.toContain('parity-upload-endpoint');
 		expect(log).not.toContain('NoSuchKey');
 
 		const rowsAfter = await extRows();
 		expect(rowsAfter).toEqual(rowsBefore);
-		expect(rowsAfter.filter((row) => row.folder === id)).toEqual([
-			{ id, enabled: true, folder: id, source: 'upload', bundle: null },
+		expect(rowsAfter.filter((row) => row.id === id)).toEqual([
+			{ id, enabled: true, folder, source: 'upload', bundle: null },
 		]);
 
 		expect((await fetch(`${DIRECTUS}/parity-upload-endpoint`)).status).toBe(404);

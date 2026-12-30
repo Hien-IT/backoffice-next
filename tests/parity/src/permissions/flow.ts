@@ -122,16 +122,17 @@ export async function startFlow(ctx: ScenarioContext): Promise<Flow> {
 
 			// Directus sorts the keys of a batch (`keys.sort()` in ItemsService), so the order of the rows follows random
 			// ids: the rows are compared as sets (sorted in transcript()), a revision names its activity by content.
-			const label = new Map(activity.map((a) => [a.id, `${a.action} ${a.collection}/${a.item}`]));
+			const byId = new Map(activity.map((a) => [a.id, a]));
 
 			entries.push({
 				activity: activity.map(({ id: _id, ...a }) => normalizeRow(a)),
 				revisions: revisions.map((r) => {
 					const row = JSON.parse(JSON.stringify(normalizeRow(r)).replace(MADE, '-<app>$1'));
-					// D-268: in an update by keys Directus may store the data of one row under the key of another.
-					if (ctx.app === 'directus' && row.data?.id)
-						row.data.id = typeof row.data.id === 'number' ? Number(r.item) : r.item;
-					return { ...row, activity: label.get(r.activity) };
+					// D-268: in an update by keys Directus may store the data of one row under the key of another: here a
+					// revision of Directus goes by its data.
+					if (ctx.app === 'directus' && row.data?.id) row.item = String(row.data.id);
+					const { action, collection } = byId.get(r.activity)!;
+					return { ...row, activity: `${action} ${collection}/${row.item}` };
 				}),
 			});
 		},

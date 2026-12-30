@@ -6,6 +6,7 @@ import { hostDb } from '../auth/db-effects.js';
 import { appPorts, secondBackofficePort } from '../config.js';
 import { directusRequest } from '../directus-api.js';
 import { compose } from '../docker.js';
+import { storedUuid } from '../get-dbs-to-test.js';
 
 export { admin } from '../files/helpers.js';
 export { same } from '../system/helpers.js';
@@ -147,7 +148,8 @@ export async function loadedEverywhere(id: string, timeout = 30_000): Promise<vo
 		for (const node of nodes()) {
 			const res = await fetch(`${node.url}/extensions`, { headers: await admin() });
 			const rows = ((await res.json()) as { data?: { id: string; schema: unknown }[] }).data ?? [];
-			if (!rows.some((row) => row.id === id && row.schema)) throw new Error(`${node.name} has not loaded ${id}`);
+			if (!rows.some((row) => row.id === storedUuid(id) && row.schema))
+				throw new Error(`${node.name} has not loaded ${id}`);
 		}
 	}, timeout);
 }

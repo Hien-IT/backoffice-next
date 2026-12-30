@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { Client } from 'ldapts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { directusRequest } from '../directus-api.js';
+import { storedUuid } from '../get-dbs-to-test.js';
 import { assertParity, capture, type Captured, parity, type ParityRequest } from '../parity.js';
 import { profileUrls } from '../profiles.js';
 import { parseSuite } from '../suite.js';
@@ -118,7 +119,7 @@ describe.runIf(suite === 'full' && profileUrls('sso'))('/auth/login/ldap (profil
 			provider: 'ldap',
 			first_name: 'LDAP',
 			last_name: 'TestUser',
-			role: DEFAULT_ROLE,
+			role: storedUuid(DEFAULT_ROLE),
 		});
 	});
 

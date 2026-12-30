@@ -6,6 +6,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeHostDb, hostDb } from '../auth/db-effects.js';
+import { storedUuid } from '../get-dbs-to-test.js';
 import { attachPolicy, cleanup, createPolicy, createUser, type TestUser } from '../permissions/fixtures.js';
 import { loadedEverywhere, nodes, waitAll } from '../extensions/helpers.js';
 import { admin, same } from './helpers.js';
@@ -153,7 +154,7 @@ describe.runIf(full)('install, uninstall, enable: the checks of Directus, then t
 		await settled();
 		expect(seen['directus']).toMatchObject({
 			install: 204,
-			installed: { id: EXTENSION, folder: VERSION, source: 'registry', bundle: null },
+			installed: { id: storedUuid(EXTENSION), folder: VERSION, source: 'registry', bundle: null },
 			reinstall: 204,
 			uninstall: 204,
 		});

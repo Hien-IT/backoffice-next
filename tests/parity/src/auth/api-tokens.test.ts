@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { adminToken, directusRequest } from '../directus-api.js';
+import { storedUuid } from '../get-dbs-to-test.js';
 import { assertParity, capture, type Captured, parity } from '../parity.js';
 import { closeHostDb, hostDb } from './db-effects.js';
 import { type App, cleanupFixtures, createRole, createUser, uniqueEmail, urls, type User } from './fixtures.js';
@@ -69,7 +70,8 @@ async function create(auth: string, body: Record<string, unknown> = {}, path = M
 		body: { name: 'Nightly backup', expires: inDays(30), ...body },
 	});
 	expect(res.status, res.text).toBe(200);
-	return data(res);
+	const created = data(res);
+	return { ...created, id: storedUuid(created.id) };
 }
 
 async function list(auth: string, path = ME): Promise<Token[]> {

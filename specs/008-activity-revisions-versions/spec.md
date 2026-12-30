@@ -533,6 +533,8 @@ Khác biệt mới:
   hẹp) chỉ ở đường ghi lồng và mention; route `/notifications` vẫn tới Directus tới 010.
 - Môi trường đối chiếu đã có proxy, cặp app chính; E2E dùng cùng cách chạy Playwright như 007 (Chrome cài sẵn).
 - Ca của bộ blackbox, unit fail trên chính Directus ở một vendor được bỏ qua kèm ghi chú tên ca, như 005 đến 007.
+- MSSQL (đo 2026-12-31): đọc item với `?version=` ở Directus có lúc mất tới 30 giây và ảnh hưởng request sau đó, nên test
+  đối chiếu không gửi kiểu đọc này trên MSSQL. Backoffice trả lời ngay ở cả 80 lần đo.
 
 ## Success Criteria *(mandatory)*
 

@@ -306,6 +306,10 @@ export class ExtensionsService {
 	async readOne(id: string): Promise<ApiOutput> {
 		// wait for extensions to be reloaded
 		await this.extensionsManager.isReloading();
+		return this.readLoaded(id);
+	}
+
+	private async readLoaded(id: string): Promise<ApiOutput> {
 		const meta = await this.extensionsItemService.readOne(id);
 		const schema = this.extensionsManager.getExtension(meta.source, meta.folder) ?? null;
 
@@ -318,6 +322,10 @@ export class ExtensionsService {
 	}
 
 	async updateOne(id: string, data: DeepPartial<ApiOutput>) {
+		// Backoffice: wait for a running reload before the transaction, not inside it. The reload reads the rows, and on
+		// MSSQL that read waits for the row this transaction has changed: DR answers after 15 seconds or fails.
+		await this.extensionsManager.isReloading();
+
 		const result = await transaction(this.knex, async (trx) => {
 			if (!isObject(data.meta)) {
 				throw new InvalidPayloadError({ reason: `"meta" is required` });
@@ -334,7 +342,7 @@ export class ExtensionsService {
 			let extension;
 
 			try {
-				extension = await service.readOne(id);
+				extension = await service.readLoaded(id);
 			} catch (error) {
 				throw new ExtensionReadError(error);
 			}
@@ -382,7 +390,7 @@ export class ExtensionsService {
 
 		if (!parentId) return;
 
-		const parent = await this.readOne(parentId);
+		const parent = await this.readLoaded(parentId);
 
 		if (parent.schema?.type !== 'bundle') {
 			return;

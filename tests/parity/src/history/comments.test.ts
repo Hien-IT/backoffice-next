@@ -280,11 +280,15 @@ describe('D-261: what an update or a delete of comments may do at Backoffice', (
 });
 
 describe('mentions (US4.2, spec FR-041, FR-042)', () => {
-	it('readers notified, non-readers warned, same uuid in upper case counted again', async () => {
+	it('readers notified, non-readers warned, same uuid in the other case counted again', async () => {
+		// MSSQL answers uuids in upper case.
+		const upper = reader.id.toUpperCase();
+		const otherCase = reader.id === upper ? reader.id.toLowerCase() : upper;
+
 		const transcripts = await scenario(urls(), async (ctx) => {
 			const headers = { ...(await admin()), ...BROWSER };
-			const comment = `hi @${reader.id}, @${outsider.id} and @${reader.id.toUpperCase()} (${ctx.app})`;
-			const ids = { item, reader: reader.id, outsider: outsider.id, READER: reader.id.toUpperCase(), app: ctx.app };
+			const comment = `hi @${reader.id}, @${outsider.id} and @${otherCase} (${ctx.app})`;
+			const ids = { item, reader: reader.id, outsider: outsider.id, READER: otherCase, app: ctx.app };
 
 			const created = await step(
 				ctx,
@@ -299,7 +303,7 @@ describe('mentions (US4.2, spec FR-041, FR-042)', () => {
 		assertSameTranscripts(transcripts, 'mentions');
 		const notifications = (transcripts.directus.history as any).notifications;
 
-		// The upper case uuid is read with UsersService.readOne outside the try of the loop. Where the key compares
+		// The uuid in the other case is read with UsersService.readOne outside the try of the loop. Where the key compares
 		// without case (Postgres uuid, MySQL collation) it finds the reader: a second notification, to the id as written
 		// (MySQL keeps the upper case), its name "@Unknown User". SQLite does not find it: 403 after the comment and the
 		// first notification.

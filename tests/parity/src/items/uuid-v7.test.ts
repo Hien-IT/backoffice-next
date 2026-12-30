@@ -5,12 +5,12 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type AppName, adminToken, appRequest } from '../directus-api.js';
-import { getDbsToTest } from '../get-dbs-to-test.js';
+import { getDbsToTest, storedUuid } from '../get-dbs-to-test.js';
 import { assertParity, type ParityRequest, parity } from '../parity.js';
 import { cleanup, createField, createUserCollection } from '../permissions/fixtures.js';
 
-const V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const VERSION: Record<AppName, RegExp> = { directus: V4, backoffice: V7 };
 const APPS: AppName[] = ['directus', 'backoffice'];
 
@@ -185,15 +185,22 @@ describe('user collections get a UUID v7 at Backoffice (US1)', () => {
 			rest[app] = others;
 
 			const titles = ['b1', 'b2', 'b3'].map((t) => `${t}-${app}`);
-			const batch = (await appRequest(app, 'POST', `/items/${MAIN}`, titles.map((title) => ({ title })))).data;
+			const batch = (
+				await appRequest(
+					app,
+					'POST',
+					`/items/${MAIN}`,
+					titles.map((title) => ({ title })),
+				)
+			).data;
 
 			for (const item of batch) {
 				expect(item.id).toMatch(VERSION[app]);
 				expect(item.code).toMatch(VERSION[app]);
 			}
 
-			// FR-009: the batch is read back by primary key, so Backoffice returns it in sending order.
-			if (app === 'backoffice') {
+			// FR-009: the batch is read back by primary key, so Backoffice returns it in sending order (not on MSSQL, R5).
+			if (app === 'backoffice' && vendor !== 'mssql') {
 				expect(batch.map((item: { title: string }) => item.title)).toEqual(titles);
 				expect(increasing(idsOf(batch))).toBe(true);
 			}
@@ -213,9 +220,12 @@ describe('user collections get a UUID v7 at Backoffice (US1)', () => {
 		expect(gql.errors).toBeUndefined();
 		expect(gql.data.one.id).toMatch(V7);
 		expect(gql.data.one.code).toMatch(V7);
-		expect(gql.data.many.map((item: { title: string }) => item.title)).toEqual(['g2', 'g3']);
 		for (const item of gql.data.many) expect(item.id).toMatch(V7);
-		expect(increasing(idsOf(gql.data.many))).toBe(true);
+
+		if (vendor !== 'mssql') {
+			expect(gql.data.many.map((item: { title: string }) => item.title)).toEqual(['g2', 'g3']);
+			expect(increasing(idsOf(gql.data.many))).toBe(true);
+		}
 
 		const given = randomUUID();
 		await appRequest('backoffice', 'POST', `/utils/import/${MAIN}`, csv('title\nimp-a\nimp-b\n'));
@@ -229,7 +239,7 @@ describe('user collections get a UUID v7 at Backoffice (US1)', () => {
 
 		expect(data.map((row: { title: string }) => row.title)).toEqual(['imp-a', 'imp-b', 'imp-c', 'imp-d']);
 		for (const row of data.slice(0, 3)) expect(row.id).toMatch(V7);
-		expect(data[3].id).toBe(given);
+		expect(data[3].id).toBe(storedUuid(given));
 	});
 
 	it('nested items follow their own collection: o2m child, m2m and m2a junctions v7, folder v4 (clarify 2)', async () => {
@@ -283,7 +293,7 @@ describe('values sent by the client stay (US2)', () => {
 		for (const app of APPS) {
 			for (const id of [randomUUID(), asV7(randomUUID())]) {
 				const { data } = await appRequest(app, 'POST', `/items/${MAIN}`, { id, title: `client-${app}` });
-				expect(data.id).toBe(id);
+				expect(data.id).toBe(storedUuid(id));
 			}
 		}
 

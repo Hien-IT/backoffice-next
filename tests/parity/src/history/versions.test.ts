@@ -18,7 +18,7 @@ import {
 	createUserCollection,
 	type TestUser,
 } from '../permissions/fixtures.js';
-import { admin, BROWSER, call, historyCollection, same, snapHistory as snap, step } from './helpers.js';
+import { admin, BROWSER, call, historyCollection, same, snapHistory as snap, step, VERSION_READS } from './helpers.js';
 
 const run = Math.random().toString(16).slice(2, 10);
 const POSTS = `parity_ver_posts_${run}`;
@@ -217,14 +217,10 @@ describe('the life of a version at each app (US2.1 to US2.6)', () => {
 			);
 
 			const one = snap(await call(ctx, { path: `/versions/${ids['version']}`, headers }), '/versions/:pk', ids);
-			const read = snap(
-				await call(ctx, {
-					path: `/items/${POSTS}/${item}?version=draft&fields=id,title,links.url&deep=${json({ links: { _sort: ['url'] } })}`,
-					headers,
-				}),
-				'/items/:collection/:pk',
-				ids,
-			);
+			const draft = `?version=draft&fields=id,title,links.url&deep=${json({ links: { _sort: ['url'] } })}`;
+			const read = VERSION_READS
+				? snap(await call(ctx, { path: `/items/${POSTS}/${item}${draft}`, headers }), '/items/:collection/:pk', ids)
+				: null;
 			const compared = await call(ctx, { path: `/versions/${ids['version']}/compare`, headers });
 			const mainHash = (compared.json as any).data.mainHash;
 

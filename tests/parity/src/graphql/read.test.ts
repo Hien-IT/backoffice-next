@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeHostDb } from '../auth/db-effects.js';
 import { appRequest, appUrl } from '../directus-api.js';
 import { getDbsToTest } from '../get-dbs-to-test.js';
+import { VERSION_READS } from '../history/helpers.js';
 import { capture, type Captured } from '../parity.js';
 import {
 	attachPolicy,
@@ -153,13 +154,14 @@ describe('one item, versions, singleton (US1.2)', () => {
 		const id = String(articles[0]);
 
 		await sameGql('items', `{ ${m.articles}_by_id(id: "${id}") { id title category { name } } }`, { token: admin });
-		await sameGql('items', `{ ${m.articles}_by_id(id: "${id}", version: "${versionKey}") { id title } }`, {
-			token: admin,
-		});
+		if (VERSION_READS) {
+			for (const field of ['id', 'version']) {
+				const document = `{ ${m.articles}_by_${field}(id: "${id}", version: "${versionKey}") { id title } }`;
+				await sameGql('items', document, { token: admin });
+			}
+		}
+
 		await sameGql('items', `{ ${m.articles}_by_id(id: "999999") { id } }`, { token: admin });
-		await sameGql('items', `{ ${m.articles}_by_version(version: "${versionKey}", id: "${id}") { id title } }`, {
-			token: admin,
-		});
 		await sameGql('items', `{ ${m.articles}_by_version(version: "nope", id: "${id}") { id } }`, { token: admin });
 		await sameGql('items', `{ ${m.settings} { id headline } }`, { token: admin });
 		await sameGql('items', `{ ${m.settings}_by_version(version: "nope") { headline } }`, { token: admin });

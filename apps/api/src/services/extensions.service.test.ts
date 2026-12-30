@@ -183,6 +183,21 @@ describe('ExtensionsService', () => {
 	});
 
 	describe('updateOne', () => {
+		test('waits for a running reload before the row is locked, never after', async () => {
+			let end!: () => void;
+			manager.isReloading.mockReturnValueOnce(new Promise<void>((resolve) => (end = resolve)));
+			items.readOne.mockResolvedValue({ id: 'x', bundle: null, folder: 'x', source: 'local', enabled: false });
+
+			const update = service().updateOne('x', { meta: { enabled: false } } as any);
+			await new Promise((resolve) => setImmediate(resolve));
+			expect(items.updateOne).not.toHaveBeenCalled();
+
+			end();
+			await update;
+			expect(items.updateOne).toHaveBeenCalledOnce();
+			expect(manager.isReloading).toHaveBeenCalledOnce();
+		});
+
 		test('meta is required', async () => {
 			await expect(service().updateOne('x', {} as any)).rejects.toThrow('"meta" is required');
 		});
