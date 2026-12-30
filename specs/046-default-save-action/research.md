@@ -285,6 +285,7 @@ người dùng cách đó để tạo item chỉ gồm giá trị mặc định.
   Directus 25/25; tám ca của 046 ở API Backoffice, 1280 px và 768 px; D-252.1 ở Directus app; `content-filter-insensitive`,
   `extensions-app`, `payload/items` với tên nút mới. Hồi quy (T046.2) 81/82 ca; ca còn lại, `payload/comments-shares`
   "comment with a mention", đỏ ở bước bấm menu trong Directus app, trước phần của Backoffice, và xanh ở CI 52795418462. Cấu hình `cors` (API ở site khác, cùng hai spec): 25/25.
-  Firefox và WebKit để CI chạy.
+  Firefox, WebKit và
+  `payload/comments-shares` xanh ở CI 52834750611.
 - Quickstart §2 (trình duyệt điều khiển bằng script, 1280 px và 360 px): SC-001: 10 item liên tiếp, 0 lần mở menu, 0 phím tắt, 1,2 giây.
   SC-005: từ lúc mở Settings > Project tới khi lưu xong 1,4 giây ở 1280 px, 0,9 giây ở 360 px. Trang không cuộn ngang ở 360 px.

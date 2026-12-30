@@ -323,7 +323,7 @@ Làm theo thứ tự. Mỗi dòng là một lần `/speckit.specify`.
 | 043 | Ba layout riêng của Backoffice cho Content: Tree, Timeline, Spreadsheet (không đổi API, DB; preset dùng chung với Directus); chỉ Backoffice (ba lượt viết xong: Tree 2026-12-23, Timeline và Spreadsheet 2026-12-24) | 013, 014, 018, 020, 022, 025, 030, 033 | FE |
 | 044 | Ba toán tử filter không phân biệt hoa thường `_ieq`, `_nieq`, `_nicontains` (/items, /graphql, mọi bộ lọc của app, validation và condition; không DDL); theo Directus 12 (xong 2026-12-30, CI 52635226523; D-250..D-250.5) | 004, 005, 011, 014, 023, 028, 033 | BE, FE |
 | 045 | Danh sách Flows: nhân bản flow, ô tìm kiếm và bộ lọc, tên flow dịch được bằng `$t:` (chỉ web, không DDL, không đổi API); theo Directus 12 (xong hai lượt 2026-12-30, CI 52784138904; D-251..D-251.2, recipe Q-66) | 017, 033 | FE |
-| 046 | Hành động mặc định của nút Save ở trang item (cột `directus_settings.bo_default_save_action`, migration riêng của Backoffice); theo Directus 12 (soạn 2026-12-29, chủ dự án chọn làm, chưa chạy specify; chủ dự án chốt cùng ngày: cài đặt cho cả dự án; D-252, recipe Q-67) | 014, 016, 021, 022, 032, 033 | BE, FE |
+| 046 | Hành động mặc định của nút Save ở trang item (cột `directus_settings.bo_default_save_action`, migration riêng của Backoffice); theo Directus 12 (xong hai lượt 2026-12-31, CI 52824369423, 52834750611; chủ dự án chốt 2026-12-29: cài đặt cho cả dự án; D-252..D-252.4, recipe Q-67) | 014, 016, 021, 022, 032, 033 | BE, FE |
 
 **Mẹo:** API mới giống hệt Directus, nên FE (012–018) có thể bắt đầu ngay, trỏ vào Directus thật. Khi BE xong thì đổi
 URL sang NestJS. Hai mảng chạy song song được.
@@ -371,13 +371,13 @@ sau. Model và effort của từng bước xem mục 8 (cột ghi ở dòng "Tr�
   D-245 (biến Insights tách theo dashboard, spec 018, chủ dự án 2026-12-24) và D-246 (claim `enforce_tfa` theo mọi
   policy của user, spec 003, chủ dự án 2026-12-29); mã D kế tiếp là D-247, recipe kế tiếp Q-66.
 - **Feature 044–046** soạn ngày 2026-12-29 từ lần rà Directus 12.0.0–12.8.0 cùng ngày: chủ dự án chọn ba trong năm đề
-  xuất (số 1, 4, 5) và tự chạy lệnh; 044 xong hai lượt 2026-12-30 (CI 52635226523), 045 xong hai lượt cùng ngày (thêm bộ lọc đầy đủ so với bản soạn), 046 chưa chạy lệnh nào. Ba feature độc lập (API filter và web; chỉ web; migration và
-  web), làm theo thứ tự nào cũng được. Hành vi đọc từ PR của Directus 12 (28350; 28206 và 27472; 27993), viết lại,
-  không chép code vì Directus 12 dùng giấy phép khác. Mã D: 044 = D-250, 045 = D-251, 046 = D-252 (D-246 là mã cuối
+  xuất (số 1, 4, 5) và tự chạy lệnh; 044 xong hai lượt 2026-12-30 (CI 52635226523), 045 xong hai lượt cùng ngày (thêm bộ lọc đầy đủ so với bản soạn), 046 xong hai lượt 2026-12-31 (CI 52834750611). Ba feature độc lập (API filter và web; chỉ web; migration và
+  web), làm theo thứ tự nào cũng được. Hành vi đọc từ PR của Directus 12 (28350; 28206 và 27472; 27993), được
+  tham khảo và chép code của các PR đó (chủ dự án 2026-12-30, mục "Dùng code của Directus 12" trong từng file). Mã D: 044 = D-250, 045 = D-251, 046 = D-252 (D-246 là mã cuối
   trong repo ngày 2026-12-29; D-247, D-248, D-249 do một session khác giữ cho các bản vá bảo mật chưa vào repo). Recipe:
   044 thêm một gạch đầu dòng vào Q-7, 045 = Q-66, 046 = Q-67 (Q-65 là số cuối trong repo). Sau ba feature mã D kế tiếp
-  là D-270 (D-253 là các bản vá web cùng ngày, D-254 đến D-269 là nhóm vá thứ hai của Directus 12, chủ dự án
-  2026-12-29), recipe kế tiếp Q-68; trước khi chạy `/speckit.specify` kiểm lại mã cuối trong repo, nếu repo đã dùng tới các
+  là D-274 (D-253 là các bản vá web cùng ngày, D-254 đến D-269 là nhóm vá thứ hai của Directus 12, D-270 đến D-273 là các bản vá filter
+  và file, chủ dự án 2026-12-29), recipe kế tiếp Q-68; trước khi chạy `/speckit.specify` kiểm lại mã cuối trong repo, nếu repo đã dùng tới các
   mã này thì đổi mã D và số Q trong các khối lệnh. Câu hỏi chủ dự án cần trả lời nằm ở bảng "Câu hỏi chủ dự án" của từng
   file; riêng 046, chủ dự án chốt ngày 2026-12-29 nơi lưu cài đặt: cả dự án (`directus_settings.bo_default_save_action`,
   sửa ở Settings > Project), không theo collection hay user. Đã kiểm với Spec Kit 1.5.0.

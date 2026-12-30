@@ -287,11 +287,11 @@ hành động khác.
       recipe Q-8. `deploy/README.md` và `tests/parity/README.md` đã sửa ở lượt 1. Không cần sửa: spec 015, 016 phần user, file, role, policy,
       translation (các trang đó giữ nguyên nút và menu), 017, 018, 034, 035, 041, 042 (nút lưu của drawer và trang khác), 043 (thanh Save của
       Spreadsheet).
-- [ ] T044 Cập nhật `CLAUDE.md` (Active Technologies, Recent Changes) và `SPECKIT-GUIDE.md` (dòng 046 ở mục 5, ghi chú ở mục 6, mã D và
+- [X] T044 Cập nhật `CLAUDE.md` (Active Technologies, Recent Changes) và `SPECKIT-GUIDE.md` (dòng 046 ở mục 5, ghi chú ở mục 6, mã D và
       recipe kế tiếp); chỉ stage phần của 046.
 - [X] T045 Chạy `S/quickstart.md` §2 trên app thật, ở 1280 px và 360 px. Đo SC-001 (10 item liên tiếp, không mở menu, không phím tắt) và
       SC-005 (dưới 1 phút). Ghi cách đo và kết quả vào mục "Mốc" của `S/research.md`.
-- [ ] T046 Đóng lượt 2 và feature:
+- [X] T046 Đóng lượt 2 và feature:
       1. Unit và browser test của `web`; `lint`, `typecheck`, `build`, `check-bundle` (so với mốc T002); ba lệnh kiểm của T017.
       2. E2E ở `proxy-api`, không sửa ngoài T028: `payload/items`, `content-versions`, `content-batch`, `content-layouts-bo`,
          `content-filter-insensitive`, `extensions-app`, `files-item`, `users-*`, `settings-roles-policies`,
@@ -300,6 +300,8 @@ hành động khác.
       4. Commit `feat(web): the Save button runs the default save action (spec 046, D-252)` thẳng `main` khi CI của commit trước xanh; theo
          dõi CI tới khi xanh ở ba cấu hình.
       5. `graphify update .`.
+      Kết quả: `f63b5e2d`, CI 52834750611 xanh ở ba cấu hình và ba trình duyệt. Job parity Postgres (phần 2) đỏ ở lần đầu vì MinIO chọn trúng cổng
+      đang bận khi dựng môi trường, chưa test nào chạy; chạy lại thì xanh, và cổng console cố định từ `695ea985`.
 
 ---
 

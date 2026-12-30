@@ -3,9 +3,9 @@
 **Feature Branch**: `046-default-save-action` (làm trên `main` như 012–045, không tạo branch; script `.specify` cần
 `SPECIFY_FEATURE_DIRECTORY=specs/046-default-save-action`)
 **Created**: 2026-12-30
-**Status**: Draft (specify và clarify 2026-12-30, năm câu; plan 2026-12-30: research R1–R14,
-data-model, ba contract, quickstart; D-252 đến D-252.4 và Q-67 duyệt 2026-12-30; bốn checklist, tasks
-cùng ngày; analyze 2026-12-31; chờ `/speckit.implement`)
+**Status**: Xong 2026-12-31, hai lượt trên `main`: migration và quyền đọc (`d73980d5`, CI 52824369423); trang item, Settings >
+Project, tài liệu (`f63b5e2d`, CI 52834750611). Specify, clarify và plan 2026-12-30; D-252 đến D-252.4 và Q-67 duyệt 2026-12-30;
+analyze 2026-12-31. Kết quả đo: [research.md](./research.md) "Mốc"
 **Input**: User description: "Feature 046: hành động mặc định của nút Save ở trang item (default-save-action). Bối cảnh: ở
 trang item của Content, nút Save chính luôn lưu rồi quay về danh sách; lưu rồi ở lại, lưu rồi tạo mới, lưu thành bản sao và
 bỏ thay đổi nằm trong menu bên cạnh (và phím tắt). Người nhập liệu liên tục phải mở menu mỗi lần. Directus 12 (PR 27993) có
