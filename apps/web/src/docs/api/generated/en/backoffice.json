@@ -805,7 +805,7 @@
 							"items": {
 								"type": "string"
 							},
-							"description": "1 to 8 fields with a real column.",
+							"description": "1 to 8 fields with a real column. A field of type `text` is refused (400) on MySQL, MariaDB, SQL Server and Oracle.",
 							"example": [
 								"status",
 								"date_created"

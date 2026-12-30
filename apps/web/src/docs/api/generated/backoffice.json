@@ -805,7 +805,7 @@
 							"items": {
 								"type": "string"
 							},
-							"description": "Từ 1 tới 8 field có cột thật.",
+							"description": "Từ 1 tới 8 field có cột thật. Field kiểu `text` bị từ chối (400) trên MySQL, MariaDB, SQL Server và Oracle.",
 							"example": [
 								"status",
 								"date_created"

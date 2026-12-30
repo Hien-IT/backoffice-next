@@ -20,8 +20,11 @@ Admins only.
 ## Notes
 
 - By default the index is built without locking the table (PostgreSQL, MySQL), so the app stays usable while it builds.
+- A field of type Text fits in a B-tree index on PostgreSQL and SQLite only. On MySQL, MariaDB, SQL Server and Oracle the
+  app refuses it at once; use a field of type String.
 - `?search=` searches every text field: each field needs its own trigram index.
-- Deleting a field also deletes the indexes that contain it; the confirmation dialog lists them.
+- Deleting a field also deletes the indexes that contain it; the confirmation dialog lists them. On SQL Server, delete
+  such a field in this app: another system on the same database cannot delete a field that has an index.
 - A unique index makes writes with duplicate values fail with a duplicate error.
 
 ## Related

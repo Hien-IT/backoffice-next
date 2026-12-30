@@ -32,6 +32,8 @@ export interface Flow {
 const maxId = async (table: string) => Number((await hostDb().max({ id: 'id' }).from(table).first())?.['id'] ?? 0);
 
 const DATE = /^(timestamp|date_created|date_updated|last_access|last_page)$/;
+// Names made with uniqueName() for one app: they differ in the app and the random end.
+const MADE = /-(?:directus|backoffice)((?:-[a-z]+)?)-[0-9a-f]{8}/g;
 
 function normalizeRow(row: Record<string, unknown>): Record<string, unknown> {
 	const out: Record<string, unknown> = {};
@@ -48,7 +50,8 @@ function normalizeRow(row: Record<string, unknown>): Record<string, unknown> {
 				out[key] = value;
 			}
 		} else if (typeof value === 'boolean' || typeof value === 'number' || value === null) out[key] = value;
-		else out[key] = value instanceof Date ? '<date>' : String(value);
+		else if (value instanceof Date) out[key] = '<date>';
+		else out[key] = typeof value === 'object' ? value : String(value);
 	}
 
 	return out;
@@ -123,7 +126,13 @@ export async function startFlow(ctx: ScenarioContext): Promise<Flow> {
 
 			entries.push({
 				activity: activity.map(({ id: _id, ...a }) => normalizeRow(a)),
-				revisions: revisions.map((r) => ({ ...normalizeRow(r), activity: label.get(r.activity) })),
+				revisions: revisions.map((r) => {
+					const row = JSON.parse(JSON.stringify(normalizeRow(r)).replace(MADE, '-<app>$1'));
+					// D-268: in an update by keys Directus may store the data of one row under the key of another.
+					if (ctx.app === 'directus' && row.data?.id)
+						row.data.id = typeof row.data.id === 'number' ? Number(r.item) : r.item;
+					return { ...row, activity: label.get(r.activity) };
+				}),
 			});
 		},
 

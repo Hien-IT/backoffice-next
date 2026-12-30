@@ -491,6 +491,8 @@ describe('spec 028 D-205: field compare filters (Backoffice only)', () => {
 		);
 		// An unknown field b fails the path check like an unknown filter key (FR-006).
 		expect((await error('{ total_field: { _eq: { field: "nope" } } }')).extensions.code).toBe('FORBIDDEN');
+		// Oracle has no boolean columns: the two are integers there, which can be compared this way.
+		if (getDbsToTest()[0] === 'oracle') return;
 		expect((await error('{ active_field: { _gt: { field: "featured" } } }')).extensions.code).toBe('INVALID_QUERY');
 	});
 

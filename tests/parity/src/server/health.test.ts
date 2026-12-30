@@ -2,11 +2,16 @@
 // variants are in permissions/server-routes.test.ts; the GraphQL part waits for 011).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { compose, redisDown, redisUp } from '../docker.js';
+import { getDbsToTest } from '../get-dbs-to-test.js';
 import { assertParity, capture, parity, parityStable } from '../parity.js';
 import { profileUrls } from '../profiles.js';
 import { closeRedis, redis } from '../redis.js';
 
 const suite = process.env['PARITY_SUITE'] ?? 'full';
+const [vendor] = getDbsToTest();
+// Not SQLite (a file), CockroachDB (its data is in memory) or Oracle: there Knex keeps the broken connections, so neither
+// app answers again before it is restarted (measured 2026-12-31, the answers while it is down are the same).
+const stoppable = suite === 'full' && !['sqlite3', 'cockroachdb', 'oracle'].includes(vendor!);
 
 afterAll(() => closeRedis());
 
@@ -73,12 +78,12 @@ describe('/server', () => {
 			},
 		);
 
-		it.runIf(suite === 'full')('database down → 503 {"status":"error"} on both', { timeout: 240_000 }, async () => {
+		it.runIf(stoppable)('database down → 503 {"status":"error"} on both', { timeout: 240_000 }, async () => {
 			// Feature 002: empty the schema cache of every process first, so the routes after the schema step have to
 			// build it while the database is down (FR-021, US3.2). /server/health skips that step (D-13).
 			await redis().publish('directus:bus:schemaChanged', '{}');
 			await new Promise((r) => setTimeout(r, 200));
-			compose('stop', 'postgres');
+			compose('stop', vendor!);
 
 			try {
 				const result = await parity({ path: '/server/health' });
@@ -94,7 +99,7 @@ describe('/server', () => {
 					expect((other.backoffice.json as any).errors[0].extensions.code).toBe('INTERNAL_SERVER_ERROR');
 				}
 			} finally {
-				compose('start', 'postgres');
+				compose('up', '-d', '--wait', vendor!);
 				await new Promise((r) => setTimeout(r, 5000));
 			}
 		});

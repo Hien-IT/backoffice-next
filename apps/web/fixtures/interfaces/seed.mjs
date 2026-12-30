@@ -84,6 +84,8 @@ async function cleanup() {
 				'/files',
 				files.map((f) => f.id),
 			);
+		// MySQL and MariaDB check the parent of each row at once, in the order of the random ids.
+		await api.request('PATCH', '/folders', { keys: ids, data: { parent: null } });
 		await api.request('DELETE', '/folders', ids);
 	}
 

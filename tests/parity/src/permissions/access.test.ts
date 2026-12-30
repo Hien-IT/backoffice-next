@@ -49,11 +49,12 @@ describe('/access CRUD', () => {
 			}
 
 			await flow.req('POST', `/access?${fields}`, { policy: '00000000-0000-4000-8000-000000000000', role });
-			await flow.req('SEARCH', `/access?${fields}&sort=sort`, { keys: ids.slice(0, 2) });
+			// Rows with the same `sort`, or none, need another order: they come in the one of their random ids.
+			await flow.req('SEARCH', `/access?${fields}&sort=role,user`, { keys: ids.slice(0, 2) });
 			await flow.req('GET', `/access/${ids[0]}?${fields}`);
 			await flow.req('GET', '/access/me');
 			await flow.req('PATCH', `/access/${ids[0]}?${fields}`, { sort: 5 });
-			await flow.req('PATCH', `/access?${fields}`, { keys: ids.slice(1), data: { sort: 2 } });
+			await flow.req('PATCH', `/access?${fields}&sort=role,user`, { keys: ids.slice(1), data: { sort: 2 } });
 			await flow.req('DELETE', '/access', { keys: ids.slice(0, 2) });
 			await flow.req('DELETE', `/access/${ids[2]}`);
 			await flow.rows('directus_access', (q) => q.where({ policy }), { orderBy: 'sort' });

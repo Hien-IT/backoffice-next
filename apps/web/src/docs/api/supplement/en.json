@@ -205,7 +205,7 @@
 	"Tạo chính sách mật khẩu": "Create a password policy",
 	"Tạo index cho một collection": "Create an Index on a Collection",
 	"Tổng đơn": "Order Total",
-	"Từ 1 tới 8 field có cột thật.": "1 to 8 fields with a real column.",
+	"Từ 1 tới 8 field có cột thật. Field kiểu `text` bị từ chối (400) trên MySQL, MariaDB, SQL Server và Oracle.": "1 to 8 fields with a real column. A field of type `text` is refused (400) on MySQL, MariaDB, SQL Server and Oracle.",
 	"URL bị chặn, nguồn không trả lời, phiên bản hoặc migration khác nhau": "Blocked URL, the source does not answer, or the versions or migrations differ",
 	"URL của môi trường nguồn.": "URL of the source environment.",
 	"User gửi.": "Sender.",

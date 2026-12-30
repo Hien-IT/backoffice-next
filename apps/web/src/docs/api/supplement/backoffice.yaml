@@ -54,7 +54,7 @@ paths:
               type: object
               required: [fields]
               properties:
-                fields: { type: array, items: { type: string }, description: 'Từ 1 tới 8 field có cột thật.', example: [status, date_created] }
+                fields: { type: array, items: { type: string }, description: 'Từ 1 tới 8 field có cột thật. Field kiểu `text` bị từ chối (400) trên MySQL, MariaDB, SQL Server và Oracle.', example: [status, date_created] }
                 type: { type: string, enum: [btree, trigram], description: '`trigram` cho tìm kiếm `?search=` trên Postgres, một field chuỗi.', example: btree }
                 unique: { type: boolean, description: 'Index duy nhất.', example: false }
       responses:

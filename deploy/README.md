@@ -672,8 +672,10 @@ Migration `20261103A` tạo bảng `backoffice_indexes`: một dòng cho mỗi i
   quyền thì dòng thành `failed` với lời nhắc; DBA chạy `CREATE EXTENSION pg_trgm;` một lần rồi tạo lại.
 - **SIGTERM** trong lúc tạo: dòng thành `failed` "Server shutdown" (Postgres để lại index INVALID, xóa dòng dọn nó).
   Replica chết không SIGTERM: dòng `creating` quá 1 giờ mà không có build đang chạy được liệt kê là `failed`.
+- **Kiểu `text`** chỉ vào được btree trên Postgres và SQLite; MySQL, MariaDB, MSSQL, Oracle trả 400.
 - **Xóa field** ở Backoffice gỡ các index có field đó trước khi xóa cột (MySQL và SQLite giữ index trên cột còn lại nếu
   không). Xóa cột bằng Directus app: dòng hiện "missing", xóa dòng được. Nên xóa field có index từ Backoffice.
+  MSSQL không cho bỏ cột đang có index: Directus trả 500 cho field đó.
 - Mỗi job giữ một kết nối của pool DB (`DB_POOL__MAX`, mặc định 10) trong lúc tạo.
 - Index này **không** nằm trong snapshot/`schema/apply`: sync schema giữa môi trường không mang nó theo.
 - **Gỡ tay** (Postgres), rồi `node cli.js cache clear --system`:

@@ -118,6 +118,12 @@ function withoutBackofficeSpecs(body: unknown): unknown {
 /** Spec 023 D-186: the GraphQL input type of a json path filter (Backoffice only). */
 export const JSON_PATH_TYPE = 'json_path_filter_operators';
 
+/**
+ * An input type both apps have as long as a field uses it. Oracle has no boolean fields, so there only the json path
+ * input names it, at Backoffice: left out when nothing else does (D-186).
+ */
+const BOOLEAN_TYPE = 'boolean_filter_operators';
+
 /** Spec 028 D-205: the GraphQL input types of a field compare filter (Backoffice only). */
 export const FIELD_COMPARE_TYPES = ['field_compare_operators', 'field_ref'];
 
@@ -174,7 +180,15 @@ export function withoutBackofficeIntrospection(body: unknown): unknown {
 			return kept;
 		});
 
-	return { ...body, data: { ...body['data'], __schema: { ...schema, types } } };
+	const usesBoolean = types.some(
+		(type) =>
+			isObject(type) &&
+			Array.isArray(type['inputFields']) &&
+			type['inputFields'].some((field) => isObject(field) && typeName(field['type']) === BOOLEAN_TYPE),
+	);
+	const used = usesBoolean ? types : types.filter((type) => !isObject(type) || type['name'] !== BOOLEAN_TYPE);
+
+	return { ...body, data: { ...body['data'], __schema: { ...schema, types: used } } };
 }
 
 /** The named type under NON_NULL / LIST wrappers of an introspection type reference. */
@@ -327,6 +341,9 @@ export function withoutBackofficeSdl(sdl: string): string {
 			// Spec 044 D-250.3: three lines inside the inputs of strings and ids.
 			.replace(/^input (?:id|string)_filter_operators \{\n[\s\S]*?^\}/gm, (input) =>
 				input.replace(/^ {2}_(?:ieq|nieq|nicontains): \w+\n/gm, ''),
+			)
+			.replace(/^input boolean_filter_operators \{\n[\s\S]*?^\}(?:\n\n|\n|$)/gm, (input, _offset, rest: string) =>
+				rest.includes(`: ${BOOLEAN_TYPE}`) ? input : '',
 			)
 			.replace(/\n+$/, '') + trailing
 	);

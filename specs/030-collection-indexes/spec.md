@@ -485,7 +485,10 @@ Bảng theo dạng `tests/parity/src/spec-differences.ts` đọc (cột `Mã` đ
   MSSQL đo 2026-12-30: tạo, xóa index ghép và xóa field, collection ở Backoffice chạy đúng; `missing` luôn `null`
   (FR-005); ghi trùng trả một lỗi như Directus (FR-016 chỉ gồm Postgres, SQLite, MySQL). MSSQL từ chối bỏ một cột đang
   có index, nên Directus trả 500 khi xóa field đó, cả với index `is_indexed` của chính Directus: không có dòng mồ côi
-  của D-210.3, và field có index ghép phải xóa ở Backoffice.
+  của D-210.3, và field có index ghép phải xóa ở Backoffice. Oracle đo 2026-12-31: tạo và xóa như MSSQL; ghi trùng trả
+  500 ở cả hai app (không app nào dịch ORA-00001); Directus xóa được cột đang có index, dòng còn lại với `missing: null`.
+  MariaDB đo 2026-12-31: lỗi ghi trùng nêu đúng collection (trước đó tên bị cắt ở dấu `_` đầu, vì MariaDB và MySQL 5.7
+  không nêu bảng trong thông báo).
 - Không `down`: gỡ tay bằng xóa index trên DB, bảng `backoffice_indexes` và dòng migration trong `backoffice_migrations`
   (Nguyên tắc II); deploy/README ghi.
 - Số đo benchmark `?search=` chỉ ghi nhận, không ngưỡng.

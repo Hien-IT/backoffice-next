@@ -249,7 +249,8 @@ giống hai bên. Gửi cùng một request đổi kiểu cho hai app, lần lư
   khóa, kèm lý do. Vendor chỉ được mở khi có số đo của vendor đó (chủ dự án 2026-12-15). API báo chung một tên cho
   MySQL 8, MySQL 5.7 và MariaDB; M9 (2026-12-15) đo MariaDB 11.4 và MySQL 5.7 cùng nhóm với MySQL 8 ở mọi cặp của bảng,
   nên ba bản dùng chung bảng `mysql` (D3, chủ dự án chọn (a) 2026-12-15; plan điểm 2). Khác biệt đã đo: MariaDB từ chối
-  `string`, `text` sang `float` bằng 500 thay vì 400 (lời báo hiện nguyên văn, FR-029); MySQL 5.7 cần
+  `string`, `text` sang `float` bằng 500 thay vì 400 (lời báo hiện nguyên văn, FR-029), và từ chối chuỗi có múi giờ sang
+  `dateTime` bằng 500, kiểu và dữ liệu giữ nguyên (đo 2026-12-31; MySQL 8 đổi giờ); MySQL 5.7 cần
   `explicit_defaults_for_timestamp=1` thì Directus mới cài được.
 - **FR-005**: Mọi field của collection hệ thống (`directus_*`, `backoffice_*`) PHẢI giữ ô Type và ô Length khóa, kể cả
   field người dùng thêm vào collection đó, kèm lý do (chốt clarify 2026-12-15 câu 4).

@@ -129,6 +129,8 @@ describe('async and errors', () => {
 	test('error_on_reject with a failed condition: 400 with one error per failed rule', async () => {
 		const rejecting = await flow({
 			trigger: 'webhook',
+			// No run log: the one of Directus is longer than the 4000 characters of directus_revisions.data on Oracle (500).
+			accountability: null,
 			options: { error_on_reject: true },
 			operations: [
 				{

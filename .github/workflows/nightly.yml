@@ -42,7 +42,7 @@ jobs:
       - run: pnpm nx run api:build
       - run:
           pnpm nx run parity-tests:env-up --vendor=${{ matrix.vendor }}
-          --profiles=ratelimit,cors-hsts,pressure,metrics,sso,assets-limit,assets-stress
+          --profiles=ratelimit,cors-hsts,pressure,metrics,sso,assets-limit,assets-stress,extensions,multi
       - run: pnpm nx run parity-tests:parity --vendor=${{ matrix.vendor }} --output-style=static
       - name: container logs
         if: failure()

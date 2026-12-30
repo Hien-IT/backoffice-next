@@ -7,6 +7,7 @@ import { closeHostDb, hostDb } from '../auth/db-effects.js';
 import { urls } from '../auth/fixtures.js';
 import { assertSameTranscripts, scenario } from '../auth/scenario.js';
 import { type AppName, appRequest } from '../directus-api.js';
+import { getDbsToTest } from '../get-dbs-to-test.js';
 import { capture } from '../parity.js';
 import {
 	attachPolicy,
@@ -325,7 +326,8 @@ describe('made at one app, promoted at the other (acceptance criterion, SC-003)'
 				dt: '2026-10-13T10:20:30',
 				ts: '2026-10-13T10:20:30.000Z',
 				da: '2026-10-13',
-				ti: '10:20:30',
+				// Oracle has no time type: Directus refuses a time value there (500, "Invalid time value").
+				...(getDbsToTest()[0] !== 'oracle' && { ti: '10:20:30' }),
 				u: '7d4b1c2e-0000-4000-8000-000000000001',
 				c: ['x', 'y'],
 			})

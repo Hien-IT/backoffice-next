@@ -22,13 +22,11 @@ describe('startup with Redis down (FR-025)', () => {
 	let port: number;
 
 	beforeAll(async () => {
-		// Before Redis stops: hostDbEnv throws for the vendors it does not support yet, which must leave Redis running.
-		const dbEnv = hostDbEnv(vendor!);
 		compose('stop', 'redis');
 		port = await getPort();
 
 		api = runApi({
-			...dbEnv,
+			...hostDbEnv(vendor!),
 			PORT: String(port),
 			REDIS: 'redis://127.0.0.1:6108',
 			CACHE_ENABLED: 'true',

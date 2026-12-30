@@ -44,7 +44,7 @@ test('sqlite: `t.a, t.b` becomes one error per field', () => {
 	]);
 });
 
-function fakeKnex(row: { fields: string | string[] } | undefined, hasTable = true): Knex {
+function fakeKnex(row: { collection: string; fields: string | string[] } | undefined, hasTable = true): Knex {
 	const builder = { select: () => builder, where: () => builder, first: async () => row };
 	return Object.assign(() => builder, { schema: { hasTable: async () => hasTable } }) as unknown as Knex;
 }
@@ -60,12 +60,20 @@ test('mysql: a one-column key as before; a composite key is looked up in backoff
 	const many = (await mysql(
 		{ code: 'ER_DUP_ENTRY', sqlMessage: "Duplicate entry 'p1-s1' for key 't.t_provider_provider_subject_unique'" } as never,
 		data,
-		fakeKnex({ fields: JSON.stringify(['provider', 'provider_subject']) }),
+		fakeKnex({ collection: 't', fields: JSON.stringify(['provider', 'provider_subject']) }),
 	)) as any[];
 	expect(many.map((e) => e.extensions)).toEqual([
 		{ collection: 't', field: 'provider', value: 'p1' },
 		{ collection: 't', field: 'provider_subject', value: 's1' },
 	]);
+
+	// MariaDB and MySQL 5.7 name the index without its table.
+	const maria = (await mysql(
+		{ code: 'ER_DUP_ENTRY', sqlMessage: "Duplicate entry 'p1-s1' for key 'my_t_provider_provider_subject_unique'" } as never,
+		data,
+		fakeKnex({ collection: 'my_t', fields: ['provider', 'provider_subject'] }),
+	)) as any[];
+	expect(maria.map((e) => e.extensions.collection)).toEqual(['my_t', 'my_t']);
 
 	// Not a Backoffice index (or no knex): the DR guess from the name stays.
 	const guess = (await mysql(

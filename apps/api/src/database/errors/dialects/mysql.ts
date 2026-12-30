@@ -84,10 +84,13 @@ export async function extractError(
 			field = indexName?.slice(collection.length + 1, -7);
 		}
 
-		const fields = await backofficeIndexFields(knex, indexName);
+		const index = await backofficeIndex(knex, indexName);
 
-		if (fields && fields.length > 1) {
-			return fields.map((name) => new RecordNotUniqueError({ collection, field: name, value: data[name] ?? null }));
+		if (index && index.fields.length > 1) {
+			// MariaDB and MySQL 5.7 do not name the table, and the guess above cuts a name with an underscore short.
+			return index.fields.map(
+				(name) => new RecordNotUniqueError({ collection: index.collection, field: name, value: data[name] ?? null }),
+			);
 		}
 
 		return new RecordNotUniqueError({
@@ -191,18 +194,24 @@ export async function extractError(
 
 let backofficeIndexesTable: boolean | undefined;
 
-/** The fields of a Backoffice index (spec 030) by its name; undefined when there is none or no knex was given. */
-async function backofficeIndexFields(knex: Knex | undefined, indexName: string): Promise<string[] | undefined> {
+/** A Backoffice index (spec 030) by its name; undefined when there is none or no knex was given. */
+async function backofficeIndex(
+	knex: Knex | undefined,
+	indexName: string,
+): Promise<{ collection: string; fields: string[] } | undefined> {
 	if (!knex) return undefined;
 
 	try {
 		backofficeIndexesTable ??= await knex.schema.hasTable('backoffice_indexes');
 		if (!backofficeIndexesTable) return undefined;
 
-		const row = await knex('backoffice_indexes').select('fields').where({ name: indexName }).first();
+		const row = await knex('backoffice_indexes').select('collection', 'fields').where({ name: indexName }).first();
 		if (!row) return undefined;
 
-		return typeof row.fields === 'string' ? JSON.parse(row.fields) : row.fields;
+		return {
+			collection: row.collection,
+			fields: typeof row.fields === 'string' ? JSON.parse(row.fields) : row.fields,
+		};
 	} catch {
 		return undefined;
 	}

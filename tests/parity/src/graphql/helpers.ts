@@ -243,8 +243,9 @@ export async function createGraphqlModel(prefix: string): Promise<GraphqlModel> 
 			{ field: 'status', type: 'string', schema: { default_value: 'draft' } },
 			{ field: 'rating', type: 'integer' },
 			{ field: 'price', type: 'decimal', schema: { numeric_precision: 10, numeric_scale: 2 } },
-			{ field: 'published_on', type: 'dateTime' },
-			{ field: 'featured', type: 'boolean', schema: { default_value: false } },
+			// With a meta: Oracle adds a cast flag to these two as well, and fails like the json field without one.
+			{ field: 'published_on', type: 'dateTime', meta: {} },
+			{ field: 'featured', type: 'boolean', schema: { default_value: false }, meta: {} },
 			{ field: 'details', type: 'json', meta: { special: ['cast-json'] } },
 			{ field: 'keywords', type: 'csv' },
 			{ field: 'category', type: 'integer' },

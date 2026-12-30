@@ -13,8 +13,8 @@ dừng chung: kết quả làm đổi hành vi người dùng thấy so với sp
 
 Chạy trên Postgres, SQLite, MySQL (`getDbsToTest`), collection tạo riêng mỗi lần chạy, đăng ký ở `suite.ts`. Danh sách
 cặp đọc từ `tests/fixtures/field-type-change/pairs.json` theo vendor đang chạy (`TEST_DB`: `postgres`, `sqlite3` →
-`sqlite`, `mysql`). Vendor chưa đo (MSSQL, Oracle, CockroachDB) bỏ qua cả file, như FR-004 khóa ô Type ở đó (2026-12-30;
-trước đó nightly chạy bảng cặp của Postgres trên các vendor này và đỏ).
+`sqlite`, `mysql`). Vendor chưa đo (MSSQL, Oracle, CockroachDB) bỏ qua cả file, như FR-004 khóa ô Type ở đó, và MariaDB, MySQL 5.7
+theo D3 (2026-12-31; trước đó nightly vẫn chạy file này trên các vendor đó và đỏ).
 
 Cách chạy (sửa sau `/speckit.analyze` 2026-12-15, Nguyên tắc V): mỗi ca so hai app dùng `ddlScenario` của
 `tests/parity/src/schema-management/ddl-scenario.ts` (006): `setup` dựng collection, field và dữ liệu mẫu qua Directus;

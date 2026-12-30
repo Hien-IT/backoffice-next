@@ -1,34 +1,26 @@
 import { type ChildProcess, spawn } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { knexConfig } from '../config.js';
 import type { Vendor } from '../get-dbs-to-test.js';
 
 /** Built API entry point (pnpm nx run api:build). */
 export const API_MAIN = fileURLToPath(new URL('../../../../apps/api/dist/main.js', import.meta.url));
 
-/** DB settings to reach the parity database from the host (same values as env/<vendor>.env, host ports). */
+/** DB settings to reach the parity database from the host: the DB_* lines of env/<vendor>.env with the host ports. */
 export function hostDbEnv(vendor: Vendor): Record<string, string> {
-	switch (vendor) {
-		case 'postgres':
-			return {
-				DB_CLIENT: 'pg',
-				DB_HOST: '127.0.0.1',
-				DB_PORT: '6100',
-				DB_DATABASE: 'directus',
-				DB_USER: 'postgres',
-				DB_PASSWORD: 'secret',
-			};
-		case 'sqlite3':
-			return {
-				DB_CLIENT: 'sqlite3',
-				DB_FILENAME: fileURLToPath(new URL('../../.data/sqlite/data.db', import.meta.url)),
-			};
-		default:
-			throw new Error(`Host DB settings for ${vendor} come with T083`);
-	}
+	const connection = knexConfig[vendor].connection as Record<string, unknown>;
+	if (vendor === 'sqlite3') return { DB_CLIENT: 'sqlite3', DB_FILENAME: String(connection['filename']) };
+
+	const lines = readFileSync(new URL(`../../env/${vendor}.env`, import.meta.url), 'utf8').matchAll(/^(DB_\w+)=(.*)$/gm);
+	const env = Object.fromEntries([...lines].map(([, key, value]) => [key!, value!]));
+
+	return vendor === 'oracle'
+		? { ...env, DB_CONNECT_STRING: String(connection['connectString']) }
+		: { ...env, DB_HOST: String(connection['host']), DB_PORT: String(connection['port']) };
 }
 
 export interface RunningApi {

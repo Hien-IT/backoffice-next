@@ -19,8 +19,11 @@ Chỉ admin.
 ## Lưu ý
 
 - Mặc định index được dựng mà không khóa bảng (PostgreSQL, MySQL), nên app vẫn dùng bình thường trong lúc dựng.
+- Trường kiểu Text chỉ vào được index B-tree trên PostgreSQL và SQLite. Trên MySQL, MariaDB, SQL Server và Oracle, app từ
+  chối ngay; hãy dùng trường kiểu String.
 - `?search=` tìm trên mọi trường chữ: mỗi trường cần một index trigram riêng.
-- Xóa một trường xóa luôn các index có trường đó; hộp xác nhận liệt kê chúng.
+- Xóa một trường xóa luôn các index có trường đó; hộp xác nhận liệt kê chúng. Trên SQL Server, hãy xóa trường đó ở app
+  này: hệ thống khác dùng chung cơ sở dữ liệu không xóa được một trường đang có index.
 - Index duy nhất làm thao tác ghi có giá trị trùng bị từ chối với lỗi trùng.
 
 ## Liên quan

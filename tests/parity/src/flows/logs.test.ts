@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { urls } from '../auth/fixtures.js';
 import { assertSameTranscripts, type ScenarioContext, scenario } from '../auth/scenario.js';
 import { admin, call } from '../files/helpers.js';
+import { getDbsToTest } from '../get-dbs-to-test.js';
 import type { HistoryRows } from '../history/history-effects.js';
 import { BROWSER, cleanupFlows, comparable, flowEffects, same, seedFlow, type SeededFlow } from './helpers.js';
 
@@ -127,7 +128,10 @@ describe('accountability all', () => {
 		});
 	});
 
-	test('D-265: a body near the size limit with very many keys is logged at both apps', async () => {
+	// Oracle: directus_revisions.data holds 4000 characters, a longer log fails the request at both apps (ORA-12899).
+	const big = test.skipIf(getDbsToTest()[0] === 'oracle');
+
+	big('D-265: a body near the size limit with very many keys is logged at both apps', async () => {
 		const body = Object.fromEntries(Array.from({ length: 20_000 }, (_, i) => [`row_${i}`, { id: i, token: 't' }]));
 
 		const transcripts = await scenario(urls(), async (ctx) => {

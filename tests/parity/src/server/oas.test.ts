@@ -68,7 +68,12 @@ describe('/server/specs/oas (public)', () => {
 			const spec = result.backoffice.json as any;
 			expect(spec.tags.map((t: any) => t.name)).toContain('ItemsParityArticles');
 			expect(spec.paths).toHaveProperty(`/items/${collection}`);
-			expect(Object.keys(spec.components.schemas.ItemsParityArticles.properties)).toEqual(['id', 'title', 'published']);
+			// In the order of the database: Oracle lists the columns by name.
+			expect(Object.keys(spec.components.schemas.ItemsParityArticles.properties).sort()).toEqual([
+				'id',
+				'published',
+				'title',
+			]);
 		});
 	});
 });

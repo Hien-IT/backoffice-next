@@ -19,8 +19,9 @@ const PG = vendor === 'postgres' || vendor === 'postgres10';
 const SQLITE = vendor === 'sqlite3';
 const MYSQL = vendor === 'mysql' || vendor === 'mysql5' || vendor === 'maria';
 const MSSQL = vendor === 'mssql';
+const ORACLE = vendor === 'oracle';
 // The API does not read the catalog of these two: `missing` is null (FR-005).
-const PRESENT = MSSQL || vendor === 'oracle' ? null : false;
+const PRESENT = MSSQL || ORACLE ? null : false;
 
 const run = Math.random().toString(16).slice(2, 10);
 const C = `parity_idx_${run}`;
@@ -83,6 +84,14 @@ async function indexColumns(name: string): Promise<string[] | undefined> {
 			[name],
 		);
 		return rows[0] ? String(rows[0].columns).split(',') : undefined;
+	}
+
+	if (ORACLE) {
+		const rows: { name: string }[] = await db.raw(
+			`SELECT COLUMN_NAME "name" FROM USER_IND_COLUMNS WHERE INDEX_NAME = ? ORDER BY COLUMN_POSITION`,
+			[name],
+		);
+		return rows.length > 0 ? rows.map((r) => r.name) : undefined;
 	}
 
 	if (MSSQL) {
@@ -197,6 +206,13 @@ describe('US1: a composite unique index', () => {
 
 		const result = await parity({ method: 'POST', path: `/items/${C}`, headers: auth(), body: dup });
 		assertParity(result);
+
+		// Neither app translates the unique violation of Oracle (ORA-00001).
+		if (ORACLE) {
+			expect(result.directus.status).toBe(500);
+			return;
+		}
+
 		expect(result.directus.status).toBe(400);
 		expect(result.backoffice.status).toBe(400);
 		const errors = (result.backoffice.json as any).errors;
@@ -248,7 +264,7 @@ describe('US1: a composite unique index', () => {
 
 		const text = await post({ fields: ['note'] });
 
-		if (MYSQL || MSSQL || vendor === 'oracle') {
+		if (MYSQL || MSSQL || ORACLE) {
 			expect(text.status, text.text).toBe(400);
 			expect((text.json as any).errors[0].message).toMatch(
 				/of type text cannot be indexed on (MySQL|SQL Server|Oracle)/,
@@ -394,7 +410,7 @@ describe('US4: delete, cascade, missing (D-210.3)', () => {
 		expect(deleted.status, deleted.text).toBe(MSSQL ? 500 : 204);
 
 		const row = (await list()).data.find((r) => r.name === name);
-		expect(row).toMatchObject({ status: 'ready', missing: MSSQL ? null : true });
+		expect(row).toMatchObject({ status: 'ready', missing: PRESENT === null ? null : true });
 		expect((await at('backoffice', { method: 'DELETE', path: `${BASE}/${name}` })).status).toBe(204);
 		expect(await indexColumns(name)).toBeUndefined();
 		if (MSSQL) return;

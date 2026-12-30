@@ -21,10 +21,10 @@ vi.setConfig({ testTimeout: 600_000 });
 
 const [vendor] = getDbsToTest();
 const PG = vendor === 'postgres' || vendor === 'postgres10';
-const MYSQL = vendor === 'mysql' || vendor === 'mysql5' || vendor === 'maria';
+const MYSQL = vendor === 'mysql';
 const SQLITE = vendor === 'sqlite3';
-// Groups 2 and 3 of the pairs. The vendors left out have no measured pairs: the app keeps Type and Length locked there
-// (FR-004).
+// Groups 2 and 3 of the pairs. Left out: MariaDB and MySQL 5.7, which use the list of MySQL 8 and refuse a few values in
+// another way (owner, D3), and the vendors without measured pairs, where the app keeps Type and Length locked (FR-004).
 const LOSSY = PG || MYSQL;
 const MEASURED = LOSSY || SQLITE;
 

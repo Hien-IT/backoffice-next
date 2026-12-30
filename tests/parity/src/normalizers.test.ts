@@ -192,6 +192,7 @@ describe('spec 023 D-186: the json path filter type is left out of the GraphQL s
 		'input articles_filter {',
 		'  details: string_filter_operators',
 		'  details_func: count_function_filter_operators',
+		'  flag: boolean_filter_operators',
 		'  _and: [articles_filter]',
 		'}',
 		'',
@@ -204,6 +205,7 @@ describe('spec 023 D-186: the json path filter type is left out of the GraphQL s
 		'  details: string_filter_operators',
 		'  details_func: count_function_filter_operators',
 		'  details_json: json_path_filter_operators',
+		'  flag: boolean_filter_operators',
 		'  _and: [articles_filter]',
 		'}',
 		'',
@@ -226,6 +228,22 @@ describe('spec 023 D-186: the json path filter type is left out of the GraphQL s
 		expect(normalizeBody('/graphql/system', { data: { server_specs_graphql: backofficeSdl } })).toEqual({
 			data: { server_specs_graphql: directusSdl },
 		});
+	});
+
+	test('without a boolean field (Oracle) the boolean input goes too, in the SDL and the introspection', () => {
+		const noFlag = (sdl: string) => sdl.replace(/^ {2}flag: .*\n/m, '');
+		expect(normalizeText(noFlag(backofficeSdl))).toBe(
+			noFlag(directusSdl).replace(/\n\ninput boolean_filter_operators [^]*$/, ''),
+		);
+
+		const input = (name: string, type: string) => ({ name, inputFields: [{ name: 'x', type: { name: type } }] });
+		const types = (...list: unknown[]) => ({ data: { __schema: { types: list } } });
+		const boolean = input('boolean_filter_operators', 'Boolean');
+		const jsonPath = input('json_path_filter_operators', 'boolean_filter_operators');
+		const used = input('articles_filter', 'boolean_filter_operators');
+
+		expect(normalizeBody('/graphql', types(boolean, jsonPath))).toEqual(types());
+		expect(normalizeBody('/graphql', types(used, boolean, jsonPath))).toEqual(types(used, boolean));
 	});
 
 	test('introspection: the type and the input fields of that type go (nullable or wrapped), other inputs stay', () => {
@@ -274,6 +292,7 @@ describe('spec 028 D-205: the field compare inputs are left out of the GraphQL s
 		'input articles_filter {',
 		'  total: number_filter_operators',
 		'  x_field: string_filter_operators',
+		'  flag: boolean_filter_operators',
 		'  _and: [articles_filter]',
 		'}',
 		'',
@@ -286,6 +305,7 @@ describe('spec 028 D-205: the field compare inputs are left out of the GraphQL s
 		'  total: number_filter_operators',
 		'  total_field: field_compare_operators',
 		'  x_field: string_filter_operators',
+		'  flag: boolean_filter_operators',
 		'  _and: [articles_filter]',
 		'}',
 		'',

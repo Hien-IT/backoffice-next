@@ -98,8 +98,9 @@ describe('one change, every node', () => {
 					body: JSON.stringify({ title: tag }),
 				});
 
-				const { data } = (await res.json()) as { data: { audited: boolean | null } };
-				if (data.audited === true) throw new Error('hook still loaded at 8156');
+				// `true`, or 1 on the vendors without a boolean type.
+				const { data } = (await res.json()) as { data: { audited: boolean | number | null } };
+				if (data.audited) throw new Error('hook still loaded at 8156');
 			});
 
 			const logged = (await extLog(start)).filter((r) => (r.payload as { tag?: string })?.tag === tag);

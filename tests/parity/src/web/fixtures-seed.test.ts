@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { afterAll, expect, it } from 'vitest';
 import { type AppName, appUrl } from '../directus-api.js';
+import { getDbsToTest } from '../get-dbs-to-test.js';
 import { type Difference, diffJson } from '../parity.js';
 import { closeRedis, flushSharedCaches } from '../redis.js';
 
@@ -43,33 +44,40 @@ async function seedAndExport(app: AppName): Promise<Record<string, unknown>> {
 	);
 }
 
-it('exports the same fixture set from Directus and from the new API (SC-009)', async () => {
-	const directus = await seedAndExport('directus');
-	const backoffice = await seedAndExport('backoffice');
+// Oracle has no time type: Directus refuses the time values of the set there (500, "Invalid time value").
+const seedIt = it.skipIf(getDbsToTest()[0] === 'oracle');
 
-	// meta.json names the API that wrote the export and the day it ran.
-	for (const snapshot of [directus, backoffice]) {
-		const { api: _api, date: _date, ...meta } = snapshot['meta.json'] as Record<string, unknown>;
-		snapshot['meta.json'] = meta;
-	}
+seedIt(
+	'exports the same fixture set from Directus and from the new API (SC-009)',
+	async () => {
+		const directus = await seedAndExport('directus');
+		const backoffice = await seedAndExport('backoffice');
 
-	// Spec 025 (D-189): /permissions/me of the new API adds import and export to every collection.
-	for (const [file, permissions] of Object.entries(backoffice)) {
-		if (!file.startsWith('permissions.')) continue;
-		for (const actions of Object.values(permissions as Record<string, Record<string, unknown>>)) {
-			delete actions['import'];
-			delete actions['export'];
+		// meta.json names the API that wrote the export and the day it ran.
+		for (const snapshot of [directus, backoffice]) {
+			const { api: _api, date: _date, ...meta } = snapshot['meta.json'] as Record<string, unknown>;
+			snapshot['meta.json'] = meta;
 		}
-	}
 
-	// An empty export on both sides would also be equal.
-	expect((directus['items.bo_std.json'] as unknown[]).length).toBeGreaterThan(0);
-	expect(Object.keys(backoffice)).toEqual(Object.keys(directus));
+		// Spec 025 (D-189): /permissions/me of the new API adds import and export to every collection.
+		for (const [file, permissions] of Object.entries(backoffice)) {
+			if (!file.startsWith('permissions.')) continue;
+			for (const actions of Object.values(permissions as Record<string, Record<string, unknown>>)) {
+				delete actions['import'];
+				delete actions['export'];
+			}
+		}
 
-	const differences: Difference[] = [];
-	diffJson(directus, backoffice, '', differences);
-	// Spec 005 (D-209): `input_hidden` of bo_std is a hidden, non-relational field, left out of the export at Backoffice.
-	// Spec 004 (D-262): app access reads fewer fields of the settings at Backoffice.
-	const accepted = /^\/(items\.bo_std\.json\/\d+\/input_hidden|permissions\.[^/]+\/directus_settings\/read\/fields)$/;
-	expect(differences.filter((d) => !accepted.test(d.location))).toEqual([]);
-}, 600_000);
+		// An empty export on both sides would also be equal.
+		expect((directus['items.bo_std.json'] as unknown[]).length).toBeGreaterThan(0);
+		expect(Object.keys(backoffice)).toEqual(Object.keys(directus));
+
+		const differences: Difference[] = [];
+		diffJson(directus, backoffice, '', differences);
+		// Spec 005 (D-209): `input_hidden` of bo_std is a hidden, non-relational field, left out of the export at Backoffice.
+		// Spec 004 (D-262): app access reads fewer fields of the settings at Backoffice.
+		const accepted = /^\/(items\.bo_std\.json\/\d+\/input_hidden|permissions\.[^/]+\/directus_settings\/read\/fields)$/;
+		expect(differences.filter((d) => !accepted.test(d.location))).toEqual([]);
+	},
+	600_000,
+);
