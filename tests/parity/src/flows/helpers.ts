@@ -47,20 +47,19 @@ export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve
 
 /**
  * Creates the flow and its operations through the API of `via` (operations last to first, so resolve and reject point
- * to existing rows), points the flow to its root, then waits for both apps to reload.
+ * to existing rows), points the flow to its root, then waits for both apps to reload. The ids returned are the stored
+ * ones: MSSQL answers a uuid in upper case, and both apps find a flow by that exact text.
  */
 export async function seedFlow(def: FlowDef, via: AppName = 'directus', baseUrl?: string): Promise<SeededFlow> {
-	const id = randomUUID();
-	const ids: Record<string, string> = { flow: id };
-	for (const op of def.operations ?? []) ids[op.key] = randomUUID();
+	const newId = randomUUID();
 
-	await appRequest(
+	const flow = await appRequest(
 		via,
 		'POST',
 		'/flows',
 		{
-			id,
-			name: def.name ?? `parity-flow-${id.slice(0, 8)}`,
+			id: newId,
+			name: def.name ?? `parity-flow-${newId.slice(0, 8)}`,
 			status: def.status ?? 'active',
 			trigger: def.trigger,
 			options: def.options ?? {},
@@ -69,8 +68,12 @@ export async function seedFlow(def: FlowDef, via: AppName = 'directus', baseUrl?
 		baseUrl,
 	);
 
+	const id = flow.data.id as string;
+	const ids: Record<string, string> = { flow: id };
+	for (const op of def.operations ?? []) ids[op.key] = randomUUID();
+
 	for (const op of [...(def.operations ?? [])].reverse()) {
-		await appRequest(
+		const operation = await appRequest(
 			via,
 			'POST',
 			'/operations',
@@ -88,6 +91,7 @@ export async function seedFlow(def: FlowDef, via: AppName = 'directus', baseUrl?
 			},
 			baseUrl,
 		);
+		ids[op.key] = operation.data.id;
 	}
 
 	if (def.operations?.length) {

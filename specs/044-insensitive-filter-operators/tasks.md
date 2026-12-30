@@ -518,4 +518,4 @@ commit: lượt 1 chỉ commit khi US3 phần API xong, vì trước đó rule l
       làm với GraphQL trên Oracle. Ghi vào `S/research.md` R3; chỗ nào Backoffice cũng không chạy được thì ghi lý do; khác spec
       thì dừng và báo; theo plan: Constitution Check V, T068 (partial)
       Xong 2026-12-30: đúng spec ở cả hai chỗ. Lỗi 403 và 400 đến từ helper của test (id chữ thường, MSSQL lưu uuid chữ hoa),
-      không phải từ Directus như câu trên ghi (R3).
+      không phải từ Directus như câu trên ghi (R3). `seedFlow` trong `parity/flows/helpers.ts` đã sửa để trả về id đã lưu.

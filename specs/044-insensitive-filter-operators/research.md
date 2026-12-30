@@ -103,7 +103,7 @@ lại của Oracle và phần còn thiếu của MSSQL đo trong bộ đối chi
 | MariaDB | 48/48 | 400 như 023 | xanh |
 | Postgres 10 | 48/48 | xanh | xanh |
 | CockroachDB 24.3 | 48/48 | 400 như 023 | xanh |
-| MSSQL | 47/48; ca còn lại đo bằng request trực tiếp, đúng | 400 như 023 | xanh |
+| MSSQL | 48/48 sau khi sửa helper của test | 400 như 023 | xanh |
 | Oracle 21 | 48/48 sau khi sửa spec và test | 400 như 023 | file không chạy được; đo bằng request trực tiếp, đúng |
 
 - **Oracle, field `text` và `csv`**: Directus tạo cả hai thành cột CLOB, và DB từ chối phép so bằng trên CLOB (`ORA-00932`).
@@ -113,8 +113,9 @@ lại của Oracle và phần còn thiếu của MSSQL đo trong bộ đối chi
   trực tiếp tới `/graphql` (`_ieq`, `_nieq`, `_nicontains`, `_ieq` null) và `/graphql/system` (`_ieq` trên `email`) trả đúng item. Field
   boolean là `Int` trong schema GraphQL ở đó, nên test gửi `0` thay cho `false`.
 - **MSSQL, bước Condition của flow** (T071): Backoffice đi đúng nhánh với cả `_ieq`, `_nieq`, `_nicontains`; Directus luôn đi
-  nhánh resolve, như ở các DB khác (D-250.5); `_eq` làm đối chứng đúng ở cả hai app. Ca test đỏ vì MSSQL lưu và trả uuid bằng chữ
-  hoa: `seedFlow` gọi `/flows/trigger/<id>` bằng id chữ thường nên cả hai app trả 403; gọi bằng id đã lưu thì cả hai trả 200.
+  nhánh resolve, như ở các DB khác (D-250.5); `_eq` làm đối chứng đúng ở cả hai app. Ca test từng đỏ vì MSSQL lưu và trả uuid bằng
+  chữ hoa, còn `seedFlow` của bộ đối chiếu gọi `/flows/trigger/<id>` bằng id chữ thường nên cả hai app trả 403. Helper giờ trả
+  về id đã lưu.
 - **Rule của quyền import, export** (`permissions/backoffice-permissions.test.ts`): CockroachDB 28/28 (T070), MSSQL 28/28 khi
   chạy riêng (T071). Trên MSSQL còn đo từng toán tử bằng request trực tiếp: export chỉ có dòng khớp; file có một dòng trái
   rule bị từ chối 403 và bảng không đổi; file khớp được ghi. Ở lượt nightly file này dừng vì `POST /shares` trả 400: một ca của
