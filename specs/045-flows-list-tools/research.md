@@ -321,4 +321,5 @@ sao vẫn được tạo và trang báo tên nó.
 px); `settings-flows-cross-use.spec.ts` 7/7. CI 52812431734 xanh: cả 18 test ở ba cấu hình (`proxy-api`, `proxy-directus`, `cors`),
 trên Chromium. Firefox và WebKit không chạy file này: `playwright.config.ts` chỉ cho Chromium chạy các spec `settings-*` ngoài nhóm
 chính (016), nên phần của 045 chưa được kiểm trên hai trình duyệt đó. Từ 2026-12-31 (chủ dự án) file này chạy trên cả ba trình duyệt ở
-`proxy-api` và `proxy-directus`; `cors` vẫn chỉ có Chromium như mọi spec.
+`proxy-api` và `proxy-directus`; `cors` vẫn chỉ có Chromium như mọi spec. CI 52834750611 (b8d7d272) xanh: 18 test ở mỗi trình duyệt,
+768 và 1280 px, không test nào của file phải chạy lại.
