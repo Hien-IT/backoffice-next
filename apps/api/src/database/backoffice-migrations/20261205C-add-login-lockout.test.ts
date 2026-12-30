@@ -36,7 +36,7 @@ const nullable = async (table: string) =>
 test('version and name; listed after 20261205B', () => {
 	expect(version).toBe('20261205C');
 	expect(name).toBe('Add Login Lockout');
-	expect(BACKOFFICE_MIGRATIONS.map((m) => m.version).slice(-3, -1)).toEqual(['20261205B', '20261205C']);
+	expect(BACKOFFICE_MIGRATIONS.map((m) => m.version).slice(7, 9)).toEqual(['20261205B', '20261205C']);
 });
 
 test('adds three nullable columns; existing rows read as null', async () => {

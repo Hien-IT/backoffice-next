@@ -28,10 +28,10 @@ const row = (over: Record<string, unknown> = {}) => ({
 	...over,
 });
 
-test('version and name; the last of the list', () => {
+test('version and name; listed after 20261205C', () => {
 	expect(version).toBe('20261219A');
 	expect(name).toBe('Create Backoffice Endpoints');
-	expect(BACKOFFICE_MIGRATIONS.at(-1)!.version).toBe('20261219A');
+	expect(BACKOFFICE_MIGRATIONS.map((m) => m.version).slice(8, 10)).toEqual(['20261205C', '20261219A']);
 });
 
 test('creates backoffice_endpoints with the columns and nullability of the data model', async () => {

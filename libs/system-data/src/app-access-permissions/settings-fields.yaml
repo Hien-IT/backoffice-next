@@ -20,6 +20,8 @@
 - ai_anthropic_allowed_models
 - ai_google_allowed_models
 - mcp_prompts_collection
+# A column of Backoffice (spec 046, D-252): what the Save button of the item page does
+- bo_default_save_action
 
 # What GET /server/info tells anyone, also without a login
 - project_name

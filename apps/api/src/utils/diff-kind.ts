@@ -19,7 +19,7 @@ const BACKOFFICE_COLUMNS: Record<string, string[]> = {
 	directus_collections: ['bo_show_search', 'bo_show_import', 'bo_show_export'],
 	directus_policies: ['bo_password_policy'],
 	directus_sessions: ['bo_passkey', 'bo_date_created', 'bo_last_used'],
-	directus_settings: ['bo_password_policy'],
+	directus_settings: ['bo_password_policy', 'bo_default_save_action'],
 	directus_users: ['bo_password_change_required', 'bo_locked_until'],
 };
 

@@ -16,7 +16,10 @@ test('loads every system data set from YAML', () => {
 
 test('app access reads settings fields that exist, and no secret one (D-262)', () => {
 	const fields = systemData.systemFieldRows.filter((f) => f.collection === 'directus_settings').map((f) => f.field);
-	expect(fields).toEqual(expect.arrayContaining(systemData.appAccessSettingsFields));
+	// Columns of the Backoffice migrations: directus_fields rows, not system data (spec 046, D-252).
+	const backofficeFields = ['bo_default_save_action'];
+	expect(systemData.appAccessSettingsFields).toEqual(expect.arrayContaining(backofficeFields));
+	expect([...fields, ...backofficeFields]).toEqual(expect.arrayContaining(systemData.appAccessSettingsFields));
 	expect(new Set(systemData.appAccessSettingsFields).size).toBe(systemData.appAccessSettingsFields.length);
 
 	const secret = /key$|headers|password|attempts|owner|usage|org_name|_role|email_filter|prompt$|base_url/;

@@ -21,6 +21,7 @@ test('a deleted column of a Backoffice migration comes from an older file, any o
 		dropsBackofficeColumn({ collection, field, diff } as any);
 
 	expect(drops('directus_users', 'bo_locked_until')).toBe(true);
+	expect(drops('directus_settings', 'bo_default_save_action')).toBe(true);
 	expect(drops('directus_users', 'bo_locked_until', [{ kind: 'E', path: ['meta', 'note'] }])).toBe(false);
 	expect(drops('directus_users', 'nickname')).toBe(false);
 	// A field an admin added

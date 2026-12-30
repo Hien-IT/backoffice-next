@@ -99,6 +99,9 @@ pnpm nx run parity-tests:env-down --vendor=postgres
   interface của máy), nên ca "nguồn là chính đích" dùng node 2 làm nguồn.
 - `src/sync/route.test.ts` chạy trên cặp chính với mọi vendor (Directus 404; `?collections=` của D-214.3); các file khác
   bỏ qua khi profile không chạy.
+- Cài đặt `bo_default_save_action` (spec 046, D-252): `src/system/settings.test.ts` so đọc, ghi ở hai app và quyền đọc của
+  user chỉ có app access; `src/sync/{diff,apply}.test.ts` so và áp dụng nó như một dòng của nhóm Settings;
+  `src/bootstrap/{cross,cli}.test.ts` kiểm migration `20261231A`.
 - `src/sync/partial.test.ts` (profile `sync`, D-214.3): file xuất một phần data model, so và áp dụng trong phạm vi của
   file; data model của đích ngoài phạm vi giống hệt trước và sau.
   Route giả ở `registry/server.mjs` (`/sync-fake/<ca>/backoffice/sync`) cho các ca lệch phiên bản, chuyển hướng, sai

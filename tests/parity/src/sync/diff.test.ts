@@ -66,6 +66,24 @@ describe.skipIf(!TARGET)('profile sync: diff', () => {
 		if (sameRow) expect(sameRow).not.toHaveProperty('source');
 	}, 120_000);
 
+	test('spec 046: the default save action is one changed row of the settings group', async () => {
+		const field = 'bo_default_save_action';
+		await target('PATCH', '/settings', { [field]: 'save-and-stay' });
+
+		try {
+			const answer = await diff(['settings']);
+			expect(answer.status, JSON.stringify(answer.body)).toBe(200);
+			expect(rowOf(answer.body.data.rows, `settings/field:${field}`)).toMatchObject({
+				state: 'changed',
+				selectable: true,
+				source: { [field]: null },
+				target: { [field]: 'save-and-stay' },
+			});
+		} finally {
+			await target('PATCH', '/settings', { [field]: null });
+		}
+	}, 120_000);
+
 	test('FR-013: the state served by the source never carries a masked value', async () => {
 		const state = await source('GET', '/backoffice/sync/state');
 		expect(JSON.stringify(state)).not.toContain('**********');

@@ -8,9 +8,12 @@ import { urls } from '../auth/fixtures.js';
 import { assertSameTranscripts, scenario } from '../auth/scenario.js';
 import { registryPort } from '../config.js';
 import { type AppName, appRequest } from '../directus-api.js';
+import { getDbsToTest } from '../get-dbs-to-test.js';
 import { capture } from '../parity.js';
 import { attachPolicy, cleanup, createPolicy, createUser, type TestUser } from '../permissions/fixtures.js';
 import { admin, call, comparable, same, snap, warnLines, warnLinesAfter } from './helpers.js';
+
+const [vendor] = getDbsToTest();
 
 const OWNER_FIELDS = ['project_owner', 'project_usage', 'org_name', 'product_updates', 'project_status'];
 
@@ -23,6 +26,7 @@ const WRITTEN = [
 	'auth_password_policy',
 	'auth_login_attempts',
 	'storage_asset_presets',
+	'bo_default_save_action',
 	...OWNER_FIELDS,
 ];
 
@@ -160,6 +164,80 @@ describe('PATCH /settings as scenarios', () => {
 
 		assertSameTranscripts(transcripts, 'PATCH /settings without read');
 		expect(transcripts.backoffice.ok.status).toBe(204);
+	});
+});
+
+// Spec 046 (D-252): a column of a Backoffice migration, a plain field at Directus.
+describe('bo_default_save_action (spec 046)', () => {
+	const FIELD = 'bo_default_save_action';
+	const path = `/settings?fields=${FIELD}`;
+	const patch = (app: AppName, value: string | null) => appRequest(app, 'PATCH', '/settings', { [FIELD]: value });
+
+	afterEach(restore, 60_000);
+
+	it('admin: every value, null, an unknown string and a string over 255 characters write alike', async () => {
+		const values = ['save-and-quit', 'save-and-stay', 'save-and-create-new', null, 'nonsense', 'x'.repeat(300)];
+
+		const transcripts = await scenario(urls(), async (ctx) => {
+			const headers = await admin();
+			const answers = [];
+
+			for (const value of values) {
+				const patched = await call(ctx, { method: 'PATCH', path, headers, body: { [FIELD]: value } });
+				const row = await hostDb()('directus_settings').select(FIELD).orderBy('id').first();
+				answers.push({ patched: snap(patched, '/settings'), row });
+			}
+
+			await restore();
+			return { answers };
+		});
+
+		assertSameTranscripts(transcripts, `PATCH ${path}`);
+
+		const { answers } = transcripts.backoffice;
+		// The API takes any string (FR-019); the app reads an unknown one as not chosen.
+		expect(answers.slice(0, 5).map(({ patched }) => patched.status)).toEqual([200, 200, 200, 200, 200]);
+		expect(answers.slice(0, 5).map(({ row }) => row[FIELD])).toEqual(values.slice(0, 5));
+		// SQLite does not check the length of a string column.
+		if (vendor !== 'sqlite3') expect(answers[5]!.patched.status).toBe(400);
+	});
+
+	it('the field is a select with its en-US and vi-VN labels at both apps', async () => {
+		const { backoffice } = await same({ path: `/fields/directus_settings/${FIELD}`, headers: await admin() });
+		const field = (backoffice.json as any).data;
+
+		expect(field).toMatchObject({ type: 'string', meta: { interface: 'select-dropdown', width: 'half', note: null } });
+		expect(field.meta.options.choices.map((choice: any) => choice.value)).toEqual([
+			'save-and-quit',
+			'save-and-stay',
+			'save-and-create-new',
+		]);
+		expect(field.meta.translations.map((t: any) => t.language)).toEqual(['en-US', 'vi-VN']);
+	});
+
+	it.each(['directus', 'backoffice'] as const)(
+		'written at %s: app access alone reads the value at both apps, and may not write it (FR-005)',
+		async (writer) => {
+			await patch(writer, 'save-and-stay');
+			const headers = bearer(appUser);
+
+			const { directus, backoffice } = await same({ path, headers });
+			expect([directus.status, backoffice.status]).toEqual([200, 200]);
+			expect((backoffice.json as any).data).toEqual({ [FIELD]: 'save-and-stay' });
+
+			// What the app sends: no `fields`.
+			const whole = await capture(urls().backoffice, { path: '/settings', headers });
+			expect((whole.json as any).data).toMatchObject({ [FIELD]: 'save-and-stay' });
+
+			const refused = await same({ method: 'PATCH', path, headers, body: { [FIELD]: 'save-and-quit' } });
+			expect(refused.backoffice.status).toBe(403);
+		},
+	);
+
+	it('GET /server/info does not carry it', async () => {
+		await patch('backoffice', 'save-and-stay');
+		const { directus, backoffice } = await same({ path: '/server/info' });
+		for (const res of [directus, backoffice]) expect(JSON.stringify(res.json)).not.toContain(FIELD);
 	});
 });
 

@@ -1356,4 +1356,40 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The name in the flow drawer is typed or a translation key chosen or created; Directus 11.17.4 has a plain input. The body of POST and PATCH /flows is the same.',
 	},
+	// Spec 046 (D-252..D-252.4): the default action of the Save button on the item page.
+	{
+		id: 'D-252',
+		feature: '046',
+		kind: 'doc',
+		reason:
+			'Backoffice migration 20261231A adds directus_settings.bo_default_save_action with its directus_fields row, so on a shared database both apps read and write it as a plain field; a database Directus made alone does not have it. App access alone reads it at Backoffice too (settings-fields.yaml, D-262), and an older schema snapshot does not drop it there (D-267). tests/parity/src/system/settings.test.ts, bootstrap/cross.test.ts.',
+	},
+	{
+		id: 'D-252.1',
+		feature: '046',
+		kind: 'doc',
+		reason:
+			'The Project Settings form of the Directus app shows the field as a select at its end and saves it; the Save button of its item page does not follow it (measured 2026-12-30, research.md R4 of 046). apps/web-e2e/src/settings-cross-use.spec.ts.',
+	},
+	{
+		id: 'D-252.2',
+		feature: '046',
+		kind: 'doc',
+		reason:
+			'On the item page of the Content module the Save button of the Backoffice app runs the default action of the project and is named after it, also when none is chosen (Save and Quit); the menu next to it leaves that action out and has Save and Quit; a new item its author may not read goes back to the list after Save and Stay. The Directus app always saves and quits. apps/web-e2e/src/content-item.spec.ts.',
+	},
+	{
+		id: 'D-252.3',
+		feature: '046',
+		kind: 'doc',
+		reason:
+			'Known risk: Directus 12 has a column of its own for the same setting (default_save_action). On a shared database upgraded to it the two settings stand side by side and are not kept equal.',
+	},
+	{
+		id: 'D-252.4',
+		feature: '046',
+		kind: 'doc',
+		reason:
+			'The item page of the Backoffice app ignores a second save (button, menu, shortcut) while one is running, and after Save and Create New its Save button is off until the new form has a change. The Directus app sends the second request. apps/web-e2e/src/content-item.spec.ts.',
+	},
 ];

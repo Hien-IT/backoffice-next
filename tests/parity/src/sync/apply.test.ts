@@ -144,6 +144,24 @@ describe.skipIf(!TARGET)('profile sync: apply', () => {
 		expect(own(after)).toEqual(own(before));
 	}, 240_000);
 
+	test('spec 046: the default save action of the source is written and read at both nodes', async () => {
+		const field = 'bo_default_save_action';
+		await source('PATCH', '/settings', { [field]: 'save-and-create-new' });
+
+		try {
+			const compared = ok(await diff(['settings'])).data;
+			ok(await apply(compared, [`settings/field:${field}`]));
+
+			for (const base of [TARGET!, TARGET_2!]) {
+				const settings = ok(await target('GET', `/settings?fields=${field}`, undefined, { base })).data;
+				expect(settings, base).toEqual({ [field]: 'save-and-create-new' });
+			}
+		} finally {
+			await source('PATCH', '/settings', { [field]: null });
+			await target('PATCH', '/settings', { [field]: null });
+		}
+	}, 120_000);
+
 	test('US3: a new field alone, a collection toggle of 022, and an index built after the commit', async () => {
 		await source('POST', `/fields/${s.collection}`, { field: 'subtitle', type: 'string', meta: {}, schema: {} });
 		await source('PATCH', `/collections/${s.collection}`, { meta: { bo_show_search: false } });

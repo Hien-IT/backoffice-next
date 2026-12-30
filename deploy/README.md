@@ -799,6 +799,23 @@ tắt cờ và được phục vụ lại khi bật (D-237.2, D-237.3).
   DELETE FROM backoffice_migrations WHERE version = '20261219A';
   ```
 
+### Hành động mặc định của nút Save (spec 046)
+
+Migration `20261231A` thêm cột chuỗi cho phép rỗng `bo_default_save_action` vào `directus_settings` và một dòng
+`directus_fields` (ô chọn, nhãn en-US/vi-VN). Rỗng là chưa chọn: nút Save lưu rồi quay về danh sách như trước (D-252).
+
+- **Directus chạy chung** thấy cài đặt này như một field thường ở cuối form Project Settings; lưu được nhưng nút Save của
+  Directus app không theo (D-252.1). Không cần cấu hình mới.
+- **Hiệu lực**: người đang mở app thấy giá trị mới sau khi tải lại trang. Khi `CACHE_ENABLED=true` và
+  `CACHE_AUTO_PURGE=false`, admin tải lại trang có thể còn thấy giá trị cũ tới hết `CACHE_TTL`, như mọi cài đặt dự án.
+- **Gỡ tay** (Postgres), rồi `node cli.js cache clear --system`. Muốn trở lại hành vi cũ mà không gỡ thì chỉ cần bỏ chọn:
+
+  ```sql
+  ALTER TABLE directus_settings DROP COLUMN bo_default_save_action;
+  DELETE FROM directus_fields WHERE collection = 'directus_settings' AND field = 'bo_default_save_action';
+  DELETE FROM backoffice_migrations WHERE version = '20261231A';
+  ```
+
 ## Lệnh CLI
 
 Image Backoffice có CLI của Directus 11.17.4 (021): cùng lệnh, option, log và mã thoát, tên chương trình `backoffice`

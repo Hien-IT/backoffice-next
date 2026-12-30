@@ -273,6 +273,8 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 			'20261205C Add Login Lockout',
 			// Spec 042 (D-237.2): 20261219A creates backoffice_endpoints.
 			'20261219A Create Backoffice Endpoints',
+			// Spec 046 (D-252): 20261231A adds directus_settings.bo_default_save_action with its directus_fields row.
+			'20261231A Add Default Save Action',
 		];
 		const boVersions = async (db: Knex) =>
 			(await db.select('version', 'name').from('backoffice_migrations').orderBy('version')).map(
@@ -337,6 +339,16 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 			expect(
 				(await createInspector(dbs.backoffice).columnInfo('backoffice_password_policies')).map((c) => c.name),
 			).toEqual(expect.arrayContaining(['lockout_attempts', 'lockout_minutes']));
+			// Spec 046 (D-252): the default save action and its field row, at Backoffice only.
+			const settingsColumns = async (db: Knex) =>
+				(await createInspector(db).columnInfo('directus_settings')).map((c) => c.name);
+			expect(await settingsColumns(dbs.backoffice)).toContain('bo_default_save_action');
+			expect(await settingsColumns(dbs.directus)).not.toContain('bo_default_save_action');
+			expect(
+				await dbs
+					.backoffice('directus_fields')
+					.where({ collection: 'directus_settings', field: 'bo_default_save_action' }),
+			).toHaveLength(1);
 			const directusColumns = (await createInspector(dbs.directus).columnInfo('directus_collections')).map(
 				(c) => c.name,
 			);
@@ -369,7 +381,10 @@ describe.skipIf(!pair)('profile bootstrap: installed database and shared migrati
 
 			expect(await boVersions(dbs.backoffice)).toEqual(BO_VERSIONS);
 			expect(
-				await dbs.backoffice('directus_fields').where({ collection: 'directus_collections' }).whereIn('field', BO_COLUMNS),
+				await dbs
+					.backoffice('directus_fields')
+					.where({ collection: 'directus_collections' })
+					.whereIn('field', BO_COLUMNS),
 			).toHaveLength(3);
 		});
 	});
