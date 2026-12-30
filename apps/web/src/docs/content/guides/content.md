@@ -117,8 +117,8 @@ và các thay đổi vẫn còn để bạn sửa tiếp.
 
 1. Bấm nút **+** ở góc trên để tạo bản ghi mới, hoặc bấm một dòng để mở bản ghi.
 2. Điền các trường của form. Trường có dấu `*` là bắt buộc.
-3. Bấm nút lưu (dấu tích) ở góc trên. Mũi tên cạnh nút lưu có thêm các cách lưu: lưu và tạo bản mới, lưu thành bản
-   sao.
+3. Bấm nút lưu (dấu tích) ở góc trên: bản ghi được lưu và danh sách mở lại. Nút ba chấm cạnh nút lưu có thêm các
+   cách lưu khác, ví dụ **Lưu và Tạo Mới** hay **Lưu thành bản sao**.
 4. Để xóa, mở bản ghi rồi bấm biểu tượng thùng rác, hoặc chọn nhiều dòng trong danh sách rồi bấm xóa.
 
 ![Trang một bản ghi: form với Trạng thái, Tên sản phẩm, Mã SKU, Giá, Tồn kho, Tồn tối thiểu và trường Thông số dạng JSON](./images/content-2.png)
@@ -128,6 +128,33 @@ Thanh bên phải của trang bản ghi có lịch sử sửa (revision), bình 
 > [!NOTE]
 > Admin có thể ẩn ô tìm kiếm, phần import hay phần export của từng collection: xem
 > [Ẩn hiện tìm kiếm, import, export](/docs/guides/collection-toggles).
+
+### Chọn việc nút lưu làm
+
+Admin chọn việc nút lưu làm sau khi lưu, cho cả dự án: mở **Cài đặt**, ô **Hành động mặc định khi lưu** (ngay sau
+**Ngôn ngữ mặc định**), chọn một mục rồi lưu trang.
+
+| Mục | Sau khi lưu |
+| --- | --- |
+| **Lưu và thoát** | Mở lại danh sách. Để trống ô cũng như vậy |
+| **Lưu và Tiếp Tục Sửa Đổi** | Ở lại bản ghi vừa lưu |
+| **Lưu và Tạo Mới** | Mở form trống để nhập bản ghi tiếp theo |
+
+- Tên nút lưu là việc nút sẽ làm; đưa chuột lên nút để xem. Việc đó không lặp lại trong menu ba chấm, các cách lưu còn
+  lại vẫn ở đó.
+- Người khác thấy lựa chọn mới ở lần tải lại trang kế tiếp. Khi máy chủ bật cache, có thể phải chờ tới 5 phút.
+- Người không có quyền tạo bản ghi: **Lưu và Tạo Mới** thành **Lưu và thoát**. Collection chỉ có một bản ghi
+  (singleton) luôn ở lại trang.
+- Khi bạn không được đọc bản ghi mình vừa tạo, danh sách mở lại thay cho bản ghi đó.
+- Trên form trống vừa mở lại sau **Lưu và Tạo Mới**, nút lưu tắt cho tới khi bạn nhập gì đó, nên bấm thừa không tạo bản
+  ghi trống.
+
+Phím tắt ở trang bản ghi không đổi theo lựa chọn trên (macOS dùng `⌘` thay cho `Ctrl`):
+
+| Phím | Việc |
+| --- | --- |
+| `Ctrl` + `S` | Lưu và ở lại bản ghi |
+| `Ctrl` + `Shift` + `S` | Lưu và tạo bản ghi mới |
 
 ## Liên quan
 

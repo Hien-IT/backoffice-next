@@ -13,13 +13,17 @@ import { translateShortcut } from '../composables/use-shortcut.ts';
 import BoButton from './BoButton.vue';
 import BoIcon from './BoIcon.vue';
 
-type SaveOption = 'save-and-stay' | 'save-and-add-new' | 'save-as-copy' | 'discard-and-stay';
+type SaveOption = 'save-and-quit' | 'save-and-stay' | 'save-and-add-new' | 'save-as-copy' | 'discard-and-stay';
 
-const props = defineProps<{
+// Backoffice (spec 046, D-252.2): `defaultAction` is what the save button next to the menu does, so the menu leaves it
+// out. Every page but the item page saves and quits there.
+const { disabledOptions = [], defaultAction = 'save-and-quit' } = defineProps<{
 	disabledOptions?: string[];
+	defaultAction?: SaveOption;
 }>();
 
 const emit = defineEmits<{
+	(e: 'save-and-quit'): void;
 	(e: 'save-and-stay'): void;
 	(e: 'save-and-add-new'): void;
 	(e: 'save-as-copy'): void;
@@ -29,13 +33,17 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 const OPTIONS: { value: SaveOption; icon: string; text: string; shortcut?: string[] }[] = [
+	// Backoffice (spec 046, D-252.2): from DR 12 PR 27993.
+	{ value: 'save-and-quit', icon: 'arrow_back', text: 'save_and_quit' },
 	{ value: 'save-and-stay', icon: 'check', text: 'save_and_stay', shortcut: ['meta', 's'] },
 	{ value: 'save-and-add-new', icon: 'add', text: 'save_and_create_new', shortcut: ['meta', 'shift', 's'] },
 	{ value: 'save-as-copy', icon: 'done_all', text: 'save_as_copy' },
 	{ value: 'discard-and-stay', icon: 'undo', text: 'discard_all_changes' },
 ];
 
-const options = computed(() => OPTIONS.filter((option) => !props.disabledOptions?.includes(option.value)));
+const options = computed(() =>
+	OPTIONS.filter(({ value }) => value !== defaultAction && !disabledOptions.includes(value)),
+);
 
 // Backoffice: one typed emit call per option; DR writes four `$emit` calls in the template.
 function select(value: SaveOption) {
@@ -64,7 +72,7 @@ function select(value: SaveOption) {
 				>
 					<BoIcon :name="option.icon" size="sm" class="text-gray-500 dark:text-gray-400" />
 					{{ t(option.text) }}
-					<span v-if="option.shortcut" class="ms-auto ps-4 text-theme-xs text-gray-500">
+					<span v-if="option.shortcut" class="ms-auto ps-4 text-theme-xs text-gray-500 dark:text-gray-400">
 						{{ translateShortcut(option.shortcut) }}
 					</span>
 				</DropdownMenuItem>

@@ -3,7 +3,9 @@
 import type { Page } from '@playwright/test';
 import { AdminApi } from './helpers/api.js';
 import { ADMIN, CONTENT_URL, DATA_PREFIX } from './helpers/config.js';
-import { e2eName, openItem } from './helpers/content.js';
+import { e2eName, openCollection, openItem } from './helpers/content.js';
+import { Fixtures, type PolicyOptions } from './helpers/fixtures.js';
+import { moduleBar } from './helpers/layout.js';
 import { login } from './helpers/login.js';
 import { expect, test } from './helpers/requests.js';
 
@@ -42,7 +44,8 @@ async function signIn(page: Page, user = ADMIN) {
 }
 
 const title = (page: Page) => page.getByRole('textbox', { name: 'Title' });
-const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true });
+// Spec 046 (D-252.2): the button carries the name of what it does; without a chosen action it saves and quits.
+const save = (page: Page, name = 'Save and Quit') => page.getByRole('button', { name, exact: true });
 
 async function saveOption(page: Page, name: string) {
 	await page.getByRole('button', { name: 'More Save Options' }).click();
@@ -193,7 +196,7 @@ test(
 
 		await page.getByRole('textbox', { name: 'Tagline' }).fill(e2eName('tagline'));
 		const patched = page.waitForRequest((r) => r.method() === 'PATCH' && /\/items\/bo_singleton$/.test(r.url()));
-		await save(page).click();
+		await save(page, 'Save').click();
 		expect((await patched).postDataJSON()).toEqual({ tagline: e2eName('tagline') });
 
 		await page.goto('/admin/content/bo_singleton/1');
@@ -225,4 +228,228 @@ test('repeater: "View Raw Value" in the row menu shows the row JSON read-only (0
 	await page.keyboard.press('Escape');
 	await expect(dialog).toHaveCount(0);
 	await expect(trigger).toBeFocused();
+});
+
+// Spec 046 (D-252, D-252.2, D-252.4; contracts/tests.md, cases 1 to 8). The three configurations share a database that has
+// the column, so the app follows it at Directus too (FR-022). The setting is one for the whole project: it goes back to
+// what it was after the file.
+test.describe('default save action (spec 046)', () => {
+	const SETTING = 'bo_default_save_action';
+	let original: unknown;
+	let fixtures: Fixtures;
+
+	test.beforeAll(async () => {
+		original = (await api.getSettings())[SETTING];
+		fixtures = new Fixtures(api);
+	});
+
+	test.afterAll(async () => {
+		await setAction(original);
+		await fixtures.cleanup();
+	});
+
+	/** A page load reads the settings, from the response cache when it still has them (research R7). */
+	async function setAction(value: unknown) {
+		await api.patchSettings({ [SETTING]: value });
+		await api.call('POST', '/utils/cache/clear');
+	}
+
+	const userWith = async (name: string, options: PolicyOptions) =>
+		fixtures.user(name, { role: await fixtures.role(name, options) });
+
+	const titled = async (name: string) =>
+		(
+			await api.call<{ id: number }[]>(
+				'GET',
+				`/items/bo_content?fields=id&limit=-1&filter[title][_starts_with]=${encodeURIComponent(e2eName(name))}`,
+			)
+		).length;
+
+	const total = async () =>
+		Number((await api.call<{ count: { id: number } }[]>('GET', '/items/bo_content?aggregate[count]=id'))[0]!.count.id);
+
+	test('chosen at Settings > Project: the button saves and stays, by keyboard', { tag: '@core' }, async ({ page }) => {
+		await setAction(null);
+		await signIn(page);
+		// The Content tile opens the collection that was open last.
+		await openCollection(page, 'bo_content');
+		await page.goto('/admin/settings/project');
+		await page.locator(`main [data-field="${SETTING}"]`).getByRole('combobox').click();
+		await page.getByRole('option', { name: 'Save and Stay' }).click();
+		const patched = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.url().endsWith('/settings'));
+		await save(page, 'Save').click();
+		expect((await patched).request().postDataJSON()).toEqual({ [SETTING]: 'save-and-stay' });
+
+		// The same tab, without loading the page again (FR-014).
+		await (await moduleBar(page)).getByRole('link', { name: 'Content', exact: true }).click();
+		await expect(page).toHaveURL(/\/admin\/content\/bo_content$/);
+		await page.getByRole('link', { name: 'Create Item' }).click();
+		await title(page).fill(e2eName('046 new'));
+		await save(page, 'Save and Stay').press('Enter');
+		await expect(page).toHaveURL(/\/admin\/content\/bo_content\/\d+$/);
+
+		await title(page).fill(e2eName('046 changed'));
+		const url = page.url();
+		// The button is disabled while saving as well: wait for the answer first.
+		const saved = page.waitForResponse(
+			(r) => r.request().method() === 'PATCH' && /\/items\/bo_content\/\d+/.test(r.url()),
+		);
+		await save(page, 'Save and Stay').press('Enter');
+		expect((await saved).ok()).toBe(true);
+		await expect(save(page, 'Save and Stay')).toBeDisabled();
+		await expect(page).toHaveURL(url);
+		expect((await api.call<{ title: string }>('GET', `/items/bo_content/${url.split('/').at(-1)}`)).title).toBe(
+			e2eName('046 changed'),
+		);
+
+		// Tab goes on after the button, not from the top of the page (FR-029).
+		await page.keyboard.press('Tab');
+		const goesOn = await save(page, 'Save and Stay').evaluate((button) => {
+			const next = document.activeElement;
+			return (
+				next !== null &&
+				next !== document.body &&
+				(button.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+			);
+		});
+		expect(goesOn).toBe(true);
+	});
+
+	test('save and create new, twice in a row: a blank form each time, no empty item (D-252.4)', async ({ page }) => {
+		await setAction('save-and-create-new');
+		await signIn(page);
+		await openItem(page, 'bo_content', '+');
+		const before = await total();
+
+		for (const round of [1, 2]) {
+			await title(page).fill(e2eName(`046 row ${round}`));
+			await save(page, 'Save and Create New').click();
+			await expect(title(page)).toHaveValue('');
+			await expect(page).toHaveURL(/\/admin\/content\/bo_content\/\+$/);
+			await expect(page.locator('main [data-field]').locator(':focus')).toHaveCount(1);
+
+			await expect(save(page, 'Save and Create New')).toBeDisabled();
+			await save(page, 'Save and Create New').click({ force: true });
+			await page.keyboard.press('Control+s');
+			expect(await total()).toBe(before + round);
+		}
+	});
+
+	test('the menu leaves the action of the button out and has "Save and Quit" (FR-012)', async ({ page }) => {
+		await setAction('save-and-create-new');
+		await signIn(page);
+		await openItem(page, 'bo_content', '+');
+		await title(page).fill(e2eName('046 quit'));
+
+		await page.getByRole('button', { name: 'More Save Options' }).click();
+		await expect(page.getByRole('menuitem', { name: 'Save and Create New' })).toHaveCount(0);
+		await page.getByRole('menuitem', { name: 'Save and Quit' }).click();
+		await expect(page).toHaveURL(/\/admin\/content\/bo_content$/);
+		expect(await titled('046 quit')).toBe(1);
+	});
+
+	test('app access alone reads the setting; without create permission it saves and quits (FR-005, FR-008)', async ({
+		page,
+		browser,
+		baseURL,
+	}) => {
+		const all = { read: ['bo_content'], update: ['bo_content'] };
+		const writer = await userWith('046-writer', { ...all, create: ['bo_content'] });
+		const updater = await userWith('046-updater', all);
+		const { id } = await api.call<{ id: number }>('POST', '/items/bo_content', {
+			data: { title: e2eName('046 shared') },
+		});
+		await setAction('save-and-create-new');
+
+		await signIn(page, writer);
+		await openItem(page, 'bo_content', id);
+		await title(page).fill(e2eName('046 shared by writer'));
+		await save(page, 'Save and Create New').click();
+		await expect(page).toHaveURL(/\/admin\/content\/bo_content\/\+$/);
+
+		const context = await browser.newContext({ baseURL: baseURL! });
+		const other = await context.newPage();
+		await signIn(other, updater);
+		await openItem(other, 'bo_content', id);
+		await title(other).fill(e2eName('046 shared by updater'));
+		await save(other).click();
+		await expect(other).toHaveURL(/\/admin\/content\/bo_content$/);
+		await context.close();
+	});
+
+	test('singleton: "Save", stays on its page, no menu (FR-008)', async ({ page }) => {
+		await setAction('save-and-create-new');
+		await signIn(page);
+		await page.goto('/admin/content/bo_singleton');
+		await page.getByRole('textbox', { name: 'Tagline' }).fill(e2eName('046 tagline'));
+		await expect(page.getByRole('button', { name: 'More Save Options' })).toHaveCount(0);
+
+		await save(page, 'Save').click();
+		await expect(save(page, 'Save')).toBeDisabled();
+		await expect(page).toHaveURL(/\/admin\/content\/bo_singleton$/);
+		await expect
+			.poll(async () => (await api.call<{ tagline: string }>('GET', '/items/bo_singleton')).tagline)
+			.toBe(e2eName('046 tagline'));
+	});
+
+	test('an API without the key: save and quit as before (FR-010)', async ({ page }) => {
+		await setAction('save-and-stay');
+		let removed = 0;
+		await page.route(
+			(url) => url.pathname.endsWith('/settings') && !url.pathname.includes('/admin/'),
+			async (route) => {
+				if (route.request().method() !== 'GET') return route.fallback();
+				const response = await route.fetch();
+				const body = await response.json();
+				if (body.data && SETTING in body.data) removed++;
+				delete body.data?.[SETTING];
+				return route.fulfill({ response, json: body });
+			},
+		);
+
+		await signIn(page);
+		await openItem(page, 'bo_content', '+');
+		expect(removed).toBeGreaterThan(0);
+		await title(page).fill(e2eName('046 no key'));
+		await save(page).click();
+		await expect(page).toHaveURL(/\/admin\/content\/bo_content$/);
+	});
+
+	test('save and stay on a new item its author may not read: the list and the notice (FR-007a)', async ({ page }) => {
+		const author = await userWith('046-author', {
+			read: ['bo_content'],
+			readFilter: { id: { _lt: 0 } },
+			create: ['bo_content'],
+		});
+		await setAction('save-and-stay');
+		await signIn(page, author);
+		await openItem(page, 'bo_content', '+');
+		await title(page).fill(e2eName('046 unreadable'));
+		await save(page, 'Save and Stay').click();
+
+		await expect(page.getByRole('status').filter({ hasText: 'Item Created' })).toBeVisible();
+		await expect(page).toHaveURL(/\/admin\/content\/bo_content$/);
+		expect(await titled('046 unreadable')).toBe(1);
+	});
+
+	test('Ctrl+S twice while the first save runs: one item (D-252.4)', async ({ page }) => {
+		await setAction(null);
+		await signIn(page);
+		let posts = 0;
+		await page.route(/\/items\/bo_content(\?|$)/, async (route) => {
+			if (route.request().method() === 'POST') {
+				posts++;
+				await new Promise((resolve) => setTimeout(resolve, 1_500));
+			}
+			await route.continue();
+		});
+
+		await openItem(page, 'bo_content', '+');
+		await title(page).fill(e2eName('046 twice'));
+		await page.keyboard.press('Control+s');
+		await page.keyboard.press('Control+s');
+		await expect(page).toHaveURL(/\/admin\/content\/bo_content\/\d+$/);
+		expect(posts).toBe(1);
+		expect(await titled('046 twice')).toBe(1);
+	});
 });

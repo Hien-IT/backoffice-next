@@ -762,4 +762,6 @@ export default {
 	spreadsheet_row_off_page: 'No longer on this page',
 	spreadsheet_new: 'New',
 	spreadsheet_nothing_saved: 'Nothing was saved.',
+	// Spec 046: the note of the default save action at Settings > Project (DR 12 PR 27993).
+	default_save_action_note: 'The action the Save button performs by default when editing an item.',
 };

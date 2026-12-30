@@ -5,6 +5,8 @@
 // panel (revisions, comments, shares, flows). Live preview (T047, FR-063 to FR-069): split or popup; storage keys
 // `backoffice-live-preview-*` (D-39). Confirmations are BoDialog modals whose first
 // button is Cancel (focused on open, FR-115d). The tab title goes through PrivateView `tabTitle`.
+// Spec 046 (D-252, D-252.4): the save button runs the default save action of the project, a save that is still running
+// ignores another one, and the form that opens after save and create new needs a change before it can be saved.
 import type { PrimaryKey } from '@directus/types';
 import { sameOrigin } from '@directus/utils/browser';
 import { useBreakpoints, useEventListener, useLocalStorage } from '@vueuse/core';
@@ -35,6 +37,7 @@ import { useShortcut } from '../../../composables/use-shortcut.ts';
 import { useTemplateData } from '../../../composables/use-template-data.ts';
 import { BREAKPOINTS } from '../../../constants.ts';
 import PrivateView from '../../../layout/PrivateView.vue';
+import { useSettingsStore } from '../../../stores/settings.ts';
 import { useUserStore } from '../../../stores/user.ts';
 import { getCollectionRoute, getItemRoute } from '../../../utils/get-item-route.ts';
 import { renderStringTemplate } from '../../../utils/render-string-template.ts';
@@ -50,6 +53,7 @@ import { useVersions } from '../../../composables/use-versions.ts';
 import FlowDialogs from '../../../interfaces/presentation-header/FlowDialogs.vue';
 import ContentNavigation from '../components/ContentNavigation.vue';
 import VersionMenu from '../components/VersionMenu.vue';
+import { defaultSaveAction } from '../default-save-action.ts';
 import ContentNotFound from './ContentNotFound.vue';
 
 interface Props {
@@ -69,6 +73,7 @@ const router = useRouter();
 const { collectionRoute } = useItemNavigation();
 
 const userStore = useUserStore();
+const settingsStore = useSettingsStore();
 
 const form = ref<ComponentPublicInstance>();
 
@@ -199,6 +204,9 @@ useShortcut(
 	form,
 );
 
+// Backoffice (spec 046, D-252.4): the collection whose new item form save and create new has opened on this page.
+const reopenedFor = ref<string | null>(null);
+
 const isSavable = computed(() => {
 	if (saveAllowed.value === false && currentVersion.value === null) return false;
 	if (hasEdits.value === true) return true;
@@ -212,6 +220,8 @@ const isSavable = computed(() => {
 	}
 
 	if (isNew.value === true) {
+		// Backoffice (spec 046, D-252.4): DR saves an empty item when the button is pressed once more.
+		if (reopenedFor.value === props.collection) return hasEdits.value;
 		return Object.keys(defaults.value).length > 0 || hasEdits.value;
 	}
 
@@ -258,6 +268,29 @@ const disabledOptions = computed(() => {
 	if (!createAllowed.value) return ['save-and-add-new', 'save-as-copy'];
 	if (isNew.value) return ['save-as-copy'];
 	return [];
+});
+
+// Backoffice (spec 046, D-252): from DR 12 PR 27993; DR 11 always saves and quits.
+const defaultAction = computed(() =>
+	defaultSaveAction(settingsStore.settings?.['bo_default_save_action'], {
+		singleton: isSingleton.value,
+		createAllowed: createAllowed.value === true,
+	}),
+);
+
+const SAVE_ACTIONS = {
+	'save-and-quit': { text: 'save_and_quit', shortcut: null, run: saveAndQuit },
+	'save-and-stay': { text: 'save_and_stay', shortcut: ['meta', 's'], run: saveAndStay },
+	'save-and-add-new': { text: 'save_and_create_new', shortcut: ['meta', 'shift', 's'], run: saveAndAddNew },
+};
+
+// Backoffice (spec 046, D-252.2): the button is named after what it does; a singleton stays on its page. The title also
+// gives the shortcut: the menu leaves this action out, so nothing else on the page shows it.
+const saveButton = computed(() => {
+	const { text, shortcut } = SAVE_ACTIONS[defaultAction.value];
+	const name = !saveAllowed.value ? t('not_allowed') : t(isSingleton.value ? 'save' : text);
+
+	return { name, title: shortcut && saveAllowed.value ? `${name} (${translateShortcut(shortcut)})` : name };
 });
 
 watch(currentVersion, async () => {
@@ -489,31 +522,53 @@ async function focusForm() {
 	form.value?.$el?.querySelector?.('input, textarea, select, [contenteditable="true"], button')?.focus();
 }
 
+/**
+ * Backoffice (spec 046, D-252.4): one save at a time, until the next page is there. `saving` of useItem ends with the
+ * answer of the API, when a new item without edits is savable again and a second press would save an empty one.
+ */
+const saveRunning = ref(false);
+
+async function runSave(action: () => Promise<void>) {
+	if (saveRunning.value) return;
+	saveRunning.value = true;
+
+	try {
+		await action();
+	} catch {
+		// Save shows unexpected error dialog
+	} finally {
+		saveRunning.value = false;
+	}
+}
+
 async function saveAndStay() {
 	if (isSavable.value === false) return;
 
-	try {
+	await runSave(async () => {
 		const savedItem: Record<string, any> | undefined = await save();
 
 		if (props.primaryKey === '+') {
 			const newPrimaryKey = savedItem?.[primaryKeyField.value!.field];
 
-			router.replace(getItemRoute(props.collection, newPrimaryKey));
+			// Backoffice (spec 046, FR-007a): the API gives nothing back when the user may not read the new item; DR opens
+			// `/content/<collection>/undefined`.
+			await router.replace(
+				newPrimaryKey == null ? collectionRoute.value : getItemRoute(props.collection, newPrimaryKey),
+			);
 		} else {
 			revisionsSidebarDetailRef.value?.refresh?.();
 			refresh();
 		}
-	} catch {
-		// Save shows unexpected error dialog
-	}
+	});
 }
 
 async function saveAndAddNew() {
 	if (isSavable.value === false) return;
 	if (unref(currentVersion) !== null) return;
 
-	try {
+	await runSave(async () => {
 		await save();
+		reopenedFor.value = props.collection;
 
 		if (isNew.value === true) {
 			refresh();
@@ -522,30 +577,24 @@ async function saveAndAddNew() {
 			await router.push(getItemRoute(props.collection, '+'));
 			await focusForm();
 		}
-	} catch {
-		// Save shows unexpected error dialog
-	}
+	});
 }
 
 async function saveAsCopyAndNavigate() {
-	try {
+	await runSave(async () => {
 		const newPrimaryKey = await saveAsCopy();
 
-		if (newPrimaryKey) router.replace(getItemRoute(props.collection, newPrimaryKey));
-	} catch {
-		// Save shows unexpected error dialog
-	}
+		if (newPrimaryKey) await router.replace(getItemRoute(props.collection, newPrimaryKey));
+	});
 }
 
 async function saveAndQuit() {
 	if (isSavable.value === false) return;
 
-	try {
+	await runSave(async () => {
 		await save();
-		if (props.singleton === false) router.push(collectionRoute.value);
-	} catch {
-		// Save shows unexpected error dialog
-	}
+		if (props.singleton === false) await router.push(collectionRoute.value);
+	});
 }
 
 async function deleteAndQuit() {
@@ -698,15 +747,17 @@ function useItemNavigation() {
 				<BoButton
 					icon="check"
 					:class="collectionInfo.meta?.singleton !== true && isSavable ? 'rounded-e-none' : ''"
-					:aria-label="saveAllowed ? $t('save') : $t('not_allowed')"
-					:title="saveAllowed ? $t('save') : $t('not_allowed')"
-					:loading="saving"
+					:aria-label="saveButton.name"
+					:title="saveButton.title"
+					:loading="saveRunning"
 					:disabled="!isSavable"
-					@click="saveAndQuit"
+					@click="SAVE_ACTIONS[defaultAction].run"
 				/>
 				<SaveOptions
 					v-if="collectionInfo.meta?.singleton !== true && isSavable === true"
 					:disabled-options="disabledOptions"
+					:default-action="defaultAction"
+					@save-and-quit="saveAndQuit"
 					@save-and-stay="saveAndStay"
 					@save-and-add-new="saveAndAddNew"
 					@save-as-copy="saveAsCopyAndNavigate"

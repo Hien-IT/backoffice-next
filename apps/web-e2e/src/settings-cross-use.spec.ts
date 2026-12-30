@@ -13,7 +13,14 @@ import type { Locator, Page } from '@playwright/test';
 import { AdminApi } from './helpers/api.js';
 import { apiUrl, DATA_PREFIX, directusUrl, e2eConfig } from './helpers/config.js';
 import { closeHostDb, hostDb } from './helpers/db-rows.js';
-import { directusApi, onDirectusApp } from './helpers/directus-app.js';
+import {
+	chooseInMenu,
+	directusApi,
+	field as directusFormField,
+	goto,
+	headerButton,
+	onDirectusApp,
+} from './helpers/directus-app.js';
 import { login } from './helpers/login.js';
 import { expect, test } from './helpers/requests.js';
 
@@ -882,4 +889,43 @@ test('scenario 2b: the editor gets the same result for the six operations of SC-
 		{ title: 'bo created', status: 'draft' },
 		{ title: 'dir created', status: 'draft' },
 	]);
+});
+
+// Spec 046 (D-252.1, research R4): the Directus app shows the setting of Backoffice and can change it; its own Save button
+// keeps saving and quitting.
+test('Default Save Action in the Directus app: a translated select that can be saved; Save still quits', async ({
+	browser,
+}) => {
+	const { bo_default_save_action: original } = await api.getSettings();
+	const { id } = await api.call<{ id: number }>('POST', '/items/bo_content', { data: { title: `${P} save action` } });
+
+	try {
+		await onDirectusApp(
+			browser,
+			async (page) => {
+				await goto(page, '/settings/project');
+				const select = directusFormField(page, 'Default Save Action');
+				await select.locator('.v-input').click();
+				const menu = page.locator('.v-menu-content').last();
+				for (const option of ['Save and Quit', 'Save and Stay', 'Save and Create New'])
+					await expect(menu.getByText(option, { exact: true })).toBeVisible();
+				await expect(page.getByText('$t:')).toHaveCount(0);
+				await chooseInMenu(page, 'Save and Stay');
+
+				const patch = page.waitForRequest((r) => r.method() === 'PATCH' && r.url().endsWith('/settings'));
+				await headerButton(page, 'check').click();
+				expect((await patch).postDataJSON()).toEqual({ bo_default_save_action: 'save-and-stay' });
+				await expect.poll(async () => (await api.getSettings())['bo_default_save_action']).toBe('save-and-stay');
+
+				await goto(page, `/content/bo_content/${id}`);
+				await directusFormField(page, 'Title').locator('input').fill(`${P} saved`);
+				await headerButton(page, 'check').click();
+				await expect(page).toHaveURL(/\/admin\/content\/bo_content$/);
+			},
+			XADMIN,
+		);
+	} finally {
+		await api.patchSettings({ bo_default_save_action: original ?? null });
+		await api.call('DELETE', `/items/bo_content/${id}`);
+	}
 });

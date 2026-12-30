@@ -39,7 +39,9 @@ trong tên là ngày viết và phải sau `20261219A`. Chi tiết dòng field: 
 | MySQL 8 (Directus dựng DB) | `varchar(255)`, null, không mặc định | như trên | như trên |
 | SQLite | `varchar(255)`, null, không mặc định | như trên | không đo (một kết nối) |
 
-Bốn vendor còn lại chưa đo; mẫu này đã chạy trên chúng ở các migration `bo_*` trước [Inference].
+MSSQL (2026-12-31, phiên của feature 044 chạy cả bộ parity với image có migration này): container khởi động không lỗi migration,
+`system/settings` 18/18. Ba vendor còn lại (MariaDB, Oracle, CockroachDB) chưa đo; mẫu này đã chạy trên chúng ở các migration `bo_*` trước
+[Inference].
 
 **Rationale**: null giữ được nghĩa "chưa chọn" (FR-001) và cho admin xóa lựa chọn. Directus 12 dùng cột không null với mặc định
 `save-and-quit`; cách đó không phân biệt được chưa chọn và chọn về danh sách.
@@ -190,6 +192,9 @@ tới phần tử ngay sau nút, không về đầu trang. Firefox và WebKit ch
 - `tests/parity/src/bootstrap/cli.test.ts`: danh sách field `bo_*` của snapshot.
 - `tests/parity/src/deploy/backoffice-migrations.test.ts`: danh sách version.
 - `apps/api/src/utils/diff-kind.test.ts`, `libs/system-data/src/index.test.ts` (R3, R5).
+- Năm test của migration cũ giữ vị trí của mình tính từ cuối danh sách hoặc giữ cả danh sách (`20261101A`, `20261103A`, `20261205B`,
+  `20261205C`, `20261219A`; tìm thấy khi làm lượt 1). Nay tính từ đầu danh sách, nên migration sau không làm chúng đỏ nữa; cả danh sách
+  chỉ còn ở `validate-migrations.test.ts`.
 
 **Vì tên nút đổi từ "Save" sang "Save and Quit"** ở trang item của Content khi chưa chọn cài đặt:
 
@@ -200,6 +205,7 @@ tới phần tử ngay sau nút, không về đầu trang. Firefox và WebKit ch
 | `apps/web-e2e/src/content-filter-insensitive.spec.ts` | dòng 324, 336 |
 | `apps/web-e2e/src/extensions-app.spec.ts` | dòng 100 |
 | `apps/web-e2e/src/payload/items.spec.ts` | dòng 74, phần Backoffice; phần Directus app tìm theo icon nên không đổi |
+| `apps/web-e2e/src/helpers/content.ts` | `openItem` chờ nút tên "Save": mọi spec mở trang item đều dùng (tìm thấy khi làm lượt 2) |
 
 Các chỗ khác tìm "Save" là drawer, hộp thoại, trang Settings, Files, Users, Insights: không đổi. Danh sách lấy bằng tìm chuỗi; lượt 2
 chạy cả ba cấu hình E2E để bắt chỗ còn sót.
@@ -259,3 +265,26 @@ người dùng cách đó để tạo item chỉ gồm giá trị mặc định.
 2. D-252, D-252.1: thay [Inference] bằng số đo (R3, R4).
 3. Bảng hiện trạng dòng 10, 11 và FR-023: ghi đã đo (R6, R10).
 4. FR-018: ghi chú nằm ở app web (R2).
+
+## Mốc
+
+**Trước khi sửa** (T002, 2026-12-30, commit `b94a0e18`):
+
+- Unit của `modules/content/`, `components/SaveOptions.test.ts`, `modules/settings/routes/project/`: 10 file, 133 test, đều xanh.
+- `check-bundle.mjs`: entry và 6 import tĩnh 290,2 KB gzip (giới hạn 350); drawer field 8,9; ma trận quyền 10,6; dữ liệu quyền 1,0; tree 5,3;
+  timeline 4,9; spreadsheet 6,8.
+- Chunk trong `dist/assets` (byte, chưa nén): trang item 50 154, `SaveOptions` 2 125, `ProjectRoute` 6 491.
+
+**Sau khi sửa** (lượt 2, 2026-12-31):
+
+- Unit của cả web: 553 file, 5.986 test, đều xanh. Test trình duyệt của `default-save-action` và `keyboard`: 24 ca xanh.
+- `check-bundle.mjs`: mọi chunk trong giới hạn; chunk trang item 51 096 byte (+942), `SaveOptions` 2 292 (+167), `ProjectRoute` 6 783 (+292).
+- Axe tìm ra một lỗi có trước feature: chữ phím tắt trong menu lưu ở nền tối dùng `gray-500` trên `gray-800`, không đạt AA. Sửa thành
+  `dark:text-gray-400` (FR-029).
+- E2E trên một bộ container tạm (Postgres, Redis, Directus 11.17.4, API có migration 20261231A), chromium: `content-item`, `settings-project` ở API
+  Directus 25/25; tám ca của 046 ở API Backoffice, 1280 px và 768 px; D-252.1 ở Directus app; `content-filter-insensitive`,
+  `extensions-app`, `payload/items` với tên nút mới. Hồi quy (T046.2) 81/82 ca; ca còn lại, `payload/comments-shares`
+  "comment with a mention", đỏ ở bước bấm menu trong Directus app, trước phần của Backoffice, và xanh ở CI 52795418462. Cấu hình `cors` (API ở site khác, cùng hai spec): 25/25.
+  Firefox và WebKit để CI chạy.
+- Quickstart §2 (trình duyệt điều khiển bằng script, 1280 px và 360 px): SC-001: 10 item liên tiếp, 0 lần mở menu, 0 phím tắt, 1,2 giây.
+  SC-005: từ lúc mở Settings > Project tới khi lưu xong 1,4 giây ở 1280 px, 0,9 giây ở 360 px. Trang không cuộn ngang ở 360 px.

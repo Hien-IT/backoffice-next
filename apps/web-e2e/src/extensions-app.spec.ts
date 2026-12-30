@@ -97,7 +97,7 @@ test('interface: the preset menu and the select set the value; Save sends it (US
 	const save = page.waitForRequest(
 		(request) => request.method() === 'PATCH' && request.url().includes(`/items/${COLLECTION}/${items[0]!.id}`),
 	);
-	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await page.getByRole('button', { name: 'Save and Quit', exact: true }).click();
 	expect((await save).postDataJSON()).toEqual({ color: 'green' });
 	await expect
 		.poll(async () => (await api.call<{ color: string }>('GET', `/items/${COLLECTION}/${items[0]!.id}`)).color)

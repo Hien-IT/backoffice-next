@@ -321,7 +321,7 @@ test('Data Model: the validation of a field; the item page and the item drawer s
 	const main = page.getByRole('main');
 	await main.getByRole('textbox', { name: 'Country' }).fill('US');
 	const posted = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith(`/items/${CODES}`));
-	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await page.getByRole('button', { name: 'Save and Quit', exact: true }).click();
 	expect((await posted).status()).toBe(DIRECTUS ? 200 : 400);
 
 	if (DIRECTUS) {
@@ -333,7 +333,7 @@ test('Data Model: the validation of a field; the item page and the item drawer s
 
 		// The value in another case is saved.
 		await main.getByRole('textbox', { name: 'Country' }).fill('vn');
-		await page.getByRole('button', { name: 'Save', exact: true }).click();
+		await page.getByRole('button', { name: 'Save and Quit', exact: true }).click();
 		await expect(page).toHaveURL(new RegExp(`/content/${CODES}$`));
 	}
 

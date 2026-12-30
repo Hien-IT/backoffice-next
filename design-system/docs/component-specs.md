@@ -1450,10 +1450,11 @@ Built: `modules/content/routes/{CollectionRoute,ItemRoute}.vue`,
   create/rename; a reserved key shows `reserved_version_key` as the key field error). Deviation: no separate "compare"
   item: promote opens the comparison (Directus). Deviation: the menu is not modal (`:modal="false"`, as v-menu): a modal
   Reka menu sets `aria-hidden` on the page while its controls stay tabbable (axe `aria-hidden-focus`).
-- Save split button: primary icon Button `check` (`aria-label` `save`, `rounded-e-none` when the menu follows) and
+- Save split button: primary icon Button `check` (`aria-label` `save`, `rounded-e-none` when the menu follows; (046: the
+  item page names it after its action, see Q-67)) and
   `SaveOptions`: secondary icon Button `more_vert` (`rounded-s-none`, `aria-label` `more_save_options`) opening a
   Dropdown with `save_and_stay`, `save_and_create_new` (each with its shortcut hint
-  `ms-auto ps-4 text-theme-xs text-gray-500`), `save_as_copy`, `discard_all_changes`. On a version: primary `beenhere`
+  `ms-auto ps-4 text-theme-xs text-gray-500 dark:text-gray-400`), `save_as_copy`, `discard_all_changes`. On a version: primary `beenhere`
   (`save_version`) and a BoMenu with `save_and_return_to_main`, `save_and_quit` (shortcut in the text, BoMenu has no
   hint column), `discard_all_changes`.
 - Item actions before save: live preview toggle (secondary icon Button `visibility`, primary while the preview is on,
@@ -1477,6 +1478,17 @@ Built: `modules/content/routes/{CollectionRoute,ItemRoute}.vue`,
   go after 3 s (Directus notifications store); unexpected errors open a BoDialog with the title, text and
   `[code] message` in a `pre` (`rounded-lg bg-gray-100 p-3 text-theme-xs`), Dismiss. The live region is always in the
   page (empty without notices) so the first notice is announced too (design owner, 2026-10-15).
+
+### Default save action (Q-67; spec 046, D-252; Directus 12 PR 27993)
+
+- Item page save button: icon `check` for every action; `aria-label` is the action that runs (`save_and_quit`,
+  `save_and_stay`, `save_and_create_new`; `save` on a singleton), `title` the same with the shortcut in brackets when the
+  action has one. Loading from the press until the next page is there (D-252.4).
+- `SaveOptions`: `save_and_quit` (`arrow_back`) first; the action of the save button is left out (prop `defaultAction`,
+  `save-and-quit` on every other page).
+- Settings > Project: Select (half, clearable, placeholder `save_and_quit`) after Default Language with
+  `default_save_action_note`.
+- Below 640px the button shows its `aria-label` as text (D-243); a long name takes two lines, no new CSS.
 
 ### Detail panel sections (Q-9; `SidebarDetail`; Directus `sidebar-detail`)
 

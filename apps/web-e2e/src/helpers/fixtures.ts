@@ -18,6 +18,10 @@ export interface PolicyOptions {
 	enforceTfa?: boolean;
 	/** Collections the policy may read (all fields). */
 	read?: string[];
+	/** Which rows of `read` the user sees (all without it). */
+	readFilter?: Record<string, unknown>;
+	/** Collections the policy may create items in (all fields) (spec 046). */
+	create?: string[];
 	/** Collections the policy may update (all fields), so their item pages open editable (spec 024). */
 	update?: string[];
 	/** The user may update its own tfa_secret: POST /users/me/tfa/enable checks it (403 without, like Directus). */
@@ -57,7 +61,20 @@ export class Fixtures {
 
 		for (const collection of options.read ?? []) {
 			await this.api.call('POST', '/permissions', {
-				data: { policy: policy.id, collection, action: 'read', fields: ['*'], permissions: {}, validation: {} },
+				data: {
+					policy: policy.id,
+					collection,
+					action: 'read',
+					fields: ['*'],
+					permissions: options.readFilter ?? {},
+					validation: {},
+				},
+			});
+		}
+
+		for (const collection of options.create ?? []) {
+			await this.api.call('POST', '/permissions', {
+				data: { policy: policy.id, collection, action: 'create', fields: ['*'], permissions: {}, validation: {} },
 			});
 		}
 

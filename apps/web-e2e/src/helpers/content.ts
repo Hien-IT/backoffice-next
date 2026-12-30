@@ -15,7 +15,8 @@ export async function openCollection(page: Page, collection: string): Promise<vo
 /** Opens /admin/content/<collection>/<pk> (`+` for a new item) and waits for the loaded form (no busy grid). */
 export async function openItem(page: Page, collection: string, pk: string | number): Promise<void> {
 	await page.goto(`/admin/content/${collection}/${pk}`);
-	await expect(page.getByRole('button', { name: /^(Save|Not Allowed)$/ }).first()).toBeVisible();
+	// Spec 046 (D-252.2): the button carries the name of the default save action; a singleton keeps "Save".
+	await expect(page.getByRole('button', { name: /^(Save( and .+)?|Not Allowed)$/ }).first()).toBeVisible();
 	await expect(page.getByRole('main').locator('[aria-busy="true"]')).toHaveCount(0);
 }
 

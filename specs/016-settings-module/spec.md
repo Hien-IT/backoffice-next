@@ -926,7 +926,7 @@ sub-menu, tiêu đề, cột, `disabled` của nút, mục panel; kịch bản d
   2026-10-28; trước đó `collaborative_editing_enabled` chỉ đọc khi `info.websocket` false hoặc `collaborativeEditing`
   false), giá trị đầu từ store settings, lưu `PATCH /settings` chỉ khóa đổi qua store settings
   (`updateSettings` của 012 thêm notice `settings_update_success` và hoàn tác), rồi store server nạp lại; branding 012
-  cập nhật ngay.
+  cập nhật ngay. (046: thêm ô Default Save Action, field `bo_default_save_action`, ngay sau Default Language.)
 - **FR-071**: `/settings/appearance` PHẢI như kịch bản US5-5: chỉ `theming_group`; `default_theme_light|dark` dùng
   `system-theme`, `theme_*_overrides` dùng `system-theme-overrides` của 015 (D-88, D-89 áp dụng cho settings:
   `appearance` prop `light|dark`); `custom_css` là `input-code` css; `project_color` chỉ `--project-color` (XII, D-43).

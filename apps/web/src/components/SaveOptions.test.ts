@@ -18,9 +18,9 @@ async function key(el: Element, key: string) {
 	await flushPromises();
 }
 
-async function open(disabledOptions?: string[]) {
+async function open(disabledOptions?: string[], defaultAction?: string) {
 	const wrapper = mount(SaveOptions, {
-		props: disabledOptions ? { disabledOptions } : {},
+		props: { ...(disabledOptions && { disabledOptions }), ...(defaultAction && { defaultAction }) } as never,
 		global: { plugins: [i18n] },
 		attachTo: document.body,
 	});
@@ -70,6 +70,31 @@ describe('SaveOptions', () => {
 			expect.stringContaining('Save and Stay'),
 			expect.stringContaining('Discard All Changes'),
 		]);
+		wrapper.unmount();
+	});
+
+	// Spec 046 (FR-012, D-252.2): the action of the Save button is left out; without `defaultAction` (the six other pages)
+	// that is Save and Quit, so they have the four options of the first test.
+	test.each([
+		['save-and-quit', ['check Save and Stay Ctrl+S', 'add Save and Create New Ctrl+Shift+S']],
+		['save-and-stay', ['arrow_back Save and Quit', 'add Save and Create New Ctrl+Shift+S']],
+		['save-and-add-new', ['arrow_back Save and Quit', 'check Save and Stay Ctrl+S']],
+	])('defaultAction %s: the other two ways to save, then copy and discard', async (action, expected) => {
+		const { wrapper, items } = await open(undefined, action);
+		expect(items.map((item) => item.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+			...expected,
+			'done_all Save as Copy',
+			'undo Discard All Changes',
+		]);
+		wrapper.unmount();
+	});
+
+	test('Save and Quit emits once; disabledOptions still hides options next to a default action', async () => {
+		const { wrapper, items } = await open(['save-and-add-new', 'save-as-copy'], 'save-and-stay');
+		expect(items).toHaveLength(2);
+
+		await key(items[0]!, 'Enter');
+		expect(wrapper.emitted('save-and-quit')).toHaveLength(1);
 		wrapper.unmount();
 	});
 

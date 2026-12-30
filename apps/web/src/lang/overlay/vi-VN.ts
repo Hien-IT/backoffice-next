@@ -747,4 +747,6 @@ export default {
 	spreadsheet_row_off_page: 'Không còn ở trang này',
 	spreadsheet_new: 'Mới',
 	spreadsheet_nothing_saved: 'Chưa có gì được lưu.',
+	// Spec 046
+	default_save_action_note: 'Việc nút Lưu làm khi bấm ở trang item.',
 };

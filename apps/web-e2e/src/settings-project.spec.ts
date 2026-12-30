@@ -12,7 +12,15 @@ import { expect, test } from './helpers/requests.js';
 
 let api: AdminApi;
 let original: Record<string, unknown>;
-const KEYS = ['project_name', 'module_bar', 'project_color', 'project_owner', 'project_usage', 'org_name'] as const;
+const KEYS = [
+	'project_name',
+	'module_bar',
+	'project_color',
+	'project_owner',
+	'project_usage',
+	'org_name',
+	'bo_default_save_action',
+] as const;
 const NAME = `${DATA_PREFIX} project`;
 const LINK = `${DATA_PREFIX} wiki`;
 
@@ -81,6 +89,30 @@ test('Auth Password Policy: hidden next to the password policies, shown against 
 	} else {
 		await expect(field(page, 'bo_password_policy')).toBeVisible();
 		await expect(field(page, 'auth_password_policy')).toHaveCount(0);
+	}
+});
+
+// Spec 046 (D-252, Q-67): the column is in the database the three configurations share, so Directus answers it as well.
+test('Default Save Action: after Default Language, chosen and cleared (046 FR-002 to FR-004)', async ({ page }) => {
+	await signIn(page, '/settings/project');
+	const select = field(page, 'bo_default_save_action');
+	await expect(select).toContainText('Default Save Action');
+	await expect(select).toContainText('The action the Save button performs by default when editing an item.');
+	const order = await page
+		.locator('main [data-field]')
+		.evaluateAll((fields) => fields.map((el) => el.getAttribute('data-field')));
+	expect(order[order.indexOf('default_language') + 1]).toBe('bo_default_save_action');
+
+	for (const [option, value] of [
+		['Save and Create New', 'save-and-create-new'],
+		['Deselect', null],
+	] as const) {
+		await select.getByRole('combobox').click();
+		await page.getByRole('option', { name: option, exact: false }).click();
+		const patch = page.waitForRequest((request) => request.method() === 'PATCH' && request.url().endsWith('/settings'));
+		await page.getByRole('button', { name: 'Save', exact: true }).click();
+		expect((await patch).postDataJSON()).toEqual({ bo_default_save_action: value });
+		await expect.poll(async () => (await settings())['bo_default_save_action']).toBe(value);
 	}
 });
 

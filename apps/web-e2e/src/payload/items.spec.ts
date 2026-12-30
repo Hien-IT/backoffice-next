@@ -71,7 +71,7 @@ async function backofficeSteps(page: Page, tag: string) {
 	const itemUrl = page.url();
 
 	await title.fill(`${tag} edited`);
-	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await page.getByRole('button', { name: 'Save and Quit', exact: true }).click();
 	await expect(page).toHaveURL(/\/bo_content$/);
 
 	await page.goto(itemUrl);

@@ -122,8 +122,8 @@ something is wrong, the cell is marked and your changes stay so that you can fix
 
 1. Click the **+** button in the top corner to create a new item, or click a row to open an item.
 2. Fill in the fields of the form. Fields marked with `*` are required.
-3. Click the save button (the check mark) in the top corner. The arrow next to the save button offers more ways to save:
-   save and create new, save as copy.
+3. Click the save button (the check mark) in the top corner: the item is saved and the list opens again. The three-dot
+   button next to it has the other ways to save, such as **Save and Create New** or **Save as Copy**.
 4. To delete, open the item and click the trash icon, or select several rows in the list and click delete.
 
 ![Item page: form with Status, Product Name, SKU, Price, Stock, Minimum Stock and the JSON field Specs](./images/content-2.png)
@@ -133,6 +133,34 @@ comparison.
 
 > [!NOTE] An admin can hide the search box, the import part or the export part of each collection: see
 > [Search, Import and Export Toggles](/docs/guides/collection-toggles).
+
+### Choosing what the save button does
+
+An admin chooses what the save button does after saving, for the whole project: open **Settings**, the field **Default
+Save Action** (right after **Default Language**), choose an entry and save the page.
+
+| Entry | After saving |
+| --- | --- |
+| **Save and Quit** | Opens the list again. An empty field does the same |
+| **Save and Stay** | Stays on the saved item |
+| **Save and Create New** | Opens a blank form for the next item |
+
+- The name of the save button is what it will do; hover it to see the name. The three-dot menu leaves that action out and
+  keeps the other ways to save.
+- Other people get the new choice the next time they load the page. When the server caches answers, this can take up to 5
+  minutes.
+- For someone who may not create items, **Save and Create New** becomes **Save and Quit**. A collection with a single
+  item (a singleton) always stays on its page.
+- When you may not read the item you have just created, the list opens instead of that item.
+- On the blank form that opens after **Save and Create New**, the save button is off until you enter something, so one
+  click too many does not create an empty item.
+
+The shortcuts on the item page do not follow this choice (`⌘` instead of `Ctrl` on macOS):
+
+| Keys | What they do |
+| --- | --- |
+| `Ctrl` + `S` | Save and stay on the item |
+| `Ctrl` + `Shift` + `S` | Save and create a new item |
 
 ## Related
 

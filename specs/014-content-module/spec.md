@@ -340,7 +340,8 @@ Directus app qua proxy (`tests/directus-app-e2e`) và app mới, so body ghi.
 - Khóa chính là chuỗi có ký tự đặc biệt (`/`, `%`, khoảng trắng): route mã hóa bằng `encodeURIComponent` như
   `getItemRoute`; tham số route giải mã trước khi gọi API.
 - Khóa chính không tự tăng và không uuid: nút lưu chỉ bật khi đã nhập khóa (`isSavable`).
-- Item mới của collection chỉ có giá trị mặc định: nút lưu bật (`isSavable` với `defaults`).
+- Item mới của collection chỉ có giá trị mặc định: nút lưu bật (`isSavable` với `defaults`). (046: trừ form vừa mở lại sau
+  khi lưu và tạo mới, nút tắt tới khi có thay đổi, D-252.4.)
 - Item không tồn tại, hoặc không có quyền đọc: trang không tìm thấy (`ContentNotFound`) với cây điều hướng; collection
   không tồn tại cũng vậy; collection hệ thống chuyển hướng (`checkForSystem`) tới route module của nó (khung D-40).
 - `layout` trong preset là id không có (layout của extension): rơi về `tabular` như `layout-sidebar-detail.vue`.
@@ -656,8 +657,10 @@ Directus app qua proxy (`tests/directus-app-e2e`) và app mới, so body ghi.
   Backoffice>`, chuỗi cuối ví dụ `bo_content | Hello · Backoffice` (E2E kiểm chuỗi cuối).
 - **FR-052**: `isSavable` PHẢI như `item.vue`: false khi không có quyền lưu và không ở version; true khi có thay đổi;
   khóa chính không tự tăng và không uuid thì cần đã nhập khóa; item mới với `defaults` thì true.
-- **FR-053**: Nút lưu chính PHẢI lưu và về danh sách (`saveAndQuit`; singleton ở lại); menu tùy chọn (`save-options.vue`):
-  `save_and_stay` (Ctrl/Cmd + S; item mới thì `router.replace` tới khóa mới, có thì nạp lại item và Revisions),
+- **FR-053**: Nút lưu chính PHẢI lưu và về danh sách (`saveAndQuit`; singleton ở lại; (046: việc nút làm theo cài đặt Default
+  Save Action của dự án, tên nút và menu theo việc đó, D-252.2)); menu tùy chọn (`save-options.vue`):
+  `save_and_stay` (Ctrl/Cmd + S; item mới thì `router.replace` tới khóa mới (046: API không trả khóa thì về danh sách),
+  có thì nạp lại item và Revisions),
   `save_and_create_new` (Ctrl/Cmd + Shift + S; ẩn khi không có quyền tạo), `save_as_copy` (ẩn khi mới hoặc không có quyền
   tạo; `saveAsCopy` của `use-item`: đọc item bằng GraphQL `POST /graphql` (`/graphql/system` với collection hệ thống)
   với `item_duplication_fields` (rỗng/null → chỉ khóa chính; quan hệ ngoài danh sách không chép), bỏ khóa chính và khóa
