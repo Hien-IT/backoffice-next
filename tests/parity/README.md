@@ -365,8 +365,9 @@ Image Directus chỉ có bản amd64; trên máy arm64 nó chạy giả lập n�
   (`e2e-app.test.ts`). `helpers.ts` có `same()` (bỏ D-09.8, D-14 khi feature còn mở), `systemEffects()` (dòng mới của
   bảng hệ thống), `snap()` chỉ thay giá trị trùng nguyên id (id tự tăng nhỏ không thay chuỗi con).
 - Registry giả `registry` (`registry/server.mjs`, luôn chạy, cổng host 6113): `GET /version`, `/extensions`,
-  `/extensions/:id`, `/accounts/:id` từ `registry/fixtures/`, và `POST|GET /v1/owner` đếm báo cáo chủ dự án. Mọi
-  `env/<vendor>.env` trỏ `MARKETPLACE_REGISTRY` và `COMPLIANCE_URL` tới nó. Registry giả không có download: Directus cài
+  `/extensions/:id`, `/accounts/:id` từ `registry/fixtures/`, `POST|GET /v1/owner` đếm báo cáo chủ dự án và
+  `POST /v1/metrics` nhận báo cáo thiếu `project_owner`. Mọi `env/<vendor>.env` trỏ `MARKETPLACE_REGISTRY`,
+  `COMPLIANCE_URL` và `TELEMETRY_URL` tới nó. Registry giả không có download: Directus cài
   extension thì ghi dòng `directus_extensions` rồi trả `503` (dòng ở lại), app mới trả `503` không ghi (D-37).
 - Cặp `setup` (Postgres riêng cổng 6112, app 10455/10456, không có admin): `setup.test.ts` và Playwright `setup.spec.ts`
   xóa user, role, policy, access do setup ghi giữa các lượt. Có trong `--profiles` của Postgres `full` và E2E.

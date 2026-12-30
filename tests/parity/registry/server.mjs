@@ -2,7 +2,8 @@
 // Both apps point MARKETPLACE_REGISTRY here, so the registry browse routes of /extensions answer the same fixed data
 // without the real registry. It is also the COMPLIANCE_URL of the env: Directus sends the owner report of
 // POST /settings/owner and /server/setup here instead of telemetry.directus.io; GET /v1/owner counts the reports, so
-// the parity files check that Backoffice sends none (D-38). Only node:http and node:fs, so the `node:22-alpine` image
+// the parity files check that Backoffice sends none (D-38). It is the TELEMETRY_URL too: a report without a
+// project_owner goes to POST /v1/metrics there. Only node:http and node:fs, so the `node:22-alpine` image
 // runs it without a build. The fixtures follow the zod schemas of @directus/extensions-registry
 // (apps/api/src/extensions/registry/fixtures.test.ts).
 import { existsSync, readFileSync } from 'node:fs';
@@ -69,6 +70,7 @@ export function createRegistryServer() {
 		}
 
 		if (url.pathname === '/v1/owner' && req.method === 'GET') return send(res, 200, owner);
+		if (url.pathname === '/v1/metrics' && req.method === 'POST') return send(res, 200, {});
 		if (req.method !== 'GET') return send(res, 404, { error: 'not found' });
 
 		// Spec 032 (contracts/tests.md §2b): fake sync sources for the refusal cases of src/sync/refuse.test.ts. The
