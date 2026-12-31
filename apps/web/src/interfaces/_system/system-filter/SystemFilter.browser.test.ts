@@ -269,3 +269,28 @@ test('case-insensitive operators: menu → value with the keyboard; no serious a
 
 	document.documentElement.classList.remove('dark');
 });
+
+test('the AND and OR chips of a group pass the axe contrast check, light and dark', async () => {
+	const { default: axe } = await import('axe-core');
+
+	mount(SystemFilter, {
+		props: {
+			value: { _and: [{ _or: [{ title: { _contains: 'a' } }] }, { _and: [{ status: { _eq: 'draft' } }] }] },
+			collectionName: 'bo_content',
+		},
+		global: {
+			plugins: [i18n, createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: {} }] })],
+		},
+		attachTo: document.body,
+	});
+
+	expect(document.querySelectorAll('.logic-key')).toHaveLength(2);
+
+	for (const scheme of ['light', 'dark']) {
+		document.documentElement.classList.toggle('dark', scheme === 'dark');
+		const { violations } = await axe.run(document.body, { runOnly: ['color-contrast'] });
+		expect(violations.flatMap((v) => v.nodes.map((n) => `${scheme}: ${n.html}`))).toEqual([]);
+	}
+
+	document.documentElement.classList.remove('dark');
+});

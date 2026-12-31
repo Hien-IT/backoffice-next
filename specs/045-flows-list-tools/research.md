@@ -193,6 +193,7 @@ lỗi, nên ca này chỉ có ở unit test.
 - Bấm vào nhãn "Name" khi tên là khóa dịch không được làm mất tên: nhãn chỉ trỏ tới ô (`for`) khi ô là ô chữ.
 - Chữ của nút khóa trong `InputTranslatedString` là brand-500 trên brand-50, 4,34:1, dưới AA. File đó nằm ngoài phạm vi, nên
   `FlowNameInput` tô đậm hơn (brand-600) chỉ ở drawer này; các nơi khác dùng ô đó vẫn 4,34:1.
+  Từ 2026-12-31 (chủ dự án) `InputTranslatedString` tự dùng brand-600 (5,83:1), nên `FlowNameInput` không còn tô riêng.
 - Xóa hết chữ thì giá trị là `null` thay cho chuỗi rỗng; hai điều kiện khóa nút và khóa tab đã nhận cả hai.
 - Mở drawer có thêm `GET /translations` (danh sách khóa), đường đã có trong danh sách cho phép (#25). Mở trang Flows vẫn không
   gửi request.

@@ -226,7 +226,7 @@ function addKeyAsNode() {
 }
 
 const ADD_BTN =
-	'inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-theme-sm font-medium text-brand-500 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-brand-400 dark:hover:bg-brand-500/15 dark:focus-visible:outline-brand-400';
+	'inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-theme-sm font-medium text-brand-500 hover:bg-brand-50 hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-brand-400 dark:hover:bg-brand-500/15 dark:hover:text-brand-400 dark:focus-visible:outline-brand-400';
 const MENU_ITEM =
 	'menu-dropdown-item menu-dropdown-item-inactive min-h-9 w-full cursor-pointer gap-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400';
 const POPOVER =

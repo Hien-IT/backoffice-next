@@ -1377,7 +1377,8 @@ Built: `components/SearchInput.vue`, `components/FieldList.vue`,
   drag handle (`cursor-grab`), field button (chip button `rounded-md px-1.5 py-0.5 hover:bg-gray-100`, opens `FieldList`
   in a `POPOVER` `w-80`), operator button (same chip, `font-semibold`, BoMenu of `operators.*`), value control, then at
   the end the row menu (`size-7` `more_vert`) and remove (`hover:text-error-500`). Group rows: a logic chip button
-  (`and` `bg-brand-50 text-brand-500`, `or` `bg-orange-50 text-orange-500`, dark `/15`, `text-theme-xs font-semibold`)
+  (`and` `bg-brand-50 text-brand-600`, `or` `bg-orange-50 text-orange-700`, dark `/15` with `-400`,
+  `text-theme-xs font-semibold`)
   that toggles `_and` / `_or`. Deviation: the logic chip is brand / orange like the Directus primary / secondary, not a
   light Badge. A group (D-171, owner 2026-10-23; Directus indents the children under a pill header) is a card
   `rounded-xl border border-s-[3px] border-gray-200 bg-gray-50 p-3 shadow-theme-xs` (dark `border-gray-800
@@ -1390,7 +1391,7 @@ Built: `components/SearchInput.vue`, `components/FieldList.vue`,
   variables (`$NOW(-7 days)`, `$CURRENT_USER`); choices = BoMenu; dates = BoDatePicker in a Popover; json, text, hash,
   geometry = the 013 interface of the same id in a Popover. Deviation: no `allow-other` on choices.
 - Add filter: a text Button
-  `inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-theme-sm font-medium text-brand-500 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/15 FOCUS`
+  `inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-theme-sm font-medium text-brand-500 hover:bg-brand-50 hover:text-brand-600 dark:text-brand-400 dark:hover:bg-brand-500/15 dark:hover:text-brand-400 FOCUS`
   (`interfaces.filter.add_filter` and an `expand_more` that flips when open) opening a `POPOVER` `w-80`: "And / Or
   group" first, a separator, then `FieldList`. Rule menu: `move_up` / `move_down` (D-69, announced, focus back on the
   menu). Deviation: no "wrap in group" item (no Directus equivalent); delete stays the row's remove button.

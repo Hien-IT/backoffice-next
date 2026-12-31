@@ -205,6 +205,8 @@ points of feature 013 for the design owner, and the control border rows marked "
 | dark  | `warning-500`    | `gray-900`            | `input` / `input-multiline` counter under 10 % left (013)                                                 | 7.56:1  | 4.5:1  | pass   |
 | light | `gray-600`       | `brand-50`            | BoFancySelect description and change button on the chosen option (017, axe 4.46:1 with `gray-500`)       | 6.89:1  | 4.5:1  | pass   |
 | light | `orange-700`     | `white`               | Failed run icon and "Show Failed Only" icon of the flow Logs (017, axe 3.01:1 with `orange-500`)          | 5.52:1  | 4.5:1  | pass   |
+| light | `orange-700`     | `orange-50`           | Filter OR chip (2026-12-31, axe 2.82:1 with `orange-500`; hovered on `orange-100` 4.72)                   | 5.16:1  | 4.5:1  | pass   |
+| light | `brand-600`      | `brand-100`           | Filter AND chip hovered (2026-12-31)                                                                      | 5.31:1  | 4.5:1  | pass   |
 | light | `theme-purple-500` 80 % + `gray-900` | `theme-purple-500` 12 % on `white` | Activity `login` label (Q-36 `--purple` / `--purple-25`, 018) | 5.13:1  | 4.5:1  | pass   |
 | dark  | `theme-purple-500` 70 % + `white` | `theme-purple-500` 15 % on `gray-900` | Activity `login` label, dark (018) | 5.55:1  | 4.5:1  | pass   |
 | dark  | `brand-400`      | `brand-500` 15 % on `gray-900` | Activity `create` label, dark (Q-36, 018) | 5.33:1  | 4.5:1  | pass   |

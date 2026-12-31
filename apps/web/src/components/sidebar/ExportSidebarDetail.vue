@@ -776,7 +776,7 @@ const POPOVER =
 						</span>
 						<PopoverRoot>
 							<PopoverTrigger
-								class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-theme-sm font-medium text-brand-500 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-500/15"
+								class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-theme-sm font-medium text-brand-500 hover:bg-brand-50 hover:text-brand-600 dark:text-brand-400 dark:hover:bg-brand-500/15 dark:hover:text-brand-400"
 								:class="FOCUS"
 							>
 								{{ $t('add_field') }}

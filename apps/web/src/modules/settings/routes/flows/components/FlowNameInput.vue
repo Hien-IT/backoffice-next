@@ -21,11 +21,7 @@ const labelFor = computed(() => (name.value?.startsWith('$t:') ? undefined : inp
 </script>
 
 <template>
-	<!-- shortcut: the chosen key of the interface is brand-500 on brand-50 (4.34:1, below AA); darker here only, drop these
-	     classes when InputTranslatedString has brand-600 itself. -->
-	<div
-		class="[&_.selected-translation:not(:hover)]:text-brand-600 dark:[&_.selected-translation:not(:hover)]:text-brand-400"
-	>
+	<div>
 		<label :id="labelId" :for="labelFor" class="mb-1.5 block text-sm font-semibold text-gray-800 dark:text-white/90">
 			{{ label }}
 			<span class="text-error-600 dark:text-error-400" aria-hidden="true">*</span>

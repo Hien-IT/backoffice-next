@@ -611,8 +611,8 @@ const POPOVER =
 								class="logic-key inline-flex items-center rounded-md px-1.5 py-0.5 text-theme-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400"
 								:class="
 									filterInfo[index]!.name === '_and'
-										? 'bg-brand-50 text-brand-500 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-400'
-										: 'bg-orange-50 text-orange-500 hover:bg-orange-100 dark:bg-orange-500/15 dark:text-orange-400'
+										? 'bg-brand-50 text-brand-600 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-400'
+										: 'bg-orange-50 text-orange-700 hover:bg-orange-100 dark:bg-orange-500/15 dark:text-orange-400'
 								"
 								@click="toggleLogic(index)"
 							>

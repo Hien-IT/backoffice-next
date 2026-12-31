@@ -334,7 +334,7 @@ const BRACES = 'font-mono text-theme-sm text-gray-500 dark:text-gray-400';
 		class="inline-flex size-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-brand-400"
 		:class="
 			isVariableInputActive
-				? 'bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400'
+				? 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400'
 				: 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
 		"
 		@click="onToggleVariableInput"

@@ -178,7 +178,7 @@ const ROW = `flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px
 						<button
 							:id="a11y?.inputId"
 							type="button"
-							class="selected-translation me-auto min-w-0 truncate rounded bg-brand-50 px-2 py-0.5 font-mono text-theme-sm text-brand-500 hover:bg-error-500 hover:text-white disabled:pointer-events-none dark:bg-brand-500/15 dark:text-brand-400"
+							class="selected-translation me-auto min-w-0 truncate rounded bg-brand-50 px-2 py-0.5 font-mono text-theme-sm text-brand-600 hover:bg-error-600 hover:text-white disabled:pointer-events-none dark:bg-brand-500/15 dark:text-brand-400"
 							:class="FOCUS"
 							:disabled="disabled"
 							:aria-labelledby="a11y?.labelId"
