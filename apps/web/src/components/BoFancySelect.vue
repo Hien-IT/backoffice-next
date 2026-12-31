@@ -115,7 +115,9 @@ const FOCUS =
 						<span class="block truncate text-theme-sm font-medium text-gray-800 dark:text-white/90">
 							{{ item['text'] }}
 						</span>
-						<span class="block truncate text-theme-xs text-gray-600 dark:text-gray-400">{{ item['description'] }}</span>
+						<span class="block text-theme-xs wrap-break-word text-gray-600 dark:text-gray-400">
+							{{ item['description'] }}
+						</span>
 					</span>
 					<BoIcon
 						v-if="item['iconRight'] && modelValue !== item['value']"

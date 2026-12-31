@@ -1897,8 +1897,8 @@ is in `layout-patterns.md` §13. Tokens and the `FOCUS`, `ICON_BTN` helpers as i
 - First row `grid grid-cols-2 gap-6`: Name (BoInput, placeholder the chosen type name) and Key (BoInput `dbSafe`,
   `font-mono`, placeholder the generated key, error `operation_key_unique_error` linked by `aria-describedby`).
 - Type: BoFancySelect (the 016 Field drawer recipe) with icon, name and description of the 15 operations; once chosen
-  only the chosen card stays with a change button. Description and change button `text-gray-600` (`gray-500` is 4.46:1
-  on the chosen card's `brand-50`).
+  only the chosen card stays with a change button. The name is one line, the description wraps (2027-01-01).
+  Description and change button `text-gray-600` (`gray-500` is 4.46:1 on the chosen card's `brand-50`).
 - Options: the form of ExtensionOptions (BoForm grid of §8) with the raw editor toggle; for `mail` an info BoNotice
   `operations_mail_not_sent_notice` above the form (D-106). Unknown type: danger BoNotice `operation_not_found` with a
   text button to reset the type.

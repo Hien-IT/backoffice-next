@@ -122,7 +122,7 @@ test('the drawer tabs are a 160 px column from 1024 px, the trigger cards get th
 	}
 	await expect(tabs).toHaveAttribute('aria-orientation', 'vertical');
 	expect((await tabs.boundingBox())!.width).toBe(160);
-	// The longest trigger description is not cut in the 640 px drawer (`truncate`).
+	// The longest trigger description is not cut in the 640 px drawer: it wraps.
 	const manual = drawer(page).getByText('Triggers on manual run within selected collection(s)', { exact: true });
 	await expect(manual).toBeVisible();
 	expect(await manual.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
