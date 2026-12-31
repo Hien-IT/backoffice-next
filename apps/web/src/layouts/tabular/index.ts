@@ -22,6 +22,9 @@ import TabularOptions from './TabularOptions.vue';
 import TabularLayout from './Tabular.vue';
 import type { HeaderRaw, LayoutOptions, LayoutQuery, Sort } from './types.ts';
 
+const NUMERIC_TYPES = ['integer', 'bigInteger', 'float', 'decimal'];
+const NUMBER_DISPLAYS = ['raw', 'formatted-value'];
+
 function useSync<K extends 'selection' | 'layoutOptions' | 'layoutQuery'>(
 	props: LayoutProps<LayoutOptions, LayoutQuery>,
 	key: K,
@@ -279,17 +282,21 @@ export default defineLayout<LayoutOptions, LayoutQuery>({
 						}
 
 						const width = localWidths.value[field.key] || layoutOptions.value?.widths?.[field.key] || 144;
+						const display = field.meta?.display || getDefaultDisplayForType(field.type);
 
 						return {
 							text: field.name,
 							value: field.key,
 							description,
 							width,
-							align: layoutOptions.value?.align?.[field.key] || 'left',
+							// Backoffice (D-276): numbers shown as numbers go to the right, so their digits line up; DR: always left.
+							align:
+								layoutOptions.value?.align?.[field.key] ||
+								(NUMERIC_TYPES.includes(field.type) && NUMBER_DISPLAYS.includes(display) ? 'right' : 'left'),
 							// Backoffice (D-241): shown first by Tabular.vue, the order of the fields stays.
 							pinned: layoutOptions.value?.pinned?.includes(field.key) ?? false,
 							field: {
-								display: field.meta?.display || getDefaultDisplayForType(field.type),
+								display,
 								displayOptions: field.meta?.display_options,
 								interface: field.meta?.interface,
 								interfaceOptions: field.meta?.options,

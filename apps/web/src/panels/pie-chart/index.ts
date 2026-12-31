@@ -1,5 +1,6 @@
 // Ported from DR: app/src/panels/pie-chart/index.ts
-// Backoffice: no preview SVG (D-110); definePanel is the identity helper of ../types.ts; default color token (D-108).
+// Backoffice: no preview SVG (D-110); definePanel is the identity helper of ../types.ts; default color token (D-108);
+// without a choice the legend shows when it has room (D-276).
 import { definePanel } from '../types.ts';
 import { cssVar } from '../../utils/css-var.ts';
 import { computed } from 'vue';
@@ -137,7 +138,7 @@ export default definePanel({
 					options: {
 						allowNone: false,
 						allowPrimaryKey: false,
-						placeholder: '$t:none',
+						placeholder: '$t:automatic',
 						choices: [
 							{
 								text: '$t:none',
@@ -154,7 +155,7 @@ export default definePanel({
 						],
 					},
 				},
-				schema: { default_value: 'none' },
+				schema: { default_value: null },
 			},
 			{
 				field: 'filter',

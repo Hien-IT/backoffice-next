@@ -98,6 +98,29 @@ test('header menu: the header button opens the header-context-menu slot; aria-so
 	await userEvent.keyboard('{Escape}');
 });
 
+test('D-276: checkboxes are in the middle of their row; digits have one width', async () => {
+	const wrapper = mountTable({ showSelect: 'multiple', rowHeight: 43, modelValue: [] });
+	const middle = (el: Element) => {
+		const { top, height } = el.getBoundingClientRect();
+		return top + height / 2;
+	};
+
+	for (const row of wrapper.element.querySelectorAll('tr')) {
+		expect(Math.abs(middle(row.querySelector('[role="checkbox"]')!) - middle(row))).toBeLessThanOrEqual(1);
+	}
+
+	const width = (text: string) => {
+		const cell = wrapper.element.querySelector('tbody td:nth-child(2)')!;
+		cell.textContent = text;
+		const range = document.createRange();
+		range.selectNodeContents(cell);
+		return range.getBoundingClientRect().width;
+	};
+
+	await document.fonts.load('400 14px "Space Grotesk"');
+	expect(width('1111111')).toBeCloseTo(width('0000000'), 1);
+});
+
 test('allowHeaderReorder: dropping a header on another moves the column there', async () => {
 	const wrapper = mountTable({ allowHeaderReorder: true });
 	const handles = document.querySelectorAll<HTMLElement>('[data-reorder-handle]');

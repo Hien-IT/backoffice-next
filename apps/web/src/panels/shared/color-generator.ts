@@ -1,46 +1,26 @@
 // Ported from DR: app/src/panels/pie-chart/color-generator.ts
-// Backoffice: `color` (already a dependency, feature 013) instead of chroma-js; same Lab steps (research R1).
+// Backoffice: `color` (already a dependency, feature 013) instead of chroma-js. D-276: DR darkens step by step down to
+// black, so from the third shade on they look the same and vanish on a dark tile. Here the shades share a lightness range
+// that keeps 3:1 against the tile (recipe Q-35), and a light one follows a dark one.
 import Color from 'color';
 
-export function monoThemeGenerator(baseColor: string, length: number): string[] {
-	const theme: string[] = [baseColor];
-	const lab = Color(baseColor).lab().array() as [number, number, number];
+/** Lab lightness of the shades on a light and on a dark tile. */
+const LIGHT_TILE = { min: 20, max: 60 };
+const DARK_TILE = { min: 45, max: 90 };
 
-	// Lighten or darken the next color in the theme
-	const getUpdatedLightness = (lightness: number, index: number) =>
-		lightness < 0 ? lab[0] + index + 20 : lightness - (index + 10);
+export function monoThemeGenerator(baseColor: string, length: number, darkTile = false): string[] {
+	const [lightness, a, b] = Color(baseColor).lab().array() as [number, number, number];
+	const { min, max } = darkTile ? DARK_TILE : LIGHT_TILE;
+	const steps = Array.from({ length }, (_, index) => min + ((max - min) * index) / Math.max(length - 1, 1));
 
-	let newLightness = lab[0] - 15;
+	// The base color takes the place of the step nearest to it
+	const distances = steps.map((step) => Math.abs(step - lightness));
+	steps.splice(distances.indexOf(Math.min(...distances)), 1);
 
-	// Starts at 1 because the 0-indexed first color in the theme array is the base color
-	for (let index = 1; index < length; index++) {
-		newLightness = getUpdatedLightness(newLightness, index);
-		let proposedColor = toHex(newLightness, lab[1], lab[2]);
+	// Start at the end farthest from the base color, then take one of each half in turn
+	if (lightness < (min + max) / 2) steps.reverse();
+	const half = Math.ceil(steps.length / 2);
+	const alternated = steps.map((_, index) => steps[index % 2 ? half + (index - 1) / 2 : index / 2]!);
 
-		let round = 0;
-
-		// Regenerate a new color if it already exists and retry whenever it is still the same color until a set amount of time
-		while (theme.includes(proposedColor)) {
-			newLightness = getUpdatedLightness(newLightness, index);
-
-			if (newLightness > 0 && newLightness < 255) {
-				proposedColor = toHex(newLightness, lab[1], lab[2]);
-			}
-
-			round++;
-
-			if (round > 600) {
-				break;
-			}
-		}
-
-		theme.push(proposedColor);
-	}
-
-	return theme;
-}
-
-/** chroma.lab(...).hex(): lowercase #rrggbb, channels clamped. */
-function toHex(l: number, a: number, b: number): string {
-	return Color.lab(l, a, b).hex().toLowerCase();
+	return [baseColor, ...alternated.map((step) => Color.lab(step, a, b).hex().toLowerCase())];
 }

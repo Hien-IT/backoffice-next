@@ -110,6 +110,16 @@ test.each([768, 1280])('%i px: one line', async (width) => {
 	expect(pageWidth()).toBe(width);
 });
 
+test('D-276: a header with a search field is as high as one without it', async () => {
+	const { wrapper } = await mountHeader({ title: LONG }, ['Create'], true);
+	const search = { header: box('header').height, field: box('.search-input') };
+	expect(search.field).toMatchObject({ height: button('Create').height, width: 80 });
+	wrapper.unmount();
+
+	await mountHeader({ title: LONG }, ['Create']);
+	expect(box('header').height).toBe(search.header);
+});
+
 test('text fields are 16px on phones only (Safari on iOS zooms in on a smaller one)', async () => {
 	await mountHeader({ title: 'Articles' }, [], true);
 	const size = () => getComputedStyle(document.querySelector('.search-input input')!).fontSize;

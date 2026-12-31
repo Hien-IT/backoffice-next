@@ -12,6 +12,7 @@ import { isNil } from 'lodash-es';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useFieldsStore } from '../../stores/fields.ts';
+import { useThemeConfiguration } from '../../theme/use-theme-configuration.ts';
 import { cssVar } from '../../utils/css-var.ts';
 import ChartTable from '../shared/ChartTable.vue';
 import { loadApexCharts, THEME, prefersReducedMotion } from '../shared/apex-charts.ts';
@@ -58,6 +59,7 @@ const props = withDefaults(
 /* eslint-enable vue/require-default-prop */
 
 const { t, n } = useI18n();
+const { darkMode } = useThemeConfiguration();
 
 const fieldsStore = useFieldsStore();
 
@@ -85,6 +87,7 @@ watch(
 		() => props.showMarker,
 		() => props.min,
 		() => props.max,
+		darkMode,
 	],
 	() => {
 		// Backoffice: setUpChart destroys the previous chart after the lazy load
@@ -160,6 +163,7 @@ async function setUpChart() {
 			? cssVar(color.substring(4, color.length - 1))
 			: (color ?? cssVar('--color-brand-500')),
 		series.length,
+		darkMode.value,
 	);
 
 	const isSparkline = props.width < 12 || props.height < 10;

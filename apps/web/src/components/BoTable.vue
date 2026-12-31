@@ -421,7 +421,7 @@ function onPointerUp() {
 		>
 			<!-- rows are not clickable while loading: v-table.vue:435-437 -->
 			<table
-				class="w-full table-fixed"
+				class="w-full table-fixed tabular-nums"
 				:class="{ 'pointer-events-none': loading }"
 				:style="{ minWidth: `${minWidth}px` }"
 				:aria-busy="loading ? 'true' : undefined"
@@ -463,7 +463,7 @@ function onPointerUp() {
 						<th
 							v-if="showSelectColumn"
 							scope="col"
-							class="px-3 py-3 text-start"
+							class="px-3 py-3 text-start [&>span]:flex"
 							:class="pinnedClass('$select', 'th')"
 							:style="pinned?.cells['$select']"
 						>
@@ -651,7 +651,7 @@ function onPointerUp() {
 							<!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -- only stops the row click -->
 							<td
 								v-if="showSelectColumn"
-								class="px-3 py-0"
+								class="px-3 py-0 [&>span]:flex"
 								:class="pinnedClass('$select', 'td')"
 								:style="pinned?.cells['$select']"
 								@click.stop

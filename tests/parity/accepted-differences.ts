@@ -1408,4 +1408,12 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The item form takes unaccented Latin letters, digits, "-", "_", "." and ":" only in a string primary key typed by hand; the Directus app takes any text. Web app only: both APIs still accept any key.',
 	},
+	// Owner 2027-01-01: display details of the tables, the page header, the module tiles and the charts.
+	{
+		id: 'D-276',
+		feature: '012',
+		kind: 'doc',
+		reason:
+			'Number columns of the table layout go to the right unless the preset says otherwise, a pie slice has the text and color of the choice of its field, the pie legend shows by default when it has room, and the date axis of a time series has the month names of the app language. Web app only: the defaults are not saved, so presets and panel options keep the values Directus reads.',
+	},
 ];

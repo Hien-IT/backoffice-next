@@ -56,6 +56,11 @@
 		@apply text-gray-800 dark:bg-gray-900 dark:text-white/90;
 	}
 
+	/* D-276: digits of one width, as in the tables. */
+	input[type='number'] {
+		font-variant-numeric: tabular-nums;
+	}
+
 	/* DR _base.scss:153-159: no native spin buttons on number inputs nor clear/decoration on search inputs. */
 	input[type='number']::-webkit-inner-spin-button,
 	input[type='search']::-webkit-search-decoration,

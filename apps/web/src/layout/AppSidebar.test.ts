@@ -100,7 +100,7 @@ describe('AppSidebar (layout-patterns §2, D-157)', () => {
 		const toggle = block.get('button[aria-label="Compact modules"]');
 		const tile = () => block.get('[data-testid="module-bar"] a[href="/files"]');
 		expect(toggle.attributes('aria-pressed')).toBe('false');
-		expect(tile().get('span:not([aria-hidden])').classes()).toContain('truncate');
+		expect(tile().get('span:not([aria-hidden])').classes()).toContain('line-clamp-2');
 
 		await toggle.trigger('click');
 		expect(toggle.attributes('aria-pressed')).toBe('true');

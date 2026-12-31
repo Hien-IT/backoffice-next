@@ -576,13 +576,15 @@ của SC-002.
   Edge Cases) và `grouping` (một chuỗi mỗi giá trị nhóm), `filter`, `limit -1`; `decimals`, `color`, `min`, `max`,
   `curveType`, `fillType`, `showAxisLabels`, `showMarker`, `showLegend`.
 - **FR-049**: `pie-chart`: nhóm theo `column`, aggregate `function` (mặc định `count`), `limit -1`; `donut`,
-  `showLabels`, `legend`, `decimals`, `color`, `conditionalFill`.
+  `showLabels`, `legend`, `decimals`, `color`, `conditionalFill`. Tên và màu lát theo choice của field, chú giải tự hiện
+  khi đủ chỗ (D-276 của spec 012).
 - **FR-050**: `time-series`: nhóm theo `getGroups(precision, dateField)` (mặc định `hour`), lọc `dateField _gte
   $NOW(-<range>)` trừ `range auto` (mặc định 1 tuần; lựa chọn auto, 5/15/30 phút, 1/4 giờ, 1/2 ngày, 1 tuần, 1/3 tháng),
   aggregate `function` trên `valueField`, `limit -1`; `missingData` (`ignore`/`null`/`0`), `decimals`, `min`, `max`,
   `curveType`, `fillType`, `showXAxis`, `showYAxis`, `color`. Múi giờ: trình duyệt (không dùng setting của user); chỉ
   field kiểu `timestamp` trừ offset hiện tại của trình duyệt (`panel-time-series.vue:169,360`); API nhóm `timestamp`
-  theo UTC; trục `datetimeUTC: false`, tooltip `d(…, 'long')`.
+  theo UTC; trục `datetimeUTC: false`, tên tháng theo ngôn ngữ của app (D-276 của spec 012), tooltip
+  `d(…, 'long')`.
 - **FR-051**: `variable`: hiện interface `inter` với `options` (013) cho `field` kiểu `type`, mặc định `defaultValue`;
   đổi giá trị gọi `setVariable` (US4).
 - **FR-052**: `relational-variable`: chọn item của `collection` qua drawer chọn item 013 (`multiple`, `limit`, `filter`),

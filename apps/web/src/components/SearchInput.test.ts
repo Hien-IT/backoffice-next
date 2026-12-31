@@ -192,11 +192,11 @@ describe('Backoffice', () => {
 		expect(wrapper.find('.icon-search').exists()).toBe(false);
 		expect(wrapper.find('.icon-clear').exists()).toBe(false);
 		expect(wrapper.find('.icon-filter').text()).toBe('filter_list1');
-		expect(wrapper.find('.search-input').classes()).toContain('w-11');
+		expect(wrapper.find('.search-input').classes()).toContain('w-10');
 
 		await wrapper.find('.search-input').trigger('click');
 
-		expect(wrapper.find('.search-input').classes()).toContain('w-11');
+		expect(wrapper.find('.search-input').classes()).toContain('w-10');
 		expect(wrapper.find('.search-input').classes()).not.toContain('active');
 		expect(wrapper.emitted('update:modelValue')).toBeUndefined();
 	});

@@ -109,6 +109,22 @@ test('headers: default width 144, saved widths and alignment, nested description
 	expect(headers[1]).toMatchObject({ width: 144, align: 'left', description: 'Author -> First Name' });
 });
 
+test('D-276: a number shown as a number goes to the right, unless the preset or its display says otherwise', async () => {
+	const fields = ['id', 'sort', 'title'];
+	const aligns = (state: Record<string, any>) => state['tableHeaders'].map((header: any) => header.align);
+
+	const plain = await mountTabular({ layoutQuery: { fields } });
+	expect(aligns(plain.state())).toEqual(['right', 'right', 'left']);
+	expect(plain.layoutOptions.value).toBeNull();
+
+	const saved = await mountTabular({ layoutQuery: { fields }, layoutOptions: { align: { id: 'left' } } });
+	expect(aligns(saved.state())).toEqual(['left', 'right', 'left']);
+
+	useFieldsStore().getField('bo_content', 'sort')!.meta!.display = 'labels';
+	const labels = await mountTabular({ layoutQuery: { fields } });
+	expect(aligns(labels.state())).toEqual(['right', 'left', 'left']);
+});
+
 test('spacing gives the row heights 29, 43 and 58', async () => {
 	const { state, layoutOptions } = await mountTabular();
 

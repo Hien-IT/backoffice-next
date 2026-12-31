@@ -157,10 +157,10 @@ const collisionBoundary = computed(() => drawerBody?.value ?? null);
 	<PopoverRoot v-if="showSearch || showFilter" :open="filterActive" @update:open="onFilterOpen">
 		<PopoverAnchor as-child>
 			<div
-				class="search-input relative flex h-11 items-center rounded-full border border-gray-200 bg-white px-1 transition-[width] duration-200 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-900"
+				class="search-input relative flex h-10 items-center rounded-full border border-gray-200 bg-white px-0.75 transition-[width] duration-200 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-900"
 				:class="[
 					{ active, disabled, 'filter-active': filterActive, 'has-content': !!modelValue, 'show-filter': showFilter },
-					!showSearch ? 'w-11' : active || modelValue ? OPEN : showFilter ? 'w-20' : 'w-11',
+					!showSearch ? 'w-10' : active || modelValue ? OPEN : showFilter ? 'w-20' : 'w-10',
 				]"
 				role="search"
 				@click="activate"

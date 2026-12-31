@@ -32,10 +32,14 @@ const moreItems = computed<BoMenuItem[]>(() =>
 const ITEM =
 	'flex w-full min-w-0 flex-col items-center justify-center rounded-xl text-theme-xs font-medium no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--project-foreground) dark:focus-visible:outline-white';
 
+// D-276: up to two lines ("Danh mục tài khoản" does not fit in one); every name keeps the height of two, so the icons of a
+// row stay level.
+const NAME = 'line-clamp-2 min-h-8 w-full text-center leading-4 break-words';
+
 function itemClass(active: boolean) {
 	return [
 		ITEM,
-		compact ? 'py-2' : 'gap-1.5 px-1 py-3',
+		compact ? 'py-2' : 'gap-1 px-1 py-1.5',
 		active
 			? 'bg-white text-gray-800 shadow-theme-sm ring-2 ring-white/60 dark:bg-white/20 dark:text-white dark:shadow-none dark:ring-1 dark:ring-white/30'
 			: 'bg-(--project-tile) text-(--project-foreground) hover:bg-(--project-tile-hover) dark:bg-white/5 dark:text-white dark:hover:bg-white/10',
@@ -61,7 +65,7 @@ function linkProps(modulePart: ModuleBarItem) {
 					:class="itemClass(isActive(modulePart))"
 				>
 					<BoIcon :name="modulePart.icon" />
-					<span :class="compact ? 'sr-only' : 'w-full truncate text-center'">{{ modulePart.name }}</span>
+					<span :class="compact ? 'sr-only' : NAME">{{ modulePart.name }}</span>
 				</component>
 			</li>
 
@@ -71,7 +75,7 @@ function linkProps(modulePart: ModuleBarItem) {
 						<button type="button" :title="t('links_and_extensions')" :class="itemClass(moreActive)">
 							<BoIcon name="apps" />
 							<!-- Name "More: Links and extensions": it starts with the visible label (WCAG 2.5.3). -->
-							<span :class="compact ? 'sr-only' : 'w-full truncate text-center'">{{ t('more_modules') }}</span>
+							<span :class="compact ? 'sr-only' : NAME">{{ t('more_modules') }}</span>
 							<span class="sr-only">: {{ t('links_and_extensions') }}</span>
 						</button>
 					</template>

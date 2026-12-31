@@ -1,6 +1,7 @@
 // Registry parity with DR 11.17.4 (spec 018 FR-040, FR-031, SC-006): every panel matches the config extracted from
 // directus/app/src/panels by scripts/extract-directus-registry.mjs (PANEL_FAKES), for the same sample arguments. The
 // stores and helpers below are mocked with the same fakes as the extract script.
+import { merge } from 'lodash-es';
 import { describe, expect, test, vi } from 'vitest';
 import { isRef } from 'vue';
 import registry from '../../fixtures/interfaces/directus-registry.json';
@@ -72,6 +73,14 @@ const plain = (value: unknown) =>
 		),
 	);
 
+/** D-276: without a choice the legend of the pie chart shows when it has room; DR: never. */
+const withLegend = (fields: any[]) =>
+	fields.map((field) =>
+		field.field === 'legend'
+			? merge({}, field, { meta: { options: { placeholder: '$t:automatic' } }, schema: { default_value: null } })
+			: field,
+	);
+
 describe('panels registry', () => {
 	test('has the 11 Directus panels, sorted by id', () => {
 		expect(getPanels().map((panel) => panel.id)).toEqual(Object.keys(expected).sort());
@@ -109,7 +118,9 @@ describe('panels registry', () => {
 
 			for (const sample of entry.options) {
 				const fields = typeof options === 'function' ? options(sample.args ?? {}) : options;
-				expect(plain(fields), JSON.stringify(sample.args)).toEqual(sample.fields);
+				expect(plain(fields), JSON.stringify(sample.args)).toEqual(
+					id === 'pie-chart' ? withLegend(sample.fields as any[]) : sample.fields,
+				);
 			}
 		});
 

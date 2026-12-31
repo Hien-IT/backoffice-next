@@ -1176,6 +1176,11 @@ Built: `components/BoTable.vue`, `components/BoPagination.vue`,
   "(description)"), `sortable`, `rowHeight` (Directus spacing), `allowHeaderReorder`, the `manual-sort` event
   (`{ item, to }`) and a `header-context-menu` slot. `grid` (043) makes it a `role="grid"` with one focusable cell: the
   Spreadsheet layout (Q-63) only.
+- Digits (D-276, owner 2027-01-01): the table has `tabular-nums`, and so has every `input[type='number']` (`base.css`): in
+  Space Grotesk seven `1` are 41 px wide and seven `0` 63 px. A column of a number type shown by the `raw` or
+  `formatted-value` display is `right` unless the preset has an alignment for it. Thousands separators come from the
+  Format option of the Formatted Value display, not by default (a year would read 2.026). The select checkbox is in the
+  middle of its row (`[&>span]:flex` on the cell).
 - Header button: the label, then `arrow_upward` / `arrow_downward` on the sorted column, else `arrow_drop_down` (`sm`,
   gray-500), `FOCUS`; it opens a Reka Dropdown menu (shared menu classes): radio group `sort_asc` / `sort_desc`
   (disabled when the column cannot sort), separator, radio group `left_align` / `center_align` / `right_align`,
@@ -1355,8 +1360,9 @@ Built: `components/SearchInput.vue`, `components/FieldList.vue`,
 `interfaces/_system/system-filter/{SystemFilter,Nodes,InputGroup,InputComponent}.vue`.
 
 - `SearchInput` (page header actions; also the item select drawer): `role="search"` pill
-  `relative flex h-11 items-center rounded-full border border-gray-200 bg-white px-1 transition-[width] duration-200 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-900`,
-  `w-11` idle (`w-20` when the filter button shows), `w-72 max-w-[calc(100vw-2rem)]` when active or filled (below `md`
+  `relative flex h-10 items-center rounded-full border border-gray-200 bg-white px-0.75 transition-[width] duration-200 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-900`
+  (as high as the buttons beside it, so every page header has one height; D-276, `h-11` before),
+  `w-10` idle (`w-20` when the filter button shows), `w-72 max-w-[calc(100vw-2rem)]` when active or filled (below `md`
   the rest of its line, at least 8rem, so the buttons after it stay on the screen; always open in a page header with two
   lines; `autofocus` does nothing on touch, where it would open the on-screen keyboard; D-243); `ICON_BTN`
   buttons `search`, clear (`close`, `clear_value`) and filter (`filter_list`, `aria-label` `filter`) with a count badge

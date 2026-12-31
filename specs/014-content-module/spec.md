@@ -563,7 +563,7 @@ Directus app qua proxy (`tests/directus-app-e2e`) và app mới, so body ghi.
   cột; nút "+" thêm cột (cây field `FieldList`, không chọn tất cả, không liệt kê field ẩn: D-208); kéo đổi độ rộng (ghi `widths` sau 350 ms; mặc định
   144, tối thiểu 32 px như `table-header.vue` Directus, cột mới 144; ẩn cột trong lúc debounce ghi widths rồi fields
   như Directus); kéo đổi thứ tự cột như Directus (`tabular.vue` bật `allow-header-reorder` của `v-table`, T003 b);
-  bàn phím: menu header có "Chuyển trái/phải" (D-69). Menu có thêm "Ghim cột" / "Bỏ ghim cột" (D-241).
+  bàn phím: menu header có "Chuyển trái/phải" (D-69). Menu có thêm "Ghim cột" / "Bỏ ghim cột" (D-241). Chưa chọn căn lề thì cột số căn phải (D-276 của spec 012).
 - **FR-032**: Dòng PHẢI hiện giá trị bằng `RenderDisplay` theo `display` của field (mặc định theo kiểu), ô chọn dòng
   (`showSelect`), header dính (`fixed-header`), chiều cao theo `spacing` (`compact` 29, `cozy` 43, `comfortable` 58 px,
   option ở panel), sắp xếp tay bằng kéo khi collection có field sort, không có sắp xếp khác và user có quyền update field

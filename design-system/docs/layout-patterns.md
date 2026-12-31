@@ -53,8 +53,9 @@ Pages without the shell (sign in, 404) use `FullScreenLayout`: `div.min-h-screen
   `text-lg font-semibold` and descriptor `text-theme-xs` in `text-(--project-foreground)` (dark `text-white`), then the
   module tiles: `nav`
   `aria-label` `modules`, `data-testid="module-bar"`, `grid grid-cols-3 gap-2`; each tile
-  `flex flex-col items-center gap-1.5 rounded-xl px-1 py-3 text-theme-xs font-medium` with the icon and the name under it
-  (truncated, full name in `title`); active `bg-white text-gray-800 shadow-theme-sm ring-2 ring-white/60` (dark
+  `flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-theme-xs font-medium` with the icon and the name under it
+  (`line-clamp-2 min-h-8 leading-4`: up to two lines, and every tile keeps the 72 px of two, so the icons stay level;
+  D-276; full name in `title`); active `bg-white text-gray-800 shadow-theme-sm ring-2 ring-white/60` (dark
   `bg-white/20 text-white ring-1 ring-white/30`) + `aria-current="page"`, others
   `bg-(--project-tile) text-(--project-foreground) hover:bg-(--project-tile-hover)` (dark
   `bg-white/5 text-white hover:bg-white/10`); focus `outline-(--project-foreground)` (dark `outline-white`). Text color
@@ -752,8 +753,12 @@ of T115); approved by the design owner on 2026-10-18. Behaviour is the Directus 
   mouse/pointer only (recorded exception in `qa/handoff-checklist.md`).
 - **Charts** (Q-35, ApexCharts): font `font-outfit`; axis labels and legend `var(--color-gray-500)` (dark
   `var(--color-gray-400)`), grid lines `var(--color-gray-100)` (dark `var(--color-gray-800)`), no toolbar; default
-  series color `var(--color-brand-500)` (D-108) when the panel `color` is empty; more series get the Directus
-  mono-theme generator applied to that base (lighter/darker steps), each step at least 3:1 against the tile background.
+  series color `var(--color-brand-500)` (D-108) when the panel `color` is empty; more series get shades of that base
+  (`panels/shared/color-generator.ts`), each at least 3:1 against the tile background of the theme (Lab lightness 20 to 60
+  on a light tile, 45 to 90 on a dark one), dark and light in turn; the Directus generator darkens to black (D-276).
+  A pie slice has the text and the color of the choice of its field (of the label colors the more colorful one), a 2 px
+  gap in the tile color up to 8 slices, and, without a saved choice, a legend below up to 8 slices in a tile of 14 cells
+  or more; markers `size 4`. The month names of a date axis follow the app language (`chartLocale`).
   Tooltip and legend CSS of ApexCharts is overridden in `src/styles/apexcharts.css` with theme variables only (dark
   variant on `.dark`): tooltip `bg-white border-gray-200 shadow-theme-lg text-theme-xs` / dark `bg-gray-900
   border-gray-800`. Every chart has an sr-only table (caption = tile label) with the same series; the drawn chart is

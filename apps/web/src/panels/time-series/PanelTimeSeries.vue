@@ -14,7 +14,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useFieldsStore } from '../../stores/fields.ts';
 import ChartTable from '../shared/ChartTable.vue';
-import { loadApexCharts, THEME } from '../shared/apex-charts.ts';
+import { chartLocale, loadApexCharts, THEME } from '../shared/apex-charts.ts';
 
 type PanelFunction = 'count' | 'countDistinct' | 'avg' | 'avgDistinct' | 'sum' | 'sumDistinct' | 'min' | 'max';
 
@@ -70,7 +70,7 @@ const props = withDefaults(
 	},
 );
 
-const { d, t, n } = useI18n();
+const { d, t, n, locale } = useI18n();
 
 const fieldsStore = useFieldsStore();
 
@@ -122,6 +122,7 @@ watch(
 		() => props.showXAxis,
 		() => props.showYAxis,
 		() => props.missingData,
+		locale,
 	],
 	() => {
 		// Backoffice: setupChart destroys the previous chart after the lazy load
@@ -219,6 +220,7 @@ async function setupChart() {
 		colors: [color ? color : THEME.primary],
 		chart: {
 			type: props.fillType === 'disabled' ? 'line' : 'area',
+			...chartLocale(locale.value),
 			height: '100%',
 			toolbar: {
 				show: false,

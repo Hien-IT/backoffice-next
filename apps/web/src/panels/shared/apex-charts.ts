@@ -24,6 +24,23 @@ export const THEME = {
 	fontFamily: 'var(--chart-font)',
 } as const;
 
+/** The month names of the app language for a date axis (D-276); ApexCharts and DR only have the English ones. */
+export function chartLocale(locale: string) {
+	// With the day, the form a date has ("1 thg 12"); alone a month reads "Tháng 12"
+	const months = (month: 'long' | 'short') => {
+		const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month });
+		return Array.from(
+			{ length: 12 },
+			(_, index) => format.formatToParts(new Date(2000, index)).find((part) => part.type === 'month')!.value,
+		);
+	};
+
+	return {
+		locales: [{ name: locale, options: { months: months('long'), shortMonths: months('short') } }],
+		defaultLocale: locale,
+	};
+}
+
 /** Whether the user asked for less motion (charts then render without animation). */
 export function prefersReducedMotion(): boolean {
 	return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;

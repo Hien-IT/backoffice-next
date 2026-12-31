@@ -8,9 +8,11 @@ import type { Component } from 'vue';
 import { i18n } from '../lang/index.ts';
 import { useFieldsStore } from '../stores/fields.ts';
 import '../styles/index.css';
+import { cssVar } from '../utils/css-var.ts';
 import PanelBarChart from './bar-chart/PanelBarChart.vue';
 import PanelLineChart from './line-chart/PanelLineChart.vue';
 import PanelPieChart from './pie-chart/PanelPieChart.vue';
+import { monoThemeGenerator } from './shared/color-generator.ts';
 import PanelTimeSeries from './time-series/PanelTimeSeries.vue';
 
 enableAutoUnmount(afterEach);
@@ -19,6 +21,22 @@ beforeEach(() => {
 	setActivePinia(createPinia());
 	useFieldsStore().fields = [
 		{ collection: 'orders', field: 'status', name: 'Status', type: 'string' },
+		{
+			collection: 'orders',
+			field: 'state',
+			name: 'State',
+			type: 'string',
+			meta: {
+				display_options: {
+					choices: [
+						{ text: 'Paid', value: 'paid', foreground: '#FFFFFF', background: '#039855' },
+						{ text: 'Late', value: 'late', foreground: '#B42318', background: '#FEF3F2' },
+						{ text: 'Broken', value: 'broken', foreground: 'no-color', background: null },
+					],
+				},
+				options: { choices: [{ text: 'New', value: 'new', color: '#0BA5EC' }] },
+			},
+		},
 		{ collection: 'orders', field: 'amount', name: 'Amount', type: 'float' },
 		{ collection: 'orders', field: 'month', name: 'Month', type: 'integer' },
 		{ collection: 'orders', field: 'created', name: 'Created', type: 'dateTime' },
@@ -200,6 +218,86 @@ describe('pie-chart', () => {
 	});
 });
 
+describe('pie-chart: choices of the field (D-276)', () => {
+	const base = { height: 20, width: 20, gridSize: 20, collection: 'orders', column: 'state', function: 'count' };
+	const data = ['paid', 'late', 'new', 'broken', 'other'].map((state) => ({ group: { state }, count: { state: 2 } }));
+
+	test('a slice has the text and the most colorful color of its choice, else a shade; the legend shows', async () => {
+		const wrapper = await mountChart(PanelPieChart, { ...base, data });
+		const shades = monoThemeGenerator(cssVar('--color-brand-500'), 5);
+
+		expect(config(wrapper)['colors']).toEqual(['#039855', '#B42318', '#0BA5EC', shades[3], shades[4]]);
+		expect(table(wrapper).rows.map(([label]) => label)).toEqual(['Paid', 'Late', 'New', 'Broken', 'other']);
+		expect(config(wrapper)['legend']).toMatchObject({ show: true, position: 'bottom' });
+		expect(wrapper.findAll('.apexcharts-legend-text').map((item) => item.text())).toEqual([
+			'Paid',
+			'Late',
+			'New',
+			'Broken',
+			'other',
+		]);
+	});
+
+	test('a color of the panel, a conditional style and a legend turned off stay as saved', async () => {
+		const own = await mountChart(PanelPieChart, { ...base, data, color: '#12b76a', legend: 'none' });
+		expect(config(own)['colors']).toEqual(monoThemeGenerator('#12b76a', 5));
+		expect(config(own)['legend'].show).toBe(false);
+
+		const conditionalFill = [{ operator: '=', value: 'paid', color: '#010203' }];
+		const styled = await mountChart(PanelPieChart, { ...base, data, conditionalFill });
+		expect(config(styled)['colors'].slice(0, 2)).toEqual(['#010203', '#B42318']);
+	});
+});
+
+describe('pie-chart: the legend (D-276)', () => {
+	const base = { gridSize: 20, collection: 'orders', column: 'status', function: 'count', showHeader: true };
+	const slices = (count: number) =>
+		Array.from({ length: count }, (_, i) => ({ group: { status: `Status number ${i}` }, count: { status: 1 } }));
+
+	test.each([
+		['shows with room for it', 14, 5, undefined, true],
+		['not in a small tile', 10, 5, undefined, false],
+		['not for many slices', 14, 9, undefined, false],
+		['the saved choice wins', 10, 9, 'bottom', true],
+	])('%s', async (_, cells, count, legend, shown) => {
+		const wrapper = await mountChart(PanelPieChart, {
+			...base,
+			width: cells,
+			height: cells,
+			data: slices(count),
+			legend,
+		});
+		expect(config(wrapper)['legend'].show).toBe(shown);
+	});
+
+	test('at the bottom every item is inside the tile, under the pie', async () => {
+		const wrapper = await mountChart(PanelPieChart, { ...base, width: 14, height: 14, data: slices(5) });
+		const tile = wrapper.element.getBoundingClientRect(); // 150px high here, the ApexCharts default
+		const pieBox = () => wrapper.element.querySelector('.apexcharts-pie')!.getBoundingClientRect();
+		await vi.waitFor(() => expect(pieBox().width).toBeCloseTo(pieBox().height, 0));
+		await vi.waitFor(() => expect(pieBox().height).toBeGreaterThan(90), { timeout: 5000 }); // the slices grow in
+		const pie = pieBox();
+		const items = [...wrapper.element.querySelectorAll('.apexcharts-legend-series')].map((item) =>
+			item.getBoundingClientRect(),
+		);
+
+		expect(items).toHaveLength(5);
+		expect(Math.max(...items.map((item) => item.bottom))).toBeLessThanOrEqual(tile.bottom);
+		expect(Math.min(...items.map((item) => item.top))).toBeGreaterThanOrEqual(pie.bottom);
+	});
+
+	test('at the right a long label ends in an ellipsis', async () => {
+		const wrapper = await mountChart(PanelPieChart, {
+			...base,
+			width: 14,
+			height: 14,
+			data: slices(1),
+			legend: 'right',
+		});
+		expect(wrapper.get('.apexcharts-legend-text').text()).toBe('Status number…');
+	});
+});
+
 describe('time-series', () => {
 	const now = new Date('2026-01-10T00:00:00');
 	const base = {
@@ -252,6 +350,26 @@ describe('time-series', () => {
 			[iso(0), '1'],
 			[iso(2), '3'],
 		]);
+	});
+
+	test('D-276: the date axis has the month names of the app language and follows a switch', async () => {
+		const months = (wrapper: Awaited<ReturnType<typeof mountChart>>) =>
+			wrapper.findAll('.apexcharts-xaxis-label').map((label) => label.text());
+		const wrapper = await mountChart(PanelTimeSeries, {
+			...base,
+			precision: 'day',
+			range: '1 month',
+			data: [point(0, 1)],
+		});
+		expect(months(wrapper).join()).toMatch(/Dec/);
+
+		try {
+			i18n.global.locale.value = 'vi-VN' as never;
+			await vi.waitFor(() => expect(months(wrapper).join()).toMatch(/thg 12/));
+			expect(months(wrapper).join()).not.toMatch(/Dec/);
+		} finally {
+			i18n.global.locale.value = 'en-US' as never;
+		}
 	});
 
 	test('range auto spans the data', async () => {

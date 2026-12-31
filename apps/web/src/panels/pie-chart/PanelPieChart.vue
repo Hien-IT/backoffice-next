@@ -3,13 +3,17 @@
 // Backoffice (spec 018 FR-047..FR-050, recipe Q-35): ApexCharts loaded lazily (loadApexCharts) with an unmount/race
 // guard; DR theme variables replaced by the chart theme tokens (THEME; default color cssVar('--color-brand-500'),
 // D-108); animations follow prefers-reduced-motion; the chart is aria-hidden with an sr-only ChartTable of the labels and
-// raw values (FR-106); the global tooltip styles live in styles/apexcharts.css. Labels, series (×100 only with decimals)
-// and conditional fill are DR' unchanged.
+// raw values (FR-106); the global tooltip styles live in styles/apexcharts.css. Series (×100 only with decimals) and
+// conditional fill are DR' unchanged. D-276: a value the field has a choice for shows the text and the color of that
+// choice, as in a table (a panel with its own color keeps the shades of it); without a saved legend setting the legend shows when it
+// has room, and a legend at the bottom stays inside the tile (DR: cut off).
 import type ApexCharts from 'apexcharts';
-import { isNil, snakeCase } from 'lodash-es';
+import Color from 'color';
+import { isNil, maxBy, snakeCase, truncate } from 'lodash-es';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useFieldsStore } from '../../stores/fields.ts';
+import { useThemeConfiguration } from '../../theme/use-theme-configuration.ts';
 import { cssVar } from '../../utils/css-var.ts';
 import ChartTable from '../shared/ChartTable.vue';
 import { loadApexCharts, THEME, prefersReducedMotion } from '../shared/apex-charts.ts';
@@ -50,7 +54,7 @@ const props = withDefaults(
 		donut?: boolean;
 		decimals?: number;
 		function?: PanelFunction;
-		legend?: 'none' | 'right' | 'bottom';
+		legend?: 'none' | 'right' | 'bottom' | undefined;
 		showLabels?: boolean;
 		color?: string | null;
 		height: number;
@@ -64,7 +68,7 @@ const props = withDefaults(
 		donut: false,
 		decimals: 0,
 		function: 'count',
-		legend: 'none',
+		legend: undefined,
 		showLabels: false,
 		color: cssVar('--color-brand-500'),
 		conditionalFill: () => [],
@@ -72,6 +76,7 @@ const props = withDefaults(
 );
 
 const { t, n } = useI18n();
+const { darkMode } = useThemeConfiguration();
 
 const fieldsStore = useFieldsStore();
 
@@ -92,6 +97,53 @@ const isNumberColumn = computed(() => {
 	return ['integer', 'bigInteger', 'float', 'decimal'].includes(field.type);
 });
 
+/** Up to this many slices have a gap between them and, in a tile of 14 cells or more, a legend by default (D-276). */
+const FEW_SLICES = 8;
+
+const legend = computed(
+	() =>
+		props.legend ?? (props.data.length <= FEW_SLICES && Math.min(props.width, props.height) >= 14 ? 'bottom' : 'none'),
+);
+
+type Choice = {
+	value: string | number;
+	text?: string;
+	color?: string | null;
+	foreground?: string | null;
+	background?: string | null;
+};
+
+/** The choices of the display, then those of the interface (the order of the labels display). */
+const choices = computed<Choice[]>(() => {
+	const meta = fieldsStore.getField(props.collection, props.column)?.meta;
+	return [...(meta?.display_options?.['choices'] ?? []), ...(meta?.options?.['choices'] ?? [])];
+});
+
+function choiceText(value: string | number): string | undefined {
+	return choices.value.find((choice) => choice.value === value && choice.text)?.text;
+}
+
+/** The more colorful one of the label colors: a label is white on green, or green on a pale green. */
+function choiceColor(value: string | number): string | undefined {
+	const colors = choices.value
+		.filter((choice) => choice.value === value)
+		.flatMap(({ background, foreground, color }) => [background, foreground, color])
+		.flatMap((color) => {
+			try {
+				return color ? [Color(color.startsWith('var(--') ? cssVar(color.slice(4, -1)) : color)] : [];
+			} catch {
+				return []; // not a color the library reads
+			}
+		});
+
+	const chroma = (color: (typeof colors)[number]) => {
+		const [, a, b] = color.lab().array() as [number, number, number];
+		return Math.hypot(a, b);
+	};
+
+	return maxBy(colors, chroma)?.hex();
+}
+
 watch(
 	[
 		() => props.data,
@@ -104,6 +156,8 @@ watch(
 		() => props.conditionalFill,
 		() => props.height,
 		() => props.width,
+		choices,
+		darkMode,
 	],
 	() => {
 		// Backoffice: setupChart destroys the previous chart after the lazy load
@@ -125,14 +179,18 @@ async function fetchData() {
 
 async function setupChart() {
 	const labels: (string | number)[] = props.data.map((item) => {
-		const label = item['group'][props.column];
+		const value = item['group'][props.column];
+		const label = choiceText(value) ?? value;
 
 		if (props.decimals === 0 || isNaN(Number(label))) {
-			return props.legend === 'right' ? String(label).substring(0, 8) : String(label);
+			// Backoffice (D-276): a character for each cell of the width; DR: the first 8
+			return legend.value === 'right'
+				? truncate(String(label), { length: Math.max(8, props.width), omission: '…' })
+				: String(label);
 		}
 
 		const translatedLabel = String(Number(label).toFixed(props.decimals));
-		return props.legend === 'right' ? translatedLabel.substring(0, 5) : translatedLabel;
+		return legend.value === 'right' ? translatedLabel.substring(0, 5) : translatedLabel;
 	});
 
 	const series: number[] = props.data.map((item) => {
@@ -146,10 +204,13 @@ async function setupChart() {
 
 	const total = series.reduce((acc, val) => acc + val, 0);
 
-	const baseColors: string[] = monoThemeGenerator(props.color || cssVar('--color-brand-500'), labels.length);
+	const defaultColor = cssVar('--color-brand-500');
+	const ownColor = !!props.color && props.color !== defaultColor;
+	const shades = monoThemeGenerator(props.color || defaultColor, labels.length, darkMode.value);
 
-	const colors = baseColors.map((baseColor, index) => {
+	const colors = shades.map((shade, index) => {
 		const rawValue = props.data[index]?.['group']?.[props.column];
+		const baseColor = (!ownColor && choiceColor(rawValue)) || shade;
 		return formatColor(baseColor, isNumberColumn.value ? series[index] : rawValue);
 	});
 
@@ -161,13 +222,15 @@ async function setupChart() {
 	let bottom = props.showHeader ? props.gridSize * 4 : props.gridSize * 3;
 	let offsetY = props.showHeader ? props.gridSize * -0.75 : 0;
 
-	if (props.legend === 'right') {
+	const legendBelow = legend.value === 'bottom';
+
+	if (legend.value === 'right') {
 		left = 0;
 		right = -right;
-	} else if (props.legend === 'bottom') {
-		top = props.showHeader ? props.gridSize / 2 : -props.gridSize / 4;
-		bottom = props.showHeader ? props.gridSize : props.gridSize / 2;
-		offsetY = props.showHeader ? -props.gridSize : -props.gridSize / 2;
+	} else if (legendBelow) {
+		top = 0;
+		bottom = 0;
+		offsetY = 0;
 	}
 
 	const ApexChartsClass = await loadApexCharts();
@@ -181,7 +244,7 @@ async function setupChart() {
 				enabled: !prefersReducedMotion(),
 			},
 			type: props.donut ? 'donut' : 'pie',
-			height: size,
+			height: legendBelow ? '100%' : size,
 			fontFamily: THEME.fontFamily,
 			foreColor: THEME.foregroundSubdued,
 			selection: {
@@ -204,11 +267,14 @@ async function setupChart() {
 			},
 		},
 		stroke: {
-			show: false,
+			// Backoffice (D-276): a gap in the color of the tile, so two slices of near colors stay apart
+			show: labels.length <= FEW_SLICES,
+			width: 2,
+			colors: [THEME.background],
 		},
 		plotOptions: {
 			pie: {
-				offsetY: props.showHeader ? -15 : 20,
+				offsetY: legendBelow ? 0 : props.showHeader ? -15 : 20,
 				dataLabels: {
 					enabled: false,
 				},
@@ -243,14 +309,17 @@ async function setupChart() {
 			},
 		},
 		legend: {
-			show: props.legend !== 'none',
-			position: props.legend !== 'none' ? props.legend : undefined,
+			show: legend.value !== 'none',
+			position: legend.value !== 'none' ? legend.value : undefined,
 			customLegendItems: labels,
-			offsetX: props.legend === 'right' ? -25 : 0,
+			offsetX: legend.value === 'right' ? -25 : 0,
 			offsetY,
+			itemMargin: { horizontal: 6, vertical: 0 },
 			markers: {
-				width: 8,
-				height: 8,
+				// Backoffice: `width` and `height` of DR are unknown to ApexCharts 4
+				size: 4,
+				strokeWidth: 0,
+				offsetX: -4,
 			},
 		},
 	});
