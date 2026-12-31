@@ -213,6 +213,71 @@ test('tab title and a read-only form for a viewer (FR-051, FR-098)', { tag: '@co
 	await expect(page.getByRole('button', { name: 'Not Allowed' }).first()).toBeDisabled();
 });
 
+test('a string id typed by hand: refused when its field is left, saved once it is right (D-275)', async ({ page }) => {
+	const KEYS = 'web_e2e_item_keys';
+	const drop = () => api.call('DELETE', `/collections/${KEYS}`).catch(() => undefined);
+	await drop();
+
+	await api.call('POST', '/collections', {
+		data: {
+			collection: KEYS,
+			schema: {},
+			meta: {},
+			fields: [
+				{
+					field: 'id',
+					type: 'string',
+					meta: { interface: 'input' },
+					schema: { is_primary_key: true, has_auto_increment: false },
+				},
+				{ field: 'name', type: 'string', meta: { interface: 'input' }, schema: {} },
+			],
+		},
+	});
+
+	try {
+		const posts: string[] = [];
+		page.on('request', (r) => {
+			if (r.method() === 'POST' && r.url().endsWith(`/items/${KEYS}`)) posts.push(r.postData() ?? '');
+		});
+
+		await signIn(page);
+		await openItem(page, KEYS, '+');
+		const id = page.getByRole('textbox', { name: 'ID', exact: true });
+		const message = page.locator('[data-field="id"]').getByText('Only unaccented letters');
+
+		await id.fill('đơn hàng');
+		await expect(message).toBeHidden();
+		await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Đơn hàng');
+		await expect(message).toBeVisible();
+		await expect(id).toHaveAttribute('aria-invalid', 'true');
+
+		await saveOption(page, 'Save and Stay');
+		await expect(page.getByText('The following fields have invalid values:')).toBeVisible();
+		expect(posts).toEqual([]);
+
+		await id.fill('don-hang_01.A:1');
+		await expect(message).toBeHidden();
+		await saveOption(page, 'Save and Stay');
+		await expect(page).toHaveURL(new RegExp(`/admin/content/${KEYS}/don-hang_01\\.A(:|%3A)1$`));
+		expect(posts).toHaveLength(1);
+
+		// The page opens again from its address, with a dot and a colon in the id.
+		await page.reload();
+		await expect(id).toHaveValue('don-hang_01.A:1');
+
+		// An item whose id has accents already (made through the API) is saved when its id is not changed.
+		await api.call('POST', `/items/${KEYS}`, { data: { id: 'đơn cũ', name: 'Old' } });
+		await openItem(page, KEYS, encodeURIComponent('đơn cũ'));
+		await page.getByRole('textbox', { name: 'Name', exact: true }).fill('New');
+		await save(page).click();
+		await expect(page).toHaveURL(new RegExp(`/admin/content/${KEYS}$`));
+		expect(await api.call('GET', `/items/${KEYS}/${encodeURIComponent('đơn cũ')}`)).toMatchObject({ name: 'New' });
+	} finally {
+		await drop();
+	}
+});
+
 test('repeater: "View Raw Value" in the row menu shows the row JSON read-only (013 D-197)', async ({ page }) => {
 	await signIn(page);
 	await openItem(page, 'bo_std', 1);
