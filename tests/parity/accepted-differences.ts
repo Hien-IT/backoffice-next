@@ -1392,4 +1392,12 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'The item page of the Backoffice app ignores a second save (button, menu, shortcut) while one is running, and after Save and Create New its Save button is off until the new form has a change. The Directus app sends the second request. apps/web-e2e/src/content-item.spec.ts.',
 	},
+	// Spec 014, 2026-12-31: one preset per user and collection when two changes overlap.
+	{
+		id: 'D-274',
+		feature: '014',
+		kind: 'doc',
+		reason:
+			'A change of the page preset made before the answer to the first POST /presets waits for it and is sent as a PATCH of that preset; the Directus app sends a second POST, so the user has two presets for the collection and a reload reads the first (measured on 11.17.4). Web app only: the bodies are the same, and so are the requests when changes do not overlap.',
+	},
 ];

@@ -68,12 +68,18 @@ export function usePreset(
 			return updatedValues;
 		}
 
-		localPreset.value = {
-			...localPreset.value,
-			// Backoffice: exactOptionalPropertyTypes; the saved row always has an id.
-			id: updatedValues.id!,
-			user: updatedValues.user ?? null,
-		};
+		// Backoffice (D-274): the page may show another collection or bookmark by now; the id of this one is not for it.
+		if (
+			updatedValues.collection === localPreset.value.collection &&
+			(updatedValues.bookmark ?? null) === (localPreset.value.bookmark ?? null)
+		) {
+			localPreset.value = {
+				...localPreset.value,
+				// Backoffice: exactOptionalPropertyTypes; the saved row always has an id.
+				id: updatedValues.id!,
+				user: updatedValues.user ?? null,
+			};
+		}
 
 		bookmarkSaved.value = true;
 		busy.value = false;

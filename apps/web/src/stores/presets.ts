@@ -12,6 +12,9 @@ import { useUserStore } from './user.ts';
 
 const currentUpdate: Record<number, string> = {};
 
+/** Backoffice (D-274): the POST of the user's preset of a collection, while it runs. */
+const creating = new Map<string, Promise<unknown>>();
+
 const defaultPreset: Omit<Preset, 'collection'> = {
 	bookmark: null,
 	role: null,
@@ -309,25 +312,33 @@ export const usePresetsStore = defineStore('presetsStore', {
 			// Clone the preset to make sure the future deletes don't affect the original object
 			preset = cloneDeep(preset);
 
-			if (preset.id === undefined || preset.id === null) {
-				return await this.create({
-					...preset,
-					user: userID,
-				});
+			let id = preset.user === userID ? preset.id : undefined;
+			delete preset.id;
+
+			// Backoffice (D-274): a change made before the answer to the first POST has no id yet. It waits for that preset
+			// and updates it; DR creates a second one, and a reload reads the first.
+			const { collection } = preset;
+
+			if (!id && !preset.bookmark && collection) {
+				while (creating.has(collection)) await creating.get(collection);
+
+				id = this.collectionPresets.find(
+					(other) => other.collection === collection && other.user === userID && !other.bookmark,
+				)?.id;
 			}
 
-			if (preset.user !== userID) {
-				if ('id' in preset) delete preset.id;
+			if (id) return await this.update(id, { ...preset, user: userID });
 
-				return await this.create({
-					...preset,
-					user: userID,
-				});
-			} else {
-				const id = preset.id;
-				delete preset.id;
-				return await this.update(id, preset);
+			const request = this.create({ ...preset, user: userID });
+
+			if (!preset.bookmark && collection) {
+				creating.set(
+					collection,
+					request.catch(() => undefined).finally(() => creating.delete(collection)),
+				);
 			}
+
+			return await request;
 		},
 
 		saveLocal(updatedPreset: Preset) {

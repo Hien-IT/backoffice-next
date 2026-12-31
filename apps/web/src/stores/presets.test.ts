@@ -129,6 +129,35 @@ test('savePreset copies a role or global preset as a new preset of the user', as
 	expect(body).toMatchObject({ collection: 'a', role: 'r1', user: 'u1', layout: 'cards' });
 });
 
+test('savePreset: a second save waits for the first POST; a failed one leaves it to create the preset (D-274)', async () => {
+	useUserStore().currentUser = { id: 'u1', role: { id: 'r1' } } as AppUser;
+	let posts = 0;
+	const fetch = mockApi({
+		'POST /presets': ({ init }: { init: RequestInit }) =>
+			++posts === 1
+				? json({ errors: [{ message: 'x', extensions: { code: 'X' } }] }, 500)
+				: json({ data: { id: 12, ...JSON.parse(String(init.body)) } }),
+		'PATCH /presets/12': ({ init }: { init: RequestInit }) =>
+			json({ data: { id: 12, ...JSON.parse(String(init.body)) } }),
+	});
+	const store = usePresetsStore();
+
+	const results = await Promise.allSettled([
+		store.savePreset({ ...role, search: 'a' }),
+		store.savePreset({ ...role, search: 'b' }),
+		store.savePreset({ ...role, search: 'c' }),
+	]);
+
+	expect(results.map(({ status }) => status)).toEqual(['rejected', 'fulfilled', 'fulfilled']);
+	expect(posts).toBe(2);
+	expect(bodyOf(fetch, 'PATCH', '/presets/12')).toMatchObject({ collection: 'a', user: 'u1', search: 'c' });
+	expect(store.collectionPresets.map((p) => p.id)).toEqual([12]);
+
+	// A bookmark is always a new row.
+	await store.savePreset({ collection: 'a', bookmark: 'Copy' });
+	expect(posts).toBe(3);
+});
+
 test('savePreset updates a preset of the user without its id in the body', async () => {
 	useUserStore().currentUser = { id: 'u1', role: { id: 'r1' } } as AppUser;
 	const fetch = mockApi({

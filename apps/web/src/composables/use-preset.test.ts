@@ -68,6 +68,46 @@ describe('collection preset (no bookmark)', () => {
 		expect(body(fetch, 1)).not.toHaveProperty('id');
 	});
 
+	test('a change before the answer to the first POST joins that preset, not a second one (D-274)', async () => {
+		let answer = (_: Response) => {};
+		const fetch = mockApi({
+			'POST /presets': () => new Promise<Response>((resolve) => (answer = resolve)),
+			'PATCH /presets/100': ({ init }: { init: RequestInit }) =>
+				json({ data: { id: 100, ...JSON.parse(String(init.body)) } }),
+		});
+		const { layout, search } = usePreset(ref('bo_std'));
+
+		layout.value = 'cards';
+		await vi.advanceTimersByTimeAsync(450);
+		search.value = 'a';
+		await vi.advanceTimersByTimeAsync(450);
+		expect(calls(fetch)).toEqual(['POST /presets']);
+
+		answer(json({ data: { id: 100, ...body(fetch, 0) } }));
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(calls(fetch)).toEqual(['POST /presets', 'PATCH /presets/100']);
+		expect(body(fetch, 1)).toMatchObject({ layout: 'cards', search: 'a' });
+		expect(usePresetsStore().getPresetForCollection('bo_std')).toMatchObject({ id: 100, search: 'a' });
+	});
+
+	test('an answer that comes after the page went to another collection does not give it its id (D-274)', async () => {
+		let answer = (_: Response) => {};
+		const fetch = mockApi({ 'POST /presets': () => new Promise<Response>((resolve) => (answer = resolve)) });
+		const collection = ref('bo_std');
+		const { layout, localPreset } = usePreset(collection);
+
+		layout.value = 'cards';
+		await vi.advanceTimersByTimeAsync(450);
+		collection.value = 'bo_other';
+		await vi.advanceTimersByTimeAsync(0);
+		answer(json({ data: { id: 100, ...body(fetch, 0) } }));
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(localPreset.value.collection).toBe('bo_other');
+		expect(localPreset.value.id).toBeUndefined();
+	});
+
 	test('resetPreset saves at once with the tabular defaults', async () => {
 		const fetch = api();
 		const { resetPreset, layout } = usePreset(ref('bo_std'));
