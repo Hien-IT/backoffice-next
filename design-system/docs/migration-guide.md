@@ -22,7 +22,7 @@ were rewritten. `apps/web` still has its own copy of the old tokens (`src/styles
 
 1. Replace the `@theme` mapping of `--eh-*` with a copy of `design-system/tokens/theme.css`; delete the app's
    `tokens.css`.
-2. Self-host Outfit and Noto Sans (woff2, `@font-face`, OFL text next to the files).
+2. Self-host Space Grotesk and Noto Sans (woff2, `@font-face`, OFL text next to the files).
 3. Replace every `eh-*` utility with the TailAdmin class from the table below, adding the `dark:` class each time.
 4. Rebuild the shell per `layout-patterns.md` and the Tier 1 components per `component-specs.md`.
 5. Point the raw-color check at the new theme file and forbid palette names outside the theme.
@@ -54,7 +54,7 @@ were rewritten. `apps/web` still has its own copy of the old tokens (`src/styles
 | `--eh-radius-lg` (12px), `rounded-eh-lg`                           | `rounded-xl` (alert, table frame); cards and popovers `rounded-2xl`; modal `rounded-3xl`                                                                                                              | —                                        |
 | `--eh-radius-full`                                                 | `rounded-full`                                                                                                                                                                                        | badges, avatars, toggles                 |
 | `--eh-spacing-*`, `p-eh-*`                                         | Tailwind default scale (`p-1` = 4px … `p-12` = 48px)                                                                                                                                                  | —                                        |
-| `--eh-font-family-body`, `font-eh`                                 | `font-outfit` (Outfit, Noto Sans fallback); set on `body` by the base layer                                                                                                                           | —                                        |
+| `--eh-font-family-body`, `font-eh`                                 | `font-outfit` (Space Grotesk, Noto Sans fallback); set on `body` by the base layer                                                                                                                           | —                                        |
 | `--eh-font-size-xs` (12) / `sm` (14)                               | `text-theme-xs` (12/18) / `text-theme-sm` (14/20) or `text-sm`                                                                                                                                        | —                                        |
 | `--eh-font-size-base` … `3xl`                                      | `text-base`, `text-lg`, `text-theme-xl` (20/30), `text-2xl`; display `text-title-sm` (30) … `text-title-2xl` (72)                                                                                     | —                                        |
 | `--eh-shadow-sm`                                                   | `shadow-theme-xs` (inputs, buttons) or `shadow-theme-sm`; popovers `shadow-theme-lg`                                                                                                                  | —                                        |

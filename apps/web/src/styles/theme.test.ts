@@ -37,6 +37,16 @@ describe('theme.css', () => {
 	});
 });
 
+describe('fonts.css', () => {
+	// The first font of the app draws Vietnamese itself in every weight, so no word mixes two fonts (Q-2 of spec 012).
+	it.each([400, 500, 600, 700])('Space Grotesk %i has the Vietnamese letters', (weight) => {
+		expect(appTheme).toContain("--font-outfit: 'Space Grotesk',");
+		const css = `@fontsource/space-grotesk/${weight}.css`;
+		expect(readFileSync(join(here, 'fonts.css'), 'utf8')).toContain(`@import '${css}';`);
+		expect(readFileSync(join(here, '../../node_modules', css), 'utf8')).toContain('U+1EA0-1EF9');
+	});
+});
+
 // FR-067 with the recipes of design-system/docs/component-specs.md: text >= 4.5:1, borders and focus >= 3:1.
 const TEXT = 4.5;
 const UI = 3;

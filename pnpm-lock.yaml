@@ -87,7 +87,7 @@ catalogs:
     '@fontsource/noto-sans':
       specifier: 5.3.0
       version: 5.3.0
-    '@fontsource/outfit':
+    '@fontsource/space-grotesk':
       specifier: 5.3.0
       version: 5.3.0
     '@fortawesome/fontawesome-svg-core':
@@ -1333,7 +1333,7 @@ importers:
       '@fontsource/noto-sans':
         specifier: 'catalog:'
         version: 5.3.0
-      '@fontsource/outfit':
+      '@fontsource/space-grotesk':
         specifier: 'catalog:'
         version: 5.3.0
       '@fortawesome/fontawesome-svg-core':
@@ -3706,8 +3706,8 @@ packages:
   '@fontsource/noto-sans@5.3.0':
     resolution: {integrity: sha512-fBCog2PY7DiVVTEEqtI/Qdinx/knobHYfoGpjFXdfBX5RoJaBp1Prw2G75p0OIsdlMZg3cLo0c+YbIUYOxnQJw==}
 
-  '@fontsource/outfit@5.3.0':
-    resolution: {integrity: sha512-0AVHzTTVJSxWDOxPKSfMeHhZeBFDU3cmgrcOb76ZEyhGo0+xgyG3GsLF3h9+X8w0IX7G4jzjJgFQEBiWdX6VgA==}
+  '@fontsource/space-grotesk@5.3.0':
+    resolution: {integrity: sha512-ksnGizDPXIDuvqcTYTSrmZ+evx9sDlS8rp7+42BQ7wU+spt3twEoXfbJz672C+5CLg6VeUQwRy5RXshWb67LcQ==}
 
   '@fortawesome/fontawesome-common-types@0.2.36':
     resolution: {integrity: sha512-a/7BiSgobHAgBWeN7N0w+lAhInrGxksn13uK7231n2m8EDPE3BMCl9NZLTGrj9ZXfCmC6LM0QLqXidIizVQ6yg==}
@@ -13601,7 +13601,7 @@ snapshots:
 
   '@fontsource/noto-sans@5.3.0': {}
 
-  '@fontsource/outfit@5.3.0': {}
+  '@fontsource/space-grotesk@5.3.0': {}
 
   '@fortawesome/fontawesome-common-types@0.2.36': {}
 

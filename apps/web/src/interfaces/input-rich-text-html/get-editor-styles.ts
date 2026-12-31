@@ -1,14 +1,17 @@
 // Ported from DR: app/src/interfaces/input-rich-text-html/get-editor-styles.ts
 // Backoffice: the content iframe does not inherit the page CSS, so the theme tokens are read with cssVar() (light, or
 // dark when `html.dark` is set, FR-095); the body is transparent, with the page's color-scheme, so the EditorFrame
-// background (and its disabled state) shows through. Fonts: Outfit + Noto Sans (Vietnamese) are self-hosted for the
+// background (and its disabled state) shows through. Fonts: Space Grotesk (Latin and Vietnamese) is self-hosted for the
 // iframe; serif and monospace use the system stacks of the other editors (no Merriweather / Fira Mono in the
 // design-system). As in DR, the content CSS is read when the editor starts (a theme switch applies on the next
 // mount).
-import outfit400 from '@fontsource/outfit/files/outfit-latin-400-normal.woff2?url';
-import outfit500 from '@fontsource/outfit/files/outfit-latin-500-normal.woff2?url';
-import outfit700 from '@fontsource/outfit/files/outfit-latin-700-normal.woff2?url';
-import notoSansVietnamese from '@fontsource/noto-sans/files/noto-sans-vietnamese-400-normal.woff2?url';
+import latin400 from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url';
+import vietnamese400 from '@fontsource/space-grotesk/files/space-grotesk-vietnamese-400-normal.woff2?url';
+import latin500 from '@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2?url';
+import vietnamese500 from '@fontsource/space-grotesk/files/space-grotesk-vietnamese-500-normal.woff2?url';
+import latin700 from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
+import vietnamese700 from '@fontsource/space-grotesk/files/space-grotesk-vietnamese-700-normal.woff2?url';
+import unicodeRange from '@fontsource/space-grotesk/unicode.json';
 import { cssVar } from '../../utils/css-var.ts';
 
 // shortcut: the theme only defines font-outfit; serif and monospace use generic system stacks (as the other editors)
@@ -20,6 +23,29 @@ const FONTS = {
 	serif: () => 'ui-serif, Georgia',
 	monospace: () => MONOSPACE,
 };
+
+// The Vietnamese files have their range, the Latin files take the rest.
+const FACES = [
+	[400, latin400, vietnamese400],
+	[500, latin500, vietnamese500],
+	[700, latin700, vietnamese700],
+]
+	.map(
+		([weight, latin, vietnamese]) => `
+@font-face {
+	font-family: 'Space Grotesk';
+	font-weight: ${weight};
+	src: url(${latin}) format('woff2');
+}
+
+@font-face {
+	font-family: 'Space Grotesk';
+	font-weight: ${weight};
+	src: url(${vietnamese}) format('woff2');
+	unicode-range: ${unicodeRange.vietnamese};
+}`,
+	)
+	.join('\n');
 
 const mix = (token: string, percent: number) => `color-mix(in oklab, ${cssVar(token)} ${percent}%, transparent)`;
 
@@ -53,34 +79,7 @@ export default function getEditorStyles(
 	const theme = tokens();
 
 	return `
-@font-face {
-	font-family: 'Outfit';
-	font-style: normal;
-	font-weight: 400;
-	src: url(${outfit400}) format('woff2');
-}
-
-@font-face {
-	font-family: 'Outfit';
-	font-style: normal;
-	font-weight: 500;
-	src: url(${outfit500}) format('woff2');
-}
-
-@font-face {
-	font-family: 'Outfit';
-	font-style: normal;
-	font-weight: 700;
-	src: url(${outfit700}) format('woff2');
-}
-
-@font-face {
-	font-family: 'Noto Sans';
-	font-style: normal;
-	font-weight: 400;
-	src: url(${notoSansVietnamese}) format('woff2');
-}
-
+${FACES}
 :root {
 	color-scheme: ${theme.scheme};
 }

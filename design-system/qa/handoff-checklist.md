@@ -5,8 +5,8 @@
 - [ ] `design-system/tokens/theme.css` copied once into the app (`apps/web/src/styles/theme.css`), imported after
       `@import 'tailwindcss';`, not edited in the app.
 - [ ] `tokens/tokens.json` matches `theme.css` when the theme changed.
-- [ ] Outfit and Noto Sans self-hosted (no Google Fonts request); Vietnamese text renders in Noto Sans, not a system
-      font.
+- [ ] Space Grotesk and Noto Sans self-hosted (no Google Fonts request); Vietnamese text renders in Space Grotesk only,
+      in every weight.
 - [ ] No raw hex, `rgb()` or arbitrary color values in components; no palette outside the theme (`red-*`, `slate-*`,
       `sky-*` ...).
 - [ ] No `dark-900` or other class TailAdmin uses without a theme value.
@@ -68,8 +68,8 @@
 
 ## Attribution and release
 
-- [ ] `design-system/README.md` attribution (TailAdmin MIT, Figma CC BY 4.0 credit, Outfit and Noto Sans OFL) kept; OFL
-      text shipped with the fonts.
+- [ ] `design-system/README.md` attribution (TailAdmin MIT, Figma CC BY 4.0 credit, Space Grotesk and Noto Sans OFL) kept;
+      OFL text shipped with the fonts.
 - [ ] Open questions of the feature listed in its spec, none picked silently.
 - [ ] Visual check against TailAdmin reference screens and the Directus flow for the same screen.
 

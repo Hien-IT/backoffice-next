@@ -3,9 +3,9 @@
   Backoffice theme for Tailwind CSS 4. Copy this file once into the app (apps/web: src/styles/theme.css)
   and import it after `@import 'tailwindcss';`. Changes from the TailAdmin file:
   - `--color-*: initial;` so only the TailAdmin colors exist (no red-*, slate-*, sky-* ...).
-  - `--font-outfit` falls back to Noto Sans: Outfit ships only the latin and latin-ext subsets, so Vietnamese
-    letters (U+1EA0-1EF1) would otherwise render in a random system font.
-  - No Google Fonts `@import`: apps self-host Outfit and Noto Sans (woff2 + @font-face in the app).
+  - `--font-outfit` keeps its TailAdmin name but is Space Grotesk (owner 2027-01-01): Outfit has 38 of the 134 accented
+    Vietnamese letters, so words mixed two fonts. Noto Sans is the fallback for other scripts (Cyrillic, Greek).
+  - No Google Fonts `@import`: apps self-host Space Grotesk and Noto Sans (woff2 + @font-face in the app).
   - `dark` variant also matches the element carrying `.dark` (html) and has zero specificity.
   - Base layer adds the dark body background that TailAdmin sets in index.html (`dark:bg-gray-900`).
   - menu-* utilities adjusted for contrast and focus (see the comment above them). Only the theme, base layer and the menu-*, no-scrollbar, custom-scrollbar utilities are kept; the
@@ -19,7 +19,7 @@
 	--color-*: initial;
 
 	--font-*: initial;
-	--font-outfit: Outfit, 'Noto Sans', sans-serif;
+	--font-outfit: 'Space Grotesk', 'Noto Sans', sans-serif;
 
 	--breakpoint-*: initial;
 	--breakpoint-2xsm: 375px;

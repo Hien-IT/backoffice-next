@@ -79,6 +79,8 @@ describe('get-editor-styles', () => {
 		expect(light).toContain('::selection {\n\tbackground: light-selection;');
 		expect(light).toContain('font-family: ui-serif, Georgia, serif;');
 		expect(light).not.toContain('comparison-diff');
+		// Weights 400, 500 and 700 each have a file with the Vietnamese letters.
+		expect(light.match(/U\+1EA0-1EF9/g)).toHaveLength(3);
 
 		document.documentElement.classList.add('dark');
 		const dark = getEditorStyles('monospace', true);

@@ -26,8 +26,9 @@ shell layout (sidebar, header, content, detail panel).
 1. Copy `tokens/theme.css` once into the app (`apps/web/src/styles/theme.css`) and import it right after
    `@import 'tailwindcss';`. Do not edit the copy: change `design-system/tokens/theme.css` (and `tokens.json`) first,
    then copy again.
-2. Self-host the fonts: Outfit (variable, weights 100–900) and Noto Sans (for Vietnamese, which Outfit does not cover)
-   as woff2 files with `@font-face` in the app. `theme.css` has no Google Fonts `@import`.
+2. Self-host the fonts: Space Grotesk (weights 400–700, covers Vietnamese) and Noto Sans (fallback for other scripts)
+   as woff2 files with `@font-face` in the app. The token keeps its TailAdmin name, `--font-outfit`. `theme.css` has no
+   Google Fonts `@import`.
 3. Dark mode is the `dark` class on `<html>`; every component carries its `dark:` classes (see the migration guide).
 4. Settings branding layers on top as in Directus (`directus/app/src/app.vue`): `project_color` drives only
    `--project-color` (logo, public and share pages, favicon, meta `theme-color`); `theme_light_overrides` /
@@ -59,5 +60,5 @@ shell layout (sidebar, header, content, detail panel).
   [Figma Community file 1463141366275764364](https://www.figma.com/community/file/1463141366275764364). Free Figma
   Community files are published under CC BY 4.0 (Figma help center), so the creator (TailAdmin) must be credited
   wherever designs derived from the file are shared. This section is that credit; keep it.
-- **Outfit** font: SIL Open Font License 1.1. **Noto Sans** (fallback for Vietnamese): SIL Open Font License 1.1. Ship
-  the OFL text next to the self-hosted font files.
+- **Space Grotesk** font: SIL Open Font License 1.1. **Noto Sans** (fallback for other scripts): SIL Open Font License
+  1.1. Ship the OFL text next to the self-hosted font files.

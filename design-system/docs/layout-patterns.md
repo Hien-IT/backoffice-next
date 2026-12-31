@@ -750,7 +750,7 @@ of T115); approved by the design owner on 2026-10-18. Behaviour is the Directus 
   while resizing a label `W×H` and while moving `(x:y)` (`rounded bg-gray-800 px-1.5 font-mono text-theme-xs
   text-white`). Drag and resize are
   mouse/pointer only (recorded exception in `qa/handoff-checklist.md`).
-- **Charts** (Q-35, ApexCharts): font `Outfit`; axis labels and legend `var(--color-gray-500)` (dark
+- **Charts** (Q-35, ApexCharts): font `font-outfit`; axis labels and legend `var(--color-gray-500)` (dark
   `var(--color-gray-400)`), grid lines `var(--color-gray-100)` (dark `var(--color-gray-800)`), no toolbar; default
   series color `var(--color-brand-500)` (D-108) when the panel `color` is empty; more series get the Directus
   mono-theme generator applied to that base (lighter/darker steps), each step at least 3:1 against the tile background.

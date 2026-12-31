@@ -640,7 +640,7 @@ D-37...) áp dụng qua API mới, không lặp ở đây.
 | D-44 | Route `/register` (đăng ký công khai, xác minh email) | Có khi `public_registration` | Link hiện như Directus; `/register` là trang public "chưa có sẵn" với link về đăng nhập, không có form | Thuộc feature module Users; cần luồng xác minh email (D-28) | ngoài phạm vi | — (owner 2026-10-20: bỏ, không làm form đăng ký; trước đó "sau 015", Q2 = B) |
 | D-45 | Dữ liệu nạp sau đăng nhập: store flows, insights, AI, extensions; drawer thông báo; sidebar chi tiết (thông tin, bình luận, revision...); tìm kiếm toàn cục | Có | Không nạp, không hiện; `GET /notifications` vẫn gọi để đếm | Thuộc feature module tương ứng | ngoài phạm vi | 013 (store flows: hydrate cho nút flow thủ công của `header`, `presentation-links`: **đã gỡ ở 013**), 014 (sidebar chi tiết item: **đã gỡ ở 014**, gồm revisions, comments, shares, flows, layout, archive, refresh, xuất/nhập), 017 (trình chỉnh sửa flows: **đã gỡ ở 017**), 018 (store insights, drawer thông báo: **đã gỡ ở 018**). Còn lại (owner 2026-10-20): store AI ngoài phạm vi vĩnh viễn (Nguyên tắc XI); store extensions có từ 020 (2026-10-21); Directus 11.17.4 không có tìm kiếm toàn cục trong `directus/app/src`, mục đó bỏ |
 | D-46 | Ngôn ngữ đóng gói | Hơn 60 ngôn ngữ | `en-US`, `vi-VN`; ngôn ngữ khác trong hồ sơ rơi về `en-US` | Mô tả feature | khác | — |
-| D-47 | Giao diện (màu, chữ, khoảng cách, bo góc, component) | Theme Directus | Design-system TailAdmin (`brand-*`, `gray-*`, font Outfit) | Nguyên tắc XII 2.0.0; owner chọn TailAdmin 2026-10-15 | khác | — |
+| D-47 | Giao diện (màu, chữ, khoảng cách, bo góc, component) | Theme Directus | Design-system TailAdmin (`brand-*`, `gray-*`, font Space Grotesk; Outfit đến 2027-01-01) | Nguyên tắc XII 2.0.0; owner chọn TailAdmin 2026-10-15 | khác | — |
 | D-52 | Bố cục khung | Thanh module chỉ icon, thanh điều hướng riêng, thanh tiêu đề, avatar và đăng xuất ở thanh module, sidebar phải | Sidebar TailAdmin có nhãn (module + menu con), header có menu user (hồ sơ, đăng xuất), page header trong vùng nội dung, panel chi tiết phải (vị trí menu user, page header và panel đổi ở D-127, D-128); route, luồng và hành vi giữ như Directus ; đăng xuất ở menu user đi thẳng `/logout`, không có hộp `sign_out_confirm`; màn không có quyền vào app dùng nút `sign_out` thay cho `switch_user` (cùng đích `/logout`) | Nguyên tắc XII 2.0.0 (design-system quyết định bố cục khung); owner chọn 2026-10-15 | khác | — |
 | D-48 | Trang hồ sơ `/users/me` | Form đầy đủ theo metadata field của `directus_users` | Form cố định với field ở FR-060 | Form theo metadata thuộc feature Users | ngoài phạm vi (tạm thời) | 015: **đã gỡ ở 015** (`/users/me` chuyển tới màn user `/users/<id>`, form theo metadata, D-86) |
 | D-49 | Link Documentation mặc định trên thanh module (`docs` → `https://docs.directus.io`) | Hiện (mặc định và khi `module_bar` đã lưu có mục này) | Ẩn ở cả hai trường hợp; mục `docs` đã đổi `url` và link khác vẫn hiện; không sửa dữ liệu `module_bar` (FR-081) | Nguyên tắc IX: không dẫn người dùng Backoffice tới tài liệu Directus; owner chọn 2026-10-14 | đổi thương hiệu | — |
@@ -687,7 +687,7 @@ từ theme TailAdmin; Q-7 đóng 2026-10-20.
 | Mã | Câu hỏi | Trạng thái |
 |----|---------|------------|
 | Q-1 | Màu primary chuẩn | Đóng: `brand-500` `#465FFF` của TailAdmin |
-| Q-2 | Font và thang chữ | Đóng: Outfit (`font-outfit`, OFL) với Noto Sans dự phòng cho tiếng Việt (Outfit không có subset vietnamese); thang `text-theme-*`, `text-title-*` và thang mặc định Tailwind |
+| Q-2 | Font và thang chữ | Đóng: Space Grotesk (owner 2027-01-01, thay Outfit; OFL; token giữ tên TailAdmin `font-outfit`) cho cả tiếng Việt, Noto Sans dự phòng cho hệ chữ khác; thang `text-theme-*`, `text-title-*` và thang mặc định Tailwind |
 | Q-3 | Nghĩa của màu trạng thái | Đóng: `success-*`, `warning-*`, `error-*`, `blue-light-*` (info) của TailAdmin, kèm icon và chữ |
 | Q-4 | Thang radius và chiều cao control | Đóng: thang mặc định Tailwind như TailAdmin (`rounded-lg`, input `h-11`) |
 | Q-5 | Theme tối | Đóng: theo TailAdmin (`dark:`, nền `gray-900`) |
@@ -836,6 +836,18 @@ Mỗi dòng đóng một mục `checklists/release-gate.md`. "Như Directus" là
   này lại cho đẹp": quy tắc header dưới 640 px và thanh lọc hai dòng của layout cards ở bảng khác biệt. Ảnh 36 trang ở
   768 và 1280 px giống hệt bản trước từng điểm ảnh. Chủ dự án duyệt giao diện cùng ngày.
 - Chưa kiểm: máy thật, Safari iOS (kể cả việc tự phóng to khi chạm ô nhập), bàn phím ảo.
+
+### Session 2027-01-01 (Q-2)
+
+- Owner: font đang dùng hỗ trợ tiếng Việt không tốt. Đo: Outfit có 38 trên 134 chữ có dấu, chữ còn lại lấy từ Noto
+  Sans; 60 % số từ trong chuỗi giao diện `vi-VN` lẫn hai font, và ở weight 500 chữ mượn mảnh hơn (Noto Sans chỉ có 400
+  và 600).
+- Q: Đổi sang font nào? → A: Space Grotesk cho cả app, mọi ngôn ngữ. Đủ 134 chữ ở weight 400, 500, 600, 700. Token giữ
+  tên `font-outfit` của TailAdmin (nguyên tắc XII); Noto Sans còn lại cho Cyrillic, Greek.
+- Đo trên chromium, giao diện `vi-VN`, 10 trang: chữ rộng hơn khoảng 8 % so với trước; không trang nào rộng hơn màn
+  hình, không nút hay tiêu đề nào xuống dòng thêm. Chuỗi bị cắt bằng "…" thêm so với font cũ: 2 ở 1280 px (một tiêu đề
+  cột của bảng, một mô tả policy), 5 ở 360 px (hai chuỗi đó, tiêu đề và một nhãn của form password policy, một tiêu đề
+  thẻ của trang collection).
 
 ## Assumptions
 

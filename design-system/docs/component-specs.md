@@ -2147,7 +2147,7 @@ approved by the owner and design owner on 2026-10-21 (SC-008, T201). Tokens and 
   `gray-700`/`gray-300`, foreground-accent `gray-800`/`white`, foreground-subdued `gray-500`/`gray-400`, background
   `white`/`gray-900`, background-normal `gray-50`/`gray-dark`, background-accent `gray-100`/`gray-800`, border
   `gray-200`/`gray-800`, primary `brand-500`, secondary `blue-light-500`, success/warning/danger the matching 500
-  tokens, border radius 0.5 rem, border width 1 px, fonts Outfit, inputs 44 px high with 16 px padding and the focus
+  tokens, border radius 0.5 rem, border width 1 px, font `font-outfit`, inputs 44 px high with 16 px padding and the focus
   ring of the Input recipe); every other rule chains these like the Directus default theme. `.type-*` and `.form-grid`
   keep the Directus metrics.
 
