@@ -8,7 +8,13 @@ export const PASSWORD = 'web-e2e-Password1';
 /** A fixed TOTP secret (base32) for users created with TFA already on. */
 export const TFA_SECRET = 'JBSWY3DPEHPK3PXP';
 
-export function totp(secret = TFA_SECRET): string {
+/**
+ * An OTP with at least 10 s left in its 30 s step (as in tests/parity): the API accepts only the code of the current step,
+ * so one made just before the step ends fails when the login arrives (CI 52896730825).
+ */
+export async function totp(secret = TFA_SECRET): Promise<string> {
+	const remaining = authenticator.timeRemaining();
+	if (remaining < 10) await new Promise((resolve) => setTimeout(resolve, remaining * 1000 + 100));
 	return authenticator.generate(secret);
 }
 

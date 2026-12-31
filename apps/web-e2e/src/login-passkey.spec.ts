@@ -102,7 +102,7 @@ test.describe('proxy-api', () => {
 		await expect(page.getByRole('alert')).toHaveCount(0);
 		await expect(page).toHaveURL(/\/admin\/login/);
 
-		await registerPasskey(page, user, totp());
+		await registerPasskey(page, user, await totp());
 		expect(await authenticator.credentialCount()).toBe(1);
 
 		await openLogin(page);

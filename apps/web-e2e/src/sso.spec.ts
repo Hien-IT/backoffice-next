@@ -177,7 +177,7 @@ for (const [name, apiUrl] of PAIRS) {
 			await page.getByRole('link', { name: 'Log In with OIDC' }).click();
 
 			await expect(page).toHaveURL(/reason=INVALID_OTP/);
-			await page.getByLabel('One-Time Password', { exact: true }).fill(totp());
+			await page.getByLabel('One-Time Password', { exact: true }).fill(await totp());
 			await expect(page).toHaveURL(CONTENT_URL);
 		});
 

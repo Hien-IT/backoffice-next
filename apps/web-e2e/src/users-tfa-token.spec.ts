@@ -6,11 +6,10 @@
 // Spec 037 (D-221.4, owner 2026-12-05): the Token field shows only when the API is Directus, so the token test runs at
 // proxy-directus; users-tokens.spec.ts checks that it is hidden at proxy-api and cors.
 import type { Page } from '@playwright/test';
-import { authenticator } from 'otplib';
 import { AdminApi } from './helpers/api.js';
 import { ADMIN, apiUrl, e2eConfig } from './helpers/config.js';
 import { closeHostDb } from './helpers/db-rows.js';
-import { Fixtures, TFA_SECRET, type TestUser } from './helpers/fixtures.js';
+import { Fixtures, TFA_SECRET, totp, type TestUser } from './helpers/fixtures.js';
 import { login, resetLastPage } from './helpers/login.js';
 import { expect, test } from './helpers/requests.js';
 import { openOwnPage, openUsers } from './helpers/users.js';
@@ -88,7 +87,7 @@ test('TFA: a password user turns it on with the OTP of the shown secret, then of
 	await dialog.getByRole('button', { name: 'Next' }).click();
 
 	const secret = (await dialog.getByTestId('tfa-secret').textContent())!.trim();
-	await dialog.getByLabel('One-Time Password', { exact: true }).fill(authenticator.generate(secret));
+	await dialog.getByLabel('One-Time Password', { exact: true }).fill(await totp(secret));
 	await dialog.getByRole('button', { name: 'Done' }).click();
 	await expect(dialog).toBeHidden();
 	await expect
@@ -97,7 +96,7 @@ test('TFA: a password user turns it on with the OTP of the shown secret, then of
 
 	await checkbox.click();
 	const disable = page.getByRole('dialog', { name: 'Enter the OTP to disable 2FA' });
-	await disable.getByLabel('One-Time Password', { exact: true }).fill(authenticator.generate(secret));
+	await disable.getByLabel('One-Time Password', { exact: true }).fill(await totp(secret));
 	await disable.getByRole('button', { name: 'Disable 2FA' }).click();
 	await expect(disable).toBeHidden();
 	await expect

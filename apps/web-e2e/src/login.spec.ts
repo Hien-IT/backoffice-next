@@ -86,7 +86,7 @@ test('TFA: the OTP field appears after INVALID_OTP and keeps the credentials (US
 	await page.getByRole('button', { name: 'Sign In', exact: true }).click();
 	await expect(page.getByRole('alert')).toContainText('Wrong one-time password');
 
-	await otp.fill(totp());
+	await otp.fill(await totp());
 	await page.getByRole('button', { name: 'Sign In', exact: true }).click();
 	await expect(page).toHaveURL(CONTENT_URL);
 });
@@ -159,7 +159,7 @@ test('enforce_tfa sends to /tfa-setup; enabling TFA returns to the app (US1-8)',
 
 	const secret = page.getByTestId('tfa-secret');
 	await expect(secret).toBeVisible();
-	const code = totp((await secret.innerText()).replace(/\s/g, ''));
+	const code = await totp((await secret.innerText()).replace(/\s/g, ''));
 
 	await page.getByLabel('One-Time Password', { exact: true }).fill(code);
 	await page.keyboard.press('Enter');
