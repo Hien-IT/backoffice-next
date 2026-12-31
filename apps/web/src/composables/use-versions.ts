@@ -10,6 +10,7 @@ import { getDefaultValuesFromFields } from '../components/form/utils/get-default
 import { mergeItemData } from '../components/form/utils/merge-item-data.ts';
 import { pushGroupOptionsDown } from '../components/form/utils/push-group-options-down.ts';
 import { validateItem } from '../components/form/utils/validate-item.ts';
+import { validateManualKey } from '../components/form/utils/validate-manual-key.ts';
 import { DRAFT_VERSION_KEY, VALIDATION_TYPES } from '../constants.ts';
 import type { ContentVersionMaybeNew, ContentVersionWithType, NewContentVersion } from '../types/versions.ts';
 import { showUnexpectedError as unexpectedError } from './use-notices.ts';
@@ -204,6 +205,7 @@ export function useVersions(collection: Ref<string>, isSingleton: Ref<boolean>, 
 		const fields = pushGroupOptionsDown(fieldsWithPermissions.value);
 
 		const errors: any[] = validateItem(payloadToValidate, fields, false, false, currentVersion.value);
+		errors.push(...validateManualKey(edits.value, fields, item.value));
 		if (nestedValidationErrors.value?.length) errors.push(...nestedValidationErrors.value);
 
 		if (errors.length > 0) {

@@ -226,6 +226,38 @@ describe('Save As Copy', () => {
 	});
 });
 
+// Backoffice (D-275): the wiring of validate-manual-key.ts, which has its own tests.
+describe('a string key typed by hand', () => {
+	const keyField = { collection: 'test', field: 'id', type: 'string', schema: { is_primary_key: true } } as Field;
+
+	function open() {
+		vi.mocked(useCollection).mockReturnValue({
+			info: computed(() => ({ collection: 'test' })),
+			primaryKeyField: computed(() => keyField),
+		} as any);
+
+		vi.mocked(usePermissions).mockReturnValue({
+			itemPermissions: {
+				fields: computed(() => [keyField]),
+				loading: computed(() => false),
+				refresh: vi.fn(),
+			},
+		} as any);
+
+		vi.mocked(applyConditions).mockImplementation((_item, field) => field);
+		return useItem(ref('test'), ref('a'));
+	}
+
+	test.each(['save', 'saveAsCopy'] as const)('%s refuses an accented key of an existing item', async (action) => {
+		const item = open();
+		item.edits.value = { id: 'đơn' };
+
+		await expect(item[action]()).rejects.toMatchObject([{ field: 'id', type: 'manual_key' }]);
+		expect(item.validationErrors.value).toHaveLength(1);
+		expect(item.saving.value).toBe(false);
+	});
+});
+
 describe('Query merging', () => {
 	const mockCollection = {
 		collection: 'test',

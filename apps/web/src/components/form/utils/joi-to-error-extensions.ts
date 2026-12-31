@@ -10,7 +10,8 @@ export interface FailedValidationErrorExtensions {
 	field: string;
 	path: (string | number)[];
 	// Backoffice (spec 044): the npm type does not know the three operators of the Backoffice API.
-	type: ClientFilterOperator | 'ieq' | 'nieq' | 'nicontains' | 'required' | 'email';
+	// `manual_key` is the check of validate-manual-key.ts (D-275).
+	type: ClientFilterOperator | 'ieq' | 'nieq' | 'nicontains' | 'required' | 'email' | 'manual_key';
 	valid?: number | string | (number | string)[];
 	invalid?: number | string | (number | string)[];
 	substring?: string;

@@ -151,6 +151,7 @@ test('044: withInsensitiveLabels adds the three operators to both languages and 
 			ieq: error,
 			nieq: overlay['validation_error_nieq'],
 			nicontains: overlay['validation_error_nicontains'],
+			manual_key: overlay['validation_error_manual_key'],
 		});
 		expect(base['operators']).not.toHaveProperty('ieq');
 		expect(messages['validation_error_nieq']).toContain('{invalid}');

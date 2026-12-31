@@ -116,7 +116,8 @@ và các thay đổi vẫn còn để bạn sửa tiếp.
 ## Tạo, sửa, xóa bản ghi
 
 1. Bấm nút **+** ở góc trên để tạo bản ghi mới, hoặc bấm một dòng để mở bản ghi.
-2. Điền các trường của form. Trường có dấu `*` là bắt buộc.
+2. Điền các trường của form. Trường có dấu `*` là bắt buộc. Nếu collection dùng id tự nhập kiểu chuỗi, id chỉ được có
+   chữ Latinh không dấu, chữ số, `-` và `_`, ví dụ `don-hang_01`.
 3. Bấm nút lưu (dấu tích) ở góc trên: bản ghi được lưu và danh sách mở lại. Nút ba chấm cạnh nút lưu có thêm các
    cách lưu khác, ví dụ **Lưu và Tạo Mới** hay **Lưu thành bản sao**.
 4. Để xóa, mở bản ghi rồi bấm biểu tượng thùng rác, hoặc chọn nhiều dòng trong danh sách rồi bấm xóa.

@@ -188,6 +188,19 @@ describe('create', () => {
 		expect(lastInput(wrapper)).toEqual({ title: 'Hello' });
 	});
 
+	test('a key typed by hand takes unaccented Latin letters only (D-275), an existing key is not checked', async () => {
+		const wrapper = await mountItem({ collection: 'bo_languages', primaryKey: '+' });
+
+		await type('code', 'tiếng-việt');
+		await save();
+		expect(wrapper.emitted('input')).toBeUndefined();
+		expect(field('code')!.querySelector('input')!.getAttribute('aria-invalid')).toBe('true');
+
+		await type('code', 'fr-FR');
+		await save();
+		expect(lastInput(wrapper)).toMatchObject({ code: 'fr-FR' });
+	});
+
 	test('selectedFields only renders the chosen fields', async () => {
 		await mountItem({ primaryKey: '+', selectedFields: ['name'] });
 

@@ -1400,4 +1400,12 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		reason:
 			'A change of the page preset made before the answer to the first POST /presets waits for it and is sent as a PATCH of that preset; the Directus app sends a second POST, so the user has two presets for the collection and a reload reads the first (measured on 11.17.4). Web app only: the bodies are the same, and so are the requests when changes do not overlap.',
 	},
+	// Spec 014, 2026-12-31: a string key typed by hand on the item form.
+	{
+		id: 'D-275',
+		feature: '014',
+		kind: 'doc',
+		reason:
+			'The item form takes unaccented Latin letters, digits, "-" and "_" only in a string primary key typed by hand; the Directus app takes any text. Web app only: both APIs still accept any key.',
+	},
 ];

@@ -31,6 +31,7 @@ import { clearHiddenFieldsByCondition } from '../form/utils/clear-hidden-fields-
 import { getDefaultValuesFromFields } from '../form/utils/get-default-values-from-fields.ts';
 import { mergeItemData } from '../form/utils/merge-item-data.ts';
 import { validateItem } from '../form/utils/validate-item.ts';
+import { validateManualKey } from '../form/utils/validate-manual-key.ts';
 import ValidationErrors from '../form/ValidationErrors.vue';
 import RenderTemplate from '../render/RenderTemplate.vue';
 import BoDrawer, { type ApplyShortcut } from './BoDrawer.vue';
@@ -413,12 +414,16 @@ function useActions() {
 	return { save, cancel, overlayActive };
 
 	function validateForm({ defaultValues, existingValues, editsToValidate, fieldsToValidate }: Record<string, any>) {
-		return validateItem(
+		const errors = validateItem(
 			mergeItemData(defaultValues, existingValues, editsToValidate),
 			fieldsToValidate,
 			isNew.value,
 			true,
 		);
+
+		// Backoffice (D-275): an existing item keeps its key here, `save` writes it into the edits.
+		if (isNew.value) errors.push(...validateManualKey(editsToValidate, fieldsToValidate));
+		return errors;
 	}
 
 	function save() {

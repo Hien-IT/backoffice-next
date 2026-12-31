@@ -16,7 +16,7 @@ const warnedKeys = new Set<string>();
 /**
  * Backoffice (spec 044, research R9): the labels and error texts of the case-insensitive operators are flat overlay
  * keys (the overlay is merged shallowly, a nested key would drop its neighbours); this joins them to `operators.*` and
- * `validationError.*`, where the filter and the form read them.
+ * `validationError.*`, where the filter and the form read them. The text of a manual key error (D-275) goes the same way.
  */
 export function withInsensitiveLabels(messages: Record<string, any>): Record<string, any> {
 	const labels = (prefix: string) =>
@@ -25,7 +25,11 @@ export function withInsensitiveLabels(messages: Record<string, any>): Record<str
 	return {
 		...messages,
 		operators: { ...messages['operators'], ...labels('operator') },
-		validationError: { ...messages['validationError'], ...labels('validation_error') },
+		validationError: {
+			...messages['validationError'],
+			...labels('validation_error'),
+			manual_key: messages['validation_error_manual_key'],
+		},
 	};
 }
 

@@ -10,6 +10,7 @@ import { clearHiddenFieldsByCondition } from '../../components/form/utils/clear-
 import { getDefaultValuesFromFields } from '../../components/form/utils/get-default-values-from-fields.ts';
 import { pushGroupOptionsDown } from '../../components/form/utils/push-group-options-down.ts';
 import { validateItem } from '../../components/form/utils/validate-item.ts';
+import { validateManualKey } from '../../components/form/utils/validate-manual-key.ts';
 import { VALIDATION_TYPES } from '../../constants.ts';
 import { i18n } from '../../lang/index.ts';
 import { useFieldsStore } from '../../stores/fields.ts';
@@ -157,6 +158,7 @@ export function useItem<T extends Item>(
 		const payloadToValidate = mergeItemData(defaultValues.value, item.value ?? {}, editsWithClearedValues);
 
 		const errors = validateItem(payloadToValidate, fields, isNew.value);
+		errors.push(...validateManualKey(editsWithClearedValues, fields, item.value));
 		if (nestedValidationErrors.value?.length) errors.push(...nestedValidationErrors.value);
 
 		if (errors.length > 0) {
@@ -330,6 +332,7 @@ export function useItem<T extends Item>(
 		}
 
 		const errors = validateItem(newItem, fieldsWithPermissions.value, isNew.value);
+		errors.push(...validateManualKey(newItem, fieldsWithPermissions.value));
 		if (nestedValidationErrors.value?.length) errors.push(...nestedValidationErrors.value);
 
 		if (errors.length > 0) {

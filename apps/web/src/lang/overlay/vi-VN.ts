@@ -107,6 +107,8 @@ export default {
 	validation_error_ieq: 'Dữ liệu phải là {valid} (không phân biệt hoa thường)',
 	validation_error_nieq: 'Dữ liệu không thể là {invalid} (không phân biệt hoa thường)',
 	validation_error_nicontains: 'Dữ liệu không thể chứa {substring} (không phân biệt hoa thường)',
+	// D-275 (spec 014): a string key typed by hand; joined to validationError.* on load, like the three above.
+	validation_error_manual_key: 'Chỉ được dùng chữ Latinh không dấu, chữ số, "-" và "_"',
 	// Spec 025 (D-189.3): the import and export columns of the permission matrix, the Formats tab of their drawer and
 	// the hint of a cell whose bo_show_* toggle is off.
 	import: 'Import',

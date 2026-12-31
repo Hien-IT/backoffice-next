@@ -112,6 +112,8 @@ export default {
 	validation_error_ieq: 'Value has to be {valid} (case-insensitive)',
 	validation_error_nieq: "Value can't be {invalid} (case-insensitive)",
 	validation_error_nicontains: "Value can't contain {substring} (case-insensitive)",
+	// D-275 (spec 014): a string key typed by hand; joined to validationError.* on load, like the three above.
+	validation_error_manual_key: 'Only unaccented Latin letters, digits, "-" and "_" are allowed',
 	// Spec 025 (D-189.3): the import and export columns of the permission matrix, the Formats tab of their drawer and
 	// the hint of a cell whose bo_show_* toggle is off.
 	import: 'Import',

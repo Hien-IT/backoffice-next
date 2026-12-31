@@ -1,10 +1,11 @@
 // Ported from DR: app/src/composables/use-versions.test.ts
 // Backoffice: the SDK client is mocked in place of `@/api` (a request is `{ path, method, params, body }`) and
 // vue-router in place of @vueuse/router; the `?version=` sync tests are Backoffice ones.
-import type { ContentVersion } from '@directus/types';
+import type { ContentVersion, Field } from '@directus/types';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { computed, nextTick, ref } from 'vue';
+import { pushGroupOptionsDown } from '../components/form/utils/push-group-options-down.ts';
 import { useVersions } from './use-versions.ts';
 
 const { request, route, push } = vi.hoisted(() => ({
@@ -239,6 +240,24 @@ describe('useVersions', () => {
 
 			const actualPrimaryKey = null;
 			await saveVersion(ref({ title: 'Updated' }), ref({ id: 1, title: 'Original' }), actualPrimaryKey);
+
+			expect(request).not.toHaveBeenCalled();
+		});
+
+		it('refuses an accented key typed by hand (D-275)', async () => {
+			const { saveVersion, currentVersion, versions } = useVersions(ref('test_collection'), ref(false), ref('a'));
+			await vi.waitFor(() => expect(request).toHaveBeenCalled());
+
+			currentVersion.value = versions.value.find((v) => v.key === 'draft')!;
+			request.mockClear();
+
+			vi.mocked(pushGroupOptionsDown).mockReturnValueOnce([
+				{ collection: 'test_collection', field: 'id', type: 'string', schema: { is_primary_key: true } } as Field,
+			]);
+
+			await expect(saveVersion(ref({ id: 'đơn' }), ref({ id: 'a' }), 'a')).rejects.toMatchObject([
+				{ field: 'id', type: 'manual_key' },
+			]);
 
 			expect(request).not.toHaveBeenCalled();
 		});
