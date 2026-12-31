@@ -491,13 +491,11 @@ describe('default save action (spec 046)', () => {
 				await click(save());
 			}
 
-			// D-275: unaccented Latin letters, digits, "-" and "_" only; nothing is sent and the field shows why.
+			// D-275: unaccented Latin letters, digits, "-", "_", "." and ":" only; nothing is sent and the field shows why.
 			await saveCode('tiếng-việt');
 			expect(calls(fetch)).not.toContain('POST /items/bo_languages');
 			expect(code.getAttribute('aria-invalid')).toBe('true');
-			expect(document.body.querySelector('[data-field="code"]')!.textContent).toContain(
-				'Only unaccented Latin letters',
-			);
+			expect(document.body.querySelector('[data-field="code"]')!.textContent).toContain('Only unaccented letters');
 			expect(router.currentRoute.value.fullPath).toBe('/content/bo_languages/+');
 
 			await saveCode('fr-FR');

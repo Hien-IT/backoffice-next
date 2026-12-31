@@ -7,12 +7,12 @@ const key = (type: string, meta: Record<string, unknown> | null = { interface: '
 
 const name = { collection: 'orders', field: 'name', type: 'string', meta: null, schema: {} } as unknown as Field;
 
-test.each(['don-hang_01', 'SP001', '', null, undefined])('accepts the key %o', (id) => {
+test.each(['don-hang_01', 'SP.001:A', '', null, undefined])('accepts the key %o', (id) => {
 	expect(validateManualKey({ id, name: 'Đơn hàng' }, [name, key('string')])).toEqual([]);
 });
 
 // The last one is "à" written as "a" and a combining accent, as macOS file names have it.
-test.each(['đơn', 'Đ1', 'don hang', 'a/b', 'SP.001', '注文', 'a\u0300'])('refuses the key %o', (id) => {
+test.each(['đơn', 'Đ1', 'don hang', 'a/b', 'a,b', '注文', 'a\u0300'])('refuses the key %o', (id) => {
 	expect(validateManualKey({ id }, [name, key('string')])).toMatchObject([
 		{ collection: 'orders', field: 'id', type: 'manual_key' },
 	]);

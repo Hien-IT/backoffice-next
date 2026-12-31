@@ -1,9 +1,9 @@
 // Backoffice (D-275 of spec 014, owner 2026-12-31): a string key typed by hand takes unaccented Latin letters, digits,
-// "-" and "_" only. A key chosen from a list or a relation, and a key the item already has, are left alone.
+// "-", "_", "." and ":" only. A key chosen from a list or a relation, and a key the item already has, are left alone.
 import type { Field } from '@directus/types';
 import type { validateItem } from './validate-item.ts';
 
-const MANUAL_KEY = /^[A-Za-z0-9_-]*$/;
+const MANUAL_KEY = /^[A-Za-z0-9_.:-]*$/;
 
 export function validateManualKey(
 	edits: Record<string, any> | null | undefined,

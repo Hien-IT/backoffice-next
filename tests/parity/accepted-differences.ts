@@ -1406,6 +1406,6 @@ export const acceptedDifferences: AcceptedDifference[] = [
 		feature: '014',
 		kind: 'doc',
 		reason:
-			'The item form takes unaccented Latin letters, digits, "-" and "_" only in a string primary key typed by hand; the Directus app takes any text. Web app only: both APIs still accept any key.',
+			'The item form takes unaccented Latin letters, digits, "-", "_", "." and ":" only in a string primary key typed by hand; the Directus app takes any text. Web app only: both APIs still accept any key.',
 	},
 ];

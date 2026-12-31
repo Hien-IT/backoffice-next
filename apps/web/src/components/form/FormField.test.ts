@@ -171,3 +171,44 @@ describe('password rule errors', () => {
 		expect(errorText({ type: 'regex' })).toBe("Value doesn't have the correct format");
 	});
 });
+
+// Backoffice (D-275, owner 2026-12-31): the key typed by hand is checked when the user leaves the field.
+describe('a string key typed by hand', () => {
+	const key = { ...baseField, field: 'id', type: 'string', schema: { is_primary_key: true } };
+
+	const mountKey = (props: Record<string, unknown>) =>
+		mount(FormField, { props: { field: key, ...props } as any, global });
+
+	const isRefused = (wrapper: ReturnType<typeof mountKey>) =>
+		wrapper.get('input').attributes('aria-invalid') === 'true';
+
+	it('shows the error once the field is left, and drops it as soon as the key is right', async () => {
+		const wrapper = mountKey({ modelValue: 'đơn' });
+		expect(isRefused(wrapper)).toBe(false);
+
+		await wrapper.get('input').trigger('focusout');
+		expect(isRefused(wrapper)).toBe(true);
+		expect(wrapper.get('small[id$="-error"]').text()).toContain('Only unaccented letters');
+
+		await wrapper.setProps({ modelValue: 'don' });
+		expect(isRefused(wrapper)).toBe(false);
+
+		// Typing again after that waits for the next time the field is left.
+		await wrapper.setProps({ modelValue: 'đ' });
+		expect(isRefused(wrapper)).toBe(false);
+	});
+
+	it('leaves the key an item already has alone, unless save as copy refused it', async () => {
+		const wrapper = mountKey({ modelValue: 'đơn', initialValue: 'đơn' });
+		await wrapper.get('input').trigger('focusout');
+		expect(isRefused(wrapper)).toBe(false);
+
+		await wrapper.setProps({
+			validationError: { collection: 'test_collection', field: 'id', type: 'manual_key' } as any,
+		});
+		expect(isRefused(wrapper)).toBe(true);
+
+		await wrapper.setProps({ modelValue: 'don' });
+		expect(isRefused(wrapper)).toBe(false);
+	});
+});

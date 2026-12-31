@@ -122,7 +122,8 @@ something is wrong, the cell is marked and your changes stay so that you can fix
 
 1. Click the **+** button in the top corner to create a new item, or click a row to open an item.
 2. Fill in the fields of the form. Fields marked with `*` are required. If you type the id of the item yourself (a string
-   id), it may only have unaccented Latin letters, digits, `-` and `_`, for example `order_01`.
+   id), it may only have unaccented Latin letters, digits, `-`, `_`, `.` and `:`, for example `order_01`; an error shows as
+   soon as you leave the id field.
 3. Click the save button (the check mark) in the top corner: the item is saved and the list opens again. The three-dot
    button next to it has the other ways to save, such as **Save and Create New** or **Save as Copy**.
 4. To delete, open the item and click the trash icon, or select several rows in the list and click delete.

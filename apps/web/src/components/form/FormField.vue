@@ -3,7 +3,7 @@
 // Backoffice: template per the form grid (layout-patterns §8) and the Field label row recipe; the collab context is
 // removed (D-54). Comparison mode (spec 014 FR-072, lifts D-55) shows the label and passes the context on. The note is markdown sanitized by utils/markdown.ts, links in
 // a new tab as v-md `target: '_blank'`. Ids for the label, note and error are provided to the interface (FR-094).
-import type { ContentVersion, ValidationError } from '@directus/types';
+import type { ContentVersion, Field, ValidationError } from '@directus/types';
 import { parseJSON } from '@directus/utils';
 import { isEqual } from 'lodash-es';
 import { computed, provide, ref, useId, watch } from 'vue';
@@ -19,6 +19,7 @@ import FormFieldMenu, { type MenuOptions } from './FormFieldMenu.vue';
 import FormFieldRawEditor from './FormFieldRawEditor.vue';
 import { type ComparisonContext, FORM_FIELD_A11Y, type FormField, WIDTH_CLASSES } from './types.ts';
 import { formatFieldFunction } from './utils/format-field-function.ts';
+import { validateManualKey } from './utils/validate-manual-key.ts';
 
 const props = withDefaults(
 	defineProps<{
@@ -83,37 +84,56 @@ const { internalValue, isEdited, defaultValue } = useComputedValues();
 
 const { showRaw, copyRaw, pasteRaw, onRawValueSubmit } = useRaw();
 
-const validationMessage = computed(() => {
-	if (!props.validationError) return null;
+// Backoffice (D-275): a string key typed by hand is checked when the user leaves the field, not only on save; the error
+// goes as soon as the key is right.
+const refusedOnSave = computed(() => (props.validationError?.type as string) === 'manual_key');
 
-	if (props.validationError.code === 'RECORD_NOT_UNIQUE') {
+const keyError = computed(() => {
+	const { field, modelValue, initialValue } = props;
+	// Save as copy also refuses the key the item has.
+	const existing = refusedOnSave.value ? null : { [field.field]: initialValue };
+	const [error] = validateManualKey({ [field.field]: modelValue }, [field as Field], existing);
+	return error as unknown as ValidationError | undefined;
+});
+
+const leftWithKeyError = ref(false);
+
+watch(keyError, (error) => {
+	if (!error) leftWithKeyError.value = false;
+});
+
+const shownError = computed(() =>
+	leftWithKeyError.value || refusedOnSave.value ? keyError.value : props.validationError,
+);
+
+const validationMessage = computed(() => {
+	if (!shownError.value) return null;
+
+	if (shownError.value.code === 'RECORD_NOT_UNIQUE') {
 		return t('validationError.unique');
 	} else {
 		// Backoffice (spec 035, FR-042): a password rule error reads as its checklist line.
-		return (
-			passwordRuleText(props.validationError) ??
-			t(`validationError.${props.validationError.type}`, props.validationError)
-		);
+		return passwordRuleText(shownError.value) ?? t(`validationError.${shownError.value.type}`, shownError.value);
 	}
 });
 
 const validationPrefix = computed(() => {
-	if (!props.validationError) return null;
+	if (!shownError.value) return null;
 
-	if (props.validationError.field.includes('(') && props.validationError.field.includes(')')) {
-		return formatFieldFunction(props.field.collection!, props.validationError.field) + ': ';
+	if (shownError.value.field.includes('(') && shownError.value.field.includes(')')) {
+		return formatFieldFunction(props.field.collection!, shownError.value.field) + ': ';
 	}
 
 	return null;
 });
 
 const showCustomValidationMessage = computed(() => {
-	if (!props.validationError) return false;
+	if (!shownError.value) return false;
 
 	const customValidationMessage = !!props.field.meta?.validation_message;
 	const hasCustomValidation = !!props.field.meta?.validation;
 
-	return customValidationMessage && (!hasCustomValidation || props.validationError.code === 'FAILED_VALIDATION');
+	return customValidationMessage && (!hasCustomValidation || shownError.value.code === 'FAILED_VALIDATION');
 });
 
 // Backoffice: ids linking the label, note and validation message to the control.
@@ -133,8 +153,8 @@ provide(
 	computed(() => ({
 		inputId,
 		labelId,
-		describedBy: [note.value && noteId, props.validationError && errorId].filter(Boolean).join(' ') || undefined,
-		invalid: !!props.validationError,
+		describedBy: [note.value && noteId, shownError.value && errorId].filter(Boolean).join(' ') || undefined,
+		invalid: !!shownError.value,
 	})),
 );
 
@@ -223,6 +243,7 @@ function useComputedValues() {
 		:data-field="field.field"
 		class="relative min-w-0"
 		:class="WIDTH_CLASSES[field.meta?.width || 'full']"
+		@focusout="leftWithKeyError = !!keyError"
 	>
 		<FormFieldLabel
 			v-if="!isLabelHidden"
@@ -230,7 +251,7 @@ function useComputedValues() {
 			:batch-mode="batchMode"
 			:batch-active="batchActive"
 			:edited="isEdited"
-			:has-error="!!validationError"
+			:has-error="!!shownError"
 			:badge="badge"
 			:raw-editor-enabled="rawEditorEnabled"
 			:raw-editor-active="rawEditorActive"
@@ -306,7 +327,7 @@ function useComputedValues() {
 		<!-- eslint-enable vue/no-v-html -->
 
 		<small
-			v-if="validationError"
+			v-if="shownError"
 			:id="errorId"
 			class="mt-1.5 flex items-center gap-1 text-theme-xs text-error-600 dark:text-error-400"
 		>
