@@ -21,6 +21,9 @@ const NETWORK_ERROR = /^Failed to load resource|downloadable font: download fail
 // webkit also reports an aborted cross-origin fetch as "... due to access control checks."
 const NAVIGATION_ABORT =
 	/^(TypeError: )?(Load failed|NetworkError when attempting to fetch resource\.|Failed to fetch)$|due to access control checks\.$/;
+// The same cut while WebKit reads the body of an answer: the headers are there, so @directus/sdk wraps the error
+// (utils/request.js). A body that really breaks still fails in chromium and firefox.
+const WEBKIT_BODY_ABORT = /^\{message: , errors: TypeError: Load failed, response: Response\}$/;
 // shortcut: WebKit on the Linux CI runner (not on macOS, not with the same nginx image locally) logs this for the
 // maplibre module worker of the map interface although the worker is served 200 as JavaScript; chromium and firefox
 // still catch a broken worker (the .mjs MIME bug of feature 014). Revisit when the Playwright WebKit build changes.
@@ -81,9 +84,12 @@ export const test = base.extend<{ apiUrl: string; apiRequests: ApiRequest[] }>({
 					NETWORK_ERROR.test(text) ||
 					CSP_EXTENSIONS.test(text) ||
 					// WebKit also logs the fetch a page.goto cut as a console error ("TypeError: Load failed"), as for pageerror
-					// above (settings-data-model.spec.ts:246, CI 39797665422 and 39938134838).
+					// above (settings-data-model.spec.ts:246, CI 39797665422, 39938134838 and, cut in the body, 52950784274).
 					(browserName === 'webkit' &&
-						(WEBKIT_WORKER.test(text) || WEBKIT_IMPORT_ABORT.test(text) || NAVIGATION_ABORT.test(text)));
+						(WEBKIT_WORKER.test(text) ||
+							WEBKIT_IMPORT_ABORT.test(text) ||
+							WEBKIT_BODY_ABORT.test(text) ||
+							NAVIGATION_ABORT.test(text)));
 				if (message.type() === 'error' && !ignored) problems.push(`console.error: ${text}`);
 				if (message.type() === 'warning' && MISSING_KEY.test(text) && !DIRECTUS_MISSING_KEY.test(text))
 					problems.push(`missing key: ${text}`);
