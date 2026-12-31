@@ -17,12 +17,16 @@ import { useCollectionsStore } from '../../../../../stores/collections.ts';
 import { useFieldsStore } from '../../../../../stores/fields.ts';
 import { calls, json, mockApi } from '../../../../../test-utils/fetch.ts';
 import { mountLayout } from '../../../../../test-utils/layout.ts';
+import { loadInterfacePreview } from '../../../../../interfaces/previews.ts';
 import FieldDetail from './FieldDetail.vue';
 import { useFieldDetailStore } from './store/index.ts';
+
+vi.mock('../../../../../interfaces/previews.ts', () => ({ loadInterfacePreview: vi.fn(async () => undefined) }));
 
 enableAutoUnmount(afterEach);
 afterEach(() => vi.unstubAllGlobals());
 beforeEach(() => {
+	vi.mocked(loadInterfacePreview).mockClear();
 	resetNotices();
 	replaceQueue();
 	_resetEnvironmentSync();
@@ -283,6 +287,8 @@ test('041: confirm sends one PATCH /fields with type and schema, then the drawer
 	const [, init] = fetch.mock.calls.find(([, i]) => i?.method === 'PATCH')!;
 	expect(JSON.parse(String(init!.body))).toMatchObject({ type: 'text', schema: { default_value: null } });
 	expect(router.currentRoute.value.name).toBe('settings-fields');
+	// The store is reset after the route change: before it the drawer turned into the simple mode and loaded every preview.
+	expect(loadInterfacePreview).not.toHaveBeenCalled();
 });
 
 test.each([400, 500])('041 FR-029: a %i keeps the drawer, the title, the database text as is and the choice', async (status) => {
@@ -316,6 +322,7 @@ test('041 FR-023: a save without a type change has no dialog', async () => {
 	expect(confirmDialog()).toBeUndefined();
 	expect(writesOf(fetch)).toEqual([PATCH]);
 	expect(router.currentRoute.value.name).toBe('settings-fields');
+	expect(loadInterfacePreview).not.toHaveBeenCalled();
 });
 
 test('041 FR-031: while saving the save and confirm buttons are busy and a second click sends nothing', async () => {

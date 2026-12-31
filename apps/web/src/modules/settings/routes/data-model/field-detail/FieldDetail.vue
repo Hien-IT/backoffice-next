@@ -116,7 +116,8 @@ async function save() {
 		return;
 	}
 
-	router.push({ name: 'settings-fields', params: { collection: props.collection } });
+	// Backoffice: awaited (DR does not): a reset before the route change showed the simple mode, which loads every preview.
+	await router.push({ name: 'settings-fields', params: { collection: props.collection } });
 	fieldDetail.$reset();
 }
 
@@ -141,7 +142,7 @@ async function confirmTypeChange() {
 	}
 
 	typeChangeOpen.value = false;
-	router.push({ name: 'settings-fields', params: { collection: props.collection } });
+	await router.push({ name: 'settings-fields', params: { collection: props.collection } });
 	fieldDetail.$reset();
 }
 
