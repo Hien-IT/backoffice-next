@@ -32,6 +32,7 @@ beforeEach(() => {
 		collection('directus_users'),
 		collection('directus_collections'),
 		collection('backoffice_indexes'),
+		collection('directus_files'),
 	];
 
 	const field = (collection: string, name: string, system?: true) =>
@@ -43,6 +44,8 @@ beforeEach(() => {
 		field('directus_collections', 'bo_show_search'),
 		// A column of a Backoffice table: no field row, so it is not in the data model.
 		{ collection: 'backoffice_indexes', field: 'name', type: 'string', meta: null, schema: {} } as never,
+		// The thumbnail the fields store adds to every `directus_files`: nobody added it, and the data model has no such field.
+		field('directus_files', '$thumbnail'),
 	];
 
 	const relation = (collection: string, name: string, related: string) =>
@@ -86,6 +89,7 @@ test('every collection by default: no list; "only the chosen" starts with nothin
 	expect(wrapper.get('[data-testid="sync-picked"]').text()).toBe('0 of 7 chosen');
 	expect(wrapper.text()).not.toContain('directus_collections');
 	expect(wrapper.text()).not.toContain('backoffice_indexes');
+	expect(wrapper.text()).not.toContain('directus_files');
 });
 
 test('ticks go to the model in list order; the search filters by name; back to every collection keeps the ticks', async () => {

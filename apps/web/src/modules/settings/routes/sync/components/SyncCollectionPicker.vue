@@ -53,11 +53,12 @@ const entries = computed<Entry[]>(() => {
 
 	// The data model holds a field of a system collection only when it has a row of its own (`meta`) that is not a
 	// system one: the columns of the `backoffice_*` tables have none (measured 2026-12-25). Owner 2026-12-25: the
-	// `bo_*` fields Backoffice adds are in every environment, so alone they do not list their collection.
+	// `bo_*` fields Backoffice adds are in every environment, so alone they do not list their collection; nor does
+	// `$thumbnail`, which the fields store adds to `directus_files` and no data model holds.
 	const system = new Set(
 		fieldsStore.fields
 			.filter((f) => /^(directus|backoffice)_/.test(f.collection) && f.meta && f.meta.system !== true)
-			.filter((f) => !f.field.startsWith('bo_'))
+			.filter((f) => !f.field.startsWith('bo_') && f.field !== '$thumbnail')
 			.map((f) => f.collection),
 	);
 

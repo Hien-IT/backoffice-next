@@ -191,7 +191,8 @@ Spec: FR-046, FR-051, FR-052; task T101–T111 (`tasks.md` Phase 14, lượt 3).
   `custom-scrollbar`): hàng đầu dính gồm `BoInput type="search"` lọc theo tên và dòng "Đã chọn n / m"; dưới đó mỗi
   collection một `BoCheckbox` (icon của collection, key ở `font-mono text-xs`), theo thứ tự cây của Data Model, thư mục
   thụt lề như ở đó. Collection hệ thống có field tự thêm đứng cuối, kèm chữ "field tự thêm"; chủ dự án 2026-12-25:
-  chỉ khi nó có field có dòng `directus_fields` riêng, không phải field hệ thống và tên không bắt đầu bằng `bo_`. Ô
+  chỉ khi nó có field có dòng `directus_fields` riêng, không phải field hệ thống và tên không bắt đầu bằng `bo_`
+  (sửa 2027-01-01: field `$thumbnail` mà app tự thêm cho `directus_files` cũng không tính). Ô
   tìm không khớp gì thì hiện `no_results`. Khi dựng: hàng đầu nằm ngoài vùng cuộn (nên luôn đứng yên) thay cho `sticky`.
 - Sửa 2026-12-29: sau dòng "Đã chọn n / m" có nút ghost `sm` `deselect_all` (chuỗi có sẵn), disabled khi chưa tick gì;
   trong thông báo dưới khối, mỗi tên viết theo `sync_export_related_by` ("counters (liên kết với tickets)"); ô tick của
